@@ -1,0 +1,45 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Rangübersicht
+Ein Klick auf die Rang-Anzeige in der Taskleiste SHALL eine Übersicht öffnen, die alle Ränge Signal, Spark, Glow, Flare und Neon in dieser Reihenfolge zeigt. Der aktuelle Rang MUST mit Text markiert sein (z. B. „Dein Rang“), nicht nur über Farbe. Die Übersicht MUST per Tastatur erreichbar, bedienbar und schließbar sein.
+
+#### Scenario: Übersicht öffnen
+- **WHEN** die Spieler:in mit Rang Spark auf „Rang: Spark“ in der Taskleiste klickt
+- **THEN** öffnet sich die Rangübersicht mit allen fünf Rängen
+- **AND** Spark ist mit „Dein Rang“ markiert
+
+#### Scenario: Nur Tastatur
+- **WHEN** die Spieler:in die Rang-Anzeige mit Tab erreicht und Enter drückt
+- **THEN** öffnet sich die Übersicht mit dem Fokus darin, und Escape schließt sie und setzt den Fokus zurück auf die Rang-Anzeige
+
+### Requirement: Meilenstein und Freischaltungen je Rang
+Die Rangübersicht SHALL zu jedem Rang in einem Satz den Story-Meilenstein nennen, mit dem man ihn erhält (z. B. „nach Mission 2“). Für erreichte Ränge MUST sie zusätzlich nennen, was der Rang freigeschaltet hat; die Angaben stammen aus derselben Quelle wie die Aufstiegs-Anzeige.
+
+#### Scenario: Erreichter Rang
+- **WHEN** die Spieler:in mit Rang Spark die Übersicht öffnet
+- **THEN** nennt sie bei Spark „nach Mission 1“ und das Terminal mit den Befehlen help, whoami und clear
+
+#### Scenario: Künftiger Rang
+- **WHEN** die Spieler:in mit Rang Spark die Übersicht öffnet
+- **THEN** nennt sie bei Glow nur den Meilenstein „nach Mission 2“ und keine Werkzeuge oder Lösungen
+
+### Requirement: Künftige Ränge ohne Spoiler
+Für noch nicht erreichte Ränge MUST NOT die Übersicht Rätsel, Lösungen, Figuren, Werkzeuge oder Befehle der kommenden Missionen nennen. Die Meilensteine SHALL fest hinterlegt sein, unabhängig davon, ob die zugehörige Mission schon im Spiel ist: Signal „wenn du den Kodex annimmst“, Spark „nach Mission 1“, Glow „nach Mission 2“, Flare und Neon „später in der Geschichte“.
+
+#### Scenario: Ränge ohne geplante Mission
+- **WHEN** die Spieler:in die Übersicht öffnet
+- **THEN** nennt die Übersicht bei Flare und Neon „später in der Geschichte“
+
+#### Scenario: Mission 2 noch nicht erschienen
+- **WHEN** die Spieler:in mit Rang Spark die Übersicht öffnet und Mission 2 noch nicht im Spiel ist
+- **THEN** nennt die Übersicht bei Glow trotzdem „nach Mission 2“
+
+### Requirement: Übersicht ohne Druck
+Die Rangübersicht MUST NOT Fortschrittsbalken, Prozentwerte, Zähler bis zum nächsten Rang, Texte wie „nur noch …“, Countdowns, Belohnungsversprechen oder gesperrt wirkende, lockende Symbole zeigen. Sie SHALL in neutralem Ton sagen, dass Ränge mit der Geschichte kommen und es kein Zeitlimit gibt.
+
+#### Scenario: Kein Druck
+- **WHEN** die Spieler:in die Rangübersicht öffnet
+- **THEN** enthält sie keinen Fortschrittsbalken, keine Prozentangabe und keinen Text mit „nur noch“
+- **AND** ein Satz sagt, dass Ränge mit der Geschichte kommen und man sich Zeit lassen kann

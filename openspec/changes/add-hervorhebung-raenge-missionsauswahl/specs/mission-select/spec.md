@@ -1,0 +1,106 @@
+# Spec Delta
+
+## Purpose
+
+Erlaubt den Direkteinstieg in eine Mission vom Startmenü aus, etwa für den Unterricht. Dabei bleiben Lösungen früherer Missionen verborgen, und die Grundsätze von NEON werden trotzdem vermittelt.
+
+## ADDED Requirements
+
+### Requirement: Missionsauswahl anbieten
+„Mission wählen“ im Startmenü SHALL eine Auswahl aller im Spiel enthaltenen Missionen in Story-Reihenfolge zeigen, mindestens Prolog „Die Nachricht“ und Mission 1 „Der Test“. Jede Mission MUST mit Titel und einem spoilerfreien Satz erscheinen.
+
+#### Scenario: Auswahl öffnen
+- **WHEN** die Spieler:in im Startmenü „Mission wählen“ wählt
+- **THEN** zeigt das Spiel Prolog und Mission 1 mit Titel und je einem Satz
+
+#### Scenario: Prolog gewählt
+- **WHEN** die Spieler:in in der Auswahl den Prolog wählt
+- **THEN** verläuft der Start genau wie bei „Neues Spiel“
+
+### Requirement: Hinweis zur Reihenfolge
+Die Missionsauswahl SHALL deutlich sagen, dass die Missionen zum Nacheinander-Spielen gedacht sind und dass beim Direkteinstieg Erlebnisse aus früheren Missionen fehlen. Der Hinweis MUST neutral sein und darf den Direkteinstieg nicht verhindern.
+
+#### Scenario: Hinweis sichtbar
+- **WHEN** die Missionsauswahl erscheint
+- **THEN** steht über der Liste ein Hinweis, dass die Missionen aufeinander aufbauen und am besten nacheinander gespielt werden
+
+### Requirement: Neue Missionen erscheinen automatisch
+Jede Mission, deren Story-Schritte im Spiel enthalten sind, SHALL in der Missionsauswahl erscheinen; eine Mission ohne Story-Schritte MUST NOT erscheinen. Jede auswählbare Mission MUST einen festgelegten Startzustand haben.
+
+#### Scenario: Mission 2 kommt dazu
+- **WHEN** die Story-Schritte von Mission 2 „Unter der Oberfläche“ im Spiel enthalten sind
+- **THEN** erscheint Mission 2 in der Auswahl nach Mission 1
+
+#### Scenario: Mission noch nicht erschienen
+- **WHEN** Mission 2 noch keine Story-Schritte hat
+- **THEN** erscheint sie nicht in der Auswahl, auch nicht als gesperrter Eintrag
+
+### Requirement: Spielstand nur nach Bestätigung ersetzen
+Existiert ein Spielstand, MUST das Spiel vor einem Direkteinstieg wie bei „Neues Spiel“ bestätigen lassen, dass der bisherige Stand ersetzt wird, und auf den Export-Code hinweisen. Ohne Bestätigung bleibt der Spielstand unverändert.
+
+#### Scenario: Abbrechen
+- **WHEN** eine Spieler:in mit Spielstand Mission 1 wählt und die Bestätigung abbricht
+- **THEN** bleibt der bisherige Spielstand unverändert und „Weiterspielen“ führt dorthin zurück
+
+### Requirement: Stil und Hackername beim Direkteinstieg
+Beim Direkteinstieg SHALL das Spiel Spielstil und Darstellung wie bei „Neues Spiel“ abfragen und vor dem ersten Story-Schritt den Hackernamen. Für den Namen MUST dieselben Regeln wie im Prolog gelten: Hinweis, keinen echten Namen zu verwenden, Zufallsvorschläge, 3–16 Zeichen.
+
+#### Scenario: Ablauf bis zur Mission
+- **WHEN** die Spieler:in Mission 1 wählt
+- **THEN** folgen Stilauswahl, kurzer Einstieg und Hackername
+- **AND** danach beginnt Mission 1 mit ihrem ersten Story-Schritt
+
+### Requirement: Kurzer Einstieg mit den Grundsätzen
+Vor einer direkt gewählten Mission SHALL das Spiel einen Einstiegsbildschirm zeigen: dass NEON, Nyx und alle Figuren erfunden sind; den Kodex mit allen fünf Punkten zur aktiven Annahme; und den Grundsatz, Fremden im Netz – auch Nyx – nicht blind zu trauen. Er MUST konkret sagen, wie man Nyx prüft: über einen zweiten, unabhängigen Weg, die NEON-Teamseite, ohne einen Prüfcode zu nennen.
+
+#### Scenario: Einstieg vor Mission 1
+- **WHEN** die Spieler:in Mission 1 direkt gewählt und den Stil festgelegt hat
+- **THEN** zeigt das Spiel den Fiktionshinweis, die fünf Kodex-Punkte und den Grundsatz zum Vertrauen
+- **AND** es geht erst weiter, wenn sie „Ich nehme den Kodex an“ wählt
+
+#### Scenario: Fiktion und Prüfweg
+- **WHEN** der Einstiegsbildschirm erscheint
+- **THEN** steht dort, dass NEON, Nyx und alle Figuren erfunden sind
+- **AND** er erklärt, dass man Nyx über die NEON-Teamseite als zweiten Weg prüft und bei Kontakt durch Unbekannte eine vertraute erwachsene Person einbezieht
+- **AND** er enthält keinen Prüfcode
+
+#### Scenario: Kein Einstieg beim Prolog
+- **WHEN** die Spieler:in den Prolog wählt
+- **THEN** zeigt das Spiel keinen zusätzlichen Einstieg, weil der Prolog diese Inhalte selbst vermittelt
+
+### Requirement: Festgelegter Startzustand je Mission
+Jede direkt wählbare Mission SHALL mit einem festgelegten Startzustand beginnen: Rang, Szene sowie die Apps, Befehle, Handbuch-Einträge und Webseiten, die die Mission voraussetzt. Alles Weitere schalten die Story-Schritte der Mission selbst frei. Der Kodex MUST im Handbuch stehen. Neu freigeschaltete Elemente des Startzustands MUST NOT als neu hervorgehoben werden.
+
+#### Scenario: Start von Mission 1
+- **WHEN** die Spieler:in Mission 1 direkt startet
+- **THEN** hat sie den Rang Signal, sieht den Desktop, und das Handbuch enthält den Kodex
+
+#### Scenario: Start von Mission 2
+- **WHEN** die Spieler:in Mission 2 direkt startet
+- **THEN** hat sie den Rang Spark, und das Terminal bietet help, whoami und clear an
+
+### Requirement: Keine Lösungen früherer Missionen
+Der Startzustand einer direkt gewählten Mission MUST NOT Funde, Pinnwand-Karten, Login-Versuche, Antworten auf Chat-Fragen, Chatverläufe, Mails, Terminal-Verlauf, Bericht-Inhalte oder Rätselstände früherer Missionen enthalten. Kein Text, der vor dem ersten Story-Schritt erreichbar ist, MUST Lösungen früherer Missionen nennen, etwa das Passwort aus Mission 1, seine Bestandteile oder einen Prüfcode aus dem Prolog.
+
+#### Scenario: Mission 2 ohne Lösung von Mission 1
+- **WHEN** die Spieler:in Mission 2 direkt startet
+- **THEN** sind Pinnwand, Chat und Mail-Postfach leer
+- **AND** weder Spielstand noch freigeschaltete Handbuch-Einträge enthalten `Krümel` oder `2014`
+
+#### Scenario: Prüfung je Mission
+- **WHEN** der automatische Test den Startzustand einer auswählbaren Mission erzeugt
+- **THEN** findet er darin keinen der für die Vormissionen festgelegten Lösungsmarker
+
+### Requirement: Neutrale Ethik-Entscheidungen
+Entscheidungen aus früheren Missionen, auf die spätere Missionen Bezug nehmen (z. B. die Bericht-Wahl aus Mission 1), SHALL beim Direkteinstieg auf einem neutralen Standard stehen. Figuren MUST NOT an Entscheidungen erinnern, die die Spieler:in nicht selbst getroffen hat.
+
+#### Scenario: Nyx' Erinnerung in Mission 2
+- **WHEN** die Spieler:in Mission 2 direkt startet und Nyx sonst an die Bericht-Wahl aus Mission 1 erinnern würde
+- **THEN** entfällt diese Erinnerung, ohne dass ein Lob oder ein Vorwurf erscheint
+
+### Requirement: Direkteinstieg wird normal gespeichert
+Ein per Direkteinstieg begonnenes Spiel SHALL wie jedes andere Spiel automatisch gespeichert, als Export-Code angeboten und mit „Weiterspielen“ fortgesetzt werden. Es MUST NOT ein neues Speicherformat erfordern.
+
+#### Scenario: Neuladen nach Direkteinstieg
+- **WHEN** die Spieler:in Mission 1 direkt gestartet hat und die Seite neu lädt
+- **THEN** bietet das Startmenü „Weiterspielen“ an und setzt in Mission 1 fort
