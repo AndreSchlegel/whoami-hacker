@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { HINTS } from '../content/de/texts';
-import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle } from '../logic/hints';
+import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
 import { ui } from '../logic/text';
@@ -18,27 +18,29 @@ export function HintPanel() {
   const style = state.settings.style;
   const speaker = state.name && state.flags.includes('name.chosen') ? PROFILES.nyx.name : t('hint.title');
 
+  // Zuerst zurücksetzen, dann prüfen: Ein Angebot beim Laden darf nicht gleich wieder gelöscht werden.
+  useEffect(() => {
+    setOpen(false);
+    setOffer(null);
+  }, [puzzle?.id]);
+
   // Proaktive Angebote prüfen (jede Sekunde, solange ein Rätsel aktiv ist).
   useEffect(() => {
     if (!puzzle || state.overlay) return;
     const check = () => {
-      if (shouldSuggestStyle(style, puzzle)) {
+      if (shouldSuggestStyle(style, puzzle, state.flags)) {
         act({ type: 'styleSuggested' });
         setOffer('style');
       } else if (shouldOfferHint(style, puzzle, Date.now())) {
         act({ type: 'hintOffered' });
-        setOffer('hint');
+        // Ein Stilwechsel-Angebot wird nicht von einem Hilfe-Angebot überschrieben.
+        setOffer((o) => (o === 'style' ? o : 'hint'));
       }
     };
     check();
     const id = setInterval(check, 1000);
     return () => clearInterval(id);
-  }, [puzzle, style, act, state.overlay]);
-
-  useEffect(() => {
-    setOpen(false);
-    setOffer(null);
-  }, [puzzle?.id]);
+  }, [puzzle, style, act, state.overlay, state.flags]);
 
   // Verschwindet der „Nächster Tipp“-Knopf, bleibt der Fokus im Panel.
   const level = puzzle?.level;
@@ -67,7 +69,7 @@ export function HintPanel() {
       <div role="status">
       {offer && !open && (
         <div className="hint-offer bubble them">
-          <strong>{speaker}:</strong> {offer === 'hint' ? t('hint.offer') : t('hint.style.offer')}
+          <strong>{speaker}:</strong> {offer === 'hint' ? t('hint.offer') : style === 'admin' ? t('hint.style.offer.admin') : t('hint.style.offer')}
           <div className="row">
             <button
               className="btn small primary"
@@ -75,11 +77,11 @@ export function HintPanel() {
                 if (offer === 'hint') {
                   act({ type: 'hintRequest' });
                   setOpen(true);
-                } else act({ type: 'setSettings', settings: { style: 'admin' } });
+                } else act({ type: 'setSettings', settings: { style: STYLE_SUGGESTION_TARGET[style] ?? style } });
                 setOffer(null);
               }}
             >
-              {offer === 'hint' ? t('hint.offer.yes') : t('hint.style.yes')}
+              {offer === 'hint' ? t('hint.offer.yes') : style === 'admin' ? t('hint.style.yes.admin') : t('hint.style.yes')}
             </button>
             <button className="btn small" onClick={() => setOffer(null)}>
               {offer === 'hint' ? t('hint.offer.no') : t('hint.style.no')}

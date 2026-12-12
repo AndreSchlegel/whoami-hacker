@@ -128,8 +128,33 @@ describe('Hinweis-Logik', () => {
     expect(shouldSuggestStyle('root', p)).toBe(false);
     p = registerFail(p);
     expect(shouldSuggestStyle('root', p)).toBe(true);
-    expect(shouldSuggestStyle('admin', p)).toBe(false);
     expect(shouldSuggestStyle('root', { ...p, styleSuggested: true })).toBe(false);
+    expect(shouldSuggestStyle('root', p, ['style.suggested:root'])).toBe(false);
+  });
+
+  it('schlägt im Stil admin nach 5 Fehlversuchen einmal den Wechsel zu user vor', () => {
+    let p = newPuzzle('x', t0);
+    for (let i = 0; i < 4; i++) p = registerFail(p);
+    expect(shouldSuggestStyle('admin', p)).toBe(false);
+    p = registerFail(p);
+    expect(shouldSuggestStyle('admin', p)).toBe(true);
+    expect(shouldSuggestStyle('admin', p, ['style.suggested:admin'])).toBe(false);
+    // Ein früheres root-Angebot sperrt das admin-Angebot nicht.
+    expect(shouldSuggestStyle('admin', p, ['style.suggested:root'])).toBe(true);
+  });
+
+  it('schlägt im Stil admin auch vor, wenn alle drei Hinweise genutzt wurden', () => {
+    let p = newPuzzle('x', t0);
+    p = requestHint(requestHint(p, t0), t0);
+    expect(shouldSuggestStyle('admin', p)).toBe(false);
+    p = requestHint(p, t0);
+    expect(shouldSuggestStyle('admin', p)).toBe(true);
+  });
+
+  it('schlägt im Stil user nie einen Wechsel vor', () => {
+    let p = newPuzzle('x', t0);
+    for (let i = 0; i < 6; i++) p = registerFail(p);
+    expect(shouldSuggestStyle('user', requestHint(requestHint(requestHint(p, t0), t0), t0))).toBe(false);
   });
 });
 
