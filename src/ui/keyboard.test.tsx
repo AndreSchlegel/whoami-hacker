@@ -35,6 +35,19 @@ describe('Tastatur-Hilfen', () => {
     expect(document.activeElement?.classList.contains('window')).toBe(true);
   });
 
+  it('Handy: Die Benachrichtigung hat nach dem Start den Fokus, ein Enter öffnet sie', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={phoneStart()}>
+        <App />
+      </GameProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /Weiterspielen/ }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Nachricht von Ayla öffnen/ }));
+    await user.keyboard('{Enter}');
+    expect(screen.getByText(/Das ist eine Gruppe/)).toBeInTheDocument();
+  });
+
   it('Skip-Link in der Handy-Szene fokussiert den Handy-Bildschirm', async () => {
     const user = userEvent.setup();
     render(

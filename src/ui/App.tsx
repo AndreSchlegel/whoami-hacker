@@ -53,7 +53,9 @@ export function App() {
     const scene = document.querySelector<HTMLElement>('.app > .start, .app > .setup, .app > .game');
     if (scene) {
       scene.setAttribute('tabindex', '-1');
-      scene.focus({ preventScroll: true });
+      // Am Handy ist die Benachrichtigung das erste Ziel: Der Fokus liegt direkt darauf statt davor.
+      const first = scene.matches('.game') ? scene.querySelector<HTMLElement>('.notification') : null;
+      (first ?? scene).focus({ preventScroll: true });
     }
   }, [screen, state.scene]);
 

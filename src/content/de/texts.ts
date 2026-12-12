@@ -15,8 +15,8 @@ export const TEXTS = {
     admin: 'Das ist eine Gruppe, die Leuten hilft, sicher im Netz zu sein. Ich hab das Rätsel nicht geschafft 😅 Probier du mal!',
   },
   'tip.phone': {
-    user: 'Klick auf die Nachricht oben.',
-    admin: 'Klick auf die Benachrichtigung oben, um die Nachricht zu öffnen.',
+    user: 'Wähl die Nachricht oben (Klick oder Tab + Enter).',
+    admin: 'Wähl die Benachrichtigung oben, um die Nachricht zu öffnen (Klick oder Tab + Enter).',
   },
   'link.open': 'Link öffnen',
 
@@ -71,8 +71,8 @@ export const TEXTS = {
     admin: 'Los geht’s! Öffne den Browser und sieh dir Mikas Profil an. Klick auf Dinge, die für ein Passwort nützlich sein könnten – so sammelst du Hinweise.',
   },
   'nyx.pinnwand': {
-    user: 'Dein erster Hinweis! Er liegt jetzt auf der Pinnwand. Zieh Hinweise in den Baukasten und setz sie dort zu einem Passwort zusammen.',
-    admin: 'Dein erster Hinweis! Alles, was du sammelst, landet auf der Pinnwand. Viele Leute bauen Passwörter aus Dingen, die sie mögen. Kombinier Hinweise im Baukasten und probier sie aus – oder tipp direkt auf der Login-Seite.',
+    user: 'Dein erster Hinweis! Er liegt jetzt auf der Pinnwand. Nicht jeder Hinweis ist nützlich – sammle weiter, was zu einem Passwort passen könnte. Zieh Hinweise in den Baukasten und setz sie dort zu einem Passwort zusammen.',
+    admin: 'Dein erster Hinweis! Alles, was du sammelst, landet auf der Pinnwand – auch Dinge, die sich später als unwichtig herausstellen. Viele Leute bauen Passwörter aus Dingen, die sie mögen oder die zu ihnen gehören. Sammle weiter, kombiniere Hinweise im Baukasten und probier sie aus – oder tipp direkt auf der Login-Seite.',
   },
   'nyx.hack': {
     user: 'Du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Das kann jeder erraten.',

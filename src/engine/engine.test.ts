@@ -203,3 +203,15 @@ describe('Echte Story', () => {
     }
   });
 });
+
+describe('Ablenker als erster Hinweis', () => {
+  it('startet die Pinnwand, und Nyx’ Text behauptet nicht, der Hinweis sei nützlich', async () => {
+    const { missionStart } = await import('../test/states');
+    const { TEXTS } = await import('../content/de/texts');
+    const { BEATS: real } = await import('../content/de/story');
+    const s = createReducer(real)(missionStart(), { type: 'collectClue', id: 'pizza', now: T });
+    expect(real[s.beat].id).toBe('m4-board');
+    expect(s.messages.at(-1)?.textId).toBe('nyx.pinnwand');
+    for (const text of Object.values(TEXTS['nyx.pinnwand'])) expect(text).toMatch(/nicht jeder Hinweis|unwichtig/i);
+  });
+});
