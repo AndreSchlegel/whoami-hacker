@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { importCode } from '../engine/persistence';
+import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
 
@@ -11,13 +12,20 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const loadCode = () => {
+  const [loading, setLoading] = useState(false);
+
+  const loadCode = async () => {
+    if (loading) return;
+    setLoading(true);
     try {
-      act({ type: 'load', state: importCode(code) });
+      act({ type: 'load', state: await importCode(code) });
       setError(null);
       onContinue();
-    } catch {
-      setError('Dieser Code konnte nicht gelesen werden. Prüf, ob du ihn vollständig kopiert hast. Dein bisheriger Spielstand bleibt unverändert.');
+    } catch (e) {
+      const detail = e instanceof InvalidCodeError && e.userFacing ? `${e.message} ` : '';
+      setError(`${detail}Dieser Code konnte nicht gelesen werden. Prüf, ob du ihn vollständig kopiert hast. Dein bisheriger Spielstand bleibt unverändert.`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -69,7 +77,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
             </p>
           )}
           <div className="row">
-            <button className="btn primary" onClick={loadCode} disabled={!code.trim()}>
+            <button className="btn primary" onClick={() => void loadCode()} disabled={!code.trim() || loading}>
               Laden
             </button>
             <button className="btn" onClick={() => setPanel('none')}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
@@ -60,13 +60,26 @@ export function DisplayFields({ settings, onChange }: { settings: Settings; onCh
 export function ExportCodeBox() {
   const { state } = useGame();
   const [copied, setCopied] = useState(false);
-  const code = exportCode(state);
+  // Der Code gehört zu genau einem Zustand; nach einem Zustandswechsel gilt er als veraltet, bis der neue da ist.
+  const [made, setMade] = useState<{ for: typeof state; code: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    exportCode(state).then(
+      (c) => live && setMade({ for: state, code: c }),
+      () => live && setMade(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [state]);
+  const code = made?.for === state ? made.code : '';
   return (
     <div className="export-box">
       <label htmlFor="export-code">Dein Export-Code:</label>
       <textarea id="export-code" readOnly rows={3} value={code} onFocus={(e) => e.target.select()} />
       <button
         className="btn"
+        disabled={!code}
         onClick={() => {
           void navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false));
         }}

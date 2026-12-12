@@ -1,5 +1,5 @@
 import { BEATS } from '../content/de/story';
-import { InvalidCodeError, decodeSave, encodeSave } from '../logic/saveCodec';
+import { InvalidCodeError, decodeCode, encodeSave } from '../logic/saveCodec';
 import { atExport, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
   MAX_CODE_LENGTH,
@@ -16,6 +16,7 @@ import {
   serialize,
   STORAGE_KEY,
 } from './persistence';
+import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
 import { createReducer, initialState } from './reducer';
 import type { Beat, GameState } from './types';
@@ -38,9 +39,9 @@ const tamper = (s: GameState, patch: Record<string, unknown>) => ({ ...serialize
 beforeEach(() => localStorage.clear());
 
 describe('Import aus einem Overlay-Beat (M1)', () => {
-  it('bleibt nach dem Import im Export-Overlay nicht hängen', () => {
+  it('bleibt nach dem Import im Export-Overlay nicht hängen', async () => {
     const s = atExport();
-    const imported = importCode(exportCode(s), NOW);
+    const imported = await importCode(await exportCode(s), NOW);
     expect(imported.overlay).toBe('export');
     const after = close(imported);
     expect(after.overlay).toBe('end');
@@ -52,9 +53,9 @@ describe('Import aus einem Overlay-Beat (M1)', () => {
     expect(restoreState(serialize(s), NOW).overlay).toBe('export');
   });
 
-  it('lässt ein Overlay in Ruhe, wenn der Beat es nicht braucht', () => {
+  it('lässt ein Overlay in Ruhe, wenn der Beat es nicht braucht', async () => {
     const s = desktopStart();
-    expect(importCode(exportCode(s), NOW).overlay).toBeNull();
+    expect((await importCode(await exportCode(s), NOW)).overlay).toBeNull();
   });
 });
 
@@ -63,7 +64,7 @@ describe('Speichern und Laden', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(3);
+    expect(stored.version).toBe(4);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -75,9 +76,9 @@ describe('Speichern und Laden', () => {
     }
   });
 
-  it('exportiert und importiert per Code', () => {
+  it('exportiert und importiert per Code', async () => {
     const s = atTerminal();
-    expect(importCode(exportCode(s), NOW)).toEqual(loaded(s));
+    expect(await importCode(await exportCode(s), NOW)).toEqual(loaded(s));
   });
 
   it('ignoriert beschädigte Daten im Speicher', () => {
@@ -100,20 +101,20 @@ describe('Migration', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V1));
     const state = loadLocal(localStorage, NOW)!;
     expect(state).not.toBeNull();
-    expect(state.version).toBe(3);
+    expect(state.version).toBe(4);
     expect(BEATS[state.beat].id).toBe(SAVE_V1_BEAT_ID);
     expect(state.name).toBe(SAVE_V1.name);
     expect(state.clues).toEqual(SAVE_V1.clues);
     expect(state.flags).toEqual(SAVE_V1.flags);
   });
 
-  it('nimmt Version-1-Codes an und ordnet den Beat über die ID zu', () => {
+  it('nimmt Version-1-Codes an und ordnet den Beat über die ID zu', async () => {
     const s = atExport();
     const { beat, ...rest } = s;
     // Index 16 = `m13-export` in der Beat-Liste der Version 1.
     void beat;
     const code = encodeSave({ ...rest, version: 1, beat: 16 });
-    const state = importCode(code, NOW);
+    const state = await importCode(code, NOW);
     expect(BEATS[state.beat].id).toBe('m13-export');
     expect(state.overlay).toBe('export');
   });
@@ -134,7 +135,7 @@ describe('Migration', () => {
   });
 
   it('lehnt Stände aus einer neueren Version mit verständlicher Meldung ab', () => {
-    expect(() => migrate({ version: 4 })).toThrow(/neueren Version/);
+    expect(() => migrate({ version: 5 })).toThrow(/neueren Version/);
     expect(() => migrate({ version: 'x' })).toThrow(InvalidCodeError);
     expect(() => migrate(null)).toThrow(InvalidCodeError);
   });
@@ -190,28 +191,28 @@ describe('Validierung', () => {
   };
 
   for (const [name, patch] of Object.entries(invalid)) {
-    it(`lehnt ab: ${name}`, () => {
+    it(`lehnt ab: ${name}`, async () => {
       const code = encodeSave(tamper(base, patch));
-      expect(() => importCode(code)).toThrow(InvalidCodeError);
+      await expect(importCode(code)).rejects.toThrow(InvalidCodeError);
     });
   }
 
-  it('lehnt zu lange Codes ab, bevor sie gelesen werden', () => {
-    expect(() => importCode('a'.repeat(MAX_CODE_LENGTH + 1))).toThrow(/zu lang/);
+  it('lehnt zu lange Codes ab, bevor sie gelesen werden', async () => {
+    await expect(importCode('a'.repeat(MAX_CODE_LENGTH + 1))).rejects.toThrow(/zu lang/);
   });
 
-  it('lehnt ungültige Codes ab, ohne den Bestand zu verändern', () => {
+  it('lehnt ungültige Codes ab, ohne den Bestand zu verändern', async () => {
     const s = desktopStart();
     saveLocal(s);
-    expect(() => importCode('kaputt.12345678')).toThrow(InvalidCodeError);
-    expect(() => importCode(exportCode(s).slice(0, 20))).toThrow(InvalidCodeError);
-    expect(() => importCode(encodeSave(tamper(s, { rank: 99 })))).toThrow(InvalidCodeError);
+    await expect(importCode('kaputt.12345678')).rejects.toThrow(InvalidCodeError);
+    await expect(importCode((await exportCode(s)).slice(0, 20))).rejects.toThrow(InvalidCodeError);
+    await expect(importCode(encodeSave(tamper(s, { rank: 99 })))).rejects.toThrow(InvalidCodeError);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
   });
 
-  it('nennt einen Grund in verständlichem Deutsch', () => {
+  it('nennt einen Grund in verständlichem Deutsch', async () => {
     try {
-      importCode(encodeSave(tamper(base, { rank: 99 })));
+      await importCode(encodeSave(tamper(base, { rank: 99 })));
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(InvalidCodeError);
@@ -219,18 +220,18 @@ describe('Validierung', () => {
     }
   });
 
-  it('baut das Objekt neu auf: unbekannte Schlüssel fallen weg', () => {
+  it('baut das Objekt neu auf: unbekannte Schlüssel fallen weg', async () => {
     const code = encodeSave({ ...serialize(base), evil: 'x', ['__proto__']: { polluted: true } });
-    const state = importCode(code) as unknown as Record<string, unknown>;
+    const state = await importCode(code) as unknown as Record<string, unknown>;
     expect(state).not.toHaveProperty('evil');
     expect(state).not.toHaveProperty('beatId');
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     expect(Object.keys(state).sort()).toEqual(Object.keys(base).sort());
   });
 
-  it('verwirft Toast und begrenzt die Rateversuche', () => {
+  it('verwirft Toast und begrenzt die Rateversuche', async () => {
     const attempts = Array.from({ length: 80 }, (_, i) => ({ result: 'fail', code: `c${i}` }));
-    const state = importCode(encodeSave(tamper({ ...base, toast: 'toast.clue.collected' }, { attempts })));
+    const state = await importCode(encodeSave(tamper({ ...base, toast: 'toast.clue.collected' }, { attempts })));
     expect(state.toast).toBeNull();
     expect(state.attempts).toHaveLength(50);
     expect(state.attempts.at(-1)?.code).toBe('c79');
@@ -238,14 +239,14 @@ describe('Validierung', () => {
 });
 
 describe('Leerlauf-Timer nach dem Laden', () => {
-  it('startet neu und setzt das Hilfe-Angebot zurück', () => {
+  it('startet neu und setzt das Hilfe-Angebot zurück', async () => {
     const s = missionStart();
     const old = { ...s, puzzle: { ...s.puzzle!, lastProgressAt: 1, offeredAtLevel: 2 } };
     saveLocal(old);
     const state = loadLocal(localStorage, NOW)!;
     expect(state.puzzle!.lastProgressAt).toBe(NOW);
     expect(state.puzzle!.offeredAtLevel).toBe(-1);
-    expect(importCode(exportCode(old), NOW).puzzle!.lastProgressAt).toBe(NOW);
+    expect((await importCode(await exportCode(old), NOW)).puzzle!.lastProgressAt).toBe(NOW);
   });
 });
 
@@ -309,9 +310,9 @@ describe('Grenzen gelten auch im Reducer', () => {
     expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'fail']);
   });
 
-  it('übernimmt keinen Klartext aus Rateversuchen, auch nicht aus manipulierten Codes', () => {
+  it('übernimmt keinen Klartext aus Rateversuchen, auch nicht aus manipulierten Codes', async () => {
     const attempts = [{ candidate: 'MeinEchtesPasswort', key: 'MeinEchtesPasswort', result: 'fail', code: 'generic' }];
-    const state = importCode(encodeSave(tamper(desktopStart(), { attempts })));
+    const state = await importCode(encodeSave(tamper(desktopStart(), { attempts })));
     expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
   });
 });
@@ -319,25 +320,25 @@ describe('Grenzen gelten auch im Reducer', () => {
 describe('Login-Versuche ohne Klartext (R6)', () => {
   const secret = 'MeinGeheimesPasswort77';
 
-  it('speichert weder im Speicher noch im Export-Code den Klartext, erkennt aber Wiederholungen', () => {
+  it('speichert weder im Speicher noch im Export-Code den Klartext, erkennt aber Wiederholungen', async () => {
     let s = reducer(missionStart(), { type: 'attemptPassword', candidate: secret, now: 1 });
     s = reducer(s, { type: 'attemptPassword', candidate: secret, now: 1 });
     expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'repeat']);
     saveLocal(s);
     expect(localStorage.getItem(STORAGE_KEY)).not.toContain(secret);
-    const code = exportCode(s);
-    expect(JSON.stringify(decodeSave(code))).not.toContain(secret);
-    expect(JSON.stringify(decodeSave(code))).toContain('generic');
+    const code = await exportCode(s);
+    expect(JSON.stringify(await decodeCode(code))).not.toContain(secret);
+    expect(JSON.stringify(await decodeCode(code))).toContain('generic');
   });
 
-  it('migriert Stände der Version 2 und entfernt dabei den Klartext', () => {
+  it('migriert Stände der Version 2 und entfernt dabei den Klartext', async () => {
     const v2 = {
       ...serialize(desktopStart()),
       version: 2,
       attempts: [{ candidate: secret, result: 'fail', code: 'generic' }],
     };
-    const state = importCode(encodeSave(v2), NOW);
-    expect(state.version).toBe(3);
+    const state = await importCode(encodeSave(v2), NOW);
+    expect(state.version).toBe(4);
     expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
     expect(JSON.stringify(serialize(state))).not.toContain(secret);
   });
@@ -358,5 +359,42 @@ describe('Verworfene Spielstände', () => {
     saveLocal(desktopStart());
     expect(loadLocalResult(localStorage, NOW).rejected).toBe(false);
     expect(readBackup()).toBeNull();
+  });
+});
+
+describe('Terminal-Verlauf (Speicherversion 4)', () => {
+  const withHistory = () =>
+    reducer(reducer(atTerminal(), { type: 'terminalRun', raw: 'help', now: 1 }), { type: 'terminalRun', raw: 'whoamu', now: 1 });
+
+  it('übersteht das Neuladen aus localStorage', () => {
+    const s = withHistory();
+    expect(s.terminal.lines.length).toBeGreaterThan(3);
+    saveLocal(s);
+    expect(loadLocal(localStorage, NOW)!.terminal).toEqual(s.terminal);
+  });
+
+  it('steht nicht im Export-Code; nach dem Import gilt der Anfangswert', async () => {
+    const s = withHistory();
+    const code = await exportCode(s);
+    expect(await decodeCode(code)).not.toHaveProperty('terminal');
+    expect((await importCode(code, NOW)).terminal).toEqual(initialTerminal());
+  });
+
+  it('migriert Stände der Version 3 mit dem Anfangswert', () => {
+    const v3 = { ...serialize(desktopStart()), version: 3 } as Record<string, unknown>;
+    delete v3.terminal;
+    expect(restoreState(v3, NOW).terminal).toEqual(initialTerminal());
+  });
+
+  it('lehnt manipulierte Verlaufsdaten ab', () => {
+    const base = serialize(withHistory());
+    for (const terminal of [{ lines: [{ kind: 'x', key: 'a' }], history: [] }, { lines: 'no', history: [] }, { lines: [], history: [1] }]) {
+      expect(() => restoreState({ ...base, terminal }, NOW)).toThrow(InvalidCodeError);
+    }
+  });
+
+  it('begrenzt zu lange Verläufe beim Laden', () => {
+    const lines = Array.from({ length: 400 }, () => ({ kind: 'out', key: 'welcome' }));
+    expect(restoreState({ ...serialize(desktopStart()), terminal: { lines, history: [] } }, NOW).terminal.lines).toHaveLength(200);
   });
 });

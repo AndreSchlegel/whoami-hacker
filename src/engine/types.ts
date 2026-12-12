@@ -96,7 +96,20 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+
+/** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
+export interface TermLine {
+  kind: 'in' | 'out' | 'err';
+  key: string;
+  params?: Record<string, string>;
+}
+
+export interface TerminalState {
+  lines: TermLine[];
+  /** Eingegebene Befehle (für Pfeil hoch/runter); `clear` leert sie nicht. */
+  history: string[];
+}
 
 export interface GameState {
   version: number;
@@ -127,6 +140,8 @@ export interface GameState {
   overlay: string | null;
   tip: string | null;
   puzzle: PuzzleState | null;
+  /** Terminal-Verlauf. Wird lokal gespeichert, aber nicht in den Export-Code übernommen. */
+  terminal: TerminalState;
   /** Kurze Rückmeldung (z. B. „Hinweis gesammelt“). */
   toast: string | null;
   counter: number;
