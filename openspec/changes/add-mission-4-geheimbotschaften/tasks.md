@@ -108,7 +108,9 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-4-frage
   - Spoiler-Liste um die Marker aus `uebergabe.ts` ergänzt
   - Links nur aus `ALLOWED_HOSTS`, jeder Link vor Aufnahme nach `docs/ENZYKLOPAEDIE-PFLEGE.md` auf Inhalt und Zielgruppe geprüft und mit Prüfdatum eingetragen
 
-  Prüfung: Lexikon-Tests grün (Aufbau, 80–150 Wörter Kurzerklärung, Whitelist, Spoiler). Erreichbarkeit der Kandidaten am 2026-12-12 per Abruf geprüft (design.md A10). Offen ist eine Kinderquelle zu Hashes.
+  Prüfung: Lexikon-Tests grün (Aufbau, 80–150 Wörter Kurzerklärung, Whitelist, Spoiler). Erreichbarkeit der Kandidaten am 2026-12-12 per Abruf geprüft (design.md A10).
+
+  Nachtrag 2026-12-13 (Orchestrator): Alle Links der Mission-4-Artikel per Abruf geprüft, alle HTTP 200. Geprüft wurden Wikipedia „Prüfsumme“, „Hashfunktion“ und „Kryptographische Hashfunktion“, Klexikon „Geheimschrift“, Internet-ABC „Phishing“ und „Cybergrooming“ sowie die BSI-Seite zu Phishing. Einen Kinderartikel speziell zu Hashes gibt es bei Internet-ABC und Klexikon nicht (404). Kinderquelle im Artikel „Hashes und Prüfsummen“ ist deshalb Internet-ABC „Passwort“ (statt „E-Mail“), passend zu gehashten Passwörtern. `checkedAt` ist entsprechend auf 2026-12-13 gesetzt.
 
 ## 5. Oberfläche (`src/ui`)
 

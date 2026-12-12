@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
-import { caesarShift, frequencies, fileText, practiceChecksum } from '../../logic/crypto';
+import { caesarShift, practiceChecksum } from '../../logic/crypto';
 import { displayPath, findNode, visiblePath } from '../../logic/fs';
 import { renderTermLine } from '../../logic/terminal';
 import { SECRET_MASK } from '../../logic/cryptoCommands';
@@ -62,9 +62,15 @@ function FileSelect({ files, value, onChange }: { files: LabFile[]; value: strin
 }
 
 /** Verschiebung als Drehfeld (`spinbutton`): Pfeiltasten, Bild-Tasten, Pos1 = 0, Ende = 25. Kein Freitext. */
-function ShiftSpinner({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+function ShiftSpinner({ value, onChange, onEnter }: { value: number; onChange: (n: number) => void; onEnter: () => void }) {
   const set = (n: number) => onChange(((n % 26) + 26) % 26);
   const onKey = (e: KeyboardEvent) => {
+    // Enter wendet an (Spec: „Pfeiltasten … und Enter“, Review Kann 4).
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onEnter();
+      return;
+    }
     const next =
       e.key === 'ArrowUp' || e.key === 'ArrowRight' ? value + 1
       : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? value - 1
@@ -82,7 +88,7 @@ function ShiftSpinner({ value, onChange }: { value: number; onChange: (n: number
       <button type="button" className="btn small" aria-label={ui('krypto.shiftDown')} onClick={() => set(value - 1)}>
         −
       </button>
-      <div role="spinbutton" tabIndex={0} aria-label={ui('krypto.shift')} aria-valuemin={0} aria-valuemax={25} aria-valuenow={value} className="krypto-spin-value mono" onKeyDown={onKey}>
+      <div role="spinbutton" tabIndex={0} aria-label={ui('krypto.shift')} aria-valuemin={0} aria-valuemax={25} aria-valuenow={value} aria-valuetext={`${value}, ${ui('krypto.mapping', { a: 'A', b: LETTERS[value] })}`} className="krypto-spin-value mono" onKeyDown={onKey}>
         {value}
       </div>
       <button type="button" className="btn small" aria-label={ui('krypto.shiftUp')} onClick={() => set(value + 1)}>
@@ -168,6 +174,7 @@ export function KryptolaborApp() {
   const blobFiles = labFiles(state, 'blob');
   const [cipherId, setCipherId] = useState('');
   const [blobId, setBlobId] = useState('');
+  const [keyId, setKeyId] = useState('');
   const [shift, setShift] = useState(0);
   const [expected, setExpected] = useState('');
   const [demo, setDemo] = useState(0);
@@ -176,6 +183,9 @@ export function KryptolaborApp() {
 
   const cipher = cipherFiles.find((f) => f.id === cipherId) ?? cipherFiles[0];
   const blob = blobFiles.find((f) => f.id === blobId) ?? blobFiles[0];
+  // Reiter „Schlüssel“: nur geprüfte Dateien, eigene Auswahl (Review Kann 6).
+  const keyFiles = blobFiles.filter((f) => state.crypto?.verified.includes(f.id));
+  const keyFile = keyFiles.find((f) => f.id === keyId) ?? keyFiles[0];
   const cipherNode = cipher ? findNode(host.root, cipher.path) : undefined;
   const firstLine = cipherNode?.lines?.[0]?.text ?? '';
   const boardSum = state.clues.includes(CLUE_CHECKSUM) ? (CLUES[CLUE_CHECKSUM]?.label.match(/[0-9A-F]{4}-[0-9A-F]{4}/)?.[0] ?? null) : null;
@@ -192,7 +202,7 @@ export function KryptolaborApp() {
             <div className="krypto-caesar">
               <Wheel shift={shift} />
               <div>
-                <ShiftSpinner value={shift} onChange={setShift} />
+                <ShiftSpinner value={shift} onChange={setShift} onEnter={() => cipher && run(`caesar ${shift} ${cipher.arg}`)} />
                 <p>{ui('krypto.mapping', { a: 'A', b: LETTERS[shift] })}</p>
                 {user && cipher && (
                   <p className="krypto-preview">
@@ -212,7 +222,8 @@ export function KryptolaborApp() {
           </div>
         );
       case 'freq': {
-        const rows = shown?.cmd.startsWith('haeufigkeit ') && cipherNode ? frequencies(fileText(cipherNode)).slice(0, 6) : [];
+        // Tabelle aus der eigenen Ausgabe, nicht aus der aktuellen Auswahl (Review Kann 5).
+        const rows = (shown?.lines ?? []).filter((l) => l.key === 'freq.row').map((l) => ({ letter: l.params?.letter ?? '', count: Number(l.params?.count) || 0 }));
         const max = rows[0]?.count ?? 1;
         return (
           <div className="krypto-panel">
@@ -309,11 +320,11 @@ export function KryptolaborApp() {
         return (
           <div className="krypto-panel">
             <p>{ui('krypto.key.compare')}</p>
-            <FileSelect files={blobFiles} value={blob?.id ?? ''} onChange={setBlobId} />
+            <FileSelect files={keyFiles} value={keyFile?.id ?? ''} onChange={setKeyId} />
             <p className="mono">{hasKey ? ui('krypto.key.label', { mask: SECRET_MASK }) : ui('krypto.key.none')}</p>
             {hasKey && (
               <div className="krypto-actions">
-                <button type="button" className="btn primary" disabled={!blob} onClick={() => blob && run(`entschluessele ${blob.arg} ${SECRET_MASK}`)}>
+                <button type="button" className="btn primary" disabled={!keyFile} onClick={() => keyFile && run(`entschluessele ${keyFile.arg} ${SECRET_MASK}`)}>
                   {ui('krypto.key.use')}
                 </button>
               </div>

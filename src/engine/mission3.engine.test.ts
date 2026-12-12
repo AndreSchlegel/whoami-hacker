@@ -148,7 +148,7 @@ describe('2.5 Spielstand v8', () => {
     expect(BEATS[s.beat].id).toBe('m2-glow');
   });
 
-  it('Migration v7 → v8 ergänzt net: null', () => {
+  it('Migration v7 → aktuell ergänzt net: null', () => {
     const m = migrate(structuredClone(SAVE_V7_MELDEN));
     expect(m.version).toBe(9);
     expect(m.net).toBeNull();

@@ -586,3 +586,41 @@ describe('Review Kann 1 und 8: Postfach', () => {
     expect(current!.puzzle?.fails).toBe(1);
   });
 });
+
+describe('Review Kann 4–7: Labor und Postfach', () => {
+  it('Drehfeld: Enter wendet an, aria-valuetext nennt die Zuordnung', async () => {
+    const { user } = setup(<KryptolaborApp />, accepted());
+    const spin = screen.getByRole('spinbutton', { name: 'Verschiebung' });
+    spin.focus();
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(spin).toHaveAttribute('aria-valuetext', '3, A wird zu D');
+    await user.keyboard('{Enter}');
+    expect(current!.terminal.history).toEqual(['caesar 3 ~/Uebergabe/notiz-technik-ag.txt']);
+  });
+
+  it('Häufigkeit: Tabelle bleibt beim ausgeführten Befehl, auch nach einem Dateiwechsel', async () => {
+    const s = M4_STEPS.challenge(atBericht());
+    const { user } = setup(<KryptolaborApp />, s);
+    await user.click(screen.getByRole('tab', { name: 'Häufigkeit' }));
+    await user.click(screen.getByRole('button', { name: 'Buchstaben zählen' }));
+    const first = () => within(screen.getByRole('table', { name: 'Häufigste Buchstaben' })).getAllByRole('row')[1].textContent;
+    const before = first();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Datei' }), 'gruss');
+    expect(first()).toBe(before);
+  });
+
+  it('Reiter „Schlüssel“ zeigt nur geprüfte Dateien', async () => {
+    const { user } = setup(<KryptolaborApp />, M4_STEPS.key(atKey()));
+    await user.click(screen.getByRole('tab', { name: 'Schlüssel' }));
+    const options = within(screen.getByRole('combobox', { name: 'Datei' })).getAllByRole('option').map((o) => o.textContent);
+    expect(options).toEqual(['~/Uebergabe/webseite-backup.kiste']);
+  });
+
+  it('Postfach: Öffnen setzt den Fokus auf die Überschrift der Detailansicht', async () => {
+    const { user } = setup(<MailApp />, atPostfach());
+    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    await user.click(screen.getByRole('button', { name: /Webspeicher/ }));
+    await frame();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: /Webspeicher/ }));
+  });
+});

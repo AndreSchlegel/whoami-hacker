@@ -30,7 +30,7 @@ export const verschluesselung: EncyclopediaArticle = {
       label: 'Geheimschrift',
       source: 'Klexikon',
       audience: 'kinder',
-      checkedAt: '2026-12-12',
+      checkedAt: '2026-12-13',
     },
     {
       url: 'https://de.wikipedia.org/wiki/Caesar-Verschl%C3%BCsselung',

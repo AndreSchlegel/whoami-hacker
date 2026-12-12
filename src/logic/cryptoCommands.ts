@@ -232,6 +232,8 @@ const CRYPTO_VALUE_CHECKS: Record<string, (v: string) => boolean> = {
   shift: (v) => SHIFT.test(v),
   a: (v) => SHIFT.test(v),
   b: (v) => SHIFT.test(v),
+  // Zeilennummer streng als Dezimalzahl (nicht „1e0“ oder „0x1“, Review Kann 14).
+  n: (v) => /^(?:0|[1-9]\d?)$/.test(v),
   letter: (v) => /^[A-Z]$/.test(v),
   count: (v) => /^\d{1,4}$/.test(v),
   sum: (v) => CHECKSUM_FORMAT.test(v),

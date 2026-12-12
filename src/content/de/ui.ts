@@ -705,7 +705,7 @@ export const UI = {
   'mail.kiste.linkTarget': 'Das Linkziel ist: {target}',
   'mail.kiste.open': 'Öffnen',
   'mail.kiste.attachment': 'Anhang: {name}',
-  'mail.kiste.blocked': 'Gesperrt: Links und Anhänge öffnest du hier nicht. Prüfen reicht.',
+  'mail.kiste.blocked': 'Gesperrt: Links und Anhänge öffnest du hier nicht. Nutz „Linkziel zeigen“.',
   'mail.kiste.mark': 'Als Phishing markieren',
   'mail.kiste.isMarked': 'Als Phishing markiert',
   'mail.kiste.live': 'Meldung',

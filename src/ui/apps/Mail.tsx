@@ -62,6 +62,7 @@ function KisteInbox() {
   const [linkShown, setLinkShown] = useState<string | null>(null);
   const [live, setLive] = useState('');
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const marked = state.crypto?.marked ?? [];
   const mail = mails.find((m) => m.id === openId) ?? null;
   const isMarked = mail ? marked.includes(mail.id) : false;
@@ -71,6 +72,8 @@ function KisteInbox() {
     setOpenId(id);
     setLinkShown(null);
     setLive('');
+    // Fokus in die Detailansicht, damit niemand durch die ganze Liste tabben muss (Review Kann 7).
+    requestAnimationFrame(() => headingRef.current?.focus());
   };
   const back = () => {
     const id = openId;
@@ -122,7 +125,7 @@ function KisteInbox() {
       </div>
       {mail && (
         <article className="mail-view" onKeyDown={onKey} aria-label={mail.subject}>
-          <h3>{mail.subject}</h3>
+          <h3 ref={headingRef} tabIndex={-1}>{mail.subject}</h3>
           <p className="muted mail-address">{ui('mail.kiste.from', { name: mail.fromName, address: mail.fromAddress })}</p>
           <p className="pre">{mail.body}</p>
           {mail.link && (

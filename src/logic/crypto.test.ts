@@ -372,3 +372,9 @@ describe('3.8 Postfach je Stil', () => {
     expect(isPhishingDone('user', [])).toBe(false);
   });
 });
+
+describe('Review Kann 14: Zeilennummer streng', () => {
+  it.each(['1e0', '0x1', '01', '-1', ' 1'])('n = „%s“ wird verworfen', (n) => {
+    expect(sanitizeTermLine({ kind: 'out', key: 'caesar.line', params: { host: 'kiste-pc', file: UEBERGABE_PATHS.notiz, n, shift: '3' } })).toBeNull();
+  });
+});

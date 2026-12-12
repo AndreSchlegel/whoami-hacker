@@ -211,7 +211,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Erstens die Absenderadresse: Passt sie wirklich zum Namen davor? Zweitens das Linkziel: Wohin führt der Link, nicht was steht dort? Drittens Druck oder Geschenk, etwa „nur heute“ oder „sofort, sonst ist alles weg“. Viertens eine Frage nach Passwort, Code oder Geld, die ein echter Dienst nie per Mail stellt. Ein einzelnes Zeichen reicht nicht, mehrere zusammen schon.',
     deep:
-      'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme einzudringen (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
+      'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Am Handy drückst du lange auf den Link, statt ihn anzutippen. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme einzudringen (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
     realLife: [
       'Klick bei verdächtigen Mails auf nichts und öffne keine Anhänge.',
       'Gib dein Passwort nur auf der Seite ein, die du selbst aufgerufen hast, nie über einen Link aus einer Mail.',

@@ -313,7 +313,7 @@ export const TEXTS = {
     root: 'Die Notiz nennt eine Prüfsumme. Echt ist, was zur Notiz passt.',
   },
   'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier im Postfach der Kiste alles, was Phishing ist.',
-  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck. Deshalb fragt dich kein echter Dienst per Mail danach.',
+  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck. Ein echter Dienst braucht deins nie per Mail.',
   'nyx.m4.grenze': 'Herr Okafor fragt, ob man gegen die Absender:innen etwas tun kann. Was schlagen wir vor?',
   'choice.m4-grenze-lahmlegen': 'Die Phishing-Seite lahmlegen',
   'choice.m4-grenze-melden': 'Die Seite der Stelle melden, die sie abschalten kann',
@@ -331,10 +331,10 @@ export const TEXTS = {
     admin: 'Bei modernen Verfahren ist der Weg öffentlich, nur der Schlüssel ist geheim. Den hat Herr Okafor im Tresor.',
   },
   'nyx.m4.schluessel': 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
-  'choice.m4-schluessel-mail': 'Er schreibt ihn in dieselbe Mail wie das Backup',
+  'choice.m4-schluessel-mail': 'Er mailt ihn uns',
   'choice.m4-schluessel-telefon': 'Er liest ihn Nyx am Telefon vor',
   'choice.m4-schluessel-alle': 'Wir probieren alle Schlüssel durch',
-  'kiwi.m4.schluessel.mail': 'Wer diese Mail abfängt, hätte dann Datei und Schlüssel zusammen.',
+  'kiwi.m4.schluessel.mail': 'Wer die Mails der Kiste abfängt, hätte dann den Schlüssel. Sicherer ist ein zweiter Weg.',
   'kiwi.m4.schluessel.alle': 'Bei Caesar sind es 25. Hier sind es mehr, als es Sandkörner auf der Erde gibt.',
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
@@ -382,7 +382,7 @@ export const TEXTS = {
 
   // ── Check für dich (Mission 4, eigenes Postfach, nichts wird gespeichert) ──
   'check.botschaften.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Postfächer liest du nie. Dein eigenes schaust du mit einer erwachsenen Person an.',
-  'check.botschaften.absender': 'Such dir eine Mail, die Druck macht oder etwas verspricht. Lies die volle Absenderadresse. Halte die Maus über den Link, ohne zu klicken.',
+  'check.botschaften.absender': 'Such dir eine Mail, die Druck macht oder etwas verspricht. Lies die volle Absenderadresse. Zeig das Linkziel an, ohne zu klicken: Maus darüber, am Handy lange drücken.',
   'check.botschaften.passwort': 'Kein echter Dienst fragt per Mail nach deinem Passwort.',
   'check.botschaften.geklickt': 'Doch geklickt? Sag es gleich einer erwachsenen Person und ändert gemeinsam das Passwort. Das ist kein Grund für Ärger.',
   'check.botschaften.seen': 'Ich habe mir eine Mail angesehen und nichts angeklickt.',
