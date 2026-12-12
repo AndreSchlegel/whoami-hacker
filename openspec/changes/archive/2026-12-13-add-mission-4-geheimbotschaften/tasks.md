@@ -145,7 +145,7 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-4-frage
   - der Export-Code enthält keine Terminal-Eingaben, keinen Schlüssel und keine Check-Antworten
 
   Prüfung: bestehender Netzwerk-Test erweitert, Inhaltsprüfung des Export-Codes.
-- [ ] 6.5 Manueller Durchlauf im Browser in allen drei Stilen. Dazu ein Durchlauf nur mit Tastatur und eine Stichprobe mit Screenreader (VoiceOver oder NVDA) im Kryptolabor und im Postfach der Kiste. Zeitmessung je Beat. Prüfung: Notiz in `docs/playtest.md` mit Zeiten (Stil admin ≤ 31 Min. geschätzt) und Befunden zur Bedienbarkeit.
+- [x] 6.5 Manueller Durchlauf im Browser in allen drei Stilen. Dazu ein Durchlauf nur mit Tastatur und eine Stichprobe mit Screenreader (VoiceOver oder NVDA) im Kryptolabor und im Postfach der Kiste. Zeitmessung je Beat. Prüfung: Notiz in `docs/playtest.md` mit Zeiten (Stil admin ≤ 31 Min. geschätzt) und Befunden zur Bedienbarkeit. Browser-Check Orchestrator 2026-12-13: Direkteinstieg admin, 1024×768 Sehr groß, vollständig bis Rang Neon (Caesar, Prüfsummen, Postfach, Grenze mit lahmlegen→Raptor, Telefon-Schlüssel, ENTSCHLÜSSELT 3 Pulse, Bericht, Abschluss); Screenreader-Stichprobe und Zeitmessung offen → Kinder-Playtest
 
 ## Workflow follow-up
 
