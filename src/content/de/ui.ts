@@ -194,7 +194,7 @@ export const UI = {
   'rank.text.1': 'Du hast den Aufnahmetest von NEON bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
   'rank.text.2': 'Du hast der AG geholfen und dabei jede Grenze geachtet. Aus dem Funken ist ein Leuchten geworden: Glow.',
   'rank.text.3': 'Du hast der Kiste geholfen und nur angefasst, was im Auftrag stand. Aus dem Leuchten ist eine Flamme geworden: Flare.',
-  'rank.text.4': 'Du hast Nyx geprüft, ein Passwort getestet, ein Schummel-Programm gestoppt, ein Netz repariert und Geheimbotschaften gelesen. Aus der Flamme ist Neon geworden.',
+  'rank.text.4': 'Du hast Nyx geprüft, ein Passwort getestet, ein Schummel-Programm gestoppt, ein Netz repariert und Geheimbotschaften gelesen.',
   'rank.new': 'Neu für dich',
 
   // ── Rangübersicht (Capability `progression`) ──
@@ -233,8 +233,7 @@ export const UI = {
   'end.title.3': 'Mission 3 geschafft 🎉',
   'end.title.4': 'Mission 4 geschafft: Rang Neon 🎉',
   'end.pause': 'Du kannst jetzt in Ruhe eine Pause machen. Es gibt keinen Countdown und nichts verfällt.',
-  'end.note.4':
-    'Das ist das Ende der Geschichte bis hierhin. Über „Mission wählen“ kannst du jede Mission noch einmal spielen, auch in einem anderen Stil. Ob und wann neue Missionen kommen, steht nicht fest, und du verpasst nichts.',
+  'end.note.4': 'Über „Mission wählen“ spielst du jede Mission noch einmal, auch in einem anderen Stil.',
   'end.back': 'Zum Laptop zurück',
 
   // ── Apps: Browser, Chat, Handbuch, Mail ──

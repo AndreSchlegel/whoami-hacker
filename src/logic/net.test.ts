@@ -323,8 +323,8 @@ describe('Vertrag NET_LINE_KEYS (Review Kann 6)', () => {
   });
 });
 
-describe('3.10 keine Netzwerk-APIs in src/logic und src/ui', () => {
-  const FORBIDDEN = /\b(fetch|XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource|sendBeacon)\s*\(|new\s+(XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource)\b/;
+describe('3.10 keine Netzwerk-APIs in src/logic und src/ui (Mission 4: auch kein crypto.subtle)', () => {
+  const FORBIDDEN = /\b(fetch|XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource|sendBeacon)\s*\(|new\s+(XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource)\b|\bcrypto\s*\.\s*subtle\b/;
   const sources = import.meta.glob<string>(['/src/logic/**/*.{ts,tsx}', '/src/ui/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
     query: '?raw',
     import: 'default',
@@ -341,5 +341,7 @@ describe('3.10 keine Netzwerk-APIs in src/logic und src/ui', () => {
     expect(FORBIDDEN.test("await fetch('https://example.com')")).toBe(true);
     expect(FORBIDDEN.test('new WebSocket(url)')).toBe(true);
     expect(FORBIDDEN.test('navigator.sendBeacon(u)')).toBe(true);
+    expect(FORBIDDEN.test('await crypto.subtle.digest("SHA-256", data)')).toBe(true);
+    expect(FORBIDDEN.test('window.crypto.subtle')).toBe(true);
   });
 });

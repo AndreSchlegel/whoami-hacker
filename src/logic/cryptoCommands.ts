@@ -125,9 +125,11 @@ function entschluessele(args: string[], env: CryptoEnv): CryptoOutput {
   if (!fileInput || !keyInput) return usage('entschluessele');
   const f = fileArg(env, fileInput);
   if (!f.ok) return f.out;
-  if (!f.node.blob?.encrypted) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
+  // Erfundene .kiste-Dateien: erst die Prüfsumme (auch die gefälschte Datei landet hier), dann der Schlüssel.
+  if (!f.node.blob) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
   const def = cryptoFileByPath(f.path);
   if (!def || !env.crypto.verified.includes(def.id)) return { lines: [err('decrypt.unverified')], events: def ? [EV.decryptUnverified(def.id)] : [] };
+  if (!f.node.blob.encrypted) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
   let key = keyInput;
   if (key === SECRET_MASK) {
     if (!env.clues.includes(CLUE_KEY)) return { lines: [err('decrypt.noCard')], events: [] };

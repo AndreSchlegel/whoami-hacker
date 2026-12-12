@@ -30,9 +30,8 @@ export const RANK_INFO: RankInfo[] = [
     milestone: 'rank.milestone.4',
     unlocks: [
       'Die App „Kryptolabor“',
-      'Die Befehle caesar und haeufigkeit für Geheimschriften',
-      'Der Befehl pruefsumme für Fingerabdrücke von Dateien',
-      'Der Befehl entschluessele für Dateien mit Schlüssel',
+      'Die Befehle caesar und haeufigkeit',
+      'Die Befehle pruefsumme und entschluessele',
     ],
   },
 ];

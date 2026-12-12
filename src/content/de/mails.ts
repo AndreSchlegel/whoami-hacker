@@ -68,7 +68,7 @@ export const MAILS: Record<string, MailDef> = {
     body: {
       user: 'Hi {name}! Herr Okafor aus der Kiste braucht wieder Hilfe. Die Technik-AG hat ihm verschlüsselte Dateien hinterlassen, und seltsame Mails kommen an. Die Erlaubnis steht unten.',
       admin:
-        'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDie Erlaubnis steht unten.',
+        'Hi {name}!\n\nHerr Okafor schreibt wieder: „Die Technik-AG hat sich aufgelöst und mir eine verschlüsselte Notiz und das Backup unserer Webseite hinterlassen. Dazu kommen seltsame Mails.“\n\nDie Erlaubnis steht unten.',
       root:
         'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDer Scope steht unten.',
     },
