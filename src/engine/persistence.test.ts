@@ -1,7 +1,7 @@
 import { BEATS } from '../content/de/story';
 import type { TextKey } from '../content/de/texts';
 import { InvalidCodeError, decodeCode, encodeSave } from '../logic/saveCodec';
-import { atExport, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
+import { atAbschluss, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
   MAX_CODE_LENGTH,
   clearLocal,
@@ -19,6 +19,7 @@ import {
 } from './persistence';
 import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
+import { SAVE_V4_ENDE, SAVE_V4_EXPORT } from './fixtures/saveV4';
 import { createReducer, initialState } from './reducer';
 import type { Beat, GameState } from './types';
 
@@ -40,18 +41,18 @@ const tamper = (s: GameState, patch: Record<string, unknown>) => ({ ...serialize
 beforeEach(() => localStorage.clear());
 
 describe('Import aus einem Overlay-Beat (M1)', () => {
-  it('bleibt nach dem Import im Export-Overlay nicht hängen', async () => {
-    const s = atExport();
+  it('bleibt nach dem Import im Abschluss-Overlay nicht hängen', async () => {
+    const s = atAbschluss();
     const imported = await importCode(await exportCode(s), NOW);
-    expect(imported.overlay).toBe('export');
+    expect(imported.overlay).toBe('rank-1');
     const after = close(imported);
-    expect(after.overlay).toBe('end');
-    expect(BEATS[after.beat].id).toBe('ende');
+    expect(after.overlay).toBeNull();
+    expect(BEATS[after.beat].id).toBe('m13-spark');
   });
 
   it('stellt ein fehlendes Overlay des aktiven Beats wieder her', () => {
-    const s = { ...atExport(), overlay: null };
-    expect(restoreState(serialize(s), NOW).overlay).toBe('export');
+    const s = { ...atAbschluss(), overlay: null };
+    expect(restoreState(serialize(s), NOW).overlay).toBe('rank-1');
   });
 
   it('lässt ein Overlay in Ruhe, wenn der Beat es nicht braucht', async () => {
@@ -60,12 +61,44 @@ describe('Import aus einem Overlay-Beat (M1)', () => {
   });
 });
 
+describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
+  it('zeigt Stände im alten Export-Overlay den Abschluss', () => {
+    const state = restoreState(SAVE_V4_EXPORT, NOW);
+    expect(state.version).toBe(5);
+    expect(BEATS[state.beat].id).toBe('m13-spark');
+    expect(state.overlay).toBe('rank-1');
+    expect(close(state).overlay).toBeNull();
+  });
+
+  it('lädt Stände im alten Ende-Overlay und beim Beat `ende` ohne Overlay', () => {
+    const wieder = restoreState(SAVE_V4_ENDE, NOW);
+    expect(BEATS[wieder.beat].id).toBe('m13-spark');
+    expect(wieder.overlay).toBe('rank-1');
+    const ohne = restoreState({ ...SAVE_V4_ENDE, overlay: null }, NOW);
+    expect(BEATS[ohne.beat].id).toBe('m13-spark');
+    expect(ohne.overlay).toBeNull();
+  });
+
+  it('lässt Stände im Rang-Overlay (noch nicht geschlossen) im Abschluss', () => {
+    const flags = SAVE_V4_EXPORT.flags.filter((f) => f !== 'overlay.closed:rank-1');
+    const state = restoreState({ ...SAVE_V4_EXPORT, beatId: 'm13-spark', overlay: 'rank-1', flags }, NOW);
+    expect(BEATS[state.beat].id).toBe('m13-spark');
+    expect(state.overlay).toBe('rank-1');
+  });
+
+  it('migriert auch den Import-Code mit altem Export-Overlay', async () => {
+    const code = encodeSave({ ...SAVE_V4_EXPORT } as never);
+    const state = await importCode(code, NOW);
+    expect(BEATS[state.beat].id).toBe('m13-spark');
+  });
+});
+
 describe('Speichern und Laden', () => {
   it('speichert die Beat-ID statt des Index', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(4);
+    expect(stored.version).toBe(5);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -102,7 +135,7 @@ describe('Migration', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V1));
     const state = loadLocal(localStorage, NOW)!;
     expect(state).not.toBeNull();
-    expect(state.version).toBe(4);
+    expect(state.version).toBe(5);
     expect(BEATS[state.beat].id).toBe(SAVE_V1_BEAT_ID);
     expect(state.name).toBe(SAVE_V1.name);
     expect(state.clues).toEqual(SAVE_V1.clues);
@@ -110,19 +143,19 @@ describe('Migration', () => {
   });
 
   it('nimmt Version-1-Codes an und ordnet den Beat über die ID zu', async () => {
-    const s = atExport();
+    const s = atAbschluss();
     const { beat, ...rest } = s;
-    // Index 16 = `m13-export` in der Beat-Liste der Version 1.
+    // Index 16 = `m13-export` in der Beat-Liste der Version 1; dieser Beat ist mit v5 im Abschluss aufgegangen.
     void beat;
-    const code = encodeSave({ ...rest, version: 1, beat: 16 });
+    const code = encodeSave({ ...rest, version: 1, beat: 16, overlay: 'export' });
     const state = await importCode(code, NOW);
-    expect(BEATS[state.beat].id).toBe('m13-export');
-    expect(state.overlay).toBe('export');
+    expect(BEATS[state.beat].id).toBe('m13-spark');
+    expect(state.overlay).toBe('rank-1');
   });
 
   it('ordnet Version-1-Indizes nach neuen Beats über die eingefrorene Liste zu', () => {
-    // Index 12 war `m10-report`, Index 17 `ende` – auch nachdem `m7-reallife` eingefügt wurde.
-    for (const [beat, id] of [[12, 'm10-report'], [17, 'ende']] as const) {
+    // Index 12 war `m10-report`, Index 17 `ende` (jetzt im Abschluss `m13-spark` aufgegangen) – auch nachdem `m7-reallife` eingefügt wurde.
+    for (const [beat, id] of [[12, 'm10-report'], [17, 'm13-spark']] as const) {
       const state = restoreState({ ...SAVE_V1, beat }, NOW);
       expect(BEATS[state.beat].id).toBe(id);
     }
@@ -136,7 +169,7 @@ describe('Migration', () => {
   });
 
   it('lehnt Stände aus einer neueren Version mit verständlicher Meldung ab', () => {
-    expect(() => migrate({ version: 5 })).toThrow(/neueren Version/);
+    expect(() => migrate({ version: 6 })).toThrow(/neueren Version/);
     expect(() => migrate({ version: 'x' })).toThrow(InvalidCodeError);
     expect(() => migrate(null)).toThrow(InvalidCodeError);
   });
@@ -150,17 +183,16 @@ describe('Migration', () => {
   });
 
   it('schaltet vom Ende in neue Beats weiter', () => {
-    let s = close(atExport());
-    s = close(s);
-    expect(BEATS[s.beat].id).toBe('ende');
+    const s = close(atAbschluss());
+    expect(BEATS[s.beat].id).toBe('m13-spark');
     const extended: Beat[] = [...BEATS, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
     const state = restoreState(serialize(s), NOW, extended);
     expect(extended[state.beat].id).toBe('m2-start');
   });
 
   it('bleibt am Ende, solange es keinen neuen Beat gibt', () => {
-    const s = close(close(atExport()));
-    expect(BEATS[restoreState(serialize(s), NOW).beat].id).toBe('ende');
+    const s = close(atAbschluss());
+    expect(BEATS[restoreState(serialize(s), NOW).beat].id).toBe('m13-spark');
   });
 });
 
@@ -340,7 +372,7 @@ describe('Login-Versuche ohne Klartext (R6)', () => {
       attempts: [{ candidate: secret, result: 'fail', code: 'generic' }],
     };
     const state = await importCode(encodeSave(v2), NOW);
-    expect(state.version).toBe(4);
+    expect(state.version).toBe(5);
     expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
     expect(JSON.stringify(serialize(state))).not.toContain(secret);
   });

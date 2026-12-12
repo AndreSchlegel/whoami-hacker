@@ -30,8 +30,20 @@ export function shouldOfferHint(style: Style, p: PuzzleState, now: number): bool
   return p.fails >= rule.fails || now - p.lastProgressAt >= rule.idleMs;
 }
 
-export function shouldSuggestStyle(style: Style, p: PuzzleState): boolean {
-  return style === 'root' && !p.styleSuggested && p.totalFails >= STYLE_SUGGESTION_FAILS;
+/** Wohin ein Stilwechsel-Angebot führt: root → admin, admin → user, user bekommt keins. */
+export const STYLE_SUGGESTION_TARGET: Partial<Record<Style, Style>> = { root: 'admin', admin: 'user' };
+
+/** Merker im Spielstand: Das Angebot für diesen Stil wurde schon gemacht (einmal pro Spielstand). */
+export const styleSuggestedFlag = (style: Style) => `style.suggested:${style}`;
+
+/**
+ * Stilwechsel einmalig anbieten: root nach 5 Fehlversuchen im Rätsel;
+ * admin nach 5 Fehlversuchen im Rätsel oder wenn alle drei Hinweise genutzt wurden.
+ */
+export function shouldSuggestStyle(style: Style, p: PuzzleState, flags: readonly string[] = []): boolean {
+  if (!STYLE_SUGGESTION_TARGET[style] || p.styleSuggested || flags.includes(styleSuggestedFlag(style))) return false;
+  if (p.totalFails >= STYLE_SUGGESTION_FAILS) return true;
+  return style === 'admin' && p.level >= MAX_HINT_LEVEL;
 }
 
 export function requestHint(p: PuzzleState, now: number): PuzzleState {

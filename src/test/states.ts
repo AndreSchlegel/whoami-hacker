@@ -54,9 +54,9 @@ export function atTerminal(settings: Partial<Settings> = {}): GameState {
   return go(s, close);
 }
 
-/** Export-Overlay offen (Beat `m13-export`): hier zeigt das Spiel den Code an. */
-export function atExport(settings: Partial<Settings> = {}): GameState {
-  let s = go(atTerminal(settings), emit('terminal:whoami'), close);
-  if (s.overlay !== 'export') throw new Error(`Erwartet Export-Overlay, war ${s.overlay}`);
+/** Abschluss-Overlay offen (Beat `m13-spark`, Overlay `rank-1`): Rang, Freischaltungen, Export-Code und Pause. */
+export function atAbschluss(settings: Partial<Settings> = {}): GameState {
+  const s = go(atTerminal(settings), emit('terminal:whoami'));
+  if (s.overlay !== 'rank-1') throw new Error(`Erwartet Abschluss-Overlay, war ${s.overlay}`);
   return s;
 }

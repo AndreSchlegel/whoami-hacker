@@ -166,6 +166,9 @@ export const TEXTS = {
   'hint.offer.no': 'Nein danke',
   'hint.style.offer': 'Das ist gerade knifflig. Willst du auf den Spielstil „admin“ wechseln? Dann gibt es mehr Hilfe – dein Fortschritt bleibt.',
   'hint.style.yes': 'Ja, wechseln',
+  'hint.style.offer.admin':
+    'Das ist gerade knifflig. Wenn du magst, kannst du auf den Spielstil „user“ wechseln: kürzere Texte und mehr Tipps. Der Stil ist nur eine Vorliebe, keine Prüfung – du kannst jederzeit zurückwechseln und dein Fortschritt bleibt.',
+  'hint.style.yes.admin': 'Ja, zu „user“ wechseln',
   'hint.style.no': 'Nein, ich bleib dran',
 } as const satisfies Record<string, TextDef>;
 
