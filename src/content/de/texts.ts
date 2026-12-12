@@ -170,7 +170,10 @@ export const TEXTS = {
     root: 'root-Challenge: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, und grep ist jetzt frei.',
   },
   'nyx.m2.challenge.ok': 'Stark gefiltert! Diese Zeile startet den systemhelper bei jedem Hochfahren, das kommt in den Bericht.',
-  'nyx.m2.bericht.ok': 'Sauber gemeldet. Frau Demir kümmert sich jetzt mit der AG um alles Weitere. Im Bericht wartet noch ein kurzer Check für dich.',
+  'nyx.m2.bericht.ok': {
+    user: 'Sauber gemeldet, Frau Demir kümmert sich jetzt. Im Bericht wartet noch ein kurzer Check für dich.',
+    admin: 'Sauber gemeldet. Frau Demir kümmert sich jetzt mit der AG um alles Weitere. Im Bericht wartet noch ein kurzer Check für dich.',
+  },
   'nyx.m2.ende': 'Starke Arbeit, {name}. Du hast geholfen, ohne eine Grenze zu überschreiten.',
 
   // ── Bericht an Frau Demir (ReportDef `ag`) ──
@@ -194,7 +197,10 @@ export const TEXTS = {
   'bericht.ag.fb.einstellungen': 'In .einstellungen stehen normale Einstellungen; nur ein Eintrag darin gehört zu SkinGen.',
   'bericht.ag.fb.alt': 'Langsam wurde der Laptop erst mit SkinGen, sein Alter ist nicht das Problem.',
   'bericht.ag.fb.laptop': 'Ein neuer Laptop hilft nicht, wenn wieder so ein Programm draufkommt.',
-  'bericht.ag.fb.loeschen': 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
+  'bericht.ag.fb.loeschen': {
+    user: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG.',
+    admin: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
+  },
   'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
   'bericht.ag.done': '✔ Bericht an Frau Demir gesendet.',
   'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die Passwörter und lassen SkinGen entfernen.',

@@ -84,7 +84,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Dateien & Pfade',
     core: 'Dateien liegen in Ordnern, und ein Pfad beschreibt den Weg dorthin.',
     short:
-      'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit ls, was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher. Die App „Dateien“ zeigt dasselbe als Bild.',
+      'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit ls, was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher, und die App „Dateien“ zeigt dasselbe als Bild.',
     deep:
       'Absolute Pfade beginnen mit / und gelten von überall. Relative Pfade gehen vom Ordner aus, in dem du gerade bist. Mit der Tab-Taste vervollständigt das Terminal Namen, deshalb tippen Profis selten einen Namen ganz aus.',
   },
