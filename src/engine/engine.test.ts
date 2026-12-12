@@ -105,6 +105,8 @@ describe('Story-Engine', () => {
     let s = start();
     s = run(s, { type: 'hintRequest', now: T }, { type: 'hintOffered' }, { type: 'styleSuggested' });
     expect(s.puzzle).toMatchObject({ level: 1, offeredAtLevel: 1, styleSuggested: true });
+    // Einmalig über den ganzen Spielstand: das Angebot merkt sich der Stand, nicht nur das Rätsel.
+    expect(s.flags).toContain('style.suggested:admin');
   });
 
   it('wechselt den Spielstil ohne Fortschrittsverlust', () => {
@@ -184,11 +186,12 @@ describe('Echte Story', () => {
     expect(s.commands).toEqual(['help', 'whoami', 'clear']);
     s = go(s, emit('terminal:whoami'));
     expect(s.rank).toBe(1);
+    expect(s.overlay).toBe('rank-1');
     s = go(s, { type: 'closeOverlay', now: T });
-    expect(s.overlay).toBe('export');
-    s = go(s, { type: 'closeOverlay', now: T });
-    expect(s.overlay).toBe('end');
-    expect(BEATS[s.beat].id).toBe('ende');
+    // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken.
+    expect(s.overlay).toBeNull();
+    expect(BEATS[s.beat].id).toBe('m13-spark');
+    expect(BEATS.at(-1)!.id).toBe('m13-spark');
   });
 
   it('verwendet nur Texte und Hinweise, die es gibt', async () => {

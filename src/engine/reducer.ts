@@ -1,5 +1,5 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
-import { newPuzzle, registerFail, requestHint } from '../logic/hints';
+import { newPuzzle, registerFail, requestHint, styleSuggestedFlag } from '../logic/hints';
 import { initialTerminal, runCommand } from '../logic/terminal';
 import type { TextKey } from '../content/de/texts';
 import { LIMITS } from './limits';
@@ -193,8 +193,12 @@ export function createReducer(beats: Beat[]) {
         return s.puzzle ? { ...s, puzzle: requestHint(s.puzzle, a.now) } : s;
       case 'hintOffered':
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, offeredAtLevel: s.puzzle.level } } : s;
-      case 'styleSuggested':
-        return s.puzzle ? { ...s, puzzle: { ...s.puzzle, styleSuggested: true } } : s;
+      case 'styleSuggested': {
+        if (!s.puzzle) return s;
+        const flag = styleSuggestedFlag(s.settings.style);
+        const flags = s.flags.length < LIMITS.items ? addUnique(s.flags, flag) : s.flags;
+        return { ...s, flags, puzzle: { ...s.puzzle, styleSuggested: true } };
+      }
       case 'setName':
         return emit({ ...s, name: a.name.slice(0, LIMITS.name), overlay: s.overlay === 'name' ? null : s.overlay }, 'name.chosen', beats, a.now);
       case 'openedApp':

@@ -171,23 +171,14 @@ export const BEATS: Beat[] = [
     until: ['terminal:whoami'],
   },
   {
+    // Ein einziges Abschluss-Overlay (Rang, Freischaltungen, Export-Code, Pause). Kein Sackgassen-Beat:
+    // Wer hier steht, rückt weiter, sobald es neue Beats gibt.
     id: 'm13-spark',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.ende' },
       { type: 'rank', rank: 1 },
     ],
     until: ['overlay.closed:rank-1'],
-  },
-  {
-    id: 'm13-export',
-    enter: [{ type: 'overlay', id: 'export' }],
-    until: ['overlay.closed:export'],
-  },
-  {
-    id: 'ende',
-    enter: [{ type: 'overlay', id: 'end' }],
-    // Kein Sackgassen-Beat: Wer hier steht, rückt weiter, sobald es neue Beats gibt.
-    until: ['overlay.closed:end'],
   },
 ];
 
