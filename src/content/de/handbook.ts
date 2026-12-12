@@ -50,7 +50,7 @@ export const HANDBOOK: HandbookEntry[] = [
       'Gib dein echtes Passwort nie in Spiele oder Webseiten ein, die angeblich prüfen, ob es sicher ist.',
       'Nutze für jedes Konto ein anderes Passwort.',
       'Eine Passphrase aus vier zufälligen Wörtern ist stark und gut zu merken.',
-      'Ein Passwort-Manager kann sich Passwörter für dich merken – frag deine Eltern danach.',
+      'Ein Passwort-Manager kann sich Passwörter für dich merken – frag deine Eltern oder eine andere erwachsene Person danach.',
     ],
   },
   {

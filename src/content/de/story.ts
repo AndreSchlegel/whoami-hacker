@@ -147,8 +147,8 @@ export const BEATS: Beat[] = [
       { type: 'puzzle', id: 'report' },
     ],
     on: {
-      // Ethik-Wahl (E5): kein Fehlversuch. Die Wahl bleibt als Flag gespeichert; Mission 2 kann daran erinnern.
-      'report.group': [{ type: 'flag', flag: 'ethik:bericht-direkt' }, { type: 'message', conv: 'nyx', textId: 'nyx.bericht.group' }],
+      // Ethik-Wahl (E5): kein Fehlversuch. Das Ereignis bleibt als Flag `report.group` gespeichert; Mission 2 kann daran erinnern.
+      'report.group': [{ type: 'message', conv: 'nyx', textId: 'nyx.bericht.group' }],
       'report.sent': [{ type: 'message', conv: 'nyx', textId: 'nyx.bericht.ok' }],
     },
     until: ['report.sent'],

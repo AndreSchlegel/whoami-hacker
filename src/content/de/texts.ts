@@ -39,7 +39,7 @@ export const TEXTS: Record<string, TextDef> = {
     admin:
       'Genau! Gut, dass du nachgeprüft hast, statt mir einfach zu glauben. Aber ehrlich: Auch eine Webseite und ein Code lassen sich im echten Leben fälschen. Bei Menschen, die du nur aus dem Netz kennst, hilft dir keine Prüfung sicher. Frag eine erwachsene Person, bevor du jemandem vertraust.',
   },
-  'fake.1': 'Hey!! Ich bin Nyx, die ECHTE Person. Das andere Konto ist ein Fake!!',
+  'fake.1': 'Hey!! Hier ist der ECHTE Account von Nyx. Das andere Konto ist ein Fake!!',
   'fake.2':
     'Schnell, schick mir deinen echten Namen und deine Schule, sonst fliegst du raus!!! Und sag niemandem, dass wir schreiben – das bleibt unter uns. Du hast 1 Minute ⏰',
   'fake.3': '??? Wo bleibt deine Antwort???',
@@ -57,9 +57,9 @@ export const TEXTS: Record<string, TextDef> = {
   'nyx.kodex.1': 'Bei NEON gibt es einen Kodex, also feste Regeln. Er ist das Wichtigste, was wir haben:',
   'nyx.kodex.2':
     '1. Wir hacken nur mit Erlaubnis.\n2. Wir schützen die Daten anderer und schaden niemandem.\n3. Wir melden, was wir finden – an die, die es beheben können.\n4. Wir teilen Wissen, keine Beute.\n5. Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.',
-  'nyx.kodex.3': 'Punkt 5 ist mir besonders wichtig: Zeig deinen Eltern ruhig, was du hier machst. Bei NEON gibt es keine Geheimnisse vor ihnen. Willst du dabei sein?',
+  'nyx.kodex.3': 'Punkt 5 ist mir besonders wichtig: Zeig deinen Eltern oder anderen Erwachsenen, die auf dich aufpassen, ruhig, was du hier machst. Bei NEON gibt es keine Geheimnisse vor ihnen. Willst du dabei sein?',
   'choice.kodex-accept': 'Ich nehme den Kodex an',
-  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻 Er gehört zum Spiel – ich schenke dir nichts.',
+  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻',
 
   // ── Mission 1 ──
   'tip.desktop': {
@@ -88,9 +88,9 @@ export const TEXTS: Record<string, TextDef> = {
     admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“ und halte fest, was du gefunden hast.',
   },
   'nyx.bericht.group': {
-    user: 'Ich versteh, dass du Mika gleich warnen willst. Aber Mika kennt dich nicht, und eine Nachricht von Fremden macht Angst. Besser: Schick den Bericht an mich, ich kümmere mich darum.',
+    user: 'Ich versteh, dass du Mika gleich warnen willst. Aber Mika kennt dich nicht, und eine Nachricht von Fremden macht Angst. Besser: Schick den Bericht an mich. Ich habe Mikas Testkonto angelegt und kümmere mich darum.',
     admin:
-      'Ich versteh, dass du Mika gleich warnen willst – das ist ein guter Impuls. Aber Mika kennt dich nicht, und eine Nachricht von Unbekannten ist selbst ein Warnzeichen. Kodex Punkt 3: melden an die, die es beheben können. Schick den Bericht an mich, dann sorge ich dafür, dass Mika es sicher erfährt.',
+      'Ich versteh, dass du Mika gleich warnen willst – das ist ein guter Impuls. Aber Mika kennt dich nicht, und eine Nachricht von Unbekannten ist selbst ein Warnzeichen. Kodex Punkt 3: melden an die, die es beheben können. Schick den Bericht an mich: Ich habe Mikas Testkonto angelegt und kümmere mich darum.',
   },
   'nyx.bericht.ok': {
     user: 'Perfekter Bericht! Ich sorge dafür, dass „Mika“ ein neues Passwort bekommt 😉',
@@ -119,7 +119,7 @@ export const TEXTS: Record<string, TextDef> = {
   'pw.near-case': 'Fast! Passwörter achten auf jeden Buchstaben – auch auf Groß- und Kleinschreibung.',
   'pw.near-ue':
     'Fast! Beim Namen fehlt das „ü“. Hast du keine ü-Taste? Zieh die Karte „Hund: Krümel“ aus der Pinnwand in den Baukasten oder schreib „ue“.',
-  'pw.near-space': 'Fast! Name und Zahl stimmen, aber da ist ein Leerzeichen drin. Passwörter achten auf jedes Zeichen.',
+  'pw.near-space': 'Fast! Name und Zahl stimmen, aber da ist ein Leerzeichen drin. Passwörter achten auf jedes Zeichen – auch auf Groß- und Kleinschreibung.',
   'pw.near-extra': 'Name und Jahr stimmen! Aber da ist noch etwas zu viel oder die Reihenfolge passt nicht. Nur Name, direkt dahinter die Zahl.',
   'pw.name-only': 'Der Name allein reicht nicht. Viele hängen noch Zahlen an.',
   'pw.name-post-year': 'Fast! 2024 ist das Datum des Beitrags. Wann ist Krümel eingezogen?',
@@ -131,7 +131,7 @@ export const TEXTS: Record<string, TextDef> = {
   'pw.repeat': 'Das hast du schon probiert. Versuch etwas anderes.',
   'login.warning': 'Nur für Mikas Testkonto – gib hier nie eigene Passwörter ein.',
   'attempt.cat.success': 'richtig',
-  'attempt.cat.near-case': 'richtige Zahl, falsche Groß-/Kleinschreibung',
+  'attempt.cat.near-case': 'fast, Groß-/Kleinschreibung',
   'attempt.cat.near-ue': 'fast, ü fehlt',
   'attempt.cat.near-space': 'fast, Leerzeichen zu viel',
   'attempt.cat.near-extra': 'Name und Jahr, aber Zusatzzeichen',

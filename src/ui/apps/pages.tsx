@@ -5,10 +5,10 @@ import { Clue } from '../Clue';
 import { useT } from '../useT';
 
 export const PAGE_URLS: Record<PageId, string> = {
-  'neon-home': 'neon-kollektiv.net',
-  'neon-team': 'neon-kollektiv.net/team',
-  'fotobox-mika': 'uebung.neon-kollektiv.net/fotobox/mika.sonnberg',
-  'fotobox-login': 'uebung.neon-kollektiv.net/fotobox/login',
+  'neon-home': 'neon-kollektiv.example',
+  'neon-team': 'neon-kollektiv.example/team',
+  'fotobox-mika': 'uebung.neon-kollektiv.example/fotobox/mika.sonnberg',
+  'fotobox-login': 'uebung.neon-kollektiv.example/fotobox/login',
 };
 
 export function PageView({ page, navigate }: { page: PageId; navigate: (p: PageId) => void }) {

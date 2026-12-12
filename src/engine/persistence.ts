@@ -127,13 +127,19 @@ function puzzle(x: unknown, now: number): PuzzleState | null {
 
 type Raw = Record<string, unknown>;
 
+/** Beat-Reihenfolge der Version 1, eingefroren: Spätere Story-Änderungen dürfen alte Indizes nicht verschieben. */
+const V1_BEAT_IDS = [
+  'p2-phone', 'p3-hidden', 'p4-name', 'p5-nyx', 'p7-reallife', 'p8-kodex', 'p9-signal', 'm1-desktop', 'm3-profile', 'm4-board',
+  'm7-hack', 'm8-workshop', 'm10-report', 'm11-check', 'm12-whoami', 'm13-spark', 'm13-export', 'ende',
+] as const;
+
 /** `MIGRATIONS[n]` hebt einen Stand von Version n auf n + 1. */
 const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   // v1 → v2: Beat als ID statt als Index speichern.
-  1: (raw, beats) => {
+  1: (raw) => {
     const { beat, ...rest } = raw;
-    const index = int(beat, 'beat', -1, beats.length - 1);
-    return { ...rest, version: 2, beatId: index === -1 ? null : beats[index].id };
+    const index = int(beat, 'beat', -1, V1_BEAT_IDS.length - 1);
+    return { ...rest, version: 2, beatId: index === -1 ? null : V1_BEAT_IDS[index] };
   },
   // v2 → v3: Login-Versuche ohne Klartext (nur Kategorie und Ergebnis).
   2: (raw) => {

@@ -110,10 +110,21 @@ describe('Migration', () => {
   it('nimmt Version-1-Codes an und ordnet den Beat über die ID zu', () => {
     const s = atExport();
     const { beat, ...rest } = s;
-    const code = encodeSave({ ...rest, version: 1, beat });
+    // Index 16 = `m13-export` in der Beat-Liste der Version 1.
+    void beat;
+    const code = encodeSave({ ...rest, version: 1, beat: 16 });
     const state = importCode(code, NOW);
     expect(BEATS[state.beat].id).toBe('m13-export');
     expect(state.overlay).toBe('export');
+  });
+
+  it('ordnet Version-1-Indizes nach neuen Beats über die eingefrorene Liste zu', () => {
+    // Index 12 war `m10-report`, Index 17 `ende` – auch nachdem `m7-reallife` eingefügt wurde.
+    for (const [beat, id] of [[12, 'm10-report'], [17, 'ende']] as const) {
+      const state = restoreState({ ...SAVE_V1, beat }, NOW);
+      expect(BEATS[state.beat].id).toBe(id);
+    }
+    expect(migrate({ ...SAVE_V1, beat: 11 }).beatId).toBe('m8-workshop');
   });
 
   it('migriert „noch kein Spiel“ (Index -1)', () => {
@@ -289,6 +300,13 @@ describe('Grenzen gelten auch im Reducer', () => {
     expect(back.attempts).toEqual(s.attempts.map(({ result, code }) => ({ result, code })));
     expect(back.flags).toEqual(s.flags);
     expect(back.name).toBe(s.name);
+  });
+
+  it('erkennt Wiederholungen nach dem Laden nicht mehr (bewusst: kein Klartext im Speicher)', () => {
+    let s = reducer(missionStart(), { type: 'attemptPassword', candidate: 'Pizza', now: 1 });
+    s = restoreState(JSON.parse(JSON.stringify(serialize(s))), NOW);
+    s = reducer(s, { type: 'attemptPassword', candidate: 'Pizza', now: 1 });
+    expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'fail']);
   });
 
   it('übernimmt keinen Klartext aus Rateversuchen, auch nicht aus manipulierten Codes', () => {

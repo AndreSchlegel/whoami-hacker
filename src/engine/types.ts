@@ -50,7 +50,8 @@ export interface Attempt {
   code: string;
   /**
    * Eingabe, nur zur Laufzeit: erkennt Wiederholungen und zeigt den Versuch an.
-   * Wird nie serialisiert; nach dem Laden gibt es sie nicht mehr.
+   * Wird nie serialisiert; nach dem Laden gibt es sie nicht mehr. Bewusste Folge: Wiederholungen
+   * früherer Sitzungen werden nicht mehr als „schon probiert“ erkannt.
    */
   key?: string;
 }
@@ -82,7 +83,6 @@ export type Effect =
   | { type: 'tip'; textId: string }
   | { type: 'puzzle'; id: string }
   | { type: 'fail' }
-  | { type: 'flag'; flag: string }
   | { type: 'block'; conv: ConvId };
 
 export interface Beat {

@@ -26,18 +26,18 @@ const DISTRACTORS = ['neonstadt', 'fcneonstadt', 'fc', 'lichtenberg', 'pizza', '
 /** Richtige Eingaben. „Kruemel2014“ zählt mit, damit niemand ohne ü-Taste (z. B. am Chromebook) hängen bleibt. */
 const ACCEPTED = [MIKA_PASSWORD, 'Kruemel2014'];
 
-const norm = (s: string) => s.toLowerCase().replace(/ü/g, 'ue').replace(/\s+/g, '');
+const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/ü/g, 'ue').replace(/\s+/g, '');
 /** Noch gröber: auch „Krumel“ (ü einfach weggelassen) wird als Namen erkannt. */
 const loose = (s: string) => norm(s).replace(/ue/g, 'u');
 
 export function evaluatePassword(input: string): PasswordResult {
-  const candidate = input.trim();
+  const candidate = input.normalize('NFC').trim();
   if (!candidate) return { result: 'fail', code: 'empty' };
   if (ACCEPTED.includes(candidate)) return { result: 'success', code: 'success' };
 
   const compact = candidate.replace(/\s+/g, '');
   if (ACCEPTED.includes(compact)) return { result: 'near', code: 'near-space' };
-  if (norm(candidate) === norm(MIKA_PASSWORD)) return { result: 'near', code: 'near-case' };
+  if (norm(candidate) === norm(MIKA_PASSWORD)) return { result: 'near', code: compact !== candidate ? 'near-space' : 'near-case' };
   if (loose(candidate) === loose(MIKA_PASSWORD)) return { result: 'near', code: 'near-ue' };
 
   const n = norm(candidate);

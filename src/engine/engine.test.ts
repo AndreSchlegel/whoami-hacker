@@ -176,7 +176,7 @@ describe('Echte Story', () => {
     const failsBefore = s.puzzle!.totalFails;
     s = go(s, emit('report.group'));
     expect(s.puzzle!.totalFails).toBe(failsBefore);
-    expect(s.flags).toContain('ethik:bericht-direkt');
+    expect(s.flags).toContain('report.group');
     expect(s.messages.at(-1)?.textId).toBe('nyx.bericht.group');
     s = go(s, emit('report.sent'));
     expect(s.overlay).toBe('check');

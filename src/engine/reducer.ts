@@ -97,8 +97,6 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return { ...s, puzzle: newPuzzle(e.id, now) };
     case 'fail':
       return fail(s);
-    case 'flag':
-      return s.flags.length < LIMITS.items || s.flags.includes(e.flag) ? { ...s, flags: addUnique(s.flags, e.flag) } : s;
     case 'block':
       return { ...s, blocked: addUnique(s.blocked, e.conv) };
   }

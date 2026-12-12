@@ -22,7 +22,8 @@ export function BerichtApp() {
     if (recipient === 'group') {
       // Nyx' Einwand steht hier und zusätzlich im Chat.
       setFeedback({ text: t('nyx.bericht.group'), from: 'Nyx' });
-      emit('report.group');
+      // Nyx antwortet nur beim ersten Mal im Chat; die Wahl bleibt als Flag gespeichert.
+      if (!state.flags.includes('report.group')) emit('report.group');
       setRecipient(null);
       return;
     }
