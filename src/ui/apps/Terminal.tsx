@@ -93,12 +93,17 @@ function useLineIds() {
   };
 }
 
-/** Die freiwillige Autostart-Challenge ist offen (grep gibt es erst ab Beat 6): im Stil root hervorgehoben (D5), bis sie gelöst oder der Bericht abgeschickt ist. */
+/**
+ * Die freiwillige Autostart-Challenge von Mission 2 ist offen (grep gibt es erst ab Beat 6): im Stil root hervorgehoben (D5),
+ * bis sie gelöst oder der Bericht abgeschickt ist. Nur auf dem ag-pc, sonst taucht sie z. B. beim Direkteinstieg in Mission 3 auf.
+ */
 const challengeOpen = (s: GameState) =>
+  s.remote?.host === 'ag-pc' &&
   s.commands.includes('grep') && !s.flags.includes('challenge.autostart') && !s.flags.includes('report.sent:ag');
 
 /** Mission 3: Die freiwillige Weg-Challenge ist offen (traceroute gibt es erst ab Beat 6), bis sie gelöst oder der Bericht abgeschickt ist. */
 const wegChallengeOpen = (s: GameState) =>
+  s.remote?.host === 'kiste-pc' &&
   s.commands.includes('traceroute') && !s.flags.includes('challenge.weg') && !s.flags.includes('report.sent:kiste');
 
 export function TerminalApp() {

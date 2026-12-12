@@ -376,3 +376,11 @@ describe('Review-Funde: Karte', () => {
     expect(live()).toHaveTextContent(/Geräte gefunden/);
   });
 });
+
+describe('Terminal-Challenges gehören zu ihrem Rechner', () => {
+  it('Direkteinstieg Mission 3 im Stil root: keine Autostart-Challenge aus Mission 2 auf dem kiste-pc', () => {
+    setup(<TerminalApp />, accepted({ style: 'root' }));
+    expect(screen.queryByRole('note', { name: /Challenge|Freiwillig/i })).toBeNull();
+    expect(screen.queryByText(/systemhelper/)).toBeNull();
+  });
+});
