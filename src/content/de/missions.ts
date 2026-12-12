@@ -1,6 +1,7 @@
 import type { MissionDef } from '../../engine/types';
 import { FAKE_NYX_CODE, MIKA_PASSWORD, TEAM } from './world';
 import { AGPC_PATHS, AGPC_PROCESSES } from './agpc';
+import { KISTE_SOLUTION_MARKERS } from './kiste';
 
 /** Ziel-Prozess von Mission 2 (PID und versteckter Ordner sind Lösungen). */
 const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
@@ -62,5 +63,23 @@ export const MISSIONS: MissionDef[] = [
       flags: ['start.direct', 'start.direct:m2'],
     },
     solutionMarkers: [String(TARGET.pid), TARGET.path.split('/').pop()!, ...SOLUTION_FILES],
+  },
+  {
+    id: 'm3',
+    title: 'mission.m3.title',
+    teaser: 'mission.m3.teaser',
+    firstBeat: 'm3-post',
+    // Startprofil nach design.md A9: Rang Glow, Desktop, Mail, Handbuch und Terminal mit den Befehlen aus Mission 1 und 2.
+    // Chat, Browser, Pinnwand, Bericht, Dateien, Teamseite und Netzwerkkarte schaltet Mission 3 selbst frei.
+    start: {
+      rank: 2,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'terminal'],
+      commands: ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'],
+      handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'dateien-pfade', 'versteckte-dateien', 'prozesse', 'gratis-cheats'],
+      pages: [],
+      flags: ['start.direct', 'start.direct:m3'],
+    },
+    solutionMarkers: KISTE_SOLUTION_MARKERS,
   },
 ];

@@ -1,8 +1,9 @@
 import type { Beat } from '../../engine/types';
 import { AGPC_PATHS, AUTOSTART_LINE } from './agpc';
+import { KISTE } from './kiste';
 
 /**
- * Story von Prolog, Mission 1 und Mission 2 als Folge von Beats (siehe design.md, D4 Storyboard).
+ * Story von Prolog, Mission 1, Mission 2 und Mission 3 als Folge von Beats (siehe design.md, D4 Storyboard).
  * Texte stehen in `texts.ts` und werden über ihren Schlüssel angesprochen.
  */
 export const BEATS: Beat[] = [
@@ -335,5 +336,152 @@ export const BEATS: Beat[] = [
       { type: 'rank', rank: 2, final: true },
     ],
     until: ['overlay.closed:mission-2-end'],
+  },
+
+  // ───────────── Mission 3 „Wege durchs Netz“ (design.md D4) ─────────────
+  {
+    // Nach dem Abschluss von Mission 2 wartet eine ungelesene Mail, ohne Countdown. Chat, Browser und Pinnwand schaltet
+    // der Beat selbst frei (idempotent, Direkteinstieg). Den Bericht schaltet erst Beat 6 frei, zusammen mit `kiste`.
+    id: 'm3-post',
+    enter: [
+      { type: 'unlockApp', app: 'chat' },
+      { type: 'unlockApp', app: 'browser' },
+      { type: 'unlockApp', app: 'pinnwand' },
+      { type: 'addMail', id: 'kiste-anfrage' },
+      { type: 'tip', textId: 'tip.m3.mail' },
+    ],
+    until: ['mail.action:kiste-anfrage'],
+  },
+  {
+    // „Auftrag annehmen“: Fernwartung zum kiste-pc, Netzwerkkarte, erste Netz-Befehle. Geht direkt in Beat 2 über.
+    id: 'm3-auftrag',
+    enter: [
+      { type: 'connect', host: 'kiste-pc' },
+      { type: 'unlockApp', app: 'netzkarte' },
+      { type: 'unlockApp', app: 'terminal' },
+      { type: 'unlockApp', app: 'dateien' },
+      { type: 'unlockCommand', cmd: 'ipconfig' },
+      { type: 'unlockCommand', cmd: 'ping' },
+      { type: 'unlockHandbook', id: 'ip-router' },
+      // Teamseite zum Prüfen von Pixel (beim Direkteinstieg neu, sonst schon seit dem Prolog frei).
+      { type: 'unlockPage', page: 'neon-team' },
+      // Erinnerung an die Grenz-Wahl aus Mission 2 (D9, E5); ohne Wahl (Direkteinstieg) entfällt sie.
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.memory.trick', if: { flag: 'grenze.trick' } },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.memory.fragen', if: [{ flag: 'grenze.fragen' }, { flag: 'grenze.trick', not: true }] },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.memory.melden', if: [{ flag: 'grenze.melden' }, { flag: 'grenze.trick', not: true }, { flag: 'grenze.fragen', not: true }] },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.pixel' },
+      { type: 'message', conv: 'nyx', textId: 'pixel.m3.hello', from: 'pixel' },
+    ],
+    until: ['mail.action:kiste-anfrage'],
+  },
+  {
+    id: 'm3-orientieren',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'pixel.m3.where', from: 'pixel' },
+      { type: 'puzzle', id: 'where' },
+    ],
+    until: [`ping.ok:${KISTE.router}`],
+  },
+  {
+    // Port-Rätsel: Das Handbuch „Ports“ wird hier gebraucht, „Scannen nur mit Erlaubnis“ kommt zusammen mit scan (R4).
+    id: 'm3-geraete',
+    enter: [
+      { type: 'unlockHandbook', id: 'ports' },
+      { type: 'unlockHandbook', id: 'scannen' },
+      { type: 'unlockCommand', cmd: 'router' },
+      { type: 'unlockCommand', cmd: 'scan' },
+      { type: 'message', conv: 'nyx', textId: 'pixel.m3.geraete', from: 'pixel' },
+      { type: 'puzzle', id: 'ports' },
+    ],
+    until: [`map.flagged:${KISTE.target}`],
+  },
+  {
+    // Die Grenze vor dem Hack (D7): keine Hinweisstufen, keine Fehlversuche.
+    id: 'm3-grenze',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.cam' },
+      { type: 'message', conv: 'nyx', textId: 'raptor.m3.scan', from: 'raptor' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.grenze', choices: ['m3-grenze-scan', 'm3-grenze-aushang', 'm3-grenze-melden'] },
+      { type: 'puzzle', id: 'grenze-m3' },
+    ],
+    on: {
+      // (a) Wird nie ausgeführt. Danach stehen nur noch (b) und (c) zur Wahl; das Flag bleibt stehen (E5).
+      'choice:m3-grenze-scan': [
+        { type: 'flag', flag: 'm3.grenze.scan' },
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.scan' },
+        { type: 'message', conv: 'nyx', textId: 'raptor.m3.einlenken', from: 'raptor' },
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.grenze.again', choices: ['m3-grenze-aushang', 'm3-grenze-melden'] },
+      ],
+      // (b) und (c) sind gleichwertig und erledigen die Grenze mit der Wahl.
+      'choice:m3-grenze-aushang': [
+        { type: 'flag', flag: 'm3.grenze.aushang' },
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.aushang' },
+        { type: 'flag', flag: 'm3.grenze.done' },
+      ],
+      'choice:m3-grenze-melden': [
+        { type: 'flag', flag: 'm3.grenze.melden' },
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.melden' },
+        { type: 'flag', flag: 'm3.grenze.done' },
+      ],
+    },
+    until: ['m3.grenze.done'],
+  },
+  {
+    // Hack-Moment im Fenster (Terminal „VERBINDUNG STEHT“, leuchtender Weg in der Karte), kein Overlay.
+    id: 'm3-dns',
+    enter: [
+      { type: 'unlockHandbook', id: 'dns' },
+      { type: 'unlockCommand', cmd: 'nslookup' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.dns' },
+      { type: 'puzzle', id: 'dns' },
+    ],
+    on: {
+      [`dns.timeout:${KISTE.deadDns}`]: [
+        { type: 'message', conv: 'nyx', textId: 'pixel.m3.timeout', from: 'pixel', if: { flag: 'pixel.m3.timeout', not: true } },
+        { type: 'flag', flag: 'pixel.m3.timeout' },
+      ],
+      'dns.fixed': [
+        { type: 'unlockPage', page: 'kiste-home' },
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.fixed', link: 'kiste-home' },
+        { type: 'message', conv: 'nyx', textId: 'pixel.m3.fixed', from: 'pixel' },
+      ],
+    },
+    until: ['dns.fixed'],
+  },
+  {
+    // Bericht und Check im selben Fenster. Zu Beginn läuft die freiwillige Challenge `weg` (D5); sobald sie gelöst ist
+    // oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken, `until` hängt nicht an ihr.
+    id: 'm3-bericht',
+    enter: [
+      { type: 'unlockApp', app: 'bericht' },
+      { type: 'report', id: 'kiste' },
+      { type: 'unlockCommand', cmd: 'traceroute' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.challenge' },
+      { type: 'puzzle', id: 'weg' },
+    ],
+    on: {
+      [`trace.done:${KISTE.web}`]: [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.challenge.ok', if: [{ flag: 'challenge.weg', not: true }, { flag: 'report.sent:kiste', not: true }] },
+        {
+          type: 'puzzle',
+          id: 'report-kiste',
+          if: [{ flag: 'challenge.weg', not: true }, { flag: 'report.opened:kiste', not: true }, { flag: 'report.sent:kiste', not: true }],
+        },
+        { type: 'flag', flag: 'challenge.weg', if: { flag: 'report.sent:kiste', not: true } },
+      ],
+      'report.opened:kiste': [{ type: 'puzzle', id: 'report-kiste', if: { flag: 'challenge.weg', not: true } }],
+      'report.sent:kiste': [{ type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht.ok' }],
+    },
+    until: ['report.sent:kiste', 'check.closed:kiste'],
+  },
+  {
+    // Ein einziges Overlay am Ende: Rang Flare, Werkzeuge, Export-Code, Pause.
+    id: 'm3-flare',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.ende' },
+      { type: 'rank', rank: 3, final: true },
+    ],
+    until: ['overlay.closed:mission-3-end'],
   },
 ];

@@ -43,4 +43,21 @@ export const MAILS: Record<string, MailDef> = {
       'ERLAUBNIS von Frau Demir (Leitung der Schülerzeitungs-AG)\nErlaubt: den AG-Laptop „ag-pc“ untersuchen, Dateien und Programme ansehen, verdächtige Programme anhalten.\nNicht erlaubt: Dateien löschen ohne Rücksprache. Private Ordner einzelner Mitglieder ohne deren Zustimmung öffnen.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
+  // Mission 3: Herr Okafor (erwachsen, leitet den Jugendtreff) bittet NEON um Hilfe; Nyx leitet weiter (design.md D1).
+  // Wegangabe je Stil (D5): user nennt Karte und kiste-pc, root nur den Scope.
+  'kiste-anfrage': {
+    id: 'kiste-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Hilfe für den Jugendtreff „Die Kiste“',
+    body: {
+      user: 'Hi {name}! Herr Okafor leitet den Jugendtreff „Die Kiste“. Die Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Du arbeitest vom Büro-Laptop kiste-pc aus, die Netzwerkkarte zeigt dir das Netz. Die Erlaubnis steht unten.',
+      admin:
+        'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDie Erlaubnis steht unten. Lies sie genau.',
+      root:
+        'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDer Scope steht unten. Was nicht drinsteht, machen wir nicht.',
+    },
+    permission:
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: das Netz der Kiste vom Büro-Laptop „kiste-pc“ aus ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
 };

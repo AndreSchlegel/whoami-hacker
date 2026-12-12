@@ -34,4 +34,10 @@ export const CLUES: Record<string, ClueDef> = {
   'skingen-pfad': { id: 'skingen-pfad', label: 'Pfad: ~/.skingen', token: '~/.skingen', source: '~/.skingen/config.txt' },
   logins: { id: 'logins', label: '3 Logins gemerkt', token: '3 Logins', source: '~/.skingen/log.txt' },
   redaktionsschluss: { id: 'redaktionsschluss', label: 'Redaktionsschluss Freitag', token: 'Freitag', source: '~/Dokumente/AG-Orga/Termine.txt' },
+
+  // ── Mission 3: Netzwerkkarte, Router-Ausgabe und Dateien des kiste-pc ──
+  'cam-port23': { id: 'cam-port23', label: 'cam-werkstatt: Port 23 offen', token: 'Port 23', source: 'Netzwerkkarte' },
+  gemeinsam: { id: 'gemeinsam', label: 'Büro und Gäste im selben Netz', token: 'gemeinsames Netz', source: 'router' },
+  'dns-abgebaut': { id: 'dns-abgebaut', label: '10.0.0.53 abgebaut', token: '10.0.0.53', source: '~/Notizen/technik-ag.txt' },
+  'anbieter-dns': { id: 'anbieter-dns', label: 'DNS des Anbieters: 192.0.2.53', token: '192.0.2.53', source: '~/Notizen/anbieter.txt' },
 };

@@ -79,10 +79,54 @@ export const REPORTS: Record<string, ReportDef> = {
     reply: 'bericht.ag.reply',
     checkEvent: 'check.closed:ag',
   },
+
+  // Mission 3: Bericht an Herrn Okafor (design.md D8). Keine Gerätenamen von Gästen; Folgen der Grenz-Wahl vorbelegt.
+  kiste: {
+    id: 'kiste',
+    recipient: 'bericht.to.okafor',
+    sections: [
+      {
+        id: 'findings',
+        legend: 'bericht.legend.findings',
+        multiple: true,
+        options: [
+          { id: 'dns', label: 'bericht.kiste.dns', kind: 'required' },
+          { id: 'cam', label: 'bericht.kiste.cam', kind: 'required' },
+          { id: 'gemeinsam', label: 'bericht.kiste.gemeinsam', kind: 'required' },
+          { id: 'gaeste', label: 'bericht.kiste.gaeste', kind: 'ok', flag: 'm3.grenze.melden' },
+          { id: 'weg', label: 'bericht.kiste.weg', kind: 'ok', flag: 'challenge.weg' },
+          { id: 'drucker', label: 'bericht.kiste.drucker', kind: 'distractor', feedback: 'bericht.kiste.fb.drucker' },
+          { id: 'musikbox', label: 'bericht.kiste.musikbox', kind: 'distractor', feedback: 'bericht.kiste.fb.musikbox' },
+        ],
+      },
+      {
+        id: 'recommend',
+        legend: 'bericht.legend.recommendKiste',
+        multiple: true,
+        options: [
+          { id: 'kamera', label: 'bericht.kiste.kamera', kind: 'required' },
+          { id: 'gaestewlan', label: 'bericht.kiste.gaestewlan', kind: 'required' },
+          { id: 'aushang', label: 'bericht.kiste.aushang', kind: 'ok', flag: 'm3.grenze.aushang' },
+          { id: 'router', label: 'bericht.kiste.router', kind: 'distractor', feedback: 'bericht.kiste.fb.router' },
+          // Verlockend, aber nicht im Auftrag (Passwörter ausprobieren): Haltungsfrage, kein Fehlversuch.
+          { id: 'selbst', label: 'bericht.kiste.selbst', kind: 'stance', feedback: 'bericht.kiste.fb.selbst', event: 'report.kamera' },
+        ],
+      },
+    ],
+    sentEvent: 'report.sent:kiste',
+    missing: 'bericht.kiste.missing',
+    done: 'bericht.kiste.done',
+    reply: 'bericht.kiste.reply',
+    replyFrom: 'bericht.from.okafor',
+    checkEvent: 'check.closed:kiste',
+    checkTexts: ['check.kiste.bridge', 'check.kiste.name', 'check.kiste.wlan', 'check.kiste.apps'],
+    checkDone: 'check.kiste.seen',
+  },
 };
 
 /** Aktive Bericht-Definition: die zuletzt per Effekt `report` aktivierte, sonst die von Mission 1. */
 export function activeReport(flags: readonly string[]): ReportDef {
   const last = [...flags].reverse().find((f) => f.startsWith('report.def:'));
-  return REPORTS[last?.slice('report.def:'.length) ?? 'mika'] ?? REPORTS.mika;
+  const id = last?.slice('report.def:'.length) ?? 'mika';
+  return Object.hasOwn(REPORTS, id) ? REPORTS[id] : REPORTS.mika;
 }

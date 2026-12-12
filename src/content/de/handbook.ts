@@ -126,4 +126,50 @@ export const HANDBOOK: HandbookEntry[] = [
       'Gib dein Passwort nie in ein Programm oder eine Seite ein, die dir etwas schenken will.',
     ],
   },
+  // ── Mission 3 ──
+  {
+    id: 'ip-router',
+    encyclopedia: 'ip-dns',
+    title: 'IP-Adressen und Router',
+    core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist die Tür zum Internet.',
+    short:
+      'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der Router verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit ipconfig siehst du deine Adresse, mit ping prüfst du, ob ein Gerät antwortet.',
+    deep:
+      'Adressen, die mit 10. oder 192.168. beginnen, sind privat: Sie gelten nur im eigenen Netz, und viele Netze auf der Welt benutzen dieselben. Der Router merkt sich, welches Gerät was angefragt hat, und reicht die Antworten aus dem Internet richtig weiter. Er führt auch eine Liste aller Geräte, die gerade verbunden sind.',
+  },
+  {
+    id: 'ports',
+    encyclopedia: 'ports-dienste',
+    title: 'Ports',
+    core: 'Ports sind Türen, durch die die Dienste eines Geräts erreichbar sind. Jede offene Tür braucht einen Grund.',
+    short:
+      'Ein Gerät kann mehrere Dienste anbieten, und jeder hat seine eigene Tür mit einer Nummer. Häufige Türen: 22 Fernzugang (verschlüsselt), 23 alter Fernzugang (unverschlüsselt, sollte aus sein), 53 DNS, 80 Webseite, 443 Webseite (verschlüsselt), 445 Dateifreigabe, 631 Drucken. Eine Tür, die keiner braucht, ist eine unnötige Angriffsfläche. Unverschlüsselt heißt: Wer im Netz mithört, kann Passwörter mitlesen.',
+    deep:
+      'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Türen und einem Werkspasswort, das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Türen schließen und Werkspasswörter ändern.',
+  },
+  {
+    id: 'dns',
+    encyclopedia: 'ip-dns',
+    title: 'DNS',
+    core: 'DNS übersetzt Namen wie kiste.example in Adressen.',
+    short:
+      'Computer finden sich über Adressen, Menschen merken sich lieber Namen. Ein DNS-Server ist wie ein Telefonbuch: Er sagt, welche Adresse zu einem Namen gehört. Antwortet der eingetragene DNS-Server nicht, wirkt eine Webseite „weg“, obwohl sie noch da ist. Mit nslookup fragst du den eingetragenen DNS-Server, mit einer Adresse dahinter einen anderen.',
+    deep:
+      'Welchen DNS-Server die Geräte benutzen, steht meist im Router. Der Router gibt diese Einstellung an alle Geräte im Netz weiter. Fällt der Server aus, funktionieren Adressen aus Zahlen weiter, nur Namen nicht mehr. Das ist ein typisches Fehlerbild, das man mit nslookup und ping schnell erkennt.',
+  },
+  {
+    id: 'scannen',
+    encyclopedia: 'ethik-recht',
+    title: 'Scannen nur mit Erlaubnis',
+    core: 'Geräte und Netze scannst du nur, wenn sie dir gehören oder du eine Erlaubnis hast.',
+    short:
+      'Ein Scan klopft an alle Türen eines Geräts und schaut, welche offen sind. Ohne Erlaubnis in fremde Geräte einzudringen ist verboten (§ 202a StGB, unbefugter Zugang). Wer Werkzeuge dafür beschafft, herstellt oder weitergibt, um so etwas vorzubereiten, macht sich ebenfalls strafbar (§ 202c StGB). Echte Scan-Werkzeuge gehören deshalb nur in eigene Übungsumgebungen, und auch dort nur mit Erlaubnis. Der Befehl scan ist simuliert und wirkt nur im Spiel.',
+    deep:
+      'Profis bekommen für jeden Test einen schriftlichen Auftrag mit Scope: Welche Geräte, welcher Zeitraum, was ist ausdrücklich verboten. Wer ohne Auftrag scannt, kann Geräte stören und gerät schnell in Verdacht, einen Angriff vorzubereiten. Üben kann man in eigenen Übungsumgebungen, die extra dafür gebaut sind.',
+    realLife: [
+      'Installier keine Apps, die Netze oder Geräte scannen.',
+      'Scanne nie fremde Netze, auch nicht im Café, in der Bahn oder bei Freund:innen.',
+      'Hast du Fragen zu deinem Heimnetz? Frag die erwachsene Person, die sich um euren Router kümmert.',
+    ],
+  },
 ];

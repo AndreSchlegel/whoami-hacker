@@ -1,0 +1,259 @@
+import type { DeviceDef, FileLine, FsNode, HostDef, NetDef, ProcessDef } from '../../engine/types';
+
+/**
+ * Der Büro-Laptop „kiste-pc“ des Jugendtreffs „Die Kiste“ aus Mission 3 (design.md D6) und das Netz, das man von dort
+ * aus sieht. Netz, Adressen und Lösungen sind in allen Stilen gleich; der Stil bestimmt nur, welche Geräte Listen und
+ * Karte zeigen (`minStyle`). Alle Adressen stammen aus reservierten Bereichen (privat `10.0.0.0/24`, Dokumentation
+ * `192.0.2.0/24` und `198.51.100.0/24`), alle Namen mit Punkt enden auf `.example`. Gerätenamen sind ASCII.
+ * Der Anbieter „Netzwelle“ ist erfunden; es gibt keine echten Marken.
+ */
+
+const line = (text: string, ...marks: Array<[clue: string, mark: string]>): FileLine =>
+  marks.length ? { text, marks: marks.map(([clue, mark]) => ({ clue, mark })) } : { text };
+const file = (name: string, lines: FileLine[]): FsNode => ({ name, lines });
+const dir = (name: string, children: FsNode[]): FsNode => ({ name, children });
+
+/** Wichtige Adressen und IDs der Mission (Story, Hinweise, Bericht, Missionsauswahl). */
+export const KISTE = {
+  self: 'self',
+  router: 'router',
+  target: 'cam',
+  deadDns: 'alt-dns',
+  providerDns: 'isp-dns',
+  web: 'web',
+  webName: 'kiste.example',
+  targetIp: '10.0.0.66',
+  deadDnsIp: '10.0.0.53',
+  providerDnsIp: '192.0.2.53',
+  routerIp: '10.0.0.1',
+} as const;
+
+/** Hinweis-ID der Pinnwand-Karte, die das Markieren der Kamera anlegt (Quelle „Netzwerkkarte“). */
+export const FLAG_CLUE = 'cam-port23';
+
+/** Hinweis-ID der sammelbaren Router-Zeile „Büro und Gäste gemeinsam“. */
+export const SHARED_NET_CLUE = 'gemeinsam';
+
+/**
+ * Geräte (Obermenge mit festen IDs und IPs, design.md D6). Positionen in Prozent: Internet oben, Router in der Mitte,
+ * Treff-Geräte links, Gäste rechts, das eigene Gerät unter dem Router, der abgebaute DNS-Server ganz unten.
+ */
+export const KISTE_DEVICES: DeviceDef[] = [
+  { id: 'self', name: 'kiste-pc', ip: '10.0.0.23', kind: 'self', minStyle: 'user', ports: [], ms: 0, parent: 'router', pos: { x: 50, y: 64 }, flagReason: 'map.reason.self' },
+  {
+    id: 'router',
+    name: 'kiste-router',
+    ip: '10.0.0.1',
+    kind: 'router',
+    minStyle: 'user',
+    ports: [
+      { port: 53, service: 'dns', meaning: 'port.router.53' },
+      { port: 80, service: 'http', meaning: 'port.router.80' },
+    ],
+    ms: 2,
+    pos: { x: 50, y: 42 },
+    flagReason: 'map.reason.router',
+  },
+  {
+    id: 'drucker',
+    name: 'drucker-buero',
+    ip: '10.0.0.31',
+    kind: 'treff',
+    minStyle: 'user',
+    ports: [
+      { port: 80, service: 'http', meaning: 'port.drucker.80' },
+      { port: 631, service: 'ipp', meaning: 'port.631' },
+    ],
+    ms: 3,
+    parent: 'router',
+    pos: { x: 15, y: 26 },
+    flagReason: 'map.reason.drucker',
+  },
+  {
+    id: 'musikbox',
+    name: 'musikbox',
+    ip: '10.0.0.42',
+    kind: 'treff',
+    minStyle: 'user',
+    ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
+    ms: 3,
+    parent: 'router',
+    pos: { x: 15, y: 37 },
+    flagReason: 'map.reason.web',
+  },
+  {
+    id: 'cam',
+    name: 'cam-werkstatt',
+    ip: '10.0.0.66',
+    kind: 'treff',
+    minStyle: 'user',
+    ports: [
+      { port: 80, service: 'http', meaning: 'port.cam.80' },
+      { port: 23, service: 'telnet', meaning: 'port.23', risky: true },
+    ],
+    target: true,
+    ms: 4,
+    parent: 'router',
+    pos: { x: 15, y: 48 },
+  },
+  {
+    id: 'beamer',
+    name: 'beamer-saal',
+    ip: '10.0.0.35',
+    kind: 'treff',
+    minStyle: 'admin',
+    ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
+    ms: 3,
+    parent: 'router',
+    pos: { x: 15, y: 59 },
+    flagReason: 'map.reason.web',
+  },
+  { id: 'theke', name: 'tablet-theke', ip: '10.0.0.47', kind: 'treff', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 15, y: 70 }, flagReason: 'map.reason.none' },
+  {
+    id: 'nas',
+    name: 'nas-fotos',
+    ip: '10.0.0.50',
+    kind: 'treff',
+    minStyle: 'root',
+    ports: [
+      { port: 22, service: 'ssh', meaning: 'port.22' },
+      { port: 445, service: 'smb', meaning: 'port.445' },
+    ],
+    ms: 2,
+    parent: 'router',
+    pos: { x: 15, y: 81 },
+    flagReason: 'map.reason.nas',
+  },
+  {
+    id: 'steckdose',
+    name: 'steckdose-kicker',
+    ip: '10.0.0.71',
+    kind: 'treff',
+    minStyle: 'root',
+    ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
+    ms: 6,
+    parent: 'router',
+    pos: { x: 15, y: 92 },
+    flagReason: 'map.reason.web',
+  },
+  { id: 'g-mia', name: 'Handy-von-Mia', ip: '10.0.0.101', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 30 } },
+  { id: 'g-ben', name: 'Konsole-Ben', ip: '10.0.0.102', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 43 } },
+  { id: 'g-emre', name: 'Tablet-Emre', ip: '10.0.0.103', kind: 'guest', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 56 } },
+  { id: 'g-sophie', name: 'Laptop-Sophie-K', ip: '10.0.0.104', kind: 'guest', minStyle: 'root', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 69 } },
+  { id: 'alt-dns', name: 'dns-technik-ag', ip: '10.0.0.53', kind: 'ghost', minStyle: 'user', ports: [], down: true, ms: 0, parent: 'router', pos: { x: 50, y: 88 } },
+  { id: 'isp-gw', name: 'gw.anbieter.example', ip: '192.0.2.1', kind: 'internet', minStyle: 'user', ports: [], ms: 9, parent: 'router', route: ['router', 'isp-gw'], pos: { x: 50, y: 8 } },
+  {
+    id: 'isp-dns',
+    name: 'dns.anbieter.example',
+    ip: '192.0.2.53',
+    kind: 'internet',
+    minStyle: 'user',
+    ports: [],
+    ms: 11,
+    parent: 'isp-gw',
+    route: ['router', 'isp-gw', 'isp-dns'],
+    pos: { x: 28, y: 8 },
+  },
+  {
+    id: 'old-dns',
+    name: 'dns-alt.anbieter.example',
+    ip: '198.51.100.53',
+    kind: 'internet',
+    minStyle: 'root',
+    ports: [],
+    down: true,
+    ms: 0,
+    parent: 'isp-gw',
+    route: ['router', 'isp-gw', 'old-dns'],
+    pos: { x: 8, y: 8 },
+  },
+  {
+    id: 'knoten',
+    name: 'knoten-7.netz.example',
+    ip: '198.51.100.9',
+    kind: 'internet',
+    minStyle: 'user',
+    ports: [],
+    ms: 14,
+    parent: 'isp-gw',
+    route: ['router', 'isp-gw', 'knoten'],
+    pos: { x: 72, y: 8 },
+  },
+  {
+    id: 'web',
+    name: 'kiste.example',
+    ip: '198.51.100.20',
+    kind: 'internet',
+    minStyle: 'user',
+    ports: [],
+    ms: 18,
+    parent: 'knoten',
+    route: ['router', 'isp-gw', 'knoten', 'web'],
+    pos: { x: 92, y: 8 },
+  },
+];
+
+export const KISTE_NET: NetDef = {
+  cidr: '10.0.0.0/24',
+  devices: KISTE_DEVICES,
+  routerId: 'router',
+  selfId: 'self',
+  dnsServers: { 'alt-dns': { works: false }, 'isp-dns': { works: true }, 'old-dns': { works: false } },
+  initialDns: 'alt-dns',
+  providerDns: 'isp-dns',
+  providerDnsStyles: ['user', 'admin'],
+  // Erfunden; verraten nur Allgemeines (Familienname, Stockwerk, Praxis), nie eine Adresse (D11).
+  wlans: ['Kiste-WLAN', 'Familie-Hoffmann-3OG', 'Praxis-Dr-Kaya-Gast'],
+  webId: 'web',
+};
+
+/** Dateibaum des kiste-pc (D6): ASCII-Namen, Lösungsdateien höchstens fünf Zeilen. */
+export const KISTE_ROOT: FsNode = dir('', [
+  dir('home', [
+    dir('kiste', [
+      dir('Notizen', [
+        file('anbieter.txt', [
+          line('Internet-Anbieter: Netzwelle'),
+          line('DNS-Server des Anbieters: 192.0.2.53', ['anbieter-dns', '192.0.2.53']),
+          line('Alter Vertrag: 198.51.100.53 ist abgeschaltet.'),
+        ]),
+        file('technik-ag.txt', [
+          line('Die Technik-AG hat im Sommer aufgehört.'),
+          line('Den Mini-Rechner 10.0.0.53 (DNS) hat sie mitgenommen.', ['dns-abgebaut', '10.0.0.53']),
+        ]),
+      ]),
+      dir('Dokumente', [
+        file('Programm.txt', [line('Montag: Kicker-Turnier'), line('Dienstag: Robotik'), line('Mittwoch: Musik-Werkstatt'), line('Freitag: Filmabend')]),
+      ]),
+    ]),
+  ]),
+]);
+
+/** Zwei harmlose Prozesse (Mission 3 braucht `ps` nicht, die Tabelle ist nur der Vollständigkeit halber da). */
+const KISTE_PROCESSES: ProcessDef[] = [
+  { id: 'system', pid: 1, name: 'system', cpu: 2, path: '/system', minStyle: 'user', kind: 'protected', reason: 'term.kill.reason.system' },
+  { id: 'browser', pid: 210, name: 'browser', cpu: 1, path: '/programme', minStyle: 'user', kind: 'harmless' },
+];
+
+export const KISTE_PC: HostDef = {
+  id: 'kiste-pc',
+  home: '/home/kiste',
+  root: KISTE_ROOT,
+  processes: KISTE_PROCESSES,
+  net: KISTE_NET,
+};
+
+export const KISTE_PATHS = {
+  anbieter: '/home/kiste/Notizen/anbieter.txt',
+  technik: '/home/kiste/Notizen/technik-ag.txt',
+  programm: '/home/kiste/Dokumente/Programm.txt',
+} as const;
+
+/** Lösungsdaten von Mission 3 (Missionsauswahl, Spoiler-Test im Lexikon), aus den Inhalten abgeleitet. */
+export const KISTE_SOLUTION_MARKERS: string[] = [
+  KISTE.deadDnsIp,
+  KISTE.providerDnsIp,
+  KISTE_DEVICES.find((d) => d.target)!.name,
+  'router dns',
+  KISTE.targetIp,
+];

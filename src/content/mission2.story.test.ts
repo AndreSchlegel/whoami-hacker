@@ -30,7 +30,7 @@ describe('4.8 Story Mission 2', () => {
     for (let i = 1; i < states.length; i++) {
       if (states[i].overlay && states[i - 1].overlay) expect(states[i].overlay).toBe(states[i - 1].overlay);
     }
-    const ids = BEATS.slice(BEATS.findIndex((b) => b.id === 'm2-post')).filter((b) => b.enter.some((e) => e.type === 'overlay' || e.type === 'rank'));
+    const ids = BEATS.slice(BEATS.findIndex((b) => b.id === 'm2-post'), BEATS.findIndex((b) => b.id === 'm3-post')).filter((b) => b.enter.some((e) => e.type === 'overlay' || e.type === 'rank'));
     expect(ids.map((b) => b.id)).toEqual(['m2-glow']);
   });
 
