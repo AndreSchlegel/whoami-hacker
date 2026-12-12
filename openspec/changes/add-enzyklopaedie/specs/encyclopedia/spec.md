@@ -7,16 +7,17 @@ Bietet ein jederzeit offenes, kindgerechtes Nachschlagewerk zu den Themen des Sp
 ## ADDED Requirements
 
 ### Requirement: Jederzeit erreichbar
-Die Enzyklopädie SHALL vom Startbildschirm aus ohne Spielstand und ohne Stilauswahl erreichbar sein. Im Spiel MUST sie über die Handbuch-App erreichbar sein, ohne ein neues Desktop-Symbol einzuführen. Alle Artikel MUST von Anfang an lesbar sein; es gibt kein Freischalten.
+Das Lexikon SHALL vom Startbildschirm aus ohne Spielstand und ohne Stilauswahl erreichbar sein. Im Spiel MUST sie über die Handbuch-App erreichbar sein, ohne ein neues Desktop-Symbol einzuführen. Alle Artikel MUST von Anfang an lesbar sein; es gibt kein Freischalten.
 
 #### Scenario: Aufruf ohne Spielstand
-- **WHEN** eine Lehrkraft das Spiel zum ersten Mal öffnet und auf dem Startbildschirm „Enzyklopädie“ wählt
+- **WHEN** eine Lehrkraft das Spiel zum ersten Mal öffnet und auf dem Startbildschirm „Lexikon“ wählt
 - **THEN** zeigt das Spiel die Artikelübersicht mit allen Artikeln
 - **AND** es wird kein Spielstand angelegt oder verändert
 
 #### Scenario: Aufruf im Spiel
-- **WHEN** die Spieler:in im Prolog die Handbuch-App öffnet und den Reiter „Enzyklopädie“ wählt
+- **WHEN** die Spieler:in in Mission 1 die Handbuch-App öffnet (verfügbar ab dem ersten Desktop) und den Reiter „Lexikon“ wählt
 - **THEN** sind alle Artikel lesbar, auch zu Themen, die im Spiel noch nicht vorkamen
+- **AND** auf dem Desktop erscheint kein eigenes Lexikon-Symbol
 
 ### Requirement: Aufbau eines Artikels
 Jeder Artikel SHALL einen Titel, einen Kernsatz, eine Kurzerklärung, eine Vertiefung, einen Abschnitt „Im echten Leben“ und zwei bis vier weiterführende Links haben. Die Kurzerklärung MUST zwischen 80 und 150 Wörtern lang sein und aus kurzen Sätzen bestehen.
@@ -26,7 +27,7 @@ Jeder Artikel SHALL einen Titel, einen Kernsatz, eine Kurzerklärung, eine Verti
 - **THEN** sieht sie Kernsatz, Kurzerklärung, „Im echten Leben“ und die Liste „Weiterlesen“
 
 ### Requirement: Textmenge nach Spielstil
-Die Enzyklopädie SHALL die Vertiefung je nach Spielstil zeigen: im Stil user und admin aufklappbar und zugeklappt, im Stil root standardmäßig aufgeklappt. Ohne Spielstand MUST sie sich wie im Stil admin verhalten. „Im echten Leben“ und die Links MUST in jedem Stil sichtbar sein.
+Das Lexikon SHALL die Vertiefung je nach Spielstil zeigen: im Stil user und admin aufklappbar und zugeklappt, im Stil root standardmäßig aufgeklappt. Ohne Spielstand MUST sie sich wie im Stil admin verhalten. „Im echten Leben“ und die Links MUST in jedem Stil sichtbar sein.
 
 #### Scenario: Stil root
 - **WHEN** eine Spieler:in im Stil root einen Artikel öffnet
@@ -48,11 +49,12 @@ Die Übersicht SHALL die Artikel nach Themenblöcken gruppiert zeigen und ein Su
 - **THEN** zeigt die Übersicht „Dazu gibt es noch keinen Artikel“ und alle Themenblöcke bleiben über „Suche leeren“ erreichbar
 
 ### Requirement: Externe Links nur nach Hinweis
-Ein Klick auf einen externen Link SHALL zuerst einen Hinweis „Du verlässt das Spiel“ zeigen, der die Zieladresse (Domain) und die Quelle nennt. Erst ein Link im Hinweis MUST die Seite in einem neuen Tab öffnen, mit `target="_blank"` und `rel="noopener noreferrer"`. Das Spiel MUST keine fremden Inhalte laden oder einbetten (keine Vorschaubilder, Favicons, Frames oder Abrufe), und die Content-Security-Policy MUST unverändert bleiben.
+Jeder Klick auf einen externen Link SHALL zuerst einen Hinweis „Du verlässt das Spiel“ zeigen, der die Zieladresse (Domain) und die Quelle nennt; beim Öffnen MUST der Fokus auf „Abbrechen“ liegen. Erst ein Link im Hinweis MUST die Seite in einem neuen Tab öffnen, mit `target="_blank"` und `rel="noopener noreferrer"`. Das Spiel MUST keine fremden Inhalte laden oder einbetten (keine Vorschaubilder, Favicons, Frames oder Abrufe), und die Content-Security-Policy MUST unverändert bleiben.
 
 #### Scenario: Link anklicken
 - **WHEN** die Spieler:in im Artikel „Passwörter und Passphrasen“ den Link zum Internet-ABC wählt
 - **THEN** erscheint der Hinweis mit „Du verlässt das Spiel“ und der Adresse „www.internet-abc.de“
+- **AND** der Fokus liegt auf „Abbrechen“
 - **AND** erst „Seite öffnen“ öffnet die Seite in einem neuen Tab, während das Spiel offen bleibt
 
 #### Scenario: Abbrechen
@@ -78,14 +80,14 @@ Artikel SHALL keine Lösungen, Passwörter, Codes, Dateipfade oder Befehlsfolgen
 - **THEN** zeigt der Artikel keinen Verweis auf diesen Handbuch-Eintrag
 
 ### Requirement: Barrierefrei bedienbar
-Die Enzyklopädie SHALL vollständig per Tastatur bedienbar sein, Überschriften und Landmarken korrekt auszeichnen, mit der eingestellten Schriftgröße skalieren und WCAG-AA-Kontrast einhalten. Externe Links MUST für Screenreader als „öffnet neuen Tab außerhalb des Spiels“ erkennbar und optisch von Links innerhalb des Spiels unterscheidbar sein.
+Das Lexikon SHALL vollständig per Tastatur bedienbar sein, Überschriften und Landmarken korrekt auszeichnen, mit der eingestellten Schriftgröße skalieren und WCAG-AA-Kontrast einhalten. Externe Links MUST für Screenreader als „öffnet neuen Tab außerhalb des Spiels“ erkennbar und optisch von Links innerhalb des Spiels unterscheidbar sein.
 
 #### Scenario: Nur Tastatur
 - **WHEN** eine Spieler:in nur die Tastatur benutzt
 - **THEN** kann sie suchen, einen Artikel öffnen, die Vertiefung aufklappen, den Link-Hinweis bestätigen oder abbrechen und zur Übersicht zurückkehren
 
 ### Requirement: Kein Speichern, kein Tracking
-Die Enzyklopädie SHALL nichts im Spielstand oder im Export-Code speichern (keine gelesenen Artikel, keine Suchbegriffe) und MUST keine Netzwerkanfragen stellen.
+Das Lexikon SHALL nichts im Spielstand oder im Export-Code speichern (keine gelesenen Artikel, keine Suchbegriffe) und MUST keine Netzwerkanfragen stellen.
 
 #### Scenario: Artikel lesen und speichern
 - **WHEN** die Spieler:in drei Artikel liest und danach den Export-Code erzeugt

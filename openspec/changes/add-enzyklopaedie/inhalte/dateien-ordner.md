@@ -1,6 +1,6 @@
 # Dateien und Ordner
 
-- **id:** `dateien-ordner` · **Themenblock:** Dateien & Betriebssystem · **Handbuch:** „Dateien & Pfade“ aus Mission 2 (ID bei Umsetzung übernehmen; nur anzeigen, wenn freigeschaltet)
+- **id:** `dateien-ordner` · **Themenblock:** Dateien & Betriebssystem · **Handbuch:** – (ein Eintrag aus Mission 2 wird erst von deren Change verknüpft, falls er existiert)
 - **Stichwörter:** Datei, Ordner, Verzeichnis, Pfad, Dateiendung, Dateiformat, Dateisystem
 
 ## Kernsatz

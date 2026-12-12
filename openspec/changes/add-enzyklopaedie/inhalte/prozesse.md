@@ -1,6 +1,6 @@
 # Prozesse
 
-- **id:** `prozesse` · **Themenblock:** Dateien & Betriebssystem · **Handbuch:** „Prozesse“ aus Mission 2 (ID bei Umsetzung übernehmen; nur anzeigen, wenn freigeschaltet)
+- **id:** `prozesse` · **Themenblock:** Dateien & Betriebssystem · **Handbuch:** – (ein Eintrag „Prozesse“ aus Mission 2 wird erst von deren Change verknüpft, falls er existiert)
 - **Stichwörter:** Prozess, Programm, Task-Manager, Aktivitätsanzeige, Arbeitsspeicher, CPU, Prozessor
 
 ## Kernsatz
@@ -15,7 +15,7 @@ Die Nummer eines Prozesses heißt Prozess-ID oder kurz PID. Zu jedem Prozess mer
 - wie viel Rechenzeit (CPU) und Arbeitsspeicher er gerade braucht,
 - welches Benutzerkonto ihn gestartet hat und welche Rechte er hat.
 
-Manche Programme starten automatisch beim Hochfahren („Autostart“). Das ist praktisch für den Virenschutz, aber auch ein beliebtes Versteck für Schadsoftware. Seriöse Sicherheitsleute schauen sich deshalb an, was beim Start geladen wird und ob Name, Speicherort und Verhalten zusammenpassen.
+Prozesse können andere Prozesse starten. Beim Hochfahren startet das Betriebssystem zuerst seine eigenen Dienste, danach die Programme, die du benutzt. So entsteht eine Art Familienbaum aus Eltern- und Kindprozessen. Ein Virenschutzprogramm beobachtet laufende Prozesse und schlägt Alarm, wenn sich eines ungewöhnlich verhält.
 
 Einen Prozess einfach zu beenden, ist riskant: Wichtige Systemprozesse halten das Betriebssystem am Laufen. Wer den falschen beendet, verliert vielleicht ungespeicherte Arbeit oder bringt das Gerät zum Absturz. Fachleute prüfen deshalb erst und handeln dann.
 
