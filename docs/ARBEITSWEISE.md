@@ -38,9 +38,9 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| Developer A (Engine) | – | `src/engine/**`, `src/main.tsx`, `src/test/states.ts` | M1, M2 gemergt; frei für Export-Kompression und Terminal-Verlauf |
-| UX | – | `src/ui/**`, `src/ui/styles.css` | M3 gemergt; offen: Skip-Link, Anzeige gesicherter Spielstände, M7 |
-| Developer B (Inhalte) | – | `src/content/de/**`, `src/logic/password.ts` | Entscheidungen liegen vor (`docs/ENTSCHEIDUNGEN.md`), Start nach Freigabe |
+| Developer A (Engine) | – | – | M1, M2 gemergt; Export-Kompression/Terminal-Verlauf erst nach Merge von Developer B (Überschneidung `src/engine`) |
+| UX | – | – | M3 gemergt; offen: Skip-Link, Anzeige gesicherter Spielstände (nach Developer B) |
+| Developer B (Inhalte) | `feat/inhalte-jugendschutz` | `src/content/de/**`, `src/logic/**`; minimal `src/engine/reducer.ts`, `persistence.ts`, StartScreen, Login-Felder | M4, M5, M7, E5, R6, Lektorat in Arbeit |
 
 ## Zwischenstand
 
