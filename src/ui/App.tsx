@@ -12,6 +12,25 @@ import { Feedback } from './Feedback';
 
 type Screen = 'start' | 'setup' | 'game';
 
+/** Erstes Tab-Ziel im Spiel: springt zum aktiven Fenster, sonst zum Spielbereich (Handy bzw. Desktop). */
+function SkipLink() {
+  const go = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const target =
+      document.querySelector<HTMLElement>('.window.active') ??
+      document.querySelector<HTMLElement>('.phone-screen') ??
+      document.getElementById('spiel');
+    if (!target) return;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus();
+  };
+  return (
+    <a className="skip-link" href="#spiel" onClick={go}>
+      Zum Spielbereich springen
+    </a>
+  );
+}
+
 export function App() {
   const { state } = useGame();
   const [screen, setScreen] = useState<Screen>('start');
@@ -44,11 +63,12 @@ export function App() {
 
   return (
     <div className="app">
+      {screen === 'game' && state.beat >= 0 && <SkipLink />}
       <SmallScreenNotice />
       {screen === 'start' && <StartScreen onNew={() => setScreen('setup')} onContinue={() => setScreen('game')} />}
       {screen === 'setup' && <SetupScreen onDone={() => setScreen('game')} onBack={() => setScreen('start')} />}
       {screen === 'game' && state.beat >= 0 && (
-        <main className={`game scene-${state.scene}`}>
+        <main id="spiel" className={`game scene-${state.scene}`}>
           {state.scene === 'phone' ? <Phone /> : <Desktop />}
           <SettingsButton />
           <HintPanel />
