@@ -20,8 +20,8 @@ import {
 import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
 import { SAVE_V4_ENDE, SAVE_V4_EXPORT } from './fixtures/saveV4';
-import { createReducer, initialState } from './reducer';
-import type { Beat, GameState } from './types';
+import { createReducer, DEFAULT_SETTINGS, initialState } from './reducer';
+import { SAVE_VERSION, type Beat, type GameState } from './types';
 
 const reducer = createReducer(BEATS);
 const close = (s: GameState) => reducer(s, { type: 'closeOverlay', now: 1 });
@@ -108,6 +108,16 @@ describe('Speichern und Laden', () => {
       saveLocal(s);
       expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
     }
+  });
+
+  it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
+    const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
+    expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
+    expect(SAVE_VERSION).toBe(5);
+    expect(serialize(s).version).toBe(5);
+    saveLocal(s);
+    expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
+    expect(await importCode(await exportCode(s), NOW)).toEqual(loaded(s));
   });
 
   it('exportiert und importiert per Code', async () => {

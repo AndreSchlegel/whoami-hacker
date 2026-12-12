@@ -1,6 +1,6 @@
 import { LIMITS } from './limits';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
-import type { Beat, ChoiceId, GameState } from './types';
+import type { Beat, ChoiceId, GameState, MissionDef, MissionId } from './types';
 import { BEATS } from '../content/de/story';
 
 const T = 1_000;
@@ -231,5 +231,83 @@ describe('Ablenker als erster Hinweis', () => {
     expect(real[s.beat].id).toBe('m4-board');
     expect(s.messages.at(-1)?.textId).toBe('nyx.pinnwand');
     for (const text of Object.values(TEXTS['nyx.pinnwand'])) expect(text).toMatch(/nicht jeder Hinweis|unwichtig/i);
+  });
+});
+
+describe('Direkteinstieg (startMission)', () => {
+  const STORY = [
+    { id: 'p1', enter: [{ type: 'scene', scene: 'phone' }, { type: 'unlockApp', app: 'messages' }], until: ['x'] },
+    {
+      id: 'm1-a',
+      enter: [
+        { type: 'scene', scene: 'desktop' },
+        { type: 'unlockApp', app: 'mail' },
+        { type: 'addMail', id: 'auftrag' },
+        { type: 'tip', textId: 'tip.desktop' },
+      ],
+      until: ['y'],
+    },
+    { id: 'm1-b', enter: [{ type: 'puzzle', id: 'q' }], until: [] },
+  ] as unknown as Beat[];
+  const MISSIONS_TEST: MissionDef[] = [
+    { id: 'prolog', title: 'mission.prolog.title', teaser: 'mission.prolog.teaser', firstBeat: 'p1', start: null, solutionMarkers: ['a'] },
+    {
+      id: 'm1',
+      title: 'mission.m1.title',
+      teaser: 'mission.m1.teaser',
+      firstBeat: 'm1-a',
+      start: { rank: 0, scene: 'desktop', apps: [], commands: [], handbook: ['kodex'], pages: [], flags: ['start.direct', 'start.direct:m1'] },
+      solutionMarkers: ['b'],
+    },
+    { id: 'm2', title: 'mission.m1.title', teaser: 'mission.m1.teaser', firstBeat: 'm2-start', start: null, solutionMarkers: ['c'] },
+  ];
+  const r = createReducer(STORY, MISSIONS_TEST);
+  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false } as const;
+  const startM = (mission: MissionId, from: GameState = initialState()) =>
+    r(from, { type: 'startMission', mission, settings: SETTINGS, name: 'Nova-Fuchs', now: T });
+
+  it('betritt den ersten Beat der Mission mit Rang, Name, Einstellungen und Profil', () => {
+    const s = startM('m1');
+    expect(s.beat).toBe(1);
+    expect(s.rank).toBe(0);
+    expect(s.name).toBe('Nova-Fuchs');
+    expect(s.settings).toEqual(SETTINGS);
+    expect(s.handbook).toEqual(['kodex']);
+    expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
+  });
+
+  it('wendet die Effekte des ersten Beats an; nur diese gelten als neu', () => {
+    const s = startM('m1');
+    expect(s.scene).toBe('desktop');
+    expect(s.apps).toEqual(['mail']);
+    expect(s.newApps).toEqual(['mail']);
+    expect(s.newHandbook).toEqual([]);
+    expect(s.mails).toEqual(['auftrag']);
+    expect(s.tip).toBe('tip.desktop');
+  });
+
+  it('ersetzt einen bestehenden Spielstand vollständig', () => {
+    const old = { ...initialState(), beat: 2, clues: ['k'], messages: [{ id: 'm0', conv: 'nyx', textId: 'nyx.hello' }] } as GameState;
+    const s = startM('m1', old);
+    expect(s.clues).toEqual([]);
+    expect(s.messages).toEqual([]);
+  });
+
+  it('der Prolog startet wie „Neues Spiel“', () => {
+    const s = startM('prolog');
+    expect(s).toEqual(r(initialState(), { type: 'newGame', settings: SETTINGS, now: T }));
+  });
+
+  it('unbekannte oder nicht auswählbare Missionen (ohne Beats) ändern nichts', () => {
+    const before = initialState();
+    expect(startM('m2', before)).toBe(before);
+    expect(r(before, { type: 'startMission', mission: 'm9' as MissionId, settings: SETTINGS, name: 'x', now: T })).toBe(before);
+  });
+
+  it('echter Inhalt: Mission 1 startet im Beat m1-desktop mit Rang Signal', () => {
+    const s = createReducer(BEATS)(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
+    expect(BEATS[s.beat].id).toBe('m1-desktop');
+    expect(s.rank).toBe(0);
+    expect(s.handbook).toEqual(['kodex', 'fake-kontakte']);
   });
 });

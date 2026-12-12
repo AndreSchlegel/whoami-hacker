@@ -25,9 +25,9 @@ Voraussetzungen: Alle Fragen F1–F6 sind entschieden (design.md, „Entschieden
 
 ## 4. Engine (`src/engine`)
 
-- [ ] 4.1 Reducer-Aktion `startMission`: `buildStartState` aufrufen und den Beat `firstBeat` per `enterBeat` betreten; unbekannte oder nicht auswählbare Missionen ändern nichts; Prüfung: Unit-Tests in `engine.test.ts` mit Test-Story (Beat-Index, Rang, Name, Effekte des ersten Beats angewendet)
-- [ ] 4.2 Ein per `startMission` erzeugter Stand läuft unverändert durch Speichern, Laden und Export/Import; die Flags `start.direct…` überstehen die Ladeprüfung; Prüfung: Rundweg-Test in `persistence.test.ts`, `SAVE_VERSION` unverändert
-- [ ] 4.3 `GameContext` bietet `startMission` analog zu `newGame` an (inkl. `now`); Prüfung: Test in `GameContext.test.tsx`, dass nach `startMission` gespeichert wird und „Weiterspielen“ möglich ist
+- [x] 4.1 Reducer-Aktion `startMission`: `buildStartState` aufrufen und den Beat `firstBeat` per `enterBeat` betreten; unbekannte oder nicht auswählbare Missionen ändern nichts; Prüfung: Unit-Tests in `engine.test.ts` mit Test-Story (Beat-Index, Rang, Name, Effekte des ersten Beats angewendet)
+- [x] 4.2 Ein per `startMission` erzeugter Stand läuft unverändert durch Speichern, Laden und Export/Import; die Flags `start.direct…` überstehen die Ladeprüfung; Prüfung: Rundweg-Test in `persistence.test.ts`, `SAVE_VERSION` unverändert
+- [x] 4.3 `GameContext` bietet `startMission` analog zu `newGame` an (inkl. `now`); Prüfung: Test in `GameContext.test.tsx`, dass nach `startMission` gespeichert wird und „Weiterspielen“ möglich ist
 
 ## 5. Oberfläche (`src/ui`)
 

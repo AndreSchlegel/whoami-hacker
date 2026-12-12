@@ -1,10 +1,13 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint, styleSuggestedFlag } from '../logic/hints';
 import { runCommand } from '../logic/terminal';
+import { buildStartState } from '../logic/missionStart';
+import { selectableMissions } from '../logic/missions';
+import { MISSIONS } from '../content/de/missions';
 import { initialState } from './initial';
 import type { TextKey } from '../content/de/texts';
 import { LIMITS } from './limits';
-import type { AppId, Attempt, Beat, ChoiceId, ConvId, Effect, GameState, MissionId, Settings } from './types';
+import type { AppId, Attempt, Beat, ChoiceId, ConvId, Effect, GameState, MissionDef, MissionId, Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -121,13 +124,25 @@ function fail(s: GameState): GameState {
   return s.puzzle ? { ...s, puzzle: registerFail(s.puzzle) } : s;
 }
 
-export function createReducer(beats: Beat[]) {
+/**
+ * Direkteinstieg (design.md D7): Startprofil über den Anfangszustand legen und den ersten Beat der Mission betreten.
+ * Der Prolog (ohne Profil) startet wie „Neues Spiel“. Unbekannte oder nicht auswählbare Missionen ändern nichts.
+ */
+function startMission(s: GameState, a: Extract<Action, { type: 'startMission' }>, beats: Beat[], missions: readonly MissionDef[]): GameState {
+  const mission = selectableMissions(missions, beats).find((m) => m.id === a.mission);
+  if (!mission) return s;
+  const index = beats.findIndex((b) => b.id === mission.firstBeat);
+  const base = mission.start ? buildStartState(mission.start, a.settings, a.name) : initialState(a.settings);
+  return enterBeat(base, index, beats, a.now);
+}
+
+export function createReducer(beats: Beat[], missions: readonly MissionDef[] = MISSIONS) {
   return function reducer(s: GameState, a: Action): GameState {
     switch (a.type) {
       case 'newGame':
         return enterBeat(initialState(a.settings), 0, beats, a.now);
       case 'startMission':
-        return s; // Verhalten folgt in Gruppe 4 (tasks.md 4.1)
+        return startMission(s, a, beats, missions);
       case 'load':
         return a.state;
       case 'reset':
