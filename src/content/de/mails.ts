@@ -60,4 +60,26 @@ export const MAILS: Record<string, MailDef> = {
       'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: das Netz der Kiste vom Büro-Laptop „kiste-pc“ aus ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
+  // ── Mission 4 „Geheimbotschaften“ ──
+  'kiste-uebergabe': {
+    id: 'kiste-uebergabe',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Post von der Technik-AG',
+    body: {
+      user: 'Hi {name}! Herr Okafor aus der Kiste braucht wieder Hilfe. Die Technik-AG hat ihm verschlüsselte Dateien hinterlassen, und seltsame Mails kommen an. Die Erlaubnis steht unten.',
+      admin:
+        'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDie Erlaubnis steht unten.',
+      root:
+        'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDer Scope steht unten.',
+    },
+    permission:
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: den Ordner „Uebergabe“ auf dem kiste-pc öffnen und die Notiz der Technik-AG entschlüsseln. Prüfsummen der Dateien prüfen. Das Postfach info@kiste.example lesen und verdächtige Mails markieren. Das Backup mit dem Schlüssel aus meinem Tresor entschlüsseln.\nNicht erlaubt: Links oder Anhänge in verdächtigen Mails öffnen. Passwörter eingeben, ausprobieren oder knacken. Gegen fremde Seiten oder Server vorgehen. Mails beantworten oder löschen.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  'kiste-frage': {
+    id: 'kiste-frage',
+    from: 'Herr Okafor <okafor@kiste.example>',
+    subject: 'Kann man da etwas tun?',
+    body: 'Danke! Das ärgert mich sehr. Kann man gegen die Absender:innen etwas tun?',
+  },
 };

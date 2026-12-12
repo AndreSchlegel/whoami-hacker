@@ -26,5 +26,13 @@ export const RANK_INFO: RankInfo[] = [
       'Die Befehle nslookup und traceroute für Namen und Wege',
     ],
   },
-  { milestone: 'rank.milestone.later', unlocks: [] },
+  {
+    milestone: 'rank.milestone.4',
+    unlocks: [
+      'Die App „Kryptolabor“',
+      'Die Befehle caesar und haeufigkeit für Geheimschriften',
+      'Der Befehl pruefsumme für Fingerabdrücke von Dateien',
+      'Der Befehl entschluessele für Dateien mit Schlüssel',
+    ],
+  },
 ];

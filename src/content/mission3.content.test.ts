@@ -24,7 +24,7 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 
 /** Alle Beats von Mission 3 und ihre Chat-Texte. */
-const M3_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm3-post'));
+const M3_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm3-post'), BEATS.findIndex((b) => b.id === 'm4-post'));
 const m3Effects = M3_BEATS.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
 const M3_MESSAGE_KEYS = [...new Set(m3Effects.flatMap((e) => (e.type === 'message' ? [e.textId] : [])))];
 const GUEST_NAMES = KISTE_DEVICES.filter((d) => d.kind === 'guest').map((d) => d.name);
@@ -50,7 +50,7 @@ function mandatoryM3(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...kiste.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[kiste.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.3'], 'Flare', UI['rank.text.3'], UI['rank.new'], ...rankOverlayItems(3), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.3'], UI['end.back']].join(' '),
+      text: [UI['end.title.3'], 'Flare', UI['rank.text.3'], UI['rank.new'], ...rankOverlayItems(3), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
     },
   ];
 }

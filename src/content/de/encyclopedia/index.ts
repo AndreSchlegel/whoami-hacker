@@ -3,6 +3,7 @@ import type { ArticleBlock, EncyclopediaArticle } from './types';
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
 import { ethikRecht } from './ethik-recht';
+import { hashesPruefsummen } from './hashes-pruefsummen';
 import { ipDns } from './ip-dns';
 import { netzwerkInternet } from './netzwerk-internet';
 import { osint } from './osint';
@@ -36,6 +37,7 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   wlanHeimnetz,
   passwoerter,
   verschluesselung,
+  hashesPruefsummen,
   phishingSocialEngineering,
   osint,
   ethikRecht,

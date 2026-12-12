@@ -63,6 +63,8 @@ export const UI = {
   'mission.m2.teaser': 'Der Laptop einer Schul-AG spielt verrückt. Du schaust nach, mit Erlaubnis und mit dem Terminal.',
   'mission.m3.title': 'Mission 3: Wege durchs Netz',
   'mission.m3.teaser': 'In einem Jugendtreff hakt das Netz. Du schaust dir an, wie Geräte miteinander sprechen, mit Erlaubnis.',
+  'mission.m4.title': 'Mission 4: Geheimbotschaften',
+  'mission.m4.teaser': 'Eine verschlüsselte Übergabe und seltsame Mails. Du liest Geheimschriften und prüfst, was echt ist.',
   'intro.title': 'Bevor es losgeht',
   'intro.fiction': 'NEON, Nyx und alle Figuren in diesem Spiel sind erfunden.',
   'intro.kodex': 'Bei NEON gilt ein Kodex mit fünf Regeln:',
@@ -192,6 +194,7 @@ export const UI = {
   'rank.text.1': 'Du hast den Aufnahmetest von NEON bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
   'rank.text.2': 'Du hast der AG geholfen und dabei jede Grenze geachtet. Aus dem Funken ist ein Leuchten geworden: Glow.',
   'rank.text.3': 'Du hast der Kiste geholfen und nur angefasst, was im Auftrag stand. Aus dem Leuchten ist eine Flamme geworden: Flare.',
+  'rank.text.4': 'Du hast Nyx geprüft, ein Passwort getestet, ein Schummel-Programm gestoppt, ein Netz repariert und Geheimbotschaften gelesen. Aus der Flamme ist Neon geworden.',
   'rank.new': 'Neu für dich',
 
   // ── Rangübersicht (Capability `progression`) ──
@@ -203,7 +206,8 @@ export const UI = {
   'rank.milestone.1': 'Kommt nach Mission 1.',
   'rank.milestone.2': 'Kommt nach Mission 2.',
   'rank.milestone.3': 'Kommt nach Mission 3.',
-  'rank.milestone.later': 'Kommt später in der Geschichte.',
+  'rank.milestone.4': 'Kommt nach Mission 4.',
+  'ranks.complete': 'Neon ist der höchste Rang. Du hast alle Ränge der Geschichte erreicht.',
 
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
   'announce.app': 'Neue App: {name}',
@@ -227,8 +231,10 @@ export const UI = {
   'end.title': 'Mission 1 geschafft 🎉',
   'end.title.2': 'Mission 2 geschafft 🎉',
   'end.title.3': 'Mission 3 geschafft 🎉',
+  'end.title.4': 'Mission 4 geschafft: Rang Neon 🎉',
   'end.pause': 'Du kannst jetzt in Ruhe eine Pause machen. Es gibt keinen Countdown und nichts verfällt.',
-  'end.note.3': 'Hier endet die Geschichte vorerst. Weitere Missionen kommen später.',
+  'end.note.4':
+    'Das ist das Ende der Geschichte bis hierhin. Über „Mission wählen“ kannst du jede Mission noch einmal spielen, auch in einem anderen Stil. Ob und wann neue Missionen kommen, steht nicht fest, und du verpasst nichts.',
   'end.back': 'Zum Laptop zurück',
 
   // ── Apps: Browser, Chat, Handbuch, Mail ──

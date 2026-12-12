@@ -52,8 +52,8 @@ describe('6.1 Durchspiel Mission 2 je Stil ab dem v6-Stand vom Ende von Mission 
     expect(s.rank).toBe(2);
     expect(s.overlay).toBe('mission-2-end');
     expect(beatId(s)).toBe('m2-glow');
-    // Danach folgt Mission 3 (Ende `m3-flare`); Mission 2 endet auf `m2-glow`.
-    expect(BEATS.at(-1)!.id).toBe('m3-flare');
+    // Danach folgen Mission 3 und 4 (Ende `m4-neon`); Mission 2 endet auf `m2-glow`.
+    expect(BEATS.at(-1)!.id).toBe('m4-neon');
     // Nach dem Laden bleibt der Prozess gestoppt (save-system).
     const again = restoreState(serialize(s), NOW);
     expect(again.remote?.killed).toEqual(['skingen']);

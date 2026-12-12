@@ -49,7 +49,8 @@ const NEW_KEYS: UiKey[] = [
   'rank.milestone.1',
   'rank.milestone.2',
   'rank.milestone.3',
-  'rank.milestone.later',
+  'rank.milestone.4',
+  'ranks.complete',
   'announce.app',
   'announce.apps',
 ];
@@ -113,13 +114,13 @@ describe('Rangdaten (RANK_INFO)', () => {
     for (const r of RANK_INFO) expect(UI[r.milestone]).toBeTruthy();
   });
 
-  it('feste Meilensteine: Kodex, nach Mission 1, 2 und 3, später in der Geschichte', () => {
+  it('feste Meilensteine: Kodex, nach Mission 1, 2, 3 und 4', () => {
     expect(RANK_INFO.map((r) => UI[r.milestone])).toEqual([
       expect.stringMatching(/Kodex annimmst/),
       expect.stringMatching(/nach Mission 1/),
       expect.stringMatching(/nach Mission 2/),
       expect.stringMatching(/nach Mission 3/),
-      expect.stringMatching(/später in der Geschichte/),
+      expect.stringMatching(/nach Mission 4/),
     ]);
   });
 

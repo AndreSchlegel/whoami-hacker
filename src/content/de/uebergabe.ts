@@ -19,6 +19,12 @@ export const HASH_OPEN_FLAG = 'm4.hash.open';
 /** Ab diesem Flag entschlüsselt `entschluessele` (Beat `m4-schluessel`). */
 export const KEY_OPEN_FLAG = 'm4.key.open';
 
+/** Platzhalter für den Schlüssel: in Verlauf und Zeilen und als „Schlüssel von der Pinnwand“ (Kryptolabor, Chips). */
+export const SECRET_MASK = '•••';
+/** Caesar-Verschiebung der Notiz bzw. von Kiwis Gruß. */
+export const NOTE_SHIFT = 7;
+export const GRUSS_SHIFT = 11;
+
 /** Prüfsumme des echten Backups; die Notiz nennt genau diesen Wert. */
 export const NOTE_CHECKSUM = '4B7D-2E90';
 
@@ -79,13 +85,13 @@ export const CRYPTO_FILES: readonly CryptoFileDef[] = [
   {
     id: 'notiz',
     path: UEBERGABE_PATHS.notiz,
-    shift: 7,
+    shift: NOTE_SHIFT,
     marks: {
       2: [{ clue: CLUE_CHECKSUM, mark: NOTE_CHECKSUM }],
       3: [{ clue: CLUE_TRESOR, mark: 'HERR OKAFOR IM TRESOR' }],
     },
   },
-  { id: 'gruss', path: UEBERGABE_PATHS.gruss, shift: 11, readFlag: CHALLENGE_FLAG, closedFlag: 'report.sent:botschaften' },
+  { id: 'gruss', path: UEBERGABE_PATHS.gruss, shift: GRUSS_SHIFT, readFlag: CHALLENGE_FLAG, closedFlag: 'report.sent:botschaften' },
   { id: 'liesmich', path: UEBERGABE_PATHS.liesmich },
   { id: 'logins', path: UEBERGABE_PATHS.logins },
   { id: 'backup', path: UEBERGABE_PATHS.backup },

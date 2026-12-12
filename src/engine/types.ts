@@ -388,6 +388,8 @@ export interface ReportOption {
   event?: string;
   /** Nur sichtbar, wenn das Flag gesetzt ist; dann vorbelegt und nicht abwählbar. */
   flag?: string;
+  /** Wer die Rückmeldung einer Haltungswahl gibt (Standard: Nyx). Mission 4: Raptor bei „fluten“. */
+  feedbackFrom?: Speaker;
 }
 
 export interface ReportSection {

@@ -154,7 +154,7 @@ describe('rankOverview', () => {
       expect(x.milestone).not.toMatch(/Terminal|Befehl|Werkzeug|help|whoami/);
     }
     expect(rankOverview(1)[3].milestone).toMatch(/nach Mission 3/);
-    expect(rankOverview(1)[4].milestone).toMatch(/später in der Geschichte/);
+    expect(rankOverview(1)[4].milestone).toMatch(/nach Mission 4/);
   });
 
   it('ohne Rang (-1) ist keiner aktuell', () => {

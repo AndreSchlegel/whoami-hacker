@@ -8,7 +8,7 @@ import { HOSTS } from '../content/de/agpc';
 import { ui } from './text';
 import { findNode, isDir, type Resolved } from './fs';
 import { caesarShift, CHECKSUM_FORMAT, EMPTY_CRYPTO, fileChecksum, fileText, frequencies } from './crypto';
-import { BACKUP_KEY, CLUE_KEY, cryptoFileByPath, HASH_OPEN_FLAG, KEY_OPEN_FLAG, NOTE_CHECKSUM } from '../content/de/uebergabe';
+import { BACKUP_KEY, CLUE_KEY, SECRET_MASK, cryptoFileByPath, HASH_OPEN_FLAG, KEY_OPEN_FLAG, NOTE_CHECKSUM } from '../content/de/uebergabe';
 import { CRYPTO_EVENTS as EV, type CryptoState, type FileLine, type FsNode, type HostDef, type RemoteState, type TermLine } from '../engine/types';
 import type { UiKey } from '../content/de/ui';
 
@@ -19,8 +19,7 @@ export type CryptoCommand = (typeof CRYPTO_COMMANDS)[number];
 /** Längste Eingabe je Argument (design.md A5). */
 export const MAX_CRYPTO_ARG = 64;
 
-/** Platzhalter für den Schlüssel: in Verlauf und Zeilen und als „Schlüssel von der Pinnwand“ (Kryptolabor, Chips). */
-export const SECRET_MASK = '•••';
+export { SECRET_MASK };
 
 /** Verschiebung: ganze Zahl 0–25 ohne führende Nullen. */
 const SHIFT = /^(?:\d|1\d|2[0-5])$/;

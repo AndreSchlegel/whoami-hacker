@@ -67,17 +67,22 @@ function pageTexts(page: PageId): string[] {
 /** Ausgaben, die nur mit einem verbundenen Netz erscheinen (Mission 3). */
 const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.weg'];
 
+/** Befehle, die Netz-Ausgaben erzeugen (Mission 3). */
+const NET_COMMANDS = ['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'];
+
 /**
  * Terminal-Texte, die aus dem Spielstand erreichbar sind: Hilfe nur zu freigeschalteten Befehlen
- * (`term.help.<cmd>`, `term.detail.<cmd>`, `term.example.<cmd>`), Netz-Ausgaben nur mit Netz.
+ * (`term.help.<cmd>`, `term.detail.<cmd>`, `term.example.<cmd>`), Netz-Ausgaben nur mit Netz und mit einem
+ * freigeschalteten Netz-Befehl (Mission 4 verbindet mit dem kiste-pc, schaltet aber keine Netz-Befehle frei).
  */
 function terminalTexts(state: GameState): string[] {
+  const netReachable = state.net !== null && state.commands.some((c) => NET_COMMANDS.includes(c));
   return Object.entries(UI)
     .filter(([k]) => k.startsWith('term.'))
     .filter(([k]) => {
       const cmd = /^term\.(?:help|detail|example)\.([a-z]+)$/.exec(k)?.[1];
       if (cmd && GAME_COMMANDS.includes(cmd as (typeof GAME_COMMANDS)[number])) return state.commands.includes(cmd);
-      return state.net !== null || !NET_UI_PREFIXES.some((p) => k.startsWith(p));
+      return netReachable || !NET_UI_PREFIXES.some((p) => k.startsWith(p));
     })
     .map(([, v]) => v);
 }
