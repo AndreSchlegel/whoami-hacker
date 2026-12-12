@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import type { FsNode, Style, TextDef } from '../engine/types';
 import { fillParams, resolveText, ui } from '../logic/text';
 import { renderTermLine } from '../logic/terminal';
@@ -120,15 +118,7 @@ describe('4.2 kiste.ts: Netz und Dateibaum', () => {
 });
 
 /** Alle Quelltexte in `src/content/de` ohne Tests. */
-function contentSources(): Array<[string, string]> {
-  const dir = join(__dirname, 'de');
-  const files = (d: string): string[] =>
-    readdirSync(d).flatMap((f) => {
-      const p = join(d, f);
-      return statSync(p).isDirectory() ? files(p) : /\.ts$/.test(f) && !/\.test\.ts$/.test(f) ? [p] : [];
-    });
-  return files(dir).map((f) => [f, readFileSync(f, 'utf8')]);
-}
+const CONTENT_SOURCES = import.meta.glob<string>(['/src/content/de/**/*.ts', '!/src/content/de/**/*.test.ts'], { query: '?raw', import: 'default', eager: true });
 
 const RESERVED = [/^10\./, /^192\.0\.2\./, /^198\.51\.100\./, /^203\.0\.113\./];
 /** Findet IPv4-Adressen und Namen mit Punkt, die nicht reserviert sind (design.md D10). */
@@ -145,9 +135,11 @@ function unreserved(text: string, checkNames: boolean): string[] {
 
 describe('4.3 nur reservierte Adressen und Namen', () => {
   it('jede IPv4 reserviert; Namen enden auf .example oder .test (Lexikon-Links ausgenommen)', () => {
-    for (const [file, src] of contentSources()) {
+    const files = Object.entries(CONTENT_SOURCES);
+    expect(files.length).toBeGreaterThan(20);
+    for (const [file, src] of files) {
       // Ausgenommen von der Namensprüfung: Lexikon (geprüfte Links) und Elternseite (echte Beratungsstellen).
-      const exempt = file.includes(join('de', 'encyclopedia')) || file.endsWith(join('de', 'adults.ts'));
+      const exempt = file.includes('/de/encyclopedia/') || file.endsWith('/de/adults.ts');
       expect(unreserved(src, !exempt), file).toEqual([]);
     }
   });

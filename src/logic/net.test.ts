@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { parseTarget, resolveTarget, visibleDevices, routerClients, initialNetState, discover, scanScope, canPing } from './net';
 import { initialTerminal, renderTermLine, runCommand, sanitizeTermLine, type RunContext } from './terminal';
 import { KISTE, KISTE_NET } from '../content/de/kiste';
@@ -291,16 +289,16 @@ describe('3.9 sanitizeTermLine', () => {
 
 describe('3.10 keine Netzwerk-APIs in src/logic und src/ui', () => {
   const FORBIDDEN = /\b(fetch|XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource|sendBeacon)\s*\(|new\s+(XMLHttpRequest|WebSocket|RTCPeerConnection|EventSource)\b/;
-  const files = (dir: string): string[] =>
-    readdirSync(dir).flatMap((f) => {
-      const p = join(dir, f);
-      return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f) ? [p] : [];
-    });
+  const sources = import.meta.glob<string>(['/src/logic/**/*.{ts,tsx}', '/src/ui/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  });
 
   it('kein Fund im Quelltext', () => {
-    const root = join(__dirname, '..');
-    const hits = [...files(join(root, 'logic')), ...files(join(root, 'ui'))].filter((f) => FORBIDDEN.test(readFileSync(f, 'utf8')));
-    expect(hits).toEqual([]);
+    const files = Object.entries(sources);
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter(([, text]) => FORBIDDEN.test(text)).map(([f]) => f)).toEqual([]);
   });
 
   it('der Test schlägt bei einem Fund an', () => {
