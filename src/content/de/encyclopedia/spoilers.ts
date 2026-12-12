@@ -22,6 +22,13 @@ const MANUAL: string[] = [
   'kill',
   '3170',
   '9999',
+  'Probleme.txt',
+  'AG-Orga',
+  'config.txt',
+  'log.txt',
+  '/home/lena/privat',
+  'skingen-kopie',
+  'ps | grep',
 ];
 
 export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...MANUAL])];

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { ExternalLink as Link } from '../../content/de/encyclopedia';
-import { linkHost } from '../../content/de/encyclopedia/links';
+import { isAllowedLink, linkHost } from '../../content/de/encyclopedia/links';
 import { ui } from '../../logic/text';
 import { Modal } from '../Modal';
 
@@ -13,6 +13,8 @@ export function ExternalLink({ link }: { link: Link }) {
   const [open, setOpen] = useState(false);
   const srId = useId();
   const audience = ui(`enc.audience.${link.audience}`);
+  // Zweite Sicherung zur Laufzeit: ein Link außerhalb der Whitelist wird nie anklickbar.
+  if (!isAllowedLink(link.url)) return null;
   return (
     <>
       <button type="button" className="ext-link" aria-describedby={srId} onClick={() => setOpen(true)}>
