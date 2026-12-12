@@ -4,11 +4,15 @@
  * springt (ab 10 % je Sekunde). Wird in Langzeittests genutzt; das Spiel selbst ruft es nicht auf.
  */
 import { colors, luminance } from '../../ui/theme';
+import { backgroundDef } from '../../content/de/backgrounds';
 import { NETZ, links, type NetzState } from './netz';
 import type { StromState } from './strom';
 
-/** Deckkraft der Canvas-Ebene (CSS `.bg-canvas`): Obergrenze jeder gezeichneten Farbe über dem Desktop-Hintergrund. */
-export const LAYER_OPACITY = 0.16;
+/** Deckkraft der Canvas-Ebene je animiertem Hintergrund (CSS `.bg-<id> .bg-canvas`): Obergrenze jeder gezeichneten Farbe. */
+export const LAYER_OPACITY = {
+  netz: backgroundDef('netz').layerOpacity,
+  strom: backgroundDef('strom').layerOpacity,
+} as const;
 
 export const FLASH_LIMIT_HZ = 3;
 export const MEAN_CHANGE_LIMIT = 0.1;
@@ -19,6 +23,8 @@ export interface Seg {
   x2: number;
   y2: number;
   alpha: number;
+  /** Strichbreite in px (Standard 1). */
+  width?: number;
 }
 
 export interface Dot {
@@ -36,10 +42,13 @@ export interface Scene {
 }
 
 export function netzScene(s: NetzState): Scene {
+  const ls = links(s);
+  // Wie gezeichnet: je Linie das Glühen (breit, schwach) und der eigentliche Strich.
+  const glow = ls.map((l) => ({ ...l, width: NETZ.glowWidth, alpha: l.alpha * NETZ.glowAlpha }));
   return {
     w: s.w,
     h: s.h,
-    segs: links(s),
+    segs: [...glow, ...ls],
     dots: s.points.map((p) => ({ x: p.x, y: p.y, r: NETZ.pointRadius, alpha: NETZ.pointAlpha })),
   };
 }
@@ -75,10 +84,10 @@ function clippedLength(s: Seg, x0: number, y0: number, x1: number, y1: number): 
 }
 
 /**
- * Relative Leuchtdichte je Zelle (Raster `cols × rows`): Desktop-Hintergrund plus gezeichnete Linien (1 px breit) und Punkte
+ * Relative Leuchtdichte je Zelle (Raster `cols × rows`): Desktop-Hintergrund plus gezeichnete Linien und Punkte
  * in der hellsten Farbe (Cyan), gedeckelt durch die Canvas-Deckkraft.
  */
-export function luminanceGrid(scene: Scene, cols = 16, rows = 10, opacity = LAYER_OPACITY): number[] {
+export function luminanceGrid(scene: Scene, cols: number, rows: number, opacity: number): number[] {
   const lbg = luminance(colors.bg);
   const lc = luminance(colors.cyan);
   const cw = scene.w / cols;
@@ -92,7 +101,7 @@ export function luminanceGrid(scene: Scene, cols = 16, rows = 10, opacity = LAYE
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {
         const len = clippedLength(s, cx * cw, cy * ch, (cx + 1) * cw, (cy + 1) * ch);
-        if (len > 0) cover[cy * cols + cx] += len * s.alpha;
+        if (len > 0) cover[cy * cols + cx] += len * s.alpha * (s.width ?? 1);
       }
     }
   }

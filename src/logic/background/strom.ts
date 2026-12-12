@@ -48,6 +48,11 @@ export function init(w: number, h: number, seed: number, density: number): Strom
   return { w, h, lines };
 }
 
+/** Sparstufe: jede zweite Linie bleibt (kein Neuanlegen, kein Sprung). */
+export function thin(s: StromState): StromState {
+  return { ...s, lines: s.lines.filter((_, i) => i % 2 === 0) };
+}
+
 export function step(s: StromState, dtMs: number): StromState {
   const dt = clampDt(dtMs);
   const lines = s.lines.map((l) => {

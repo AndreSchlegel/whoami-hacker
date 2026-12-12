@@ -31,7 +31,9 @@ describe('Verträge der Hintergrund-Logik (Signaturen)', () => {
       () => strom.step(strom.init(800, 600, 1, 10), 33),
       () => budget.shouldDraw(33, 0),
       () => budget.track(budget.governor(), 0),
-      () => safety.analyze([safety.luminanceGrid(safety.netzScene(n))], 33),
+      () => safety.analyze([safety.luminanceGrid(safety.netzScene(n), 16, 10, safety.LAYER_OPACITY.netz)], 33),
+      () => netz.thin(n),
+      () => strom.thin(strom.init(800, 600, 1, 10)),
     ];
     for (const c of calls) expect(c).not.toThrow();
   });

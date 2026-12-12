@@ -23,6 +23,11 @@ function advance(sim: Sim, dt: number, pointer: netz.Pointer | null): Sim {
   return sim.kind === 'netz' ? { kind: 'netz', s: netz.step(sim.s, dt, pointer) } : { kind: 'strom', s: strom.step(sim.s, dt) };
 }
 
+/** Sparstufe: ausdünnen statt neu anlegen, damit nichts springt. */
+function thin(sim: Sim): Sim {
+  return sim.kind === 'netz' ? { kind: 'netz', s: netz.thin(sim.s) } : { kind: 'strom', s: strom.thin(sim.s) };
+}
+
 function paint(ctx: CanvasRenderingContext2D, sim: Sim) {
   if (sim.kind === 'netz') drawNetz(ctx, sim.s);
   else drawStrom(ctx, sim.s);
@@ -44,10 +49,13 @@ function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, id: Backg
   let last: number | null = null;
   let drawn = false;
   let pointer: netz.Pointer | null = null;
+  // Lage des Canvas, zwischengespeichert in `measure` (nicht bei jeder Mausbewegung neu lesen).
+  let rect = { left: 0, top: 0 };
   const animate = () => motion && level !== 'still';
 
   const measure = () => {
     const r = canvas.getBoundingClientRect();
+    rect = { left: r.left, top: r.top };
     w = Math.round(r.width || host?.clientWidth || window.innerWidth);
     h = Math.round(r.height || host?.clientHeight || window.innerHeight);
     canvas.width = Math.round(w * dpr);
@@ -78,7 +86,7 @@ function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, id: Backg
       level = gov.level;
       setSaverLevel(level);
       if (level === 'still') stop();
-      else sim = create(id, w, h, level);
+      else sim = thin(sim);
     }
   };
 
@@ -93,8 +101,7 @@ function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, id: Backg
 
   const onVisibility = () => (document.hidden ? stop() : start());
   const onMove = (e: PointerEvent) => {
-    const r = canvas.getBoundingClientRect();
-    pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+    pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
   const onLeave = () => {
     pointer = null;

@@ -5,7 +5,7 @@ import type { FontSize, Settings, Style } from '../engine/types';
 import { Modal } from './Modal';
 import { ui } from '../logic/text';
 import { BACKGROUNDS, backgroundDef } from '../content/de/backgrounds';
-import { useSaverLevel } from './backgroundStatus';
+import { useReducedMotion, useSaverLevel } from './backgroundStatus';
 
 export const STYLE_OPTIONS: Array<{ value: Style; title: string; description: string }> = [
   { value: 'user', title: 'user', description: ui('style.user') },
@@ -66,6 +66,7 @@ export function DisplayFields({ settings, onChange }: { settings: Settings; onCh
  */
 export function NotebookFields({ settings, onChange }: { settings: Settings; onChange: (s: Partial<Settings>) => void }) {
   const saver = useSaverLevel() !== 'full';
+  const reduced = useReducedMotion();
   const selected = backgroundDef(settings.background);
   const groupId = useId();
   return (
@@ -101,7 +102,7 @@ export function NotebookFields({ settings, onChange }: { settings: Settings; onC
           </div>
         ))}
       </div>
-      {selected.animated && !settings.effects && <p className="muted">{ui('notebook.still')}</p>}
+      {selected.animated && (!settings.effects || reduced) && <p className="muted">{ui('notebook.still')}</p>}
       {selected.animated && saver && (
         <p className="warn-text">
           <strong>{ui('notebook.saver')}</strong> {ui('notebook.saverHint')}

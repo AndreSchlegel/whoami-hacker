@@ -24,6 +24,11 @@ export interface BackgroundDef {
   animated: boolean;
   /** Reagiert sanft auf die Maus. */
   mouse: boolean;
+  /**
+   * Deckkraft der Zeichenebene: bei animierten die CSS-Deckkraft des Canvas (`.bg-<id> .bg-canvas`),
+   * bei statischen der größte Mischanteil einer CSS-Schicht.
+   */
+  layerOpacity: number;
   /** Hellste Farbe, die der Hintergrund zeichnen kann (Kontrastprüfung in `theme.test.ts`). */
   maxColor: string;
 }

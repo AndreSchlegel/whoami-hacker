@@ -420,6 +420,64 @@ describe('Desktop-Hintergrund', () => {
     expect(rafQueue).toHaveLength(0);
   });
 
+  it('Unmount: rAF gestoppt, Listener entfernt, ResizeObserver getrennt', () => {
+    mockCanvas();
+    mockRaf();
+    const cancel = vi.fn(() => {
+      rafQueue = [];
+    });
+    vi.stubGlobal('cancelAnimationFrame', cancel);
+    const disconnect = vi.fn();
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe;
+        disconnect = disconnect;
+        unobserve() {}
+      },
+    );
+    const docAdd = vi.spyOn(document, 'addEventListener');
+    const docRemove = vi.spyOn(document, 'removeEventListener');
+    const { unmount } = setup(
+      <div className="desktop">
+        <DesktopBackground />
+      </div>,
+      settings(desktopStart(), { background: 'netz' }),
+    );
+    const host = document.querySelector<HTMLElement>('.desktop')!;
+    const hostRemove = vi.spyOn(host, 'removeEventListener');
+    runFrames(200);
+    expect(observe).toHaveBeenCalled();
+    const visibility = docAdd.mock.calls.find(([type]) => type === 'visibilitychange')![1];
+    unmount();
+    expect(cancel).toHaveBeenCalled();
+    expect(rafQueue).toHaveLength(0);
+    expect(disconnect).toHaveBeenCalled();
+    expect(docRemove).toHaveBeenCalledWith('visibilitychange', visibility);
+    const removed = hostRemove.mock.calls.map(([type]) => type);
+    expect(removed).toEqual(expect.arrayContaining(['pointermove', 'pointerleave']));
+  });
+
+  it('Sparstufe „reduced“: jeder zweite Punkt bleibt, nichts wird neu angelegt (kein Sprung)', () => {
+    const log = mockCanvas();
+    mockRaf();
+    setup(<DesktopBackground />, settings(desktopStart(), { background: 'netz' }));
+    const arcsPerFrame = () => {
+      const start = log.calls.lastIndexOf('clearRect');
+      return log.calls.slice(start).filter((c) => c === 'arc').length;
+    };
+    runFrames(100);
+    const before = arcsPerFrame();
+    // 8 fps über gut 3 s: eine Stufe herunter.
+    for (let t = 200; t < 3_500; t += 125) {
+      const q = rafQueue;
+      rafQueue = [];
+      rtlAct(() => q.forEach((cb) => cb(t)));
+    }
+    expect(arcsPerFrame()).toBe(Math.ceil(before / 2));
+  });
+
   it('Klick auf ein Desktop-Symbol über dem Netz öffnet die App', async () => {
     mockCanvas();
     mockRaf();
@@ -475,6 +533,13 @@ describe('Einstellungen: Abschnitt „Notebook“', () => {
     await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
     expect(screen.queryByText(/als Standbild/)).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Datenstrom bewegt' }));
+    expect(screen.getByText('Ohne Effekte erscheint dieser Hintergrund als Standbild.')).toBeInTheDocument();
+  });
+
+  it('Hinweis auch bei „Bewegung reduzieren“ des Systems', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener: () => {}, removeEventListener: () => {} }));
+    const { user } = setup(<SettingsButton />, settings(desktopStart(), { background: 'netz', effects: true }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
     expect(screen.getByText('Ohne Effekte erscheint dieser Hintergrund als Standbild.')).toBeInTheDocument();
   });
 

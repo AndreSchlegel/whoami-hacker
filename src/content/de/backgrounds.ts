@@ -5,7 +5,7 @@ import { UI } from './ui';
  * Hintergründe des Notebook-Desktops (Capability `desktop-background`).
  * Statische Varianten sind reines CSS (`.bg-<id>` in `styles.css`), animierte zeichnen auf ein Canvas.
  * `maxColor` ist die hellste Farbe, die der Hintergrund zeichnen kann; `theme.test.ts` prüft daran den Kontrast
- * und dass die Zeichengrenzen (CSS-Mischanteile, Canvas-Deckkraft) diese Farbe nie überschreiten.
+ * (Symbolbeschriftungen liegen auf einer Plakette) und dass die Zeichengrenzen (`layerOpacity`) diese Farbe nie überschreiten.
  */
 export const BACKGROUNDS: readonly BackgroundDef[] = [
   {
@@ -14,7 +14,8 @@ export const BACKGROUNDS: readonly BackgroundDef[] = [
     description: UI['background.raster.text'],
     animated: false,
     mouse: false,
-    maxColor: '#112835', // Kreuzungspunkt zweier Gitterlinien: Cyan 6 % + 6 % auf bg
+    layerOpacity: 0.1,
+    maxColor: '#153946', // Kreuzungspunkt zweier Gitterlinien: Cyan 10 % + 10 % auf bg
   },
   {
     id: 'horizont',
@@ -22,7 +23,8 @@ export const BACKGROUNDS: readonly BackgroundDef[] = [
     description: UI['background.horizont.text'],
     animated: false,
     mouse: false,
-    maxColor: '#242f42', // alle Schichten übereinander: Horizontlinie Cyan 12 %, Glühen und Boden Magenta je 4 %
+    layerOpacity: 0.3,
+    maxColor: '#4d5b7b', // alle Schichten übereinander: Horizontlinie Cyan 30 %, Glühen und Boden Magenta je 12 %
   },
   {
     id: 'netz',
@@ -30,7 +32,8 @@ export const BACKGROUNDS: readonly BackgroundDef[] = [
     description: UI['background.netz.text'],
     animated: true,
     mouse: true,
-    maxColor: '#13323f', // Cyan bei voller Canvas-Deckkraft (LAYER_OPACITY 16 %)
+    layerOpacity: 0.4,
+    maxColor: '#1f6976', // Cyan bei voller Deckkraft im Canvas, Canvas zu 40 %
   },
   {
     id: 'strom',
@@ -38,7 +41,8 @@ export const BACKGROUNDS: readonly BackgroundDef[] = [
     description: UI['background.strom.text'],
     animated: true,
     mouse: false,
-    maxColor: '#13323f',
+    layerOpacity: 0.35,
+    maxColor: '#1d5d6a', // Cyan bei voller Deckkraft im Canvas, Canvas zu 35 %
   },
 ];
 

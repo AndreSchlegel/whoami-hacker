@@ -10,13 +10,19 @@ function rgba(hex: string, alpha: number): string {
 
 export function drawNetz(ctx: CanvasRenderingContext2D, s: NetzState): void {
   ctx.clearRect(0, 0, s.w, s.h);
-  ctx.lineWidth = 1;
   for (const l of links(s)) {
-    ctx.strokeStyle = rgba(colors.cyan, l.alpha);
-    ctx.beginPath();
-    ctx.moveTo(l.x1, l.y1);
-    ctx.lineTo(l.x2, l.y2);
-    ctx.stroke();
+    // Neon-Glühen: breiter, schwacher Strich, darüber die eigentliche Linie.
+    for (const [width, alpha] of [
+      [NETZ.glowWidth, l.alpha * NETZ.glowAlpha],
+      [1, l.alpha],
+    ]) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = rgba(colors.cyan, alpha);
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+    }
   }
   ctx.fillStyle = rgba(colors.cyan, NETZ.pointAlpha);
   for (const p of s.points) {

@@ -1,7 +1,7 @@
 /**
  * Partikel-Netz (Hintergrund „Netz“): Punkte ziehen langsam und gleichmäßig, prallen am Rand ab und verbinden sich,
  * wenn sie nah sind. Der Mauszeiger zieht zusätzlich Linien zu nahen Punkten, bewegt aber keine Punkte.
- * Rein und deterministisch (Seed); Alpha-Werte gelten im Canvas, die Canvas-Deckkraft (`LAYER_OPACITY`) begrenzt sie zusätzlich.
+ * Rein und deterministisch (Seed); Alpha-Werte gelten im Canvas, die Canvas-Deckkraft (`layerOpacity`) begrenzt sie zusätzlich.
  */
 import { clampDt, seeded } from './random';
 
@@ -42,6 +42,9 @@ export const NETZ = {
   linkAlpha: 0.8,
   pointAlpha: 1,
   pointRadius: 1.6,
+  /** Neon-Glühen: zweiter, breiterer Strich je Linie mit einem Viertel des Alphas. */
+  glowWidth: 3,
+  glowAlpha: 0.25,
   minSpeed: 0.006,
   maxSpeed: 0.02,
   mouseDist: 170,
@@ -94,6 +97,11 @@ export function step(s: NetzState, dtMs: number, pointer: Pointer | null): NetzS
   const delta = NETZ.pullRate * dt;
   const pull = s.pull < target ? Math.min(target, s.pull + delta) : Math.max(target, s.pull - delta);
   return { ...s, points, pointer: follow(s.pointer, pointer, s.pull, dt), pull };
+}
+
+/** Sparstufe: jeder zweite Punkt bleibt an seiner Stelle (kein Neuanlegen, kein Sprung). */
+export function thin(s: NetzState): NetzState {
+  return { ...s, points: s.points.filter((_, i) => i % 2 === 0) };
 }
 
 /** Linien zwischen nahen Punkten und (eingeblendet) zum Mauszeiger. Alpha wächst linear mit der Nähe. */

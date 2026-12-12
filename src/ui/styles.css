@@ -202,7 +202,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 /* ── Desktop ── */
 .desktop { position: relative; height: var(--dh); overflow: hidden; background: var(--c-bg); }
 .desktop-icons { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0.6rem; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 0.3rem; width: fit-content; max-width: var(--dw); max-height: calc(var(--dh) - 3.8rem); overflow: auto; }
-.desktop-icon { width: 6.6rem; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
+.desktop-icon { width: 6.6rem; background: color-mix(in srgb, var(--c-bg) 82%, transparent); border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
 .desktop-icon:hover { border-color: var(--c-line); background: var(--c-panel); }
 .desktop-icon .icon { font-size: 1.4rem; color: var(--c-cyan); width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 0.7rem; border: 1px solid var(--c-border); }
 .window { --win-w: min(60rem, calc(var(--dw) - 8rem)); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
@@ -407,18 +407,21 @@ a.btn { display: inline-block; text-decoration: none; }
 }
 
 /* ── Desktop-Hintergründe (Capability `desktop-background`) ──
-   Statisch: reines CSS. Animiert: Canvas hinter dem Desktop, ohne Mausereignisse. Die Canvas-Deckkraft (16 %)
-   begrenzt jede gezeichnete Farbe; `theme.test.ts` prüft Kontrast und Obergrenzen (`maxColor` in backgrounds.ts). */
+   Statisch: reines CSS. Animiert: Canvas hinter dem Desktop, ohne Mausereignisse. Die Canvas-Deckkraft je Hintergrund
+   (`layerOpacity` in backgrounds.ts) begrenzt jede gezeichnete Farbe; `theme.test.ts` prüft Kontrast und Obergrenzen.
+   Symbolbeschriftungen liegen auf einer Plakette (`.desktop-icon`), damit sie auf jedem Hintergrund 4,5:1 halten. */
 .desktop-bg { position: absolute; inset: 0; pointer-events: none; }
-.bg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0.16; pointer-events: none; }
+.bg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.bg-netz .bg-canvas { opacity: 0.4; }
+.bg-strom .bg-canvas { opacity: 0.35; }
 .bg-raster { background:
-  linear-gradient(color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-  linear-gradient(90deg, color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+  linear-gradient(color-mix(in srgb, var(--c-cyan) 10%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+  linear-gradient(90deg, color-mix(in srgb, var(--c-cyan) 10%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
   var(--c-bg); }
 .bg-horizont { background:
-  linear-gradient(transparent calc(62% - 1px), color-mix(in srgb, var(--c-cyan) 12%, transparent) calc(62% - 1px) 62%, transparent 62%),
-  repeating-linear-gradient(transparent 0 2.2rem, color-mix(in srgb, var(--c-magenta) 4%, transparent) 2.2rem calc(2.2rem + 1px)) 0 100% / 100% 38% no-repeat,
-  radial-gradient(ellipse 60% 30% at 50% 62%, color-mix(in srgb, var(--c-magenta) 4%, transparent), transparent 70%),
+  linear-gradient(transparent calc(62% - 1px), color-mix(in srgb, var(--c-cyan) 30%, transparent) calc(62% - 1px) 62%, transparent 62%),
+  repeating-linear-gradient(transparent 0 2.2rem, color-mix(in srgb, var(--c-magenta) 12%, transparent) 2.2rem calc(2.2rem + 1px)) 0 100% / 100% 38% no-repeat,
+  radial-gradient(ellipse 60% 30% at 50% 62%, color-mix(in srgb, var(--c-magenta) 12%, transparent), transparent 70%),
   var(--c-bg); }
 .bg-netz, .bg-strom { background: var(--c-bg); }
 
@@ -429,7 +432,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .bg-option.selected { border-color: var(--c-cyan); background: var(--c-panel2); }
 .bg-option label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; font-weight: 600; }
 .bg-swatch { flex: none; width: 3rem; height: 2rem; border-radius: 0.3rem; border: 1px solid var(--c-border); }
-.bg-swatch.bg-netz { background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c-cyan) 16%, transparent) 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--c-cyan) 16%, transparent) 0 2px, transparent 3px), var(--c-bg); }
-.bg-swatch.bg-strom { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--c-cyan) 16%, transparent)) 0 35% / 100% 1px no-repeat, linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--c-magenta) 16%, transparent)) 0 70% / 100% 1px no-repeat, var(--c-bg); }
+.bg-swatch.bg-netz { background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c-cyan) 40%, transparent) 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--c-cyan) 40%, transparent) 0 2px, transparent 3px), var(--c-bg); }
+.bg-swatch.bg-strom { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--c-cyan) 35%, transparent)) 0 35% / 100% 1px no-repeat, linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--c-magenta) 35%, transparent)) 0 70% / 100% 1px no-repeat, var(--c-bg); }
 .bg-tag { font-size: 0.8rem; font-weight: 400; color: var(--c-warn); border: 1px solid var(--c-warn); border-radius: 1rem; padding: 0 0.45rem; }
 .bg-desc { font-size: 0.9rem; }

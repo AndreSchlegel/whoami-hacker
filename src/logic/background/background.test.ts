@@ -140,6 +140,22 @@ describe('netz: Partikel-Netz', () => {
   });
 });
 
+describe('Sparstufe: ausdünnen statt neu anlegen', () => {
+  it('Netz behält jeden zweiten Punkt an seiner Stelle', () => {
+    let s = netz.init(1000, 700, 4, 40);
+    s = netz.step(s, FPS30, { x: 10, y: 10 });
+    const t = netz.thin(s);
+    expect(t.points).toEqual(s.points.filter((_, i) => i % 2 === 0));
+    expect(t.pointer).toEqual(s.pointer);
+    expect(t.pull).toBe(s.pull);
+  });
+
+  it('Datenstrom behält jede zweite Linie', () => {
+    const s = strom.step(strom.init(1000, 700, 4, 40), 500);
+    expect(strom.thin(s).lines).toEqual(s.lines.filter((_, i) => i % 2 === 0));
+  });
+});
+
 describe('strom: Lichtlinien', () => {
   const W = 1004;
   const H = 726;
@@ -185,25 +201,27 @@ describe('safety: Fotosensibilität (60 s simuliert)', () => {
     return { x, y: 300 + 100 * Math.sin(t / 90) };
   };
 
-  const simulate = (make: (i: number) => Scene) => analyze(Array.from({ length: frames }, (_, i) => luminanceGrid(make(i))), FPS30);
+  /** Mit der echten Deckkraft des jeweiligen Hintergrunds (nicht lockern: bei Fehlschlag Deckkraft senken). */
+  const simulate = (make: (i: number) => Scene, opacity: number) =>
+    analyze(Array.from({ length: frames }, (_, i) => luminanceGrid(make(i), 16, 10, opacity)), FPS30);
 
   it('Netz ohne Maus: unter 3 Hz, mittlere Helligkeit < 10 % je Sekunde', () => {
     let s = netz.init(W, H, 1, density(W, H));
-    const r = simulate(() => netzScene((s = netz.step(s, FPS30, null))));
+    const r = simulate(() => netzScene((s = netz.step(s, FPS30, null))), LAYER_OPACITY.netz);
     expect(r.flashHz).toBeLessThan(3);
     expect(r.meanChangePerSec).toBeLessThan(0.1);
   });
 
   it('Netz mit schneller Mausbewegung: unter 3 Hz, mittlere Helligkeit < 10 % je Sekunde', () => {
     let s = netz.init(W, H, 2, density(W, H));
-    const r = simulate((i) => netzScene((s = netz.step(s, FPS30, fastMouse(i)))));
+    const r = simulate((i) => netzScene((s = netz.step(s, FPS30, fastMouse(i)))), LAYER_OPACITY.netz);
     expect(r.flashHz).toBeLessThan(3);
     expect(r.meanChangePerSec).toBeLessThan(0.1);
   });
 
   it('Datenstrom: unter 3 Hz, mittlere Helligkeit < 10 % je Sekunde', () => {
     let s = strom.init(W, H, 3, density(W, H));
-    const r = simulate(() => stromScene((s = strom.step(s, FPS30))));
+    const r = simulate(() => stromScene((s = strom.step(s, FPS30))), LAYER_OPACITY.strom);
     expect(r.flashHz).toBeLessThan(3);
     expect(r.meanChangePerSec).toBeLessThan(0.1);
   });
@@ -212,7 +230,7 @@ describe('safety: Fotosensibilität (60 s simuliert)', () => {
     const on: Scene = { w: W, h: H, segs: [], dots: Array.from({ length: 40 }, (_, i) => ({ x: 30 + i, y: 30, r: 6, alpha: 1 })) };
     const off: Scene = { w: W, h: H, segs: [], dots: [] };
     // 5 Hz: 3 Bilder an, 3 Bilder aus.
-    const r = analyze(Array.from({ length: 90 }, (_, i) => luminanceGrid(Math.floor(i / 3) % 2 ? on : off)), FPS30);
+    const r = analyze(Array.from({ length: 90 }, (_, i) => luminanceGrid(Math.floor(i / 3) % 2 ? on : off, 16, 10, LAYER_OPACITY.netz)), FPS30);
     expect(r.flashHz).toBeGreaterThanOrEqual(3);
   });
 
@@ -224,14 +242,28 @@ describe('safety: Fotosensibilität (60 s simuliert)', () => {
       dots: [],
     };
     const off: Scene = { w: W, h: H, segs: [], dots: [] };
-    const r = analyze(Array.from({ length: 60 }, (_, i) => luminanceGrid(i < 30 ? off : bright)), FPS30);
+    const r = analyze(Array.from({ length: 60 }, (_, i) => luminanceGrid(i < 30 ? off : bright, 16, 10, LAYER_OPACITY.netz)), FPS30);
     expect(r.meanChangePerSec).toBeGreaterThanOrEqual(0.1);
   });
 
-  it('die Canvas-Deckkraft begrenzt die Helligkeit, die Fläche bleibt dunkel', () => {
-    expect(LAYER_OPACITY).toBeLessThanOrEqual(0.16);
+  it('Deckkraft je Hintergrund: sichtbar, aber begrenzt; die Fläche bleibt dunkel', () => {
+    expect(LAYER_OPACITY.netz).toBeGreaterThanOrEqual(0.3);
+    expect(LAYER_OPACITY.strom).toBeGreaterThanOrEqual(0.3);
+    for (const o of Object.values(LAYER_OPACITY)) expect(o).toBeLessThanOrEqual(0.5);
     let s = netz.init(W, H, 1, 80);
     s = netz.step(s, FPS30, { x: 500, y: 300 });
-    expect(meanOf(luminanceGrid(netzScene(s)))).toBeLessThan(0.02);
+    expect(meanOf(luminanceGrid(netzScene(s), 16, 10, LAYER_OPACITY.netz))).toBeLessThan(0.05);
+  });
+
+  it('das Neon-Glühen zählt mit: je Linie ein 3 px breiter Strich mit einem Viertel des Alphas', () => {
+    const s = netz.step(netz.init(W, H, 1, 40), FPS30, null);
+    const scene = netzScene(s);
+    const ls = netz.links(s);
+    expect(scene.segs).toHaveLength(ls.length * 2);
+    const glow = scene.segs.filter((g) => g.width === netz.NETZ.glowWidth);
+    expect(glow).toHaveLength(ls.length);
+    glow.forEach((g, i) => expect(g.alpha).toBeCloseTo(ls[i].alpha * netz.NETZ.glowAlpha, 9));
+    expect(netz.NETZ.glowWidth).toBe(3);
+    expect(netz.NETZ.glowAlpha).toBe(0.25);
   });
 });
