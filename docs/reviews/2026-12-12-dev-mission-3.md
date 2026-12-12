@@ -155,5 +155,5 @@ Worauf im Browser besonders zu achten ist:
 
 - **6.5** (siehe oben).
 - Didaktik-Review und Lektorat der Mission-3-Texte (Workflow-Follow-up), besonders Kamera, Gäste-Geräte und § 202c im Handbuch und im Lexikon.
-- Die zwei neuen Lexikon-Links (Wikipedia „Port (Protokoll)“, BSI „Router, WLAN und VPN“, Klexikon „WLAN“, Wikipedia „WLAN“) sind mit Prüfdatum eingetragen, aber **nicht von Hand auf Erreichbarkeit geprüft**: In der Sitzung gab es keinen Netzwerkzugriff. Die Prüfung nach `docs/ENZYKLOPAEDIE-PFLEGE.md` steht noch aus. Besonders die lange BSI-URL sollte vor dem Merge geprüft werden.
+- Die vier neuen Lexikon-Links (Wikipedia „Port (Protokoll)“, BSI „Router, WLAN und VPN“, Klexikon „WLAN“, Wikipedia „WLAN“) sind mit Prüfdatum eingetragen, aber **nicht von Hand auf Erreichbarkeit geprüft**: In der Sitzung gab es keinen Netzwerkzugriff. Die Prüfung nach `docs/ENZYKLOPAEDIE-PFLEGE.md` steht noch aus. Besonders die lange BSI-URL sollte vor dem Merge geprüft werden.
 - `saveV7.ts` ist mit rund 2 200 Zeilen groß, weil es drei vollständige Stände mit Terminalverlauf enthält. Der Verlauf ließe sich kürzen, das Fixture bliebe dann aber weniger realistisch.
