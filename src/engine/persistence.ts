@@ -1,52 +1,288 @@
+import { BEATS } from '../content/de/story';
+import { HANDBOOK } from '../content/de/handbook';
+import { MAILS } from '../content/de/mails';
+import { CLUES } from '../content/de/clues';
+import { TEXTS } from '../content/de/texts';
 import { decodeSave, encodeSave, InvalidCodeError } from '../logic/saveCodec';
-import type { GameState } from './types';
+import { advance, RANKS } from './reducer';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type PuzzleState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
-function isGameState(x: unknown): x is GameState {
-  if (!x || typeof x !== 'object') return false;
-  const s = x as Partial<GameState>;
-  return (
-    s.version === 1 &&
-    typeof s.beat === 'number' &&
-    !!s.settings &&
-    ['user', 'admin', 'root'].includes(s.settings.style) &&
-    Array.isArray(s.flags) &&
-    Array.isArray(s.messages) &&
-    Array.isArray(s.apps)
-  );
+export { SAVE_VERSION };
+
+/** Längste Code-Zeichenfolge, die `importCode` überhaupt anschaut (echte Codes haben wenige KB). */
+export const MAX_CODE_LENGTH = 65_536;
+
+const MAX_ITEMS = 500;
+const MAX_STRING = 200;
+const MAX_ATTEMPTS = 50;
+
+const APPS: readonly AppId[] = [
+  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal',
+];
+const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
+const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fotobox-login'];
+const STYLES = ['user', 'admin', 'root'] as const;
+const FONT_SIZES = ['normal', 'gross', 'sehrgross'] as const;
+const RESULTS = ['success', 'near', 'fail', 'repeat'] as const;
+const SCENES = ['phone', 'desktop'] as const;
+
+const bad = (what: string): never => {
+  throw new InvalidCodeError(`Ungültiges Feld: ${what}`);
+};
+
+const isRecord = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
+function str(x: unknown, what: string, max = MAX_STRING): string {
+  if (typeof x !== 'string' || x.length > max) return bad(what);
+  return x;
 }
+
+function int(x: unknown, what: string, min: number, max: number): number {
+  if (typeof x !== 'number' || !Number.isInteger(x) || x < min || x > max) return bad(what);
+  return x;
+}
+
+function list(x: unknown, what: string): unknown[] {
+  if (!Array.isArray(x) || x.length > MAX_ITEMS) return bad(what);
+  return x;
+}
+
+function oneOf<T extends string>(x: unknown, allowed: readonly T[], what: string): T {
+  if (typeof x !== 'string' || !(allowed as readonly string[]).includes(x)) return bad(what);
+  return x as T;
+}
+
+function strings(x: unknown, what: string): string[] {
+  return list(x, what).map((v) => str(v, what));
+}
+
+function known(x: unknown, what: string, allowed: (id: string) => boolean): string[] {
+  return strings(x, what).map((v) => (allowed(v) ? v : bad(what)));
+}
+
+function bool(x: unknown, what: string): boolean {
+  return typeof x === 'boolean' ? x : bad(what);
+}
+
+function allEffects(beats: Beat[]) {
+  return beats.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
+}
+
+/** Overlay-IDs, die die Story kennt. */
+function overlayIds(beats: Beat[]): Set<string> {
+  const ids = new Set<string>();
+  for (const e of allEffects(beats)) {
+    if (e.type === 'overlay') ids.add(e.id);
+    if (e.type === 'rank') ids.add(`rank-${e.rank}`);
+  }
+  return ids;
+}
+
+function commandIds(beats: Beat[]): Set<string> {
+  const ids = new Set<string>();
+  for (const e of allEffects(beats)) if (e.type === 'unlockCommand') ids.add(e.cmd);
+  return ids;
+}
+
+function message(x: unknown): ChatMessage {
+  if (!isRecord(x)) return bad('messages');
+  const textId = str(x.textId, 'messages');
+  if (!has(TEXTS, textId)) bad('messages');
+  const out: ChatMessage = { id: str(x.id, 'messages', 40), conv: oneOf(x.conv, CONVS, 'messages'), textId };
+  if (x.choices !== undefined) {
+    out.choices = known(x.choices, 'messages', (c) => has(TEXTS, `choice.${c}`));
+  }
+  if (x.link !== undefined) out.link = oneOf(x.link, PAGES, 'messages');
+  return out;
+}
+
+function attempt(x: unknown): Attempt {
+  if (!isRecord(x)) return bad('attempts');
+  return {
+    candidate: str(x.candidate, 'attempts', 100),
+    result: oneOf(x.result, RESULTS, 'attempts'),
+    code: str(x.code, 'attempts', 40),
+  };
+}
+
+function puzzle(x: unknown, now: number): PuzzleState | null {
+  if (x === null) return null;
+  if (!isRecord(x)) return bad('puzzle');
+  return {
+    id: str(x.id, 'puzzle', 40),
+    level: int(x.level, 'puzzle', 0, 3),
+    fails: int(x.fails, 'puzzle', 0, 1_000_000),
+    totalFails: int(x.totalFails, 'puzzle', 0, 1_000_000),
+    // Zeitstempel und Angebot gelten nur für die laufende Sitzung: Nyx soll nach dem Laden nicht sofort Hilfe anbieten.
+    lastProgressAt: now,
+    offeredAtLevel: -1,
+    styleSuggested: bool(x.styleSuggested, 'puzzle'),
+  };
+}
+
+// ---- Migration ------------------------------------------------------------
+
+type Raw = Record<string, unknown>;
+
+/** `MIGRATIONS[n]` hebt einen Stand von Version n auf n + 1. */
+const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
+  // v1 → v2: Beat als ID statt als Index speichern.
+  1: (raw, beats) => {
+    const { beat, ...rest } = raw;
+    const index = int(beat, 'beat', -1, beats.length - 1);
+    return { ...rest, version: 2, beatId: index === -1 ? null : beats[index].id };
+  },
+};
+
+/** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
+export function migrate(raw: unknown, beats: Beat[] = BEATS): Raw {
+  if (!isRecord(raw)) throw new InvalidCodeError('Das ist kein Spielstand.');
+  let data: Raw = raw;
+  const first = data.version;
+  if (typeof first !== 'number' || !Number.isInteger(first) || first < 1) {
+    throw new InvalidCodeError('Das ist kein Spielstand.');
+  }
+  let version: number = first;
+  if (version > SAVE_VERSION) {
+    throw new InvalidCodeError('Dieser Spielstand stammt aus einer neueren Version des Spiels.');
+  }
+  while (version < SAVE_VERSION) {
+    data = MIGRATIONS[version](data, beats);
+    version = data.version as number;
+  }
+  return data;
+}
+
+// ---- Validierung ----------------------------------------------------------
+
+/**
+ * Prüft einen Stand der aktuellen Version und baut den Zustand aus geprüften Feldern neu auf
+ * (kein Durchreichen des Eingabeobjekts). Wirft `InvalidCodeError`.
+ */
+export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameState {
+  const beatIndex = raw.beatId === null ? -1 : beats.findIndex((b) => b.id === raw.beatId);
+  if (beatIndex === -1 && raw.beatId !== null) bad('beatId');
+
+  const overlays = overlayIds(beats);
+  const commands = commandIds(beats);
+
+  if (!isRecord(raw.settings)) bad('settings');
+  const st = raw.settings as Raw;
+
+  let chosen: Record<string, string> = {};
+  if (!isRecord(raw.chosen)) bad('chosen');
+  const entries = Object.entries(raw.chosen as Raw);
+  if (entries.length > MAX_ITEMS) bad('chosen');
+  chosen = Object.fromEntries(entries.map(([k, v]) => [str(k, 'chosen', 40), str(v, 'chosen', 40)]));
+
+  const name = raw.name === null ? null : str(raw.name, 'name', 16);
+  const overlay = raw.overlay === null ? null : known([raw.overlay], 'overlay', (o) => overlays.has(o))[0];
+  const tip = raw.tip === null ? null : known([raw.tip], 'tip', (t) => has(TEXTS, t))[0];
+
+  const state: GameState = {
+    version: SAVE_VERSION,
+    beat: beatIndex,
+    scene: oneOf(raw.scene, SCENES, 'scene'),
+    settings: {
+      style: oneOf(st.style, STYLES, 'settings'),
+      fontSize: oneOf(st.fontSize, FONT_SIZES, 'settings'),
+      effects: bool(st.effects, 'settings'),
+    },
+    name,
+    rank: int(raw.rank, 'rank', -1, RANKS.length - 1),
+    apps: oneOfList(raw.apps, APPS, 'apps'),
+    newApps: oneOfList(raw.newApps, APPS, 'newApps'),
+    commands: known(raw.commands, 'commands', (c) => commands.has(c)),
+    handbook: known(raw.handbook, 'handbook', (id) => HANDBOOK.some((h) => h.id === id)),
+    newHandbook: known(raw.newHandbook, 'newHandbook', (id) => HANDBOOK.some((h) => h.id === id)),
+    mails: known(raw.mails, 'mails', (id) => has(MAILS, id)),
+    pages: oneOfList(raw.pages, PAGES, 'pages'),
+    messages: list(raw.messages, 'messages').map(message),
+    chosen,
+    unread: oneOfList(raw.unread, CONVS, 'unread'),
+    blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
+    clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
+    attempts: list(raw.attempts, 'attempts').map(attempt).slice(-MAX_ATTEMPTS),
+    flags: strings(raw.flags, 'flags'),
+    overlay,
+    tip,
+    puzzle: puzzle(raw.puzzle, now),
+    toast: null,
+    counter: int(raw.counter, 'counter', 0, 1_000_000),
+  };
+  return state;
+}
+
+function oneOfList<T extends string>(x: unknown, allowed: readonly T[], what: string): T[] {
+  return list(x, what).map((v) => oneOf(v, allowed, what));
+}
+
+/**
+ * Stellt ein Overlay wieder her, das zum aktiven Beat gehört und noch nicht geschlossen wurde,
+ * damit der Beat nicht hängen bleibt (Overlay-Beats laufen nur über `overlay.closed:<id>` weiter).
+ */
+function restoreOverlay(s: GameState, beats: Beat[]): GameState {
+  const beat = beats[s.beat];
+  if (!beat || s.overlay || beat.until.length === 0) return s;
+  if (beat.until.every((f) => s.flags.includes(f))) return s;
+  for (const e of beat.enter) {
+    const id = e.type === 'overlay' ? e.id : e.type === 'rank' ? `rank-${e.rank}` : null;
+    if (!id) continue;
+    const closes = beat.until.includes(`overlay.closed:${id}`) || (id === 'name' && beat.until.includes('name.chosen'));
+    if (closes) return { ...s, overlay: id };
+  }
+  return s;
+}
+
+/** Ein Pfad für Laden und Import: migrieren, prüfen, Sitzungsdaten zurücksetzen, ggf. in neue Inhalte weiterschalten. */
+export function restoreState(raw: unknown, now: number = Date.now(), beats: Beat[] = BEATS): GameState {
+  const state = normalize(migrate(raw, beats), now, beats);
+  return advance(restoreOverlay(state, beats), beats, now);
+}
+
+/** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
+export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
+  const { beat, version: _version, ...rest } = state;
+  return { ...rest, version: SAVE_VERSION, beatId: beat < 0 ? null : (beats[beat]?.id ?? null) };
+}
+
+// ---- localStorage und Export-Code -----------------------------------------
 
 export function saveLocal(state: GameState, storage: Storage = localStorage): void {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storage.setItem(STORAGE_KEY, JSON.stringify(serialize(state)));
   } catch {
     // Speicher voll oder gesperrt (z. B. privater Modus): Spiel läuft ohne Speichern weiter.
   }
 }
 
-export function loadLocal(storage: Storage = localStorage): GameState | null {
+export function loadLocal(storage: Storage = localStorage, now: number = Date.now()): GameState | null {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return isGameState(parsed) ? parsed : null;
+    return restoreState(JSON.parse(raw), now);
   } catch {
     return null;
   }
 }
 
 export function clearLocal(storage: Storage = localStorage): void {
-  storage.removeItem(STORAGE_KEY);
+  try {
+    storage.removeItem(STORAGE_KEY);
+  } catch {
+    // Gesperrter Speicher: nichts zu löschen.
+  }
 }
 
 export function exportCode(state: GameState): string {
-  return encodeSave(state);
+  return encodeSave(serialize(state));
 }
 
-/** Liest einen Export-Code. Wirft `InvalidCodeError`, ohne irgendetwas zu verändern. */
-export function importCode(code: string): GameState {
-  const data = decodeSave(code);
-  if (!isGameState(data)) throw new InvalidCodeError('Kein Spielstand');
-  return { ...data, overlay: null, toast: null };
+/** Liest einen Export-Code. Wirft `InvalidCodeError` mit verständlicher Meldung, ohne irgendetwas zu verändern. */
+export function importCode(code: string, now: number = Date.now()): GameState {
+  if (code.length > MAX_CODE_LENGTH) throw new InvalidCodeError('Der Code ist zu lang. Hast du aus Versehen zu viel kopiert?');
+  return restoreState(decodeSave(code), now);
 }

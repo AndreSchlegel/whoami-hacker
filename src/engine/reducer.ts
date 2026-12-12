@@ -1,6 +1,6 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint } from '../logic/hints';
-import type { AppId, Beat, ConvId, Effect, GameState, Settings } from './types';
+import { SAVE_VERSION, type AppId, type Beat, type ConvId, type Effect, type GameState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', 
 
 export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
   return {
-    version: 1,
+    version: SAVE_VERSION,
     beat: -1,
     scene: 'phone',
     settings,
@@ -112,7 +112,7 @@ function enterBeat(s: GameState, index: number, beats: Beat[], now: number): Gam
 }
 
 /** Schaltet weiter, solange der aktive Beat seine Bedingungen erfüllt. */
-function advance(s: GameState, beats: Beat[], now: number): GameState {
+export function advance(s: GameState, beats: Beat[], now: number): GameState {
   let state = s;
   for (let guard = 0; guard < beats.length; guard++) {
     const beat = beats[state.beat];
@@ -128,7 +128,10 @@ function emit(s: GameState, event: string, beats: Beat[], now: number): GameStat
   let state: GameState = { ...s, flags: addUnique(s.flags, event) };
   const beat = beats[state.beat];
   if (beat?.on?.[event]) state = applyEffects(state, beat.on[event], now);
-  if (state.puzzle) state = { ...state, puzzle: { ...state.puzzle, lastProgressAt: now } };
+  // Nur ein neues, für den Beat bedeutsames Ereignis ist Fortschritt; Wiederholungen und Nebenereignisse nicht.
+  const fresh = !s.flags.includes(event);
+  const relevant = !!beat && (beat.until.includes(event) || !!beat.on?.[event]);
+  if (state.puzzle && fresh && relevant) state = { ...state, puzzle: { ...state.puzzle, lastProgressAt: now } };
   return advance(state, beats, now);
 }
 
@@ -155,7 +158,12 @@ export function createReducer(beats: Beat[]) {
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, lastProgressAt: a.now } } : s;
       case 'collectClue': {
         if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' };
-        const collected = { ...s, clues: [...s.clues, a.id], toast: 'toast.clue.collected' };
+        const collected = {
+          ...s,
+          clues: [...s.clues, a.id],
+          toast: 'toast.clue.collected',
+          puzzle: s.puzzle ? { ...s.puzzle, lastProgressAt: a.now } : s.puzzle,
+        };
         return emit(emit(collected, 'clue.collected', beats, a.now), `clue.collected:${a.id}`, beats, a.now);
       }
       case 'attemptPassword': {

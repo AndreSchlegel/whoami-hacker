@@ -86,9 +86,15 @@ export interface Beat {
   until: string[];
 }
 
+/** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
+export const SAVE_VERSION = 2;
+
 export interface GameState {
-  version: 1;
-  /** Index des aktiven Beats; -1 = noch kein Spiel gestartet. */
+  version: number;
+  /**
+   * Index des aktiven Beats; -1 = noch kein Spiel gestartet. Nur zur Laufzeit: gespeichert wird die Beat-ID
+   * (`serialize` in `persistence.ts`), damit neue oder umsortierte Beats alte Stände nicht verschieben.
+   */
   beat: number;
   scene: Scene;
   settings: Settings;
