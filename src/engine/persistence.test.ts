@@ -6,14 +6,18 @@ import {
   clearLocal,
   exportCode,
   importCode,
+  BACKUP_KEY,
   loadLocal,
+  loadLocalResult,
+  readBackup,
   migrate,
   restoreState,
   saveLocal,
   serialize,
   STORAGE_KEY,
 } from './persistence';
-import { createReducer } from './reducer';
+import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
+import { createReducer, initialState } from './reducer';
 import type { Beat, GameState } from './types';
 
 const reducer = createReducer(BEATS);
@@ -89,15 +93,16 @@ describe('Speichern und Laden', () => {
 });
 
 describe('Migration', () => {
-  it('lädt Stände der Version 1 (Beat als Index)', () => {
-    const s = desktopStart();
-    const { beat, ...rest } = s;
-    const v1 = { ...rest, version: 1, beat };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(v1));
+  it('lädt eingefrorene Stände der Version 1 (Beat als Index)', () => {
+    expect(BEATS[SAVE_V1.beat].id).toBe(SAVE_V1_BEAT_ID);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V1));
     const state = loadLocal(localStorage, NOW)!;
+    expect(state).not.toBeNull();
     expect(state.version).toBe(2);
-    expect(BEATS[state.beat].id).toBe(BEATS[s.beat].id);
-    expect(state).toEqual(loaded(s));
+    expect(BEATS[state.beat].id).toBe(SAVE_V1_BEAT_ID);
+    expect(state.name).toBe(SAVE_V1.name);
+    expect(state.clues).toEqual(SAVE_V1.clues);
+    expect(state.flags).toEqual(SAVE_V1.flags);
   });
 
   it('nimmt Version-1-Codes an und ordnet den Beat über die ID zu', () => {
@@ -263,5 +268,48 @@ describe('Fortschritt für den Leerlauf-Timer', () => {
     s = { ...s, puzzle: { ...s.puzzle!, lastProgressAt: 0 } };
     s = reducer(s, { type: 'emit', event: 'browser.visit:fotobox-mika', now: 500 });
     expect(s.puzzle!.lastProgressAt).toBe(0);
+  });
+});
+
+describe('Grenzen gelten auch im Reducer', () => {
+  it('übersteht jede Reducer-Ausgabe einen Rundlauf serialize → restore', () => {
+    let s = missionStart();
+    const long = 'ä'.repeat(300);
+    for (let i = 0; i < 600; i++) {
+      s = reducer(s, { type: 'attemptPassword', candidate: `${long}${i}`, now: 1 });
+      s = reducer(s, { type: 'emit', event: `terminal:${i}`, now: 1 });
+    }
+    s = reducer(s, { type: 'emit', event: 'x'.repeat(5000), now: 1 });
+    s = reducer(s, { type: 'setName', name: 'n'.repeat(100), now: 1 });
+    expect(s.attempts.length).toBeLessThanOrEqual(50);
+    expect(s.flags.length).toBeLessThanOrEqual(500);
+    const back = restoreState(JSON.parse(JSON.stringify(serialize(s))), NOW);
+    expect(back.attempts).toEqual(s.attempts);
+    expect(back.flags).toEqual(s.flags);
+    expect(back.name).toBe(s.name);
+  });
+
+  it('kürzt zu lange Rateversuche beim Laden, statt den Stand zu verwerfen', () => {
+    const attempts = [{ candidate: 'a'.repeat(150), result: 'fail', code: 'x' }];
+    const state = importCode(encodeSave(tamper(desktopStart(), { attempts })));
+    expect(state.attempts[0].candidate).toHaveLength(100);
+  });
+});
+
+describe('Verworfene Spielstände', () => {
+  it('sichert den Rohstand und meldet die Ablehnung', () => {
+    const raw = JSON.stringify({ ...serialize(desktopStart()), rank: 99 });
+    localStorage.setItem(STORAGE_KEY, raw);
+    expect(loadLocalResult(localStorage, NOW)).toEqual({ state: null, rejected: true });
+    expect(localStorage.getItem(BACKUP_KEY)).toBe(raw);
+    expect(readBackup()).toBe(raw);
+  });
+
+  it('meldet keine Ablehnung, wenn nichts gespeichert ist oder alles passt', () => {
+    expect(loadLocalResult()).toEqual({ state: null, rejected: false });
+    saveLocal(initialState());
+    saveLocal(desktopStart());
+    expect(loadLocalResult(localStorage, NOW).rejected).toBe(false);
+    expect(readBackup()).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { TEXTS } from '../content/de/texts';
 import { decodeSave, encodeSave, InvalidCodeError } from '../logic/saveCodec';
+import { LIMITS } from './limits';
 import { advance, RANKS } from './reducer';
 import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type PuzzleState } from './types';
 
@@ -14,9 +15,8 @@ export { SAVE_VERSION };
 /** Längste Code-Zeichenfolge, die `importCode` überhaupt anschaut (echte Codes haben wenige KB). */
 export const MAX_CODE_LENGTH = 65_536;
 
-const MAX_ITEMS = 500;
-const MAX_STRING = 200;
-const MAX_ATTEMPTS = 50;
+const MAX_ITEMS: number = LIMITS.items;
+const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal',
@@ -102,7 +102,8 @@ function message(x: unknown): ChatMessage {
 function attempt(x: unknown): Attempt {
   if (!isRecord(x)) return bad('attempts');
   return {
-    candidate: str(x.candidate, 'attempts', 100),
+    // Zu lange Eingaben werden gekürzt statt abgelehnt: Das Spiel selbst kürzt genauso.
+    candidate: str(x.candidate, 'attempts', Infinity).slice(0, LIMITS.candidate),
     result: oneOf(x.result, RESULTS, 'attempts'),
     code: str(x.code, 'attempts', 40),
   };
@@ -172,11 +173,10 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
   if (!isRecord(raw.settings)) bad('settings');
   const st = raw.settings as Raw;
 
-  let chosen: Record<string, string> = {};
   if (!isRecord(raw.chosen)) bad('chosen');
   const entries = Object.entries(raw.chosen as Raw);
   if (entries.length > MAX_ITEMS) bad('chosen');
-  chosen = Object.fromEntries(entries.map(([k, v]) => [str(k, 'chosen', 40), str(v, 'chosen', 40)]));
+  const chosen: Record<string, string> = Object.fromEntries(entries.map(([k, v]) => [str(k, 'chosen', 40), str(v, 'chosen', 40)]));
 
   const name = raw.name === null ? null : str(raw.name, 'name', 16);
   const overlay = raw.overlay === null ? null : known([raw.overlay], 'overlay', (o) => overlays.has(o))[0];
@@ -205,7 +205,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     unread: oneOfList(raw.unread, CONVS, 'unread'),
     blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
     clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
-    attempts: list(raw.attempts, 'attempts').map(attempt).slice(-MAX_ATTEMPTS),
+    attempts: attemptList(raw.attempts),
     flags: strings(raw.flags, 'flags'),
     overlay,
     tip,
@@ -214,6 +214,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     counter: int(raw.counter, 'counter', 0, 1_000_000),
   };
   return state;
+}
+
+function attemptList(x: unknown): Attempt[] {
+  if (!Array.isArray(x)) return bad('attempts');
+  return x.slice(-LIMITS.attempts).map(attempt);
 }
 
 function oneOfList<T extends string>(x: unknown, allowed: readonly T[], what: string): T[] {
@@ -259,11 +264,41 @@ export function saveLocal(state: GameState, storage: Storage = localStorage): vo
   }
 }
 
-export function loadLocal(storage: Storage = localStorage, now: number = Date.now()): GameState | null {
+export const BACKUP_KEY = `${STORAGE_KEY}:backup`;
+
+export interface LoadResult {
+  state: GameState | null;
+  /** true, wenn ein Spielstand da war, aber nicht gelesen werden konnte (Rohdaten liegen dann unter `BACKUP_KEY`). */
+  rejected: boolean;
+}
+
+/** Wie `loadLocal`, meldet aber zusätzlich, ob ein vorhandener Stand verworfen wurde. Der Rohstand wird vorher gesichert. */
+export function loadLocalResult(storage: Storage = localStorage, now: number = Date.now()): LoadResult {
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return restoreState(JSON.parse(raw), now);
+    raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return { state: null, rejected: false };
+    return { state: restoreState(JSON.parse(raw), now), rejected: false };
+  } catch {
+    if (raw) {
+      try {
+        storage.setItem(BACKUP_KEY, raw);
+      } catch {
+        // Sicherung nicht möglich: nichts weiter zu tun.
+      }
+    }
+    return { state: null, rejected: !!raw };
+  }
+}
+
+export function loadLocal(storage: Storage = localStorage, now: number = Date.now()): GameState | null {
+  return loadLocalResult(storage, now).state;
+}
+
+/** Roher, zuletzt verworfener Spielstand (oder null). */
+export function readBackup(storage: Storage = localStorage): string | null {
+  try {
+    return storage.getItem(BACKUP_KEY);
   } catch {
     return null;
   }
