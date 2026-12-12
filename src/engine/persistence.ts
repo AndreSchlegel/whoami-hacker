@@ -3,10 +3,11 @@ import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { TEXTS } from '../content/de/texts';
-import { decodeSave, encodeSave, InvalidCodeError } from '../logic/saveCodec';
+import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
+import { initialTerminal } from '../logic/terminal';
 import { advance, RANKS } from './reducer';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type PuzzleState } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type PuzzleState, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -108,6 +109,30 @@ function attempt(x: unknown): Attempt {
   };
 }
 
+const TERM_KINDS = ['in', 'out', 'err'] as const;
+
+function termLine(x: unknown): TermLine {
+  if (!isRecord(x)) return bad('terminal');
+  const line: TermLine = { kind: oneOf(x.kind, TERM_KINDS, 'terminal'), key: str(x.key, 'terminal', 40) };
+  if (x.params !== undefined) {
+    if (!isRecord(x.params)) return bad('terminal');
+    const entries = Object.entries(x.params);
+    if (entries.length > 8) bad('terminal');
+    line.params = Object.fromEntries(entries.map(([k, v]) => [str(k, 'terminal', 40), str(v, 'terminal')]));
+  }
+  return line;
+}
+
+/** Fehlt der Verlauf (Export-Code, alter Stand), gilt der Anfangswert. */
+function terminal(x: unknown): TerminalState {
+  if (x === undefined) return initialTerminal();
+  if (!isRecord(x) || !Array.isArray(x.lines) || !Array.isArray(x.history)) return bad('terminal');
+  return {
+    lines: x.lines.slice(-LIMITS.terminalLines).map(termLine),
+    history: x.history.slice(-LIMITS.terminalHistory).map((h) => str(h, 'terminal')),
+  };
+}
+
 function puzzle(x: unknown, now: number): PuzzleState | null {
   if (x === null) return null;
   if (!isRecord(x)) return bad('puzzle');
@@ -148,6 +173,8 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
       : raw.attempts;
     return { ...raw, version: 3, attempts };
   },
+  // v3 → v4: Terminal-Verlauf kommt dazu (fehlt er, setzt `normalize` den Anfangswert).
+  3: (raw) => ({ ...raw, version: 4 }),
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
@@ -222,6 +249,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     overlay,
     tip,
     puzzle: puzzle(raw.puzzle, now),
+    terminal: terminal(raw.terminal),
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
   };
@@ -329,12 +357,14 @@ export function clearLocal(storage: Storage = localStorage): void {
   }
 }
 
-export function exportCode(state: GameState): string {
-  return encodeSave(serialize(state));
+/** Export-Code (Format 2, komprimiert). Ohne den Terminal-Verlauf: Er ist kein Fortschritt und würde den Code verlängern. */
+export async function exportCode(state: GameState): Promise<string> {
+  const { terminal: _terminal, ...rest } = serialize(state);
+  return encodeCode(rest);
 }
 
 /** Liest einen Export-Code. Wirft `InvalidCodeError` mit verständlicher Meldung, ohne irgendetwas zu verändern. */
-export function importCode(code: string, now: number = Date.now()): GameState {
+export async function importCode(code: string, now: number = Date.now()): Promise<GameState> {
   if (code.length > MAX_CODE_LENGTH) throw new InvalidCodeError('Der Code ist zu lang. Hast du aus Versehen zu viel kopiert?');
-  return restoreState(decodeSave(code), now);
+  return restoreState(await decodeCode(code), now);
 }

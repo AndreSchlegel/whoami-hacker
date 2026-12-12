@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
@@ -60,7 +60,14 @@ export function DisplayFields({ settings, onChange }: { settings: Settings; onCh
 export function ExportCodeBox() {
   const { state } = useGame();
   const [copied, setCopied] = useState(false);
-  const code = exportCode(state);
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    let live = true;
+    void exportCode(state).then((c) => live && setCode(c));
+    return () => {
+      live = false;
+    };
+  }, [state]);
   return (
     <div className="export-box">
       <label htmlFor="export-code">Dein Export-Code:</label>

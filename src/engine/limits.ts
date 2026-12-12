@@ -5,4 +5,6 @@ export const LIMITS = {
   candidate: 100,
   attempts: 50,
   name: 16,
+  terminalLines: 200,
+  terminalHistory: 50,
 } as const;

@@ -11,9 +11,9 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const loadCode = () => {
+  const loadCode = async () => {
     try {
-      act({ type: 'load', state: importCode(code) });
+      act({ type: 'load', state: await importCode(code) });
       setError(null);
       onContinue();
     } catch {
@@ -69,7 +69,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
             </p>
           )}
           <div className="row">
-            <button className="btn primary" onClick={loadCode} disabled={!code.trim()}>
+            <button className="btn primary" onClick={() => void loadCode()} disabled={!code.trim()}>
               Laden
             </button>
             <button className="btn" onClick={() => setPanel('none')}>
