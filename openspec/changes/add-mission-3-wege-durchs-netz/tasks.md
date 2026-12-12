@@ -96,6 +96,7 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-3-frage
   - Links nur aus `ALLOWED_HOSTS`, jeder Link vorher von Hand auf Erreichbarkeit, Inhalt und Zielgruppe geprüft und mit Prüfdatum eingetragen (`docs/ENZYKLOPAEDIE-PFLEGE.md`)
 
   Prüfung: Lexikon-Tests grün (Aufbau, 80–150 Wörter Kurzerklärung, Whitelist, Spoiler).
+  Stand: Tests grün; die Handprüfung der neuen Links auf Erreichbarkeit steht noch aus (kein Netzwerkzugriff in der Umsetzung, siehe `docs/reviews/2026-12-12-dev-mission-3.md`).
 - [x] 4.13 Browser-Seite `kiste-home` und die Seite „Name unbekannt“ als Texte. `PAGE_URLS['kiste-home'] = 'kiste.example'`. Prüfung: Inhaltstest auf `.example`.
 
 ## 5. Oberfläche (`src/ui`)
@@ -108,7 +109,7 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-3-frage
 - [x] 5.6 Browser: `kiste.example` zeigt vor `dns.fixed` „Name unbekannt“ und danach die Seite der Kiste. Teamseite listet Pixel mit Prüfcode, ohne Altersangabe. Prüfung: Komponententests.
 - [x] 5.7 NEON-Chat mit Pixel als Absender:in (Name als Text), keine Unterhaltung „pixel“. Ethik-Antworten ohne ✖. Prüfung: Komponententest.
 - [x] 5.8 Hilfe-Panel: in der Grenze von Mission 3 der Verweis auf den Auftrag. Im Stil user bei `ports` ein Chip und der Knopf „In der Karte zeigen“. Prüfung: Komponententest.
-- [x] 5.9 Layout: Netzwerkkarte bei 1024 × 768 mit „Sehr groß“ und Rahmen. Die Liste ist ohne waagerechtes Scrollen lesbar, das Fenster bleibt im Display. Prüfung: Komponententest mit Containergröße und ein Browser-Check in 6.3.
+- [x] 5.9 Layout: Netzwerkkarte bei 1024 × 768 mit „Sehr groß“ und Rahmen. Die Liste ist ohne waagerechtes Scrollen lesbar, das Fenster bleibt im Display. Prüfung: Komponententest mit Containergröße und ein Browser-Check in 6.3. Stand: Komponententest grün; der Browser-Check ist Teil von 6.5 und offen.
 
 ## 6. Integration
 
