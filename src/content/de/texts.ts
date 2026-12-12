@@ -1,6 +1,6 @@
 import type { TextDef } from '../../engine/types';
 import { KODEX_NUMBERED } from './kodex';
-import { GRUSS_SHIFT, NOTE_CHECKSUM, NOTE_SHIFT, SECRET_MASK } from './uebergabe';
+import { GRUSS_SHIFT, NOTE_CHECKSUM, NOTE_SHIFT, SECRET_MASK, UEBERGABE_ARG } from './uebergabe';
 import { KISTE_INBOX } from './postfach';
 
 /**
@@ -598,13 +598,13 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   // ── Mission 4 (H2 nennt Befehle ohne die Lösung, H3 die vollständige Eingabe; Schlüssel nur maskiert) ──
   caesar: [
     'Caesar verschiebt jeden Buchstaben um gleich viele Stellen. Im Handbuch unter „Caesar und Häufigkeit“ steht, wie man die Verschiebung findet.',
-    'Zwei Wege: haeufigkeit notiz-technik-ag.txt zeigt, welcher Buchstabe am häufigsten vorkommt. Meist steht er für E. Oder caesar alle notiz-technik-ag.txt probiert alle 25 Verschiebungen.',
-    `Der häufigste Buchstabe ist L. Von E bis L sind es ${NOTE_SHIFT} Stellen: caesar ${NOTE_SHIFT} notiz-technik-ag.txt.`,
+    'Zwei Wege: haeufigkeit ~/Uebergabe/notiz-technik-ag.txt zeigt, welcher Buchstabe am häufigsten vorkommt. Meist steht er für E. Oder caesar alle ~/Uebergabe/notiz-technik-ag.txt probiert alle 25 Verschiebungen.',
+    `Der häufigste Buchstabe ist L. Von E bis L sind es ${NOTE_SHIFT} Stellen: caesar ${NOTE_SHIFT} ~/Uebergabe/notiz-technik-ag.txt.`,
   ],
   pruefsumme: [
     'Die Notiz nennt die Prüfsumme des echten Backups. Was eine Prüfsumme ist, steht im Handbuch unter „Prüfsummen und Hashes“.',
     'pruefsumme mit Datei und Wert vergleicht. Prüf das Backup im Ordner Uebergabe und die Datei in Downloads.',
-    `pruefsumme webseite-backup.kiste ${NOTE_CHECKSUM} und pruefsumme ~/Downloads/webseite-backup-neu.kiste ${NOTE_CHECKSUM}. Gleicher Wert heißt: gleiche Datei.`,
+    `pruefsumme ~/Uebergabe/webseite-backup.kiste ${NOTE_CHECKSUM} und pruefsumme ~/Downloads/webseite-backup-neu.kiste ${NOTE_CHECKSUM}. Gleicher Wert heißt: gleiche Datei.`,
   ],
   phishing: [
     'Im Handbuch unter „Phishing erkennen“ stehen vier Warnzeichen. Prüf jede Mail damit.',
@@ -614,7 +614,7 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   schluessel: [
     'Im Handbuch unter „Schlüssel statt Geheimverfahren“ steht, woher ein Schlüssel sicher kommt.',
     'Durchprobieren ist aussichtslos. Der Schlüssel liegt bei Herrn Okafor und sollte auf einem anderen Weg kommen als die Datei.',
-    'Wähl „am Telefon vorlesen“. Dann entschluessele webseite-backup.kiste mit dem Schlüssel von der Pinnwand, im Kryptolabor heißt das „Schlüssel von der Pinnwand einsetzen“.',
+    'Wähl „am Telefon vorlesen“. Dann entschluessele ~/Uebergabe/webseite-backup.kiste mit dem Schlüssel von der Pinnwand, im Kryptolabor heißt das „Schlüssel von der Pinnwand einsetzen“.',
   ],
   'report-botschaften': [
     'Was hast du heute gefunden? Schau auf die Pinnwand und ins Postfach der Kiste.',
@@ -623,8 +623,8 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   ],
   gruss: [
     'Bei Caesar gibt es nur 25 Möglichkeiten.',
-    'caesar alle gruss-von-kiwi.txt zeigt alle auf einmal.',
-    `Tipp caesar ${GRUSS_SHIFT} gruss-von-kiwi.txt. Jeder Buchstabe ist um ${GRUSS_SHIFT} Stellen verschoben.`,
+    'caesar alle ~/Uebergabe/gruss-von-kiwi.txt zeigt alle auf einmal.',
+    `Tipp caesar ${GRUSS_SHIFT} ~/Uebergabe/gruss-von-kiwi.txt. Jeder Buchstabe ist um ${GRUSS_SHIFT} Stellen verschoben.`,
   ],
   whoami: [
     'Öffne das Terminal und tipp genau: whoami',
@@ -646,11 +646,12 @@ export const HINT_CHIPS: Record<string, Partial<Record<1 | 2 | 3, string[]>>> = 
   ports: { 2: ['router geraete'], 3: ['scan 10.0.0.66'] },
   dns: { 2: ['nslookup kiste.example'], 3: ['router dns 192.0.2.53'] },
   weg: { 3: ['traceroute kiste.example'] },
-  caesar: { 2: ['haeufigkeit notiz-technik-ag.txt', 'caesar alle notiz-technik-ag.txt'], 3: [`caesar ${NOTE_SHIFT} notiz-technik-ag.txt`] },
-  pruefsumme: { 3: [`pruefsumme webseite-backup.kiste ${NOTE_CHECKSUM}`, `pruefsumme ~/Downloads/webseite-backup-neu.kiste ${NOTE_CHECKSUM}`] },
+  // Mission 4: immer mit Ordner, denn das Terminal steht nach dem Verbinden in /home/kiste (Review M1).
+  caesar: { 2: [`haeufigkeit ${UEBERGABE_ARG.notiz}`, `caesar alle ${UEBERGABE_ARG.notiz}`], 3: [`caesar ${NOTE_SHIFT} ${UEBERGABE_ARG.notiz}`] },
+  pruefsumme: { 3: [`pruefsumme ${UEBERGABE_ARG.backup} ${NOTE_CHECKSUM}`, `pruefsumme ${UEBERGABE_ARG.backupNeu} ${NOTE_CHECKSUM}`] },
   // Schlüssel nur maskiert: „•••“ setzt ihn von der Pinnwand ein.
-  schluessel: { 3: [`entschluessele webseite-backup.kiste ${SECRET_MASK}`] },
-  gruss: { 2: ['caesar alle gruss-von-kiwi.txt'], 3: [`caesar ${GRUSS_SHIFT} gruss-von-kiwi.txt`] },
+  schluessel: { 3: [`entschluessele ${UEBERGABE_ARG.backup} ${SECRET_MASK}`] },
+  gruss: { 2: [`caesar alle ${UEBERGABE_ARG.gruss}`], 3: [`caesar ${GRUSS_SHIFT} ${UEBERGABE_ARG.gruss}`] },
 };
 
 /** Kartenrätsel: In der dritten Hinweisstufe zeigt im Stil user ein Knopf das Gerät in der Netzwerkkarte (hint-system). */

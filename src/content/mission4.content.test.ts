@@ -268,7 +268,7 @@ describe('4.6 Hinweise', () => {
 
   it('Chips für den Stil user, Schlüssel nur maskiert; Grenze ohne Stufen', () => {
     for (const id of ['caesar', 'pruefsumme', 'schluessel', 'gruss']) expect(HINT_CHIPS[id]?.[3]?.length, id).toBeGreaterThan(0);
-    expect(HINT_CHIPS.schluessel[3]).toEqual([`entschluessele webseite-backup.kiste ${SECRET_MASK}`]);
+    expect(HINT_CHIPS.schluessel[3]).toEqual([`entschluessele ~/Uebergabe/webseite-backup.kiste ${SECRET_MASK}`]);
     expect(JSON.stringify(HINT_CHIPS)).not.toContain(BACKUP_KEY);
     expect(NO_HINT_PUZZLES['grenze-m4']).toBe('hint.grenze.m4');
     expect(say(TEXTS['hint.grenze.m4'])).toMatch(/Nicht erlaubt/);

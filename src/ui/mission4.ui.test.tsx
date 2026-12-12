@@ -418,7 +418,7 @@ describe('5.9 Hilfe-Panel', () => {
     const k = setup(<HintPanel />, M4_STEPS.key(atKey({ style: 'user' })));
     await k.user.click(screen.getByRole('button', { name: /Hilfe$/ }));
     for (let i = 0; i < 3; i++) await k.user.click(screen.getByRole('button', { name: /^(Tipp zeigen|Nächster Tipp|Lösung zeigen)$/ }));
-    expect(screen.getByRole('button', { name: `entschluessele webseite-backup.kiste ${SECRET_MASK}` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `entschluessele ~/Uebergabe/webseite-backup.kiste ${SECRET_MASK}` })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(BACKUP_KEY);
     k.unmount();
     const p = setup(<HintPanel />, atPostfach({ style: 'user' }));

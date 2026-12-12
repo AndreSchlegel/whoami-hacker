@@ -648,7 +648,8 @@ export const UI = {
   'term.decrypt.wrong': 'Der Schlüssel passt nicht.',
   'term.decrypt.unverified': 'Prüf erst die Prüfsumme.',
   'term.decrypt.notEncrypted': '{name} ist nicht verschlüsselt.',
-  'term.decrypt.noCard': 'Auf deiner Pinnwand liegt noch kein Schlüssel.',
+  'term.decrypt.noCard': 'Der Schlüssel liegt noch bei Herrn Okafor. Wie soll er zu uns kommen?',
+  'term.decrypt.mismatch': 'Die Prüfsumme passt nicht. Diese Datei öffnen wir nicht.',
 
   // ── Kryptolabor (Mission 4, design.md A6) ──
   'krypto.tabs': 'Werkzeuge im Kryptolabor',

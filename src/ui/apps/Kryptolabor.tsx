@@ -23,7 +23,7 @@ export const DEMO_SENTENCES = ['Die Kiste ist super', 'Die Liste ist super', 'Di
 const CHECKSUM_RE = /^[0-9A-Fa-f]{0,4}(?:-[0-9A-Fa-f]{0,4})?$/;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** Zeilen, deren Text als Ein-Satz-Meldung in die Live-Region darf (Ergebnis statt Ausgabe). */
-const RESULT_KEYS = new Set(['hash.match', 'hash.diff', 'hash.format', 'decrypt.wrong', 'decrypt.unverified', 'decrypt.notEncrypted', 'decrypt.noCard', 'crypto.usage', 'crypto.shiftRange', 'crypto.notText', 'crypto.hack']);
+const RESULT_KEYS = new Set(['hash.match', 'hash.diff', 'hash.format', 'decrypt.wrong', 'decrypt.unverified', 'decrypt.notEncrypted', 'decrypt.noCard', 'decrypt.mismatch', 'crypto.usage', 'crypto.shiftRange', 'crypto.notText', 'crypto.hack']);
 
 interface LabFile {
   id: string;

@@ -560,6 +560,7 @@ export const CRYPTO_LINE_KEYS = [
   'decrypt.unverified',
   'decrypt.notEncrypted',
   'decrypt.noCard',
+  'decrypt.mismatch',
   'decrypt.already',
 ] as const;
 

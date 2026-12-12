@@ -241,7 +241,21 @@ describe('3.5 entschluessele', () => {
   it('••• ohne Karte auf der Pinnwand: Hinweis, kein Fehlversuch', () => {
     const r = run('entschluessele Uebergabe/webseite-backup.kiste •••', verified({ clues: [] }));
     expect(r.failed).toBe(false);
-    expect(outText(r)[0]).toMatch(/Pinnwand/);
+    expect(outText(r)[0]).toMatch(/liegt noch bei Herrn Okafor/);
+  });
+
+  it('getippter Schlüssel ohne Karte (vor der Wahl „Telefon“): kein Entschlüsseln, kein Fehlversuch (Review S1)', () => {
+    const r = run(`entschluessele Uebergabe/webseite-backup.kiste ${BACKUP_KEY}`, verified({ clues: [] }));
+    expect(r.events).toEqual(['terminal:entschluessele']);
+    expect(r.failed).toBe(false);
+    expect(r.crypto).toBeUndefined();
+    expect(outText(r)[0]).toMatch(/liegt noch bei Herrn Okafor/);
+  });
+
+  it('schon als abweichend geprüfte Datei: „passt nicht“ statt „Prüf erst“ (Review Kann 2)', () => {
+    const r = run(`entschluessele Downloads/webseite-backup-neu.kiste ${BACKUP_KEY}`, verified({ flags: [...ctx('schluessel').flags, 'hash.diff:backup-neu'] }));
+    expect(outText(r)[0]).toBe('Die Prüfsumme passt nicht. Diese Datei öffnen wir nicht.');
+    expect(r.failed).toBe(false);
   });
 
   it('vor Beat 6 wirkungslos, auch wenn der Befehl bekannt ist', () => {

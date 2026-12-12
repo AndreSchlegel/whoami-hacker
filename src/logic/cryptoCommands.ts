@@ -128,13 +128,16 @@ function entschluessele(args: string[], env: CryptoEnv): CryptoOutput {
   // Erfundene .kiste-Dateien: erst die Prüfsumme (auch die gefälschte Datei landet hier), dann der Schlüssel.
   if (!f.node.blob) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
   const def = cryptoFileByPath(f.path);
-  if (!def || !env.crypto.verified.includes(def.id)) return { lines: [err('decrypt.unverified')], events: def ? [EV.decryptUnverified(def.id)] : [] };
-  if (!f.node.blob.encrypted) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
-  let key = keyInput;
-  if (key === SECRET_MASK) {
-    if (!env.clues.includes(CLUE_KEY)) return { lines: [err('decrypt.noCard')], events: [] };
-    key = BACKUP_KEY;
+  if (!def || !env.crypto.verified.includes(def.id)) {
+    // Schon als abweichend geprüft: nicht „Prüf erst“, sondern „passt nicht“ (Review Kann 2).
+    const mismatch = def !== undefined && env.flags.includes(`hash.diff:${def.id}`);
+    return { lines: [err(mismatch ? 'decrypt.mismatch' : 'decrypt.unverified')], events: def ? [EV.decryptUnverified(def.id)] : [] };
   }
+  if (!f.node.blob.encrypted) return { lines: [err('decrypt.notEncrypted', { name: f.node.name })], events: [EV.invalid] };
+  // Der Schlüssel wirkt erst, wenn er auf dem zweiten Weg angekommen ist (Wahl „Telefon“ legt die Karte an, Review S1).
+  // Vorher zählt auch ein getippter Schlüssel nicht, und es gibt keinen Fehlversuch.
+  if (!env.clues.includes(CLUE_KEY)) return { lines: [err('decrypt.noCard')], events: [] };
+  const key = keyInput === SECRET_MASK ? BACKUP_KEY : keyInput;
   if (key.toUpperCase() !== BACKUP_KEY) return { lines: [err('decrypt.wrong')], events: [EV.decryptWrong], failed: true };
   const host = env.host.id;
   const items = f.node.blob.encrypted.contents.map((_c, n) => out('decrypt.item', { host, file: f.path, n: String(n) }));
@@ -202,6 +205,7 @@ export const CRYPTO_LINE_PARAMS: Record<string, readonly string[]> = {
   'decrypt.unverified': [],
   'decrypt.notEncrypted': ['name'],
   'decrypt.noCard': [],
+  'decrypt.mismatch': [],
 };
 
 /** Rechner nur über eigene Schlüssel. */
@@ -313,6 +317,8 @@ export function renderCryptoLine(l: TermLine): string | null {
       return ui('term.decrypt.notEncrypted', { name: p.name ?? '' });
     case 'decrypt.noCard':
       return ui('term.decrypt.noCard');
+    case 'decrypt.mismatch':
+      return ui('term.decrypt.mismatch');
     default:
       return null;
   }

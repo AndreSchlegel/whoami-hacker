@@ -49,6 +49,14 @@ export const UEBERGABE_PATHS = {
   backupNeu: '/home/kiste/Downloads/webseite-backup-neu.kiste',
 } as const;
 
+/** Dieselben Dateien als Terminal-Argument, gültig aus jedem Ordner (Hinweise, Chips, Kryptolabor). */
+export const UEBERGABE_ARG = {
+  notiz: '~/Uebergabe/notiz-technik-ag.txt',
+  backup: '~/Uebergabe/webseite-backup.kiste',
+  gruss: '~/Uebergabe/gruss-von-kiwi.txt',
+  backupNeu: '~/Downloads/webseite-backup-neu.kiste',
+} as const;
+
 /** Inhalt des Backups nach dem Entschlüsseln (nur als Liste, Bilder werden nicht gezeigt). */
 export const BACKUP_CONTENTS = ['index.html', 'programm.txt', 'fotos/ (12 Bilder)'];
 
