@@ -61,3 +61,18 @@ Das Spiel SHALL einen Wechsel des Spielstils einmalig anbieten, wenn jemand fest
 - **WHEN** die Spieler:in das Angebot ablehnt
 - **THEN** bleibt der Stil unverändert
 - **AND** das Angebot erscheint danach in keinem Rätsel erneut, auch nicht nach Neuladen
+
+### Requirement: Ethik-Wahlen sind keine Rätsel
+Entscheidungen, bei denen es um Haltung geht (z. B. Bericht-Empfänger, private Ordner), MUST NOT als Fehlversuch zählen, MUST NOT zum Vorschlag eines Stilwechsels beitragen und MUST NOT mit Fehler-Symbolen dargestellt werden. Nyx' Reaktion SHALL erklären statt korrigieren.
+
+#### Scenario: Abkürzung gewählt
+- **WHEN** die Spieler:in in Mission 2 Raptors Abkürzung in Lenas Ordner wählt
+- **THEN** bleibt die Zahl der Fehlversuche des laufenden Rätsels unverändert
+- **AND** Nyx antwortet in Chat-Optik ohne „✖“
+
+### Requirement: Hinweisstufen für Terminal-Rätsel
+Bei Rätseln im Terminal SHALL die zweite Hinweisstufe den nötigen Befehl nennen, ohne Argumente vollständig vorzugeben, und die dritte die vollständige Eingabe mit Erklärung. Im Stil user MUST die dritte Stufe die Eingabe zusätzlich als anklickbaren Vorschlag anbieten.
+
+#### Scenario: Lösung im Stil user
+- **WHEN** die Spieler:in im Stil user beim Prozess-Rätsel die dritte Hinweisstufe abruft
+- **THEN** erklärt Nyx, warum es dieser Prozess ist, und der passende `kill`-Befehl steht als anklickbarer Vorschlag bereit

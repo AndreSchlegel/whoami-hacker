@@ -73,3 +73,11 @@ Die Rangübersicht MUST NOT Fortschrittsbalken, Prozentwerte, Zähler bis zum n�
 - **WHEN** die Spieler:in die Rangübersicht öffnet
 - **THEN** enthält sie keinen Fortschrittsbalken, keine Prozentangabe und keinen Text mit „nur noch“
 - **AND** ein Satz sagt, dass Ränge mit der Geschichte kommen und man sich Zeit lassen kann
+
+### Requirement: Aufstieg nach Mission 2
+Mit dem Abschluss von Mission 2 SHALL die Spieler:in zum Rang Glow aufsteigen. Die Anzeige MUST die in Mission 2 dazugewonnenen Werkzeuge nennen (Dateien-App sowie die Befehle `pwd`, `ls`, `cd`, `cat`, `ps`, `kill` und, falls freigeschaltet, `grep`).
+
+#### Scenario: Aufstieg zu Glow
+- **WHEN** die Spieler:in den Bericht von Mission 2 abgeschickt und den Check beendet oder übersprungen hat
+- **THEN** zeigt das Abschluss-Overlay den Rang Glow mit den neuen Werkzeugen
+- **AND** auf dem Desktop steht „Rang: Glow“
