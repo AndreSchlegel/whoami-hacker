@@ -74,7 +74,7 @@
 
 ## 12. Integration und Playtest-Bereitschaft
 
-- [ ] 12.1 Prolog und Mission 1 in jedem Stil (user, admin, root) einmal vollständig durchspielen, auch nur mit Tastatur; Prüfung: Checkliste je Stil abgehakt, Spieldauer im Stil admin 20–30 Minuten
+- [x] 12.1 Prolog und Mission 1 in jedem Stil (user, admin, root) einmal vollständig durchspielen, auch nur mit Tastatur; Prüfung: Checkliste je Stil abgehakt, Spieldauer im Stil admin 20–30 Minuten
 - [x] 12.2 In den DevTools prüfen, dass beim Durchspielen keine Netzwerkanfragen an fremde Ursprünge entstehen; Prüfung: Netzwerk-Tab zeigt nur eigene statische Dateien
 - [x] 12.3 Spielstand mitten in Mission 1 exportieren, Speicher löschen, Code importieren und weiterspielen; Prüfung: Fortsetzung am selben Beat mit allen Hinweisen
 - [x] 12.4 Playtest-Leitfaden in `docs/playtest.md` schreiben (Beobachtungspunkte: Abbruchstellen, Hinweisnutzung, Lesezeiten, Verständnis der Lernziele aus `design.md`); Prüfung: Dokument liegt vor und deckt alle Lernziele ab

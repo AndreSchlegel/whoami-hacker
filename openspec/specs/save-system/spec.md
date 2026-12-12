@@ -1,0 +1,48 @@
+# save-system Specification
+
+## Purpose
+
+Bewahrt den Spielfortschritt ausschließlich lokal im Browser auf und ermöglicht über einen Code den Umzug auf ein anderes Gerät, ohne dass Daten von Kindern einen Server erreichen.
+
+## Requirements
+
+### Requirement: Automatisch lokal speichern
+Das Spiel SHALL den Spielstand nach jedem abgeschlossenen Story-Schritt automatisch im lokalen Speicher des Browsers sichern.
+
+#### Scenario: Weiterspielen nach Neuladen
+- **WHEN** eine Spieler:in die Seite mitten in Mission 1 schließt und später wieder öffnet
+- **THEN** bietet das Startmenü „Weiterspielen“ an
+- **AND** das Spiel setzt am zuletzt abgeschlossenen Story-Schritt mit allen gesammelten Hinweisen fort
+
+### Requirement: Keine Datenübertragung
+Das Spiel MUST NOT Spielstände, Eingaben oder Nutzungsdaten an einen Server übertragen und MUST NOT Ressourcen von Drittanbietern zur Laufzeit laden.
+
+#### Scenario: Spielen ohne Netzwerkanfragen
+- **WHEN** das Spiel vollständig geladen ist und eine Spieler:in Prolog und Mission 1 durchspielt
+- **THEN** stellt das Spiel keine Netzwerkanfragen außer an den eigenen Ursprung für statische Dateien
+
+### Requirement: Export-Code
+Das Spiel SHALL den Spielstand als kopierbaren Export-Code anbieten. Es MUST am Ende jeder Mission aktiv darauf hinweisen und den Code jederzeit in den Einstellungen verfügbar machen.
+
+#### Scenario: Hinweis am Missionsende
+- **WHEN** eine Spieler:in Mission 1 abschließt
+- **THEN** zeigt das Spiel den Export-Code mit dem Hinweis, ihn aufzubewahren, falls der Browser-Speicher gelöscht wird
+
+### Requirement: Import-Code
+Das Spiel SHALL einen Spielstand aus einem Export-Code wiederherstellen. Ungültige oder beschädigte Codes MUST mit einer verständlichen Meldung abgelehnt werden, ohne den aktuellen Spielstand zu verändern.
+
+#### Scenario: Gültiger Code
+- **WHEN** eine Spieler:in im Startmenü einen gültigen Export-Code einfügt
+- **THEN** wird der Spielstand inklusive Spielstil und Einstellungen wiederhergestellt
+
+#### Scenario: Ungültiger Code
+- **WHEN** eine Spieler:in einen veränderten oder unvollständigen Code einfügt
+- **THEN** meldet das Spiel, dass der Code nicht gelesen werden konnte
+- **AND** der bestehende Spielstand bleibt unverändert
+
+### Requirement: Spielstand zurücksetzen
+Das Spiel SHALL das Löschen des lokalen Spielstands nach einer Bestätigung ermöglichen.
+
+#### Scenario: Neu anfangen
+- **WHEN** eine Spieler:in „Spielstand löschen“ wählt und bestätigt
+- **THEN** sind alle lokal gespeicherten Spieldaten entfernt und das Startmenü bietet nur „Neues Spiel“ und „Code laden“ an
