@@ -6,9 +6,7 @@ import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
 
 export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
-  const game = useGame() as ReturnType<typeof useGame> & { loadRejected?: boolean; dismissLoadRejected?: () => void };
-  const { state, act } = game;
-  const loadRejected = game.loadRejected ?? false;
+  const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
   const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm'>('none');
   const [code, setCode] = useState('');
@@ -41,7 +39,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       {loadRejected && (
         <div className="tip-box" role="status">
           <p>Dein letzter Spielstand konnte nicht geladen werden. Wir haben eine Sicherung aufgehoben.</p>
-          <button className="btn small" onClick={() => game.dismissLoadRejected?.()}>
+          <button className="btn small" onClick={() => dismissLoadRejected()}>
             Verstanden
           </button>
         </div>

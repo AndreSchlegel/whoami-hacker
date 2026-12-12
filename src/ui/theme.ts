@@ -42,6 +42,8 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['onAccent', 'cyan'],
   ['onAccent', 'magenta'],
   ['onAccent', 'lime'],
+  ['onAccent', 'warn'],
+  ['warn', 'panel2'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
