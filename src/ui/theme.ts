@@ -18,6 +18,7 @@ export const colors = {
   warn: '#ffd166',
   danger: '#ff8095',
   onAccent: '#0b0d1a',
+  attn: '#3ef2ff', // Hervorhebungsrahmen für Neues (Neon-Cyan), ≥ 3:1 auf allen Hintergründen
 } as const;
 
 export type ColorName = keyof typeof colors;
@@ -54,7 +55,19 @@ export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
   ['border', 'bg'],
   ['border', 'panel'],
   ['border', 'panel2'],
+  // Hervorhebungsrahmen `attn` (attention-highlight): Desktop/Smartphone (bg), Fenster und Taskleiste (panel), Karten (panel2).
+  ['attn', 'bg'],
+  ['attn', 'panel'],
+  ['attn', 'panel2'],
 ];
+
+/** Hintergründe, auf denen der Hervorhebungsrahmen erscheint (Fläche → Theme-Farbe). */
+export const ATTN_BACKGROUNDS = {
+  desktop: 'bg',
+  phone: 'bg',
+  window: 'panel',
+  taskbar: 'panel',
+} as const satisfies Record<string, ColorName>;
 
 function channel(c: number): number {
   const s = c / 255;

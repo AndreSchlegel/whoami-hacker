@@ -313,9 +313,32 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Tipps am Ziel (S-4/S-7) */
 .tip.anchored { position: fixed; transform: none; max-width: 20rem; }
 .tip.anchored::before { content: ''; position: absolute; top: -0.5rem; left: 1.2rem; width: 0.8rem; height: 0.8rem; background: var(--c-panel2); border-left: 1px solid var(--c-warn); border-top: 1px solid var(--c-warn); transform: rotate(45deg); }
-.tip-target { outline: 3px solid var(--c-warn); outline-offset: 3px; animation: ring 1.8s infinite; }
-.no-effects .tip-target { animation: none !important; }
-@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-warn) 60%, transparent); } 50% { box-shadow: 0 0 0 0.6rem transparent; } }
+
+/* ── Hervorhebung neuer Elemente (Capability `attention-highlight`, design.md D1) ──
+   Ein Muster für alles Neue und für Bedienungs-Tipps (`.tip-target` = dasselbe Muster, setzt dieselbe `outline`,
+   daher nie ein Doppelrahmen). Drei Pulse zu je 1,4 s (unter 3 Hz), danach ruhiger Rahmen, bis das Element
+   angesehen ist. Fokus oder Mauszeiger beenden die Animation sofort. Effekte aus / „Bewegung reduzieren“:
+   nur der statische Rahmen, ohne Glow. Kontrast von --c-attn gegen alle Hintergründe ≥ 3:1 (theme.test.ts). */
+.attn, .tip-target {
+  outline: 3px solid var(--c-attn);
+  outline-offset: 3px;
+  box-shadow: 0 0 0.7rem 0.15rem color-mix(in srgb, var(--c-attn) 50%, transparent);
+  animation: attn-pulse 1.4s ease-in-out 3;
+}
+/* Die Benachrichtigung fällt zuerst herein und pulsiert danach. */
+.notification.attn, .notification.tip-target { animation: drop 0.4s ease-out, attn-pulse 1.4s ease-in-out 0.4s 3; }
+/* In Listen mit Scrollbereich liegt der Rahmen innen, damit er nicht abgeschnitten wird. */
+.mail-item.attn, .bubble.attn { outline-offset: -3px; }
+.attn:hover, .attn:focus, .attn:focus-visible, .tip-target:hover, .tip-target:focus, .tip-target:focus-visible { animation: none; }
+.attn:focus-visible, .tip-target:focus-visible { outline-color: var(--c-warn); }
+.no-effects .attn, .no-effects .tip-target { animation: none !important; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .attn, .tip-target { animation: none !important; box-shadow: none; }
+}
+@keyframes attn-pulse {
+  0%, 100% { box-shadow: 0 0 0.7rem 0.15rem color-mix(in srgb, var(--c-attn) 50%, transparent); }
+  50% { box-shadow: 0 0 1.6rem 0.45rem color-mix(in srgb, var(--c-attn) 85%, transparent); }
+}
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
 .scene-desktop .hint-area { bottom: 0.4rem; }
