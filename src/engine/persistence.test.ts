@@ -21,6 +21,7 @@ import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
 import { SAVE_V4_ENDE, SAVE_V4_EXPORT } from './fixtures/saveV4';
 import { SAVE_V5 } from './fixtures/saveV5';
+import { SAVE_V6, SAVE_V6_GROUP } from './fixtures/saveV6';
 import { createReducer, DEFAULT_SETTINGS, initialState } from './reducer';
 import { SAVE_VERSION, type Beat, type GameState } from './types';
 
@@ -492,6 +493,67 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
 
   it('ein manipulierter Version-5-Stand mit unbekanntem Hintergrund wird nicht durch die Migration gerettet', () => {
     const raw = { ...SAVE_V5, settings: { ...SAVE_V5.settings, background: 'matrix' } };
+    expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
+  });
+});
+
+describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
+  const remote = { host: 'ag-pc', cwd: '/home/ag/Dokumente', killed: ['skingen'], granted: ['/home/lena/privat/skingen-kopie'] } as const;
+  const connected = (): GameState => ({ ...atAbschluss(), remote: { ...remote, killed: [...remote.killed], granted: [...remote.granted] } });
+
+  it('lädt den v6-Stand vom Ende von Mission 1 (Abschluss offen) ohne Verbindung, Einstellungen und Wahl bleiben', () => {
+    for (const raw of [SAVE_V6, SAVE_V6_GROUP]) {
+      const state = restoreState(raw, NOW);
+      expect(state.version).toBe(SAVE_VERSION);
+      expect(state.remote).toBeNull();
+      expect(state.overlay).toBe('rank-1');
+      expect(BEATS[state.beat].id).toBe('m13-spark');
+      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' });
+      expect(state.rank).toBe(1);
+    }
+    expect(restoreState(SAVE_V6_GROUP, NOW).flags).toContain('report.group');
+    expect(restoreState(SAVE_V6, NOW).flags).not.toContain('report.group');
+  });
+
+  it('ein alter Export-Code (v6) wird gelesen, die Bericht-Wahl bleibt erhalten', async () => {
+    const imported = await importCode(await encodeSave(SAVE_V6_GROUP as never), NOW);
+    expect(imported.flags).toContain('report.group');
+    expect(imported.remote).toBeNull();
+  });
+
+  it('Speichern und Laden sowie Export und Import behalten remote', async () => {
+    const s = connected();
+    saveLocal(s);
+    expect(loadLocal(localStorage, NOW)!.remote).toEqual(remote);
+    const code = await exportCode(s);
+    expect((await decodeCode(code)) as Record<string, unknown>).toHaveProperty('remote', remote);
+    expect((await importCode(code, NOW)).remote).toEqual(remote);
+  });
+
+  it('Absender:in einer Chat-Nachricht übersteht Speichern und Laden', () => {
+    const s = atAbschluss();
+    const withFrom: GameState = { ...s, messages: [...s.messages, { id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'raptor' }] };
+    expect(restoreState(serialize(withFrom), NOW).messages.at(-1)).toEqual({ id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'raptor' });
+    expect(() => restoreState(tamper(withFrom, { messages: [{ id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'mallory' }] }), NOW)).toThrow(InvalidCodeError);
+  });
+
+  it.each([
+    ['unbekannter Rechner', { ...remote, host: 'pentagon' }],
+    ['Pfad, den es nicht gibt', { ...remote, cwd: '/etc/passwd' }],
+    ['Datei als Ordner', { ...remote, cwd: '/home/ag/.skingen/config.txt' }],
+    ['unbekannter Prozess', { ...remote, killed: ['bitcoin'] }],
+    ['erfundene Zustimmung', { ...remote, granted: ['/home/jonas/geheim'] }],
+    ['Zustimmung für einen offenen Ordner', { ...remote, granted: ['/home/ag'] }],
+    ['Ordner hinter einer Sperre ohne Zustimmung', { ...remote, cwd: '/home/jonas', granted: [] }],
+    ['falscher Typ', 'ag-pc'],
+    ['fehlende Felder', { host: 'ag-pc' }],
+  ])('lehnt manipulierten remote ab: %s', (_label, bad) => {
+    expect(() => restoreState(tamper(connected(), { remote: bad }), NOW)).toThrow(InvalidCodeError);
+  });
+
+  it('lehnt einen v7-Stand ohne remote-Feld ab (nur Migration ergänzt es)', () => {
+    const raw = serialize(atAbschluss()) as Record<string, unknown>;
+    delete raw.remote;
     expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
   });
 });

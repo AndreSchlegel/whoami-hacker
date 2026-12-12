@@ -8,8 +8,10 @@ import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
 import { initialTerminal } from '../logic/terminal';
-import { advance, RANKS } from './reducer';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type ChoiceId, type PuzzleState, type TermLine, type TerminalState } from './types';
+import { advance, finalOverlayId, RANKS } from './reducer';
+import { HOSTS } from '../content/de/agpc';
+import { access, findNode } from '../logic/fs';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -22,8 +24,9 @@ const MAX_ITEMS: number = LIMITS.items;
 const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
-  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal',
+  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien',
 ];
+const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
 const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fotobox-login'];
 const STYLES = ['user', 'admin', 'root'] as const;
@@ -91,7 +94,7 @@ function overlayIds(beats: Beat[]): Set<string> {
   const ids = new Set<string>();
   for (const e of allEffects(beats)) {
     if (e.type === 'overlay') ids.add(e.id);
-    if (e.type === 'rank') ids.add(`rank-${e.rank}`);
+    if (e.type === 'rank') ids.add(e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`);
   }
   return ids;
 }
@@ -110,7 +113,24 @@ function message(x: unknown): ChatMessage {
     out.choices = strings(x.choices, 'messages').map((c) => choiceId(c, 'messages'));
   }
   if (x.link !== undefined) out.link = oneOf(x.link, PAGES, 'messages');
+  if (x.from !== undefined) out.from = oneOf(x.from, SPEAKERS, 'messages');
   return out;
+}
+
+/**
+ * Verbundener Rechner (v7). Nur bekannte Rechner, existierende Ordner, bekannte Prozesse und Zustimmungen für
+ * existierende, gesperrte Pfade: Ein manipulierter Code kann keine Wege um Sperren herum einschleusen.
+ */
+function remoteState(x: unknown): RemoteState | null {
+  if (x === null) return null;
+  if (!isRecord(x)) return bad('remote');
+  const host = HOSTS[oneOf(x.host, Object.keys(HOSTS) as Array<keyof typeof HOSTS>, 'remote')];
+  const cwd = str(x.cwd, 'remote');
+  if (!findNode(host.root, cwd)?.children) bad('remote');
+  const killed = known(x.killed, 'remote', (id) => host.processes.some((p) => p.id === id));
+  const granted = known(x.granted, 'remote', (g) => !!findNode(host.root, g) && access(host.root, g, []) === 'denied');
+  if (access(host.root, cwd, granted) === 'denied') bad('remote');
+  return { host: host.id, cwd, killed, granted };
 }
 
 function attempt(x: unknown): Attempt {
@@ -293,7 +313,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     terminal: terminal(raw.terminal),
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
-    remote: null,
+    remote: remoteState(raw.remote),
   };
   return state;
 }
@@ -316,7 +336,7 @@ function restoreOverlay(s: GameState, beats: Beat[]): GameState {
   if (!beat || s.overlay || beat.until.length === 0) return s;
   if (beat.until.every((f) => s.flags.includes(f))) return s;
   for (const e of beat.enter) {
-    const id = e.type === 'overlay' ? e.id : e.type === 'rank' ? `rank-${e.rank}` : null;
+    const id = e.type === 'overlay' ? e.id : e.type === 'rank' ? (e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`) : null;
     if (!id) continue;
     const closes = beat.until.includes(`overlay.closed:${id}`) || (id === 'name' && beat.until.includes('name.chosen'));
     if (closes) return { ...s, overlay: id };

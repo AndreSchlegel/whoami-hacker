@@ -6,8 +6,9 @@ import { selectableMissions } from '../logic/missions';
 import { MISSIONS } from '../content/de/missions';
 import { initialState } from './initial';
 import type { TextKey } from '../content/de/texts';
+import { HOSTS } from '../content/de/agpc';
 import { LIMITS } from './limits';
-import type { AppId, Attempt, Beat, ChoiceId, ConvId, Effect, GameState, MissionDef, MissionId, Settings } from './types';
+import type { AppId, Attempt, Beat, ChoiceId, Conditional, ConvId, Effect, GameState, MissionDef, MissionId, RemoteState, Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -44,7 +45,35 @@ const RESERVED_FLAGS = 3;
 
 const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list : [...list, item]);
 
+/** Overlay-ID des kombinierten Abschlusses einer Mission (`rank` mit `final`, design.md A8). */
+export const finalOverlayId = (rank: number) => `mission-${rank}-end`;
+
+/** Gelten alle Bedingungen eines Effekts? (design.md A1) */
+export function conditionsMet(flags: readonly string[], cond: Conditional['if']): boolean {
+  if (!cond) return true;
+  return (Array.isArray(cond) ? cond : [cond]).every((c) => flags.includes(c.flag) !== !!c.not);
+}
+
+/** Setzt ein Flag mit denselben Grenzen wie ein Ereignis (Platz für die Stilwechsel-Merker bleibt frei). */
+function addFlag(s: GameState, flag: string): GameState {
+  if (s.flags.includes(flag) || flag.length > LIMITS.string || s.flags.length >= LIMITS.items - RESERVED_FLAGS) return s;
+  return { ...s, flags: [...s.flags, flag] };
+}
+
+/** Übernimmt das Terminal-Ergebnis auf dem fremden Rechner, aber nur innerhalb der Grenzen aus `limits.ts`. */
+export function applyRemote(prev: RemoteState | null, next: RemoteState | undefined): RemoteState | null {
+  if (!prev || !next || next.host !== prev.host) return prev;
+  const fits = (xs: string[]) => xs.length <= LIMITS.items && xs.every((x) => x.length <= LIMITS.string);
+  return {
+    host: prev.host,
+    cwd: next.cwd.length <= LIMITS.string ? next.cwd : prev.cwd,
+    killed: fits(next.killed) ? next.killed : prev.killed,
+    granted: prev.granted,
+  };
+}
+
 function applyEffect(s: GameState, e: Effect, now: number): GameState {
+  if (!conditionsMet(s.flags, e.if)) return s;
   switch (e.type) {
     case 'scene':
       return { ...s, scene: e.scene };
@@ -65,12 +94,15 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return {
         ...s,
         counter: s.counter + 1,
-        messages: [...s.messages, { id, conv: e.conv, textId: e.textId, choices: e.choices, link: e.link }],
+        messages: [
+          ...s.messages,
+          { id, conv: e.conv, textId: e.textId, choices: e.choices, link: e.link, ...(e.from ? { from: e.from } : {}) },
+        ],
         unread: addUnique(s.unread, e.conv),
       };
     }
     case 'rank':
-      return { ...s, rank: e.rank, overlay: `rank-${e.rank}` };
+      return { ...s, rank: e.rank, overlay: e.final ? finalOverlayId(e.rank) : `rank-${e.rank}` };
     case 'overlay':
       return { ...s, overlay: e.id };
     case 'tip':
@@ -82,10 +114,18 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
     case 'block':
       return { ...s, blocked: addUnique(s.blocked, e.conv) };
     case 'flag':
-    case 'connect':
+      return addFlag(s, e.flag);
+    case 'connect': {
+      const host = HOSTS[e.host];
+      if (!host) return s;
+      const lines = [...s.terminal.lines, { kind: 'out' as const, key: 'connected', params: { host: e.host } }].slice(-LIMITS.terminalLines);
+      return { ...s, remote: { host: e.host, cwd: host.home, killed: [], granted: [] }, terminal: { ...s.terminal, lines } };
+    }
     case 'grant':
+      if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
+      return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
     case 'report':
-      return s; // Verhalten folgt in Gruppe 2 (Engine).
+      return addFlag(s, `report.def:${e.id}`);
   }
 }
 

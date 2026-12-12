@@ -325,3 +325,114 @@ describe('Direkteinstieg (startMission)', () => {
     expect(s.handbook).toEqual(['kodex', 'fake-kontakte']);
   });
 });
+
+// ───────────── Mission 2: neue Effekte und Zustand (Tasks 2.1–2.5, 2.7, 2.9) ─────────────
+
+/** Test-Story für Mission 2, unabhängig vom echten Inhalt. */
+const M2_BEATS = [
+  {
+    id: 'x1',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'mit', if: { flag: 'report.group' } },
+      { type: 'message', conv: 'nyx', textId: 'ohne', if: { flag: 'report.group', not: true } },
+      { type: 'message', conv: 'nyx', textId: 'beide', if: [{ flag: 'report.sent' }, { flag: 'report.group', not: true }] },
+      { type: 'message', conv: 'nyx', textId: 'raptor', from: 'raptor' },
+      { type: 'connect', host: 'ag-pc' },
+      { type: 'puzzle', id: 'grenze' },
+    ],
+    on: {
+      'choice:grenze-trick': [{ type: 'flag', flag: 'grenze.trick' }],
+      'choice:grenze-fragen': [{ type: 'grant', path: '/home/lena/privat/skingen-kopie' }],
+      'choice:grenze-melden': [{ type: 'flag', flag: 'grenze.done' }],
+      'file.read:/x': [{ type: 'flag', flag: 'grenze.done' }],
+    },
+    until: ['grenze.done'],
+  },
+  { id: 'x2', enter: [{ type: 'report', id: 'ag' }], until: ['weiter'] },
+  { id: 'x3', enter: [{ type: 'rank', rank: 2, final: true }], until: ['overlay.closed:mission-2-end'] },
+] as unknown as Beat[];
+
+describe('Mission 2: Effekte', () => {
+  const r2 = createReducer(M2_BEATS);
+  const begin = (flags: string[] = []) => r2({ ...initialState(), flags }, { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+  const enterWith = (flags: string[]) => {
+    const s0 = { ...initialState(), flags };
+    // `newGame` setzt den Anfangszustand neu; deshalb hier direkt den ersten Beat mit vorhandenen Flags betreten.
+    const story = [{ id: 'pre', enter: [], until: ['go'] }, ...M2_BEATS] as Beat[];
+    const red = createReducer(story);
+    return red({ ...s0, beat: 0 }, { type: 'emit', event: 'go', now: T });
+  };
+
+  it('2.1 if: Nachricht nur mit bzw. ohne Flag, mehrere Bedingungen müssen alle gelten', () => {
+    expect(enterWith(['report.group']).messages.map((m) => m.textId)).toEqual(['mit', 'raptor']);
+    expect(enterWith([]).messages.map((m) => m.textId)).toEqual(['ohne', 'raptor']);
+    expect(enterWith(['report.sent']).messages.map((m) => m.textId)).toEqual(['ohne', 'beide', 'raptor']);
+    expect(enterWith(['report.sent', 'report.group']).messages.map((m) => m.textId)).toEqual(['mit', 'raptor']);
+    expect(begin().beat).toBe(0);
+  });
+
+  it('2.2 connect setzt den Rechner mit Home-Pfad und kündigt ihn im Terminal an', () => {
+    const s = begin();
+    expect(s.remote).toEqual({ host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] });
+    expect(s.terminal.lines.at(-1)).toEqual({ kind: 'out', key: 'connected', params: { host: 'ag-pc' } });
+  });
+
+  it('2.2 grant ergänzt die Zustimmung (einmalig)', () => {
+    let s = r2(begin(), { type: 'emit', event: 'choice:grenze-fragen', now: T });
+    s = r2(s, { type: 'emit', event: 'choice:grenze-fragen', now: T });
+    expect(s.remote?.granted).toEqual(['/home/lena/privat/skingen-kopie']);
+  });
+
+  it('2.2 flag: einer von zwei Wegen erfüllt das gemeinsame until', () => {
+    const viaMelden = r2(begin(), { type: 'emit', event: 'choice:grenze-melden', now: T });
+    expect(M2_BEATS[viaMelden.beat].id).toBe('x2');
+    let viaLesen = r2(begin(), { type: 'emit', event: 'choice:grenze-fragen', now: T });
+    expect(M2_BEATS[viaLesen.beat].id).toBe('x1');
+    viaLesen = r2(viaLesen, { type: 'emit', event: 'file.read:/x', now: T });
+    expect(M2_BEATS[viaLesen.beat].id).toBe('x2');
+    expect(viaLesen.flags).toContain('grenze.done');
+  });
+
+  it('2.2 report aktiviert eine Bericht-Definition als Flag', () => {
+    const s = r2(begin(), { type: 'emit', event: 'choice:grenze-melden', now: T });
+    expect(s.flags).toContain('report.def:ag');
+  });
+
+  it('2.4 message.from bleibt im Zustand (Speichern/Laden prüft persistence.test)', () => {
+    const s = begin();
+    expect(s.messages.find((m) => (m.textId as string) === 'raptor')?.from).toBe('raptor');
+    expect(s.messages.find((m) => (m.textId as string) === 'ohne')?.from).toBeUndefined();
+  });
+
+  it('2.5 Ethik-Wahl (choice:grenze-trick) zählt weder als Fehlversuch noch für den Stilwechsel', () => {
+    const s0 = begin();
+    const s = r2(s0, { type: 'emit', event: 'choice:grenze-trick', now: T });
+    expect(s.puzzle?.fails).toBe(0);
+    expect(s.puzzle?.totalFails).toBe(0);
+    expect(s.flags).toContain('grenze.trick');
+  });
+
+  it('2.9 rank mit final öffnet das kombinierte Abschluss-Overlay', () => {
+    let s = r2(begin(), { type: 'emit', event: 'choice:grenze-melden', now: T });
+    s = r2(s, { type: 'emit', event: 'weiter', now: T });
+    expect(s.rank).toBe(2);
+    expect(s.overlay).toBe('mission-2-end');
+    s = r2(s, { type: 'closeOverlay', now: T });
+    expect(s.overlay).toBeNull();
+    expect(s.flags).toContain('overlay.closed:mission-2-end');
+  });
+
+  it('2.7 eine nachträglich verlängerte Story rückt ab dem alten Ende beim Laden weiter', async () => {
+    const { restoreState, serialize } = await import('./persistence');
+    const short = [{ id: 'a', enter: [], until: ['go'] }, { id: 'b', enter: [{ type: 'rank', rank: 1 }], until: ['overlay.closed:rank-1'] }] as unknown as Beat[];
+    const long = [...short, { id: 'c', enter: [{ type: 'addMail', id: 'auftrag' }], until: ['nie'] }] as Beat[];
+    const rs = createReducer(short);
+    let s = rs(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+    s = rs(s, { type: 'emit', event: 'go', now: T });
+    s = rs(s, { type: 'closeOverlay', now: T });
+    expect(short[s.beat].id).toBe('b');
+    const loaded = restoreState(serialize(s, short), T, long);
+    expect(long[loaded.beat].id).toBe('c');
+    expect(loaded.mails).toContain('auftrag');
+  });
+});

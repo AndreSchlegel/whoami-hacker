@@ -9,20 +9,20 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 2. Engine (`src/engine`)
 
-- [ ] 2.1 Effekt-Bedingung `if { flag, not }` im Reducer auswerten; Prüfung: Unit-Test in `engine.test.ts` mit Test-Story, die eine Nachricht nur mit bzw. ohne Flag sendet
-- [ ] 2.2 Effekte `flag`, `connect` (setzt `remote` mit Home-Pfad) und `grant` umsetzen; Prüfung: je ein Unit-Test, inkl. „eine von zwei Wegen erfüllt `until` über `flag`“
+- [x] 2.1 Effekt-Bedingung `if { flag, not }` im Reducer auswerten; Prüfung: Unit-Test in `engine.test.ts` mit Test-Story, die eine Nachricht nur mit bzw. ohne Flag sendet
+- [x] 2.2 Effekte `flag`, `connect` (setzt `remote` mit Home-Pfad) und `grant` umsetzen; Prüfung: je ein Unit-Test, inkl. „eine von zwei Wegen erfüllt `until` über `flag`“
 - [ ] 2.3 Reducer-Aktionen für das Terminal-Ergebnis auf dem fremden Rechner (neuer `cwd`, `killed` ergänzen) umsetzen, mit Grenzen aus `limits.ts`; Prüfung: Unit-Tests für Wechsel, Kill, Grenzwerte
-- [ ] 2.4 `message.from` durchreichen und im Spielstand speichern; Prüfung: Unit-Test, dass Absender:in nach Speichern und Laden erhalten bleibt
-- [ ] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
-- [ ] 2.6 Spielstand v7: Migration v6→v7 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV6.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`, mit Notebook-Einstellungen; `saveV5.ts` existiert bereits) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
-- [ ] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand nach dem Abschluss-Overlay von Mission 1 (`overlay.closed:rank-1` im Beat `m13-spark`) in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
+- [x] 2.4 `message.from` durchreichen und im Spielstand speichern; Prüfung: Unit-Test, dass Absender:in nach Speichern und Laden erhalten bleibt
+- [x] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
+- [x] 2.6 Spielstand v7: Migration v6→v7 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV6.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`, mit Notebook-Einstellungen; `saveV5.ts` existiert bereits) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
+- [x] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand nach dem Abschluss-Overlay von Mission 1 (`overlay.closed:rank-1` im Beat `m13-spark`) in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
 - [ ] 2.8 Abstimmung mit der Missionsauswahl (`add-hervorhebung-raenge-missionsauswahl`, design D7.1–D7.3): Eintrag `m2` in `MISSIONS` (`src/content/de/missions.ts`) mit Startprofil nach D6; der erste Beat von Mission 2 schaltet Chat, Browser, Pinnwand und Teamseite selbst frei (idempotent); Texte, die `report.sent`/`report.group` aus Mission 1 lesen, über `if` mit mehreren Bedingungen und neutralem Standard; Prüfung: generischer Lösungsdaten-Test der Missionsauswahl ist für `m2` grün (Startzustand und Zustand nach dem ersten Beat), Test „Direkteinstieg Mission 2“ spielt bis `m2-glow`
-- [ ] 2.9 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
+- [x] 2.9 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
 
 ## 3. Logik (`src/logic`)
 
-- [ ] 3.1 `fs.ts`: Pfad auflösen (relativ, absolut, `..`, `~`, Groß-/Kleinschreibung, `/` am Ende), auflisten mit/ohne versteckte, lesen, Sperre gegen `granted`; Prüfung: Unit-Tests mit kleinem Test-Baum, darunter `cd ..` aus `~/Dokumente`, `cd DOKUMENTE/`, gesperrter Ordner vor/nach Zustimmung
-- [ ] 3.2 `fs.ts`: Namensvorschlag per Levenshtein und Pfad-Vervollständigung (eindeutig → ergänzen, mehrdeutig → Liste); Prüfung: Unit-Tests `dokumnete` → `Dokumente`, `Dok`+Tab, `.`+Tab mit zwei Treffern
+- [x] 3.1 `fs.ts`: Pfad auflösen (relativ, absolut, `..`, `~`, Groß-/Kleinschreibung, `/` am Ende), auflisten mit/ohne versteckte, lesen, Sperre gegen `granted`; Prüfung: Unit-Tests mit kleinem Test-Baum, darunter `cd ..` aus `~/Dokumente`, `cd DOKUMENTE/`, gesperrter Ordner vor/nach Zustimmung
+- [x] 3.2 `fs.ts`: Namensvorschlag per Levenshtein und Pfad-Vervollständigung (eindeutig → ergänzen, mehrdeutig → Liste); Prüfung: Unit-Tests `dokumnete` → `Dokumente`, `Dok`+Tab, `.`+Tab mit zwei Treffern
 - [ ] 3.3 `processes.ts`: sichtbare Prozesse je Stil (6/10/12), `kill`-Entscheidung (Ziel, geschützt, harmlos, unbekannt), CPU-Summe aus `killed`; Prüfung: Unit-Tests je Fall und Stilwechsel mit gleichbleibenden PIDs
 - [ ] 3.4 Terminal auf Befehlstabelle umbauen, ohne Verhalten von `help`, `whoami`, `clear` zu ändern; Prüfung: bestehende Terminal-Tests in `logic.test.ts` unverändert grün
 - [ ] 3.5 Befehle `pwd`, `ls`, `ls -a`, `cd`, `cat` mit Ereignissen `terminal:ls-a`, `file.read:<pfad>`, `fs.denied:<pfad>`, `path.unknown` und Meldungen „Ordner statt Datei“ und „unbekannte Option“; Prüfung: Unit-Tests je Befehl und Ereignis, inkl. „gesperrter Ordner zählt nicht als Fehlversuch“
