@@ -34,12 +34,19 @@ export const FLAG_CLUE = 'cam-port23';
 /** Hinweis-ID der sammelbaren Router-Zeile „Büro und Gäste gemeinsam“. */
 export const SHARED_NET_CLUE = 'gemeinsam';
 
+/** Ab diesem Flag (Beat `m3-dns`) darf die DNS-Einstellung geändert werden, im Terminal und in der Karte. */
+export const DNS_CHANGE_FLAG = 'm3.dns.open';
+
 /**
  * Geräte (Obermenge mit festen IDs und IPs, design.md D6). Positionen in Prozent: Internet oben, Router in der Mitte,
  * Treff-Geräte links, Gäste rechts, das eigene Gerät unter dem Router, der abgebaute DNS-Server ganz unten.
  */
+/**
+ * Positionen in Prozent der Kartenfläche (D2): drei Spalten (Treff links, Router/eigenes Gerät Mitte, Gäste rechts)
+ * bei x = 17/50/83, Internet in zwei Reihen oben. Alles liegt in 10–90 %; ein Test prüft Mindestabstände.
+ */
 export const KISTE_DEVICES: DeviceDef[] = [
-  { id: 'self', name: 'kiste-pc', ip: '10.0.0.23', kind: 'self', minStyle: 'user', ports: [], ms: 0, parent: 'router', pos: { x: 50, y: 64 }, flagReason: 'map.reason.self' },
+  { id: 'self', name: 'kiste-pc', ip: '10.0.0.23', kind: 'self', minStyle: 'user', ports: [], ms: 0, parent: 'router', pos: { x: 50, y: 60 }, flagReason: 'map.reason.self' },
   {
     id: 'router',
     name: 'kiste-router',
@@ -51,7 +58,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
       { port: 80, service: 'http', meaning: 'port.router.80' },
     ],
     ms: 2,
-    pos: { x: 50, y: 42 },
+    pos: { x: 50, y: 36 },
     flagReason: 'map.reason.router',
   },
   {
@@ -66,7 +73,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ],
     ms: 3,
     parent: 'router',
-    pos: { x: 15, y: 26 },
+    pos: { x: 17, y: 36 },
     flagReason: 'map.reason.drucker',
   },
   {
@@ -78,7 +85,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
     ms: 3,
     parent: 'router',
-    pos: { x: 15, y: 37 },
+    pos: { x: 17, y: 45 },
     flagReason: 'map.reason.web',
   },
   {
@@ -94,7 +101,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     target: true,
     ms: 4,
     parent: 'router',
-    pos: { x: 15, y: 48 },
+    pos: { x: 17, y: 54 },
   },
   {
     id: 'beamer',
@@ -105,10 +112,10 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
     ms: 3,
     parent: 'router',
-    pos: { x: 15, y: 59 },
+    pos: { x: 17, y: 63 },
     flagReason: 'map.reason.web',
   },
-  { id: 'theke', name: 'tablet-theke', ip: '10.0.0.47', kind: 'treff', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 15, y: 70 }, flagReason: 'map.reason.none' },
+  { id: 'theke', name: 'tablet-theke', ip: '10.0.0.47', kind: 'treff', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 17, y: 72 }, flagReason: 'map.reason.none' },
   {
     id: 'nas',
     name: 'nas-fotos',
@@ -121,7 +128,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ],
     ms: 2,
     parent: 'router',
-    pos: { x: 15, y: 81 },
+    pos: { x: 17, y: 81 },
     flagReason: 'map.reason.nas',
   },
   {
@@ -133,15 +140,15 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ports: [{ port: 80, service: 'http', meaning: 'port.web.80' }],
     ms: 6,
     parent: 'router',
-    pos: { x: 15, y: 92 },
+    pos: { x: 17, y: 90 },
     flagReason: 'map.reason.web',
   },
-  { id: 'g-mia', name: 'Handy-von-Mia', ip: '10.0.0.101', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 30 } },
-  { id: 'g-ben', name: 'Konsole-Ben', ip: '10.0.0.102', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 43 } },
-  { id: 'g-emre', name: 'Tablet-Emre', ip: '10.0.0.103', kind: 'guest', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 56 } },
-  { id: 'g-sophie', name: 'Laptop-Sophie-K', ip: '10.0.0.104', kind: 'guest', minStyle: 'root', ports: [], ms: 5, parent: 'router', pos: { x: 85, y: 69 } },
-  { id: 'alt-dns', name: 'dns-technik-ag', ip: '10.0.0.53', kind: 'ghost', minStyle: 'user', ports: [], down: true, ms: 0, parent: 'router', pos: { x: 50, y: 88 } },
-  { id: 'isp-gw', name: 'gw.anbieter.example', ip: '192.0.2.1', kind: 'internet', minStyle: 'user', ports: [], ms: 9, parent: 'router', route: ['router', 'isp-gw'], pos: { x: 50, y: 8 } },
+  { id: 'g-mia', name: 'Handy-von-Mia', ip: '10.0.0.101', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 83, y: 36 } },
+  { id: 'g-ben', name: 'Konsole-Ben', ip: '10.0.0.102', kind: 'guest', minStyle: 'user', ports: [], ms: 5, parent: 'router', pos: { x: 83, y: 48 } },
+  { id: 'g-emre', name: 'Tablet-Emre', ip: '10.0.0.103', kind: 'guest', minStyle: 'admin', ports: [], ms: 5, parent: 'router', pos: { x: 83, y: 60 } },
+  { id: 'g-sophie', name: 'Laptop-Sophie-K', ip: '10.0.0.104', kind: 'guest', minStyle: 'root', ports: [], ms: 5, parent: 'router', pos: { x: 83, y: 72 } },
+  { id: 'alt-dns', name: 'dns-technik-ag', ip: '10.0.0.53', kind: 'ghost', minStyle: 'user', ports: [], down: true, ms: 0, parent: 'router', pos: { x: 50, y: 84 } },
+  { id: 'isp-gw', name: 'gw.anbieter.example', ip: '192.0.2.1', kind: 'internet', minStyle: 'user', ports: [], ms: 9, parent: 'router', route: ['router', 'isp-gw'], pos: { x: 50, y: 10 } },
   {
     id: 'isp-dns',
     name: 'dns.anbieter.example',
@@ -152,7 +159,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ms: 11,
     parent: 'isp-gw',
     route: ['router', 'isp-gw', 'isp-dns'],
-    pos: { x: 28, y: 8 },
+    pos: { x: 17, y: 10 },
   },
   {
     id: 'old-dns',
@@ -165,7 +172,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ms: 0,
     parent: 'isp-gw',
     route: ['router', 'isp-gw', 'old-dns'],
-    pos: { x: 8, y: 8 },
+    pos: { x: 17, y: 22 },
   },
   {
     id: 'knoten',
@@ -177,7 +184,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ms: 14,
     parent: 'isp-gw',
     route: ['router', 'isp-gw', 'knoten'],
-    pos: { x: 72, y: 8 },
+    pos: { x: 83, y: 10 },
   },
   {
     id: 'web',
@@ -189,7 +196,7 @@ export const KISTE_DEVICES: DeviceDef[] = [
     ms: 18,
     parent: 'knoten',
     route: ['router', 'isp-gw', 'knoten', 'web'],
-    pos: { x: 92, y: 8 },
+    pos: { x: 83, y: 22 },
   },
 ];
 
@@ -205,6 +212,7 @@ export const KISTE_NET: NetDef = {
   // Erfunden; verraten nur Allgemeines (Familienname, Stockwerk, Praxis), nie eine Adresse (D11).
   wlans: ['Kiste-WLAN', 'Familie-Hoffmann-3OG', 'Praxis-Dr-Kaya-Gast'],
   webId: 'web',
+  dnsChangeFlag: DNS_CHANGE_FLAG,
 };
 
 /** Wochenprogramm: Datei auf dem kiste-pc und Webseite kiste.example. */

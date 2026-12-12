@@ -481,7 +481,7 @@ export const UI = {
   'term.example.ipconfig': 'Beispiel: ipconfig',
   'term.detail.ping': 'ping schickt drei kleine Pakete an ein Gerät und zeigt, ob und wie schnell Antworten kommen.',
   'term.example.ping': 'Beispiel: ping 10.0.0.1',
-  'term.detail.router': 'router zeigt die Einstellungen, router geraete alle verbundenen Geräte. Ändern darfst du im Auftrag nur den DNS-Server: router dns <adresse>.',
+  'term.detail.router': 'router zeigt die Einstellungen, router geraete alle verbundenen Geräte. Ändern darfst du im Auftrag nur den DNS-Server, wenn es so weit ist.',
   'term.example.router': 'Beispiele: router · router geraete',
   'term.detail.scan': 'scan zeigt die offenen Türen (Ports) eines Geräts. Im Spiel ist das simuliert und nur für Geräte im Auftrag erlaubt.',
   'term.example.scan': 'Beispiel: scan 10.0.0.1',
@@ -538,6 +538,7 @@ export const UI = {
   'term.dns.nx': 'Name unbekannt: {name}',
   'term.dns.nxSuggest': 'Name unbekannt: {name}. Meintest du „{suggestion}“?',
   'term.dns.notServer': '{name} ({ip}) ist kein DNS-Server.',
+  'term.dns.local': 'Namen ohne Punkt sind Gerätenamen im eigenen Netz. Die kennt nur der Router: router geraete.',
   'term.dns.usage': 'Welcher Name? Zum Beispiel: nslookup kiste.example',
   'term.trace.head': 'Weg zu {name} ({ip}):',
   'term.trace.lost': '  {n}  * keine Antwort',
@@ -595,7 +596,10 @@ export const UI = {
   'map.scanned': '{name}: {count} offene Türen ({ports})',
   'map.scannedNone': '{name}: keine offenen Türen',
   'map.live': 'Ergebnis',
+  'map.output': 'Ausgabe',
   'map.show': 'In der Karte zeigen',
+  'map.summary.devices': '{count} Geräte gefunden. Alle stehen jetzt in Karte und Liste.',
+  'map.summary.ports': '{count} offene Türen gefunden. Die Liste steht im Detailfeld.',
 
   // ── Browser: Webseite der Kiste (Mission 3) ──
   'site.kiste.title': 'Willkommen in der Kiste',

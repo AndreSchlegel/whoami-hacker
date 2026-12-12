@@ -104,7 +104,7 @@ describe('6.3 Spielarten ohne Terminal bzw. ohne Karte', () => {
     expect(beat3(state())).toBe('m3-dns');
     await user.click(node(/^kiste-router/));
     await action(/^kiste-router/, 'Einstellungen');
-    expect(screen.getByRole('status', { name: 'Ergebnis' })).toHaveTextContent('DNS des Anbieters: 192.0.2.53');
+    expect(screen.getByRole('region', { name: 'Ausgabe' })).toHaveTextContent('DNS des Anbieters: 192.0.2.53');
     await user.type(screen.getByLabelText('Adresse des DNS-Servers'), KISTE.providerDnsIp);
     await user.click(screen.getByRole('button', { name: 'DNS ändern' }));
     expect(beat3(state())).toBe('m3-bericht');

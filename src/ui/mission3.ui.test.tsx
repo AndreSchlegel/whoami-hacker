@@ -40,6 +40,7 @@ function setup(ui: ReactNode, state: GameState) {
 }
 const nodes = () => within(screen.getByRole('list', { name: 'Geräte im Netz' })).getAllByRole('button');
 const live = () => screen.getByRole('status', { name: 'Ergebnis' });
+const output = () => screen.getByRole('region', { name: 'Ausgabe' });
 
 describe('5.1 Netzwerkkarte, Reiter „Karte“', () => {
   it('ohne Netz: Hinweis', () => {
@@ -96,23 +97,26 @@ describe('5.3 Tastatur', () => {
     const { user } = setup(<NetzkarteApp />, s);
     const tabbable = nodes().filter((b) => b.tabIndex === 0);
     expect(tabbable).toHaveLength(1);
-    await user.tab(); // Reiter Karte
-    await user.tab(); // Reiter Liste
+    await user.tab(); // Reiter Karte (Roving-Tabindex: ein Tab-Stopp für beide Reiter)
     await user.tab(); // Knoten
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-pc/));
     await user.keyboard('{ArrowUp}');
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-router/));
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-pc/));
-    // Geschwister bis zur Kamera.
-    for (let i = 0; i < 10 && !/^cam-werkstatt/.test(document.activeElement?.getAttribute('aria-label') ?? ''); i++) await user.keyboard('{ArrowRight}');
+    // Geschwister in Lesereihenfolge der Karte: Die Treff-Spalte liegt links vom eigenen Gerät.
+    for (let i = 0; i < 10 && !/^cam-werkstatt/.test(document.activeElement?.getAttribute('aria-label') ?? ''); i++) await user.keyboard('{ArrowLeft}');
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^cam-werkstatt/));
     await user.keyboard('{Home}');
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-pc/));
-    // Links am Anfang der Reihe bleibt der Fokus stehen.
-    await user.keyboard('{ArrowLeft}');
-    expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-pc/));
-    for (let i = 0; i < 10 && !/^cam-werkstatt/.test(document.activeElement?.getAttribute('aria-label') ?? ''); i++) await user.keyboard('{ArrowRight}');
+    // Rechts vom eigenen Gerät liegen die Gäste; am Ende der Reihe bleibt der Fokus stehen.
+    for (let i = 0; i < 12; i++) await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^Tablet-Emre/));
+    // Vom Router führt Pfeil hoch ins Internet (sofern entdeckt), sonst bleibt der Fokus.
+    await user.keyboard('{Home}{ArrowUp}{ArrowUp}');
+    expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^kiste-router/));
+    await user.keyboard('{Home}');
+    for (let i = 0; i < 10 && !/^cam-werkstatt/.test(document.activeElement?.getAttribute('aria-label') ?? ''); i++) await user.keyboard('{ArrowLeft}');
     expect(document.activeElement).toHaveAttribute('aria-label', expect.stringMatching(/^cam-werkstatt/));
     await user.keyboard('{Enter}');
     const details = screen.getByRole('region', { name: 'Details zu cam-werkstatt' });
@@ -122,7 +126,8 @@ describe('5.3 Tastatur', () => {
     for (let i = 0; i < 6 && document.activeElement?.textContent !== 'Scannen'; i++) await user.tab();
     await user.keyboard('{Enter}');
     expect(current!.net!.scanned).toContain('cam');
-    expect(live()).toHaveTextContent('23/telnet');
+    expect(output()).toHaveTextContent('23/telnet');
+    expect(live()).toHaveTextContent('2 offene Türen gefunden');
     const flag = screen.getByRole('button', { name: 'Als auffällig markieren' });
     flag.focus();
     await user.keyboard('{Enter}');
@@ -169,7 +174,7 @@ describe('5.4 Detailfeld und Aktionen', () => {
     const { user } = setup(<NetzkarteApp />, term3(atDns(), 'ipconfig'));
     await user.click(screen.getByRole('button', { name: /^kiste-router/ }));
     await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
-    await user.click(within(live()).getByRole('button', { name: /Büro und Gäste gemeinsam/ }));
+    await user.click(within(output()).getByRole('button', { name: /Büro und Gäste gemeinsam/ }));
     expect(current!.clues).toContain('gemeinsam');
     await user.type(screen.getByLabelText('Adresse des DNS-Servers'), KISTE.providerDnsIp);
     await user.click(screen.getByRole('button', { name: 'DNS ändern' }));
@@ -294,5 +299,80 @@ describe('Bericht kiste', () => {
     }
     await user.click(screen.getByRole('button', { name: /Senden|Bericht senden/ }));
     expect(current!.flags).toContain('report.sent:kiste');
+  });
+});
+
+describe('Review-Funde: Karte', () => {
+  it('M1: das DNS-Feld fehlt vor m3-dns und erscheint ab m3-dns', async () => {
+    const early = setup(<NetzkarteApp />, term3(atGeraete(), 'ipconfig'));
+    await early.user.click(screen.getByRole('button', { name: /^kiste-router/ }));
+    expect(screen.queryByLabelText('Adresse des DNS-Servers')).toBeNull();
+    early.unmount();
+    const late = setup(<NetzkarteApp />, term3(atDns(), 'ipconfig'));
+    await late.user.click(screen.getByRole('button', { name: /^kiste-router/ }));
+    expect(screen.getByLabelText('Adresse des DNS-Servers')).toBeInTheDocument();
+  });
+
+  it('M2: nach „Auftrag annehmen“ leuchtet nur der Chat; die anderen neuen Apps tragen nur „Neu“', async () => {
+    const { user } = setup(<Desktop />, accepted());
+    const icons = within(screen.getByRole('list', { name: /Apps/ })).getAllByRole('button');
+    expect(icons.filter((b) => b.classList.contains('attn')).map((b) => b.getAttribute('data-app-icon'))).toEqual(['chat']);
+    const karte = screen.getByRole('button', { name: /^Netzwerkkarte, neu/ });
+    expect(within(karte).getByText('Neu')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    expect(current!.tip).toBeNull();
+  });
+
+  it('S1: Fokus-Rückgabe im Reiter „Liste“ nach Escape und Schließen; nach dem Markieren bleibt der Fokus im Detailfeld', async () => {
+    const { user } = setup(<NetzkarteApp />, term3(term3(atGeraete(), 'router geraete'), `scan ${KISTE.targetIp}`));
+    await user.click(screen.getByRole('tab', { name: 'Liste' }));
+    const entry = () => screen.getByRole('button', { name: /^cam-werkstatt 10\.0\.0\.66/ });
+    await user.click(entry());
+    expect(entry()).toHaveAttribute('aria-controls', screen.getByRole('region', { name: 'Details zu cam-werkstatt' }).id);
+    screen.getByRole('button', { name: 'Details schließen' }).focus();
+    await user.keyboard('{Escape}');
+    await rtlAct(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    expect(document.activeElement).toBe(entry());
+    await user.click(entry());
+    await user.click(screen.getByRole('button', { name: 'Details schließen' }));
+    await rtlAct(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    expect(document.activeElement).toBe(entry());
+    await user.click(entry());
+    await user.click(screen.getByRole('button', { name: 'Als auffällig markieren' }));
+    await rtlAct(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Details schließen' }));
+  });
+
+  it('S2: Reiter mit Pfeiltasten und Roving-Tabindex', async () => {
+    const { user } = setup(<NetzkarteApp />, term3(atGeraete(), 'ipconfig'));
+    const [karte, liste] = screen.getAllByRole('tab');
+    expect([karte.tabIndex, liste.tabIndex]).toEqual([0, -1]);
+    karte.focus();
+    await user.keyboard('{ArrowRight}');
+    await rtlAct(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    expect(screen.getByRole('tab', { name: 'Liste' })).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Liste' }));
+    await user.keyboard('{ArrowLeft}');
+    await rtlAct(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    expect(screen.getByRole('tab', { name: 'Karte' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Liste' }).tabIndex).toBe(-1);
+  });
+
+  it('S5: Live-Region mit kurzer Zusammenfassung; spätere Terminal-Ausgabe erscheint nicht unter dem Kartenbefehl', async () => {
+    const { user } = setup(
+      <>
+        <NetzkarteApp />
+        <TerminalApp />
+      </>,
+      withStyle(term3(atGeraete(), 'ipconfig'), { style: 'root' }),
+    );
+    await user.click(screen.getByRole('button', { name: /^kiste-router/ }));
+    await user.click(screen.getByRole('button', { name: 'Geräteliste' }));
+    expect(live()).toHaveTextContent(/^\d+ Geräte gefunden/);
+    expect(live()).not.toHaveTextContent('10.0.0.101');
+    expect(output()).toHaveTextContent('Handy-von-Mia');
+    await user.type(screen.getByRole('textbox', { name: /kiste-pc/ }), 'ping 10.0.0.1{Enter}');
+    expect(output()).not.toHaveTextContent('antwortet: 3 von 3');
+    expect(live()).toHaveTextContent(/Geräte gefunden/);
   });
 });

@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseTarget, resolveTarget, visibleDevices, routerClients, initialNetState, discover, scanScope, canPing } from './net';
 import { initialTerminal, renderTermLine, runCommand, sanitizeTermLine, type RunContext } from './terminal';
 import { KISTE, KISTE_NET } from '../content/de/kiste';
-import type { NetState, Style, TermLine } from '../engine/types';
+import { NET_LINE_KEYS, type NetState, type Style, type TermLine } from '../engine/types';
 
 const ALL = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'];
 const REMOTE = { host: 'kiste-pc' as const, cwd: '/home/kiste', killed: [], granted: [] };
 const ctx = (over: Partial<RunContext> = {}): RunContext => ({
   commands: ALL,
-  flags: [],
+  flags: ['m3.dns.open'],
   name: 'Nova',
   style: 'admin',
   remote: REMOTE,
@@ -225,6 +225,33 @@ describe('3.6 nslookup und router dns', () => {
     expect(proto.text).toMatch(/keine Adresse/);
   });
 
+  it('router dns vor Beat 5: „Brauchst du gerade noch nicht“, keine Änderung, kein Fehlversuch', () => {
+    for (const arg of [KISTE.providerDnsIp, KISTE.deadDnsIp, '10.0.0.101', '']) {
+      const r = run(`router dns ${arg}`.trim(), { flags: [] });
+      expect(r.lines[0].key).toBe('notYet');
+      expect(r.net).toBeUndefined();
+      expect(r.failed).toBeFalsy();
+      expect(r.events.filter((e) => e.startsWith('dns.'))).toEqual([]);
+    }
+  });
+
+  it('router dns mit Gast-Adresse: Scope-Erklärung ohne Fehlversuch', () => {
+    const r = run('router dns 10.0.0.101');
+    expect(r.events).toContain('net.denied:g-mia');
+    expect(r.failed).toBeFalsy();
+  });
+
+  it('nslookup für lokale Namen: nur der Router kennt sie; Gäste stehen nicht im Auftrag', () => {
+    const fixedCtx = { net: fixed() };
+    const local = run('nslookup kiste-pc', fixedCtx);
+    expect(local.text).toMatch(/kennt nur der Router/);
+    expect(local.text).not.toMatch(/10\.0\.0\.23/);
+    expect(local.failed).toBeFalsy();
+    const guest = run('nslookup handy-von-mia', fixedCtx);
+    expect(guest.events).toContain('net.denied:g-mia');
+    expect(guest.text).not.toMatch(/10\.0\.0\.101/);
+  });
+
   it('nslookup example.com bleibt in der Übung', () => {
     expect(run('nslookup example.com').events).toContain('net.outside');
   });
@@ -284,6 +311,15 @@ describe('3.9 sanitizeTermLine', () => {
     const json = JSON.stringify(r.terminal.lines);
     expect(json).not.toMatch(/cam-werkstatt|Achtung|10\.0\.0\.66\b(?!")/);
     expect(json).toContain('"device":"cam"');
+  });
+});
+
+describe('Vertrag NET_LINE_KEYS (Review Kann 6)', () => {
+  it('jeder Netz-Zeilenschlüssel wird dargestellt', () => {
+    for (const key of NET_LINE_KEYS) {
+      expect(renderTermLine({ kind: 'out', key }), key).not.toBe(key);
+    }
+    expect(sanitizeTermLine({ kind: 'out', key: 'gibts.nicht' })).toBeNull();
   });
 });
 

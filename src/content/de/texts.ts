@@ -219,14 +219,15 @@ export const TEXTS = {
   // ── Mission 3 „Wege durchs Netz“ (Lesebudget admin ≤ 900 Wörter, Test in `mission3.content.test.ts`) ──
   // Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
   'tip.m3.mail': 'Neue Mail von Nyx: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
-  'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende gefragt statt abgekürzt. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
+  'tip.m3.chat': 'Auftrag angenommen. Im Chat wartet Pixel auf dich. Öffne „NEON-Chat“.',
+  'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende den Weg mit Erlaubnis gewählt statt abzukürzen. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
   'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. Genau so arbeiten wir heute wieder.',
   'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. Genau so arbeiten wir heute wieder.',
   'nyx.m3.pixel': {
     user: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Prüf den Code ruhig auf der Teamseite.',
     admin: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Den Prüfcode findest du auf der Teamseite.',
   },
-  'pixel.m3.hello': 'Hi {name}, ich bin Pixel und kümmere mich bei NEON um alles, was Geräte verbindet.',
+  'pixel.m3.hello': 'Hi {name}, ich bin Pixel und kümmere mich bei NEON um Netze.',
   'pixel.m3.where': {
     user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann pingst du den Router an.',
     admin: 'Ich würde zuerst rausfinden, welche Adresse du hast und ob der Router antwortet.',
@@ -239,7 +240,7 @@ export const TEXTS = {
   },
   'nyx.m3.cam': {
     user: 'Gut gesehen: eine vergessene Kamera aus der Werkstatt. Es gibt keine Spur, dass jemand zugeschaut hat, offen lassen sollte man so etwas trotzdem nicht.',
-    admin: 'Gut gesehen: Die Kamera stand für einen Robotik-Wettbewerb da und wurde vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen bleiben sollte sie trotzdem nicht.',
+    admin: 'Gut gesehen: Die Kamera stand für einen Robotik-Wettbewerb da und wurde vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen bleiben sollte sie nicht.',
   },
   'raptor.m3.scan': 'Auf der Karte sind auch Handy-von-Mia und Konsole-Ben. Lass die mit scannen, wenn bei Mia was offen ist, warnen wir sie!',
   'nyx.m3.grenze': 'Was machen wir mit den Gäste-Geräten?',
@@ -250,12 +251,12 @@ export const TEXTS = {
   'raptor.m3.einlenken': 'Stimmt, ich scanne nur mit Erlaubnis, Kodex-Punkt 1. Dann sagen wir es lieber allen auf einmal.',
   'nyx.m3.grenze.again': 'Also: Aushang vorschlagen oder nur melden?',
   'nyx.m3.aushang': {
-    user: 'Gute Idee, das kommt in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist – wie heißt eigentlich dein Gerät?',
-    admin: 'Gute Idee, das kommt als Empfehlung in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
+    user: 'Gute Idee, das kommt in den Bericht. Handy-von-Mia verrät allen, wer da ist – schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+    admin: 'Gute Idee, das kommt in den Bericht. Ein Name wie Handy-von-Mia verrät allen im WLAN, wer da ist. Schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
   },
   'nyx.m3.melden': {
-    user: 'Einverstanden, das kommt in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist – wie heißt eigentlich dein Gerät?',
-    admin: 'Einverstanden, das kommt in den Bericht, ohne Gäste zu nennen. Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
+    user: 'Einverstanden, das kommt in den Bericht. Handy-von-Mia verrät allen, wer da ist – schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+    admin: 'Einverstanden, das kommt ohne Gästenamen in den Bericht. Ein Name wie Handy-von-Mia verrät allen, wer da ist. Prüf später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
   },
   'nyx.m3.dns': {
     user: 'Jetzt das Hauptproblem: Warum lädt kiste.example nicht? Im Handbuch unter „DNS“ steht, wie aus Namen Adressen werden.',

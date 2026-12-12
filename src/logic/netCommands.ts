@@ -4,7 +4,7 @@
  * und den neuen Netzwerkzustand. Alles läuft gegen die Inhaltsdaten, nie gegen ein echtes Netz.
  */
 import { NET_EVENTS as EV, type DeviceDef, type HostId, type NetDef, type NetState, type Style, type TermLine } from '../engine/types';
-import { deviceById, discover, dnsWorks, isDnsServer, parseTarget, resolveTarget, routeTo, routerClients, scanScope, type Resolved } from './net';
+import { deviceById, discover, dnsWorks, isDnsServer, isPracticeName, parseTarget, resolveTarget, routeTo, routerClients, scanScope, type Resolved } from './net';
 
 /** Router-Ausgaben haben höchstens so viele Zeilen (Spec terminal, „Router ansehen“). */
 const MAX_OUTPUT_NET = 20;
@@ -21,6 +21,8 @@ export interface NetEnv {
   net: NetDef;
   state: NetState;
   style: Style;
+  /** Flags des Spielstands: `router dns` wartet auf `NetDef.dnsChangeFlag` (Mission 3, erst ab Beat 5). */
+  flags: readonly string[];
 }
 
 const out = (key: string, params?: Record<string, string>): TermLine => (params ? { kind: 'out', key, params } : { kind: 'out', key });
@@ -137,7 +139,11 @@ export function router(env: NetEnv, args: string[]): NetOutput {
       net: discover(env.net, env.state, [routerDev.id, ...clients.map((d) => d.id)]),
     };
   }
-  if (sub === 'dns') return setDns(env, args[1]);
+  if (sub === 'dns') {
+    // Die DNS-Einstellung steht erst nach der Grenze an (Beat 5); vorher wie ein noch nicht freigeschalteter Befehl.
+    if (env.net.dnsChangeFlag && !env.flags.includes(env.net.dnsChangeFlag)) return { lines: [err('notYet')], events: [] };
+    return setDns(env, args[1]);
+  }
   return { lines: [err('router.blocked')], events: ['cmd.blocked:router'] };
 }
 
@@ -150,6 +156,8 @@ function setDns(env: NetEnv, input: string | undefined): NetOutput {
   if (r.kind === 'outside') return { lines: [err('net.outside')], events: [EV.outside] };
   if (r.kind !== 'device') return { lines: [err('router.dnsKept', { ip: t.ip })], events: [EV.dnsKept], failed: true };
   const d = r.device;
+  // Gäste-Geräte stehen nicht im Auftrag: Scope-Erklärung, kein Fehlversuch.
+  if (d.kind === 'guest') return { lines: [err('net.denied.guest', dev(env, d))], events: [EV.denied(d.id)] };
   if (d.id === env.state.dns) return { lines: [out('router.dnsSame', dev(env, d))], events: [] };
   if (isDnsServer(env.net, d.id) && dnsWorks(env.net, d.id)) {
     const fixed = discover(env.net, env.state, [...reached(env, d), ...routeTo(env.net, deviceById(env.net, env.net.webId)!).map((x) => x.id)]);
@@ -164,7 +172,13 @@ export function nslookup(env: NetEnv, args: string[]): NetOutput {
   const t = parseTarget(args[0]);
   if (t.kind === 'invalid') return { lines: [err('net.invalid', { cmd: 'nslookup' })], events: [] };
   if (t.kind === 'ip') return { lines: [err('dns.usage')], events: [] };
-  if (t.dotted && !/\.(example|test)$/.test(t.name)) return { lines: [err('net.outside')], events: [EV.outside] };
+  if (t.dotted && !isPracticeName(t.name)) return { lines: [err('net.outside')], events: [EV.outside] };
+  // Lokale Namen (ohne Punkt) kennt nur der Router, kein DNS-Server im Internet. Gäste stehen nicht im Auftrag.
+  if (!t.dotted) {
+    const local = env.net.devices.find((d) => d.name.toLowerCase() === t.name && d.kind !== 'ghost' && d.kind !== 'internet');
+    if (local?.kind === 'guest') return { lines: [err('net.denied.guest', dev(env, local))], events: [EV.denied(local.id)] };
+    return { lines: [err('dns.local')], events: [] };
+  }
   let serverId = env.state.dns;
   if (args[1]) {
     const r = resolveTarget(env.net, env.state, args[1]);

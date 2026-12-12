@@ -1,6 +1,6 @@
 import type { Beat } from '../../engine/types';
 import { AGPC_PATHS, AUTOSTART_LINE } from './agpc';
-import { KISTE } from './kiste';
+import { DNS_CHANGE_FLAG, KISTE } from './kiste';
 
 /**
  * Story von Prolog, Mission 1, Mission 2 und Mission 3 als Folge von Beats (siehe design.md, D4 Storyboard).
@@ -371,6 +371,8 @@ export const BEATS: Beat[] = [
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.memory.melden', if: [{ flag: 'grenze.melden' }, { flag: 'grenze.trick', not: true }, { flag: 'grenze.fragen', not: true }] },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.pixel' },
       { type: 'message', conv: 'nyx', textId: 'pixel.m3.hello', from: 'pixel' },
+      // Genau ein Ziel leuchtet: der NEON-Chat, wo Pixel wartet; die anderen neuen Apps tragen nur „Neu“.
+      { type: 'tip', textId: 'tip.m3.chat' },
     ],
     until: ['mail.action:kiste-anfrage'],
   },
@@ -430,10 +432,15 @@ export const BEATS: Beat[] = [
     // Hack-Moment im Fenster (Terminal „VERBINDUNG STEHT“, leuchtender Weg in der Karte), kein Overlay.
     id: 'm3-dns',
     enter: [
+      { type: 'flag', flag: DNS_CHANGE_FLAG },
       { type: 'unlockHandbook', id: 'dns' },
       { type: 'unlockCommand', cmd: 'nslookup' },
-      { type: 'message', conv: 'nyx', textId: 'nyx.m3.dns' },
-      { type: 'puzzle', id: 'dns' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.dns', if: { flag: 'dns.fixed', not: true } },
+      { type: 'puzzle', id: 'dns', if: { flag: 'dns.fixed', not: true } },
+      // Schon repariert (z. B. alter Spielstand vor der Sperre): Wirkungen von `dns.fixed` idempotent nachholen.
+      { type: 'unlockPage', page: 'kiste-home', if: { flag: 'dns.fixed' } },
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.fixed', link: 'kiste-home', if: { flag: 'dns.fixed' } },
+      { type: 'message', conv: 'nyx', textId: 'pixel.m3.fixed', from: 'pixel', if: { flag: 'dns.fixed' } },
     ],
     on: {
       [`dns.timeout:${KISTE.deadDns}`]: [

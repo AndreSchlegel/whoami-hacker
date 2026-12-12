@@ -96,7 +96,7 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-3-frage
   - Links nur aus `ALLOWED_HOSTS`, jeder Link vorher von Hand auf Erreichbarkeit, Inhalt und Zielgruppe geprüft und mit Prüfdatum eingetragen (`docs/ENZYKLOPAEDIE-PFLEGE.md`)
 
   Prüfung: Lexikon-Tests grün (Aufbau, 80–150 Wörter Kurzerklärung, Whitelist, Spoiler).
-  Stand: Tests grün; die Handprüfung der neuen Links auf Erreichbarkeit steht noch aus (kein Netzwerkzugriff in der Umsetzung, siehe `docs/reviews/2026-12-12-dev-mission-3.md`).
+  Stand: Tests grün. Links am 2026-12-12 vom Orchestrator geprüft: Wikipedia „Port (Protokoll)“, Wikipedia „Wireless Local Area Network“ und BSI „Router, WLAN, VPN“ liefern 200. Klexikon „WLAN“ lieferte 404 und ist durch Klexikon „Internet“ (200) ersetzt.
 - [x] 4.13 Browser-Seite `kiste-home` und die Seite „Name unbekannt“ als Texte. `PAGE_URLS['kiste-home'] = 'kiste.example'`. Prüfung: Inhaltstest auf `.example`.
 
 ## 5. Oberfläche (`src/ui`)

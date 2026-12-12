@@ -108,4 +108,37 @@ describe('4.9 Beats von Mission 3', () => {
     s = term3(s, 'traceroute kiste.example');
     expect(s.flags).toContain('challenge.weg');
   });
+
+  it.each(['user', 'admin', 'root'] as const)('Stil %s: router dns vor der Grenze geht nicht, die Story bleibt vollständig (Review M1)', (style) => {
+    let s = M3_STEPS.where(M3_STEPS.accept(directM3({ style })));
+    expect(beat3(s)).toBe('m3-geraete');
+    const before = s.puzzle!.fails;
+    s = term3(s, 'router dns 192.0.2.53');
+    expect(s.terminal.lines.at(-1)?.key).toBe('notYet');
+    expect(s.flags).not.toContain('dns.fixed');
+    expect(s.net!.dns).toBe('alt-dns');
+    expect(s.puzzle!.fails).toBe(before);
+    s = M3_STEPS.grenze(M3_STEPS.ports(s), 'c');
+    expect(beat3(s)).toBe('m3-dns');
+    s = M3_STEPS.dns(s);
+    expect(beat3(s)).toBe('m3-bericht');
+    expect(s.pages).toContain('kiste-home');
+    expect(s.messages.map((m) => m.textId)).toEqual(expect.arrayContaining(['nyx.m3.fixed', 'pixel.m3.fixed']));
+  });
+
+  it('dns.fixed schon gesetzt (alter Spielstand): m3-dns holt Seite und Nachrichten nach, ohne Doppelung', () => {
+    let s = M3_STEPS.ports(M3_STEPS.where(M3_STEPS.accept(directM3())));
+    s = { ...s, flags: [...s.flags, 'dns.fixed'], net: { ...s.net!, dns: 'isp-dns' } };
+    s = M3_STEPS.grenze(s, 'b');
+    expect(beat3(s)).toBe('m3-bericht');
+    expect(s.pages).toContain('kiste-home');
+    expect(s.messages.filter((m) => m.textId === 'nyx.m3.fixed')).toHaveLength(1);
+    expect(s.messages.filter((m) => m.textId === 'pixel.m3.fixed')).toHaveLength(1);
+    expect(s.messages.some((m) => m.textId === 'nyx.m3.dns')).toBe(false);
+  });
+
+  it('nach „Auftrag annehmen“ gibt es genau einen Tipp: den Chat (Review M2)', () => {
+    const s = M3_STEPS.accept(directM3());
+    expect(s.tip).toBe('tip.m3.chat');
+  });
 });

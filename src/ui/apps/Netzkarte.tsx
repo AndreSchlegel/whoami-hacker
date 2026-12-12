@@ -5,9 +5,11 @@ import { useT } from '../useT';
 import { HOSTS } from '../../content/de/agpc';
 import { deviceById, dnsWorks, isDnsServer, visibleDevices } from '../../logic/net';
 import type { DeviceDef, GameState, NetDef, NetState, TermLine } from '../../engine/types';
+import { useId } from 'react';
 import type { UiKey } from '../../content/de/ui';
 import { LineView } from './Terminal';
 import { onMapDevice, suggestToTerminal } from '../bridge';
+import { renderTermLine } from '../../logic/terminal';
 
 /** Gruppen der Liste und der Tastaturbedienung: Internet › Router › Geräte (design.md D2). */
 type Group = 'internet' | 'router' | 'devices';
@@ -37,9 +39,13 @@ const pathOk = (def: NetDef, net: NetState) => dnsWorks(def, net.dns);
 
 /** Nachbarn entlang der Verbindungen: Eltern, Kinder und Geschwister (für die Pfeiltasten). */
 function neighbours(d: DeviceDef, shown: DeviceDef[]) {
-  const parent = shown.find((x) => x.id === d.parent);
-  const children = shown.filter((x) => x.parent === d.id);
-  const siblings = shown.filter((x) => x.parent === d.parent && x.kind !== 'router');
+  // Der Router hängt oben am Internet: Pfeil hoch führt zum ersten Internet-Knoten unter ihm.
+  const parent = shown.find((x) => x.id === d.parent) ?? (d.kind === 'router' ? shown.find((x) => x.kind === 'internet' && x.parent === d.id) : undefined);
+  const children = shown.filter((x) => x.parent === d.id && x.kind !== 'internet');
+  // Geschwister in Lesereihenfolge der Karte: erst nach Spalte (x), dann von oben nach unten (y).
+  const siblings = shown
+    .filter((x) => x.parent === d.parent && x.kind !== 'router' && (x.kind === 'internet') === (d.kind === 'internet'))
+    .sort((a, b) => a.pos.x - b.pos.x || a.pos.y - b.pos.y);
   return { parent, children, siblings };
 }
 
@@ -80,10 +86,14 @@ export function NetzkarteApp() {
   const [tab, setTab] = useState<'map' | 'list'>('map');
   const [active, setActive] = useState<string>('self');
   const [open, setOpen] = useState<string | null>(null);
-  const [lastCmd, setLastCmd] = useState<string | null>(null);
+  const [last, setLast] = useState<{ cmd: string; from: number } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [dnsInput, setDnsInput] = useState('');
   const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
+  const entryRefs = useRef(new Map<string, HTMLButtonElement>());
+  const tabRefs = useRef(new Map<'map' | 'list', HTMLButtonElement>());
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const baseId = useId();
   const host = state.remote ? HOSTS[state.remote.host] : undefined;
   const def = host?.net;
   const net = state.net;
@@ -109,14 +119,22 @@ export function NetzkarteApp() {
 
   const run = (cmd: string) => {
     setNote(null);
-    setLastCmd(cmd);
+    // Nur der Block dieses Befehls zählt (Echo-Zeile an Position `from`), nie spätere Terminal-Eingaben.
+    setLast({ cmd, from: state.terminal.lines.length });
     act({ type: 'terminalRun', raw: cmd });
   };
 
   const flag = (d: DeviceDef) => {
-    setLastCmd(null);
+    setLast(null);
     act({ type: 'mapFlag', id: d.id });
     setNote(d.target ? ui('map.flagged', { name: d.name }) : d.flagReason ? t(d.flagReason) : null);
+    // Der Knopf „Markieren“ verschwindet; der Fokus bleibt im Detailfeld.
+    requestAnimationFrame(() => closeRef.current?.focus());
+  };
+
+  const selectTab = (next: 'map' | 'list', focus = false) => {
+    setTab(next);
+    if (focus) requestAnimationFrame(() => tabRefs.current.get(next)?.focus());
   };
 
   const focusNode = (id: string) => {
@@ -161,24 +179,42 @@ export function NetzkarteApp() {
   const closeDetails = () => {
     const id = open;
     setOpen(null);
-    if (id) requestAnimationFrame(() => nodeRefs.current.get(id)?.focus());
+    // Fokus zurück auf den Knoten bzw. den Listeneintrag, je nach Reiter.
+    if (id) requestAnimationFrame(() => (tab === 'map' ? nodeRefs : entryRefs).current.get(id)?.focus());
   };
+  const detailsId = `${baseId}-details`;
 
   const label = (d: DeviceDef) => `${d.name}, ${d.ip}, ${ui(KIND_LABEL[d.kind])}, ${ui(statusKey(d, net))}`;
 
   return (
     <div className="netzkarte">
-      <div role="tablist" aria-label={ui('map.tabs')} className="map-tabs">
+      <div
+        role="tablist"
+        aria-label={ui('map.tabs')}
+        className="map-tabs"
+        onKeyDown={(e) => {
+          const next = e.key === 'ArrowRight' || e.key === 'End' ? 'list' : e.key === 'ArrowLeft' || e.key === 'Home' ? 'map' : null;
+          if (next) {
+            e.preventDefault();
+            selectTab(e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? (tab === 'map' ? 'list' : 'map') : next, true);
+          }
+        }}
+      >
         {(['map', 'list'] as const).map((id) => (
           <button
             key={id}
             role="tab"
             type="button"
+            ref={(el) => {
+              if (el) tabRefs.current.set(id, el);
+              else tabRefs.current.delete(id);
+            }}
             id={`map-tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`map-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
             className={`btn small ${tab === id ? 'active' : ''}`}
-            onClick={() => setTab(id)}
+            onClick={() => selectTab(id)}
           >
             {ui(id === 'map' ? 'map.tab.map' : 'map.tab.list')}
           </button>
@@ -218,6 +254,7 @@ export function NetzkarteApp() {
                     className={`map-node kind-${d.kind} ${d.down ? 'down' : ''} ${net.flagged.includes(d.id) ? 'flagged' : ''} ${open === d.id ? 'active' : ''}`}
                     aria-label={label(d)}
                     aria-expanded={open === d.id}
+                    aria-controls={open === d.id ? detailsId : undefined}
                     onFocus={() => setActive(d.id)}
                     onClick={() => setOpen(open === d.id ? null : d.id)}
                     onKeyDown={(e) => onNodeKey(e, d)}
@@ -246,7 +283,17 @@ export function NetzkarteApp() {
                 <ul className="map-list">
                   {items.map((d) => (
                     <li key={d.id}>
-                      <button type="button" className={`map-entry ${open === d.id ? 'active' : ''}`} aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          if (el) entryRefs.current.set(d.id, el);
+                          else entryRefs.current.delete(d.id);
+                        }}
+                        className={`map-entry ${open === d.id ? 'active' : ''}`}
+                        aria-expanded={open === d.id}
+                        aria-controls={open === d.id ? detailsId : undefined}
+                        onClick={() => setOpen(open === d.id ? null : d.id)}
+                      >
                         <strong>
                           {d.kind === 'guest' && <span aria-hidden="true">🔒 </span>}
                           {d.name}
@@ -264,6 +311,7 @@ export function NetzkarteApp() {
 
       {detail && (
         <section
+          id={detailsId}
           className="map-details"
           aria-label={ui('map.details', { name: detail.name })}
           onKeyDown={(e) => {
@@ -307,7 +355,7 @@ export function NetzkarteApp() {
               )}
             </div>
           )}
-          {detail.kind === 'router' && state.commands.includes('router') && (
+          {detail.kind === 'router' && state.commands.includes('router') && (!def.dnsChangeFlag || state.flags.includes(def.dnsChangeFlag)) && (
             <form
               className="map-dns"
               onSubmit={(e) => {
@@ -323,16 +371,18 @@ export function NetzkarteApp() {
             </form>
           )}
           {net.scanned.includes(detail.id) && <p className="muted small">{ui('map.flagNote')}</p>}
-          <button type="button" className="btn small" onClick={closeDetails}>
+          <button type="button" className="btn small" ref={closeRef} onClick={closeDetails}>
             {ui('map.close')}
           </button>
         </section>
       )}
 
+      {/* Live-Region: nur eine kurze Zusammenfassung des eigenen Kartenbefehls; die volle Ausgabe steht darunter. */}
       <div className="map-live" role="status" aria-live="polite" aria-label={ui('map.live')}>
         {note && <p>{note}</p>}
-        {lastCmd && <LastOutput state={state} cmd={lastCmd} />}
+        {last && <p>{summary(state, last.from)}</p>}
       </div>
+      {last && <LastOutput state={state} cmd={last.cmd} from={last.from} />}
     </div>
   );
 }
@@ -360,18 +410,32 @@ function Ports({ d, scanned }: { d: DeviceDef; scanned: boolean }) {
 }
 
 /** Ausgabe des zuletzt aus der Karte ausgeführten Befehls (dieselben Zeilen wie im Terminal) plus der Befehl selbst. */
-function LastOutput({ state, cmd }: { state: GameState; cmd: string }): ReactNode {
+/** Die Ausgabezeilen genau des Kartenbefehls, der an Position `from` begann (bis zur nächsten Eingabe). */
+function blockLines(state: GameState, from: number): TermLine[] {
   const lines = state.terminal.lines;
-  let from = -1;
-  for (let i = lines.length - 1; i >= 0; i--) {
-    if (lines[i].kind === 'in') {
-      from = i;
-      break;
-    }
-  }
-  const out: TermLine[] = from >= 0 ? lines.slice(from + 1) : [];
+  // Das Terminal kürzt vorne bzw. wird mit `clear` geleert: dann gibt es den Block nicht mehr.
+  if (from >= lines.length || lines[from]?.kind !== 'in') return [];
+  const rest = lines.slice(from + 1);
+  const end = rest.findIndex((l) => l.kind === 'in');
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+/** Kurzfassung für die Live-Region: Zahl der Geräte bzw. Türen, sonst die erste Ausgabezeile. */
+function summary(state: GameState, from: number): string {
+  const block = blockLines(state, from);
+  const devices = block.filter((l) => l.key === 'router.dev').length;
+  if (devices) return ui('map.summary.devices', { count: String(devices) });
+  const ports = block.filter((l) => l.key === 'scan.port').length;
+  const head = block.find((l) => l.key === 'scan.head');
+  if (head) return ui('map.summary.ports', { count: String(ports) });
+  const important = block.find((l) => l.key === 'net.hack' || l.key === 'ping.ok' || l.key === 'ping.lost' || l.key === 'dns.answer' || l.key === 'dns.timeout' || l.kind === 'err');
+  return important ? renderTermLine(important) : block[0] ? renderTermLine(block[0]) : '';
+}
+
+function LastOutput({ state, cmd, from }: { state: GameState; cmd: string; from: number }): ReactNode {
+  const out = blockLines(state, from);
   return (
-    <>
+    <section className="map-out" aria-label={ui('map.output')}>
       <div className="map-output mono">
         {out.map((l, i) => (
           <div key={i} className={`term-${l.kind}`}>
@@ -382,7 +446,7 @@ function LastOutput({ state, cmd }: { state: GameState; cmd: string }): ReactNod
       <p className="dateien-cmd">
         {ui('map.cmd')} <code>{cmd}</code>
       </p>
-    </>
+    </section>
   );
 }
 

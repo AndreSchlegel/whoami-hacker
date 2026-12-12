@@ -157,3 +157,80 @@ Worauf im Browser besonders zu achten ist:
 - Didaktik-Review und Lektorat der Mission-3-Texte (Workflow-Follow-up), besonders Kamera, Gäste-Geräte und § 202c im Handbuch und im Lexikon.
 - Die vier neuen Lexikon-Links (Wikipedia „Port (Protokoll)“, BSI „Router, WLAN und VPN“, Klexikon „WLAN“, Wikipedia „WLAN“) sind mit Prüfdatum eingetragen, aber **nicht von Hand auf Erreichbarkeit geprüft**: In der Sitzung gab es keinen Netzwerkzugriff. Die Prüfung nach `docs/ENZYKLOPAEDIE-PFLEGE.md` steht noch aus. Besonders die lange BSI-URL sollte vor dem Merge geprüft werden.
 - `saveV7.ts` ist mit rund 2 200 Zeilen groß, weil es drei vollständige Stände mit Terminalverlauf enthält. Der Verlauf ließe sich kürzen, das Fixture bliebe dann aber weniger realistisch.
+
+## Nachtrag: Review-Funde behoben
+
+Grundlage: Review-Bericht zu Mission 3 vom 2026-12-12. Stand nach den Korrekturen:
+- `npx vitest run`: **905 Tests grün**.
+- `npx tsc -b`, `npm run build` und `openspec validate --strict`: grün.
+- Lesebudget admin: weiter 894 Wörter.
+
+### Muss
+
+- **M1: DNS-Fix vor der Grenze.**
+  - `router dns` antwortet erst ab `m3-dns` (neues Flag `m3.dns.open`). Bis dahin kommt „Brauchst du gerade noch nicht“, ohne Fehlversuch und ohne Änderung.
+  - Technik: neues Feld `NetDef.dnsChangeFlag`; `NetEnv` bekommt die Flags.
+  - Das DNS-Feld der Karte erscheint erst mit dem Flag.
+  - `term.detail.router` nennt `router dns` nicht mehr vorab.
+  - `m3-dns.enter` holt bei schon gesetztem `dns.fixed` die Wirkungen idempotent nach: `unlockPage kiste-home`, `nyx.m3.fixed` mit Link, `pixel.m3.fixed`. Rätsel und `nyx.m3.dns` entfallen dann.
+  - Tests:
+    - Regression in allen drei Stilen (`mission3.story.test.ts`)
+    - Nachhol-Fall „alter Spielstand“
+    - Handler-Test vor Beat 5 (`net.test.ts`)
+    - UI-Test für das DNS-Feld
+- **M2: Nur ein Ziel leuchtet.**
+  - `m3-auftrag` setzt den Tipp `tip.m3.chat`, `TIP_TARGET` zeigt damit auf den NEON-Chat. Die übrigen neuen Apps tragen nur „Neu“.
+  - Beim Öffnen der Ziel-App verschwindet der Tipp (`Desktop.open`).
+  - Tests: UI-Test und Story-Test.
+
+### Soll
+
+- **S1: Fokus-Rückgabe.**
+  - Eigene Refs für die Listeneinträge. Schließen und Escape geben den Fokus je nach Reiter an den Knoten bzw. den Listeneintrag zurück.
+  - Nach dem Markieren liegt der Fokus auf „Details schließen“.
+  - Test vorhanden.
+- **S2: Reiter.** Roving-Tabindex, Pfeiltasten links/rechts sowie Pos1/Ende nach dem Muster aus `Handbook.tsx`. Test vorhanden.
+- **S3: Kartenlayout.**
+  - Drei Spalten bei x = 17/50/83 %, Internet in zwei Reihen oben. Alle Positionen liegen in 10–90 %.
+  - Ein Knoten ist höchstens 30 % breit (`li { max-width: 30% }`).
+  - Die Karte ist höher: Seitenverhältnis 10:11, mindestens 34 rem.
+  - Test: Positionen und paarweise Mindestabstände (≥ 30 % nebeneinander oder ≥ 9 % übereinander). Er gilt für alle 19 Geräte, also auch für root.
+  - Der Browser-Check bei 1024 × 768 mit „Sehr groß“ und Rahmen bleibt beim Orchestrator (6.5).
+- **S5: Live-Region.**
+  - Die Live-Region zeigt nur eine Kurzfassung, z. B. „12 Geräte gefunden …“, „2 offene Türen gefunden …“ oder die wichtigste Zeile.
+  - Die volle Ausgabe steht außerhalb der Live-Region in einem eigenen Bereich „Ausgabe“, und zwar genau der Block des Kartenbefehls. Spätere Terminal-Eingaben erscheinen dort nicht.
+  - Test vorhanden.
+
+### Kann (alle 12 bearbeitet)
+
+1. `router dns` mit Gast-Adresse gibt eine Scope-Erklärung, ohne Fehlversuch.
+2. `nslookup` ohne Punkt verweist auf den Router (`router geraete`) und nennt keine Adresse. Gäste bekommen eine Scope-Erklärung.
+3. `net: null` bei verbundenem kiste-pc wird beim Laden zum Anfangszustand repariert. Bei einem schon gesetzten `dns.fixed` lässt sich die Reparatur ab Beat 5 wiederholen.
+4. Pfeiltasten:
+   - Hoch vom Router führt zum Internet (`isp-gw`).
+   - Geschwister folgen räumlich (Spalte, dann von oben nach unten).
+   - Internet- und lokale Knoten sind getrennt.
+5. `aria-controls` steht an Knoten und Listeneinträgen. **Offen:** Beim Öffnen wandert der Fokus nicht automatisch ins Detailfeld. Das ist bewusst so, damit man mit Pfeiltasten weiter durch die Karte gehen kann; das Detailfeld folgt direkt in der Tab-Reihenfolge.
+6. `NET_FAIL_EVENTS` enthält `map.kept:`. Ein Test prüft, dass jeder Schlüssel aus `NET_LINE_KEYS` dargestellt wird, und `dns.local` ist neu dabei.
+7. Test „reservierte Adressen“:
+   - Lexikon und `adults.ts` sind nur noch für `url:`-Felder bzw. `https://`-Adressen ausgenommen.
+   - In `adults.ts` sind `juuuport.de` und `jugendschutz.net` einzeln freigegeben, in `links.ts` die Whitelist-Hosts.
+   - Der Fließtext wird wieder geprüft.
+8. `nslookup` nutzt `isPracticeName`.
+9. `nyx.m3.melden`: „ohne Gästenamen in den Bericht. Ein Name wie Handy-von-Mia …“
+10. Statt „Wie heißt eigentlich dein Gerät?“ steht jetzt: „Schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.“ Das ist per Test abgesichert.
+11. Lexikon WLAN: „wissen alle im WLAN“.
+12. `nyx.m3.memory.trick`: „am Ende den Weg mit Erlaubnis gewählt“.
+
+### Links
+
+Der Orchestrator hat am 2026-12-12 geprüft:
+- Wikipedia „Port (Protokoll)“: 200
+- Wikipedia „Wireless Local Area Network“: 200
+- BSI „Router, WLAN, VPN“: 200
+- Klexikon „WLAN“: 404, deshalb ersetzt durch Klexikon „Internet“ (200)
+
+### Weiter offen
+
+- 6.5: manueller Durchlauf, übernimmt der Orchestrator.
+- design.md D4/4.9 könnte die Abweichung „Bericht erst in Beat 6“ noch nachziehen. Nicht geändert, weil die Specs ohne Freigabe nicht angepasst werden sollen.

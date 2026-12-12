@@ -14,6 +14,7 @@ import { UI, type UiKey } from './de/ui';
 import { PAGE_URLS, SPEAKERS, TEAM, WORLD_PARAMS } from './de/world';
 import { KISTE, KISTE_DEVICES, KISTE_NET, KISTE_PATHS, KISTE_ROOT } from './de/kiste';
 import { HOSTS } from './de/agpc';
+import { ALLOWED_HOSTS } from './de/encyclopedia/links';
 import { directM3, playM3 } from '../test/m3';
 import { rankOverlayItems } from '../ui/Overlays';
 
@@ -94,6 +95,23 @@ describe('4.2 kiste.ts: Netz und Dateibaum', () => {
     }
   });
 
+  it('Kartenlayout (Review S3): Positionen in 10–90 %, Knoten überlappen nicht (Breite ≤ 30 %, Zeilenabstand ≥ 9 %)', () => {
+    for (const d of KISTE_DEVICES) {
+      for (const v of [d.pos.x, d.pos.y]) {
+        expect(v, d.id).toBeGreaterThanOrEqual(10);
+        expect(v, d.id).toBeLessThanOrEqual(90);
+      }
+    }
+    // Paarweise: entweder in verschiedenen Spalten (≥ 30 % auseinander, so breit ist ein Knoten höchstens) oder ≥ 9 % übereinander.
+    for (const a of KISTE_DEVICES) {
+      for (const b of KISTE_DEVICES) {
+        if (a.id >= b.id) continue;
+        const apart = Math.abs(a.pos.x - b.pos.x) >= 30 || Math.abs(a.pos.y - b.pos.y) >= 9;
+        expect(apart, `${a.id} / ${b.id}`).toBe(true);
+      }
+    }
+  });
+
   it('Dateibaum: ASCII, Lösungsdateien höchstens 5 Zeilen, Markierungen mit Quelle', () => {
     const walk = (n: FsNode, path: string, out: Array<[string, FsNode]>) => {
       for (const c of n.children ?? []) {
@@ -138,9 +156,12 @@ describe('4.3 nur reservierte Adressen und Namen', () => {
     const files = Object.entries(CONTENT_SOURCES);
     expect(files.length).toBeGreaterThan(20);
     for (const [file, src] of files) {
-      // Ausgenommen von der Namensprüfung: Lexikon (geprüfte Links) und Elternseite (echte Beratungsstellen).
+      // Lexikon und Elternseite: Nur die geprüften Link-Adressen (`url: '…'`) sind ausgenommen, nicht der Fließtext.
       const exempt = file.includes('/de/encyclopedia/') || file.endsWith('/de/adults.ts');
-      expect(unreserved(src, !exempt), file).toEqual([]);
+      const text = exempt ? src.replace(/url: '[^']*'/g, '').replace(/https:\/\/[^\s'"]+/g, '') : src;
+      // Elternseite: echte Beratungsstellen, einzeln freigegeben; Link-Whitelist: nur ihre eigenen Hosts.
+      const allowed = file.endsWith('/de/adults.ts') ? ['juuuport.de', 'jugendschutz.net'] : file.endsWith('/encyclopedia/links.ts') ? [...ALLOWED_HOSTS] : [];
+      expect(unreserved(text, true).filter((n) => !allowed.includes(n)), file).toEqual([]);
     }
   });
 
@@ -202,7 +223,8 @@ describe('4.5 Texte: Pixel, Raptor, Erinnerung, Grenze', () => {
       }
     }
     expect(say(TEXTS['raptor.m3.einlenken'])).toMatch(/Kodex-Punkt 1/);
-    expect(say(TEXTS['nyx.m3.aushang'])).toMatch(/Wie heißt eigentlich dein Gerät/);
+    // Reflexion statt Frage nach einem persönlichen Datum (Review Kann 10).
+    for (const k of ['nyx.m3.aushang', 'nyx.m3.melden'] as TextKey[]) for (const st of STYLES) expect(say(TEXTS[k], st), k).toMatch(/ohne ihn hier zu nennen/);
   });
 
   it('Pixel trägt den Code aus TEAM; Nyx stellt Pixel mit Verweis auf die Teamseite vor', () => {

@@ -136,6 +136,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'dns.nx': ['name', 'suggestion'],
   'dns.notServer': ['host', 'device'],
   'dns.usage': [],
+  'dns.local': [],
   'trace.head': ['host', 'device'],
   'trace.hop': ['host', 'device', 'n'],
   'trace.lost': ['n'],
@@ -438,6 +439,8 @@ function renderNetLine(l: TermLine): string | null {
       return ui('term.dns.notServer', d);
     case 'dns.usage':
       return ui('term.dns.usage');
+    case 'dns.local':
+      return ui('term.dns.local');
     case 'trace.head':
       return ui('term.trace.head', d);
     case 'trace.hop':
@@ -533,7 +536,7 @@ const needsNet =
   (args, env, ctx) => {
     const net = env?.host.net;
     if (!env || !net || !ctx.net) return { lines: [errLine('net.none')], events: [] };
-    return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin' }, args);
+    return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin', flags: ctx.flags }, args);
   };
 
 /** Befehlstabelle: Name → Handler mit Argumenten und Kontext (design.md A5). */

@@ -11,7 +11,7 @@ import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
 import { advance, finalOverlayId, RANKS } from './reducer';
 import { HOSTS } from '../content/de/agpc';
 import { access, findNode } from '../logic/fs';
-import { validNetState } from '../logic/net';
+import { initialNetState, validNetState } from '../logic/net';
 import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
@@ -145,9 +145,10 @@ function remoteState(x: unknown, beats: Beat[]): RemoteState | null {
  * bzw. `Object.hasOwn`), ein bekannter DNS-Server. Fremdes (z. B. `__proto__` oder ein unbekanntes Gerät) wird abgelehnt.
  */
 function netState(x: unknown, remote: RemoteState | null): NetState | null {
-  if (x === null) return null;
-  if (!isRecord(x)) return bad('net');
   const def = remote ? HOSTS[remote.host].net : undefined;
+  // Verbunden mit einem Rechner mit Netz, aber ohne Netzwerkzustand (manipuliert): Anfangszustand statt Hänger.
+  if (x === null) return def ? initialNetState(def) : null;
+  if (!isRecord(x)) return bad('net');
   if (!def) return bad('net');
   const ids = (v: unknown) => list(v, 'net').map((id) => str(id, 'net', 40));
   const state: NetState = { discovered: ids(x.discovered), scanned: ids(x.scanned), flagged: ids(x.flagged), dns: str(x.dns, 'net', 40) };

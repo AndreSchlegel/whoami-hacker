@@ -74,7 +74,7 @@ interface Win {
  * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
  * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
  */
-const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail', 'tip.m3.mail': 'mail' };
+const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail', 'tip.m3.mail': 'mail', 'tip.m3.chat': 'chat' };
 
 export function Desktop() {
   const { state, act } = useGame();
@@ -111,7 +111,7 @@ export function Desktop() {
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
-    if (app === 'mail') act({ type: 'dismissTip' });
+    if (app === 'mail' || app === tipTarget) act({ type: 'dismissTip' });
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {

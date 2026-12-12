@@ -21,6 +21,7 @@ const TEST_BEATS: Beat[] = [
     enter: [
       { type: 'connect', host: 'kiste-pc' },
       { type: 'puzzle', id: 'ports' },
+      { type: 'flag', flag: 'm3.dns.open' },
       ...['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'].map((cmd) => ({ type: 'unlockCommand', cmd }) as const),
     ],
     until: ['never'],
@@ -180,6 +181,12 @@ describe('2.5 Spielstand v8', () => {
     await expect(importCode(await encodeCode(ag as unknown as Record<string, unknown>), T)).rejects.toThrow();
     const none = { ...serialize(s), remote: null };
     await expect(importCode(await encodeCode(none as unknown as Record<string, unknown>), T)).rejects.toThrow();
+  });
+
+  it('net: null bei verbundenem kiste-pc wird beim Laden repariert (Anfangszustand statt Hänger)', () => {
+    const s = term3(M3_STEPS.accept(directM3()), 'ipconfig');
+    const back = restoreState({ ...serialize(s), net: null }, T);
+    expect(back.net).toEqual({ discovered: ['self'], scanned: [], flagged: [], dns: 'alt-dns' });
   });
 
   it('der Export-Code enthält net', async () => {

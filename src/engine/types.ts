@@ -348,6 +348,8 @@ export interface NetDef {
   wlans: string[];
   /** Ziel der root-Challenge (`traceroute`). */
   webId: string;
+  /** Flag, ab dem `router dns` erlaubt ist (fehlt: immer). */
+  dnsChangeFlag?: string;
 }
 
 /** Eine Auswahl im Bericht. */
@@ -429,7 +431,8 @@ export const NET_EVENTS = {
 } as const;
 
 /** Ereignisse, die als Fehlversuch für das Hilfe-Angebot zählen (Netz, Mission 3). */
-export const NET_FAIL_EVENTS: readonly string[] = [NET_EVENTS.unknown, NET_EVENTS.dnsKept];
+/** `map.kept:<id>` zählt ebenfalls (Präfix), siehe Reducer `mapFlag`. */
+export const NET_FAIL_EVENTS: readonly string[] = [NET_EVENTS.unknown, NET_EVENTS.dnsKept, 'map.kept:'];
 
 /** Neue Zeilenschlüssel des Terminals für Netz-Befehle (Parameter: `logic/terminal.ts`, `LINE_PARAMS`). */
 export const NET_LINE_KEYS = [
@@ -471,6 +474,7 @@ export const NET_LINE_KEYS = [
   'dns.nx',
   'dns.notServer',
   'dns.usage',
+  'dns.local',
   'trace.head',
   'trace.hop',
   'trace.lost',
