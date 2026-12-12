@@ -47,3 +47,9 @@ Quelle: Interview mit der Projektverantwortlichen bzw. dem Projektverantwortlich
 
 ## Offen
 Nichts. Nicht gefragt (weiter laut Review offen): Domain `neon-kollektiv.net` (Didaktik-E3 / G4: selbst registrieren oder `.example`), Rang-Plan (F6), zweite NEON-Figur (F9), Stilnamen (F10), Reihenfolge Bericht vor Werkstatt (F8), Rolle von root (F1).
+
+## Nachtrag: Domain (2026-12-12)
+
+**Entscheidung:** Die fiktive Domain wird `neon-kollektiv.example` (reserviert nach RFC 2606) statt `neon-kollektiv.net`.
+**Begründung:** `.net` ist frei registrierbar; ein Dritter könnte sie besetzen und Kinder mit „Nyx“ ansprechen.
+**Konsequenz:** alle Vorkommen in `src/content/de` (u. a. `mails.ts`, Teamseite in `pages.tsx`) umstellen.
