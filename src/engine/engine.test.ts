@@ -168,9 +168,16 @@ describe('Echte Story', () => {
     s = go(s, { type: 'attemptPassword', candidate: 'Krümel2024', now: T }, { type: 'attemptPassword', candidate: 'Krümel2014', now: T });
     expect(s.overlay).toBe('hack');
     expect(s.handbook).toEqual(expect.arrayContaining(['passwoerter', 'osint']));
+    s = go(s, { type: 'closeOverlay', now: T });
+    expect(s.overlay).toBe('reallife-hack');
     s = go(s, { type: 'closeOverlay', now: T }, emit('workshop.sorted'), emit('workshop.passphrase'));
-    s = go(s, emit('report.group'));
     expect(s.beat).toBe(BEATS.findIndex((b) => b.id === 'm10-report'));
+    // E5: die Wahl „Mika direkt anschreiben“ ist kein Fehlversuch, sondern bleibt als Flag gespeichert.
+    const failsBefore = s.puzzle!.totalFails;
+    s = go(s, emit('report.group'));
+    expect(s.puzzle!.totalFails).toBe(failsBefore);
+    expect(s.flags).toContain('report.group');
+    expect(s.messages.at(-1)?.textId).toBe('nyx.bericht.group');
     s = go(s, emit('report.sent'));
     expect(s.overlay).toBe('check');
     s = go(s, { type: 'closeOverlay', now: T });

@@ -102,8 +102,7 @@ function message(x: unknown): ChatMessage {
 function attempt(x: unknown): Attempt {
   if (!isRecord(x)) return bad('attempts');
   return {
-    // Zu lange Eingaben werden gekürzt statt abgelehnt: Das Spiel selbst kürzt genauso.
-    candidate: str(x.candidate, 'attempts', Infinity).slice(0, LIMITS.candidate),
+    // Kein Klartext: Eingaben aus alten Ständen (Feld `candidate`) werden bewusst nicht übernommen.
     result: oneOf(x.result, RESULTS, 'attempts'),
     code: str(x.code, 'attempts', 40),
   };
@@ -128,13 +127,26 @@ function puzzle(x: unknown, now: number): PuzzleState | null {
 
 type Raw = Record<string, unknown>;
 
+/** Beat-Reihenfolge der Version 1, eingefroren: Spätere Story-Änderungen dürfen alte Indizes nicht verschieben. */
+const V1_BEAT_IDS = [
+  'p2-phone', 'p3-hidden', 'p4-name', 'p5-nyx', 'p7-reallife', 'p8-kodex', 'p9-signal', 'm1-desktop', 'm3-profile', 'm4-board',
+  'm7-hack', 'm8-workshop', 'm10-report', 'm11-check', 'm12-whoami', 'm13-spark', 'm13-export', 'ende',
+] as const;
+
 /** `MIGRATIONS[n]` hebt einen Stand von Version n auf n + 1. */
 const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   // v1 → v2: Beat als ID statt als Index speichern.
-  1: (raw, beats) => {
+  1: (raw) => {
     const { beat, ...rest } = raw;
-    const index = int(beat, 'beat', -1, beats.length - 1);
-    return { ...rest, version: 2, beatId: index === -1 ? null : beats[index].id };
+    const index = int(beat, 'beat', -1, V1_BEAT_IDS.length - 1);
+    return { ...rest, version: 2, beatId: index === -1 ? null : V1_BEAT_IDS[index] };
+  },
+  // v2 → v3: Login-Versuche ohne Klartext (nur Kategorie und Ergebnis).
+  2: (raw) => {
+    const attempts = Array.isArray(raw.attempts)
+      ? raw.attempts.map((a) => (isRecord(a) ? { result: a.result, code: a.code } : a))
+      : raw.attempts;
+    return { ...raw, version: 3, attempts };
   },
 };
 
@@ -250,8 +262,13 @@ export function restoreState(raw: unknown, now: number = Date.now(), beats: Beat
 
 /** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
 export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
-  const { beat, version: _version, ...rest } = state;
-  return { ...rest, version: SAVE_VERSION, beatId: beat < 0 ? null : (beats[beat]?.id ?? null) };
+  const { beat, version: _version, attempts, ...rest } = state;
+  return {
+    ...rest,
+    // Klartext der Eingaben (`key`) bleibt im Arbeitsspeicher.
+    attempts: attempts.map(({ result, code }) => ({ result, code })),
+    version: SAVE_VERSION, beatId: beat < 0 ? null : (beats[beat]?.id ?? null),
+  };
 }
 
 // ---- localStorage und Export-Code -----------------------------------------

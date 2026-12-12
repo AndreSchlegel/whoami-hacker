@@ -91,7 +91,7 @@ export function PinnwandApp() {
           </button>
         </form>
         <p>
-          Kandidat: <strong className="mono">{candidate || '–'}</strong>
+          Dein Versuch: <strong className="mono">{candidate || '–'}</strong>
         </p>
         {last && !solved && (
           <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
@@ -121,7 +121,7 @@ export function PinnwandApp() {
               .filter((a) => a.result !== 'repeat')
               .map((a, i) => (
                 <li key={i}>
-                  <span className="mono">{a.candidate}</span>{' '}
+                  {a.key ? <span className="mono">{a.key}</span> : <span className="muted">{t(`attempt.cat.${a.code}`)}</span>}{' '}
                   {a.result === 'success' ? '✔ richtig' : a.result === 'near' ? '≈ fast' : '✖ falsch'}
                 </li>
               ))}

@@ -6,6 +6,8 @@ export type PasswordCode =
   | 'success'
   | 'near-case'
   | 'near-ue'
+  | 'near-space'
+  | 'near-extra'
   | 'name-only'
   | 'name-post-year'
   | 'name-wrong-number'
@@ -19,24 +21,31 @@ export interface PasswordResult {
   code: PasswordCode;
 }
 
-const DISTRACTORS = ['neonstadt', 'fcneonstadt', 'fc', 'lichtenberg', 'pizza', '0209', '2009', '15', 'hundepapa', 'mika', 'sonnberg'];
+const DISTRACTORS = ['neonstadt', 'fcneonstadt', 'fc', 'lichtenberg', 'pizza', '0209', '2009', '15', 'hundebesitzer', 'mika', 'sonnberg'];
 
-const norm = (s: string) => s.toLowerCase().replace(/ü/g, 'ue').replace(/\s+/g, '');
+/** Richtige Eingaben. „Kruemel2014“ zählt mit, damit niemand ohne ü-Taste (z. B. am Chromebook) hängen bleibt. */
+const ACCEPTED = [MIKA_PASSWORD, 'Kruemel2014'];
+
+const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/ü/g, 'ue').replace(/\s+/g, '');
+/** Noch gröber: auch „Krumel“ (ü einfach weggelassen) wird als Namen erkannt. */
+const loose = (s: string) => norm(s).replace(/ue/g, 'u');
 
 export function evaluatePassword(input: string): PasswordResult {
-  const candidate = input.trim();
+  const candidate = input.normalize('NFC').trim();
   if (!candidate) return { result: 'fail', code: 'empty' };
-  if (candidate === MIKA_PASSWORD) return { result: 'success', code: 'success' };
+  if (ACCEPTED.includes(candidate)) return { result: 'success', code: 'success' };
 
-  const lower = candidate.toLowerCase();
-  if (lower === MIKA_PASSWORD.toLowerCase()) return { result: 'near', code: 'near-case' };
-  if (norm(candidate) === norm(MIKA_PASSWORD)) return { result: 'near', code: 'near-ue' };
+  const compact = candidate.replace(/\s+/g, '');
+  if (ACCEPTED.includes(compact)) return { result: 'near', code: 'near-space' };
+  if (norm(candidate) === norm(MIKA_PASSWORD)) return { result: 'near', code: compact !== candidate ? 'near-space' : 'near-case' };
+  if (loose(candidate) === loose(MIKA_PASSWORD)) return { result: 'near', code: 'near-ue' };
 
   const n = norm(candidate);
-  const hasName = n.includes('kruemel');
   const digits = n.replace(/\D/g, '');
 
-  if (hasName) {
+  if (loose(candidate).includes('krumel')) {
+    // Name und Jahr stimmen, aber Zusatzzeichen oder andere Reihenfolge.
+    if (digits === '2014') return { result: 'near', code: 'near-extra' };
     if (!digits) return { result: 'fail', code: 'name-only' };
     if (digits.includes('2024')) return { result: 'fail', code: 'name-post-year' };
     return { result: 'fail', code: 'name-wrong-number' };

@@ -41,10 +41,19 @@ export interface ChatMessage {
   link?: PageId;
 }
 
+/**
+ * Ein Login-Versuch. Gespeichert wird nur die Kategorie (`code`), nie der Klartext: Wer ein echtes Passwort
+ * tippt, soll es nicht im Browserspeicher oder im Export-Code wiederfinden (siehe ENTSCHEIDUNGEN, Zusatz R6).
+ */
 export interface Attempt {
-  candidate: string;
   result: 'success' | 'near' | 'fail' | 'repeat';
   code: string;
+  /**
+   * Eingabe, nur zur Laufzeit: erkennt Wiederholungen und zeigt den Versuch an.
+   * Wird nie serialisiert; nach dem Laden gibt es sie nicht mehr. Bewusste Folge: Wiederholungen
+   * früherer Sitzungen werden nicht mehr als „schon probiert“ erkannt.
+   */
+  key?: string;
 }
 
 export interface PuzzleState {
@@ -87,7 +96,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface GameState {
   version: number;

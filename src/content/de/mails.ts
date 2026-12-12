@@ -13,7 +13,7 @@ export interface MailDef {
 export const MAILS: Record<string, MailDef> = {
   auftrag: {
     id: 'auftrag',
-    from: 'Nyx <nyx@neon-kollektiv.net>',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Dein Aufnahmetest',
     body: {
       user: 'Hi {name}! Dein Test: Find heraus, ob das Passwort von Mikas Testkonto sicher ist. Die Erlaubnis dafür steht unten.',

@@ -6,7 +6,7 @@ import { useT } from '../useT';
 /** Öffentliche Profilangaben der Chat-Kontakte (für die Verifikation im Prolog). */
 export const PROFILES: Record<ConvId, { name: string; info: string; code?: string }> = {
   ayla: { name: 'Ayla', info: 'Aus deiner Klasse' },
-  nyx: { name: 'Nyx', info: 'NEON-Mitglied · 17 Jahre', code: 'NX-7-LUX' },
+  nyx: { name: 'Nyx', info: 'NEON-Mitglied', code: 'NX-7-LUX' },
   fake: { name: 'Nyx_offiziell', info: 'Neuer Kontakt', code: 'NX-7-LUK' },
 };
 

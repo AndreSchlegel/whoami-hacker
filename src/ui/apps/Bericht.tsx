@@ -22,7 +22,8 @@ export function BerichtApp() {
     if (recipient === 'group') {
       // Nyx' Einwand steht hier und zusätzlich im Chat.
       setFeedback({ text: t('nyx.bericht.group'), from: 'Nyx' });
-      emit('report.group');
+      // Nyx antwortet nur beim ersten Mal im Chat; die Wahl bleibt als Flag gespeichert.
+      if (!state.flags.includes('report.group')) emit('report.group');
       setRecipient(null);
       return;
     }
@@ -82,12 +83,18 @@ export function BerichtApp() {
       <button className="btn primary" type="submit" disabled={!recipient || checked.length === 0}>
         {t('bericht.send')}
       </button>
-      {feedback && (
-        <p className="error" role="alert">
-          ✖ {feedback.from && <strong>{feedback.from}: </strong>}
-          {feedback.text}
-        </p>
-      )}
+      {feedback &&
+        (feedback.from ? (
+          // Ethik-Wahl: Nyx erklärt im Chat-Ton, es ist kein Fehler.
+          <p className="tip-box" role="status">
+            💬 <strong>{feedback.from}: </strong>
+            {feedback.text}
+          </p>
+        ) : (
+          <p className="error" role="alert">
+            ✖ {feedback.text}
+          </p>
+        ))}
     </form>
   );
 }
