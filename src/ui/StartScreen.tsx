@@ -4,6 +4,7 @@ import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
+import { ui } from '../logic/text';
 
 export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
@@ -23,7 +24,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       onContinue();
     } catch (e) {
       const detail = e instanceof InvalidCodeError && e.userFacing ? `${e.message} ` : '';
-      setError(`${detail}Dieser Code konnte nicht gelesen werden. Prüf, ob du ihn vollständig kopiert hast. Dein bisheriger Spielstand bleibt unverändert.`);
+      setError(ui('start.code.error', { detail }));
     } finally {
       setLoading(false);
     }
@@ -34,50 +35,50 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       <h1 className="title glitch" data-text="whoami: Hacker">
         whoami: Hacker
       </h1>
-      <p className="subtitle">Ein Spiel über Computer, Netze – und die Frage, wer du im Netz bist.</p>
-      <p className="muted">Ab 10 Jahren. Den Einstieg am besten gemeinsam mit einer erwachsenen Person spielen.</p>
+      <p className="subtitle">{ui('start.subtitle')}</p>
+      <p className="muted">{ui('start.age')}</p>
       {loadRejected && (
         <div className="tip-box" role="status">
-          <p>Dein letzter Spielstand konnte nicht geladen werden. Wir haben eine Sicherung aufgehoben.</p>
+          <p>{ui('start.rejected')}</p>
           <button className="btn small" onClick={() => dismissLoadRejected()}>
-            Verstanden
+            {ui('common.understood')}
           </button>
         </div>
       )}
-      <nav className="start-menu" aria-label="Hauptmenü">
+      <nav className="start-menu" aria-label={ui('start.menu')}>
         {hasSave && (
           <button className="btn primary" onClick={onContinue}>
-            Weiterspielen
+            {ui('start.continue')}
           </button>
         )}
         <button className={`btn ${hasSave ? '' : 'primary'}`} onClick={() => (hasSave ? setPanel('confirm') : onNew())}>
-          Neues Spiel
+          {ui('start.new')}
         </button>
         <button className="btn" onClick={() => setPanel('code')}>
-          Code laden
+          {ui('start.loadCode')}
         </button>
         <button className="btn link" onClick={() => setPanel('adults')}>
-          Für Erwachsene
+          {ui('start.adults')}
         </button>
       </nav>
 
       {panel === 'confirm' && (
-        <Modal title="Neues Spiel?" onClose={() => setPanel('none')}>
-          <p>Dein bisheriger Spielstand wird dabei überschrieben. Wenn du ihn behalten willst, kopier vorher in den Einstellungen deinen Export-Code.</p>
+        <Modal title={ui('start.confirm.title')} onClose={() => setPanel('none')}>
+          <p>{ui('start.confirm.text')}</p>
           <div className="row">
             <button className="btn primary" onClick={onNew}>
-              Ja, neu anfangen
+              {ui('start.confirm.yes')}
             </button>
             <button className="btn" data-autofocus onClick={() => setPanel('none')}>
-              Abbrechen
+              {ui('common.cancel')}
             </button>
           </div>
         </Modal>
       )}
 
       {panel === 'code' && (
-        <Modal title="Spielstand laden" onClose={() => setPanel('none')}>
-          <label htmlFor="code-input">Füge deinen Export-Code ein:</label>
+        <Modal title={ui('start.code.title')} onClose={() => setPanel('none')}>
+          <label htmlFor="code-input">{ui('start.code.label')}</label>
           <textarea id="code-input" rows={4} maxLength={65536} value={code} onChange={(e) => setCode(e.target.value)} />
           {error && (
             <p className="error" role="alert">
@@ -86,10 +87,10 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
           )}
           <div className="row">
             <button className="btn primary" onClick={() => void loadCode()} disabled={!code.trim() || loading}>
-              Laden
+              {ui('start.code.load')}
             </button>
             <button className="btn" onClick={() => setPanel('none')}>
-              Abbrechen
+              {ui('common.cancel')}
             </button>
           </div>
         </Modal>
@@ -129,7 +130,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
           <h3>{ADULTS.legal.title}</h3>
           <p className="muted">{ADULTS.legal.text}</p>
           <button className="btn" onClick={() => setPanel('none')}>
-            Schließen
+            {ui('common.close')}
           </button>
         </Modal>
       )}

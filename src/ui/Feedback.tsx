@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useGame } from '../engine/GameContext';
 import { useT } from './useT';
+import { ui } from '../logic/text';
 
 /** Zu welchem Element ein Bedienungs-Tipp gehört (S-4/S-7): Es bekommt einen Hervorhebungs-Ring, der Tipp sitzt darunter. */
 const TIP_TARGETS: Record<string, string> = {
@@ -58,7 +59,7 @@ export function Feedback() {
           <div className={`tip ${anchor ? 'anchored' : ''}`} style={anchor ?? undefined}>
             <span>💡 {t(tip)}</span>
             <button className="btn small" onClick={() => act({ type: 'dismissTip' })}>
-              OK
+              {ui('common.ok')}
             </button>
           </div>
         )}

@@ -3,13 +3,10 @@ import { useGame } from '../../engine/GameContext';
 import type { PageId } from '../../engine/types';
 import { Clue } from '../Clue';
 import { useT } from '../useT';
+import { ui } from '../../logic/text';
+import { HIDDEN_WORD, PAGE_URLS, TEAM } from '../../content/de/world';
 
-export const PAGE_URLS: Record<PageId, string> = {
-  'neon-home': 'neon-kollektiv.example',
-  'neon-team': 'neon-kollektiv.example/team',
-  'fotobox-mika': 'uebung.neon-kollektiv.example/fotobox/mika.sonnberg',
-  'fotobox-login': 'uebung.neon-kollektiv.example/fotobox/login',
-};
+export { PAGE_URLS };
 
 export function PageView({ page, navigate }: { page: PageId; navigate: (p: PageId) => void }) {
   switch (page) {
@@ -33,12 +30,12 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
 
   const check = () => {
     const a = answer.trim().toLowerCase();
-    if (a === 'whoami') {
+    if (a === HIDDEN_WORD) {
       setFeedback(null);
       emit('puzzle.solved:hidden-word');
     } else {
       act({ type: 'fail' });
-      setFeedback(a ? `„${answer.trim()}“ ist nicht das versteckte Wort. Schau noch genauer hin!` : 'Gib zuerst ein Wort ein.');
+      setFeedback(a ? ui('site.home.wrong', { answer: answer.trim() }) : ui('site.home.empty'));
     }
   };
 
@@ -47,26 +44,21 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
       <header className="site-header">
         <span className="logo">◆ NEON</span>
         <button className="link-btn" onClick={() => navigate('neon-team')}>
-          Team
+          {ui('site.team')}
         </button>
       </header>
-      <h1>Wir sind NEON.</h1>
-      <p>
-        Wir sind Jugendliche, die Technik verstehen wollen – und anderen helfen, sicher im Netz zu sein. Wir hacken nur mit
-        Erlaubnis und melden, was wir finden.
-      </p>
+      <h1>{ui('site.home.title')}</h1>
+      <p>{ui('site.home.p1')}</p>
       <p className="hidden-word" aria-hidden={!solved}>
-        whoami
+        {HIDDEN_WORD}
       </p>
-      <p>
-        Wir schreiben niemanden ungefragt an. Wer mitmachen will, löst unser offenes Rätsel und meldet sich selbst bei uns.
-      </p>
+      <p>{ui('site.home.p2')}</p>
       <section className="riddle">
-        <h2>Offenes Rätsel</h2>
-        <p>Auf dieser Seite ist ein Wort versteckt. Finde es!</p>
-        {style === 'user' && <p className="muted">Tipp: Manches sieht man erst, wenn man es markiert.</p>}
+        <h2>{ui('site.home.riddle')}</h2>
+        <p>{ui('site.home.riddleText')}</p>
+        {style === 'user' && <p className="muted">{ui('site.home.riddleTip')}</p>}
         {solved ? (
-          <p className="success">✔ Gelöst! Du hast Kontakt mit NEON aufgenommen.</p>
+          <p className="success">{ui('site.home.solved')}</p>
         ) : (
           <form
             className="row"
@@ -76,11 +68,11 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
             }}
           >
             <label htmlFor="riddle-answer" className="sr-only">
-              Antwort
+              {ui('site.home.answer')}
             </label>
-            <input id="riddle-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Das versteckte Wort" autoComplete="off" />
+            <input id="riddle-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={ui('site.home.placeholder')} autoComplete="off" />
             <button className="btn primary" type="submit">
-              Prüfen
+              {ui('common.check')}
             </button>
           </form>
         )}
@@ -94,13 +86,6 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
   );
 }
 
-const TEAM = [
-  { name: 'Nyx', code: 'NX-7-LUX', role: 'Mentor:in für Neue' },
-  { name: 'Pixel', code: 'NX-3-ORB', role: 'Netzwerke' },
-  { name: 'Kiwi', code: 'NX-9-ZAP', role: 'Verschlüsselung' },
-  { name: 'Raptor', code: 'NX-4-MIO', role: 'Webseiten' },
-];
-
 function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
   return (
     <article className="site neon-site">
@@ -108,19 +93,16 @@ function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
         <button className="link-btn logo" onClick={() => navigate('neon-home')}>
           ◆ NEON
         </button>
-        <span>Team</span>
+        <span>{ui('site.team')}</span>
       </header>
-      <h1>Unser Team</h1>
-      <p>
-        Jedes Mitglied hat einen Prüfcode. So kannst du checken, ob wirklich jemand von NEON mit dir schreibt. Der Code im
-        Chatprofil muss genau mit dem auf dieser Seite übereinstimmen.
-      </p>
+      <h1>{ui('site.team.title')}</h1>
+      <p>{ui('site.team.text')}</p>
       <table className="team">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Bereich</th>
-            <th>Prüfcode</th>
+            <th>{ui('site.team.name')}</th>
+            <th>{ui('site.team.area')}</th>
+            <th>{ui('site.team.code')}</th>
           </tr>
         </thead>
         <tbody>
@@ -141,10 +123,10 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
   return (
     <article className="site fotobox">
       <header className="site-header">
-        <span className="logo">📷 Fotobox</span>
-        <span className="badge warn">Übungsserver von NEON</span>
+        <span className="logo">{ui('site.foto.logo')}</span>
+        <span className="badge warn">{ui('site.foto.badge')}</span>
         <button className="link-btn" onClick={() => navigate('fotobox-login')}>
-          Anmelden
+          {ui('site.foto.login')}
         </button>
       </header>
       <div className="profile-head">
@@ -154,9 +136,12 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         <div>
           <h1>mika.sonnberg</h1>
           <p>
-            Mika, 15 · ⚽ <Clue id="verein">FC Neonstadt</Clue> · 🐶 Hundebesitzer:in · <Clue id="schule">Lichtenberg-Schule</Clue>
+            {ui('site.foto.bio1')}
+            <Clue id="verein">{ui('site.foto.club')}</Clue>
+            {ui('site.foto.bio2')}
+            <Clue id="schule">{ui('site.foto.school')}</Clue>
           </p>
-          <p className="muted">Testkonto – Mika ist eine erfundene Person für den NEON-Aufnahmetest.</p>
+          <p className="muted">{ui('site.foto.test')}</p>
         </div>
       </div>
       <div className="posts">
@@ -165,7 +150,9 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
             🐕💤
           </div>
           <figcaption>
-            Mein <Clue id="kruemel">Krümel</Clue> pennt schon wieder 😴
+            {ui('site.foto.post1a')}
+            <Clue id="kruemel">{ui('site.foto.post1b')}</Clue>
+            {ui('site.foto.post1c')}
           </figcaption>
         </figure>
         <figure className="post">
@@ -173,7 +160,9 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
             🐕🎉
           </div>
           <figcaption>
-            <Clue id="einzug">Heute vor 10 Jahren</Clue> ist Krümel bei uns eingezogen! 🎉 <span className="muted">· 14.03.2024</span>
+            <Clue id="einzug">{ui('site.foto.post2a')}</Clue>
+            {ui('site.foto.post2b')}
+            <span className="muted">{ui('site.foto.post2c')}</span>
           </figcaption>
         </figure>
         <figure className="post">
@@ -181,7 +170,9 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
             🍕
           </div>
           <figcaption>
-            <Clue id="pizza">Pizza</Clue>-Freitag!! 🍕 <span className="muted">· 21.06.2024</span>
+            <Clue id="pizza">{ui('site.foto.post3a')}</Clue>
+            {ui('site.foto.post3b')}
+            <span className="muted">{ui('site.foto.post3c')}</span>
           </figcaption>
         </figure>
         <figure className="post">
@@ -189,7 +180,10 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
             🎂
           </div>
           <figcaption>
-            Mein <Clue id="geburtstag">15. Geburtstag</Clue> 🎂 Danke an alle! <span className="muted">· 02.09.2024</span>
+            {ui('site.foto.post4a')}
+            <Clue id="geburtstag">{ui('site.foto.post4b')}</Clue>
+            {ui('site.foto.post4c')}
+            <span className="muted">{ui('site.foto.post4d')}</span>
           </figcaption>
         </figure>
       </div>
@@ -208,13 +202,13 @@ function FotoboxLogin({ navigate }: { navigate: (p: PageId) => void }) {
     <article className="site fotobox">
       <header className="site-header">
         <button className="link-btn logo" onClick={() => navigate('fotobox-mika')}>
-          📷 Fotobox
+          {ui('site.foto.logo')}
         </button>
-        <span className="badge warn">Übungsserver von NEON</span>
+        <span className="badge warn">{ui('site.foto.badge')}</span>
       </header>
-      <h1>Anmelden</h1>
+      <h1>{ui('site.login.title')}</h1>
       {success ? (
-        <p className="success big">✔ ZUGANG ERHALTEN – eingeloggt als mika.sonnberg</p>
+        <p className="success big">{ui('site.login.success')}</p>
       ) : (
         <form
           className="login"
@@ -224,15 +218,15 @@ function FotoboxLogin({ navigate }: { navigate: (p: PageId) => void }) {
           }}
         >
           <label>
-            Benutzername
+            {ui('site.login.user')}
             <input value="mika.sonnberg" readOnly />
           </label>
           <label>
-            Passwort
+            {ui('site.login.pass')}
             <input value={value} maxLength={100} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} />
           </label>
           <button className="btn primary" type="submit">
-            Anmelden
+            {ui('site.foto.login')}
           </button>
           <p className="muted">{t('login.warning')}</p>
         </form>

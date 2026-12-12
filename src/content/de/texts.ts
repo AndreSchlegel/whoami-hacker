@@ -4,7 +4,7 @@ import type { TextDef } from '../../engine/types';
  * Alle Spieltexte (Deutsch). Schlüssel werden aus Story, Logik und UI referenziert.
  * Fassungen: user = kurz, admin = Standard, root = ausführlicher. Fehlt eine, gilt admin.
  */
-export const TEXTS: Record<string, TextDef> = {
+export const TEXTS = {
   // ── Smartphone & Ayla ──
   'conv.ayla': 'Ayla',
   'conv.nyx': 'Nyx · NEON',
@@ -46,9 +46,9 @@ export const TEXTS: Record<string, TextDef> = {
   'choice.fake-reply': 'Antworten',
   'choice.fake-block': 'Blockieren und melden',
   'nyx.fake.intervene': {
-    user: 'Stopp, schick da nichts! Der Prüfcode von „Nyx_offiziell“ ist NX-7-LUK. Bei uns steht NX-7-LUX. Die Person will private Daten, macht Druck und will ein Geheimnis. Das sind Warnzeichen!',
+    user: 'Stopp, schick da nichts! Der Prüfcode von „Nyx_offiziell“ ist {fakeCode}. Bei uns steht {nyxCode}. Die Person will private Daten, macht Druck und will ein Geheimnis. Das sind Warnzeichen!',
     admin:
-      'Stopp, schick da nichts hin! Schau: Der Prüfcode von „Nyx_offiziell“ ist NX-7-LUK – auf unserer Teamseite steht NX-7-LUX. Außerdem will die Person private Daten, macht Druck und verlangt Geheimhaltung. Das sind Warnzeichen!',
+      'Stopp, schick da nichts hin! Schau: Der Prüfcode von „Nyx_offiziell“ ist {fakeCode} – auf unserer Teamseite steht {nyxCode}. Außerdem will die Person private Daten, macht Druck und verlangt Geheimhaltung. Das sind Warnzeichen!',
   },
   'nyx.fake.explain': {
     user: 'Gut gemacht! Fakes erkennst du an: falschem Prüfcode, Fragen nach privaten Daten, Zeitdruck und „Sag niemandem was“.',
@@ -167,7 +167,10 @@ export const TEXTS: Record<string, TextDef> = {
   'hint.style.offer': 'Das ist gerade knifflig. Willst du auf den Spielstil „admin“ wechseln? Dann gibt es mehr Hilfe – dein Fortschritt bleibt.',
   'hint.style.yes': 'Ja, wechseln',
   'hint.style.no': 'Nein, ich bleib dran',
-};
+} as const satisfies Record<string, TextDef>;
+
+/** Gültige Textschlüssel: ein Tippfehler oder ein fehlender Schlüssel ist ein Typfehler. */
+export type TextKey = keyof typeof TEXTS;
 
 /** Hinweise je Rätsel: [Richtung, konkreter Tipp, Lösung mit Erklärung]. */
 export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
@@ -179,7 +182,7 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   'verify-nyx': [
     'Wo könnte NEON öffentlich zeigen, wer dazugehört?',
     'Öffne die NEON-Seite im Browser und dort „Team“. Vergleich den Code mit dem in Nyx’ Profil (oben im Chat auf den Namen klicken).',
-    'Auf der Teamseite steht bei Nyx NX-7-LUX – genau wie im Chatprofil: Die Codes stimmen überein. „Nyx_offiziell“ hat NX-7-LUK. Das ist ein Fake: blockieren und melden.',
+    'Auf der Teamseite steht bei Nyx {nyxCode} – genau wie im Chatprofil: Die Codes stimmen überein. „Nyx_offiziell“ hat {fakeCode}. Das ist ein Fake: blockieren und melden.',
   ],
   profile: [
     'Öffne den Browser und geh auf „Fotobox: Mika“. Was erzählt Mika über sich?',
@@ -189,12 +192,12 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   password: [
     'Was mag Mika am meisten? Viele hängen an so ein Wort noch eine Jahreszahl.',
     'Der Hund heißt Krümel. Wann ist Krümel eingezogen? Der Post vom 14.03.2024 sagt „vor 10 Jahren“.',
-    'Das Passwort ist Krümel2014: Hundename plus Einzugsjahr (2024 − 10). Keine ü-Taste? Zieh die Karte „Hund: Krümel“ aus der Pinnwand in den Baukasten oder schreib „Kruemel2014“ – das gilt auch. Genau solche Infos verraten öffentliche Profile.',
+    'Das Passwort ist {mikaPassword}: Hundename plus Einzugsjahr (2024 − 10). Keine ü-Taste? Zieh die Karte „Hund: Krümel“ aus der Pinnwand in den Baukasten oder schreib „Kruemel2014“ – das gilt auch. Genau solche Infos verraten öffentliche Profile.',
   ],
   workshop: [
     'Je mehr Möglichkeiten es gibt, desto länger dauert das Raten. Länge zählt mehr als Sonderzeichen.',
     'Von schwach nach stark: nur Ziffern, dann Name + Jahr, dann 6 Zufallszeichen, am stärksten 4 Zufallswörter. Für die Passphrase legst du einfach 4 Wortkarten.',
-    'Richtig ist: 1234, Krümel2014, K!r5#m, Tiger-Wolke-Gabel-Mond. Danach 4 Wortkarten anklicken und „Passphrase bauen“ wählen.',
+    'Richtig ist: 1234, {mikaPassword}, K!r5#m, Tiger-Wolke-Gabel-Mond. Danach 4 Wortkarten anklicken und „Passphrase bauen“ wählen.',
   ],
   report: [
     'Was genau war unsicher an Mikas Konto? Und wer kann das Problem beheben?',

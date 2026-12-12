@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { PASSPHRASE_WORDS } from '../../content/de/texts';
+import { MIKA_PASSWORD } from '../../content/de/world';
+import { ui } from '../../logic/text';
 import {
   crackSeconds,
   EXAMPLES,
@@ -28,8 +30,7 @@ export function WerkstattApp() {
   return (
     <div className="werkstatt">
       <p className="warning" role="note">
-        ⚠ Gib nie dein echtes Passwort in Spiele oder Webseiten ein, die angeblich prüfen, ob es sicher ist. Hier arbeitest du
-        nur mit Beispielen.
+        {ui('werk.warning')}
       </p>
       <SortSection />
       <PassphraseSection />
@@ -74,7 +75,7 @@ function SortSection() {
       emit('workshop.sorted');
     } else {
       act({ type: 'fail' });
-      setFeedback('Noch nicht ganz. Überleg: Wie viele Möglichkeiten müsste jemand durchprobieren?');
+      setFeedback(ui('werk.sort.wrong'));
     }
   };
 
@@ -82,7 +83,7 @@ function SortSection() {
 
   return (
     <section>
-      <h3>1. Sortiere von schwach (oben) nach stark (unten)</h3>
+      <h3>{ui('werk.sort.title')}</h3>
       <ol className="sort-list" ref={listRef}>
         {shown.map((id, i) => {
           const ex = byId(id);
@@ -91,16 +92,16 @@ function SortSection() {
               <span className="mono">{ex.label}</span>
               {done ? (
                 <span className="muted small">
-                  {ex.explanation} Ratezeit: <strong>{formatDuration(crackSeconds(ex.guesses))}</strong>
+                  {ex.explanation} {ui('werk.sort.time')} <strong>{formatDuration(crackSeconds(ex.guesses))}</strong>
                 </span>
               ) : (
                 <span className="row">
-                  <button className="btn small" aria-label={`${ex.label} nach oben`} disabled={i === 0} onClick={() => moveItem(i, -1)}>
+                  <button className="btn small" aria-label={ui('werk.sort.up', { label: ex.label })} disabled={i === 0} onClick={() => moveItem(i, -1)}>
                     ↑
                   </button>
                   <button
                     className="btn small"
-                    aria-label={`${ex.label} nach unten`}
+                    aria-label={ui('werk.sort.down', { label: ex.label })}
                     disabled={i === shown.length - 1}
                     onClick={() => moveItem(i, 1)}
                   >
@@ -114,12 +115,11 @@ function SortSection() {
       </ol>
       {done ? (
         <p className="success">
-          ✔ Richtig! Angenommen, jemand probiert {GUESSES_PER_SECOND.toLocaleString('de-DE')} Passwörter pro Sekunde: Länge
-          schlägt Sonderzeichen.
+          {ui('werk.sort.right', { rate: GUESSES_PER_SECOND.toLocaleString('de-DE') })}
         </p>
       ) : (
         <button className="btn primary" onClick={check}>
-          Prüfen
+          {ui('common.check')}
         </button>
       )}
       {feedback && (
@@ -143,16 +143,16 @@ function PassphraseSection() {
 
   const kruemel = EXAMPLES.find((e) => e.id === 'kruemel')!;
   const bars = [
-    { label: 'Krümel2014', seconds: crackSeconds(kruemel.guesses) },
-    { label: built ?? 'Deine Passphrase', seconds: crackSeconds(passphraseGuesses(4)) },
+    { label: MIKA_PASSWORD, seconds: crackSeconds(kruemel.guesses) },
+    { label: built ?? ui('werk.pass.yours'), seconds: crackSeconds(passphraseGuesses(4)) },
   ];
   const maxLog = Math.log10(bars[1].seconds + 1);
 
   return (
     <section>
-      <h3>2. Bau eine Passphrase aus 4 zufälligen Wörtern</h3>
-      <p className="muted">Wähle 4 Wortkarten. Die Wörter wurden zufällig gezogen – genau das macht sie stark.</p>
-      <div className="word-deck" role="group" aria-label="Wortkarten">
+      <h3>{ui('werk.pass.title')}</h3>
+      <p className="muted">{ui('werk.pass.hint')}</p>
+      <div className="word-deck" role="group" aria-label={ui('werk.pass.cards')}>
         {deck.map((w) => (
           <button key={w} className={`btn small ${picked.includes(w) ? 'active' : ''}`} aria-pressed={picked.includes(w)} onClick={() => toggle(w)}>
             {w}
@@ -167,10 +167,10 @@ function PassphraseSection() {
           emit('workshop.passphrase');
         }}
       >
-        Passphrase bauen ({picked.length}/4)
+        {ui('werk.pass.build', { n: String(picked.length) })}
       </button>
       {(built || done) && (
-        <div className="compare" aria-label="Vergleich der Ratezeit">
+        <div className="compare" aria-label={ui('werk.pass.compare')}>
           {bars.map((b) => (
             <div key={b.label} className="bar-row">
               <span className="mono">{b.label}</span>
@@ -178,7 +178,7 @@ function PassphraseSection() {
               <strong>{formatDuration(b.seconds)}</strong>
             </div>
           ))}
-          <p className="muted small">Balken in logarithmischem Maßstab – sonst wäre der kurze Balken unsichtbar.</p>
+          <p className="muted small">{ui('werk.pass.logNote')}</p>
         </div>
       )}
     </section>
@@ -186,9 +186,9 @@ function PassphraseSection() {
 }
 
 const MAGNITUDE_OPTIONS = [
-  { value: 4, label: '10.000 (10⁴)' },
-  { value: 6, label: '1 Million (10⁶)' },
-  { value: 13, label: '16 Billionen (≈ 10¹³)' },
+  { value: 4, label: ui('werk.root.o4') },
+  { value: 6, label: ui('werk.root.o6') },
+  { value: 13, label: ui('werk.root.o13') },
 ];
 
 function RootChallenge({ highlight }: { highlight: boolean }) {
@@ -203,15 +203,15 @@ function RootChallenge({ highlight }: { highlight: boolean }) {
     if (ok) {
       setFeedback(null);
       emit('challenge.root.done');
-    } else setFeedback('Noch nicht. Tipp: Jede zusätzliche Ziffer verzehnfacht die Möglichkeiten; jedes Wort aus 2.000 multipliziert sie mit 2.000.');
+    } else setFeedback(ui('werk.root.wrong'));
   };
 
   return (
     <details className={`root-challenge ${highlight ? 'highlight' : ''}`} open={highlight}>
       <summary>
-        <span className="badge">root-Challenge</span> Optional: Wie viele Möglichkeiten?
+        <span className="badge">{ui('werk.root.badge')}</span> {ui('werk.root.summary')}
       </summary>
-      <p>Ordne jedem Passwort zu, wie viele Möglichkeiten Angreifer:innen ungefähr durchprobieren müssten.</p>
+      <p>{ui('werk.root.intro')}</p>
       {items.map((e) => (
         <label key={e.id} className="row">
           <span className="mono">{e.label}</span>
@@ -221,7 +221,7 @@ function RootChallenge({ highlight }: { highlight: boolean }) {
             onChange={(ev) => setAnswers((a) => ({ ...a, [e.id]: Number(ev.target.value) }))}
           >
             <option value="" disabled>
-              wählen …
+              {ui('werk.root.choose')}
             </option>
             {MAGNITUDE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -232,10 +232,10 @@ function RootChallenge({ highlight }: { highlight: boolean }) {
         </label>
       ))}
       {done ? (
-        <p className="success">✔ root-Challenge geschafft! Du denkst wie ein Profi: in Größenordnungen.</p>
+        <p className="success">{ui('werk.root.done')}</p>
       ) : (
         <button className="btn" onClick={check}>
-          Prüfen
+          {ui('common.check')}
         </button>
       )}
       {feedback && (

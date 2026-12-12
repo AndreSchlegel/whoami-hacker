@@ -9,6 +9,7 @@ import { HintPanel } from './HintPanel';
 import { SettingsButton } from './Settings';
 import { SmallScreenNotice } from './SmallScreenNotice';
 import { Feedback } from './Feedback';
+import { ui } from '../logic/text';
 
 type Screen = 'start' | 'setup' | 'game';
 
@@ -26,7 +27,7 @@ function SkipLink() {
   };
   return (
     <a className="skip-link" href="#spiel" onClick={go}>
-      Zum Spielbereich springen
+      {ui('app.skip')}
     </a>
   );
 }

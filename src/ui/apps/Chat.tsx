@@ -2,13 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import type { ConvId, PageId } from '../../engine/types';
 import { useT } from '../useT';
-
-/** Öffentliche Profilangaben der Chat-Kontakte (für die Verifikation im Prolog). */
-export const PROFILES: Record<ConvId, { name: string; info: string; code?: string }> = {
-  ayla: { name: 'Ayla', info: 'Aus deiner Klasse' },
-  nyx: { name: 'Nyx', info: 'NEON-Mitglied', code: 'NX-7-LUX' },
-  fake: { name: 'Nyx_offiziell', info: 'Neuer Kontakt', code: 'NX-7-LUK' },
-};
+import { PROFILES } from '../../content/de/world';
+import { ui } from '../../logic/text';
 
 const TYPING_MS = { on: 900, off: 250 };
 
@@ -43,14 +38,14 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     <div className="conv">
       <header className="conv-header">
         <button className="link-btn" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-          {profile.name} <span className="muted">· Profil {profileOpen ? '▲' : '▼'}</span>
+          {profile.name} <span className="muted">· {ui('chat.profile')} {profileOpen ? '▲' : '▼'}</span>
         </button>
         {profileOpen && (
           <div className="profile-card">
             <div>{profile.info}</div>
             {profile.code && (
               <div>
-                Prüfcode: <strong className="mono">{profile.code}</strong>
+                {ui('chat.code')} <strong className="mono">{profile.code}</strong>
               </div>
             )}
           </div>
@@ -82,13 +77,13 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
         })}
         {typing && (
           <p className="bubble them typing" role="status">
-            <span className="sr-only">{profile.name} schreibt</span>
+            <span className="sr-only">{ui('chat.typing', { name: profile.name })}</span>
             <span aria-hidden="true">●</span>
             <span aria-hidden="true">●</span>
             <span aria-hidden="true">●</span>
           </p>
         )}
-        {blocked && <p className="system-note">🚫 Du hast diesen Kontakt blockiert und gemeldet.</p>}
+        {blocked && <p className="system-note">{ui('chat.blockedNote')}</p>}
         <div ref={endRef} />
       </div>
     </div>
@@ -104,8 +99,8 @@ export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvI
         <li key={c}>
           <button className="conv-item" onClick={() => onOpen(c)}>
             <strong>{PROFILES[c].name}</strong>
-            {state.unread.includes(c) && <span className="badge">neu</span>}
-            {state.blocked.includes(c) && <span className="muted"> · blockiert</span>}
+            {state.unread.includes(c) && <span className="badge">{ui('common.new')}</span>}
+            {state.blocked.includes(c) && <span className="muted">{ui('chat.blockedTag')}</span>}
           </button>
         </li>
       ))}

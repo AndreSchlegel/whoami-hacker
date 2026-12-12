@@ -1,8 +1,9 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint } from '../logic/hints';
 import { initialTerminal, runCommand } from '../logic/terminal';
+import type { TextKey } from '../content/de/texts';
 import { LIMITS } from './limits';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ConvId, type Effect, type GameState, type Settings } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChoiceId, type ConvId, type Effect, type GameState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -49,7 +50,7 @@ export type Action =
   | { type: 'progress'; now: number }
   | { type: 'collectClue'; id: string; now: number }
   | { type: 'attemptPassword'; candidate: string; now: number }
-  | { type: 'choose'; messageId: string; choiceId: string; now: number }
+  | { type: 'choose'; messageId: string; choiceId: ChoiceId; now: number }
   | { type: 'hintRequest'; now: number }
   | { type: 'hintOffered' }
   | { type: 'styleSuggested' }
@@ -61,7 +62,7 @@ export type Action =
   | { type: 'closeOverlay'; now: number }
   | { type: 'terminalRun'; raw: string; now: number }
   | { type: 'dismissTip' }
-  | { type: 'toast'; text: string | null };
+  | { type: 'toast'; text: TextKey | null };
 
 const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list : [...list, item]);
 
@@ -163,11 +164,11 @@ export function createReducer(beats: Beat[]) {
       case 'progress':
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, lastProgressAt: a.now } } : s;
       case 'collectClue': {
-        if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' };
+        if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' as TextKey };
         const collected = {
           ...s,
           clues: [...s.clues, a.id],
-          toast: 'toast.clue.collected',
+          toast: 'toast.clue.collected' as TextKey,
           puzzle: s.puzzle ? { ...s.puzzle, lastProgressAt: a.now } : s.puzzle,
         };
         return emit(emit(collected, 'clue.collected', beats, a.now), `clue.collected:${a.id}`, beats, a.now);

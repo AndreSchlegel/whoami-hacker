@@ -6,6 +6,8 @@ import { NAME_PARTS } from '../content/de/texts';
 import { Modal } from './Modal';
 import { ExportCodeBox } from './Settings';
 import { useT } from './useT';
+import { ui } from '../logic/text';
+import { PROFILES } from '../content/de/world';
 
 export function Overlays() {
   const { state } = useGame();
@@ -41,11 +43,12 @@ export function NameOverlay() {
   const valid = NAME_PATTERN.test(name);
 
   return (
-    <Modal title="Gelöst! Wie sollen wir dich nennen?">
+    <Modal title={ui('name.title')}>
       <p>
-        Du kannst jetzt Kontakt mit NEON aufnehmen. Wähl dafür einen <strong>Hackernamen</strong>.
+        {ui('name.introBefore')}
+        <strong>{ui('name.introStrong')}</strong>.
       </p>
-      <p className="warning">⚠ Benutze nicht deinen echten Namen! Im Netz schützt ein Spitzname deine Privatsphäre.</p>
+      <p className="warning">{ui('name.warning')}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -53,7 +56,7 @@ export function NameOverlay() {
           if (valid) act({ type: 'setName', name });
         }}
       >
-        <label htmlFor="hacker-name">Hackername (3–16 Zeichen, Buchstaben, Zahlen, - und _)</label>
+        <label htmlFor="hacker-name">{ui('name.label')}</label>
         <div className="row">
           <input
             id="hacker-name"
@@ -64,16 +67,16 @@ export function NameOverlay() {
             aria-invalid={touched && !valid}
           />
           <button type="button" className="btn" onClick={() => setName(randomName())}>
-            🎲 Vorschlag
+            {ui('name.suggest')}
           </button>
         </div>
         {touched && !valid && (
           <p className="error" role="alert">
-            ✖ Der Name braucht 3–16 Zeichen: Buchstaben, Zahlen, - oder _.
+            {ui('name.error')}
           </p>
         )}
         <button className="btn primary" type="submit">
-          Kontakt aufnehmen
+          {ui('name.submit')}
         </button>
       </form>
     </Modal>
@@ -84,10 +87,10 @@ function RealLifeOverlay() {
   const close = useClose();
   const t = useT();
   return (
-    <Modal title="🌍 Im echten Leben" className="real-life-modal">
+    <Modal title={ui('reallife.title')} className="real-life-modal">
       <p>{t('reallife.intro')}</p>
       <ul>
-        {[1, 2, 3, 4, 5].map((n) => (
+        {([1, 2, 3, 4, 5] as const).map((n) => (
           <li key={n}>{t(`reallife.${n}`)}</li>
         ))}
       </ul>
@@ -95,7 +98,7 @@ function RealLifeOverlay() {
         <strong>{t('reallife.fiction')}</strong>
       </p>
       <button className="btn primary" onClick={close}>
-        Verstanden
+        {ui('common.understood')}
       </button>
     </Modal>
   );
@@ -112,7 +115,7 @@ function RealLifeHackOverlay() {
       </p>
       <p>{t('reallife.hack.3')}</p>
       <button className="btn primary" onClick={close}>
-        Verstanden
+        {ui('common.understood')}
       </button>
     </Modal>
   );
@@ -122,21 +125,19 @@ function RankOverlay({ rank }: { rank: number }) {
   const close = useClose();
   const { state } = useGame();
   return (
-    <Modal title="Neuer Rang!" className="rank-modal">
+    <Modal title={ui('rank.title')} className="rank-modal">
       <p className={`rank-name ${state.settings.effects ? 'glow' : ''}`}>{RANKS[rank]}</p>
       <p>
-        {rank === 0
-          ? 'Du bist jetzt Mitglied bei NEON. Jedes Signal fängt klein an.'
-          : 'Aufnahmetest bestanden! Aus dem Signal ist ein Spark (Funke) geworden.'}
+        {rank === 0 ? ui('rank.text.0') : ui('rank.text.1')}
       </p>
-      <h3>Neu für dich</h3>
+      <h3>{ui('rank.new')}</h3>
       <ul>
         {(RANK_UNLOCKS[rank] ?? []).map((u) => (
           <li key={u}>✦ {u}</li>
         ))}
       </ul>
       <button className="btn primary" onClick={close}>
-        Weiter
+        {ui('common.next')}
       </button>
     </Modal>
   );
@@ -147,26 +148,22 @@ function HackOverlay() {
   const { state } = useGame();
   const t = useT();
   return (
-    <Modal title="Zugang erhalten" className="hack-modal">
-      <p className={`hack-banner ${state.settings.effects ? 'glitch' : ''}`} data-text="ZUGANG ERHALTEN">
-        ZUGANG ERHALTEN
+    <Modal title={ui('hack.title')} className="hack-modal">
+      <p className={`hack-banner ${state.settings.effects ? 'glitch' : ''}`} data-text={ui('hack.banner')}>
+        {ui('hack.banner')}
       </p>
       <p>
-        <strong>Nyx:</strong> {t('nyx.hack')}
+        <strong>{PROFILES.nyx.name}:</strong> {t('nyx.hack')}
       </p>
-      <p className="muted">Neu im Handbuch: „Passwörter“ und „OSINT“.</p>
+      <p className="muted">{ui('hack.handbook')}</p>
       <button className="btn primary" onClick={close}>
-        Weiter
+        {ui('common.next')}
       </button>
     </Modal>
   );
 }
 
-const CHECK_QUESTIONS = [
-  'Steckt in einem deiner Passwörter ein Name, ein Haustier oder ein Geburtsjahr?',
-  'Benutzt du dasselbe Passwort für mehrere Konten?',
-  'Könnte jemand aus deinen öffentlichen Profilen erraten, was du magst?',
-];
+const CHECK_QUESTIONS = [ui('check.q1'), ui('check.q2'), ui('check.q3')];
 
 export function CheckOverlay() {
   const close = useClose();
@@ -176,36 +173,35 @@ export function CheckOverlay() {
   const anyYes = Object.values(answers).some(Boolean);
 
   return (
-    <Modal title="Check für dich (freiwillig)">
+    <Modal title={ui('check.title')}>
       <p>
-        Beantworte die Fragen nur für dich. <strong>Nichts davon wird gespeichert oder verschickt.</strong>
+        {ui('check.introBefore')}
+        <strong>{ui('check.introStrong')}</strong>
       </p>
       {CHECK_QUESTIONS.map((q, i) => (
         <fieldset key={q} className="check-q">
           <legend>{q}</legend>
           <label className="inline">
             <input type="radio" name={`q${i}`} checked={answers[i] === true} onChange={() => setAnswers((a) => ({ ...a, [i]: true }))} />
-            Ja
+            {ui('common.yes')}
           </label>
           <label className="inline">
             <input type="radio" name={`q${i}`} checked={answers[i] === false} onChange={() => setAnswers((a) => ({ ...a, [i]: false }))} />
-            Nein
+            {ui('common.no')}
           </label>
         </fieldset>
       ))}
       {answered && (
         <p className="tip-box">
-          {anyYes
-            ? '💡 Tipp: Ersetze das betroffene Passwort durch eine Passphrase aus vier zufälligen Wörtern – und frag deine Eltern oder eine andere erwachsene Person, der du vertraust, nach einem Passwort-Manager.'
-            : '💡 Stark! Schau trotzdem ab und zu mal mit fremden Augen auf deine Profile.'}
+          {anyYes ? ui('check.tipYes') : ui('check.tipNo')}
         </p>
       )}
       <div className="row">
         <button className="btn primary" onClick={close} disabled={!answered}>
-          Fertig
+          {ui('common.done')}
         </button>
         <button className="btn" onClick={close}>
-          Überspringen
+          {ui('check.skip')}
         </button>
       </div>
     </Modal>
@@ -215,11 +211,11 @@ export function CheckOverlay() {
 function ExportOverlay() {
   const close = useClose();
   return (
-    <Modal title="Spielstand sichern">
-      <p>Dein Fortschritt wird automatisch in diesem Browser gespeichert. Damit er nicht verloren geht, heb dir diesen Code auf:</p>
+    <Modal title={ui('exportOverlay.title')}>
+      <p>{ui('exportOverlay.text')}</p>
       <ExportCodeBox />
       <button className="btn primary" onClick={close}>
-        Weiter
+        {ui('common.next')}
       </button>
     </Modal>
   );
@@ -228,11 +224,11 @@ function ExportOverlay() {
 function EndOverlay() {
   const close = useClose();
   return (
-    <Modal title="Mission 1 geschafft 🎉">
-      <p>Du hast den Aufnahmetest von NEON bestanden. Es gibt keinen Countdown und nichts verfällt.</p>
-      <p className="muted">Das ist das Ende des Prototyps. Mission 2 kommt bald.</p>
+    <Modal title={ui('end.title')}>
+      <p>{ui('end.text')}</p>
+      <p className="muted">{ui('end.note')}</p>
       <button className="btn primary" onClick={close}>
-        Zum Laptop zurück
+        {ui('end.back')}
       </button>
     </Modal>
   );

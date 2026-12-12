@@ -1,7 +1,7 @@
 /** Echte Spielzustände an bestimmten Story-Stellen – für Komponententests. */
 import { BEATS } from '../content/de/story';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
-import type { GameState, Settings } from '../engine/types';
+import type { ChoiceId, GameState, Settings } from '../engine/types';
 
 const T = 1_000;
 const real = createReducer(BEATS);
@@ -10,9 +10,9 @@ const emit = (event: string): Action => ({ type: 'emit', event, now: T });
 const close: Action = { type: 'closeOverlay', now: T };
 
 function choose(s: GameState, choiceId: string) {
-  const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId) && !s.chosen[m.id]);
+  const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId as ChoiceId) && !s.chosen[m.id]);
   if (!msg) throw new Error(`Keine offene Antwort ${choiceId}`);
-  return real(s, { type: 'choose', messageId: msg.id, choiceId, now: T });
+  return real(s, { type: 'choose', messageId: msg.id, choiceId: choiceId as ChoiceId, now: T });
 }
 
 export function phoneStart(settings: Partial<Settings> = {}): GameState {

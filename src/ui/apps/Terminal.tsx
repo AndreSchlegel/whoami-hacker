@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { COMMAND_HELP, completeCommand, renderTermLine } from '../../logic/terminal';
+import { ui } from '../../logic/text';
 
 export { COMMAND_HELP };
 
@@ -11,7 +12,7 @@ export function TerminalApp() {
   const [histPos, setHistPos] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const prompt = `${state.name ?? 'gast'}@neon:~$`;
+  const prompt = `${state.name ?? ui('common.default')}@neon:~$`;
   const showChips = state.settings.style === 'user';
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function TerminalApp() {
         />
       </form>
       {showChips && (
-        <div className="chips" aria-label="Befehlsvorschläge">
+        <div className="chips" aria-label={ui('term.chips')}>
           {state.commands.map((c) => (
             <button
               key={c}

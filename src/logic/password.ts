@@ -1,20 +1,11 @@
+import { MIKA_PASSWORD } from '../content/de/world';
+
 /** Bewertet Passwort-Versuche für Mikas Testkonto (Mission 1). */
 
-export const MIKA_PASSWORD = 'Krümel2014';
+export { MIKA_PASSWORD };
 
-export type PasswordCode =
-  | 'success'
-  | 'near-case'
-  | 'near-ue'
-  | 'near-space'
-  | 'near-extra'
-  | 'name-only'
-  | 'name-post-year'
-  | 'name-wrong-number'
-  | 'year-only'
-  | 'distractor'
-  | 'empty'
-  | 'generic';
+export const PASSWORD_CODES = ['success', 'near-case', 'near-ue', 'near-space', 'near-extra', 'name-only', 'name-post-year', 'name-wrong-number', 'year-only', 'distractor', 'empty', 'generic'] as const;
+export type PasswordCode = (typeof PASSWORD_CODES)[number];
 
 export interface PasswordResult {
   result: 'success' | 'near' | 'fail';

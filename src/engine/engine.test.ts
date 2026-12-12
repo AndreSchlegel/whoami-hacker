@@ -1,11 +1,11 @@
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
-import type { Beat, GameState } from './types';
+import type { Beat, ChoiceId, GameState } from './types';
 import { BEATS } from '../content/de/story';
 
 const T = 1_000;
 
 /** Kleine Test-Story, unabhängig vom echten Inhalt. */
-const TEST_BEATS: Beat[] = [
+const TEST_BEATS = [
   {
     id: 'a',
     enter: [
@@ -29,7 +29,7 @@ const TEST_BEATS: Beat[] = [
     until: ['overlay.closed:rank-0'],
   },
   { id: 'c', enter: [{ type: 'scene', scene: 'desktop' }], until: [] },
-];
+] as unknown as Beat[];
 
 const reduce = createReducer(TEST_BEATS);
 const run = (s: GameState, ...actions: Action[]) => actions.reduce(reduce, s);
@@ -50,14 +50,14 @@ describe('Story-Engine', () => {
     let s = start();
     s = run(s, { type: 'collectClue', id: 'k', now: T });
     expect(s.beat).toBe(0);
-    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T });
+    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok' as ChoiceId, now: T });
     expect(s.beat).toBe(1);
     expect(s.puzzle).toBeNull();
   });
 
   it('reagiert mit `on`-Effekten auf Ereignisse und zählt Fehlversuche', () => {
     let s = start();
-    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'nein', now: T });
+    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'nein' as ChoiceId, now: T });
     expect(s.messages.map((m) => m.textId)).toEqual(['x', 'retry']);
     expect(s.puzzle?.fails).toBe(1);
     expect(s.beat).toBe(0);
@@ -66,8 +66,8 @@ describe('Story-Engine', () => {
   it('lässt jede Antwort nur einmal zu', () => {
     let s = start();
     const id = s.messages[0].id;
-    s = run(s, { type: 'choose', messageId: id, choiceId: 'nein', now: T });
-    s = run(s, { type: 'choose', messageId: id, choiceId: 'ok', now: T });
+    s = run(s, { type: 'choose', messageId: id, choiceId: 'nein' as ChoiceId, now: T });
+    s = run(s, { type: 'choose', messageId: id, choiceId: 'ok' as ChoiceId, now: T });
     expect(s.chosen[id]).toBe('nein');
   });
 
@@ -76,7 +76,7 @@ describe('Story-Engine', () => {
     s = run(
       s,
       { type: 'collectClue', id: 'k', now: T },
-      { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T },
+      { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok' as ChoiceId, now: T },
     );
     expect(s.commands).toEqual(['whoami']);
     expect(s.handbook).toEqual(['kodex']);
@@ -138,9 +138,9 @@ describe('Echte Story', () => {
   const real = createReducer(BEATS);
   const go = (s: GameState, ...a: Action[]) => a.reduce(real, s);
   const choose = (s: GameState, choiceId: string) => {
-    const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId) && !s.chosen[m.id]);
+    const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId as ChoiceId) && !s.chosen[m.id]);
     if (!msg) throw new Error(`Keine offene Antwort ${choiceId}`);
-    return real(s, { type: 'choose', messageId: msg.id, choiceId, now: T });
+    return real(s, { type: 'choose', messageId: msg.id, choiceId: choiceId as ChoiceId, now: T });
   };
   const emit = (event: string): Action => ({ type: 'emit', event, now: T });
 

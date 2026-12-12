@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
+import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
 import { MailApp } from './apps/Mail';
 import { HandbookApp } from './apps/Handbook';
@@ -13,14 +14,14 @@ import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 
 export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
-  { id: 'mail', label: 'Mail', icon: '✉' },
-  { id: 'handbook', label: 'Handbuch', icon: '📖' },
-  { id: 'browser', label: 'Browser', icon: '🌐' },
-  { id: 'chat', label: 'NEON-Chat', icon: '◆' },
-  { id: 'pinnwand', label: 'Pinnwand', icon: '📌' },
-  { id: 'werkstatt', label: 'Passwort-Werkstatt', icon: '🔧' },
-  { id: 'bericht', label: 'Bericht', icon: '📝' },
-  { id: 'terminal', label: 'Terminal', icon: '>_' },
+  { id: 'mail', label: ui('desktop.app.mail'), icon: '✉' },
+  { id: 'handbook', label: ui('desktop.app.handbook'), icon: '📖' },
+  { id: 'browser', label: ui('desktop.app.browser'), icon: '🌐' },
+  { id: 'chat', label: ui('desktop.app.chat'), icon: '◆' },
+  { id: 'pinnwand', label: ui('desktop.app.pinnwand'), icon: '📌' },
+  { id: 'werkstatt', label: ui('desktop.app.werkstatt'), icon: '🔧' },
+  { id: 'bericht', label: ui('desktop.app.bericht'), icon: '📝' },
+  { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
 ];
 
 function appContent(app: AppId): ReactNode {
@@ -107,13 +108,13 @@ export function Desktop() {
   return (
     <div className="desktop">
       <h1 className="sr-only">whoami: Hacker</h1>
-      <ul className="desktop-icons" aria-label="Apps" ref={iconsRef}>
+      <ul className="desktop-icons" aria-label={ui('desktop.apps')} ref={iconsRef}>
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
               className="desktop-icon"
               data-app-icon={a.id}
-              aria-label={[a.label, state.newApps.includes(a.id) && 'neu', a.id === 'chat' && state.unread.includes('nyx') && 'ungelesene Nachricht']
+              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -122,7 +123,7 @@ export function Desktop() {
                 {a.icon}
               </span>
               <span>{a.label}</span>
-              {state.newApps.includes(a.id) && <span className="badge">Neu</span>}
+              {state.newApps.includes(a.id) && <span className="badge">{ui('common.newBig')}</span>}
               {a.id === 'chat' && state.unread.includes('nyx') && <span className="badge">✉</span>}
             </button>
           </li>
@@ -146,9 +147,9 @@ export function Desktop() {
 
       <footer className="taskbar">
         <span className="taskbar-user mono">
-          {state.name}@neon · Rang: <strong>{state.rank >= 0 ? RANKS[state.rank] : '–'}</strong>
+          {state.name}@neon · {ui('desktop.rank')} <strong>{state.rank >= 0 ? RANKS[state.rank] : '–'}</strong>
         </span>
-        <nav className="taskbar-windows" aria-label="Offene Fenster">
+        <nav className="taskbar-windows" aria-label={ui('desktop.windows')}>
           {wins.map((w) => (
             <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>
               {label(w.app)}
@@ -228,7 +229,7 @@ function Window({
         }}
       >
         <h2 id={titleId} className="window-heading">{title}</h2>
-        <button className="window-close" aria-label={`${title} schließen`} onClick={onClose}>
+        <button className="window-close" aria-label={ui('desktop.closeWindow', { title })} onClick={onClose}>
           ✕
         </button>
       </header>

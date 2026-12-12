@@ -1,3 +1,5 @@
+import { EXAMPLE_TEXTS } from '../content/de/world';
+
 /**
  * Ratezeiten als Größenordnungen. Annahme (im Handbuch genannt): Ein Angreifer probiert
  * 1.000 Passwörter pro Sekunde auf einer Login-Seite.
@@ -15,25 +17,10 @@ export interface PasswordExample {
 export const WORDLIST_SIZE = 2000;
 
 export const EXAMPLES: PasswordExample[] = [
-  { id: 'pin', label: '1234', guesses: 1e4, explanation: '4 Ziffern: 10.000 Möglichkeiten.' },
-  {
-    id: 'kruemel',
-    label: 'Krümel2014',
-    guesses: 1e6,
-    explanation: 'Name + Jahr: etwa 10.000 häufige Namen × 100 Jahre = 1 Million.',
-  },
-  {
-    id: 'random6',
-    label: 'K!r5#m',
-    guesses: 70 ** 6,
-    explanation: '6 zufällige Zeichen aus etwa 70 möglichen: rund 118 Milliarden.',
-  },
-  {
-    id: 'passphrase',
-    label: 'Tiger-Wolke-Gabel-Mond',
-    guesses: WORDLIST_SIZE ** 4,
-    explanation: '4 zufällige Wörter aus 2.000: rund 16 Billionen.',
-  },
+  { id: 'pin', ...EXAMPLE_TEXTS.pin, guesses: 1e4 },
+  { id: 'kruemel', ...EXAMPLE_TEXTS.kruemel, guesses: 1e6 },
+  { id: 'random6', ...EXAMPLE_TEXTS.random6, guesses: 70 ** 6 },
+  { id: 'passphrase', ...EXAMPLE_TEXTS.passphrase, guesses: WORDLIST_SIZE ** 4 },
 ];
 
 /** Richtige Reihenfolge von schwach nach stark. */

@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import type { AppId, ConvId, PageId } from '../engine/types';
-import { ConvList, ConvView, PROFILES } from './apps/Chat';
+import { ConvList, ConvView } from './apps/Chat';
+import { PROFILES } from '../content/de/world';
+import { ui } from '../logic/text';
 import { Browser } from './apps/Browser';
 import { useT } from './useT';
 
 type PhoneView = { app: 'home' } | { app: 'messages' } | { app: 'phoneBrowser'; page: PageId } | { app: 'neon'; conv?: ConvId };
 
-const PHONE_APPS: Array<{ id: AppId; label: string; icon: string }> = [
-  { id: 'messages', label: 'Nachrichten', icon: '💬' },
-  { id: 'phoneBrowser', label: 'Browser', icon: '🌐' },
-  { id: 'neon', label: 'NEON', icon: '◆' },
-];
+const PHONE_APPS = [
+  { id: 'messages', label: ui('phone.app.messages'), icon: '💬' },
+  { id: 'phoneBrowser', label: ui('phone.app.phoneBrowser'), icon: '🌐' },
+  { id: 'neon', label: ui('phone.app.neon'), icon: '◆' },
+] as const satisfies ReadonlyArray<{ id: AppId; label: string; icon: string }>;
 
 export function Phone() {
   const { state, act } = useGame();
@@ -46,6 +48,17 @@ export function Phone() {
   const notifyConv = state.unread.find((c) => c !== openConv && !state.blocked.includes(c));
   const lastMsg = notifyConv ? [...state.messages].reverse().find((m) => m.conv === notifyConv) : undefined;
 
+  // Erscheint eine Benachrichtigung, ist sie das nächste Tab-Ziel: Der Fokus liegt sonst auf dem Container
+  // dahinter (nach Szenen- oder App-Wechsel), und ein einfaches Tab würde sie überspringen.
+  const notifRef = useRef<HTMLButtonElement>(null);
+  const notifId = notifyConv && lastMsg ? lastMsg.id : null;
+  useEffect(() => {
+    if (!notifId) return;
+    const a = document.activeElement;
+    const idle = !a || a === document.body || a.classList.contains('game') || a === screenRef.current;
+    if (idle) notifRef.current?.focus();
+  }, [notifId]);
+
   const openNotification = () => {
     if (!notifyConv) return;
     act({ type: 'dismissTip' });
@@ -58,17 +71,17 @@ export function Phone() {
 
   return (
     <div className="phone-wrap">
-      <section className="phone" aria-label="Smartphone">
-        <h1 className="sr-only">whoami: Hacker – Smartphone</h1>
+      <section className="phone" aria-label={ui('phone.label')}>
+        <h1 className="sr-only">{ui('phone.heading')}</h1>
         <div className="phone-status">
           <span>{new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
           <span>📶 🔋</span>
         </div>
         <div role="status" className="sr-only">
-          {notifyConv && lastMsg ? `Neue Nachricht von ${PROFILES[notifyConv].name}` : ''}
+          {notifyConv && lastMsg ? ui('phone.newMessage', { name: PROFILES[notifyConv].name }) : ''}
         </div>
         {notifyConv && lastMsg && (
-          <button className="notification" aria-label={`Nachricht von ${PROFILES[notifyConv].name} öffnen`} onClick={openNotification}>
+          <button ref={notifRef} className="notification" aria-label={ui('phone.openMessage', { name: PROFILES[notifyConv].name })} onClick={openNotification}>
             <strong>{PROFILES[notifyConv].name}</strong>
             <span className="notification-text">{t(lastMsg.textId)}</span>
           </button>
@@ -82,7 +95,7 @@ export function Phone() {
                     {a.icon}
                   </span>
                   {a.label}
-                  {state.newApps.includes(a.id) && <span className="badge">neu</span>}
+                  {state.newApps.includes(a.id) && <span className="badge">{ui('common.new')}</span>}
                 </button>
               ))}
             </div>
@@ -99,14 +112,14 @@ export function Phone() {
               />
             ))}
         </div>
-        <nav className="phone-nav" aria-label="Handy-Navigation">
+        <nav className="phone-nav" aria-label={ui('phone.nav')}>
           {view.app === 'neon' && view.conv && (
             <button className="btn small" onClick={() => setView({ app: 'neon' })}>
-              ‹ Chats
+              {ui('phone.chats')}
             </button>
           )}
-          <button className="btn small" onClick={() => setView({ app: 'home' })} aria-label="Startbildschirm">
-            ⌂ Home
+          <button className="btn small" onClick={() => setView({ app: 'home' })} aria-label={ui('phone.homeAria')}>
+            {ui('phone.home')}
           </button>
         </nav>
       </section>

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { useT } from '../useT';
+import { ui } from '../../logic/text';
 
 const FINDINGS = [
   { id: 'weak', relevant: true },
   { id: 'public', relevant: true },
   { id: 'pizza', relevant: false },
-];
+] as const;
 
 const RECIPIENTS = ['nyx', 'group'] as const;
 
@@ -21,7 +22,7 @@ export function BerichtApp() {
   const send = () => {
     if (recipient === 'group') {
       // Nyx' Einwand steht hier und zusätzlich im Chat.
-      setFeedback({ text: t('nyx.bericht.group'), from: 'Nyx' });
+      setFeedback({ text: t('nyx.bericht.group'), from: ui('bericht.sender') });
       // Nyx antwortet nur beim ersten Mal im Chat; die Wahl bleibt als Flag gespeichert.
       if (!state.flags.includes('report.group')) emit('report.group');
       setRecipient(null);

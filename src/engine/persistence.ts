@@ -2,12 +2,13 @@ import { BEATS } from '../content/de/story';
 import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
-import { TEXTS } from '../content/de/texts';
+import { TEXTS, type TextKey } from '../content/de/texts';
+import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
 import { initialTerminal } from '../logic/terminal';
 import { advance, RANKS } from './reducer';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type PuzzleState, type TermLine, type TerminalState } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type ChoiceId, type PuzzleState, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -27,6 +28,7 @@ const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fot
 const STYLES = ['user', 'admin', 'root'] as const;
 const FONT_SIZES = ['normal', 'gross', 'sehrgross'] as const;
 const RESULTS = ['success', 'near', 'fail', 'repeat'] as const;
+const ATTEMPT_CODES = [...PASSWORD_CODES, 'repeat'] as const;
 const SCENES = ['phone', 'desktop'] as const;
 
 const bad = (what: string): never => {
@@ -64,6 +66,17 @@ function known(x: unknown, what: string, allowed: (id: string) => boolean): stri
   return strings(x, what).map((v) => (allowed(v) ? v : bad(what)));
 }
 
+/** Nur Textschlüssel, die es gibt: Ein manipulierter Code kann keine fremden Texte einschleusen. */
+function textKey(x: unknown, what: string): TextKey {
+  const k = str(x, what);
+  return has(TEXTS, k) ? (k as TextKey) : bad(what);
+}
+
+function choiceId(x: unknown, what: string): ChoiceId {
+  const c = str(x, what, 40);
+  return has(TEXTS, `choice.${c}`) ? (c as ChoiceId) : bad(what);
+}
+
 function bool(x: unknown, what: string): boolean {
   return typeof x === 'boolean' ? x : bad(what);
 }
@@ -90,11 +103,10 @@ function commandIds(beats: Beat[]): Set<string> {
 
 function message(x: unknown): ChatMessage {
   if (!isRecord(x)) return bad('messages');
-  const textId = str(x.textId, 'messages');
-  if (!has(TEXTS, textId)) bad('messages');
+  const textId = textKey(x.textId, 'messages');
   const out: ChatMessage = { id: str(x.id, 'messages', 40), conv: oneOf(x.conv, CONVS, 'messages'), textId };
   if (x.choices !== undefined) {
-    out.choices = known(x.choices, 'messages', (c) => has(TEXTS, `choice.${c}`));
+    out.choices = strings(x.choices, 'messages').map((c) => choiceId(c, 'messages'));
   }
   if (x.link !== undefined) out.link = oneOf(x.link, PAGES, 'messages');
   return out;
@@ -105,7 +117,7 @@ function attempt(x: unknown): Attempt {
   return {
     // Kein Klartext: Eingaben aus alten Ständen (Feld `candidate`) werden bewusst nicht übernommen.
     result: oneOf(x.result, RESULTS, 'attempts'),
-    code: str(x.code, 'attempts', 40),
+    code: oneOf(x.code, ATTEMPT_CODES, 'attempts'),
   };
 }
 
@@ -215,11 +227,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
   if (!isRecord(raw.chosen)) bad('chosen');
   const entries = Object.entries(raw.chosen as Raw);
   if (entries.length > MAX_ITEMS) bad('chosen');
-  const chosen: Record<string, string> = Object.fromEntries(entries.map(([k, v]) => [str(k, 'chosen', 40), str(v, 'chosen', 40)]));
+  const chosen: Record<string, ChoiceId> = Object.fromEntries(entries.map(([k, v]) => [str(k, 'chosen', 40), choiceId(v, 'chosen')]));
 
   const name = raw.name === null ? null : str(raw.name, 'name', 16);
   const overlay = raw.overlay === null ? null : known([raw.overlay], 'overlay', (o) => overlays.has(o))[0];
-  const tip = raw.tip === null ? null : known([raw.tip], 'tip', (t) => has(TEXTS, t))[0];
+  const tip = raw.tip === null ? null : textKey(raw.tip, 'tip');
 
   const state: GameState = {
     version: SAVE_VERSION,
