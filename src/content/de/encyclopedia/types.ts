@@ -1,0 +1,43 @@
+/**
+ * Lexikon (Capability `encyclopedia`, sichtbarer Name „Lexikon“): Datentypen der Artikel.
+ * Siehe openspec/changes/add-enzyklopaedie/design.md, D1.
+ */
+
+/** Themenblöcke aus KONZEPT.md: Dateien & Betriebssystem, Netzwerke & Internet, Passwörter & Kryptografie, Gesellschaft & Ethik. */
+export type ArticleBlock = 'system' | 'netz' | 'krypto' | 'gesellschaft';
+
+/** Zielgruppe einer externen Quelle, wird am Link angezeigt („für Kinder“ …). */
+export type LinkAudience = 'kinder' | 'jugendliche' | 'erwachsene';
+
+export interface ExternalLink {
+  /** Nur `https`, Host auf der Whitelist (`links.ts`), ohne Query-Parameter. */
+  url: string;
+  /** Linktext (Titel der Zielseite). */
+  label: string;
+  /** Name der Quelle, z. B. „Klexikon“, „Wikipedia“. */
+  source: string;
+  audience: LinkAudience;
+  /** ISO-Datum (JJJJ-MM-TT) der letzten manuellen Prüfung. */
+  checkedAt: string;
+}
+
+export interface EncyclopediaArticle {
+  /** kebab-case, z. B. `passwoerter`. */
+  id: string;
+  title: string;
+  block: ArticleBlock;
+  /** Stichwörter für die Suche (zusätzlich zum Titel). */
+  keywords: string[];
+  /** Kernsatz. */
+  core: string;
+  /** Kurzerklärung: 80–150 Wörter, kurze Sätze (Stil user). */
+  short: string;
+  /** Vertiefung (admin/root). Absätze durch Leerzeilen getrennt. */
+  deep: string;
+  /** Abschnitt „Im echten Leben“. */
+  realLife: string[];
+  /** Zwei bis vier geprüfte Links zum Weiterlesen. */
+  links: ExternalLink[];
+  /** Verwandte Handbuch-Einträge; angezeigt nur, wenn im Spielstand freigeschaltet. */
+  handbook?: string[];
+}

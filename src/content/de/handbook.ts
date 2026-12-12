@@ -9,11 +9,14 @@ export interface HandbookEntry {
   deep: string;
   /** Abschnitt „Im echten Leben“, falls die eigene Sicherheit betroffen ist. */
   realLife?: string[];
+  /** Passender Lexikon-Artikel (ID aus `encyclopedia/`), zeigt „Mehr dazu im Lexikon“. */
+  encyclopedia?: string;
 }
 
 export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'kodex',
+    encyclopedia: 'ethik-recht',
     title: 'Der NEON-Kodex',
     core: 'Wir hacken nur mit Erlaubnis.',
     short:
@@ -23,6 +26,7 @@ export const HANDBOOK: HandbookEntry[] = [
   },
   {
     id: 'fake-kontakte',
+    encyclopedia: 'phishing-social-engineering',
     title: 'Fake-Kontakte erkennen',
     core: 'Prüf, wer dir schreibt – über einen zweiten, unabhängigen Weg.',
     short:
@@ -40,6 +44,7 @@ export const HANDBOOK: HandbookEntry[] = [
   },
   {
     id: 'passwoerter',
+    encyclopedia: 'passwoerter',
     title: 'Passwörter',
     core: 'Lang und zufällig schlägt kurz und kompliziert.',
     short:
@@ -55,6 +60,7 @@ export const HANDBOOK: HandbookEntry[] = [
   },
   {
     id: 'osint',
+    encyclopedia: 'osint',
     title: 'OSINT – Infos aus offenen Quellen',
     core: 'Was öffentlich ist, kann jede:r lesen und kombinieren.',
     short:
