@@ -141,16 +141,16 @@ describe('2.5 Spielstand v8', () => {
     ['melden', SAVE_V7_MELDEN],
   ])('v7-Stand (%s) lädt mit net: null, ag-pc verbunden, skingen gestoppt', (_n, raw) => {
     const s = restoreState(raw, T);
-    expect(s.version).toBe(8);
+    expect(s.version).toBe(9);
     expect(s.net).toBeNull();
     expect(s.remote).toMatchObject({ host: 'ag-pc', killed: ['skingen'] });
     expect(s.overlay).toBe('mission-2-end');
     expect(BEATS[s.beat].id).toBe('m2-glow');
   });
 
-  it('Migration v7 → v8 ergänzt net: null', () => {
+  it('Migration v7 → aktuell ergänzt net: null', () => {
     const m = migrate(structuredClone(SAVE_V7_MELDEN));
-    expect(m.version).toBe(8);
+    expect(m.version).toBe(9);
     expect(m.net).toBeNull();
   });
 

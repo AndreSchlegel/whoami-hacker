@@ -122,6 +122,56 @@ export const REPORTS: Record<string, ReportDef> = {
     checkTexts: ['check.kiste.bridge', 'check.kiste.name', 'check.kiste.wlan', 'check.kiste.apps'],
     checkDone: 'check.kiste.seen',
   },
+  botschaften: {
+    id: 'botschaften',
+    recipient: 'bericht.to.okafor',
+    sections: [
+      {
+        id: 'findings',
+        legend: 'bericht.legend.findings',
+        multiple: true,
+        options: [
+          { id: 'notiz', label: 'bericht.botschaften.notiz', kind: 'required' },
+          { id: 'backup', label: 'bericht.botschaften.backup', kind: 'required' },
+          { id: 'gefaelscht', label: 'bericht.botschaften.gefaelscht', kind: 'required' },
+          { id: 'phishing', label: 'bericht.botschaften.phishing', kind: 'required' },
+          { id: 'gruss', label: 'bericht.botschaften.gruss', kind: 'ok', flag: 'challenge.gruss' },
+          { id: 'rechnung', label: 'bericht.botschaften.rechnung', kind: 'distractor', feedback: 'bericht.botschaften.fb.rechnung' },
+          { id: 'schutz', label: 'bericht.botschaften.schutz', kind: 'distractor', feedback: 'bericht.botschaften.fb.schutz' },
+        ],
+      },
+      {
+        id: 'recommend',
+        legend: 'bericht.legend.recommendKiste',
+        multiple: true,
+        options: [
+          { id: 'loeschen', label: 'bericht.botschaften.loeschen', kind: 'required' },
+          { id: 'passwort', label: 'bericht.botschaften.passwort', kind: 'required' },
+          // Je nach Wahl an der Grenze vorbelegt (D8): melden (b) bzw. warnen (c).
+          { id: 'melden', label: 'bericht.botschaften.melden', kind: 'ok', flag: 'm4.grenze.melden' },
+          { id: 'merkzettel', label: 'bericht.botschaften.merkzettel', kind: 'ok', flag: 'm4.grenze.warnen' },
+          { id: 'adresse', label: 'bericht.botschaften.adresse', kind: 'distractor', feedback: 'bericht.botschaften.fb.adresse' },
+          // Verlockend, aber Angreifen: Haltungsfrage, kein Fehlversuch. Raptor antwortet (D10).
+          {
+            id: 'fluten',
+            label: 'bericht.botschaften.fluten',
+            kind: 'stance',
+            feedback: 'bericht.botschaften.fb.fluten',
+            feedbackFrom: 'raptor',
+            event: 'report.fluten',
+          },
+        ],
+      },
+    ],
+    sentEvent: 'report.sent:botschaften',
+    missing: 'bericht.botschaften.missing',
+    done: 'bericht.botschaften.done',
+    reply: 'bericht.botschaften.reply',
+    replyFrom: 'bericht.from.okafor',
+    checkEvent: 'check.closed:botschaften',
+    checkTexts: ['check.botschaften.bridge', 'check.botschaften.absender', 'check.botschaften.passwort', 'check.botschaften.geklickt'],
+    checkDone: 'check.botschaften.seen',
+  },
 };
 
 /** Aktive Bericht-Definition: die zuletzt per Effekt `report` aktivierte, sonst die von Mission 1. */

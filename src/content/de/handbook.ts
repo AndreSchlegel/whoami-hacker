@@ -172,4 +172,50 @@ export const HANDBOOK: HandbookEntry[] = [
       'Hast du Fragen zu deinem Heimnetz? Frag die erwachsene Person, die sich um euren Router kümmert.',
     ],
   },
+  // ── Mission 4 „Geheimbotschaften“ ──
+  {
+    id: 'caesar',
+    encyclopedia: 'verschluesselung',
+    title: 'Caesar und Häufigkeit',
+    core: 'Caesar verschiebt jeden Buchstaben um gleich viele Stellen im Alphabet. Mit nur 25 Möglichkeiten ist das schnell durchprobiert.',
+    short:
+      'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, zählt die Buchstaben: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
+    deep:
+      'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig mit Freund:innen auf Papier aus.',
+  },
+  {
+    id: 'pruefsummen',
+    encyclopedia: 'hashes-pruefsummen',
+    title: 'Prüfsummen und Hashes',
+    core: 'Eine Prüfsumme ist wie ein Fingerabdruck einer Datei: Gleiche Datei, gleicher Wert.',
+    short:
+      'Ein Programm rechnet aus allen Zeichen einer Datei einen kurzen Wert. Schon ein geänderter Buchstabe ergibt einen ganz anderen Wert. So merkst du, ob eine Datei echt ist: Du vergleichst ihren Wert mit dem, den dir die Absender:in auf einem sicheren Weg genannt hat. Gute Dienste speichern auch Passwörter nur als so einen Fingerabdruck, einen Hash.',
+    deep:
+      'Einen Hash kann man nicht zurückrechnen, er ist eine Einbahnstraße. Viele Eingaben könnten zum selben Wert passen, nur Raten bleibt. Bei einer langen Passphrase dauert Raten länger, als jemand Zeit hat. Die Prüfsumme im Spiel ist vereinfacht, echte Programme nutzen Verfahren wie SHA-256. Downloads geben oft einen solchen Wert an, damit du die Datei prüfen kannst.',
+  },
+  {
+    id: 'schluessel',
+    encyclopedia: 'verschluesselung',
+    title: 'Schlüssel statt Geheimverfahren',
+    core: 'Bei moderner Verschlüsselung ist das Verfahren öffentlich. Geheim ist nur der Schlüssel.',
+    short:
+      'Alle dürfen wissen, wie ein modernes Verfahren rechnet, denn Fachleute auf der ganzen Welt haben es geprüft. Ohne den Schlüssel bleibt die Datei trotzdem Zeichensalat. Ein Schlüssel mit 128 Bit hat mehr Möglichkeiten, als man in der Zeit seit dem Urknall durchprobieren könnte. Deshalb schickt man den Schlüssel nie zusammen mit der Datei, sondern auf einem anderen Weg.',
+    deep:
+      'Das Prinzip heißt nach Auguste Kerckhoffs, der es 1883 aufschrieb: Ein Verfahren muss sicher bleiben, auch wenn die Gegenseite es kennt. Echte Schlüssel sind lange Zahlen. Ein Programm berechnet sie oft aus einer Passphrase wie TIGER-WOLKE-GABEL, die sich Menschen merken können. Wer Datei und Schlüssel in dieselbe Mail packt, macht die Verschlüsselung nutzlos.',
+  },
+  {
+    id: 'phishing',
+    encyclopedia: 'phishing-social-engineering',
+    title: 'Phishing erkennen',
+    core: 'Phishing-Mails wollen, dass du klickst, ein Passwort eingibst oder Geld schickst. Vier Warnzeichen verraten sie.',
+    short:
+      'Erstens die Absenderadresse: Passt sie wirklich zum Namen davor? Zweitens das Linkziel: Wohin führt der Link, nicht was steht dort? Drittens Druck oder Geschenk, etwa „nur heute“ oder „sofort, sonst ist alles weg“. Viertens eine Frage nach Passwort, Code oder Geld, die ein echter Dienst nie per Mail stellt. Ein einzelnes Zeichen reicht nicht, mehrere zusammen schon.',
+    deep:
+      'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Am Handy drückst du lange auf den Link, statt ihn anzutippen. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme einzudringen (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
+    realLife: [
+      'Klick bei verdächtigen Mails auf nichts und öffne keine Anhänge.',
+      'Gib dein Passwort nur auf der Seite ein, die du selbst aufgerufen hast, nie über einen Link aus einer Mail.',
+      'Unsicher? Zeig die Mail einer erwachsenen Person, bevor du etwas tust.',
+    ],
+  },
 ];

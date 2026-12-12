@@ -16,12 +16,15 @@ import { TEXTS } from '../content/de/texts';
 import { resolveText } from './text';
 import { deviceById, IPV4 } from './net';
 import { ipconfig, nslookup, ping, router, scan, traceroute, NET_TARGET_COMMANDS, type NetEnv, type NetOutput } from './netCommands';
+import { CRYPTO_LINE_PARAMS, cryptoLineValid, hideKey, maskSecret, renderCryptoLine, runCrypto, type CryptoCommand } from './cryptoCommands';
+import type { CryptoState } from '../engine/types';
 
 export { levenshtein };
 
 /** Alle Befehle, die das Spiel kennt (in der Reihenfolge von `help`). Freigeschaltet werden sie von der Story. */
 export const GAME_COMMANDS = [
   'help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute',
+  'caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele',
 ] as const;
 
 /** Andere Namen für einen Befehl (design.md A4): Sie gelten, sobald der Befehl freigeschaltet ist, und melden dessen Ereignis. */
@@ -38,6 +41,8 @@ const BLOCKED = new Map<string, UiKey>([
   ['rm', 'term.blocked.rm'],
   ['rmdir', 'term.blocked.rm'],
   ...['nmap', 'nc', 'netcat', 'telnet', 'ssh', 'hydra', 'wireshark'].map((t): [string, UiKey] => [t, 'term.blocked.tool']),
+  // Mission 4: Hashes knackt man nicht, und das Spiel hat dafür kein Werkzeug (design.md D11).
+  ...['hashcat', 'john'].map((t): [string, UiKey] => [t, 'term.blocked.hash']),
 ]);
 
 /** Begründungen, die `kill` für geschützte oder harmlose Prozesse nennen darf. */
@@ -141,6 +146,8 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'trace.hop': ['host', 'device', 'n'],
   'trace.lost': ['n'],
   'trace.usage': [],
+  // ── Krypto (Mission 4) ──
+  ...CRYPTO_LINE_PARAMS,
 };
 
 /** Werte, die auf Inhalte verweisen, müssen bekannt sein; sonst ist die Zeile ungültig. */
@@ -184,6 +191,7 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isGameCommand(params.cmd)) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
   if (!netRefsValid(l.key, params)) return null;
+  if (!cryptoLineValid(l.key, params)) return null;
   return Object.keys(params).length ? { kind: l.kind, key: l.key, params } : { kind: l.kind, key: l.key };
 }
 
@@ -322,7 +330,7 @@ export function renderTermLine(l: TermLine): string {
     case 'grep.none':
       return ui('term.grepNone', { pattern: p.pattern ?? '' });
     default:
-      return renderNetLine(l) ?? l.key;
+      return renderNetLine(l) ?? renderCryptoLine(l) ?? l.key;
   }
 }
 
@@ -466,6 +474,8 @@ export interface RunResult {
   remote?: RemoteState;
   /** Neuer Netzwerkzustand (Mission 3), falls sich etwas geändert hat (entdeckt, gescannt, DNS). */
   net?: NetState;
+  /** Neuer Krypto-Zustand (Mission 4), falls sich etwas geändert hat (geprüft, entschlüsselt). */
+  crypto?: CryptoState;
 }
 
 export interface RunContext {
@@ -476,6 +486,10 @@ export interface RunContext {
   remote?: RemoteState | null;
   /** Zustand im Netz des verbundenen Rechners (Mission 3). */
   net?: NetState | null;
+  /** Krypto-Zustand (Mission 4). */
+  crypto?: CryptoState | null;
+  /** Gesammelte Hinweis-Karten (Schlüssel von der Pinnwand, Mission 4). */
+  clues?: string[];
 }
 
 /** Ergebnis eines einzelnen Befehls, ohne Echo und Kürzung. */
@@ -485,6 +499,7 @@ interface Output {
   failed?: boolean;
   remote?: RemoteState;
   net?: NetState;
+  crypto?: CryptoState;
 }
 
 const outLine = (key: string, params?: Record<string, string>): TermLine => (params ? { kind: 'out', key, params } : { kind: 'out', key });
@@ -512,10 +527,10 @@ function pathError(r: Exclude<Resolved, { ok: true }>): Output {
   }
 }
 
-const resolveIn = (env: Env, input: string) => resolvePath(env.host.root, env.host.home, env.remote.cwd, input, env.remote.granted);
+const resolveIn = (env: Env, input: string) => resolvePath(env.host.root, env.host.home, env.remote.cwd, input, env.remote.granted, env.ctx.flags);
 
 function fileLines(env: Env, path: string, matches?: (text: string) => boolean): TermLine[] {
-  const lines = readFile(env.host.root, path, env.remote.granted) ?? [];
+  const lines = readFile(env.host.root, path, env.remote.granted, env.ctx.flags) ?? [];
   return lines.flatMap((l, n) =>
     !matches || matches(l.text)
       ? [outLine('file.line', { host: env.host.id, file: path, n: String(n), ...(matches ? { num: String(n + 1) } : {}) })]
@@ -537,6 +552,22 @@ const needsNet =
     const net = env?.host.net;
     if (!env || !net || !ctx.net) return { lines: [errLine('net.none')], events: [] };
     return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin', flags: ctx.flags }, args);
+  };
+
+/** Krypto-Befehle laufen auf dem verbundenen Rechner, mit Dateien aus seinem Dateibaum (Mission 4). */
+const crypto =
+  (cmd: CryptoCommand): Handler =>
+  (args, env, ctx) => {
+    if (!env) return { lines: [errLine('notConnected')], events: [] };
+    return runCrypto(cmd, args, {
+      host: env.host,
+      remote: env.remote,
+      flags: ctx.flags,
+      crypto: ctx.crypto,
+      clues: ctx.clues ?? [],
+      resolve: (input) => resolveIn(env, input),
+      pathError,
+    });
   };
 
 /** Befehlstabelle: Name → Handler mit Argumenten und Kontext (design.md A5). */
@@ -567,7 +598,7 @@ const HANDLERS: Record<string, Handler> = {
       return { ...e, events: [...events, ...e.events] };
     }
     if (!isDir(r.node)) return { lines: [outLine('ls.entry', { name: r.node.name, type: 'file', path: r.path })], events };
-    const entries = listDir(env.host.root, r.path, env.remote.granted, all);
+    const entries = listDir(env.host.root, r.path, env.remote.granted, all, env.ctx.flags);
     if (entries.length === 0) return { lines: [outLine('ls.empty')], events };
     return { lines: entries.map((e) => outLine('ls.entry', { name: e.name, type: e.type, path: e.path })), events };
   }),
@@ -627,6 +658,10 @@ const HANDLERS: Record<string, Handler> = {
   scan: needsNet(scan),
   nslookup: needsNet(nslookup),
   traceroute: needsNet(traceroute),
+  caesar: crypto('caesar'),
+  haeufigkeit: crypto('haeufigkeit'),
+  pruefsumme: crypto('pruefsumme'),
+  entschluessele: crypto('entschluessele'),
 };
 
 /** Filtert die Ausgabe eines Befehls wie `grep` (Kopfzeile von `ps` bleibt). */
@@ -635,12 +670,12 @@ function pipeToGrep(left: Output, pattern: string): Output {
   const kept = left.lines.filter((l) => HEAD_KEYS.includes(l.key) || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
   const lines = kept.map((l) => (l.key === 'file.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
-  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net };
-  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, failed: left.failed };
+  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto };
+  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, failed: left.failed };
 }
 
 /** Kopfzeilen, die `| grep` stehen lässt. */
-const HEAD_KEYS = ['ps.head', 'router.devHead', 'scan.head'];
+const HEAD_KEYS = ['ps.head', 'router.devHead', 'scan.head', 'caesar.head', 'caesar.allHead', 'freq.head'];
 
 type Step = { kind: 'run'; cmd: string; args: string[] } | { kind: 'stop'; out: Output };
 
@@ -695,9 +730,12 @@ function truncate(lines: TermLine[]): TermLine[] {
 
 /** Führt eine Eingabe aus: erzeugt die neuen Zeilen, den neuen Verlauf und Ereignisse, ohne etwas zu verändern. */
 export function runCommand(raw: string, term: TerminalState, ctx: RunContext): RunResult {
-  const text = raw.slice(0, LIMITS.string);
-  const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text } };
-  const history = text.trim() ? [...term.history, text].slice(-LIMITS.terminalHistory) : term.history;
+  // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
+  // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
+  const text = hideKey(raw.slice(0, LIMITS.string));
+  const shown = maskSecret(text);
+  const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
+  const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
   const out = execute(text.trim(), ctx);
   const cleared = out.events[0] === EV.command('clear');
@@ -709,6 +747,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
     failed: !!out.failed,
     ...(out.remote ? { remote: out.remote } : {}),
     ...(out.net ? { net: out.net } : {}),
+    ...(out.crypto ? { crypto: out.crypto } : {}),
   };
 }
 
@@ -761,7 +800,7 @@ export function completeInput(input: string, ctx: RunContext): { value?: string;
   if (!host || !ctx.remote) return {};
   const cut = input.search(/\S*$/);
   const head = input.slice(0, cut);
-  const r = completePath(host.root, host.home, ctx.remote.cwd, input.slice(cut), ctx.remote.granted);
+  const r = completePath(host.root, host.home, ctx.remote.cwd, input.slice(cut), ctx.remote.granted, ctx.flags);
   if (r.kind === 'one') return { value: head + r.value };
   if (r.kind === 'many') return { options: r.options };
   return {};

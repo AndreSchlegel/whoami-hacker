@@ -12,7 +12,7 @@ import { NetzkarteApp } from './apps/Netzkarte';
 
 const NOW = 1_000;
 const close = (s: GameState) => m3Reducer(s, { type: 'closeOverlay', now: NOW });
-const setStyle = (s: GameState, style: Style) => m3Reducer(s, { type: 'setSettings', settings: { style } });
+const setStyle = (s: GameState, style: Style) => m3Reducer(s, { type: 'setSettings', settings: { style }, now: 1 });
 const GUEST_NAMES = KISTE_DEVICES.filter((d) => d.kind === 'guest').map((d) => d.name);
 
 describe('6.1 Durchspiel Mission 3 je Stil ab dem v7-Stand vom Ende von Mission 2', () => {

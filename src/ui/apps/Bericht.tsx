@@ -45,7 +45,7 @@ function ReportForm({ def }: { def: ReportDef }) {
     const stance = selected.find((o) => o.kind === 'stance');
     if (stance) {
       // Haltungsfrage: Nyx erklärt im Chat-Ton, es ist kein Fehler und kein Fehlversuch.
-      setFeedback({ text: t(stance.feedback!), from: ui('bericht.sender') });
+      setFeedback({ text: t(stance.feedback!), from: stance.feedbackFrom ? SPEAKERS[stance.feedbackFrom].name : ui('bericht.sender') });
       if (stance.event && !state.flags.includes(stance.event)) emit(stance.event);
       setChecked((c) => c.filter((x) => x !== stance.id));
       return;

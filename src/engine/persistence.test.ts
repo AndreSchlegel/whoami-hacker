@@ -117,7 +117,7 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(8);
+    expect(SAVE_VERSION).toBe(9);
     expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
@@ -482,7 +482,7 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   });
 
   it('Export → Import mit „Netz“ und ohne Rahmen', async () => {
-    const s = reducer(missionStart(), { type: 'setSettings', settings: { frame: false, background: 'netz' } });
+    const s = reducer(missionStart(), { type: 'setSettings', settings: { frame: false, background: 'netz' }, now: 1 });
     const imported = await importCode(await exportCode(s), NOW);
     expect(imported.settings).toMatchObject({ frame: false, background: 'netz' });
     expect(imported).toEqual(loaded(s));

@@ -9,6 +9,8 @@ import { TEXTS, HINTS } from '../content/de/texts';
 import { UI } from '../content/de/ui';
 import { BOOKMARKS, EXAMPLE_TEXTS, HIDDEN_WORD, PAGE_URLS, PROFILES, TEAM, WORLD_PARAMS } from '../content/de/world';
 import { fillParams, resolveText } from './text';
+import { listDir, readFile } from './fs';
+import { HOSTS } from '../content/de/agpc';
 
 /**
  * Legt ein Startprofil über den Anfangszustand (design.md D6/D7): Rang, Szene, Apps, Befehle, Handbuch-Einträge,
@@ -67,17 +69,22 @@ function pageTexts(page: PageId): string[] {
 /** Ausgaben, die nur mit einem verbundenen Netz erscheinen (Mission 3). */
 const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.weg'];
 
+/** Befehle, die Netz-Ausgaben erzeugen (Mission 3). */
+export const NET_COMMANDS = ['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'];
+
 /**
  * Terminal-Texte, die aus dem Spielstand erreichbar sind: Hilfe nur zu freigeschalteten Befehlen
- * (`term.help.<cmd>`, `term.detail.<cmd>`, `term.example.<cmd>`), Netz-Ausgaben nur mit Netz.
+ * (`term.help.<cmd>`, `term.detail.<cmd>`, `term.example.<cmd>`), Netz-Ausgaben nur mit Netz und mit einem
+ * freigeschalteten Netz-Befehl (Mission 4 verbindet mit dem kiste-pc, schaltet aber keine Netz-Befehle frei).
  */
 function terminalTexts(state: GameState): string[] {
+  const netReachable = state.net !== null && state.commands.some((c) => NET_COMMANDS.includes(c));
   return Object.entries(UI)
     .filter(([k]) => k.startsWith('term.'))
     .filter(([k]) => {
       const cmd = /^term\.(?:help|detail|example)\.([a-z]+)$/.exec(k)?.[1];
       if (cmd && GAME_COMMANDS.includes(cmd as (typeof GAME_COMMANDS)[number])) return state.commands.includes(cmd);
-      return state.net !== null || !NET_UI_PREFIXES.some((p) => k.startsWith(p));
+      return netReachable || !NET_UI_PREFIXES.some((p) => k.startsWith(p));
     })
     .map(([, v]) => v);
 }
@@ -123,6 +130,27 @@ export function reachableTexts(state: GameState): string[] {
   for (const id of state.clues) texts.push(JSON.stringify(CLUES[id] ?? ''));
   for (const app of state.apps) texts.push(...appTexts(app, name, state));
   if (state.puzzle) texts.push(...(HINTS[state.puzzle.id] ?? []).flatMap((h) => allStyles(h, name)));
+  texts.push(...remoteFileTexts(state));
+  return texts;
+}
+
+/**
+ * Dateien des verbundenen Rechners, die Terminal oder Dateien-App lesen können (Review M4, S5): alle sichtbaren und
+ * zugänglichen Dateien, auch versteckte (`ls -a`), mit den Flags des Spielstands.
+ */
+function remoteFileTexts(state: GameState): string[] {
+  const host = state.remote && Object.hasOwn(HOSTS, state.remote.host) ? HOSTS[state.remote.host] : undefined;
+  if (!host || !(state.apps.includes('terminal') || state.apps.includes('dateien'))) return [];
+  const { granted } = state.remote!;
+  const texts: string[] = [];
+  const walk = (path: string) => {
+    for (const e of listDir(host.root, path, granted, true, state.flags)) {
+      texts.push(e.name);
+      if (e.type === 'dir') walk(e.path);
+      else if (e.type === 'file') texts.push(...(readFile(host.root, e.path, granted, state.flags) ?? []).map((l) => l.text));
+    }
+  };
+  walk('/');
   return texts;
 }
 

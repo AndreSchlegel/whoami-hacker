@@ -1,4 +1,5 @@
 import type { DeviceDef, FileLine, FsNode, HostDef, NetDef, ProcessDef } from '../../engine/types';
+import { DOWNLOADS_DIR, UEBERGABE_DIR } from './uebergabe';
 
 /**
  * Der Büro-Laptop „kiste-pc“ des Jugendtreffs „Die Kiste“ aus Mission 3 (design.md D6) und das Netz, das man von dort
@@ -222,7 +223,9 @@ export const KISTE_PROGRAMM = ['Montag: Kicker-Turnier', 'Dienstag: Robotik', 'M
 export const KISTE_ROOT: FsNode = dir('', [
   dir('home', [
     dir('kiste', [
-      dir('Notizen', [
+      // Lösungen aus Mission 3 (DNS): nur sichtbar, wer Mission 3 angenommen hat; beim Direkteinstieg in Mission 4 nicht
+      // (Review M4, S5). Mission 3 verbindet erst mit diesem Flag, also fehlt dort nichts.
+      { ...dir('Notizen', [
         file('anbieter.txt', [
           line('Internet-Anbieter: Netzwelle'),
           line('DNS-Server des Anbieters: 192.0.2.53', ['anbieter-dns', '192.0.2.53']),
@@ -232,10 +235,13 @@ export const KISTE_ROOT: FsNode = dir('', [
           line('Die Technik-AG hat im Sommer aufgehört.'),
           line('Den Mini-Rechner 10.0.0.53 (DNS) hat sie mitgenommen.', ['dns-abgebaut', '10.0.0.53']),
         ]),
-      ]),
+      ]), flag: 'mail.action:kiste-anfrage' },
       dir('Dokumente', [
         file('Programm.txt', KISTE_PROGRAMM.map((t) => line(t))),
       ]),
+      // Mission 4: erst mit dem Auftrag sichtbar (Flag), vorher gibt es sie für Terminal und Apps nicht.
+      UEBERGABE_DIR,
+      DOWNLOADS_DIR,
     ]),
   ]),
 ]);

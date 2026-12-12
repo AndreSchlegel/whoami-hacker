@@ -7,6 +7,7 @@ import { FAKE_NYX_CODE, MIKA_PASSWORD, PAGE_URLS, TEAM } from '../world';
 import { normalize } from './index';
 import { AGPC_PATHS, AGPC_PROCESSES } from '../agpc';
 import { KISTE_SOLUTION_MARKERS } from '../kiste';
+import { UEBERGABE_SOLUTION_MARKERS } from '../uebergabe';
 
 /** Token aus den Inhaltsdateien: Passwort-Antwort, Prüfcodes, fiktive Adressen. */
 const FROM_CONTENT: string[] = [MIKA_PASSWORD, FAKE_NYX_CODE, ...TEAM.map((t) => t.code), ...Object.values(PAGE_URLS)];
@@ -47,7 +48,10 @@ const MANUAL: string[] = [
 /** Mission 3 aus `kiste.ts`: DNS-Adressen, Kamera, Befehl der Lösung (design.md D10). */
 const FROM_KISTE: string[] = [...KISTE_SOLUTION_MARKERS, 'telnet 10.0.0.66'];
 
-export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...FROM_AGPC, ...FROM_KISTE, ...MANUAL])];
+/** Mission 4 aus `uebergabe.ts`: Prüfsumme des echten Backups, Schlüssel, gefälschte Datei, Verschiebung der Notiz. */
+const FROM_UEBERGABE: string[] = [...UEBERGABE_SOLUTION_MARKERS, 'notiz-technik-ag.txt'];
+
+export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...FROM_AGPC, ...FROM_KISTE, ...FROM_UEBERGABE, ...MANUAL])];
 
 function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

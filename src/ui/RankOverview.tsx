@@ -33,6 +33,7 @@ export function RankOverview({ current, onClose }: { current: number; onClose: (
           </li>
         ))}
       </ol>
+      {items.at(-1)?.current && <p className="muted">{ui('ranks.complete')}</p>}
       <button className="btn" onClick={onClose}>
         {ui('common.close')}
       </button>

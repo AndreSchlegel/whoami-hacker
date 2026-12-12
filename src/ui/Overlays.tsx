@@ -88,9 +88,10 @@ export function rankOverlayItems(rank: number): string[] {
   return info.next ? [...info.unlocks, info.next] : info.unlocks;
 }
 
-const RANK_TEXT: Record<number, UiKey> = { 0: 'rank.text.0', 1: 'rank.text.1', 2: 'rank.text.2', 3: 'rank.text.3' };
-const END_TITLE: Record<number, UiKey> = { 1: 'end.title', 2: 'end.title.2', 3: 'end.title.3' };
-const END_NOTE: Partial<Record<number, UiKey>> = { 3: 'end.note.3' };
+const RANK_TEXT: Record<number, UiKey> = { 0: 'rank.text.0', 1: 'rank.text.1', 2: 'rank.text.2', 3: 'rank.text.3', 4: 'rank.text.4' };
+const END_TITLE: Record<number, UiKey> = { 1: 'end.title', 2: 'end.title.2', 3: 'end.title.3', 4: 'end.title.4' };
+/** Ausblick ohne Druck nur am Ende der Geschichte (Mission 4, design.md D12): ohne Datum, ohne „bald“, ohne Teaser. */
+const END_NOTE: Partial<Record<number, UiKey>> = { 4: 'end.note.4' };
 
 /**
  * Aufstieg bzw. kombinierter Abschluss einer Mission (Rang, Freischaltungen, Export-Code, Pause) in einem Overlay.

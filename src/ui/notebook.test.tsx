@@ -155,10 +155,20 @@ describe('Notebook-Layout (Container-Einheiten)', () => {
     vi.spyOn(screenEl, 'getBoundingClientRect').mockReturnValue({ left: 10, top: 10, right: 1014, bottom: 736, width: 1004, height: 726, x: 10, y: 10, toJSON: () => ({}) });
     const icon = document.querySelector<HTMLElement>('[data-app-icon="mail"]')!;
     vi.spyOn(icon, 'getBoundingClientRect').mockReturnValue({ left: 20, top: 20, right: 120, bottom: 90, width: 100, height: 70, x: 20, y: 20, toJSON: () => ({}) });
+    // Mission 4, Befund B3: rechts neben der Icon-Fläche, auf Höhe des Ziels (überdeckt keine Icons).
+    const icons = document.querySelector<HTMLElement>('.desktop-icons')!;
+    vi.spyOn(icons, 'getBoundingClientRect').mockReturnValue({ left: 20, top: 20, right: 240, bottom: 700, width: 220, height: 680, x: 20, y: 20, toJSON: () => ({}) });
     rtlAct(() => window.dispatchEvent(new Event('resize')));
     const tip = document.querySelector<HTMLElement>('.tip.anchored')!;
-    expect(tip.style.top).toBe(`${90 - 10 + 10}px`);
-    expect(tip.style.left).toBe('10px');
+    expect(tip.style.top).toBe(`${20 - 10}px`);
+    expect(tip.style.left).toBe(`${240 - 10 + 12}px`);
+    expect(tip).toHaveClass('side');
+  });
+
+  it('Tipps über TIP_TARGET (z. B. Mission 2–4) werden ebenso verankert, nicht mittig über den Icons', async () => {
+    await playApp({ ...desktopStart(), tip: 'tip.m2.mail' });
+    expect(document.querySelector('.tip')).toHaveClass('anchored');
+    expect(document.querySelector('[data-app-icon="mail"]')).toHaveClass('tip-target');
   });
 });
 

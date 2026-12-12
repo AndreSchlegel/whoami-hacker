@@ -21,7 +21,7 @@ export function DateienApp() {
   if (!remote || !host) return <p className="muted">{ui('term.notConnected')}</p>;
 
   const canHidden = state.flags.includes('terminal:ls-a');
-  const entries = listDir(host.root, remote.cwd, remote.granted, canHidden && showHidden);
+  const entries = listDir(host.root, remote.cwd, remote.granted, canHidden && showHidden, state.flags);
   const run = (cmd: string) => {
     setLastCmd(cmd);
     act({ type: 'terminalRun', raw: cmd });
@@ -37,7 +37,7 @@ export function DateienApp() {
     setOpened(null);
     if (type === 'locked') setLockedMsg(ui('term.denied', { path: displayPath(path, host.home) }));
   };
-  const lines = opened ? readFile(host.root, opened, remote.granted) : null;
+  const lines = opened ? readFile(host.root, opened, remote.granted, state.flags) : null;
   const openedName = opened ? findNode(host.root, opened)?.name : null;
 
   return (

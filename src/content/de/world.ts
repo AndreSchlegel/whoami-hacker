@@ -44,6 +44,7 @@ export const SPEAKERS: Record<Speaker, { name: string; code?: string }> = {
   raptor: { name: 'Raptor', code: TEAM[3].code },
   demir: { name: 'Frau Demir' },
   pixel: { name: 'Pixel', code: TEAM[1].code },
+  kiwi: { name: 'Kiwi', code: TEAM[2].code },
 };
 
 /** Fiktive Adressen (reservierte Domain nach RFC 2606, nie erreichbar). */

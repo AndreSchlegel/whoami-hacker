@@ -103,6 +103,8 @@ const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
   m2: [TEAM[0].code],
   // m3: Teamseite (Pixel prüfen); Raptors Prüfcode steht dort mit.
   m3: [TEAM[0].code],
+  // m4: Teamseite (Kiwi prüfen), wie in Mission 3.
+  m4: [TEAM[0].code],
 };
 
 /**
@@ -114,6 +116,7 @@ const TO_FIRST_PUZZLE: Partial<Record<MissionId, string[]>> = {
   m1: ['mail.action:auftrag'],
   m2: ['mail.action:ag-anfrage'],
   m3: ['mail.action:kiste-anfrage'],
+  m4: ['mail.action:kiste-uebergabe'],
 };
 
 describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
@@ -189,7 +192,7 @@ describe('2.8 Mission 2 in der Missionsauswahl', () => {
     const m2 = MISSIONS.find((m) => m.id === 'm2')!;
     expect(m2.firstBeat).toBe('m2-post');
     expect(m2.start).toEqual(M2_TEMPLATE);
-    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(['prolog', 'm1', 'm2', 'm3']);
+    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(['prolog', 'm1', 'm2', 'm3', 'm4']);
   });
 
   it('der erste Beat schaltet Chat, Browser und Pinnwand frei, idempotent und ohne Fotobox', () => {

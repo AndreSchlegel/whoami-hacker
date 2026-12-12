@@ -3,7 +3,7 @@ import { BEATS } from './de/story';
 import type { GameState } from '../engine/types';
 import { beat3, choose3, directM3, emit3, M3_STEPS, playM3, term3, type Grenze3 } from '../test/m3';
 
-const M3 = BEATS.slice(BEATS.findIndex((b) => b.id === 'm3-post'));
+const M3 = BEATS.slice(BEATS.findIndex((b) => b.id === 'm3-post'), BEATS.findIndex((b) => b.id === 'm4-post'));
 const isOverlayBeat = (id: string | undefined) => !!M3.find((b) => b.id === id)?.enter.some((e) => e.type === 'overlay' || e.type === 'rank');
 
 describe('4.9 Beats von Mission 3', () => {

@@ -1,3 +1,5 @@
+import { BACKUP_KEY, CLUE_CHECKSUM, CLUE_KEY, CLUE_TRESOR, NOTE_CHECKSUM } from './uebergabe';
+
 export interface ClueDef {
   id: string;
   /** Beschriftung der Karte auf der Pinnwand. */
@@ -40,4 +42,9 @@ export const CLUES: Record<string, ClueDef> = {
   gemeinsam: { id: 'gemeinsam', label: 'Büro und Gäste im selben Netz', token: 'gemeinsames Netz', source: 'router' },
   'dns-abgebaut': { id: 'dns-abgebaut', label: '10.0.0.53 abgebaut', token: '10.0.0.53', source: '~/Notizen/technik-ag.txt' },
   'anbieter-dns': { id: 'anbieter-dns', label: 'DNS des Anbieters: 192.0.2.53', token: '192.0.2.53', source: '~/Notizen/anbieter.txt' },
+
+  // ── Mission 4: entschlüsselte Notiz und Telefonat (Schlüssel getrennt von der Datei) ──
+  [CLUE_CHECKSUM]: { id: CLUE_CHECKSUM, label: `Prüfsumme des echten Backups: ${NOTE_CHECKSUM}`, token: NOTE_CHECKSUM, source: '~/Uebergabe/notiz-technik-ag.txt (entschlüsselt)' },
+  [CLUE_TRESOR]: { id: CLUE_TRESOR, label: 'Schlüssel: bei Herrn Okafor im Tresor', token: 'Tresor', source: '~/Uebergabe/notiz-technik-ag.txt (entschlüsselt)' },
+  [CLUE_KEY]: { id: CLUE_KEY, label: `Schlüssel (per Telefon): ${BACKUP_KEY}`, token: BACKUP_KEY, source: 'Telefonat von Herrn Okafor mit Nyx' },
 };

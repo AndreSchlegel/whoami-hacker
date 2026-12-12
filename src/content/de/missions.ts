@@ -2,6 +2,7 @@ import type { MissionDef } from '../../engine/types';
 import { FAKE_NYX_CODE, MIKA_PASSWORD, TEAM } from './world';
 import { AGPC_PATHS, AGPC_PROCESSES } from './agpc';
 import { KISTE_SOLUTION_MARKERS } from './kiste';
+import { UEBERGABE_SOLUTION_MARKERS } from './uebergabe';
 
 /** Ziel-Prozess von Mission 2 (PID und versteckter Ordner sind Lösungen). */
 const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
@@ -81,5 +82,27 @@ export const MISSIONS: MissionDef[] = [
       flags: ['start.direct', 'start.direct:m3'],
     },
     solutionMarkers: KISTE_SOLUTION_MARKERS,
+  },
+  {
+    id: 'm4',
+    title: 'mission.m4.title',
+    teaser: 'mission.m4.teaser',
+    firstBeat: 'm4-post',
+    // Startprofil nach design.md A9: Rang Flare, Desktop, Mail, Handbuch und Terminal mit den Befehlen aus Mission 1 und 2.
+    // Netz-Befehle und Netzwerkkarte fehlen bewusst (ihre Ausgaben enthielten Lösungen aus Mission 3). Chat, Browser,
+    // Pinnwand, Dateien, Kryptolabor, Teamseite und Bericht schaltet Mission 4 selbst frei.
+    start: {
+      rank: 3,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'terminal'],
+      commands: ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'],
+      handbook: [
+        'kodex', 'fake-kontakte', 'passwoerter', 'osint', 'dateien-pfade', 'versteckte-dateien', 'prozesse', 'gratis-cheats',
+        'ip-router', 'ports', 'scannen',
+      ],
+      pages: [],
+      flags: ['start.direct', 'start.direct:m4'],
+    },
+    solutionMarkers: UEBERGABE_SOLUTION_MARKERS,
   },
 ];

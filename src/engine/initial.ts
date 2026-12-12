@@ -40,5 +40,6 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     counter: 0,
     remote: null,
     net: null,
+    crypto: null,
   };
 }

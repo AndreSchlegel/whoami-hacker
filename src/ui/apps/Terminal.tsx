@@ -9,6 +9,7 @@ import { FileLineView } from './FileText';
 import { Clue } from '../Clue';
 import { SHARED_NET_CLUE } from '../../content/de/kiste';
 import { onTerminalSuggest } from '../bridge';
+import { caesarFileLine } from '../../logic/cryptoCommands';
 
 export { COMMAND_HELP };
 
@@ -33,6 +34,21 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </>
     );
   }
+  if (l.key === 'caesar.all' && p.b !== undefined && (state.settings.fontSize === 'gross' || state.settings.fontSize === 'sehrgross')) {
+    // Große Schrift: eine Verschiebung je Zeile statt zwei Spalten, damit nichts umbricht (Browser-Befund B2).
+    const { b, ...one } = p;
+    return (
+      <>
+        <span className="caesar-cell">{renderTermLine({ ...l, params: one })}</span>
+        <span className="caesar-cell">{renderTermLine({ ...l, params: { ...one, a: b } })}</span>
+      </>
+    );
+  }
+  if (l.key === 'caesar.line') {
+    // Entschlüsselte Zeile: nur bei der richtigen Verschiebung sammelbar (Prüfsumme, Tresor).
+    const line = caesarFileLine(p);
+    return line ? <FileLineView line={line} /> : renderTermLine(l);
+  }
   if (l.key === 'router.net') {
     // „Büro und Gäste gemeinsam“ ist sammelbar wie eine Dateizeile (Mission 3).
     const text = renderTermLine(l);
@@ -47,9 +63,10 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </>
     );
   }
-  if (l.key === 'hack' || l.key === 'net.hack') {
+  if (l.key === 'hack' || l.key === 'net.hack' || l.key === 'crypto.hack') {
+    // Mission 4: höchstens drei Pulse (crypto-lab, „Ruhiger Hack-Effekt“); die älteren Banner bleiben wie abgenommen.
     return state.settings.effects ? (
-      <span className="hack-banner term-hack glow">{renderTermLine(l)}</span>
+      <span className={`hack-banner term-hack ${l.key === 'crypto.hack' ? 'glow3' : 'glow'}`}>{renderTermLine(l)}</span>
     ) : (
       <strong>{renderTermLine(l)}</strong>
     );

@@ -52,7 +52,8 @@ export type AppId =
   | 'bericht'
   | 'terminal'
   | 'dateien'
-  | 'netzkarte';
+  | 'netzkarte'
+  | 'kryptolabor';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';
@@ -66,7 +67,7 @@ export type ConvId = 'ayla' | 'nyx' | 'fake';
 export type PageId = 'neon-home' | 'neon-team' | 'fotobox-mika' | 'fotobox-login' | 'kiste-home';
 
 /** Wer im gemeinsamen NEON-Chat schreibt (Name als Text über der Nachricht). Frau Demir schreibt nur per Mail. */
-export type Speaker = 'nyx' | 'raptor' | 'demir' | 'pixel';
+export type Speaker = 'nyx' | 'raptor' | 'demir' | 'pixel' | 'kiwi';
 
 export interface ChatMessage {
   id: string;
@@ -148,6 +149,8 @@ export type Effect = Conditional &
     | { type: 'grant'; path: string }
     /** Aktiviert eine Bericht-Definition (`content/de/reports.ts`), gespeichert als Flag `report.def:<id>`. */
     | { type: 'report'; id: string }
+    /** Legt eine Pinnwand-Karte aus den Inhaltsdaten an (`CLUES`), idempotent; unbekannte IDs werden ignoriert (Mission 4). */
+    | { type: 'clue'; id: string }
   );
 
 export interface Beat {
@@ -161,7 +164,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -214,6 +217,21 @@ export interface GameState {
   remote: RemoteState | null;
   /** Zustand im Netz des verbundenen Rechners (Mission 3); null = kein Rechner mit Netz verbunden. */
   net: NetState | null;
+  /** Krypto-Zustand (Mission 4): geprüfte, entschlüsselte Dateien und markierte Mails; null = noch nicht begonnen. */
+  crypto: CryptoState | null;
+}
+
+/**
+ * Krypto-Zustand (design.md A1, Mission 4): nur IDs aus den Inhaltsdaten (`uebergabe.ts`, `postfach.ts`), keine Eingaben
+ * und kein Schlüssel. `decrypted` ⊆ `verified`.
+ */
+export interface CryptoState {
+  /** Dateien, deren Prüfsumme mit dem Wert aus der Notiz übereinstimmte. */
+  verified: string[];
+  /** Entschlüsselte Dateien. */
+  decrypted: string[];
+  /** Als Phishing markierte Mails im Postfach der Kiste. */
+  marked: string[];
 }
 
 /**
@@ -261,6 +279,10 @@ export interface FsNode {
   lines?: FileLine[];
   /** Privat: nur mit Zustimmung (`RemoteState.granted`) zugänglich. */
   locked?: boolean;
+  /** Nur sichtbar, wenn dieses Flag gesetzt ist (Mission 4): sonst gibt es den Knoten für Terminal und Apps nicht. */
+  flag?: string;
+  /** Erfundene Datei ohne echten Inhalt: feste Übungs-Prüfsumme, ggf. verschlüsselter Inhalt (nur als Liste). */
+  blob?: { checksum: string; encrypted?: { contents: string[] } };
 }
 
 export interface ProcessDef {
@@ -366,6 +388,8 @@ export interface ReportOption {
   event?: string;
   /** Nur sichtbar, wenn das Flag gesetzt ist; dann vorbelegt und nicht abwählbar. */
   flag?: string;
+  /** Wer die Rückmeldung einer Haltungswahl gibt (Standard: Nyx). Mission 4: Raptor bei „fluten“. */
+  feedbackFrom?: Speaker;
 }
 
 export interface ReportSection {
@@ -481,8 +505,98 @@ export const NET_LINE_KEYS = [
   'trace.usage',
 ] as const;
 
+/**
+ * Ereignisse aus Krypto-Befehlen, Kryptolabor und Postfach (design.md A5/D14, Mission 4). Fehlversuch nur bei den
+ * Ereignissen in `CRYPTO_FAIL_EVENTS`; Probieren, Vergleichen und gesperrte Links zählen nicht.
+ */
+export const CRYPTO_EVENTS = {
+  caesarTry: (id: string) => `caesar.try:${id}`,
+  caesarRead: (id: string) => `caesar.read:${id}`,
+  freqShown: (id: string) => `freq.shown:${id}`,
+  hashShown: (id: string) => `hash.shown:${id}`,
+  hashMatch: (id: string) => `hash.match:${id}`,
+  hashDiff: (id: string) => `hash.diff:${id}`,
+  hashOther: 'hash.other',
+  decryptOk: (id: string) => `decrypt.ok:${id}`,
+  decryptWrong: 'decrypt.wrong',
+  decryptUnverified: (id: string) => `decrypt.unverified:${id}`,
+  invalid: 'crypto.invalid',
+  mailMarked: (id: string) => `mail.marked:${id}`,
+  mailKept: (id: string) => `mail.kept:${id}`,
+  mailBlocked: 'mail.blocked',
+  phishDone: 'phish.done',
+} as const;
+
+/**
+ * Ereignisse, die in Mission 4 als Fehlversuch für das Hilfe-Angebot zählen (Präfixe mit `:` am Ende). Der Reducer
+ * benutzt genau diese Liste (`isCryptoFailEvent`). Die Wissensfragen zum Schlüsselweg (`choice:m4-schluessel-mail`,
+ * `choice:m4-schluessel-alle`) zählen über den Effekt `fail` der Story; `path.unknown` wie bisher über das Terminal.
+ */
+export const CRYPTO_FAIL_EVENTS: readonly string[] = [CRYPTO_EVENTS.decryptWrong, 'mail.kept:'];
+
+/** Zählt ein Ereignis als Fehlversuch (Mission 4)? */
+export const isCryptoFailEvent = (event: string): boolean =>
+  CRYPTO_FAIL_EVENTS.some((f) => (f.endsWith(':') ? event.startsWith(f) : event === f));
+
+/** Neue Zeilenschlüssel des Terminals für Krypto-Befehle (Parameter: `logic/terminal.ts`, `LINE_PARAMS`). */
+export const CRYPTO_LINE_KEYS = [
+  'crypto.usage',
+  'crypto.shiftRange',
+  'crypto.notText',
+  'crypto.hack',
+  'caesar.head',
+  'caesar.line',
+  'caesar.all',
+  'caesar.allHead',
+  'freq.head',
+  'freq.row',
+  'hash.value',
+  'hash.match',
+  'hash.diff',
+  'hash.format',
+  'decrypt.ok',
+  'decrypt.item',
+  'decrypt.wrong',
+  'decrypt.unverified',
+  'decrypt.notEncrypted',
+  'decrypt.noCard',
+  'decrypt.mismatch',
+  'decrypt.already',
+] as const;
+
+/** Mail im fremden Postfach (Capability `mailbox-review`). Adressen und Linkziele nur auf `.example` oder `.test`. */
+export interface InboxMailDef {
+  /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
+  id: string;
+  fromName: string;
+  fromAddress: string;
+  subject: string;
+  body: string;
+  /** Link als Text mit echtem Ziel; geöffnet wird nie etwas. */
+  link?: { text: string; target: string };
+  /** Name eines Anhangs; geöffnet wird nie etwas. */
+  attachment?: string;
+  phishing: boolean;
+  /** Ab welchem Stil die Mail im Postfach steht (user ⊂ admin ⊂ root). */
+  minStyle: Style;
+  /** Echte Mail: ein Satz, warum sie echt ist (Rückmeldung beim Markieren). */
+  reason?: string;
+  /** Warnzeichen der Mail (Inhaltstest): Absender, Linkziel, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. */
+  signs: Array<'absender' | 'link' | 'druck' | 'daten'>;
+}
+
+/** Ein fremdes Postfach, das im Auftrag geprüft wird. */
+export interface MailboxDef {
+  id: string;
+  /** Adresse des Postfachs, z. B. info@kiste.example. */
+  address: string;
+  /** Flag, ab dem das Postfach in der Mail-App erscheint. */
+  flag: string;
+  mails: InboxMailDef[];
+}
+
 /** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
-export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3';
+export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3' | 'm4';
 
 /**
  * Festgelegter Startzustand einer direkt gewählten Mission (design.md D6). Enthält nur, was die Mission voraussetzt,

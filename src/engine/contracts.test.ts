@@ -1,6 +1,13 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   SAVE_VERSION,
+  CRYPTO_EVENTS,
+  CRYPTO_FAIL_EVENTS,
+  CRYPTO_LINE_KEYS,
+  isCryptoFailEvent,
+  type CryptoState,
+  type InboxMailDef,
+  type MailboxDef,
   TERMINAL_EVENTS,
   type AppId,
   type Effect,
@@ -37,7 +44,7 @@ describe('Verträge Mission 2', () => {
     ];
     expect(effects).toHaveLength(7);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(8);
+    expect(SAVE_VERSION).toBe(9);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {
@@ -116,5 +123,53 @@ describe('Verträge Mission 3', () => {
     expect(NET_FAIL_EVENTS).toEqual(expect.arrayContaining(['net.unknown', 'dns.kept']));
     expect(NET_LINE_KEYS).toEqual(expect.arrayContaining(['ipconfig.head', 'scan.port', 'dns.timeout', 'trace.hop', 'net.hack']));
     expect(new Set(NET_LINE_KEYS).size).toBe(NET_LINE_KEYS.length);
+  });
+});
+
+describe('Verträge Mission 4', () => {
+  it('Werte, Typen und Effekt clue', () => {
+    expectTypeOf<'kryptolabor'>().toMatchTypeOf<AppId>();
+    expectTypeOf<'kiwi'>().toMatchTypeOf<Speaker>();
+    expectTypeOf<'m4'>().toMatchTypeOf<MissionId>();
+    const crypto: CryptoState = { verified: ['backup'], decrypted: [], marked: ['speicher'] };
+    const state: Pick<GameState, 'crypto'> = { crypto };
+    expect(state.crypto?.verified).toEqual(['backup']);
+    const node: FsNode = { name: 'a.kiste', flag: 'm4.uebergabe', lines: [], blob: { checksum: '0000-0000', encrypted: { contents: ['x'] } } };
+    expect(node.blob?.encrypted?.contents).toHaveLength(1);
+    const e: Effect = { type: 'clue', id: 'schluessel' };
+    expect(e.type).toBe('clue');
+    expect(SAVE_VERSION).toBe(9);
+  });
+
+  it('Inhaltsschemata: Postfach und Mail', () => {
+    const mail: InboxMailDef = {
+      id: 'x',
+      fromName: 'X',
+      fromAddress: 'x@x.example',
+      subject: 'S',
+      body: 'B',
+      link: { text: 'a.example', target: 'b.test' },
+      attachment: 'a.kiste',
+      phishing: true,
+      minStyle: 'user',
+      signs: ['absender', 'link'],
+    };
+    const box: MailboxDef = { id: 'k', address: 'info@k.example', flag: 'f', mails: [mail] };
+    expect(box.mails[0].link?.target).toBe('b.test');
+  });
+
+  it('Ereignisnamen, Fehlversuche und Zeilenschlüssel', () => {
+    expect(CRYPTO_EVENTS.caesarRead('notiz')).toBe('caesar.read:notiz');
+    expect(CRYPTO_EVENTS.hashMatch('backup')).toBe('hash.match:backup');
+    expect(CRYPTO_EVENTS.decryptOk('backup')).toBe('decrypt.ok:backup');
+    expect(CRYPTO_EVENTS.phishDone).toBe('phish.done');
+    expect(isCryptoFailEvent('decrypt.wrong')).toBe(true);
+    expect(isCryptoFailEvent('mail.kept:rechnung')).toBe(true);
+    for (const e of ['caesar.try:notiz', 'hash.diff:backup', 'hash.other', 'decrypt.unverified:backup', 'mail.blocked', 'crypto.invalid', 'cmd.blocked:john']) {
+      expect(isCryptoFailEvent(e)).toBe(false);
+    }
+    expect(CRYPTO_FAIL_EVENTS).toEqual(['decrypt.wrong', 'mail.kept:']);
+    expect(new Set(CRYPTO_LINE_KEYS).size).toBe(CRYPTO_LINE_KEYS.length);
+    expect(CRYPTO_LINE_KEYS).toEqual(expect.arrayContaining(['caesar.line', 'hash.match', 'decrypt.ok', 'crypto.hack']));
   });
 });
