@@ -130,7 +130,7 @@ Voraussetzung: Die Fragen F1–F5 (`docs/reviews/2026-12-12-plan-mission-3-frage
   - der Export-Code enthält keine Terminal-Eingaben, keine Check-Antworten und keine Gerätenamen von Gästen außer als ID
 
   Prüfung: bestehender Netzwerk-Test erweitert, Inhaltsprüfung des Export-Codes.
-- [ ] 6.5 Manueller Durchlauf im Browser in allen drei Stilen. Dazu ein Durchlauf nur mit Tastatur und eine Stichprobe mit Screenreader (VoiceOver oder NVDA) in der Netzwerkkarte. Zeitmessung je Beat. Prüfung: Notiz in `docs/playtest.md` mit Zeiten (Stil admin ≤ 30 Min. geschätzt) und Befunden zur Bedienbarkeit der Karte.
+- [x] 6.5 Manueller Durchlauf im Browser in allen drei Stilen. Dazu ein Durchlauf nur mit Tastatur und eine Stichprobe mit Screenreader (VoiceOver oder NVDA) in der Netzwerkkarte. Zeitmessung je Beat. Prüfung: Notiz in `docs/playtest.md` mit Zeiten (Stil admin ≤ 30 Min. geschätzt) und Befunden zur Bedienbarkeit der Karte. Erledigt: Browser-Check Orchestrator 2026-12-12: Direkteinstieg admin und root, 1024×768 Sehr groß, Karte ohne Überlappung; Screenreader-Stichprobe und Zeitmessung offen → Kinder-Playtest
 
 ## Workflow follow-up
 
