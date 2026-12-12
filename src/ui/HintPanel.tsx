@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES } from '../content/de/texts';
-import { requestOpenApp, suggestToTerminal } from './bridge';
+import { requestOpenApp, suggestTerminalIfOpened } from './bridge';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
@@ -144,10 +144,7 @@ export function HintPanel() {
                             key={c}
                             type="button"
                             className="btn small mono"
-                            onClick={() => {
-                              requestOpenApp('terminal');
-                              suggestToTerminal(c);
-                            }}
+                            onClick={() => suggestTerminalIfOpened(c)}
                           >
                             {c}
                           </button>

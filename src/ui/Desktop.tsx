@@ -115,7 +115,15 @@ export function Desktop() {
   openRef.current = open;
   const appsRef = useRef(state.apps);
   appsRef.current = state.apps;
-  useEffect(() => onOpenAppRequest((app) => appsRef.current.includes(app) && openRef.current(app)), []);
+  useEffect(
+    () =>
+      onOpenAppRequest((app) => {
+        if (!appsRef.current.includes(app)) return false;
+        openRef.current(app);
+        return true;
+      }),
+    [],
+  );
 
   const close = (app: AppId) => {
     // Fokus zurück auf das Symbol der App (sonst fiele er auf body).

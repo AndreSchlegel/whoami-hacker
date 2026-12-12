@@ -377,6 +377,8 @@ export const UI = {
   // ── Terminal ──
   'term.chips': 'Befehlsvorschläge',
   'term.welcome': 'NEON-Terminal v0.1 – tipp „help“ für eine Liste der Befehle.',
+  'term.challenge.label': 'root-Challenge',
+  'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. Tipp „help“ für eine Liste.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',

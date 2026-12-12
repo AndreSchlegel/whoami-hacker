@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
@@ -15,8 +15,14 @@ type Feedback = { text: string; from?: string } | null;
  * Ablenkern vor fehlenden Pflichtangaben. Nach dem Senden folgen Antwort und „Check für dich“ im selben Fenster.
  */
 export function BerichtApp() {
-  const { state } = useGame();
+  const { state, emit } = useGame();
   const def = activeReport(state.flags);
+  // Wer den Bericht öffnet, bekommt dessen Hinweisstufen (Mission 2: statt der freiwilligen Autostart-Challenge).
+  const opened = `report.opened:${def.id}`;
+  const needsOpen = def.id !== 'mika' && !state.flags.includes(opened);
+  useEffect(() => {
+    if (needsOpen) emit(opened);
+  }, [needsOpen, opened, emit]);
   // Neuer Schlüssel je Bericht: Auswahl und Rückmeldung beginnen bei einem neuen Bericht leer.
   return <ReportForm key={def.id} def={def} />;
 }

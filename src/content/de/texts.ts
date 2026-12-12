@@ -166,7 +166,7 @@ export const TEXTS = {
   'raptor.m2.jubel': 'Stark, das ging ja fix!',
   'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
   'nyx.m2.challenge': {
-    user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Ein Tipp steht im Bericht.',
+    user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, grep hilft dir.',
     root: 'root-Challenge: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, und grep ist jetzt frei.',
   },

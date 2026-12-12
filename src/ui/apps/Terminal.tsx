@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { COMMAND_HELP, completeInput, promptText, renderTermLine } from '../../logic/terminal';
+import { COMMAND_HELP, completeInput, hostById, promptText, renderTermLine } from '../../logic/terminal';
 import { ui } from '../../logic/text';
 import { displayPath, findNode } from '../../logic/fs';
 import { HOSTS } from '../../content/de/agpc';
@@ -21,7 +21,7 @@ function LineView({ l, state, suggest }: { l: TermLine; state: GameState; sugges
   const p = l.params ?? {};
   const clickable = state.settings.style === 'user';
   if (l.key === 'file.line') {
-    const host = HOSTS[p.host as keyof typeof HOSTS];
+    const host = hostById(p.host);
     const line = host ? findNode(host.root, p.file ?? '')?.lines?.[Number(p.n)] : undefined;
     if (!line) return renderTermLine(l);
     return (
@@ -33,11 +33,9 @@ function LineView({ l, state, suggest }: { l: TermLine; state: GameState; sugges
   }
   if (l.key === 'hack') {
     return state.settings.effects ? (
-      <span className="hack-banner term-hack glow" role="status">
-        {renderTermLine(l)}
-      </span>
+      <span className="hack-banner term-hack glow">{renderTermLine(l)}</span>
     ) : (
-      <strong role="status">{renderTermLine(l)}</strong>
+      <strong>{renderTermLine(l)}</strong>
     );
   }
   if (clickable && l.key === 'ls.entry' && p.type !== 'locked' && state.remote) {
@@ -61,6 +59,28 @@ function LineView({ l, state, suggest }: { l: TermLine; state: GameState; sugges
   return renderTermLine(l);
 }
 
+/**
+ * Stabile Schlüssel je Zeile: Zeilen werden nur angehängt, vorne abgeschnitten oder ganz geleert, und das Objekt einer
+ * Zeile bleibt dabei dasselbe. So bleibt jeder DOM-Knoten bei seiner Zeile, und der Screenreader liest im Log nur
+ * wirklich neue Zeilen vor, auch wenn das Limit von 200 Zeilen vorne abschneidet.
+ */
+function useLineIds() {
+  const ids = useRef(new WeakMap<TermLine, number>());
+  const next = useRef(0);
+  return (l: TermLine) => {
+    let id = ids.current.get(l);
+    if (id === undefined) {
+      id = next.current++;
+      ids.current.set(l, id);
+    }
+    return id;
+  };
+}
+
+/** Die freiwillige Autostart-Challenge ist offen (grep gibt es erst ab Beat 6): im Stil root hervorgehoben (D5), bis sie gelöst oder der Bericht abgeschickt ist. */
+const challengeOpen = (s: GameState) =>
+  s.commands.includes('grep') && !s.flags.includes('challenge.autostart') && !s.flags.includes('report.sent:ag');
+
 export function TerminalApp() {
   const { state, act } = useGame();
   const { lines, history } = state.terminal;
@@ -71,6 +91,8 @@ export function TerminalApp() {
   const endRef = useRef<HTMLDivElement>(null);
   const prompt = promptText(state.name, state.remote);
   const showChips = state.settings.style === 'user';
+  const lineId = useLineIds();
+  const highlightChallenge = state.settings.style === 'root' && challengeOpen(state);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -133,10 +155,14 @@ export function TerminalApp() {
 
   return (
     <div className="terminal mono" onClick={(e) => (e.target as HTMLElement).closest('button') || inputRef.current?.focus()}>
+      {highlightChallenge && (
+        <p className="term-challenge" role="note" aria-label={ui('term.challenge.label')}>
+          <strong>{ui('term.challenge.label')}</strong> {ui('term.challenge.text')}
+        </p>
+      )}
       <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">
-        {lines.map((l, i) => (
-          // Zeilen werden nur angehängt oder ganz geleert; der Index ist je Zeile stabil, solange das Limit nicht abschneidet.
-          <div key={`${i}:${l.key}`} className={`term-${l.kind}`}>
+        {lines.map((l) => (
+          <div key={lineId(l)} className={`term-${l.kind}`}>
             <LineView l={l} state={state} suggest={suggest} />
           </div>
         ))}

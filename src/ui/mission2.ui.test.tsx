@@ -359,3 +359,51 @@ describe('Direkteinstieg Mission 2: Browser ohne Fotobox', () => {
     expect(screen.getByRole('region', { name: 'Browser' })).toHaveTextContent(/Team/);
   });
 });
+
+describe('Review: Autostart-Challenge in der Oberfläche', () => {
+  it('Stil root: Terminal hebt die Challenge hervor, solange sie offen ist; admin nicht', async () => {
+    const { unmount } = setup(<TerminalApp />, withStyle(atBericht(), { style: 'root' }));
+    expect(screen.getByRole('note', { name: 'root-Challenge' })).toHaveTextContent(/Neustart/);
+    unmount();
+    const admin = setup(<TerminalApp />, withStyle(atBericht(), { style: 'admin' }));
+    expect(screen.queryByRole('note', { name: 'root-Challenge' })).not.toBeInTheDocument();
+    admin.unmount();
+    const { user } = setup(<TerminalApp />, withStyle(atBericht(), { style: 'root' }));
+    await user.type(termInput(), 'grep skingen ~/.einstellungen/autostart.txt{Enter}');
+    expect(screen.queryByRole('note', { name: 'root-Challenge' })).not.toBeInTheDocument();
+  });
+
+  it('Bericht öffnen meldet report.opened:ag einmal und wechselt zu den Bericht-Hinweisen', () => {
+    setup(<BerichtApp />, atBericht());
+    expect(current!.flags.filter((f) => f === 'report.opened:ag')).toHaveLength(1);
+    expect(current!.puzzle?.id).toBe('report-ag');
+  });
+
+  it('Stil user: Hinweis-Chip für die Challenge', async () => {
+    let s = withStyle(atBericht(), { style: 'user' });
+    s = { ...s, puzzle: { ...s.puzzle!, level: 3 } };
+    const { user } = setup(<HintPanel />, s);
+    await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    expect(screen.getByRole('button', { name: 'grep skingen .einstellungen/autostart.txt' })).toBeInTheDocument();
+  });
+});
+
+describe('Review: Terminal-Zeilen behalten ihre Schlüssel, wenn das Limit abschneidet', () => {
+  it('nach dem Abschneiden bleibt der DOM-Knoten einer Zeile bei ihrem Text (kein erneutes Vorlesen)', async () => {
+    const base = withStyle(accepted(), { style: 'admin' });
+    const filler = Array.from({ length: 200 }, (_, i) => ({ kind: 'out' as const, key: 'pwd', params: { path: `/zeile-${i}` } }));
+    const { user } = setup(<TerminalApp />, { ...base, terminal: { ...base.terminal, lines: filler } });
+    const node = within(log()).getByText('/zeile-199').closest('div')!;
+    await user.type(termInput(), 'pwd{Enter}');
+    expect(node.isConnected).toBe(true);
+    expect(node).toHaveTextContent('/zeile-199');
+    expect(within(log()).queryByText('/zeile-0')).not.toBeInTheDocument();
+  });
+
+  it('die Hack-Zeile steht ohne eigenes role="status" im Log', async () => {
+    const { user } = setup(<TerminalApp />, withStyle(atProzess(), { style: 'admin' }));
+    await user.type(termInput(), 'kill 3170{Enter}');
+    expect(within(log()).getByText(/PROZESS GESTOPPT/)).toBeInTheDocument();
+    expect(within(log()).queryByRole('status')).not.toBeInTheDocument();
+  });
+});

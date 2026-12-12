@@ -469,3 +469,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .msg-from.from-raptor { color: var(--c-magenta); }
 .hint-panel .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
 .hint-panel .chips .btn { white-space: nowrap; }
+
+/* root-Challenge (Mission 2, D5): nur im Stil root hervorgehoben. */
+.term-challenge { margin: 0 0 0.5rem; padding: 0.4rem 0.6rem; border: 1px solid var(--c-lime); border-radius: 4px; }

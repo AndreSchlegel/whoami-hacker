@@ -300,7 +300,8 @@ export const BEATS: Beat[] = [
     until: ['process.killed:skingen'],
   },
   {
-    // Bericht und Check im selben Fenster; die Autostart-Challenge ist freiwillig und nur vor dem Abschicken.
+    // Bericht und Check im selben Fenster. Zu Beginn läuft die freiwillige Autostart-Challenge als Rätsel (D5, mit
+    // Hinweisen); sobald sie gelöst ist oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken.
     id: 'm2-bericht',
     enter: [
       { type: 'unlockApp', app: 'bericht' },
@@ -309,13 +310,19 @@ export const BEATS: Beat[] = [
       { type: 'unlockHandbook', id: 'gratis-cheats' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.challenge' },
-      { type: 'puzzle', id: 'report-ag' },
+      { type: 'puzzle', id: 'autostart' },
     ],
     on: {
       [`grep.match:${AGPC_PATHS.autostart}:${AUTOSTART_LINE}`]: [
         { type: 'message', conv: 'nyx', textId: 'nyx.m2.challenge.ok', if: [{ flag: 'challenge.autostart', not: true }, { flag: 'report.sent:ag', not: true }] },
+        {
+          type: 'puzzle',
+          id: 'report-ag',
+          if: [{ flag: 'challenge.autostart', not: true }, { flag: 'report.opened:ag', not: true }, { flag: 'report.sent:ag', not: true }],
+        },
         { type: 'flag', flag: 'challenge.autostart', if: { flag: 'report.sent:ag', not: true } },
       ],
+      'report.opened:ag': [{ type: 'puzzle', id: 'report-ag', if: { flag: 'challenge.autostart', not: true } }],
       'report.sent:ag': [{ type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht.ok' }],
     },
     until: ['report.sent:ag', 'check.closed:ag'],

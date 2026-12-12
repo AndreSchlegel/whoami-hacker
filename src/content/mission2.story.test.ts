@@ -93,3 +93,35 @@ describe('4.8 Story Mission 2', () => {
     expect(s.handbook).toContain('versteckte-dateien');
   });
 });
+
+describe('Review: Autostart-Challenge als optionales Rätsel in Beat 6 (D5)', () => {
+  const atBericht = () => M2_STEPS.process(M2_STEPS.grenze(toGrenze(), 'c'));
+  const emit = (s: GameState, event: string) => m2Reducer(s, { type: 'emit', event, now: 1 });
+
+  it('Beat 6 beginnt mit dem Rätsel autostart; gelöst per grep geht es mit dem Bericht weiter', () => {
+    const s = atBericht();
+    expect(beatId(s)).toBe('m2-bericht');
+    expect(s.puzzle?.id).toBe('autostart');
+    const solved = M2_STEPS.challenge(s);
+    expect(solved.puzzle?.id).toBe('report-ag');
+    expect(solved.flags).toContain('challenge.autostart');
+  });
+
+  it('wer den Bericht öffnet, bekommt die Bericht-Hinweise; die Challenge bleibt bis zum Abschicken lösbar', () => {
+    let s = emit(atBericht(), 'report.opened:ag');
+    expect(s.puzzle?.id).toBe('report-ag');
+    s = m2Reducer(s, { type: 'hintRequest', now: 1 });
+    s = M2_STEPS.challenge(s);
+    expect(s.flags).toContain('challenge.autostart');
+    expect(s.puzzle).toMatchObject({ id: 'report-ag', level: 1 });
+  });
+
+  it('nach dem Abschicken zählt die Challenge nicht mehr, die Mission endet ohne sie', () => {
+    let s = M2_STEPS.report(atBericht());
+    expect(beatId(s)).toBe('m2-bericht');
+    s = M2_STEPS.challenge(s);
+    expect(s.flags).not.toContain('challenge.autostart');
+    expect(s.messages.filter((m) => m.textId === 'nyx.m2.challenge.ok')).toHaveLength(0);
+    expect(beatId(M2_STEPS.check(s))).toBe('m2-glow');
+  });
+});
