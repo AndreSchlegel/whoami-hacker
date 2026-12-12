@@ -67,3 +67,10 @@ Nichts. Nicht gefragt (weiter laut Review offen): Rang-Plan (F6), zweite NEON-Fi
 | O7 | Abschluss Mission 1 auf ein Overlay kürzen | Eigener Change, vor Mission 2 |
 | O8 | Stilwechsel-Vorschlag admin → user | Eigener Change, vor Mission 2 |
 | O9 | Ablenker „Jonas aus der AG werfen“ | Gestrichen (beschämt ein Kind); stattdessen „SkinGen selbst löschen“ (Team) |
+
+## Nachtrag: Wünsche zu Hervorhebung, Rängen und Missionsauswahl (2026-12-12)
+
+- **Hervorhebung:** Neu auftauchende Elemente (z. B. Benachrichtigung am Smartphone, neue Apps, neue Nachrichten) bekommen einen Rahmen mit Glow-Effekt; die erste Benachrichtigung im Prolog muss deutlich auffallen. Bei abgeschalteten Effekten bzw. `prefers-reduced-motion` statischer Rahmen statt Animation.
+- **Ränge:** Eine Übersicht zeigt alle Ränge (Signal → Spark → Glow → Flare → Neon), den aktuellen Rang und was noch kommt – ohne Druck- oder Suchtmechanik (keine Fortschrittsbalken mit „nur noch …“, keine Countdowns).
+- **Missionsauswahl:** Direkt zu einer Mission springen ist möglich (z. B. für die Schule). Dabei dürfen keine Lösungsdetails früherer Missionen sichtbar werden. Ein Hinweis sagt, dass die Missionen zum Nacheinander-Spielen gedacht sind.
+- **Annahme des Orchestrators (überprüfbar):** Wer direkt in eine Mission springt, bekommt trotzdem einen kurzen Einstieg mit Fiktionshinweis, Kodex und dem Grundsatz „Fremden im Netz – auch Nyx – nicht blind trauen“, weil diese Inhalte sonst nur im Prolog vorkommen.
