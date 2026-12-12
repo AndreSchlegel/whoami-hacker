@@ -11,17 +11,33 @@ import { ui } from './text';
 import { levenshtein } from './levenshtein';
 import { completePath, displayPath, isDir, listDir, readFile, resolvePath, type Resolved } from './fs';
 import { decideKill, visibleProcesses } from './processes';
-import { TERMINAL_EVENTS as EV, type HostDef, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
+import { TERMINAL_EVENTS as EV, type DeviceDef, type HostDef, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
+import { TEXTS } from '../content/de/texts';
+import { resolveText } from './text';
+import { deviceById, IPV4 } from './net';
+import { ipconfig, nslookup, ping, router, scan, traceroute, NET_TARGET_COMMANDS, type NetEnv, type NetOutput } from './netCommands';
 
 export { levenshtein };
 
 /** Alle Befehle, die das Spiel kennt (in der Reihenfolge von `help`). Freigeschaltet werden sie von der Story. */
-export const GAME_COMMANDS = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'] as const;
+export const GAME_COMMANDS = [
+  'help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute',
+] as const;
 
-/** Bekannt, aber im Auftrag gesperrt: Erklärung statt „Meintest du …?“, kein Fehlversuch (design.md A5). */
+/** Andere Namen für einen Befehl (design.md A4): Sie gelten, sobald der Befehl freigeschaltet ist, und melden dessen Ereignis. */
+const ALIASES = new Map<string, (typeof GAME_COMMANDS)[number]>([
+  ['ip', 'ipconfig'],
+  ['ifconfig', 'ipconfig'],
+]);
+
+/**
+ * Bekannt, aber gesperrt: Erklärung statt „Meintest du …?“, kein Fehlversuch (design.md A5, Mission 3 D10).
+ * Echte Netzwerk- und Angriffswerkzeuge gibt es im Spiel nicht; gescannt wird nur mit `scan` und mit Erlaubnis.
+ */
 const BLOCKED = new Map<string, UiKey>([
   ['rm', 'term.blocked.rm'],
   ['rmdir', 'term.blocked.rm'],
+  ...['nmap', 'nc', 'netcat', 'telnet', 'ssh', 'hydra', 'wireshark'].map((t): [string, UiKey] => [t, 'term.blocked.tool']),
 ]);
 
 /** Begründungen, die `kill` für geschützte oder harmlose Prozesse nennen darf. */
@@ -81,6 +97,49 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   hack: [],
   'grep.usage': [],
   'grep.none': ['pattern'],
+  // ── Netz (Mission 3) ──
+  'net.none': [],
+  'net.usage': ['cmd'],
+  'net.invalid': ['cmd'],
+  'net.outside': [],
+  'net.unknownIp': ['ip'],
+  'net.unknownName': ['name', 'suggestion'],
+  'net.denied.guest': ['host', 'device'],
+  'net.denied.internet': ['host', 'device'],
+  'net.noDns': ['name'],
+  'net.hack': [],
+  'ipconfig.head': ['host', 'device'],
+  'ipconfig.row': ['host', 'device', 'field'],
+  'ping.head': ['host', 'device'],
+  'ping.reply': ['host', 'device', 'n'],
+  'ping.ok': ['host', 'device'],
+  'ping.lost': ['host', 'device'],
+  'router.net': ['host'],
+  'router.dns': ['host', 'device'],
+  'router.providerDns': ['host', 'device'],
+  'router.wlanHead': [],
+  'router.wlan': ['host', 'n'],
+  'router.devHead': [],
+  'router.dev': ['host', 'device'],
+  'router.blocked': [],
+  'router.dnsUsage': [],
+  'router.dnsSet': ['host', 'device'],
+  'router.dnsSame': ['host', 'device'],
+  'router.dnsKept': ['ip'],
+  'scan.head': ['host', 'device'],
+  'scan.port': ['host', 'device', 'port', 'style'],
+  'scan.none': ['host', 'device'],
+  'scan.noAnswer': ['host', 'device'],
+  'dns.ask': ['host', 'device'],
+  'dns.timeout': ['host', 'device'],
+  'dns.answer': ['host', 'server', 'device'],
+  'dns.nx': ['name', 'suggestion'],
+  'dns.notServer': ['host', 'device'],
+  'dns.usage': [],
+  'trace.head': ['host', 'device'],
+  'trace.hop': ['host', 'device', 'n'],
+  'trace.lost': ['n'],
+  'trace.usage': [],
 };
 
 /** Werte, die auf Inhalte verweisen, müssen bekannt sein; sonst ist die Zeile ungültig. */
@@ -88,7 +147,29 @@ const VALUE_CHECKS: Record<string, (v: string) => boolean> = {
   host: (v) => !!hostById(v),
   reason: (v) => (KILL_REASONS as readonly string[]).includes(v),
   type: (v) => ['dir', 'file', 'locked'].includes(v),
+  field: (v) => ['addr', 'net', 'gw', 'dns'].includes(v),
+  style: (v) => ['user', 'admin', 'root'].includes(v),
+  ip: (v) => IPV4.test(v),
+  n: (v) => /^[1-9]?\d$/.test(v),
+  port: (v) => /^\d{1,5}$/.test(v),
+  cmd: () => true,
 };
+
+/** Gerät einer gespeicherten Zeile im Netz ihres Rechners (null, wenn es das nicht gibt). */
+function lineDevice(p: Record<string, string>, key: 'device' | 'server' = 'device'): DeviceDef | undefined {
+  const net = hostById(p.host)?.net;
+  return net ? deviceById(net, p[key]) : undefined;
+}
+
+/** Verweise in Netz-Zeilen: Gerät, Server, Port und WLAN müssen im Netz des Rechners existieren. */
+function netRefsValid(key: string, p: Record<string, string>): boolean {
+  if (p.device !== undefined && !lineDevice(p)) return false;
+  if (p.server !== undefined && !lineDevice(p, 'server')) return false;
+  if (p.port !== undefined && !lineDevice(p)?.ports.some((x) => String(x.port) === p.port)) return false;
+  if (key === 'router.wlan' && !(Number(p.n) < (hostById(p.host)?.net?.wlans.length ?? 0))) return false;
+  if ((key === 'net.usage' || key === 'net.invalid') && !(NET_TARGET_COMMANDS as readonly string[]).includes(p.cmd ?? '')) return false;
+  return true;
+}
 
 /**
  * Prüft eine geladene Zeile: unbekannter Schlüssel oder unbekannter Verweis → null (Zeile entfällt);
@@ -101,6 +182,7 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   for (const [k, v] of Object.entries(params)) if (Object.hasOwn(VALUE_CHECKS, k) && !VALUE_CHECKS[k](v)) return null;
   if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isGameCommand(params.cmd)) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
+  if (!netRefsValid(l.key, params)) return null;
   return Object.keys(params).length ? { kind: l.kind, key: l.key, params } : { kind: l.kind, key: l.key };
 }
 
@@ -169,7 +251,7 @@ export function renderTermLine(l: TermLine): string {
     case 'unknown.suggest':
       return ui('term.unknownSuggest', { input: p.input ?? '', suggestion: p.suggestion ?? '' });
     case 'help.row':
-      return `  ${(p.cmd ?? '').padEnd(8)} ${isGameCommand(p.cmd) ? COMMAND_HELP[p.cmd] : ''}`;
+      return `  ${(p.cmd ?? '').padEnd(10)} ${isGameCommand(p.cmd) ? COMMAND_HELP[p.cmd] : ''}`;
     case 'help.detail':
       return isGameCommand(p.cmd) ? ui(`term.detail.${p.cmd}` as UiKey) : ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'help.example':
@@ -181,7 +263,7 @@ export function renderTermLine(l: TermLine): string {
     case 'whoami.welcome':
       return ui('term.whoamiWelcome');
     case 'connected':
-      return ui('term.connected', { host: p.host ?? '' });
+      return ui(p.host === 'kiste-pc' ? 'term.connected.kiste' : 'term.connected', { host: p.host ?? '' });
     case 'notConnected':
       return ui('term.notConnected');
     case 'notYet':
@@ -239,7 +321,133 @@ export function renderTermLine(l: TermLine): string {
     case 'grep.none':
       return ui('term.grepNone', { pattern: p.pattern ?? '' });
     default:
-      return l.key;
+      return renderNetLine(l) ?? l.key;
+  }
+}
+
+/** Platzhalter eines Geräts für Texte: Name, Adresse, Laufzeit. */
+function devParams(d: DeviceDef | undefined): Record<string, string> {
+  return d ? { name: d.name, ip: d.ip, ms: d.ms > 0 ? String(d.ms) : '<1' } : { name: '?', ip: '?', ms: '?' };
+}
+
+const NET_EXAMPLES: Record<string, UiKey> = {
+  ping: 'term.net.example.ping',
+  scan: 'term.net.example.scan',
+  traceroute: 'term.net.example.traceroute',
+  nslookup: 'term.net.example.nslookup',
+  router: 'term.net.example.router',
+};
+
+/** Text der Netz-Zeilen (Mission 3); null bei fremden Schlüsseln. Namen und Adressen kommen aus den Inhalten. */
+function renderNetLine(l: TermLine): string | null {
+  const p = l.params ?? {};
+  const d = devParams(lineDevice(p));
+  const example = () => ui(Object.hasOwn(NET_EXAMPLES, p.cmd ?? '') ? NET_EXAMPLES[p.cmd!] : 'term.net.example.ping');
+  switch (l.key) {
+    case 'net.none':
+      return ui('term.net.none');
+    case 'net.usage':
+      return ui('term.net.usage', { example: example() });
+    case 'net.invalid':
+      return ui('term.net.invalid', { example: example() });
+    case 'net.outside':
+      return ui('term.net.outside');
+    case 'net.unknownIp':
+      return ui('term.net.unknownIp', { ip: p.ip ?? '' });
+    case 'net.unknownName':
+      return p.suggestion ? ui('term.net.unknownNameSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui('term.net.unknownName', { name: p.name ?? '' });
+    case 'net.denied.guest':
+      return ui('term.net.deniedGuest', d);
+    case 'net.denied.internet':
+      return ui('term.net.deniedInternet', d);
+    case 'net.noDns':
+      return ui('term.net.noDns', { name: p.name ?? '' });
+    case 'net.hack':
+      return ui('term.net.hack');
+    case 'ipconfig.head':
+      return ui('term.ipconfig.head', d);
+    case 'ipconfig.row': {
+      const net = hostById(p.host)?.net;
+      switch (p.field) {
+        case 'addr':
+          return ui('term.ipconfig.addr', d);
+        case 'net':
+          return ui('term.ipconfig.net', { cidr: net?.cidr ?? '' });
+        case 'gw':
+          return ui('term.ipconfig.gw', d);
+        default:
+          return ui('term.ipconfig.dns', d);
+      }
+    }
+    case 'ping.head':
+      return ui('term.ping.head', d);
+    case 'ping.reply':
+      return ui('term.ping.reply', d);
+    case 'ping.ok':
+      return ui('term.ping.ok', d);
+    case 'ping.lost':
+      return ui('term.ping.lost', d);
+    case 'router.net':
+      return ui('term.router.net', { cidr: hostById(p.host)?.net?.cidr ?? '' });
+    case 'router.dns':
+      return ui('term.router.dns', d);
+    case 'router.providerDns':
+      return ui('term.router.providerDns', d);
+    case 'router.wlanHead':
+      return ui('term.router.wlanHead');
+    case 'router.wlan':
+      return `  ${hostById(p.host)?.net?.wlans[Number(p.n)] ?? ''}`;
+    case 'router.devHead':
+      return ui('term.router.devHead');
+    case 'router.dev': {
+      const dev = lineDevice(p);
+      return `  ${d.name.padEnd(17)} ${d.ip.padEnd(11)}${dev?.kind === 'guest' ? `  ${ui('term.router.guest')}` : ''}`;
+    }
+    case 'router.blocked':
+      return ui('term.router.blocked');
+    case 'router.dnsUsage':
+      return ui('term.router.dnsUsage');
+    case 'router.dnsSet':
+      return ui('term.router.dnsSet', d);
+    case 'router.dnsSame':
+      return ui('term.router.dnsSame', d);
+    case 'router.dnsKept':
+      return ui('term.router.dnsKept', { ip: p.ip ?? '' });
+    case 'scan.head':
+      return ui('term.scan.head', d);
+    case 'scan.port': {
+      const port = lineDevice(p)?.ports.find((x) => String(x.port) === p.port);
+      if (!port) return '';
+      const style = (['user', 'admin', 'root'] as const).find((s) => s === p.style) ?? 'admin';
+      const meaning = resolveText(TEXTS[port.meaning], style);
+      return `  ${`${port.port}/${port.service}`.padEnd(10)} ${meaning}`.trimEnd();
+    }
+    case 'scan.none':
+      return ui('term.scan.none');
+    case 'scan.noAnswer':
+      return ui('term.scan.noAnswer', d);
+    case 'dns.ask':
+      return ui('term.dns.ask', d);
+    case 'dns.timeout':
+      return ui('term.dns.timeout', d);
+    case 'dns.answer':
+      return ui('term.dns.answer', { ...d, server: lineDevice(p, 'server')?.ip ?? '?' });
+    case 'dns.nx':
+      return p.suggestion ? ui('term.dns.nxSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui('term.dns.nx', { name: p.name ?? '' });
+    case 'dns.notServer':
+      return ui('term.dns.notServer', d);
+    case 'dns.usage':
+      return ui('term.dns.usage');
+    case 'trace.head':
+      return ui('term.trace.head', d);
+    case 'trace.hop':
+      return `  ${p.n ?? ''}  ${d.name} (${d.ip})  ${d.ms} ms`;
+    case 'trace.lost':
+      return ui('term.trace.lost', { n: p.n ?? '' });
+    case 'trace.usage':
+      return ui('term.trace.usage');
+    default:
+      return null;
   }
 }
 
@@ -253,6 +461,8 @@ export interface RunResult {
   failed: boolean;
   /** Neuer Zustand auf dem fremden Rechner, falls sich etwas geändert hat (Ordner, gestoppte Prozesse). */
   remote?: RemoteState;
+  /** Neuer Netzwerkzustand (Mission 3), falls sich etwas geändert hat (entdeckt, gescannt, DNS). */
+  net?: NetState;
 }
 
 export interface RunContext {
@@ -261,6 +471,8 @@ export interface RunContext {
   name: string | null;
   style?: Style;
   remote?: RemoteState | null;
+  /** Zustand im Netz des verbundenen Rechners (Mission 3). */
+  net?: NetState | null;
 }
 
 /** Ergebnis eines einzelnen Befehls, ohne Echo und Kürzung. */
@@ -269,6 +481,7 @@ interface Output {
   events: string[];
   failed?: boolean;
   remote?: RemoteState;
+  net?: NetState;
 }
 
 const outLine = (key: string, params?: Record<string, string>): TermLine => (params ? { kind: 'out', key, params } : { kind: 'out', key });
@@ -313,6 +526,15 @@ const needsRemote =
   (fn: (args: string[], env: Env) => Output): Handler =>
   (args, env) =>
     env ? fn(args, env) : { lines: [errLine('notConnected')], events: [] };
+
+/** Netz-Befehle laufen nur auf einem verbundenen Rechner mit Netz (Mission 3). */
+const needsNet =
+  (fn: (env: NetEnv, args: string[]) => NetOutput): Handler =>
+  (args, env, ctx) => {
+    const net = env?.host.net;
+    if (!env || !net || !ctx.net) return { lines: [errLine('net.none')], events: [] };
+    return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin' }, args);
+  };
 
 /** Befehlstabelle: Name → Handler mit Argumenten und Kontext (design.md A5). */
 const HANDLERS: Record<string, Handler> = {
@@ -396,24 +618,34 @@ const HANDLERS: Record<string, Handler> = {
     if (lines.length === 0) return { lines: [outLine('grep.none', { pattern })], events: [] };
     return { lines, events: lines.map((l) => EV.grepMatch(r.path, Number(l.params!.n) + 1)) };
   }),
+  ipconfig: needsNet((env) => ipconfig(env)),
+  ping: needsNet(ping),
+  router: needsNet(router),
+  scan: needsNet(scan),
+  nslookup: needsNet(nslookup),
+  traceroute: needsNet(traceroute),
 };
 
 /** Filtert die Ausgabe eines Befehls wie `grep` (Kopfzeile von `ps` bleibt). */
 function pipeToGrep(left: Output, pattern: string): Output {
   const needle = pattern.toLowerCase();
-  const kept = left.lines.filter((l) => l.key === 'ps.head' || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
+  const kept = left.lines.filter((l) => HEAD_KEYS.includes(l.key) || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
   const lines = kept.map((l) => (l.key === 'file.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
-  if (!lines.some((l) => l.key !== 'ps.head')) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote };
-  return { lines, events: [...left.events, ...events], remote: left.remote, failed: left.failed };
+  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net };
+  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, failed: left.failed };
 }
+
+/** Kopfzeilen, die `| grep` stehen lässt. */
+const HEAD_KEYS = ['ps.head', 'router.devHead', 'scan.head'];
 
 type Step = { kind: 'run'; cmd: string; args: string[] } | { kind: 'stop'; out: Output };
 
 /** Prüft einen Befehlsnamen: gesperrt, noch nicht freigeschaltet, unbekannt oder ausführbar. */
 function check(word: string, args: string[], ctx: RunContext): Step {
-  const cmd = word.toLowerCase();
-  if (BLOCKED.has(cmd)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd })], events: [EV.blocked(cmd)] } };
+  const lower = word.toLowerCase();
+  if (BLOCKED.has(lower)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd: lower })], events: [EV.blocked(lower)] } };
+  const cmd = ALIASES.get(lower) ?? lower;
   if (ctx.commands.includes(cmd) && Object.hasOwn(HANDLERS, cmd)) return { kind: 'run', cmd, args };
   if ((GAME_COMMANDS as readonly string[]).includes(cmd)) return { kind: 'stop', out: { lines: [errLine('notYet')], events: [] } };
   const suggestion = suggestCommand(cmd, ctx.commands);
@@ -473,6 +705,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
     events: out.events,
     failed: !!out.failed,
     ...(out.remote ? { remote: out.remote } : {}),
+    ...(out.net ? { net: out.net } : {}),
   };
 }
 

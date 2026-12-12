@@ -25,7 +25,7 @@ describe('Verträge Mission 2', () => {
     ];
     expect(effects).toHaveLength(7);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {

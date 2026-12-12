@@ -220,7 +220,7 @@ describe('Echte Story', () => {
     // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken, nur eine ungelesene Mail (Mission 2).
     expect(s.overlay).toBeNull();
     expect(BEATS[s.beat].id).toBe('m2-post');
-    expect(BEATS.at(-1)!.id).toBe('m2-glow');
+    expect(BEATS.at(-1)!.id).toBe('m3-flare');
   });
 
   it('verwendet nur Texte und Hinweise, die es gibt', async () => {

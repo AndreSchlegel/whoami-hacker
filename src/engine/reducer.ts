@@ -7,8 +7,10 @@ import { MISSIONS } from '../content/de/missions';
 import { initialState } from './initial';
 import type { TextKey } from '../content/de/texts';
 import { HOSTS } from '../content/de/agpc';
+import { FLAG_CLUE } from '../content/de/kiste';
+import { deviceById, initialNetState, validNetState } from '../logic/net';
 import { LIMITS } from './limits';
-import type { AppId, Attempt, Beat, ChoiceId, Conditional, ConvId, Effect, GameState, MissionDef, MissionId, RemoteState, Settings } from './types';
+import { NET_EVENTS, type AppId, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -37,6 +39,8 @@ export type Action =
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
   | { type: 'terminalRun'; raw: string; now: number }
+  /** Netzwerkkarte: gescanntes Gerät als auffällig markieren (Notiz, kein Befehl; design.md A7). */
+  | { type: 'mapFlag'; id: string; now: number }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -70,6 +74,31 @@ export function applyRemote(prev: RemoteState | null, next: RemoteState | undefi
     killed: fits(next.killed) ? next.killed : prev.killed,
     granted: prev.granted,
   };
+}
+
+/**
+ * Übernimmt den Netzwerkzustand aus dem Terminal, aber nur, wenn er zu den Inhalten des verbundenen Rechners passt:
+ * Listen höchstens so lang wie die Geräte des Netzes, nur bekannte IDs, ein bekannter DNS-Server (design.md A7).
+ */
+export function applyNet(s: GameState, next: NetState | undefined): NetState | null {
+  const net = s.remote ? HOSTS[s.remote.host]?.net : undefined;
+  if (!s.net || !next || !net) return s.net;
+  return validNetState(net, next) ? next : s.net;
+}
+
+/** Markieren in der Netzwerkkarte: nur gescannte Geräte; das Ziel kommt auf die Pinnwand, andere sind ein Fehlversuch. */
+function mapFlag(s: GameState, id: string, beats: Beat[], now: number): GameState {
+  const net = s.remote ? HOSTS[s.remote.host]?.net : undefined;
+  const dev = net ? deviceById(net, id) : undefined;
+  if (!s.net || !dev || !s.net.scanned.includes(dev.id) || s.net.flagged.includes(dev.id) || dev.kind === 'guest') return s;
+  if (!dev.target) return fail(emit(s, NET_EVENTS.mapKept(dev.id), beats, now));
+  const flagged: GameState = {
+    ...s,
+    net: { ...s.net, flagged: [...s.net.flagged, dev.id] },
+    clues: s.clues.includes(FLAG_CLUE) ? s.clues : [...s.clues, FLAG_CLUE],
+    toast: 'toast.clue.collected',
+  };
+  return emit(flagged, NET_EVENTS.mapFlagged(dev.id), beats, now);
 }
 
 function applyEffect(s: GameState, e: Effect, now: number): GameState {
@@ -119,7 +148,13 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       const host = HOSTS[e.host];
       if (!host) return s;
       const lines = [...s.terminal.lines, { kind: 'out' as const, key: 'connected', params: { host: e.host } }].slice(-LIMITS.terminalLines);
-      return { ...s, remote: { host: e.host, cwd: host.home, killed: [], granted: [] }, terminal: { ...s.terminal, lines } };
+      return {
+        ...s,
+        remote: { host: e.host, cwd: host.home, killed: [], granted: [] },
+        // Ein Rechner mit Netz bringt sein Netz mit (Mission 3); sonst gibt es keins.
+        net: host.net ? initialNetState(host.net) : null,
+        terminal: { ...s.terminal, lines },
+      };
     }
     case 'grant':
       if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
@@ -252,11 +287,13 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
       }
       case 'terminalRun': {
-        const r = runCommand(a.raw, s.terminal, { commands: s.commands, flags: s.flags, name: s.name, style: s.settings.style, remote: s.remote });
-        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote) };
+        const r = runCommand(a.raw, s.terminal, { commands: s.commands, flags: s.flags, name: s.name, style: s.settings.style, remote: s.remote, net: s.net });
+        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net) };
         if (r.failed) next = fail(next);
         return r.events.reduce((acc, ev) => emit(acc, ev, beats, a.now), next);
       }
+      case 'mapFlag':
+        return mapFlag(s, a.id, beats, a.now);
       case 'dismissTip':
         return { ...s, tip: null };
       case 'toast':
