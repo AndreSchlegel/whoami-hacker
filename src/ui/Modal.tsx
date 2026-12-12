@@ -1,6 +1,19 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { focusableIn } from './focus';
 
-/** Einfacher Dialog mit Fokus-Übernahme. `onClose` undefined = nur über Knöpfe schließbar. */
+/** Offene Dialoge, unterster zuerst. Nur der oberste ist bedienbar, alle darunter und `#root` sind inert. */
+const stack: HTMLElement[] = [];
+function updateInert() {
+  document.getElementById('root')?.toggleAttribute('inert', stack.length > 0);
+  stack.forEach((el, i) => el.toggleAttribute('inert', i < stack.length - 1));
+}
+
+/**
+ * Dialog mit Fokusfalle: Der Hintergrund (`#root`) ist `inert`, Tab bleibt im Dialog,
+ * Escape schließt (wenn `onClose` gesetzt ist) und der Fokus kehrt beim Schließen zurück.
+ * Startfokus: Element mit `data-autofocus`, sonst das erste Feld/der erste Knopf.
+ */
 export function Modal({
   title,
   children,
@@ -17,11 +30,31 @@ export function Modal({
 
   useEffect(() => {
     const el = ref.current;
-    const first = el?.querySelector<HTMLElement>('input, textarea, button, [tabindex]');
-    first?.focus();
+    if (!el) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const backdrop = el.parentElement as HTMLElement;
+    stack.push(backdrop);
+    updateInert();
+    const start = el.querySelector<HTMLElement>('[data-autofocus]') ?? focusableIn(el)[0] ?? el;
+    start.focus();
+    return () => {
+      stack.splice(stack.indexOf(backdrop), 1);
+      updateInert();
+      if (previous?.isConnected && !previous.closest('[inert]')) previous.focus();
+      else if (stack.length === 0) {
+        // Auslöser ist verschwunden: Fokus an den Anfang der aktuellen Szene (nicht auf body).
+        const scene = document.querySelector<HTMLElement>('#root .start, #root .setup, #root .game');
+        if (scene) {
+          const had = scene.hasAttribute('tabindex');
+          if (!had) scene.setAttribute('tabindex', '-1');
+          scene.focus({ preventScroll: true });
+          if (!had) scene.addEventListener('blur', () => scene.removeAttribute('tabindex'), { once: true });
+        }
+      }
+    };
   }, []);
 
-  return (
+  return createPortal(
     <div className="modal-backdrop">
       <div
         ref={ref}
@@ -29,13 +62,35 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && onClose) onClose();
+          if (e.key === 'Escape' && onClose) {
+            e.preventDefault();
+            e.stopPropagation();
+            onClose();
+          } else if (e.key === 'Tab' && ref.current) {
+            const items = focusableIn(ref.current);
+            if (items.length === 0) {
+              e.preventDefault();
+              return;
+            }
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || active === ref.current)) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && active === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
         }}
       >
         <h2 id={titleId}>{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

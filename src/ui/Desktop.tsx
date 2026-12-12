@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
 import type { AppId } from '../engine/types';
@@ -56,6 +57,18 @@ export function Desktop() {
   const { state, act } = useGame();
   const [wins, setWins] = useState<Win[]>([]);
   const zTop = useRef(1);
+  const iconsRef = useRef<HTMLUListElement>(null);
+  const [iconsW, setIconsW] = useState(140);
+  const [focusReq, setFocusReq] = useState<{ app: AppId; n: number } | null>(null);
+
+  // Breite der Icon-Spalten messen, damit neue Fenster nicht auf den Icons landen.
+  useEffect(() => {
+    const el = iconsRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setIconsW(Math.max(el.offsetWidth, 0) + 8));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
 
   const focus = useCallback((app: AppId) => {
@@ -63,6 +76,12 @@ export function Desktop() {
     const z = zTop.current;
     setWins((ws) => ws.map((w) => (w.app === app ? { ...w, z } : w)));
   }, []);
+
+  /** Taskleiste: Fenster nach vorn und Fokus hinein. (Mausklicks ins Fenster heben nur das Fenster an.) */
+  const activate = (app: AppId) => {
+    focus(app);
+    setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
+  };
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
@@ -72,21 +91,28 @@ export function Desktop() {
     setWins((ws) => {
       if (ws.some((w) => w.app === app)) return ws.map((w) => (w.app === app ? { ...w, z } : w));
       const offset = ws.length * 32;
-      return [...ws, { app, x: 140 + offset, y: 40 + offset, z }];
+      return [...ws, { app, x: iconsW + offset, y: 24 + offset, z }];
     });
+    setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   };
 
-  const close = (app: AppId) => setWins((ws) => ws.filter((w) => w.app !== app));
+  const close = (app: AppId) => {
+    // Fokus zurück auf das Symbol der App (sonst fiele er auf body).
+    document.querySelector<HTMLElement>(`[data-app-icon="${app}"]`)?.focus();
+    setWins((ws) => ws.filter((w) => w.app !== app));
+  };
   const move = (app: AppId, x: number, y: number) => setWins((ws) => ws.map((w) => (w.app === app ? { ...w, x, y } : w)));
   const topApp = wins.reduce<Win | null>((top, w) => (!top || w.z > top.z ? w : top), null)?.app;
 
   return (
     <div className="desktop">
-      <ul className="desktop-icons" aria-label="Apps">
+      <h1 className="sr-only">whoami: Hacker</h1>
+      <ul className="desktop-icons" aria-label="Apps" ref={iconsRef}>
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
               className="desktop-icon"
+              data-app-icon={a.id}
               aria-label={[a.label, state.newApps.includes(a.id) && 'neu', a.id === 'chat' && state.unread.includes('nyx') && 'ungelesene Nachricht']
                 .filter(Boolean)
                 .join(', ')}
@@ -109,6 +135,7 @@ export function Desktop() {
           title={label(w.app)}
           win={w}
           active={w.app === topApp}
+          focusSignal={focusReq?.app === w.app ? focusReq.n : 0}
           onFocus={() => focus(w.app)}
           onClose={() => close(w.app)}
           onMove={(x, y) => move(w.app, x, y)}
@@ -123,7 +150,7 @@ export function Desktop() {
         </span>
         <nav className="taskbar-windows" aria-label="Offene Fenster">
           {wins.map((w) => (
-            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => focus(w.app)}>
+            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>
               {label(w.app)}
             </button>
           ))}
@@ -137,6 +164,7 @@ function Window({
   title,
   win,
   active,
+  focusSignal,
   children,
   onFocus,
   onClose,
@@ -145,22 +173,37 @@ function Window({
   title: string;
   win: Win;
   active: boolean;
+  focusSignal: number;
   children: ReactNode;
   onFocus: () => void;
   onClose: () => void;
   onMove: (x: number, y: number) => void;
 }) {
   const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  const titleId = useId();
+  useFocusRescue(ref);
+
+  // Öffnen/Wechseln: Fokus ins Fenster (erstes Element, sonst das Fenster selbst).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || focusSignal === 0 || el.contains(document.activeElement)) return;
+    const body = el.querySelector<HTMLElement>('.window-body');
+    (body ? (body.querySelector<HTMLElement>('[autofocus]') ?? focusableIn(body)[0]) : null)?.focus({ preventScroll: true });
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, [focusSignal]);
 
   return (
     <section
+      ref={ref}
+      tabIndex={-1}
       className={`window ${active ? 'active' : ''}`}
-      style={{ left: win.x, top: win.y, zIndex: 10 + win.z }}
-      aria-label={title}
+      style={{ '--x': `${win.x}px`, '--y': `${win.y}px`, zIndex: 10 + win.z } as CSSProperties}
+      aria-labelledby={titleId}
       onMouseDownCapture={onFocus}
       onFocusCapture={() => !active && onFocus()}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (e.key === 'Escape' && !e.defaultPrevented && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) {
           e.preventDefault();
           onClose();
         }
@@ -175,13 +218,16 @@ function Window({
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
-          onMove(Math.max(0, e.clientX - drag.current.dx), Math.max(0, e.clientY - drag.current.dy));
+          onMove(
+            Math.min(Math.max(0, e.clientX - drag.current.dx), Math.max(0, window.innerWidth - 120)),
+            Math.min(Math.max(0, e.clientY - drag.current.dy), Math.max(0, window.innerHeight - 100)),
+          );
         }}
         onPointerUp={() => {
           drag.current = null;
         }}
       >
-        <span>{title}</span>
+        <h2 id={titleId} className="window-heading">{title}</h2>
         <button className="window-close" aria-label={`${title} schließen`} onClick={onClose}>
           ✕
         </button>

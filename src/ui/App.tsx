@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { StartScreen } from './StartScreen';
 import { SetupScreen } from './SetupScreen';
@@ -22,6 +22,20 @@ export function App() {
     root.dataset.fontSize = fontSize;
     root.classList.toggle('no-effects', !effects);
   }, [fontSize, effects]);
+
+  // Bei jedem Szenenwechsel (Start → Setup → Handy → Desktop) beginnt der Fokus am Anfang der neuen Szene,
+  // damit Tab nicht an einer zufälligen Stelle weitermacht und Screenreader die neue Überschrift lesen.
+  const prevKey = useRef(`${screen}|${state.scene}`);
+  useEffect(() => {
+    const key = `${screen}|${state.scene}`;
+    if (prevKey.current === key) return;
+    prevKey.current = key;
+    const scene = document.querySelector<HTMLElement>('.app > .start, .app > .setup, .app > .game');
+    if (scene) {
+      scene.setAttribute('tabindex', '-1');
+      scene.focus({ preventScroll: true });
+    }
+  }, [screen, state.scene]);
 
   // Nach „Spielstand löschen“ zurück zum Start.
   useEffect(() => {

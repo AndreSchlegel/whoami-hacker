@@ -85,7 +85,7 @@ export function PinnwandApp() {
           }}
         >
           <label htmlFor="builder-extra">Zahl/Zeichen ergänzen:</label>
-          <input id="builder-extra" value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
+          <input id="builder-extra" maxLength={100} value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
           <button className="btn small" type="submit" disabled={!extra.trim()}>
             Hinzufügen
           </button>
@@ -93,6 +93,11 @@ export function PinnwandApp() {
         <p>
           Kandidat: <strong className="mono">{candidate || '–'}</strong>
         </p>
+        {last && !solved && (
+          <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
+            {last.result === 'near' ? '≈' : '✖'} {t(`pw.${last.code}`)}
+          </p>
+        )}
         <div className="row">
           <button
             className="btn primary"
@@ -105,11 +110,6 @@ export function PinnwandApp() {
             Leeren
           </button>
         </div>
-        {last && !solved && (
-          <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
-            {last.result === 'near' ? '≈' : '✖'} {t(`pw.${last.code}`)}
-          </p>
-        )}
         {solved && <p className="success">✔ Zugang erhalten!</p>}
       </section>
 

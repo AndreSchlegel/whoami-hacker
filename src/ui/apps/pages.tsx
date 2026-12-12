@@ -231,7 +231,7 @@ function FotoboxLogin({ navigate }: { navigate: (p: PageId) => void }) {
           </label>
           <label>
             Passwort
-            <input value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} />
+            <input value={value} maxLength={100} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} />
           </label>
           <button className="btn primary" type="submit">
             Anmelden
