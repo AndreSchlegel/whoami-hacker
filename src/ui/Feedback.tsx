@@ -4,6 +4,7 @@ import { useT } from './useT';
 import { ui } from '../logic/text';
 import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
+import { TIP_TARGET } from './Desktop';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -86,7 +87,10 @@ export function Feedback() {
 
   // Tipp am Ziel verankern: Ring am Zielelement, Tipp-Karte direkt darunter (ohne Ziel bleibt die Standardposition).
   useEffect(() => {
-    const sel = tip ? TIP_TARGETS[tip] : undefined;
+    // Desktop-Tipps auf eine App (`TIP_TARGET`) werden genauso verankert: Sonst steht der Tipp mittig oben und verdeckt
+    // Icons der zweiten Spalte (Browser-Befund B3).
+    const app = tip ? TIP_TARGET[tip as keyof typeof TIP_TARGET] : undefined;
+    const sel = tip ? (TIP_TARGETS[tip] ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
     if (!sel) {
       setAnchor(null);
       return;

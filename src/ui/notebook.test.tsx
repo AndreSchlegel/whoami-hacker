@@ -164,6 +164,12 @@ describe('Notebook-Layout (Container-Einheiten)', () => {
     expect(tip.style.left).toBe(`${240 - 10 + 12}px`);
     expect(tip).toHaveClass('side');
   });
+
+  it('Tipps über TIP_TARGET (z. B. Mission 2–4) werden ebenso verankert, nicht mittig über den Icons', async () => {
+    await playApp({ ...desktopStart(), tip: 'tip.m2.mail' });
+    expect(document.querySelector('.tip')).toHaveClass('anchored');
+    expect(document.querySelector('[data-app-icon="mail"]')).toHaveClass('tip-target');
+  });
 });
 
 // ── 5.2 Notebook-Rahmen ────────────────────────────────────────────────────
