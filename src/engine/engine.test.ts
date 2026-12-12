@@ -436,3 +436,51 @@ describe('Mission 2: Effekte', () => {
     expect(loaded.mails).toContain('auftrag');
   });
 });
+
+describe('2.3 Terminal-Ergebnis auf dem fremden Rechner', () => {
+  const story = [
+    { id: 't1', enter: [{ type: 'connect', host: 'ag-pc' }, { type: 'puzzle', id: 'process' }], until: ['process.killed:skingen'] },
+    { id: 't2', enter: [], until: ['nie'] },
+  ] as unknown as Beat[];
+  const red = createReducer(story);
+  const cmds = ['help', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill'];
+  const begin = () => ({ ...red(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), commands: cmds });
+  const term = (s: GameState, raw: string) => red(s, { type: 'terminalRun', raw, now: T });
+
+  it('cd wechselt den Ordner, Ereignisse landen als Flags', () => {
+    let s = term(begin(), 'cd Dokumente');
+    expect(s.remote?.cwd).toBe('/home/ag/Dokumente');
+    s = term(s, 'cat AG-Orga/Probleme.txt');
+    expect(s.flags).toEqual(expect.arrayContaining(['terminal:cd', 'terminal:cat', 'file.read:/home/ag/Dokumente/AG-Orga/Probleme.txt']));
+    s = term(s, 'cd ..');
+    expect(s.remote?.cwd).toBe('/home/ag');
+  });
+
+  it('kill auf das Ziel ergänzt killed und schaltet über process.killed weiter', () => {
+    const s = term(begin(), 'kill 3170');
+    expect(s.remote?.killed).toEqual(['skingen']);
+    expect(story[s.beat].id).toBe('t2');
+  });
+
+  it('Fehlversuche nur bei process.kept und path.unknown, nicht bei Sperren oder rm', () => {
+    let s = term(begin(), 'kill 117');
+    expect(s.puzzle?.fails).toBe(1);
+    s = term(s, 'cd gibtsnicht');
+    expect(s.puzzle?.fails).toBe(2);
+    s = term(s, 'cd /home/lena/privat');
+    s = term(s, 'rm -r .skingen');
+    expect(s.puzzle?.fails).toBe(2);
+    expect(s.flags).toEqual(expect.arrayContaining(['fs.denied:/home/lena/privat', 'cmd.blocked:rm']));
+    expect(s.remote?.cwd).toBe('/home/ag');
+  });
+
+  it('Grenzen: ein Ergebnis über den Grenzen aus limits.ts wird nicht übernommen', async () => {
+    const { applyRemote } = await import('./reducer');
+    const prev = { host: 'ag-pc' as const, cwd: '/home/ag', killed: [], granted: [] };
+    expect(applyRemote(prev, { ...prev, cwd: `/${'x'.repeat(LIMITS.string + 1)}` })?.cwd).toBe('/home/ag');
+    expect(applyRemote(prev, { ...prev, killed: Array.from({ length: LIMITS.items + 1 }, (_, i) => `p${i}`) })?.killed).toEqual([]);
+    // Zustimmungen kommen nie aus dem Terminal.
+    expect(applyRemote(prev, { ...prev, granted: ['/home/jonas'] })?.granted).toEqual([]);
+    expect(applyRemote(null, prev)).toBeNull();
+  });
+});

@@ -252,10 +252,10 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
       }
       case 'terminalRun': {
-        const r = runCommand(a.raw, s.terminal, s);
-        let next: GameState = { ...s, terminal: r.terminal };
+        const r = runCommand(a.raw, s.terminal, { commands: s.commands, flags: s.flags, name: s.name, style: s.settings.style, remote: s.remote });
+        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote) };
         if (r.failed) next = fail(next);
-        return r.event ? emit(next, r.event, beats, a.now) : next;
+        return r.events.reduce((acc, ev) => emit(acc, ev, beats, a.now), next);
       }
       case 'dismissTip':
         return { ...s, tip: null };

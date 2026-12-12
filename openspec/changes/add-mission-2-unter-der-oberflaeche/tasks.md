@@ -11,7 +11,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 - [x] 2.1 Effekt-Bedingung `if { flag, not }` im Reducer auswerten; Prüfung: Unit-Test in `engine.test.ts` mit Test-Story, die eine Nachricht nur mit bzw. ohne Flag sendet
 - [x] 2.2 Effekte `flag`, `connect` (setzt `remote` mit Home-Pfad) und `grant` umsetzen; Prüfung: je ein Unit-Test, inkl. „eine von zwei Wegen erfüllt `until` über `flag`“
-- [ ] 2.3 Reducer-Aktionen für das Terminal-Ergebnis auf dem fremden Rechner (neuer `cwd`, `killed` ergänzen) umsetzen, mit Grenzen aus `limits.ts`; Prüfung: Unit-Tests für Wechsel, Kill, Grenzwerte
+- [x] 2.3 Reducer-Aktionen für das Terminal-Ergebnis auf dem fremden Rechner (neuer `cwd`, `killed` ergänzen) umsetzen, mit Grenzen aus `limits.ts`; Prüfung: Unit-Tests für Wechsel, Kill, Grenzwerte
 - [x] 2.4 `message.from` durchreichen und im Spielstand speichern; Prüfung: Unit-Test, dass Absender:in nach Speichern und Laden erhalten bleibt
 - [x] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
 - [x] 2.6 Spielstand v7: Migration v6→v7 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV6.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`, mit Notebook-Einstellungen; `saveV5.ts` existiert bereits) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
@@ -23,15 +23,15 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 - [x] 3.1 `fs.ts`: Pfad auflösen (relativ, absolut, `..`, `~`, Groß-/Kleinschreibung, `/` am Ende), auflisten mit/ohne versteckte, lesen, Sperre gegen `granted`; Prüfung: Unit-Tests mit kleinem Test-Baum, darunter `cd ..` aus `~/Dokumente`, `cd DOKUMENTE/`, gesperrter Ordner vor/nach Zustimmung
 - [x] 3.2 `fs.ts`: Namensvorschlag per Levenshtein und Pfad-Vervollständigung (eindeutig → ergänzen, mehrdeutig → Liste); Prüfung: Unit-Tests `dokumnete` → `Dokumente`, `Dok`+Tab, `.`+Tab mit zwei Treffern
-- [ ] 3.3 `processes.ts`: sichtbare Prozesse je Stil (6/10/12), `kill`-Entscheidung (Ziel, geschützt, harmlos, unbekannt), CPU-Summe aus `killed`; Prüfung: Unit-Tests je Fall und Stilwechsel mit gleichbleibenden PIDs
-- [ ] 3.4 Terminal auf Befehlstabelle umbauen, ohne Verhalten von `help`, `whoami`, `clear` zu ändern; Prüfung: bestehende Terminal-Tests in `logic.test.ts` unverändert grün
-- [ ] 3.5 Befehle `pwd`, `ls`, `ls -a`, `cd`, `cat` mit Ereignissen `terminal:ls-a`, `file.read:<pfad>`, `fs.denied:<pfad>`, `path.unknown` und Meldungen „Ordner statt Datei“ und „unbekannte Option“; Prüfung: Unit-Tests je Befehl und Ereignis, inkl. „gesperrter Ordner zählt nicht als Fehlversuch“
-- [ ] 3.6 `ps` und `kill` mit Ereignissen `process.killed:<id>` und `process.kept:<id>` und Hinweis bei unbekannter PID; Prüfung: Unit-Tests für Ziel, `desktop`, echten `systemhelper`, `kill 9999` sowie `kill 3170` vor der Freischaltung (freundliche Meldung, nichts angehalten, kein Fehlversuch)
-- [ ] 3.7 Gesperrte Befehle (`rm`) ohne „Meintest du …?“ und ohne Fehlversuch (`cmd.blocked:rm`) sowie Meldung „brauchst du gerade noch nicht“ für spielbekannte, noch nicht freigeschaltete Befehle; Prüfung: Unit-Tests `rm -r .skingen`, `ls` vor dem Auftrag, `ps | grep helper` vor Beat 6
-- [ ] 3.8 `help <befehl>` mit Erklärsatz und Beispiel; Prüfung: Unit-Test `help ls` nennt `-a`
-- [ ] 3.9 `grep <muster> <datei>` und `<befehl> | grep <muster>` (Groß-/Kleinschreibung egal, Kopfzeile bei `ps` bleibt), Ablehnung anderer Befehle hinter `|`, Ereignis `grep.match`; Prüfung: Unit-Tests `ps | grep helper`, `ps | cat`, `grep skingen .einstellungen/autostart.txt`
-- [ ] 3.10 Ausgaben über 20 Zeilen kürzen mit Hinweis; Dateizeilen als `file.line`-Verweis statt Klartext speichern; Prüfung: Unit-Tests für Kürzung und dafür, dass `TermLine`s keine Dateitexte enthalten
-- [ ] 3.11 Prompt-Text aus Name, Host und Pfad (`name@ag-pc:~/Dokumente$`); Prüfung: Unit-Tests für Home, Unterordner, ohne Verbindung (`neon`)
+- [x] 3.3 `processes.ts`: sichtbare Prozesse je Stil (6/10/12), `kill`-Entscheidung (Ziel, geschützt, harmlos, unbekannt), CPU-Summe aus `killed`; Prüfung: Unit-Tests je Fall und Stilwechsel mit gleichbleibenden PIDs
+- [x] 3.4 Terminal auf Befehlstabelle umbauen, ohne Verhalten von `help`, `whoami`, `clear` zu ändern; Prüfung: bestehende Terminal-Tests in `logic.test.ts` unverändert grün
+- [x] 3.5 Befehle `pwd`, `ls`, `ls -a`, `cd`, `cat` mit Ereignissen `terminal:ls-a`, `file.read:<pfad>`, `fs.denied:<pfad>`, `path.unknown` und Meldungen „Ordner statt Datei“ und „unbekannte Option“; Prüfung: Unit-Tests je Befehl und Ereignis, inkl. „gesperrter Ordner zählt nicht als Fehlversuch“
+- [x] 3.6 `ps` und `kill` mit Ereignissen `process.killed:<id>` und `process.kept:<id>` und Hinweis bei unbekannter PID; Prüfung: Unit-Tests für Ziel, `desktop`, echten `systemhelper`, `kill 9999` sowie `kill 3170` vor der Freischaltung (freundliche Meldung, nichts angehalten, kein Fehlversuch)
+- [x] 3.7 Gesperrte Befehle (`rm`) ohne „Meintest du …?“ und ohne Fehlversuch (`cmd.blocked:rm`) sowie Meldung „brauchst du gerade noch nicht“ für spielbekannte, noch nicht freigeschaltete Befehle; Prüfung: Unit-Tests `rm -r .skingen`, `ls` vor dem Auftrag, `ps | grep helper` vor Beat 6
+- [x] 3.8 `help <befehl>` mit Erklärsatz und Beispiel; Prüfung: Unit-Test `help ls` nennt `-a`
+- [x] 3.9 `grep <muster> <datei>` und `<befehl> | grep <muster>` (Groß-/Kleinschreibung egal, Kopfzeile bei `ps` bleibt), Ablehnung anderer Befehle hinter `|`, Ereignis `grep.match`; Prüfung: Unit-Tests `ps | grep helper`, `ps | cat`, `grep skingen .einstellungen/autostart.txt`
+- [x] 3.10 Ausgaben über 20 Zeilen kürzen mit Hinweis; Dateizeilen als `file.line`-Verweis statt Klartext speichern; Prüfung: Unit-Tests für Kürzung und dafür, dass `TermLine`s keine Dateitexte enthalten
+- [x] 3.11 Prompt-Text aus Name, Host und Pfad (`name@ag-pc:~/Dokumente$`); Prüfung: Unit-Tests für Home, Unterordner, ohne Verbindung (`neon`)
 
 ## 4. Inhalte (`src/content/de`)
 
