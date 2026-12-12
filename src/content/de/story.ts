@@ -101,6 +101,8 @@ export const BEATS: Beat[] = [
       { type: 'unlockApp', app: 'chat' },
       { type: 'unlockPage', page: 'fotobox-mika' },
       { type: 'unlockPage', page: 'fotobox-login' },
+      // Prüfweg aus dem Einstieg beim Direkteinstieg (Teamseite); im normalen Spiel schon seit p2-phone frei (idempotent).
+      { type: 'unlockPage', page: 'neon-team' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m1.start' },
       { type: 'puzzle', id: 'profile' },
     ],

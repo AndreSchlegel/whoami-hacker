@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from './de/missions';
+import { TEAM } from './de/world';
 import { BEATS } from './de/story';
 import { buildStartState, findSolutionLeaks } from '../logic/missionStart';
 import { missingMissionEntries, selectableMissions } from '../logic/missions';
@@ -50,6 +51,20 @@ describe('6.1 Lösungsdaten-Test über alle Missionen mit Startprofil', () => {
     }
   });
 
+  it.each(withProfile.map(([m, i]) => [m.id, m, i] as const))('%s: auch nach dem ersten Beat (startMission) ohne Lösungen der Vormissionen', (id, m, i) => {
+    const s = reducer(initialState(), { type: 'startMission', mission: id, settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: T });
+    expect(BEATS[s.beat].id).toBe(m.firstBeat);
+    expect(findSolutionLeaks(s, earlierMarkers(MISSIONS, i))).toEqual([]);
+  });
+
+  it.each(withProfile.map(([m, i]) => [m.id, m, i] as const))('%s: bis zum ersten Rätsel nur bewusst freigeschaltete Weltdaten', (id, _m, i) => {
+    let s = reducer(initialState(), { type: 'startMission', mission: id, settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: T });
+    s = (TO_FIRST_PUZZLE[id] ?? []).reduce<GameState>((acc, event) => reducer(acc, { type: 'emit', event, now: T } as Action), s);
+    const allowed = DELIBERATELY_VISIBLE[id] ?? [];
+    const markers = earlierMarkers(MISSIONS, i).filter((x) => !allowed.includes(x));
+    expect(findSolutionLeaks(s, markers)).toEqual([]);
+  });
+
   it('Vorlage Mission 2 (D6) ist sauber: kein Prüfcode, kein „Krümel“, kein „2014“', () => {
     const s = buildStartState(M2_TEMPLATE, DEFAULT_SETTINGS, 'Nova-Fuchs');
     expectCleanStart(s, MISSIONS.flatMap((m) => m.solutionMarkers), 'm2-Vorlage');
@@ -74,6 +89,15 @@ describe('6.1 Lösungsdaten-Test über alle Missionen mit Startprofil', () => {
     expect(findSolutionLeaks(buildStartState(wrong, DEFAULT_SETTINGS, 'x'), earlierMarkers(MISSIONS, 1)).length).toBeGreaterThan(0);
   });
 });
+
+/**
+ * Bewusste Ausnahmen (F4: Prüfcodes sind Weltdaten, sichtbar ab Freischaltung durch ihre Mission):
+ * - m1: Nyx' Prüfcode. `m3-profile` schaltet die Teamseite `neon-team` frei (Prüfweg aus dem Einstieg), und das
+ *   Chatprofil von Nyx zeigt den Code, sobald Nyx schreibt. Der Code des Fake-Kontakts bleibt verborgen.
+ */
+const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
+  m1: [TEAM[0].code],
+};
 
 /**
  * Test-Ereignisse je Mission bis zum ersten Rätsel. Eine neue auswählbare Mission ohne Eintrag lässt den Test
@@ -108,6 +132,13 @@ describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
     expect(s.beat).toBeGreaterThan(firstBeat);
     expect(s.puzzle, `${id}: erstes Rätsel`).not.toBeNull();
     expect(s.overlay).toBeNull();
+  });
+
+  it('Mission 1: Der Prüfweg aus dem Einstieg ist machbar (Teamseite im Browser, sobald Nyx schreibt)', () => {
+    let s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
+    s = reducer(s, { type: 'emit', event: 'mail.action:auftrag', now: T });
+    expect(s.pages).toContain('neon-team');
+    expect(s.apps).toContain('browser');
   });
 
   it('Mission 1: Startzustand mit Rang Signal, Desktop und Kodex im Handbuch', () => {
