@@ -40,7 +40,8 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
 | Developer A (Engine) | – | – | Export-Kompression (3.388 → 1.090 Zeichen), Terminal-Verlauf, `loadRejected` gemergt |
-| UX | `design/skiplink-fokus-audit` | `src/ui/**` (ohne Terminal.tsx), `styles.css` | Skip-Link, Sicherungs-Hinweis, Tastatur-Audit – in Arbeit |
+| UX | – | – | Skip-Link, Sicherungs-Hinweis, Tastatur-Audit gemergt |
+| QA | – | nur lesend | Abnahme Task 12.1 (nur Tastatur) als Nächstes |
 | Developer B (Inhalte) | – | – | M4–M7, E1–E8, R6 gemergt |
 
 ## Zwischenstand
@@ -51,3 +52,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-12: `claude/persistenz-basis-a82319` (M1, M2) und `claude/desktop-fokus-9333d2` (M3) nach Review gemergt; 160 Tests grün, Browser-Check (Fokus bei Mausklick, Escape, Fokus-Rückgabe) ok.
 - 2026-12-12: `claude/inhalte-jugendschutz-793452` nach Code- und Didaktik-Review gemergt (175 Tests); Domain `neon-kollektiv.example`; KONZEPT und OpenSpec-Design an E1–E8 angeglichen. Offen vor Veröffentlichung: Impressum und Datenschutzerklärung.
 - 2026-12-12: `claude/export-terminal-c95d7c` nach Review gemergt (194 Tests): Export-Format 2 mit deflate-raw, Zip-Bomben-Schutz, Terminal-Verlauf (Speicherversion 4).
+- 2026-12-12: `claude/skiplink-fokus-audit-8d8d7a` nach Review gemergt (203 Tests); Browser-Check Skip-Link/Fokusring ok. Nächster Schritt: QA-Abnahme Task 12.1, danach `add-prolog-mission-1` archivieren und Mission 2 vorschlagen.
