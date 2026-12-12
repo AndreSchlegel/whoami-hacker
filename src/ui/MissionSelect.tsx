@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { useGame } from '../engine/GameContext';
+import type { MissionDef } from '../engine/types';
+import { BEATS } from '../content/de/story';
+import { MISSIONS } from '../content/de/missions';
+import { selectableMissions } from '../logic/missions';
+import { ui } from '../logic/text';
+import { ConfirmReplace } from './StartScreen';
+
+/**
+ * Missionsauswahl (Capability `mission-select`): alle Missionen mit vorhandenen Story-Schritten in Story-Reihenfolge,
+ * mit neutralem Hinweis zur Reihenfolge. Mit Spielstand wird vor dem Start bestätigt.
+ */
+export function MissionSelect({ onPick, onBack }: { onPick: (m: MissionDef) => void; onBack: () => void }) {
+  const { state } = useGame();
+  const hasSave = state.beat >= 0;
+  const [pending, setPending] = useState<MissionDef | null>(null);
+  const missions = selectableMissions(MISSIONS, BEATS);
+
+  return (
+    <section className="setup mission-select">
+      <h1>{ui('select.title')}</h1>
+      <p className="tip-box">{ui('select.hint')}</p>
+      <ul className="mission-list" aria-label={ui('select.list')}>
+        {missions.map((m) => (
+          <li key={m.id}>
+            <button className="mission-item" onClick={() => (hasSave ? setPending(m) : onPick(m))}>
+              <strong>{ui(m.title)}</strong>
+              <span>{ui(m.teaser)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button className="btn" onClick={onBack}>
+        {ui('select.back')}
+      </button>
+      {pending && (
+        <ConfirmReplace
+          title={ui('select.confirm.title')}
+          yesLabel={ui('select.confirm.yes')}
+          onYes={() => onPick(pending)}
+          onCancel={() => setPending(null)}
+        />
+      )}
+    </section>
+  );
+}

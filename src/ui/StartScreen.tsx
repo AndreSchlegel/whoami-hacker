@@ -7,7 +7,27 @@ import { Modal } from './Modal';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 
-export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
+/**
+ * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
+ * Export-Code. Startfokus auf „Abbrechen“; Abbrechen lässt den Spielstand unverändert.
+ */
+export function ConfirmReplace({ title, yesLabel, onYes, onCancel }: { title: string; yesLabel: string; onYes: () => void; onCancel: () => void }) {
+  return (
+    <Modal title={title} onClose={onCancel}>
+      <p>{ui('start.confirm.text')}</p>
+      <div className="row">
+        <button className="btn primary" onClick={onYes}>
+          {yesLabel}
+        </button>
+        <button className="btn" data-autofocus onClick={onCancel}>
+          {ui('common.cancel')}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function StartScreen({ onNew, onContinue, onSelect }: { onNew: () => void; onContinue: () => void; onSelect: () => void }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
   const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia'>('none');
@@ -75,33 +95,29 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
         <button className="btn" onClick={() => setPanel('code')}>
           {ui('start.loadCode')}
         </button>
-        <button
-          ref={encButton}
-          className="btn"
-          onClick={() => {
-            setBackFromEncyclopedia(false);
-            setPanel('encyclopedia');
-          }}
-        >
-          {ui('enc.start')}
-        </button>
+        {/* Zweitrangig: Missionsauswahl und Lexikon nebeneinander, kleiner als die Hauptknöpfe. */}
+        <div className="start-secondary">
+          <button className="btn" onClick={onSelect}>
+            {ui('start.missions')}
+          </button>
+          <button
+            ref={encButton}
+            className="btn"
+            onClick={() => {
+              setBackFromEncyclopedia(false);
+              setPanel('encyclopedia');
+            }}
+          >
+            {ui('enc.start')}
+          </button>
+        </div>
         <button className="btn link" onClick={() => setPanel('adults')}>
           {ui('start.adults')}
         </button>
       </nav>
 
       {panel === 'confirm' && (
-        <Modal title={ui('start.confirm.title')} onClose={() => setPanel('none')}>
-          <p>{ui('start.confirm.text')}</p>
-          <div className="row">
-            <button className="btn primary" onClick={onNew}>
-              {ui('start.confirm.yes')}
-            </button>
-            <button className="btn" data-autofocus onClick={() => setPanel('none')}>
-              {ui('common.cancel')}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmReplace title={ui('start.confirm.title')} yesLabel={ui('start.confirm.yes')} onYes={onNew} onCancel={() => setPanel('none')} />
       )}
 
       {panel === 'code' && (

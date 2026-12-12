@@ -115,7 +115,7 @@ describe('Tastatur-Hilfen', () => {
     const user = userEvent.setup();
     render(
       <GameProvider>
-        <StartScreen onNew={() => {}} onContinue={() => {}} />
+        <StartScreen onNew={() => {}} onContinue={() => {}} onSelect={() => {}} />
       </GameProvider>,
     );
     expect(screen.getByText(/Spielstand konnte nicht geladen werden/)).toBeTruthy();

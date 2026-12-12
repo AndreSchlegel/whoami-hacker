@@ -4,7 +4,11 @@ import type { Settings } from '../engine/types';
 import { StyleFields, DisplayFields } from './Settings';
 import { ui } from '../logic/text';
 
-export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+/**
+ * Stil und Darstellung wählen. Ohne `onStart` beginnt danach das neue Spiel (Prolog); mit `onStart` (Direkteinstieg)
+ * gehen die Einstellungen an den nächsten Schritt, und der Spielstand bleibt bis zum Missionsstart unverändert.
+ */
+export function SetupScreen({ onDone, onBack, onStart }: { onDone: () => void; onBack: () => void; onStart?: (settings: Settings) => void }) {
   const { act } = useGame();
   const [settings, setSettings] = useState<Settings>(() => ({ ...defaultSettings(), style: 'admin' }));
   const update = (s: Partial<Settings>) => setSettings((prev) => ({ ...prev, ...s }));
@@ -19,11 +23,12 @@ export function SetupScreen({ onDone, onBack }: { onDone: () => void; onBack: ()
         <button
           className="btn primary"
           onClick={() => {
+            if (onStart) return onStart(settings);
             act({ type: 'newGame', settings });
             onDone();
           }}
         >
-          {ui('setup.go')}
+          {onStart ? ui('common.next') : ui('setup.go')}
         </button>
         <button className="btn" onClick={onBack}>
           {ui('common.back')}

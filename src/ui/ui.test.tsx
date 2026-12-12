@@ -43,6 +43,7 @@ describe('Startbildschirm', () => {
     expect(screen.queryByRole('button', { name: 'Weiterspielen' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Code laden' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mission wählen' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lexikon' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Für Erwachsene' })).toBeInTheDocument();
   });
@@ -79,6 +80,114 @@ describe('Startbildschirm', () => {
     await user.click(screen.getByRole('button', { name: 'Laden' }));
     expect(screen.getByRole('alert')).toHaveTextContent('nicht gelesen');
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+  });
+});
+
+describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
+  it('zeigt Prolog und Mission 1 mit Titel und Satz, Hinweis zur Reihenfolge, ohne Mission 2', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Mission wählen' })).toBeInTheDocument();
+    expect(screen.getByText(/zum Nacheinander-Spielen gedacht/)).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Missionen' });
+    const items = within(list).getAllByRole('button');
+    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual(['Prolog: Die Nachricht', 'Mission 1: Der Test']);
+    for (const b of items) expect(b.querySelector('span')?.textContent?.length).toBeGreaterThan(10);
+    expect(list).not.toHaveTextContent(/Mission 2/);
+    await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
+    expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
+  });
+
+  it('Abbruch der Bestätigung lässt den Spielstand unverändert, „Weiterspielen“ führt dorthin zurück', async () => {
+    saveLocal(missionStart());
+    const { user } = setup(<App />);
+    // Erst nach dem Laden lesen: Beim Laden wird der Stand mit frischer Rätselzeit gespeichert.
+    const before = localStorage.getItem(STORAGE_KEY);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Mission starten?' });
+    expect(dialog).toHaveTextContent(/Export-Code/);
+    expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus();
+    await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+    await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    expect(screen.getByRole('button', { name: /^Browser/ })).toBeInTheDocument();
+    expect(saved().clues).toEqual(missionStart().clues);
+    expect(saved().flags).toContain('mail.action:auftrag');
+  });
+
+  it('Prolog gewählt: Start wie „Neues Spiel“, ohne zusätzlichen Einstieg', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Prolog: Die Nachricht/ }));
+    await user.click(screen.getByRole('button', { name: /Los geht/ }));
+    expect(screen.queryByText(/Ich nehme den Kodex an/)).toBeNull();
+    expect(await screen.findByRole('button', { name: /Nachricht von Ayla öffnen/ })).toBeInTheDocument();
+    expect(saved().beat).toBe(0);
+    expect(saved().flags).not.toContain('start.direct');
+  });
+
+  it('Mission 1 direkt: Stil, Einstieg mit Kodex-Annahme, Hackername, dann der erste Story-Schritt', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    // Stil und Darstellung wie bei „Neues Spiel“; der Spielstand entsteht erst am Ende.
+    await user.click(screen.getByRole('radio', { name: /root/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    // Einstieg: Fiktion, fünf Kodex-Punkte, Vertrauen mit Prüfweg über die Teamseite, ohne Prüfcode.
+    const intro = screen.getByRole('heading', { level: 1, name: 'Bevor es losgeht' }).closest('section')!;
+    expect(intro).toHaveTextContent('NEON, Nyx und alle Figuren in diesem Spiel sind erfunden.');
+    expect(within(intro).getAllByRole('listitem')).toHaveLength(5);
+    expect(intro).toHaveTextContent('Wir hacken nur mit Erlaubnis.');
+    expect(intro).toHaveTextContent(/auch Nyx nicht/);
+    expect(intro).toHaveTextContent(/NEON-Teamseite/);
+    expect(intro).toHaveTextContent(/erwachsene Person/);
+    expect(intro).toHaveTextContent(/Rang Signal/);
+    expect(intro.textContent).not.toMatch(/NX-\d/);
+    // Kein Weiter ohne Annahme: Es gibt nur „Ich nehme den Kodex an“ und „Zurück“.
+    expect(within(intro).getAllByRole('button').map((b) => b.textContent)).toEqual(['Ich nehme den Kodex an', 'Zurück']);
+    expect(screen.queryByLabelText(/Hackername/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    // Hackername nach denselben Regeln wie im Prolog.
+    const input = screen.getByLabelText(/Hackername/);
+    expect(input).toHaveFocus();
+    expect(screen.getByText(/Benutze nicht deinen echten Namen/)).toBeInTheDocument();
+    await user.type(input, 'ab');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('3–16 Zeichen');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Vorschlag/ }));
+    expect((input as HTMLInputElement).value).toMatch(/^[A-Za-zÄÖÜäöüß_-]{3,16}$/);
+    await user.clear(input);
+    await user.type(input, 'Nova-Fuchs');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    // Mission 1 beginnt mit ihrem ersten Story-Schritt auf dem Desktop.
+    expect(await screen.findByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rang: Signal – alle Ränge ansehen' })).toBeInTheDocument();
+    const s = saved();
+    expect(s.name).toBe('Nova-Fuchs');
+    expect(s.settings.style).toBe('root');
+    expect(s.handbook).toEqual(['kodex', 'fake-kontakte']);
+    expect(s.newHandbook).toEqual([]);
+    expect(s.flags).toEqual(expect.arrayContaining(['start.direct', 'start.direct:m1']));
+  });
+
+  it('Prolog: das Namens-Overlay verhält sich unverändert', async () => {
+    const s = atNyx();
+    const { user } = setup(<Overlays />, { ...s, name: null, overlay: 'name', beat: 2, flags: s.flags.filter((f) => f !== 'name.chosen') });
+    const dialog = screen.getByRole('dialog', { name: /Wie sollen wir dich nennen/ });
+    const input = within(dialog).getByLabelText(/Hackername/);
+    expect(input).toHaveFocus();
+    await user.type(input, 'x');
+    await user.click(within(dialog).getByRole('button', { name: 'Kontakt aufnehmen' }));
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+    await user.clear(input);
+    await user.type(input, 'Nova-Fuchs');
+    await user.click(within(dialog).getByRole('button', { name: 'Kontakt aufnehmen' }));
+    expect(saved().name).toBe('Nova-Fuchs');
   });
 });
 
