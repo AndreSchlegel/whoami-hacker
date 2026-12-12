@@ -82,7 +82,12 @@ export function Phone() {
           {notifyConv && lastMsg ? ui('phone.newMessage', { name: PROFILES[notifyConv].name }) : ''}
         </div>
         {notifyConv && lastMsg && (
-          <button ref={notifRef} className="notification" aria-label={ui('phone.openMessage', { name: PROFILES[notifyConv].name })} onClick={openNotification}>
+          <button
+            ref={notifRef}
+            className="notification attn"
+            aria-label={`${ui('phone.openMessage', { name: PROFILES[notifyConv].name })}, ${ui('common.new')}`}
+            onClick={openNotification}
+          >
             <strong>{PROFILES[notifyConv].name}</strong>
             <span className="notification-text">{t(lastMsg.textId)}</span>
           </button>
@@ -91,7 +96,7 @@ export function Phone() {
           {view.app === 'home' && (
             <div className="phone-home">
               {PHONE_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
-                <button key={a.id} className="phone-icon" onClick={() => open(a.id)}>
+                <button key={a.id} className={`phone-icon ${state.newApps.includes(a.id) ? 'attn' : ''}`} onClick={() => open(a.id)}>
                   <span className="icon" aria-hidden="true">
                     {a.icon}
                   </span>

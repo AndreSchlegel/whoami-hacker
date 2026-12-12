@@ -80,7 +80,10 @@ export function HandbookApp() {
               <ul>
                 {unlocked.map((e) => (
                   <li key={e.id}>
-                    <button className={`mail-item ${e.id === openId ? 'active' : ''}`} onClick={() => openEntry(e.id)}>
+                    <button
+                      className={`mail-item ${e.id === openId ? 'active' : ''} ${state.newHandbook.includes(e.id) ? 'attn' : ''}`}
+                      onClick={() => openEntry(e.id)}
+                    >
                       {e.title}
                       {state.newHandbook.includes(e.id) && <span className="badge">{ui('common.newBig')}</span>}
                     </button>

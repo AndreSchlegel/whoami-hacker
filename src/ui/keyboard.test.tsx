@@ -181,6 +181,25 @@ describe('Tastatur-Hilfen', () => {
     await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(false));
   });
 
+  it('Tipp und neue App am Mail-Symbol: genau ein Rahmen; nach dem Tipp bleibt der Rahmen für „neu“', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={desktopStart()}>
+        <Desktop />
+        <Feedback />
+      </GameProvider>,
+    );
+    const icon = document.querySelector('[data-app-icon="mail"]')!;
+    await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(true));
+    expect(icon).toHaveClass('attn');
+    // Ein Rahmen: nur das Symbol selbst trägt die Hervorhebung, kein Kind und kein zweites Element.
+    expect(icon.querySelectorAll('.attn, .tip-target')).toHaveLength(0);
+    expect(document.querySelectorAll('.tip-target')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(false));
+    expect(icon).toHaveClass('attn');
+  });
+
   it('Lexikon nur mit Tastatur: suchen, Artikel öffnen, Vertiefung aufklappen, Link-Hinweis abbrechen/bestätigen, zurück', async () => {
     const user = userEvent.setup();
     render(

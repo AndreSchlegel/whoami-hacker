@@ -112,7 +112,7 @@ export function Desktop() {
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
-              className="desktop-icon"
+              className={`desktop-icon ${state.newApps.includes(a.id) ? 'attn' : ''}`}
               data-app-icon={a.id}
               aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
                 .filter(Boolean)

@@ -176,6 +176,52 @@ describe('Smartphone', () => {
   });
 });
 
+describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
+  it('erste Benachrichtigung im Prolog trägt den Rahmen und hat den Fokus', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    await user.click(screen.getByRole('button', { name: /Los geht/ }));
+    const note = await screen.findByRole('button', { name: /Nachricht von Ayla öffnen, neu/ });
+    expect(note).toHaveClass('attn');
+    expect(note).toHaveFocus();
+  });
+
+  it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
+    const s = missionStart();
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'] });
+    const icon = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+    expect(icon).toHaveClass('attn');
+    expect(within(icon).getByText('Neu')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Mail/ })).not.toHaveClass('attn');
+    await user.click(icon);
+    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Pinnwand' });
+    expect(after).not.toHaveClass('attn');
+    expect(within(after).queryByText('Neu')).toBeNull();
+  });
+
+  it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {
+    const s = atNyx();
+    const { user } = setup(<Phone />, { ...s, unread: [], newApps: ['neon'] });
+    const neon = screen.getByRole('button', { name: /^NEON/ });
+    expect(neon).toHaveClass('attn');
+    expect(neon).toHaveAccessibleName(/neu/);
+    await user.click(neon);
+    await user.click(screen.getByRole('button', { name: 'Startbildschirm' }));
+    expect(screen.getByRole('button', { name: /^NEON/ })).not.toHaveClass('attn');
+  });
+
+  it('neuer Handbuch-Eintrag: Rahmen und „Neu“ bis zum Öffnen', async () => {
+    const { user } = setup(<HandbookApp />, { ...afterHack(), newHandbook: ['osint'] });
+    const entry = screen.getByRole('button', { name: /OSINT.*Neu/ });
+    expect(entry).toHaveClass('attn');
+    await user.click(entry);
+    const opened = screen.getByRole('button', { name: /OSINT/ });
+    expect(opened).not.toHaveClass('attn');
+    expect(within(opened).queryByText('Neu')).toBeNull();
+    expect(screen.getByRole('button', { name: /Passwörter/ })).not.toHaveClass('attn');
+  });
+});
+
 describe('Desktop und Fenster', () => {
   it('zeigt nur freigeschaltete Apps, „Neu“ verschwindet nach dem Öffnen', async () => {
     const { user } = setup(<Desktop />, desktopStart());
