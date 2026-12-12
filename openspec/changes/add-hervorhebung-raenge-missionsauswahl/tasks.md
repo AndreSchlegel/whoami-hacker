@@ -41,9 +41,9 @@ Voraussetzungen: Alle Fragen F1–F6 sind entschieden (design.md, „Entschieden
 
 ## 6. Integration (nur Prüfungen)
 
-- [ ] 6.1 Generischer Lösungsdaten-Test über alle Missionen in `MISSIONS` mit Startprofil: `findSolutionLeaks(buildStartState(…), Marker aller Vormissionen)` ist leer; dazu Pinnwand, Chat, Mails, Versuche, `chosen` und Terminal-Verlauf leer; Prüfung: `npm test` grün; ein absichtlich falsches Testprofil (z. B. mit Werkstatt) lässt ihn fehlschlagen
-- [ ] 6.2 Je auswählbare Mission: Direkteinstieg und mit Test-Ereignissen bis zum ersten Rätsel ohne Hänger, ohne Hervorhebung von Elementen des Startprofils; Prüfung: Integrationstest grün für Prolog und Mission 1
-- [ ] 6.3 Abdeckungstest: Jeder Beat-Präfix `m<n>-` in `BEATS` hat einen Eintrag in `MISSIONS` (schlägt fehl, sobald Mission-2-Beats ohne Startprofil ankommen); Prüfung: Test grün auf dem aktuellen Stand und rot mit einer Test-Story, die `m2-x` ohne Eintrag enthält
+- [x] 6.1 Generischer Lösungsdaten-Test über alle Missionen in `MISSIONS` mit Startprofil: `findSolutionLeaks(buildStartState(…), Marker aller Vormissionen)` ist leer; dazu Pinnwand, Chat, Mails, Versuche, `chosen` und Terminal-Verlauf leer; Prüfung: `npm test` grün; ein absichtlich falsches Testprofil (z. B. mit Werkstatt) lässt ihn fehlschlagen
+- [x] 6.2 Je auswählbare Mission: Direkteinstieg und mit Test-Ereignissen bis zum ersten Rätsel ohne Hänger, ohne Hervorhebung von Elementen des Startprofils; Prüfung: Integrationstest grün für Prolog und Mission 1
+- [x] 6.3 Abdeckungstest: Jeder Beat-Präfix `m<n>-` in `BEATS` hat einen Eintrag in `MISSIONS` (schlägt fehl, sobald Mission-2-Beats ohne Startprofil ankommen); Prüfung: Test grün auf dem aktuellen Stand und rot mit einer Test-Story, die `m2-x` ohne Eintrag enthält
 - [ ] 6.4 Sichtprüfung im Browser (Preview): erste Benachrichtigung im Prolog, neue App, neue Chat-Nachricht, Rangübersicht und Missionsauswahl jeweils mit Effekten an und aus sowie mit emulierter Einstellung „Bewegung reduzieren“; Prüfung: Screenshots im PR, keine Konsolenfehler
 - [ ] 6.5 Gesamtprüfung: `npm run lint`, `npm run build`, `npm test` grün; `openspec validate add-hervorhebung-raenge-missionsauswahl --strict` grün
 
