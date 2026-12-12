@@ -11,6 +11,10 @@ Das Spiel SHALL einen Wechsel des Spielstils einmalig anbieten, wenn jemand fest
 - **WHEN** eine Spieler:in im Stil admin alle drei Hinweisstufen angefordert hat
 - **THEN** erscheint das Angebot, falls es noch nicht gemacht wurde
 
+#### Scenario: Angebot bleibt bis zur Antwort
+- **WHEN** das Angebot erscheint, während das Hilfe-Panel offen ist, oder die Spieler:in das Panel schließt, ohne zu antworten
+- **THEN** bleibt das Angebot sichtbar und gilt erst nach einer Antwort (Wechseln, Ablehnen oder Escape) als gemacht
+
 #### Scenario: Ablehnen
 - **WHEN** die Spieler:in das Angebot ablehnt
 - **THEN** bleibt der Stil unverändert

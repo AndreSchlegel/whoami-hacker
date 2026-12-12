@@ -16,6 +16,10 @@ Das Spiel SHALL Spielstände, die in entfallenen Beats oder Overlays des alten M
 - **WHEN** ein Stand der Version 4 mit offenem Export-Overlay geladen wird
 - **THEN** zeigt das Spiel das Abschluss-Overlay, und Schließen führt in den Endzustand
 
-#### Scenario: Stand im alten Ende
-- **WHEN** ein Stand der Version 4 im Beat `ende` geladen wird
+#### Scenario: Stand im alten Ende mit offenem Overlay
+- **WHEN** ein Stand der Version 4 im Beat `ende` mit offenem Ende-Overlay geladen wird
+- **THEN** zeigt das Spiel das Abschluss-Overlay einmal (mit Export-Code), und Schließen führt in den Endzustand
+
+#### Scenario: Stand im alten Ende ohne Overlay
+- **WHEN** ein Stand der Version 4 im Beat `ende` ohne offenes Overlay geladen wird
 - **THEN** wird er ohne Overlay im letzten Beat von Mission 1 geladen

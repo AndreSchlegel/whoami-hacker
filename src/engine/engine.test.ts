@@ -1,3 +1,4 @@
+import { LIMITS } from './limits';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
 import type { Beat, ChoiceId, GameState } from './types';
 import { BEATS } from '../content/de/story';
@@ -99,6 +100,20 @@ describe('Story-Engine', () => {
     s = run(s, { type: 'attemptPassword', candidate: 'Pizza', now: T }, { type: 'attemptPassword', candidate: 'Pizza', now: T });
     expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'repeat']);
     expect(s.puzzle?.fails).toBe(1);
+  });
+
+  it('hält Platz für den Stilwechsel-Merker, auch wenn die Flags voll sind', () => {
+    let s = start();
+    const fill = Array.from({ length: LIMITS.items }, (_, i) => `x${i}`);
+    s = run({ ...s, flags: fill }, { type: 'emit', event: 'neu', now: T });
+    // Gewöhnliche Ereignisse füllen die Liste nie ganz auf …
+    expect(s.flags.length).toBeLessThanOrEqual(LIMITS.items);
+    s = run({ ...s, flags: fill.slice(0, LIMITS.items - 3) }, { type: 'emit', event: 'neu', now: T });
+    expect(s.flags).not.toContain('neu');
+    // … sodass der Merker immer hineinpasst.
+    s = run(s, { type: 'styleSuggested' });
+    expect(s.flags).toContain('style.suggested:admin');
+    expect(s.flags.length).toBeLessThanOrEqual(LIMITS.items);
   });
 
   it('setzt Hinweisstufen und Angebote', () => {

@@ -64,6 +64,9 @@ export type Action =
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
+/** Plätze am Ende der Flag-Liste, die nur die Stilwechsel-Merker nutzen dürfen (`style.suggested:<stil>`). */
+const RESERVED_FLAGS = 3;
+
 const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list : [...list, item]);
 
 function applyEffect(s: GameState, e: Effect, now: number): GameState {
@@ -131,7 +134,7 @@ export function advance(s: GameState, beats: Beat[], now: number): GameState {
 
 function emit(s: GameState, event: string, beats: Beat[], now: number): GameState {
   // Flags sind begrenzt, damit der Stand sich immer wieder laden lässt; die Ereignis-Wirkungen laufen trotzdem.
-  const storable = event.length <= LIMITS.string && (s.flags.length < LIMITS.items || s.flags.includes(event));
+  const storable = event.length <= LIMITS.string && (s.flags.length < LIMITS.items - RESERVED_FLAGS || s.flags.includes(event));
   let state: GameState = { ...s, flags: storable ? addUnique(s.flags, event) : s.flags };
   const beat = beats[state.beat];
   if (beat?.on?.[event]) state = applyEffects(state, beat.on[event], now);
@@ -196,7 +199,7 @@ export function createReducer(beats: Beat[]) {
       case 'styleSuggested': {
         if (!s.puzzle) return s;
         const flag = styleSuggestedFlag(s.settings.style);
-        const flags = s.flags.length < LIMITS.items ? addUnique(s.flags, flag) : s.flags;
+        const flags = s.flags.length < LIMITS.items ? addUnique(s.flags, flag) : s.flags; // Platz ist reserviert
         return { ...s, flags, puzzle: { ...s.puzzle, styleSuggested: true } };
       }
       case 'setName':

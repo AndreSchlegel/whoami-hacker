@@ -596,6 +596,32 @@ describe('Stilwechsel admin → user', () => {
     expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
   });
 
+  it('zeigt das Angebot nach drei Hinweisen auch im offenen Panel und behält es bis zur Antwort', async () => {
+    const s = missionStart({ style: 'admin' });
+    const { user } = setup(<HintPanel />, { ...s, puzzle: { ...s.puzzle!, lastProgressAt: Date.now() } });
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    await user.click(screen.getByRole('button', { name: 'Tipp zeigen' }));
+    await user.click(screen.getByRole('button', { name: 'Nächster Tipp' }));
+    await user.click(screen.getByRole('button', { name: 'Lösung zeigen' }));
+    expect(await screen.findByText(/Vorliebe, keine Prüfung/)).toBeInTheDocument();
+    // Panel schließen und wieder öffnen beantwortet das Angebot nicht.
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    expect(screen.getByText(/Vorliebe, keine Prüfung/)).toBeInTheDocument();
+    expect(saved().flags).not.toContain('style.suggested:admin');
+    await user.click(screen.getByRole('button', { name: 'Nein, ich bleib dran' }));
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+    expect(saved().flags).toContain('style.suggested:admin');
+  });
+
+  it('wertet Escape als Absage und fragt danach nicht mehr', async () => {
+    const { user } = setup(<HintPanel />, festgefahren());
+    await screen.findByText(/Vorliebe, keine Prüfung/);
+    await user.tab();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+    expect(saved().flags).toContain('style.suggested:admin');
+  });
+
   it('bietet nicht erneut an, wenn es schon gemacht wurde', async () => {
     setup(<HintPanel />, festgefahren(['style.suggested:admin']));
     await new Promise((r) => setTimeout(r, 1200));
