@@ -34,3 +34,14 @@ Der NEON-Chat SHALL Nachrichten mehrerer NEON-Mitglieder in einem Gesprächsverl
 #### Scenario: Raptor schreibt
 - **WHEN** Raptor in Mission 2 eine Nachricht schickt
 - **THEN** erscheint sie im NEON-Chat mit dem Namen „Raptor“ über dem Text
+
+### Requirement: Weitere Teammitglieder ohne Grooming-Muster
+Ein neues NEON-Mitglied SHALL von Nyx im gemeinsamen Chat vorgestellt werden und auf der NEON-Teamseite stehen, damit die Spieler:in es wie Nyx im Prolog überprüfen kann. Es MUST NOT einen Privatchat öffnen, persönliche Fragen stellen (Wohnort, Schule, Alter, Fotos, Kontakte) oder um Geheimhaltung bitten.
+
+#### Scenario: Raptor wird vorgestellt
+- **WHEN** Raptor in Mission 2 zum ersten Mal erscheint
+- **THEN** hat Nyx Raptor zuvor im NEON-Chat vorgestellt, und die Teamseite im Browser listet Raptor mit Prüfcode
+
+#### Scenario: Kein eigener Kanal
+- **WHEN** Raptor schreibt
+- **THEN** erscheint die Nachricht nur im gemeinsamen NEON-Chat, und es entsteht keine eigene Unterhaltung mit Raptor

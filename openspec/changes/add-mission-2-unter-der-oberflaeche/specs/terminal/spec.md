@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Freigeschaltete Befehle
-Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nach Mission 1 MUST es `help`, `whoami` und `clear` geben, nach dem Auftrag von Mission 2 zusätzlich `pwd`, `ls`, `cd`, `cat`, `ps` und `kill`. `grep` und die Pipe `|` MUST zusammen mit `ps` in allen Stilen freigeschaltet werden; Nyx weist nur im Stil root von sich aus darauf hin.
+Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nach Mission 1 MUST es `help`, `whoami`, `clear` geben, ab dem Auftrag von Mission 2 `pwd`, `ls`, `cd`, `cat`, ab dem Prozess-Beat in allen Stilen `ps`, `kill`, ab dem Bericht-Beat für die root-Challenge `grep` und `|`. Noch nicht freigeschaltete Befehle des Spiels MUST eine freundliche Meldung ohne Fehlversuch erhalten.
 
 #### Scenario: whoami
 - **WHEN** die Spieler:in `whoami` eingibt
@@ -15,7 +15,15 @@ Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nac
 
 #### Scenario: Noch nicht freigeschaltet
 - **WHEN** die Spieler:in vor dem Auftrag von Mission 2 `ls` eingibt
-- **THEN** antwortet das Terminal wie bei einem unbekannten Befehl und führt nichts aus
+- **THEN** antwortet das Terminal sinngemäß „Diesen Befehl brauchst du gerade noch nicht. Tipp `help` für deine Befehle.“, führt nichts aus und zählt keinen Fehlversuch
+
+#### Scenario: kill vor dem Prozess-Beat
+- **WHEN** die Spieler:in in Mission 2 vor dem Prozess-Beat `kill 3170` eingibt
+- **THEN** erhält sie dieselbe freundliche Meldung, und kein Prozess wird angehalten
+
+#### Scenario: grep vor dem Bericht-Beat
+- **WHEN** die Spieler:in im Prozess-Beat `ps | grep helper` eingibt
+- **THEN** erhält sie die freundliche Meldung, dass sie `grep` noch nicht braucht
 
 ### Requirement: Tolerante Eingabe
 Das Terminal SHALL Groß- und Kleinschreibung von Befehlsnamen, Ordner- und Dateinamen sowie überflüssige Leerzeichen am Anfang und Ende und einen abschließenden `/` ignorieren. Bei unbekannten Befehlen MUST es den ähnlichsten freigeschalteten Befehl vorschlagen, bei unbekannten Pfaden den ähnlichsten vorhandenen Namen im selben Ordner.
@@ -121,7 +129,7 @@ Das Terminal SHALL Ordner, für die keine Zustimmung vorliegt, weder auflisten n
 Das Terminal SHALL `grep <muster> <datei>` und die Weitergabe der Ausgabe eines Befehls an `grep` mit `|` unterstützen, z. B. `ps | grep helper`. `grep` MUST Groß- und Kleinschreibung ignorieren und nur die passenden Zeilen ausgeben; andere Befehle hinter `|` MUST mit einer verständlichen Meldung abgelehnt werden.
 
 #### Scenario: Prozesse filtern
-- **WHEN** die Spieler:in `ps | grep helper` eingibt
+- **WHEN** die Spieler:in nach der Freischaltung `ps | grep helper` eingibt
 - **THEN** zeigt das Terminal nur die Kopfzeile und die beiden Zeilen mit `systemhelper`
 
 #### Scenario: Nicht unterstützte Pipe

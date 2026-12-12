@@ -6,11 +6,11 @@ Prolog und Mission 1 sind abgenommen. Das Terminal kann aber nur `help`, `whoami
 
 ## What Changes
 
-- **Mission 2 „Unter der Oberfläche“** (~22 Min. geschätzt im Stil admin, mit Puffer 26–30 Min.): Die erwachsene Leiterin der Schülerzeitungs-AG, Frau Demir, bittet NEON um Hilfe. Der AG-Laptop „ag-pc“ ist langsam, und es poppen „Gratis-Skins!“-Fenster auf. Mit schriftlicher Erlaubnis samt Scope findet die Spieler:in per Terminal die Datei der AG, einen versteckten Ordner und den getarnten Prozess eines „Gratis-Skin-Generators“. Sie stoppt ihn, löscht nichts und meldet alles an Frau Demir.
+- **Mission 2 „Unter der Oberfläche“** (~24 Min. geschätzt im Stil admin, mit 20 % Puffer ~29 Min.): Die erwachsene Leiterin der Schülerzeitungs-AG, Frau Demir, bittet NEON um Hilfe. Der AG-Laptop „ag-pc“ ist langsam, und es poppen „Gratis-Skins!“-Fenster auf. Mit schriftlicher Erlaubnis samt Scope findet die Spieler:in per Terminal die Datei der AG, einen versteckten Ordner und den getarnten Prozess eines „Gratis-Skin-Generators“. Sie stoppt ihn, löscht nichts und meldet alles an Frau Demir.
 - **Ethik-Moment mit echter Abwägung:** Das Programm hat gemerkte Logins in Lenas privatem Ordner versteckt. Hineinschauen, Lena um Zustimmung bitten oder nur melden. Es gibt kein Game Over und keinen Fehlversuch; die Wahl bleibt als kleine Folge im Bericht stehen (E5).
 - **Nyx erinnert sich** in einer Zeile an die Bericht-Wahl aus Mission 1 (Flag `report.group`, E5).
-- **Zweites NEON-Mitglied Raptor** im Chat (ohne Altersangabe, E8). Raptor bringt im Ethik-Moment die verlockende Abkürzung ein.
-- **Terminal wird Werkzeug:** `pwd`, `ls`, `ls -a`, `cd`, `cat`, `ps`, `kill`, `help <befehl>`, Pfad-Vervollständigung, tolerante Pfade, Prompt mit Rechnername und Pfad, gesperrte Befehle (`rm`) und gesperrte Ordner mit freundlicher Erklärung. Für root kommen `grep` und die Pipe `|` als Einstieg in den roten Faden Programmieren dazu.
+- **Zweites NEON-Mitglied Raptor** im gemeinsamen Chat (ohne Altersangabe, E8), von Nyx vorgestellt und auf der Teamseite überprüfbar; kein Privatchat, keine persönlichen Fragen, keine Geheimhaltung. Raptor bringt im Ethik-Moment die verlockende Abkürzung ein.
+- **Terminal wird Werkzeug:** `pwd`, `ls`, `ls -a`, `cd`, `cat`, `ps`, `kill`, `help <befehl>`, Pfad-Vervollständigung, tolerante Pfade, Prompt mit Rechnername und Pfad, gesperrte Befehle (`rm`) und gesperrte Ordner mit freundlicher Erklärung. Mit der optionalen root-Challenge im Bericht-Beat kommen `grep` und die Pipe `|` als Einstieg in den roten Faden Programmieren dazu. Befehle werden schrittweise freigeschaltet (Beat 1, 5, 6), gleich in allen Stilen.
 - **Dateien-App** als grafischer Spiegel des Terminals: Jeder Klick zeigt den passenden Befehl.
 - **Systemanzeige** des verbundenen Rechners (CPU, Lüfter). Sie macht den Hack-Moment sichtbar: Prozess gestoppt, der Lüfter wird ruhig.
 - **Hinweise aus Dateien** lassen sich wie in Mission 1 auf die Pinnwand legen.
@@ -28,7 +28,7 @@ Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt, Z
 
 ### Modified Capabilities
 - `terminal`: neue Befehle mit Argumenten und Pfaden, Rechnerwechsel im Prompt, gesperrte Befehle und Ordner, `help <befehl>`, für root Filtern mit `grep` und `|`, anklickbare Ausgaben im Stil user.
-- `fake-desktop`: Dateien-App, Systemanzeige eines verbundenen Rechners, mehrere NEON-Mitglieder im Chat.
+- `fake-desktop`: Dateien-App, Systemanzeige eines verbundenen Rechners, mehrere NEON-Mitglieder im Chat, Schutzregeln für neue Teammitglieder.
 - `clue-board`: Hinweise auch aus Dateien und Terminal-Ausgaben sammeln.
 - `hint-system`: Ethik-Wahlen zählen nie als Fehlversuch (missionsübergreifend).
 - `handbook`: Mindestens ein Rätsel je Mission braucht einen Handbuch-Eintrag.

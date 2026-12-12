@@ -65,12 +65,13 @@ Wenn die Spieler:in entdeckt, dass gemerkte Logins in Lenas privatem Ordner lieg
 
 #### Scenario: Abkürzung gewählt
 - **WHEN** die Spieler:in Raptors Abkürzung wählt
-- **THEN** erklärt Nyx in höchstens zwei Sätzen, warum das nicht im Auftrag steht, Raptor lenkt ein
-- **AND** die beiden anderen Möglichkeiten werden erneut angeboten, und die Wahl bleibt im Spielstand vermerkt
+- **THEN** erklärt Nyx in höchstens zwei Sätzen, warum das nicht im Auftrag steht, und schlägt selbst vor, Frau Demir zu fragen; Raptor lenkt mit Bezug auf Kodex-Punkt 5 ein („Wir machen nichts heimlich.“)
+- **AND** danach stehen nur noch „Frau Demir fragen“ und „nur melden“ zur Wahl, die Abkürzung nicht mehr, und die Wahl bleibt im Spielstand vermerkt
 
 #### Scenario: Zustimmung erbeten
 - **WHEN** die Spieler:in Lena um Zustimmung bitten lässt
 - **THEN** erlaubt Lena nur den einen Unterordner mit der Kopie, und nur dieser wird zugänglich
+- **AND** die Grenze gilt erst als erledigt, wenn die Spieler:in die Kopie gelesen hat, sodass der Bericht nur Gesehenes als Fund nennt
 
 #### Scenario: Nur melden
 - **WHEN** die Spieler:in „nur melden“ wählt
@@ -115,16 +116,24 @@ Die Mission SHALL mit einem Bericht enden, in dem die Spieler:in Funde ankreuzt 
 - **WHEN** die Spieler:in getarnten Prozess, versteckten Ordner und gemerkte Logins meldet und „Passwörter ändern“ empfiehlt
 - **THEN** bestätigt Frau Demir den Bericht, und Nyx ordnet in höchstens drei Sätzen ein
 
+#### Scenario: Selbst löschen wollen
+- **WHEN** die Spieler:in die Empfehlung „SkinGen selbst löschen“ ankreuzt
+- **THEN** erklärt Nyx freundlich, dass der Auftrag nur Finden, Anhalten und Melden erlaubt und das Löschen die AG übernimmt; das zählt nicht als Fehlversuch
+
 #### Scenario: Folge der Grenz-Wahl
 - **WHEN** die Spieler:in zuvor „nur melden“ gewählt hat
 - **THEN** steht im Bericht „Lena prüft ihren Ordner selbst“ statt des Fundes der Kopie
 
 ### Requirement: Transfer ins eigene Leben
-Nach dem Bericht SHALL ein freiwilliger „Check für dich“ dazu einladen, am eigenen Gerät den Task-Manager zu öffnen, nur anzusehen, nichts zu beenden und bei Unbekanntem eine erwachsene Person zu fragen. Antworten MUST NOT gespeichert werden.
+Nach dem Bericht SHALL ein freiwilliger „Check für dich“ dazu einladen, am eigenen Gerät den Task-Manager zu öffnen, nur anzusehen, nichts zu beenden und bei Unbekanntem eine erwachsene Person zu fragen. Er MUST die Brücke zum Spiel schlagen (im Spiel gab es einen Auftrag; an fremden Geräten nur mit Erlaubnis, zuhause entscheidet eine erwachsene Person) und sagen, dass viele Prozessnamen normal sind. Antworten MUST NOT gespeichert werden.
 
 #### Scenario: Check überspringen
 - **WHEN** die Spieler:in den Check überspringt
 - **THEN** geht die Mission ohne Nachteil weiter
+
+#### Scenario: Gratis-Generator ausprobiert
+- **WHEN** die Spieler:in die Frage nach einem ausprobierten „Gratis“-Generator liest
+- **THEN** sagt der Text sinngemäß „Das passiert vielen – sag es trotzdem einer erwachsenen Person“ und verweist auf Kodex-Punkt 5
 
 ### Requirement: Abschluss in einem Overlay
 Die Mission SHALL mit genau einem Overlay enden, das Rangaufstieg, Freigeschaltetes, Export-Code und Pausenangebot zeigt. Innerhalb der Mission MUST NOT zwei Overlays unmittelbar aufeinander folgen.
@@ -134,11 +143,15 @@ Die Mission SHALL mit genau einem Overlay enden, das Rangaufstieg, Freigeschalte
 - **THEN** zeigt ein einziges Overlay Rang, Freischaltungen, Export-Code und Pausenangebot
 
 ### Requirement: root-Challenge Autostart
-Die Mission SHALL eine optionale Challenge enthalten: herausfinden, warum das Programm nach einem Neustart wiederkäme, durch Finden des Autostart-Eintrags. Sie MUST in allen Stilen verfügbar sein, im Stil root hervorgehoben werden, MUST durch eine Eingabe statt durch Auswahl gelöst werden und MUST eine Reaktion von Nyx auslösen.
+Die Mission SHALL zu Beginn des Bericht-Beats, vor dem Abschicken, eine optionale Challenge anbieten: den Autostart-Eintrag finden, der das Programm nach einem Neustart wiederbrächte. Sie MUST in allen Stilen verfügbar sein, im Stil root hervorgehoben werden, durch eine Eingabe gelöst werden und eine Reaktion von Nyx auslösen. Das Ende der Mission MUST NOT von ihr abhängen.
 
 #### Scenario: Challenge gelöst
-- **WHEN** die Spieler:in mit `grep skingen` in der Autostart-Datei den Eintrag findet
+- **WHEN** die Spieler:in vor dem Abschicken mit `grep skingen` in der Autostart-Datei den Eintrag findet
 - **THEN** erkennt Nyx die Leistung an, und im Bericht erscheint der zusätzliche Fund „Autostart-Eintrag“
+
+#### Scenario: Nach dem Abschicken
+- **WHEN** der Bericht abgeschickt ist
+- **THEN** wird die Challenge nicht mehr angeboten, und die Mission endet nach dem Check wie ohne Challenge
 
 #### Scenario: Challenge übersprungen
 - **WHEN** die Spieler:in die Challenge nicht angeht
@@ -152,8 +165,15 @@ Die Mission SHALL Schadsoftware sachlich und ohne Panik darstellen: Fokus auf Er
 - **THEN** sagt Nyx, dass das Senden fehlgeschlagen ist und das Ändern der Passwörter trotzdem richtig ist
 
 ### Requirement: Begrenzte Lesemenge
-Der Pflicht-Lesetext der Mission im Stil admin (Mails, Chat, Dateien auf dem Lösungsweg, Overlays) MUST höchstens 1000 Wörter umfassen. Jede Nachricht von Nyx oder Raptor MUST im Stil admin höchstens drei Sätze haben, im Stil user höchstens zwei.
+Der Pflicht-Lesetext im Stil admin (Mails, Chat, Dateien auf dem Lösungsweg, `help ls`, Handbuch „Prozesse“, Bericht, Check, Abschluss-Overlay) MUST höchstens 900 Wörter umfassen. Jede Nachricht von Nyx oder Raptor MUST in admin höchstens drei Sätze haben, in user höchstens zwei.
 
 #### Scenario: Prüfung der Textmenge
 - **WHEN** der automatische Test die Pflichttexte der Mission im Stil admin zählt
-- **THEN** liegt die Summe bei höchstens 1000 Wörtern
+- **THEN** liegt die Summe bei höchstens 900 Wörtern
+
+### Requirement: Freundliche Erinnerungen ohne Beschämung
+Texte, die auf frühere Wahlen oder Fehlgriffe Bezug nehmen, MUST NOT die Wörter „falsch“, „Fehler“, „schlecht“, „enttäuscht“ oder „hättest“ enthalten. Sie SHALL die gewünschte Haltung nach vorn formulieren.
+
+#### Scenario: Erinnerung an die Gruppe
+- **WHEN** Nyx an die Bericht-Wahl aus Mission 1 mit `report.group` erinnert
+- **THEN** lautet die Zeile sinngemäß „Letztes Mal hast du dich am Ende fürs Melden entschieden – genau so machen wir's heute wieder.“ und enthält keines der ausgeschlossenen Wörter

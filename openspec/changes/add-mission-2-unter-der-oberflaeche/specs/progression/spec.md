@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Aufstieg nach Mission 2
-Mit dem Abschluss von Mission 2 SHALL die Spieler:in zum Rang Glow aufsteigen. Die Anzeige MUST die in Mission 2 dazugewonnenen Werkzeuge nennen (Dateien-App sowie die Befehle `pwd`, `ls`, `cd`, `cat`, `ps`, `kill`, `grep`).
+Mit dem Abschluss von Mission 2 SHALL die Spieler:in zum Rang Glow aufsteigen. Die Anzeige MUST die in Mission 2 dazugewonnenen Werkzeuge nennen (Dateien-App sowie die Befehle `pwd`, `ls`, `cd`, `cat`, `ps`, `kill` und, falls freigeschaltet, `grep`).
 
 #### Scenario: Aufstieg zu Glow
 - **WHEN** die Spieler:in den Bericht von Mission 2 abgeschickt und den Check beendet oder übersprungen hat
