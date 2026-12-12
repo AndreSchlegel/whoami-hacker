@@ -143,6 +143,20 @@ describe('Story-Engine', () => {
     expect(s.blocked).toEqual(['fake']);
   });
 
+  it('übernimmt Rahmen und Hintergrund, ohne Fortschritt zu ändern', () => {
+    let s = run(start(), { type: 'collectClue', id: 'k', now: T });
+    const before = s;
+    s = run(s, { type: 'setSettings', settings: { frame: false } }, { type: 'setSettings', settings: { background: 'netz' } });
+    expect(s.settings).toEqual({ ...before.settings, frame: false, background: 'netz' });
+    expect({ ...s, settings: before.settings }).toEqual(before);
+  });
+
+  it('Standard: Rahmen an, Hintergrund „Raster“', () => {
+    expect(DEFAULT_SETTINGS.frame).toBe(true);
+    expect(DEFAULT_SETTINGS.background).toBe('raster');
+    expect(start().settings).toMatchObject({ frame: true, background: 'raster' });
+  });
+
   it('setzt beim Zurücksetzen alles außer den Einstellungen zurück', () => {
     let s = run(start(), { type: 'setSettings', settings: { fontSize: 'gross' } });
     s = run(s, { type: 'reset' });
@@ -262,7 +276,7 @@ describe('Direkteinstieg (startMission)', () => {
     { id: 'm2', title: 'mission.m1.title', teaser: 'mission.m1.teaser', firstBeat: 'm2-start', start: null, solutionMarkers: ['c'] },
   ];
   const r = createReducer(STORY, MISSIONS_TEST);
-  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false } as const;
+  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' } as const;
   const startM = (mission: MissionId, from: GameState = initialState()) =>
     r(from, { type: 'startMission', mission, settings: SETTINGS, name: 'Nova-Fuchs', now: T });
 

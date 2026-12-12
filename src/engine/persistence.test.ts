@@ -20,6 +20,7 @@ import {
 import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
 import { SAVE_V4_ENDE, SAVE_V4_EXPORT } from './fixtures/saveV4';
+import { SAVE_V5 } from './fixtures/saveV5';
 import { createReducer, DEFAULT_SETTINGS, initialState } from './reducer';
 import { SAVE_VERSION, type Beat, type GameState } from './types';
 
@@ -64,7 +65,7 @@ describe('Import aus einem Overlay-Beat (M1)', () => {
 describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
   it('zeigt Stände im alten Export-Overlay den Abschluss', () => {
     const state = restoreState(SAVE_V4_EXPORT, NOW);
-    expect(state.version).toBe(5);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(BEATS[state.beat].id).toBe('m13-spark');
     expect(state.overlay).toBe('rank-1');
     expect(close(state).overlay).toBeNull();
@@ -98,7 +99,7 @@ describe('Speichern und Laden', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(5);
+    expect(stored.version).toBe(6);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -113,8 +114,8 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(5);
-    expect(serialize(s).version).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
+    expect(serialize(s).version).toBe(6);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
     expect(await importCode(await exportCode(s), NOW)).toEqual(loaded(s));
@@ -145,7 +146,7 @@ describe('Migration', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V1));
     const state = loadLocal(localStorage, NOW)!;
     expect(state).not.toBeNull();
-    expect(state.version).toBe(5);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(BEATS[state.beat].id).toBe(SAVE_V1_BEAT_ID);
     expect(state.name).toBe(SAVE_V1.name);
     expect(state.clues).toEqual(SAVE_V1.clues);
@@ -179,7 +180,7 @@ describe('Migration', () => {
   });
 
   it('lehnt Stände aus einer neueren Version mit verständlicher Meldung ab', () => {
-    expect(() => migrate({ version: 6 })).toThrow(/neueren Version/);
+    expect(() => migrate({ version: SAVE_VERSION + 1 })).toThrow(/neueren Version/);
     expect(() => migrate({ version: 'x' })).toThrow(InvalidCodeError);
     expect(() => migrate(null)).toThrow(InvalidCodeError);
   });
@@ -216,8 +217,12 @@ describe('Validierung', () => {
     'rank außerhalb': { rank: 99 },
     'rank keine Ganzzahl': { rank: 1.5 },
     'Flags mit Zahlen': { flags: [1, 2] },
-    'unbekannter Stil': { settings: { style: 'chef', fontSize: 'normal', effects: true } },
-    'effects kein Boolean': { settings: { style: 'user', fontSize: 'normal', effects: 'ja' } },
+    'unbekannter Stil': { settings: { ...DEFAULT_SETTINGS, style: 'chef' } },
+    'effects kein Boolean': { settings: { ...DEFAULT_SETTINGS, effects: 'ja' } },
+    'unbekannter Hintergrund': { settings: { ...DEFAULT_SETTINGS, background: 'matrix' } },
+    'Hintergrund aus der Prototype-Kette': { settings: { ...DEFAULT_SETTINGS, background: 'constructor' } },
+    'Rahmen kein Boolean': { settings: { ...DEFAULT_SETTINGS, frame: 'an' } },
+    'Rahmen fehlt (Version 6)': { settings: { style: 'user', fontSize: 'normal', effects: true, background: 'raster' } },
     'zu viele Einträge': { flags: Array.from({ length: 501 }, (_, i) => `f${i}`) },
     'Text-ID aus der Prototype-Kette': { messages: [{ id: 'm0', conv: 'nyx', textId: 'constructor' }] },
     'unbekannte Text-ID': { messages: [{ id: 'm0', conv: 'nyx', textId: 'schick-mir-dein-passwort' }] },
@@ -382,7 +387,7 @@ describe('Login-Versuche ohne Klartext (R6)', () => {
       attempts: [{ candidate: secret, result: 'fail', code: 'generic' }],
     };
     const state = await importCode(encodeSave(v2), NOW);
-    expect(state.version).toBe(5);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
     expect(JSON.stringify(serialize(state))).not.toContain(secret);
   });
@@ -440,5 +445,53 @@ describe('Terminal-Verlauf (Speicherversion 4)', () => {
   it('begrenzt zu lange Verläufe beim Laden', () => {
     const lines = Array.from({ length: 400 }, () => ({ kind: 'out', key: 'welcome' }));
     expect(restoreState({ ...serialize(desktopStart()), terminal: { lines, history: [] } }, NOW).terminal.lines).toHaveLength(200);
+  });
+});
+
+describe('Notebook-Einstellungen (Speicherversion 6)', () => {
+  it('lädt einen Stand der Version 5 mit Rahmen an und Hintergrund „Raster“, Fortschritt und übrige Einstellungen bleiben', () => {
+    const state = restoreState(SAVE_V5, NOW);
+    expect(state.version).toBe(6);
+    expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster' });
+    expect(BEATS[state.beat].id).toBe(SAVE_V5.beatId);
+    expect(state.name).toBe(SAVE_V5.name);
+    expect(state.apps).toEqual(SAVE_V5.apps);
+    expect(state.flags).toEqual(SAVE_V5.flags);
+  });
+
+  it('migriert auch Export-Codes und localStorage-Stände der Version 5', async () => {
+    expect((await importCode(encodeSave({ ...SAVE_V5 } as never), NOW)).settings).toMatchObject({ frame: true, background: 'raster' });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V5));
+    expect(loadLocal(localStorage, NOW)!.settings).toMatchObject({ frame: true, background: 'raster' });
+  });
+
+  it('migriert ältere Stände (Version 1 und 4) bis Version 6', () => {
+    for (const raw of [SAVE_V1, SAVE_V4_EXPORT]) {
+      expect(migrate(raw).version).toBe(6);
+      expect(restoreState(raw, NOW).settings).toMatchObject({ frame: true, background: 'raster' });
+    }
+  });
+
+  it('Export → Import mit „Netz“ und ohne Rahmen', async () => {
+    const s = reducer(missionStart(), { type: 'setSettings', settings: { frame: false, background: 'netz' } });
+    const imported = await importCode(await exportCode(s), NOW);
+    expect(imported.settings).toMatchObject({ frame: false, background: 'netz' });
+    expect(imported).toEqual(loaded(s));
+    saveLocal(s);
+    expect(loadLocal(localStorage, NOW)!.settings).toMatchObject({ frame: false, background: 'netz' });
+  });
+
+  it('lehnt einen unbekannten Hintergrund ab, der bestehende Stand bleibt unverändert', async () => {
+    const s = missionStart();
+    saveLocal(s);
+    const before = localStorage.getItem(STORAGE_KEY);
+    const code = encodeSave(tamper(s, { settings: { ...s.settings, background: 'matrix-regen' } }));
+    await expect(importCode(code, NOW)).rejects.toThrow(InvalidCodeError);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+  });
+
+  it('ein manipulierter Version-5-Stand mit unbekanntem Hintergrund wird nicht durch die Migration gerettet', () => {
+    const raw = { ...SAVE_V5, settings: { ...SAVE_V5.settings, background: 'matrix' } };
+    expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
   });
 });

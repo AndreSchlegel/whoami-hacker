@@ -8,6 +8,8 @@ import { MISSIONS } from './de/missions';
 import { RANK_INFO } from './de/ranks';
 import { RANKS } from '../engine/reducer';
 import { rankOverlayItems } from '../ui/Overlays';
+import { BACKGROUNDS, BACKGROUND_IDS, DEFAULT_BACKGROUND } from './de/backgrounds';
+import { DEFAULT_SETTINGS } from '../engine/initial';
 
 const ALL_MARKERS = MISSIONS.flatMap((m) => m.solutionMarkers);
 const hasMarker = (text: string) => ALL_MARKERS.filter((m) => text.toLowerCase().includes(m.toLowerCase()));
@@ -135,5 +137,39 @@ describe('Rangdaten (RANK_INFO)', () => {
   it('das Abschluss-Overlay rank-1 zeigt unverändert dieselben Freischaltungen und den next-Satz', () => {
     expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear', 'Mission 2 kommt bald']);
     expect(rankOverlayItems(0)).toEqual(['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex']);
+  });
+});
+
+describe('Notebook: Hintergründe und Texte', () => {
+  it('mindestens zwei statische und zwei animierte, einer mit Maus, Raster als Standard, eindeutige IDs', () => {
+    expect(BACKGROUNDS.filter((b) => !b.animated).length).toBeGreaterThanOrEqual(2);
+    expect(BACKGROUNDS.filter((b) => b.animated).length).toBeGreaterThanOrEqual(2);
+    expect(BACKGROUNDS.some((b) => b.animated && b.mouse)).toBe(true);
+    expect(BACKGROUNDS.some((b) => !b.animated && b.mouse)).toBe(false);
+    expect(DEFAULT_BACKGROUND).toBe('raster');
+    expect(DEFAULT_SETTINGS.background).toBe(DEFAULT_BACKGROUND);
+    expect(new Set(BACKGROUND_IDS).size).toBe(BACKGROUND_IDS.length);
+    expect([...BACKGROUND_IDS].sort()).toEqual(['horizont', 'netz', 'raster', 'strom']);
+    for (const b of BACKGROUNDS) {
+      expect(b.name, b.id).toBeTruthy();
+      expect(b.description, b.id).toMatch(/\.$/);
+      expect(b.maxColor, b.id).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  const NOTEBOOK_KEYS: UiKey[] = [
+    'notebook.legend', 'notebook.frame', 'notebook.background', 'notebook.moving', 'notebook.still', 'notebook.saver', 'notebook.saverHint',
+    'background.raster.name', 'background.raster.text', 'background.horizont.name', 'background.horizont.text',
+    'background.netz.name', 'background.netz.text', 'background.strom.name', 'background.strom.text',
+  ];
+
+  it('alle Schlüssel existieren, sind nicht leer und gendergerecht', () => {
+    for (const k of NOTEBOOK_KEYS) {
+      expect(UI[k], k).toBeTruthy();
+      expect(UI[k], k).not.toMatch(UNGENDERED);
+    }
+    expect(UI['notebook.moving']).toBe('bewegt');
+    expect(UI['notebook.saver']).toBe('Sparmodus aktiv');
+    expect(UI['notebook.still']).toMatch(/Standbild/);
   });
 });

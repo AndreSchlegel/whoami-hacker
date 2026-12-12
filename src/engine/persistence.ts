@@ -3,6 +3,7 @@ import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { TEXTS, type TextKey } from '../content/de/texts';
+import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
@@ -200,6 +201,17 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
       overlay: entfallen ? 'rank-1' : overlay,
     };
   },
+  // v5 → v6: Notebook-Einstellungen. Fehlende Werte bekommen den Standard (Rahmen an, auch für bestehende Stände;
+  // Hintergrund „Raster“). Vorhandene Werte bleiben unangetastet und werden von `normalize` streng geprüft.
+  5: (raw) => {
+    const st = isRecord(raw.settings) ? raw.settings : null;
+    if (!st) return { ...raw, version: 6 };
+    return {
+      ...raw,
+      version: 6,
+      settings: { ...st, frame: st.frame === undefined ? true : st.frame, background: st.background === undefined ? DEFAULT_BACKGROUND : st.background },
+    };
+  },
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
@@ -254,6 +266,8 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
       style: oneOf(st.style, STYLES, 'settings'),
       fontSize: oneOf(st.fontSize, FONT_SIZES, 'settings'),
       effects: bool(st.effects, 'settings'),
+      frame: bool(st.frame, 'settings'),
+      background: oneOf(st.background, BACKGROUND_IDS, 'settings'),
     },
     name,
     rank: int(raw.rank, 'rank', -1, RANKS.length - 1),

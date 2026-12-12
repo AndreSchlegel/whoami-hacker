@@ -1,7 +1,13 @@
 import { initialTerminal } from '../logic/terminal';
 import { SAVE_VERSION, type GameState, type Settings } from './types';
 
-export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', effects: true };
+export const DEFAULT_SETTINGS: Settings = {
+  style: 'admin',
+  fontSize: 'normal',
+  effects: true,
+  frame: true,
+  background: 'raster',
+};
 
 /** Anfangszustand vor dem ersten Beat. Eigenes Modul, damit `logic/missionStart` ihn ohne Importzyklus nutzen kann. */
 export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {

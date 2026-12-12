@@ -27,7 +27,7 @@ export function defaultSettings(): Settings {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return { style: 'admin', fontSize: 'normal', effects: !reduce };
+  return { style: 'admin', fontSize: 'normal', effects: !reduce, frame: true, background: 'raster' };
 }
 
 export function GameProvider({ children, initial }: { children: ReactNode; initial?: GameState }) {
