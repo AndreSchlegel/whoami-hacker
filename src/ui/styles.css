@@ -249,9 +249,9 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .chips { display: flex; gap: 0.4rem; margin-top: 0.4rem; font-family: var(--font); }
 
 /* ── Hilfe ── */
-.hint-area { position: fixed; right: 1rem; bottom: 3.6rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }
+.hint-area { position: fixed; right: 1rem; bottom: 1rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }
 .hint-btn { background: var(--c-warn); color: var(--c-onAccent); border-color: var(--c-warn); font-weight: 700; }
-.hint-panel { background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.hint-panel { max-height: calc(100vh - 8rem); overflow: auto; width: min(24rem, calc(100vw - 2rem)); background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
 .hint-panel ol { padding-left: 1.2rem; }
 .hint-panel li { margin: 0.4rem 0; }
 .hint-panel li.solution { color: var(--c-lime); }
@@ -273,3 +273,22 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .glitch::after { display: none; }
 }
+
+/* ── Tastatur-Hilfen ── */
+.skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 2000; background: var(--c-warn); color: var(--c-onAccent); font-weight: 700; padding: 0.5rem 0.9rem; border-radius: var(--radius); transform: translateY(-300%); }
+.skip-link:focus { transform: none; }
+
+/* Knopfzustände: gesperrt (grau, gestrichelt) und erledigt (lime, mit Häkchen) unterscheiden sich klar vom aktiven Knopf. */
+.btn:disabled, .btn.primary:disabled { opacity: 1; background: var(--c-panel); color: var(--c-muted); border: 1px dashed var(--c-border); font-weight: 400; cursor: not-allowed; }
+.btn.done, .btn.primary.done { background: var(--c-panel); color: var(--c-lime); border: 2px solid var(--c-lime); font-weight: 600; cursor: default; }
+
+/* Tipps am Ziel (S-4/S-7) */
+.tip.anchored { position: fixed; transform: none; max-width: 20rem; }
+.tip.anchored::before { content: ''; position: absolute; top: -0.5rem; left: 1.2rem; width: 0.8rem; height: 0.8rem; background: var(--c-panel2); border-left: 1px solid var(--c-warn); border-top: 1px solid var(--c-warn); transform: rotate(45deg); }
+.tip-target { outline: 3px solid var(--c-warn); outline-offset: 3px; border-radius: var(--radius); animation: ring 1.8s infinite; }
+.no-effects .tip-target { animation: none !important; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-warn) 60%, transparent); } 50% { box-shadow: 0 0 0 0.6rem transparent; } }
+
+/* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
+.scene-desktop .hint-area { bottom: 0.4rem; }
+.scene-desktop .taskbar { padding-right: 9rem; }

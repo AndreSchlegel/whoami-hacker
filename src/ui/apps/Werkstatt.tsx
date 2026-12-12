@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { PASSPHRASE_WORDS } from '../../content/de/texts';
 import {
@@ -45,13 +45,28 @@ function SortSection() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const byId = (id: string) => EXAMPLES.find((e) => e.id === id)!;
 
+  const listRef = useRef<HTMLOListElement>(null);
+  const [moved, setMoved] = useState<{ id: string; dir: -1 | 1; n: number } | null>(null);
+
   const moveItem = (i: number, dir: -1 | 1) => {
     const j = i + dir;
     if (j < 0 || j >= order.length) return;
     const next = [...order];
     [next[i], next[j]] = [next[j], next[i]];
     setOrder(next);
+    setMoved({ id: order[i], dir, n: (moved?.n ?? 0) + 1 });
   };
+
+  // Landet das Element ganz oben/unten, wird sein Knopf gesperrt – dann geht der Fokus auf den anderen Pfeil
+  // desselben Eintrags (sonst fiele er auf <body> und Tab begänne wieder am Fensteranfang).
+  useEffect(() => {
+    if (!moved) return;
+    const btns = listRef.current?.querySelectorAll<HTMLButtonElement>(`li[data-id="${moved.id}"] button`);
+    if (!btns || btns.length < 2) return;
+    const [up, down] = [btns[0], btns[1]];
+    const want = moved.dir === -1 ? up : down;
+    (want.disabled ? (want === up ? down : up) : want).focus();
+  }, [moved]);
 
   const check = () => {
     if (isCorrectOrder(order)) {
@@ -68,11 +83,11 @@ function SortSection() {
   return (
     <section>
       <h3>1. Sortiere von schwach (oben) nach stark (unten)</h3>
-      <ol className="sort-list">
+      <ol className="sort-list" ref={listRef}>
         {shown.map((id, i) => {
           const ex = byId(id);
           return (
-            <li key={id} className="sort-item">
+            <li key={id} className="sort-item" data-id={id}>
               <span className="mono">{ex.label}</span>
               {done ? (
                 <span className="muted small">
