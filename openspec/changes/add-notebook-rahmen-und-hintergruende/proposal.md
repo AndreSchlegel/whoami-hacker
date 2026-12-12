@@ -24,8 +24,9 @@ Nicht Teil dieses Changes: eigene Bilder oder Fotos als Hintergrund, Ton, ein in
 
 ## Abhängigkeiten und Wechselwirkungen
 
-- **Spielstand-Versionen:** `refine-mission-1-abschluss-und-stilwechsel` hebt den Spielstand auf v5, Mission 2 folgt danach. Dieser Change nimmt die jeweils **nächste** freie Version. Die Nummer wird erst beim Umsetzen festgelegt (design.md D6).
-- **`add-hervorhebung-raenge-missionsauswahl`** (selber Branch): Der Hervorhebungsrahmen und die Rangübersicht liegen auf dem Desktop und müssen auf jedem Hintergrund den Kontrast halten. Die Einstellungen im Setup-Bildschirm des Direkteinstiegs bleiben ohne Notebook-Abschnitt.
+- **Spielstand-Versionen:** Heute v5 (O7/O8 gemergt), Mission 2 nimmt v6. Der Notebook-Spielstand kommt zuletzt und nimmt die **nächste freie Version beim Merge** (design.md D6).
+- **Reihenfolge** (`docs/ENTSCHEIDUNGEN.md`): Lexikon, Hervorhebung/Ränge/Missionsauswahl, Notebook-Layout (Container-Einheiten) vor der UI von Mission 2, Mission 2, Notebook-Spielstand zuletzt.
+- **`add-hervorhebung-raenge-missionsauswahl`** (selber Branch, wird vorher umgesetzt): Die Kontrastprüfung (design.md D4) nutzt dessen Farbe `--c-attn`. Hervorhebungsrahmen und Rangübersicht müssen auf jedem Hintergrund den Kontrast halten. Die Einstellungen im Setup-Bildschirm des Direkteinstiegs bleiben ohne Notebook-Abschnitt.
 - **`add-mission-2-unter-der-oberflaeche`:** Die Systemanzeige und die Dateien-App liegen im Display. Sie werden mit dem Rahmen bei 1024 × 768 geprüft.
 
 ## Impact

@@ -2,7 +2,7 @@
 
 ## Context
 
-Motivation siehe proposal.md. Ausgangslage im Code (Stand `main`, 5b5ddf6):
+Motivation siehe proposal.md. Ausgangslage im Code (Stand `main` nach O7/O8, 05a6b5b, `SAVE_VERSION` 5):
 
 - **Desktop-Maße hängen am Viewport.** `.desktop` hat `height: 100vh`. `.window` rechnet Größe und Begrenzung mit `100vw`/`100vh`. `.desktop-icons` begrenzt mit `100vh - 3.8rem`. `.taskbar`, `.settings-btn`, `.hint-area`, `.tip`, `.tip.anchored`, `.toast-area` und `.skip-link` sind `position: fixed`. `Feedback.tsx` verankert Tipps mit `getBoundingClientRect` und `window.innerWidth`.
 - **Hintergrund:** Das Raster des Desktops besteht aus zwei `linear-gradient`s in `styles.css`. Das Smartphone hat mit `.phone-wrap`/`.phone` schon einen Geräterahmen.
@@ -26,7 +26,7 @@ Motivation siehe proposal.md. Ausgangslage im Code (Stand `main`, 5b5ddf6):
 
 ### D1 Display als Container statt Viewport
 
-Neue Komponente `NotebookFrame` (`src/ui/NotebookFrame.tsx`) umschließt in der Desktop-Szene den gesamten Inhalt von `main.game`: Desktop, Einstellungs-Knopf, Hilfe, Feedback und Overlays. Das innere `.notebook-screen` bekommt `container-type: size` und `contain: layout paint`. Damit wird es zum umschließenden Block auch für `position: fixed`. Taskleiste, Tipps, Toasts, Hilfe und Modals ordnen sich so ohne eigene Änderung im Display an. Alle Desktop-Maße werden von `vw`/`vh` auf `cqw`/`cqh` umgestellt. Die Tipp-Verankerung in `Feedback.tsx` rechnet relativ zum Display-Rechteck statt zu `window`.
+Neue Komponente `NotebookFrame` (`src/ui/NotebookFrame.tsx`) umschließt in der Desktop-Szene den gesamten Inhalt von `main.game`: Desktop, Einstellungs-Knopf, Hilfe, Feedback und Overlays. Das innere `.notebook-screen` bekommt `container-type: size` und `contain: layout paint`. Damit wird es zum umschließenden Block auch für `position: fixed`. Taskleiste, Tipps, Toasts und Hilfe ordnen sich so ohne eigene Änderung im Display an. `Modal` rendert per `createPortal` in `document.body`, liegt also außerhalb des Containments und deckt weiterhin den ganzen Viewport samt Rahmen ab. Das ist gewollt: Dialoge sind nie abgeschnitten, Fokusfalle und Escape bleiben unverändert. Sollte später ein natives `<dialog>` (Top-Layer) dazukommen, gilt dasselbe. Ein eigener Test sichert beides ab (Task 5.2). Alle Desktop-Maße werden von `vw`/`vh` auf `cqw`/`cqh` umgestellt. Die Tipp-Verankerung in `Feedback.tsx` rechnet relativ zum Display-Rechteck statt zu `window`.
 
 Ohne Rahmen ist `.notebook-screen` randlos und füllt den Viewport. Das Layout ist dasselbe, also gibt es keine zwei Codepfade.
 
@@ -56,21 +56,21 @@ Der Rahmen ist reines CSS ohne Bilder. Rand seitlich und oben je 10 px, unten 18
 
 ### D4 Lesbarkeit
 
-Jeder Hintergrund nennt mit `maxColor` die hellste Farbe, die er zeichnen kann, also die Hintergrundfarbe zusammen mit der stärksten Linie oder dem stärksten Punkt bei maximalem Alpha. `theme.test.ts` prüft für jeden Hintergrund `text`, `muted` (Symbolbeschriftung, Taskleiste) gegen `maxColor` mit 4,5:1 sowie `border`, `cyan` (Symbol) und `attn` (Hervorhebung aus dem Change `add-hervorhebung-raenge-missionsauswahl`) mit 3:1. Die Zeichenfunktionen begrenzen Alpha auf genau diesen Wert; ein Logik-Test sichert, dass kein Schritt die Grenze überschreitet. Fenster, Taskleiste und Modals behalten ihre deckenden Flächen.
+Jeder Hintergrund nennt mit `maxColor` die hellste Farbe, die er zeichnen kann, also die Hintergrundfarbe zusammen mit der stärksten Linie oder dem stärksten Punkt bei maximalem Alpha. `theme.test.ts` prüft für jeden Hintergrund `text`, `muted` (Symbolbeschriftung, Taskleiste) gegen `maxColor` mit 4,5:1 sowie `border`, `cyan` (Symbol) und `attn` (Hervorhebung aus dem Change `add-hervorhebung-raenge-missionsauswahl`) mit 3:1. `attn` kommt aus dem Change `add-hervorhebung-raenge-missionsauswahl`, der vorher umgesetzt wird (Farbe `--c-attn` in `theme.ts`). Die Zeichenfunktionen begrenzen Alpha auf genau diesen Wert; ein Logik-Test sichert, dass kein Schritt die Grenze überschreitet. Fenster, Taskleiste und Modals behalten ihre deckenden Flächen.
 
 ### D5 Einstellungen
 
 `Settings` bekommt `frame: boolean` und `background: BackgroundId`. `defaultSettings()` liefert `frame: true` und `background: 'raster'`. Der Abschnitt „Notebook“ ist eine eigene Komponente `NotebookFields`. Sie erscheint nur im Einstellungsdialog, nicht im Setup-Bildschirm, damit der Spielstart kurz bleibt. Die Auswahl der Hintergründe ist eine Radiogruppe mit Name, Beschreibung und dem Zusatz „bewegt“. Ein statisches CSS-Vorschaufeld je Variante ist erlaubt, aber keine laufende Animation im Dialog.
 
-### D6 Spielstand: nächste Version
+### D6 Spielstand: nächste freie Version beim Merge
 
-Die Versionsnummer wird beim Umsetzen festgelegt. Sie ist `SAVE_VERSION` des dann aktuellen `main` + 1. Heute erwartet: v5 aus `refine-mission-1-abschluss-und-stilwechsel`, danach v6 aus Mission 2, also hier v7; die Reihenfolge kann sich ändern. Die Migration ergänzt fehlende `settings.frame`/`settings.background` mit den Standardwerten. `normalize` prüft beide streng (`bool`, `oneOf(BACKGROUND_IDS)`). Eine Fixture des jeweils vorherigen Formats sichert die Migration ab. Das gilt auch für den Export-Code, weil er dieselben Wege nutzt.
+Dieser Change legt keine Versionsnummer fest. Er nimmt die **nächste freie Version beim Merge**, also `SAVE_VERSION` des dann aktuellen `main` + 1. Heute ist v5 aktuell, Mission 2 nimmt v6, und der Notebook-Spielstand kommt laut Reihenfolge zuletzt. Wer zuerst mergt, nimmt die nächste Nummer. Die Migration ergänzt fehlende `settings.frame`/`settings.background` mit den Standardwerten. `normalize` prüft beide streng (`bool`, `oneOf(BACKGROUND_IDS)`). Eine Fixture des jeweils vorherigen Formats sichert die Migration ab. Das gilt auch für den Export-Code, weil er dieselben Wege nutzt.
 
 *Alternative:* Felder optional lassen und ohne Versionssprung mit Standardwerten auffüllen. Abgelehnt, weil das Projekt Formatänderungen immer mit Version und Migration führt und die strenge Ladeprüfung sonst aufgeweicht würde.
 
 ### D7 Reihenfolge
 
-Gruppe 5 stellt das Layout auf Container-Einheiten um (Task 5.1). Das berührt dieselben CSS-Regeln wie der Mission-2-Change (Dateien-App, Systemanzeige) und die Hervorhebung (`attn`). Deshalb startet 5.1 nach dem Merge von O7/O8 und **vor** der UI-Gruppe von Mission 2, oder Mission 2 übernimmt die Container-Einheiten direkt. Engine, Logik und Inhalte sind unabhängig und können sofort beginnen.
+Festgelegt in `docs/ENTSCHEIDUNGEN.md` („Nachtrag: Offene Fragen der drei Pläne“): 1. Lexikon, 2. Hervorhebung/Ränge/Missionsauswahl, 3. **Notebook-Layout** (Container-Einheiten, Rahmen, Hintergründe; Tasks 1–3 und 5), 4. Mission 2 (v6), 5. **Notebook-Spielstand** (Task 4.2, nächste freie Version). Bis 4.2 gemergt ist, werden `frame` und `background` nicht gespeichert und starten beim Laden mit den Standardwerten. Die Auswahl gilt also nur für die laufende Sitzung. Task 5.4 zeigt den Abschnitt trotzdem schon an.
 
 ## Risks / Trade-offs
 
@@ -89,14 +89,14 @@ Gruppe 5 stellt das Layout auf Container-Einheiten um (Task 5.1). Das berührt d
 
 Rollback: Rahmen-Standard auf aus stellen und die animierten Hintergründe aus der Registry nehmen. Gespeicherte Werte bleiben gültig, wenn die IDs als Alias auf `raster` erhalten bleiben.
 
-## Offene Fragen
+## Entschiedene Fragen
 
-Die Specs setzen jeweils die Empfehlung um. Eine andere Antwort ändert die genannte Spec.
+Alle Fragen sind entschieden (2026-12-12, `docs/ENTSCHEIDUNGEN.md`, „Nachtrag: Offene Fragen der drei Pläne“). F1 und F3 haben die Projektverantwortlichen entschieden, die übrigen das Team nach dem Review. Die Specs setzen die Entscheidungen um.
 
-- **F1 „Zunächst“ ein Rahmen: dauerhaft oder nur beim Wechsel?** Empfehlung: Der Rahmen bleibt dauerhaft (Standard an, abschaltbar), mit kurzer Einblendung beim Wechsel. Alternative: Rahmen nur beim Wechsel, danach zoomt das Bild auf Vollfläche (betrifft `fake-desktop`, „Notebook-Rahmen“).
-- **F2 Rahmen für bestehende Spielstände.** Empfehlung: an, wie bei neuen Spielen, damit alle denselben Gerätewechsel sehen. Alternative: aus bei migrierten Ständen, um niemanden zu überraschen (betrifft `save-system`, Standardwerte).
-- **F3 Wo wählt man den Hintergrund?** Empfehlung: im bestehenden Einstellungsdialog, Abschnitt „Notebook“. Alternative: eine App „Einstellungen“ auf dem Notebook-Desktop, die besser zur Spielwelt passt, aber eine weitere App mit Hervorhebung ist und vor dem Desktop fehlt (betrifft `game-settings`).
-- **F4 Standard-Hintergrund.** Empfehlung: „Raster“ (statisch, heutiger Look); animiert nur auf Wunsch, das schont Schulrechner und Konzentration. Alternative: „Netz“ als Standard für den Wow-Effekt (betrifft `desktop-background`, „Hintergrund wählen“).
-- **F5 Auswahl und Namen der Hintergründe.** Empfehlung: vier Varianten: Raster, Horizont, Netz, Datenstrom. Kein „Matrix-Regen“, weil fallende Zeichen eher flackern und ein Klischee sind. Alternative: weitere Varianten in einem späteren Change (betrifft nur `backgrounds.ts`).
-- **F6 Sparstufe still oder mit Hinweis?** Empfehlung: still herunterschalten und in den Einstellungen beim Hintergrund „Sparmodus aktiv“ anzeigen. Alternative: ein Toast im Spiel (betrifft `desktop-background`, „Sparsam mit Rechenleistung“).
-- **F7 Kleine Bildschirme und „Sehr groß“.** Empfehlung: automatisch schmaler Rahmen, nie ganz ausblenden. Alternative: Rahmen unter 800 px Höhe automatisch aus (betrifft `fake-desktop`, „Platz bei kleinen Bildschirmen“).
+- **F1 Rahmen dauerhaft oder nur beim Wechsel? ENTSCHIEDEN:** dauerhaft sichtbar, in den Einstellungen abschaltbar, mit kurzer Einblendung beim Wechsel.
+- **F2 Rahmen für bestehende Spielstände. ENTSCHIEDEN:** an, auch für migrierte Stände.
+- **F3 Ort der Auswahl. ENTSCHIEDEN:** im bestehenden Einstellungsdialog, Abschnitt „Notebook“. Eine Einstellungs-App im Fake-Desktop kommt gegebenenfalls später.
+- **F4 Standard-Hintergrund. ENTSCHIEDEN:** „Raster“.
+- **F5 Auswahl. ENTSCHIEDEN:** vier Varianten (Raster, Horizont, Netz, Datenstrom), kein „Matrix-Regen“.
+- **F6 Sparstufe. ENTSCHIEDEN:** still umschalten, Hinweis „Sparmodus aktiv“ nur in den Einstellungen.
+- **F7 Kleine Bildschirme und „Sehr groß“. ENTSCHIEDEN:** Bei knappem Platz wird der Rahmen schmal, automatisch ausgeblendet wird er nie.

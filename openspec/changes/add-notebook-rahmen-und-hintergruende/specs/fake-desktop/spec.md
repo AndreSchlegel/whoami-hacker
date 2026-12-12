@@ -23,12 +23,16 @@ Beim Wechsel vom Smartphone zum Notebook SHALL das Notebook kurz (höchstens ein
 ### Requirement: Alles im Display bedienbar
 Mit Rahmen MUST alle Bedienelemente des Desktops vollständig innerhalb des Displays liegen und erreichbar sein: Fenster, Symbolraster, Taskleiste, Bedienungs-Tipps, Meldungen und Hilfe. Fenster MUST NOT über den Rand des Displays hinaus verschoben werden können.
 
+#### Scenario: Dialoge im Display
+- **WHEN** mit Rahmen der Einstellungsdialog oder das Abschluss-Overlay geöffnet ist
+- **THEN** ist der Dialog vollständig sichtbar und per Tastatur bedienbar, und der Fokus bleibt darin
+
 #### Scenario: Fenster an den Rand ziehen
 - **WHEN** die Spieler:in ein Fenster bis über den rechten Rand des Displays zieht
 - **THEN** bleibt das Fenster mit Titelleiste und Schließen-Knopf im Display
 
 ### Requirement: Platz bei kleinen Bildschirmen und großer Schrift
-Bei einem Fenster von 1024 × 768 CSS-Pixeln SHALL das Display mit Rahmen mindestens 94 % der Breite und 90 % der Höhe einnehmen. Bei knapperem Platz oder der Schriftgröße „Sehr groß“ SHALL der Rahmen automatisch schmal werden. Auch dann MUST ein Fenster vollständig sichtbar sein und die Taskleiste alle Einträge zeigen.
+Bei einem Fenster von 1024 × 768 CSS-Pixeln SHALL das Display mit Rahmen mindestens 94 % der Breite und 90 % der Höhe einnehmen. Bei knapperem Platz oder der Schriftgröße „Sehr groß“ SHALL der Rahmen automatisch schmal werden; automatisch ausgeblendet MUST er nie werden. Auch dann MUST ein Fenster vollständig sichtbar sein und die Taskleiste alle Einträge zeigen.
 
 #### Scenario: 1024 × 768 mit „Sehr groß“
 - **WHEN** das Spiel bei 1024 × 768 CSS-Pixeln mit Schriftgröße „Sehr groß“ und Rahmen läuft und die Spieler:in Mail öffnet
