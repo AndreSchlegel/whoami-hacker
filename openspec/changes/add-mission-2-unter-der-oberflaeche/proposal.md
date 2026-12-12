@@ -17,7 +17,7 @@ Prolog und Mission 1 sind abgenommen. Das Terminal kann aber nur `help`, `whoami
 - **Handbuch als Werkzeug:** Der Eintrag „Prozesse“ wird vor dem Prozess-Rätsel freigeschaltet und wird dort gebraucht.
 - **Bericht als Inhaltsdaten** statt fest auf Mika verdrahtet, damit Mission 2 ihn wiederverwendet.
 - **Rang Glow** nach Mission 2 (entschieden, O2). Abschluss, Export-Code und Pausenangebot kommen in **einem** Overlay.
-- **Spielstand v5** mit Migration. Spielstände vom Ende von Mission 1 laufen nahtlos in Mission 2 weiter.
+- **Spielstand v6** mit Migration (v5 kommt aus `refine-mission-1-abschluss-und-stilwechsel`). Spielstände vom Ende von Mission 1 laufen nahtlos in Mission 2 weiter.
 
 Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt), neue Stilnamen, Ton/Geräusche, Autostart und Rechte als Spielmechanik (nur als root-Teaser).
 

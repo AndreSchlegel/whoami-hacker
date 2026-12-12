@@ -2,7 +2,7 @@
 
 ## Context
 
-Prolog und Mission 1 laufen auf einer schlanken Story-Engine: Beats mit `enter`/`on`/`until`, Ereignisse werden als Flags gespeichert (`src/engine/reducer.ts`), Spielstand v4 mit Migration (`src/engine/persistence.ts`). Das Terminal (`src/logic/terminal.ts`) zerlegt Eingaben schon in Befehl und Argumente, kennt aber nur `help`, `whoami` und `clear`. Der Bericht ist fest auf Mika verdrahtet (`src/ui/apps/Bericht.tsx`). Die Bericht-Wahl aus Mission 1 liegt bereits als Flag `report.group` im Spielstand (E5). Der Beat `ende` rückt weiter, sobald neue Beats existieren.
+Prolog und Mission 1 laufen auf einer schlanken Story-Engine: Beats mit `enter`/`on`/`until`, Ereignisse werden als Flags gespeichert (`src/engine/reducer.ts`), Spielstand v5 mit Migration (`src/engine/persistence.ts`). Das Terminal (`src/logic/terminal.ts`) zerlegt Eingaben schon in Befehl und Argumente, kennt aber nur `help`, `whoami` und `clear`. Der Bericht ist fest auf Mika verdrahtet (`src/ui/apps/Bericht.tsx`). Die Bericht-Wahl aus Mission 1 liegt bereits als Flag `report.group` im Spielstand (E5). Mission 1 endet im Beat `m13-spark` mit einem einzigen Abschluss-Overlay (`rank-1`, Change `refine-mission-1-abschluss-und-stilwechsel`); der Beat rückt weiter, sobald neue Beats existieren.
 
 Verbindlich sind `docs/ENTSCHEIDUNGEN.md` (E5 Ethik-Wahlen, E6 Rahmen und Transfer, E8 keine Altersangaben), `KONZEPT.md` und die Skizze im Game-Design-Review (`docs/reviews/2026-12-12-gamedesign.md`, Abschnitt 4). Motivation: siehe proposal.md.
 
@@ -210,7 +210,7 @@ Lesebudget im Stil admin (Pflichtweg), gezählt wie in der Spec: Mail ~120 Wört
 
 **A1 Effekte (`src/engine/types.ts`, `reducer.ts`).** Jeder Effekt bekommt ein optionales `if: { flag: string; not?: boolean }`, das beim Ausführen geprüft wird. Neu: `{ type: 'flag'; flag }` (setzt ein Ereignis, z. B. `grenze.done`, damit „eine von zwei Wegen“ ein gemeinsames `until` erfüllt), `{ type: 'connect'; host }`, `{ type: 'grant'; path }`, `{ type: 'report'; id }` (aktiviert eine Bericht-Definition). `message` bekommt `from?: 'nyx' | 'raptor' | 'demir'`. *Alternative:* eigene Beats je Flag-Zweig. Abgelehnt, weil das für eine einzige Zeile Beat-Duplikate erzeugt.
 
-**A2 Zustand und Speichern.** Neu im `GameState`: `remote: { host: string; cwd: string; killed: string[]; granted: string[] } | null`. `SAVE_VERSION` 5; Migration v4→v5 setzt `remote: null`. Der Export-Code enthält `remote` (klein, keine Eingaben). Der Terminal-Verlauf bleibt wie bisher nur lokal. Nach dem Laden ruft die Engine einmal `advance`, damit ein Stand mit `overlay.closed:end` in `m2-post` weiterläuft.
+**A2 Zustand und Speichern.** Neu im `GameState`: `remote: { host: string; cwd: string; killed: string[]; granted: string[] } | null`. `SAVE_VERSION` 6; Migration v5→v6 setzt `remote: null`. Der Export-Code enthält `remote` (klein, keine Eingaben). Der Terminal-Verlauf bleibt wie bisher nur lokal. Nach dem Laden ruft die Engine einmal `advance`, damit ein Stand nach dem Abschluss-Overlay von Mission 1 in `m2-post` weiterläuft.
 
 **A3 Dateisystem als Inhalt.** `src/content/de/agpc.ts` beschreibt den Baum (`FsNode`: Name, Kinder oder Zeilen, `locked?`, sammelbare Markierungen je Zeile). Dateiinhalte sind `TextDef`-Zeilen, also je Stil fassbar und i18n-fähig. `src/logic/fs.ts` (rein, ohne React): Pfad auflösen (relativ, absolut, `..`, `~`, Groß-/Kleinschreibung, `/` am Ende), auflisten mit/ohne versteckte, lesen, Sperre prüfen gegen `granted`, Vorschlag per Levenshtein, Vervollständigung.
 
@@ -257,9 +257,9 @@ Freischaltung im Überblick: Beat 1 `pwd`, `ls`, `cd`, `cat` · Beat 5 `ps`, `ki
 
 ## Migration Plan
 
-1. Spielstand v5 mit Migration v4→v5 und Fixture-Test (Stand am Ende von Mission 1, mit und ohne `report.group`).
+1. Spielstand v6 mit Migration v5→v6 und Fixture-Test (Stand am Ende von Mission 1, mit und ohne `report.group`).
 2. Bericht von Mission 1 auf Inhaltsdaten umstellen, Mission-1-Tests unverändert grün.
-3. Mission-2-Beats anhängen. Ein Rollback ist das Entfernen der Beats; v5-Stände bleiben ladbar, weil Beats über ihre ID gespeichert werden.
+3. Mission-2-Beats anhängen. Ein Rollback ist das Entfernen der Beats; v6-Stände bleiben ladbar, weil Beats über ihre ID gespeichert werden.
 
 ## Entschiedene Fragen
 
