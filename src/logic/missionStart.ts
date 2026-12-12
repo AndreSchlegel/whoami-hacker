@@ -9,6 +9,8 @@ import { TEXTS, HINTS } from '../content/de/texts';
 import { UI } from '../content/de/ui';
 import { BOOKMARKS, EXAMPLE_TEXTS, HIDDEN_WORD, PAGE_URLS, PROFILES, TEAM, WORLD_PARAMS } from '../content/de/world';
 import { fillParams, resolveText } from './text';
+import { listDir, readFile } from './fs';
+import { HOSTS } from '../content/de/agpc';
 
 /**
  * Legt ein Startprofil über den Anfangszustand (design.md D6/D7): Rang, Szene, Apps, Befehle, Handbuch-Einträge,
@@ -128,6 +130,27 @@ export function reachableTexts(state: GameState): string[] {
   for (const id of state.clues) texts.push(JSON.stringify(CLUES[id] ?? ''));
   for (const app of state.apps) texts.push(...appTexts(app, name, state));
   if (state.puzzle) texts.push(...(HINTS[state.puzzle.id] ?? []).flatMap((h) => allStyles(h, name)));
+  texts.push(...remoteFileTexts(state));
+  return texts;
+}
+
+/**
+ * Dateien des verbundenen Rechners, die Terminal oder Dateien-App lesen können (Review M4, S5): alle sichtbaren und
+ * zugänglichen Dateien, auch versteckte (`ls -a`), mit den Flags des Spielstands.
+ */
+function remoteFileTexts(state: GameState): string[] {
+  const host = state.remote && Object.hasOwn(HOSTS, state.remote.host) ? HOSTS[state.remote.host] : undefined;
+  if (!host || !(state.apps.includes('terminal') || state.apps.includes('dateien'))) return [];
+  const { granted } = state.remote!;
+  const texts: string[] = [];
+  const walk = (path: string) => {
+    for (const e of listDir(host.root, path, granted, true, state.flags)) {
+      texts.push(e.name);
+      if (e.type === 'dir') walk(e.path);
+      else if (e.type === 'file') texts.push(...(readFile(host.root, e.path, granted, state.flags) ?? []).map((l) => l.text));
+    }
+  };
+  walk('/');
   return texts;
 }
 

@@ -138,6 +138,16 @@ describe('Keine Aktion wirkt vor ihrem Beat (Review M3, Punkt 1)', () => {
   });
 });
 
+describe('Notizen aus Mission 3 (Review S5)', () => {
+  it('Direkteinstieg: ~/Notizen gibt es nicht; aus Mission 3 bleiben sie lesbar', () => {
+    const direct = term4(M4_STEPS.accept(directM4()), 'cat ~/Notizen/anbieter.txt');
+    expect(direct.terminal.lines.some((l) => l.key === 'path.unknown')).toBe(true);
+    expect(JSON.stringify(direct.terminal)).not.toContain('192.0.2.53');
+    const fromM3 = term4(M4_STEPS.accept(fromV8(SAVE_V8_SCAN)), 'cat ~/Notizen/anbieter.txt');
+    expect(JSON.stringify(fromM3.terminal)).toContain('192.0.2.53');
+  });
+});
+
 describe('Schlüssel getippt vor der Wahl (Review S1)', () => {
   it('wirkt nicht: Beat bleibt, Frage im Chat bleibt beantwortbar, kein Fehlversuch', () => {
     const atKey = M4_STEPS.grenze(M4_STEPS.phishing(M4_STEPS.hash(M4_STEPS.notiz(M4_STEPS.accept(directM4())))), 'b');
