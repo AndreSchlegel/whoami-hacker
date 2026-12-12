@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import type { PageId } from '../../engine/types';
-import { PAGE_URLS, PageView } from './pages';
+import { PageView } from './pages';
+import { BOOKMARKS, PAGE_URLS } from '../../content/de/world';
+import { ui } from '../../logic/text';
 
 export function Browser({ allowed, initial }: { allowed: PageId[]; initial: PageId }) {
   const { state, emit } = useGame();
@@ -16,22 +18,15 @@ export function Browser({ allowed, initial }: { allowed: PageId[]; initial: Page
     emit(`browser.visit:${page}`);
   }, [page, emit]);
 
-  const bookmarks: Array<[PageId, string]> = [
-    ['neon-home', 'NEON'],
-    ['neon-team', 'NEON-Team'],
-    ['fotobox-mika', 'Fotobox: Mika'],
-    ['fotobox-login', 'Fotobox: Login'],
-  ];
-
   return (
     <div className="browser">
       <div className="browser-bar">
-        <span className="url mono" aria-label="Adresse">
+        <span className="url mono" aria-label={ui('browser.address')}>
           🔒 {PAGE_URLS[page]}
         </span>
       </div>
-      <nav className="bookmarks" aria-label="Lesezeichen">
-        {bookmarks
+      <nav className="bookmarks" aria-label={ui('browser.bookmarks')}>
+        {BOOKMARKS
           .filter(([p]) => available.includes(p))
           .map(([p, label]) => (
             <button key={p} className={`btn small ${p === page ? 'active' : ''}`} aria-current={p === page} onClick={() => setPage(p)}>

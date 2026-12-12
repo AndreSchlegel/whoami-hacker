@@ -26,6 +26,12 @@ export type AppId =
   | 'bericht'
   | 'terminal';
 
+import type { TextKey } from '../content/de/texts';
+import type { PasswordCode } from '../logic/password';
+
+/** ID einer Antwortmöglichkeit; Beschriftung unter `choice.<id>`. */
+export type ChoiceId = TextKey extends infer K ? (K extends `choice.${infer C}` ? C : never) : never;
+
 export type ConvId = 'ayla' | 'nyx' | 'fake';
 
 export type PageId = 'neon-home' | 'neon-team' | 'fotobox-mika' | 'fotobox-login';
@@ -34,9 +40,9 @@ export interface ChatMessage {
   id: string;
   conv: ConvId;
   /** Schlüssel in den Texten. */
-  textId: string;
+  textId: TextKey;
   /** IDs der Antwortmöglichkeiten; Beschriftung unter `choice.<id>`. */
-  choices?: string[];
+  choices?: ChoiceId[];
   /** Link, der im Browser geöffnet wird. */
   link?: PageId;
 }
@@ -45,9 +51,12 @@ export interface ChatMessage {
  * Ein Login-Versuch. Gespeichert wird nur die Kategorie (`code`), nie der Klartext: Wer ein echtes Passwort
  * tippt, soll es nicht im Browserspeicher oder im Export-Code wiederfinden (siehe ENTSCHEIDUNGEN, Zusatz R6).
  */
+/** Kategorie eines Login-Versuchs: Bewertung des Passworts oder „schon probiert“. */
+export type AttemptCode = PasswordCode | 'repeat';
+
 export interface Attempt {
   result: 'success' | 'near' | 'fail' | 'repeat';
-  code: string;
+  code: AttemptCode;
   /**
    * Eingabe, nur zur Laufzeit: erkennt Wiederholungen und zeigt den Versuch an.
    * Wird nie serialisiert; nach dem Laden gibt es sie nicht mehr. Bewusste Folge: Wiederholungen
@@ -77,10 +86,10 @@ export type Effect =
   | { type: 'unlockHandbook'; id: string }
   | { type: 'unlockPage'; page: PageId }
   | { type: 'addMail'; id: string }
-  | { type: 'message'; conv: ConvId; textId: string; choices?: string[]; link?: PageId }
+  | { type: 'message'; conv: ConvId; textId: TextKey; choices?: ChoiceId[]; link?: PageId }
   | { type: 'rank'; rank: number }
   | { type: 'overlay'; id: string }
-  | { type: 'tip'; textId: string }
+  | { type: 'tip'; textId: TextKey }
   | { type: 'puzzle'; id: string }
   | { type: 'fail' }
   | { type: 'block'; conv: ConvId };
@@ -131,18 +140,18 @@ export interface GameState {
   mails: string[];
   pages: PageId[];
   messages: ChatMessage[];
-  chosen: Record<string, string>;
+  chosen: Record<string, ChoiceId>;
   unread: ConvId[];
   blocked: ConvId[];
   clues: string[];
   attempts: Attempt[];
   flags: string[];
   overlay: string | null;
-  tip: string | null;
+  tip: TextKey | null;
   puzzle: PuzzleState | null;
   /** Terminal-Verlauf. Wird lokal gespeichert, aber nicht in den Export-Code übernommen. */
   terminal: TerminalState;
   /** Kurze Rückmeldung (z. B. „Hinweis gesammelt“). */
-  toast: string | null;
+  toast: TextKey | null;
   counter: number;
 }

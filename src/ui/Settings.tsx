@@ -3,23 +3,24 @@ import { useGame } from '../engine/GameContext';
 import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
 import { Modal } from './Modal';
+import { ui } from '../logic/text';
 
 export const STYLE_OPTIONS: Array<{ value: Style; title: string; description: string }> = [
-  { value: 'user', title: 'user', description: 'Kurze Texte, viele Tipps, Befehle zum Anklicken.' },
-  { value: 'admin', title: 'admin', description: 'Ausgewogen: normale Texte, Tipps, wenn du festhängst.' },
-  { value: 'root', title: 'root', description: 'Mehr Hintergrundwissen, Hilfe nur auf Wunsch, alles selbst tippen.' },
+  { value: 'user', title: 'user', description: ui('style.user') },
+  { value: 'admin', title: 'admin', description: ui('style.admin') },
+  { value: 'root', title: 'root', description: ui('style.root') },
 ];
 
 const FONT_OPTIONS: Array<{ value: FontSize; label: string }> = [
-  { value: 'normal', label: 'Normal' },
-  { value: 'gross', label: 'Groß' },
-  { value: 'sehrgross', label: 'Sehr groß' },
+  { value: 'normal', label: ui('display.font.normal') },
+  { value: 'gross', label: ui('display.font.gross') },
+  { value: 'sehrgross', label: ui('display.font.sehrgross') },
 ];
 
 export function StyleFields({ value, onChange }: { value: Style; onChange: (s: Style) => void }) {
   return (
     <fieldset className="style-options">
-      <legend>Spielstil</legend>
+      <legend>{ui('style.legend')}</legend>
       {STYLE_OPTIONS.map((o) => (
         <label key={o.value} className={`style-option ${value === o.value ? 'selected' : ''}`}>
           <input type="radio" name="style" value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
@@ -34,9 +35,9 @@ export function StyleFields({ value, onChange }: { value: Style; onChange: (s: S
 export function DisplayFields({ settings, onChange }: { settings: Settings; onChange: (s: Partial<Settings>) => void }) {
   return (
     <fieldset>
-      <legend>Darstellung</legend>
-      <div className="row" role="radiogroup" aria-label="Schriftgröße">
-        <span>Schriftgröße:</span>
+      <legend>{ui('display.legend')}</legend>
+      <div className="row" role="radiogroup" aria-label={ui('display.fontLabel')}>
+        <span>{ui('display.fontColon')}</span>
         {FONT_OPTIONS.map((o) => (
           <label key={o.value} className="inline">
             <input
@@ -51,7 +52,7 @@ export function DisplayFields({ settings, onChange }: { settings: Settings; onCh
       </div>
       <label className="inline">
         <input type="checkbox" checked={settings.effects} onChange={(e) => onChange({ effects: e.target.checked })} />
-        Animationen und Glitch-Effekte
+        {ui('display.effects')}
       </label>
     </fieldset>
   );
@@ -75,7 +76,7 @@ export function ExportCodeBox() {
   const code = made?.for === state ? made.code : '';
   return (
     <div className="export-box">
-      <label htmlFor="export-code">Dein Export-Code:</label>
+      <label htmlFor="export-code">{ui('export.label')}</label>
       <textarea id="export-code" readOnly rows={3} value={code} onFocus={(e) => e.target.select()} />
       <button
         className="btn"
@@ -84,12 +85,9 @@ export function ExportCodeBox() {
           void navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false));
         }}
       >
-        {copied ? 'Kopiert ✔' : 'Code kopieren'}
+        {copied ? ui('export.copied') : ui('export.copy')}
       </button>
-      <p className="muted">
-        Heb den Code gut auf (z. B. in einer Notiz). Wenn der Browser-Speicher gelöscht wird oder du an einem anderen Gerät
-        spielst, kannst du damit weitermachen.
-      </p>
+      <p className="muted">{ui('export.note')}</p>
     </div>
   );
 }
@@ -98,7 +96,7 @@ export function SettingsButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="settings-btn" aria-label="Einstellungen" title="Einstellungen" onClick={() => setOpen(true)}>
+      <button className="settings-btn" aria-label={ui('settings.open')} title={ui('settings.open')} onClick={() => setOpen(true)}>
         ⚙
       </button>
       {open && <SettingsDialog onClose={() => setOpen(false)} />}
@@ -112,19 +110,19 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
   const update = (settings: Partial<Settings>) => act({ type: 'setSettings', settings });
 
   return (
-    <Modal title="Einstellungen" onClose={onClose} className="wide">
+    <Modal title={ui('settings.open')} onClose={onClose} className="wide">
       <StyleFields value={state.settings.style} onChange={(style) => update({ style })} />
       <DisplayFields settings={state.settings} onChange={update} />
       <fieldset>
-        <legend>Spielstand</legend>
+        <legend>{ui('settings.save')}</legend>
         <ExportCodeBox />
         {!confirmDelete ? (
           <button className="btn danger" onClick={() => setConfirmDelete(true)}>
-            Spielstand löschen
+            {ui('settings.delete')}
           </button>
         ) : (
           <div className="confirm" role="alert">
-            <p>Wirklich löschen? Ohne Export-Code ist dein Fortschritt danach weg.</p>
+            <p>{ui('settings.deleteConfirm')}</p>
             <button
               className="btn danger"
               onClick={() => {
@@ -133,16 +131,16 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
                 onClose();
               }}
             >
-              Ja, löschen
+              {ui('settings.deleteYes')}
             </button>
             <button className="btn" onClick={() => setConfirmDelete(false)}>
-              Abbrechen
+              {ui('common.cancel')}
             </button>
           </div>
         )}
       </fieldset>
       <button className="btn primary" onClick={onClose}>
-        Fertig
+        {ui('common.done')}
       </button>
     </Modal>
   );

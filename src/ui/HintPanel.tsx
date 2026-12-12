@@ -3,6 +3,8 @@ import { useGame } from '../engine/GameContext';
 import { HINTS } from '../content/de/texts';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle } from '../logic/hints';
 import { useT } from './useT';
+import { PROFILES } from '../content/de/world';
+import { ui } from '../logic/text';
 
 /** Hilfe-Knopf und gestaffelte Hinweise; Nyx bietet je nach Spielstil von sich aus Hilfe an. */
 export function HintPanel() {
@@ -14,7 +16,7 @@ export function HintPanel() {
   const [offer, setOffer] = useState<'hint' | 'style' | null>(null);
   const puzzle = state.puzzle;
   const style = state.settings.style;
-  const speaker = state.name && state.flags.includes('name.chosen') ? 'Nyx' : t('hint.title');
+  const speaker = state.name && state.flags.includes('name.chosen') ? PROFILES.nyx.name : t('hint.title');
 
   // Proaktive Angebote prüfen (jede Sekunde, solange ein Rätsel aktiv ist).
   useEffect(() => {
@@ -51,7 +53,7 @@ export function HintPanel() {
   return (
     <aside
       className="hint-area"
-      aria-label="Hilfe"
+      aria-label={ui('hint.area')}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && (open || offer)) {
           e.preventDefault();
@@ -87,10 +89,10 @@ export function HintPanel() {
       )}
       </div>
       {open && (
-        <div className="hint-panel" role="dialog" aria-label="Tipps" ref={panelRef} tabIndex={-1}>
+        <div className="hint-panel" role="dialog" aria-label={ui('hint.dialog')} ref={panelRef} tabIndex={-1}>
           <header className="row spread">
-            <strong>{speaker} hilft</strong>
-            <button className="window-close" aria-label="Tipps schließen"
+            <strong>{ui('hint.helps', { speaker })}</strong>
+            <button className="window-close" aria-label={ui('hint.closeAria')}
               onClick={() => {
                 setOpen(false);
                 helpBtn.current?.focus();
@@ -99,18 +101,18 @@ export function HintPanel() {
               ✕
             </button>
           </header>
-          {shown.length === 0 && <p className="muted">Noch keine Tipps angesehen.</p>}
+          {shown.length === 0 && <p className="muted">{ui('hint.none')}</p>}
           <ol>
             {shown.map((h, i) => (
               <li key={i} className={i === MAX_HINT_LEVEL - 1 ? 'solution' : ''}>
-                {i === MAX_HINT_LEVEL - 1 && <strong>Lösung: </strong>}
-                {t(h)}
+                {i === MAX_HINT_LEVEL - 1 && <strong>{ui('hint.solution')}</strong>}
+                {t.def(h)}
               </li>
             ))}
           </ol>
           {puzzle.level < MAX_HINT_LEVEL && (
             <button className="btn small" onClick={() => act({ type: 'hintRequest' })}>
-              {puzzle.level === MAX_HINT_LEVEL - 1 ? 'Lösung zeigen' : puzzle.level === 0 ? 'Tipp zeigen' : 'Nächster Tipp'}
+              {puzzle.level === MAX_HINT_LEVEL - 1 ? ui('hint.btn.solution') : puzzle.level === 0 ? ui('hint.btn.first') : ui('hint.btn.next')}
             </button>
           )}
         </div>
@@ -124,7 +126,7 @@ export function HintPanel() {
           setOffer(null);
         }}
       >
-        💡 Hilfe
+        {ui('hint.button')}
       </button>
     </aside>
   );

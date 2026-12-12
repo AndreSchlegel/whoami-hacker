@@ -1,4 +1,5 @@
 import { BEATS } from '../content/de/story';
+import type { TextKey } from '../content/de/texts';
 import { InvalidCodeError, decodeCode, encodeSave } from '../logic/saveCodec';
 import { atExport, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
@@ -152,7 +153,7 @@ describe('Migration', () => {
     let s = close(atExport());
     s = close(s);
     expect(BEATS[s.beat].id).toBe('ende');
-    const extended: Beat[] = [...BEATS, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' }], until: ['nie'] }];
+    const extended: Beat[] = [...BEATS, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
     const state = restoreState(serialize(s), NOW, extended);
     expect(extended[state.beat].id).toBe('m2-start');
   });
@@ -229,12 +230,13 @@ describe('Validierung', () => {
     expect(Object.keys(state).sort()).toEqual(Object.keys(base).sort());
   });
 
-  it('verwirft Toast und begrenzt die Rateversuche', async () => {
-    const attempts = Array.from({ length: 80 }, (_, i) => ({ result: 'fail', code: `c${i}` }));
+  it('verwirft Toast, begrenzt die Rateversuche und lehnt unbekannte Kategorien ab', async () => {
+    const attempts = Array.from({ length: 80 }, (_, i) => ({ result: 'fail', code: i % 2 ? 'generic' : 'empty' }));
     const state = await importCode(encodeSave(tamper({ ...base, toast: 'toast.clue.collected' }, { attempts })));
     expect(state.toast).toBeNull();
     expect(state.attempts).toHaveLength(50);
-    expect(state.attempts.at(-1)?.code).toBe('c79');
+    expect(state.attempts.at(-1)?.code).toBe('generic');
+    await expect(importCode(encodeSave(tamper(base, { attempts: [{ result: 'fail', code: 'bogus' }] })))).rejects.toBeInstanceOf(InvalidCodeError);
   });
 });
 

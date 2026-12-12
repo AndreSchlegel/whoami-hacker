@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { CLUES } from '../../content/de/clues';
 import { useT } from '../useT';
+import { ui } from '../../logic/text';
 
 interface Token {
   key: number;
@@ -34,9 +35,9 @@ export function PinnwandApp() {
 
   return (
     <div className="pinnwand">
-      <section aria-label="Hinweiskarten">
-        <h3>Hinweise</h3>
-        {state.clues.length === 0 && <p className="muted">Noch keine Hinweise. Klick in Mikas Profil auf Auffälliges.</p>}
+      <section aria-label={ui('pinn.cluesAria')}>
+        <h3>{ui('pinn.clues')}</h3>
+        {state.clues.length === 0 && <p className="muted">{ui('pinn.noClues')}</p>}
         <ul className="cards">
           {state.clues.map((id) => {
             const c = CLUES[id];
@@ -49,9 +50,9 @@ export function PinnwandApp() {
                 onDragStart={(e) => e.dataTransfer.setData('text/plain', c.token)}
               >
                 <strong>{c.label}</strong>
-                <span className="muted small">Quelle: {c.source}</span>
-                <button className="btn small" disabled={solved} onClick={() => add(c.token)} aria-label={`${c.label} in den Baukasten`}>
-                  + Baukasten
+                <span className="muted small">{ui('pinn.source', { source: c.source })}</span>
+                <button className="btn small" disabled={solved} onClick={() => add(c.token)} aria-label={ui('pinn.addAria', { label: c.label })}>
+                  {ui('pinn.add')}
                 </button>
               </li>
             );
@@ -59,8 +60,8 @@ export function PinnwandApp() {
         </ul>
       </section>
 
-      <section aria-label="Baukasten">
-        <h3>Baukasten</h3>
+      <section aria-label={ui('pinn.builder')}>
+        <h3>{ui('pinn.builder')}</h3>
         <div
           className="builder"
           ref={builderRef}
@@ -71,13 +72,13 @@ export function PinnwandApp() {
             add(e.dataTransfer.getData('text/plain'));
           }}
         >
-          {tokens.length === 0 && <span className="muted">Karten hierher ziehen oder „+ Baukasten“ klicken</span>}
+          {tokens.length === 0 && <span className="muted">{ui('pinn.builderHint')}</span>}
           {tokens.map((tok) => (
             <span key={tok.key} className="token mono">
               {tok.text}
               <button
                 className="token-remove"
-                aria-label={`${tok.text} entfernen`}
+                aria-label={ui('pinn.removeAria', { text: tok.text })}
                 onClick={() => removeToken(tok.key)}
               >
                 ×
@@ -93,14 +94,14 @@ export function PinnwandApp() {
             setExtra('');
           }}
         >
-          <label htmlFor="builder-extra">Zahl/Zeichen ergänzen:</label>
+          <label htmlFor="builder-extra">{ui('pinn.extraLabel')}</label>
           <input id="builder-extra" maxLength={100} value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
           <button className="btn small" type="submit" disabled={!extra.trim()}>
-            Hinzufügen
+            {ui('pinn.extraAdd')}
           </button>
         </form>
         <p role="status">
-          Dein Versuch: <strong className="mono">{candidate || '–'}</strong>
+          {ui('pinn.attempt')} <strong className="mono">{candidate || '–'}</strong>
         </p>
         {last && !solved && (
           <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
@@ -113,28 +114,28 @@ export function PinnwandApp() {
             disabled={!candidate || solved}
             onClick={() => act({ type: 'attemptPassword', candidate })}
           >
-            Am Login ausprobieren
+            {ui('pinn.try')}
           </button>
           <button className="btn" disabled={tokens.length === 0} onClick={() => {
               setTokens([]);
               builderRef.current?.focus();
             }}>
-            Leeren
+            {ui('pinn.clear')}
           </button>
         </div>
-        {solved && <p className="success">✔ Zugang erhalten!</p>}
+        {solved && <p className="success">{ui('pinn.success')}</p>}
       </section>
 
       {attempts.length > 0 && (
-        <section aria-label="Versuche">
-          <h3>Bisherige Versuche</h3>
+        <section aria-label={ui('pinn.attemptsAria')}>
+          <h3>{ui('pinn.attempts')}</h3>
           <ul className="attempts">
             {attempts
               .filter((a) => a.result !== 'repeat')
               .map((a, i) => (
                 <li key={i}>
                   {a.key ? <span className="mono">{a.key}</span> : <span className="muted">{t(`attempt.cat.${a.code}`)}</span>}{' '}
-                  {a.result === 'success' ? '✔ richtig' : a.result === 'near' ? '≈ fast' : '✖ falsch'}
+                  {ui(a.result === 'success' ? 'pinn.result.success' : a.result === 'near' ? 'pinn.result.near' : 'pinn.result.fail')}
                 </li>
               ))}
           </ul>

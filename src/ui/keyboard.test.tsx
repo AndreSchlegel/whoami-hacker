@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { GameProvider } from '../engine/GameContext';
+import { GameProvider, useGame } from '../engine/GameContext';
+import type { GameState } from '../engine/types';
 import { App } from './App';
 import { StartScreen } from './StartScreen';
 import { Feedback } from './Feedback';
@@ -33,6 +34,68 @@ describe('Tastatur-Hilfen', () => {
     expect(document.activeElement).toBe(skip);
     await user.keyboard('{Enter}');
     expect(document.activeElement?.classList.contains('window')).toBe(true);
+  });
+
+  it('Handy: Die Benachrichtigung hat nach dem Start den Fokus, ein Enter öffnet sie', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={phoneStart()}>
+        <App />
+      </GameProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /Weiterspielen/ }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Nachricht von Ayla öffnen/ }));
+    await user.keyboard('{Enter}');
+    expect(screen.getByText(/Das ist eine Gruppe/)).toBeInTheDocument();
+  });
+
+  describe('Handy: Benachrichtigung und Fokus', () => {
+    let act: ReturnType<typeof useGame>['act'];
+    let current: GameState;
+    const Probe = () => {
+      const g = useGame();
+      act = g.act;
+      current = g.state;
+      return null;
+    };
+    const setup = async (initial: GameState) => {
+      const user = userEvent.setup();
+      render(
+        <GameProvider initial={initial}>
+          <Probe />
+          <App />
+        </GameProvider>,
+      );
+      await user.click(screen.getByRole('button', { name: /Weiterspielen/ }));
+      return user;
+    };
+    const unreadNyx = (s: GameState) => ({ ...s, unread: ['ayla', 'nyx'] as GameState['unread'] });
+
+    it('eine neue Nachricht aus einem anderen Chat zieht den Fokus nicht aus dem gelesenen Chat', async () => {
+      const user = await setup(phoneStart());
+      await user.keyboard('{Enter}'); // Ayla-Chat öffnen
+      const screenEl = document.querySelector('.phone-screen') as HTMLElement;
+      expect(document.activeElement).toBe(screenEl);
+      act({
+        type: 'load',
+        state: { ...current, unread: [...current.unread, 'nyx'], messages: [...current.messages, { id: 'n1', conv: 'nyx', textId: 'nyx.hello' }] },
+      });
+      await screen.findByRole('button', { name: /Nachricht von Nyx öffnen/ });
+      expect(document.activeElement).toBe(screenEl);
+    });
+
+    it('Öffnen einer Benachrichtigung bei zwei ungelesenen Chats lässt den Fokus im Chat', async () => {
+      const base = phoneStart();
+      const user = await setup({
+        ...unreadNyx(base),
+        messages: [...base.messages, { id: 'n1', conv: 'nyx', textId: 'nyx.hello' }],
+      });
+      const first = screen.getByRole('button', { name: /Nachricht von (Ayla|Nyx) öffnen/ });
+      expect(document.activeElement).toBe(first);
+      await user.keyboard('{Enter}');
+      const screenEl = document.querySelector('.phone-screen') as HTMLElement;
+      expect(document.activeElement).toBe(screenEl);
+    });
   });
 
   it('Skip-Link in der Handy-Szene fokussiert den Handy-Bildschirm', async () => {

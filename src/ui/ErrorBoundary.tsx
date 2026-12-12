@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { clearLocal } from '../engine/persistence';
+import { ui } from '../logic/text';
 
 interface Props {
   children: ReactNode;
@@ -36,28 +37,25 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="app">
         <section className="start" role="alert">
-          <h1 className="title">Hoppla, da ist etwas schiefgelaufen</h1>
-          <p className="subtitle">
-            Das ist nicht deine Schuld. Versuch es zuerst mit „Zurück zum Start“, dein Spielstand bleibt dabei erhalten.
-            Wenn der Fehler danach wieder auftaucht, kannst du den Spielstand löschen und neu anfangen.
-          </p>
+          <h1 className="title">{ui('error.title')}</h1>
+          <p className="subtitle">{ui('error.text')}</p>
           {this.state.confirming ? (
             <div className="start-menu">
-              <p>Dein Spielstand auf diesem Gerät wird dabei gelöscht. Das lässt sich nicht rückgängig machen.</p>
+              <p>{ui('error.confirm')}</p>
               <button className="btn danger" onClick={this.wipe}>
-                Ja, löschen
+                {ui('settings.deleteYes')}
               </button>
               <button className="btn" onClick={() => this.setState({ confirming: false })}>
-                Abbrechen
+                {ui('common.cancel')}
               </button>
             </div>
           ) : (
-            <nav className="start-menu" aria-label="Fehlerseite">
+            <nav className="start-menu" aria-label={ui('error.nav')}>
               <button className="btn primary" onClick={this.reload}>
-                Zurück zum Start
+                {ui('error.reload')}
               </button>
               <button className="btn danger" onClick={() => this.setState({ confirming: true })}>
-                Spielstand löschen
+                {ui('settings.delete')}
               </button>
             </nav>
           )}

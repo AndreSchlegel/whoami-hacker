@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { MAILS } from '../../content/de/mails';
 import { useT } from '../useT';
+import { ui } from '../../logic/text';
 
 export function MailApp() {
   const { state, emit } = useGame();
@@ -12,7 +13,7 @@ export function MailApp() {
 
   return (
     <div className="mail">
-      <ul className="mail-list" aria-label="Posteingang">
+      <ul className="mail-list" aria-label={ui('mail.inbox')}>
         {state.mails.map((id) => (
           <li key={id}>
             <button className={`mail-item ${id === openId ? 'active' : ''}`} onClick={() => setOpenId(id)}>
@@ -25,8 +26,8 @@ export function MailApp() {
       {mail && (
         <article className="mail-view">
           <h3>{mail.subject}</h3>
-          <p className="muted">Von: {mail.from}</p>
-          <p className="pre">{t(mail.body)}</p>
+          <p className="muted">{ui('mail.from', { from: mail.from })}</p>
+          <p className="pre">{t.def(mail.body)}</p>
           {mail.permission && <pre className="permission">{mail.permission}</pre>}
           {mail.action && (
             <button

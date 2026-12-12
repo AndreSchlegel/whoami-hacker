@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
+import { ui } from '../logic/text';
 
 export const MIN_WIDTH = 1024;
 
@@ -15,13 +16,10 @@ export function SmallScreenNotice() {
 
   if (!narrow || dismissed) return null;
   return (
-    <Modal title="Am besten am PC oder Laptop">
-      <p>
-        whoami: Hacker ist für einen PC oder Laptop mit Tastatur gemacht. Auf kleinen Bildschirmen passt nicht alles hin,
-        und das Terminal braucht eine echte Tastatur.
-      </p>
+    <Modal title={ui('small.title')}>
+      <p>{ui('small.text')}</p>
       <button className="btn primary" onClick={() => setDismissed(true)}>
-        Trotzdem weiter
+        {ui('small.continue')}
       </button>
     </Modal>
   );
