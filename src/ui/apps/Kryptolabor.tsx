@@ -92,24 +92,32 @@ function ShiftSpinner({ value, onChange }: { value: number; onChange: (n: number
   );
 }
 
-/** Caesar-Rad als Grafik (nur Zusatz, `aria-hidden`): außen Klartext, innen um `shift` verschoben. */
+/** Geometrie des Rads (viewBox 200 × 200): Der innere Ring hat Platz für 26 Buchstaben in 10er-Schrift (Befund B2). */
+export const WHEEL = { c: 100, outer: 98, inner: 70, plainR: 85, cipherR: 56 } as const;
+
+/**
+ * Caesar-Rad als Grafik, nur für Sehende: außen Klartext, innen um `shift` verschoben. Für Screenreader verborgen
+ * (Hülle und SVG `aria-hidden`, Buchstaben ohne Rolle), gleichwertig ist der Satz „A wird zu …“ (Befund B1).
+ */
 function Wheel({ shift }: { shift: number }) {
   const ring = (r: number, offset: number, cls: string) =>
     [...LETTERS].map((ch, i) => {
       const a = ((i * 360) / 26 - 90) * (Math.PI / 180);
       return (
-        <text key={`${cls}${ch}`} x={60 + r * Math.cos(a)} y={60 + r * Math.sin(a)} className={cls} textAnchor="middle" dominantBaseline="central">
+        <text key={`${cls}${ch}`} x={WHEEL.c + r * Math.cos(a)} y={WHEEL.c + r * Math.sin(a)} className={cls} textAnchor="middle" dominantBaseline="central">
           {LETTERS[(i + offset) % 26]}
         </text>
       );
     });
   return (
-    <svg className="krypto-wheel" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      <circle cx="60" cy="60" r="57" className="wheel-outer" />
-      <circle cx="60" cy="60" r="40" className="wheel-inner" />
-      {ring(49, 0, 'wheel-plain')}
-      {ring(32, shift, 'wheel-cipher')}
-    </svg>
+    <div className="krypto-wheel" aria-hidden="true">
+      <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" role="presentation">
+        <circle cx={WHEEL.c} cy={WHEEL.c} r={WHEEL.outer} className="wheel-outer" />
+        <circle cx={WHEEL.c} cy={WHEEL.c} r={WHEEL.inner} className="wheel-inner" />
+        {ring(WHEEL.plainR, 0, 'wheel-plain')}
+        {ring(WHEEL.cipherR, shift, 'wheel-cipher')}
+      </svg>
+    </div>
   );
 }
 

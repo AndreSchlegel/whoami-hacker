@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameProvider, useGame } from '../engine/GameContext';
 import type { GameState, Settings } from '../engine/types';
-import { KryptolaborApp, DEMO_SENTENCES } from './apps/Kryptolabor';
+import { KryptolaborApp, DEMO_SENTENCES, WHEEL } from './apps/Kryptolabor';
 import { TerminalApp } from './apps/Terminal';
 import { MailApp } from './apps/Mail';
 import { DateienApp } from './apps/Dateien';
@@ -16,6 +16,7 @@ import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
 import { Desktop, TIP_TARGET } from './Desktop';
 import { Overlays } from './Overlays';
+import { tipPlacement } from './Feedback';
 import { RankOverview } from './RankOverview';
 import { BACKUP_KEY, NOTE_CHECKSUM, SECRET_MASK } from '../content/de/uebergabe';
 import { TEXTS, type TextKey } from '../content/de/texts';
@@ -104,7 +105,10 @@ describe('5.2 Caesar-Rad und Häufigkeit', () => {
     await user.keyboard('{Home}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
     expect(spin).toHaveAttribute('aria-valuenow', '7');
     expect(screen.getByText('A wird zu H')).toBeInTheDocument();
-    expect(document.querySelector('svg.krypto-wheel')).toHaveAttribute('aria-hidden', 'true');
+    // Befund B1: Hülle und SVG verborgen, kein Ring-Buchstabe im Zugänglichkeitsbaum.
+    expect(document.querySelector('.krypto-wheel')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('.krypto-wheel svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryAllByText(/^[A-Z]$/).filter((el) => !el.closest('[aria-hidden="true"]'))).toEqual([]);
   });
 
   it('Labor und Terminal liefern dieselben Ereignisse; der Befehl wird angezeigt', async () => {
@@ -473,6 +477,27 @@ describe('Bericht botschaften', () => {
   });
 });
 
+describe('Befund B2: Rad und „caesar alle“ bei großer Schrift', () => {
+  it('innerer Ring: mindestens 1,2 Schriftbreiten Platz je Buchstabe, Schrift mindestens 9 Einheiten', () => {
+    const size = (cls: string) => Number(new RegExp(`\\.${cls} \\{[^}]*font-size: (\\d+)px`).exec(css)?.[1]);
+    expect(size('wheel-cipher')).toBeGreaterThanOrEqual(9);
+    expect(size('wheel-plain')).toBeGreaterThanOrEqual(9);
+    // Monospace-Zeichen sind etwa 0,6 Schriftgrößen breit.
+    expect((2 * Math.PI * WHEEL.cipherR) / 26 / (0.6 * size('wheel-cipher'))).toBeGreaterThanOrEqual(1.2);
+    expect(WHEEL.cipherR + size('wheel-cipher') / 2).toBeLessThan(WHEEL.inner);
+    expect(WHEEL.plainR - size('wheel-plain') / 2).toBeGreaterThan(WHEEL.inner);
+  });
+
+  it.each([
+    ['normal', 0],
+    ['sehrgross', 24],
+  ] as const)('caesar alle bei Schrift %s: %i einzelne Zeilen statt Spalten', (fontSize, cells) => {
+    setup(<TerminalApp />, term4(accepted({ fontSize }), 'caesar alle ~/Uebergabe/notiz-technik-ag.txt'));
+    expect(document.querySelectorAll('.caesar-cell')).toHaveLength(cells);
+    expect(document.body.textContent).toContain(' 7: HALLO NACHFOLGER:INNEN!');
+  });
+});
+
 describe('5.11 Layout', () => {
   it('Kryptolabor und Postfach ohne feste Breiten (Klassen mit Umbruch; Browser-Check in 6.5)', async () => {
     const lab = setup(<KryptolaborApp />, withStyle(atKey(), { fontSize: 'sehrgross', frame: true }));
@@ -507,5 +532,22 @@ describe('Challenges früherer Missionen nur in ihrem Kontext (Review M3, Punkt 
     setup(<TerminalApp />, s);
     expect(screen.queryByRole('note', { name: /Challenge/i })).toBeNull();
     expect(document.querySelector('.term-challenge')).toBeNull();
+  });
+});
+
+describe('Befund B3: Tipp überdeckt keine Desktop-Icons', () => {
+  const box = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom });
+  it('1024 × 768 mit zwei Icon-Spalten: rechts neben der Icon-Fläche, auf Höhe des Ziels', () => {
+    const icons = box(10, 10, 230, 700);
+    const mail = box(10, 10, 110, 90);
+    const p = tipPlacement(mail, icons, 1024);
+    expect(p.side).toBe(true);
+    expect(p.left).toBeGreaterThanOrEqual(icons.right);
+    expect(p.top).toBe(10);
+  });
+
+  it('zu schmal: wie bisher unter dem Ziel', () => {
+    const p = tipPlacement(box(10, 10, 110, 90), box(10, 10, 230, 700), 500);
+    expect(p).toEqual({ top: 100, left: 10, side: false });
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { useT } from './useT';
 import { ui } from '../logic/text';
@@ -59,10 +59,23 @@ const TIP_TARGETS: Record<string, string> = {
 };
 
 /** Kurze Rückmeldungen (Toast) und Einblendungen (Tipps zur Bedienung). */
+type Box = { left: number; top: number; right: number; bottom: number };
+const TIP_WIDTH = 20 * 16;
+
+/**
+ * Lage des Tipps relativ zum Display (Browser-Befund B3): rechts neben der Icon-Fläche auf Höhe des Ziels, damit er
+ * keine Desktop-Icons überdeckt. Passt er dort nicht hin (schmales Display, Ziel ohne Icon-Fläche), steht er wie
+ * bisher unter dem Ziel.
+ */
+export function tipPlacement(target: Box, icons: Box | null, width: number): { top: number; left: number; side: boolean } {
+  if (icons && icons.right + 12 + TIP_WIDTH <= width) return { top: Math.max(8, target.top), left: icons.right + 12, side: true };
+  return { top: target.bottom + 10, left: Math.max(8, Math.min(target.left, width - TIP_WIDTH)), side: false };
+}
+
 export function Feedback() {
   const { state, act } = useGame();
   const t = useT();
-  const [anchor, setAnchor] = useState<CSSProperties | null>(null);
+  const [anchor, setAnchor] = useState<{ top: number; left: number; side: boolean } | null>(null);
   const tip = state.tip && !state.overlay ? state.tip : null;
 
   useEffect(() => {
@@ -108,9 +121,10 @@ export function Feedback() {
       const offsetLeft = display?.left ?? 0;
       const offsetTop = display?.top ?? 0;
       const width = display?.width || window.innerWidth;
-      const top = r.bottom - offsetTop + 10;
-      const left = Math.max(8, Math.min(r.left - offsetLeft, width - 20 * 16));
-      setAnchor((old) => (old && old.top === top && old.left === left ? old : { top, left, transform: 'none' }));
+      const rel = (b: DOMRect): Box => ({ left: b.left - offsetLeft, right: b.right - offsetLeft, top: b.top - offsetTop, bottom: b.bottom - offsetTop });
+      const iconsEl = el.closest('.desktop-icons');
+      const { top, left, side } = tipPlacement(rel(r), iconsEl ? rel(iconsEl.getBoundingClientRect()) : null, width);
+      setAnchor((old) => (old && old.top === top && old.left === left && old.side === side ? old : { top, left, side }));
     };
     place();
     const id = setInterval(place, 400);
@@ -126,7 +140,7 @@ export function Feedback() {
     <>
       <div role="status">
         {tip && (
-          <div className={`tip ${anchor ? 'anchored' : ''}`} style={anchor ?? undefined}>
+          <div className={`tip ${anchor ? 'anchored' : ''} ${anchor?.side ? 'side' : ''}`} style={anchor ? { top: anchor.top, left: anchor.left, transform: 'none' } : undefined}>
             <span>💡 {t(tip)}</span>
             <button className="btn small" onClick={() => act({ type: 'dismissTip' })}>
               {ui('common.ok')}

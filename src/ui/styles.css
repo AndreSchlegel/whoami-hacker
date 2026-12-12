@@ -338,6 +338,8 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Tipps am Ziel (S-4/S-7) */
 .tip.anchored { position: fixed; transform: none; max-width: 20rem; }
 .tip.anchored::before { content: ''; position: absolute; top: -0.5rem; left: 1.2rem; width: 0.8rem; height: 0.8rem; background: var(--c-panel2); border-left: 1px solid var(--c-warn); border-top: 1px solid var(--c-warn); transform: rotate(45deg); }
+/* Neben der Icon-Fläche: Pfeil nach links (Befund B3). */
+.tip.anchored.side::before { top: 0.9rem; left: -0.5rem; border-top: none; border-bottom: 1px solid var(--c-warn); }
 
 /* ── Hervorhebung neuer Elemente (Capability `attention-highlight`, design.md D1) ──
    Ein Muster für alles Neue und für Bedienungs-Tipps (`.tip-target` = dasselbe Muster, setzt dieselbe `outline`,
@@ -527,11 +529,13 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .krypto-field select, .krypto-field input { font: inherit; max-width: 100%; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.3rem; padding: 0.2rem 0.4rem; }
 .krypto-caesar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
-.krypto-wheel { width: min(9rem, 40%); flex: none; }
+.krypto-wheel { width: min(12rem, 45%); flex: none; }
+.krypto-wheel svg { display: block; width: 100%; height: auto; }
 .krypto-wheel .wheel-outer { fill: var(--c-panel2); stroke: var(--c-border); }
 .krypto-wheel .wheel-inner { fill: var(--c-bg); stroke: var(--c-cyan); }
-.krypto-wheel .wheel-plain { fill: var(--c-text); font-size: 7px; font-family: var(--mono); }
-.krypto-wheel .wheel-cipher { fill: var(--c-lime); font-size: 7px; font-family: var(--mono); }
+.krypto-wheel .wheel-plain { fill: var(--c-text); font-size: 12px; font-family: var(--mono); }
+.krypto-wheel .wheel-cipher { fill: var(--c-lime); font-size: 10px; font-family: var(--mono); }
+.caesar-cell { display: block; }
 .krypto-spin { display: flex; align-items: center; gap: 0.3rem; }
 .krypto-spin-value { min-width: 2.6rem; text-align: center; padding: 0.2rem 0.4rem; border: 1px solid var(--c-border); border-radius: 0.3rem; background: var(--c-panel2); }
 .krypto-spin-value:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }

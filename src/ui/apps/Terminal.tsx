@@ -34,6 +34,16 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </>
     );
   }
+  if (l.key === 'caesar.all' && p.b !== undefined && (state.settings.fontSize === 'gross' || state.settings.fontSize === 'sehrgross')) {
+    // Große Schrift: eine Verschiebung je Zeile statt zwei Spalten, damit nichts umbricht (Browser-Befund B2).
+    const { b, ...one } = p;
+    return (
+      <>
+        <span className="caesar-cell">{renderTermLine({ ...l, params: one })}</span>
+        <span className="caesar-cell">{renderTermLine({ ...l, params: { ...one, a: b } })}</span>
+      </>
+    );
+  }
   if (l.key === 'caesar.line') {
     // Entschlüsselte Zeile: nur bei der richtigen Verschiebung sammelbar (Prüfsumme, Tresor).
     const line = caesarFileLine(p);
