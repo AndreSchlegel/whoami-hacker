@@ -111,3 +111,15 @@ Fragen aus `docs/reviews/2026-12-12-plan-mission-3-fragen.md`, alle nach Empfehl
 | F3 | Fund mit offenem Port 23 | Vergessene Werkstatt-Kamera, entschärft (kein Bild, keine Spur von Zuschauern) |
 | F4 | DNS-Fehler beheben | Ja, genau diese eine Einstellung steht im Auftrag; alles andere am Router gesperrt |
 | F5 | Rang | Flare nach Mission 3; Neon bleibt für das Ende des MVP |
+
+## Nachtrag: Mission 4 (2026-12-12)
+
+Fragen aus `docs/reviews/2026-12-12-plan-mission-4-fragen.md`, alle nach Empfehlung entschieden:
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| F1 | Auftraggeber und Fall | Herr Okafor, neuer Fall: verschlüsselte Übergabe der Technik-AG und Phishing im Postfach der Kiste; Anbieter „Netzwelle“, Absenderin „Sevgi Arslan“, Schlüssel „MOND-KICKER-TEE-42“ |
+| F2 | Versuchung „lahmlegen“ | Herr Okafor fragt nur offen, „lahmlegen“ ist eine Wahl im Chat; Raptor zieht in jedem Weg selbst die Grenze |
+| F3 | Moderne Verschlüsselung | Gespielt: Schlüssel auf zweitem Weg, Entschlüsseln als Hack-Moment |
+| F4 | App und Figur | App „Kryptolabor“, Kiwi kommt als NEON-Mitglied dazu |
+| F5 | Abschluss MVP | Ein Overlay mit Rang Neon, einem Satz Rückblick und ruhigem Ausblick (kein Datum, kein „bald“, kein Teaser) |
