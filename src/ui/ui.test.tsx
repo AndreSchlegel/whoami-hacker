@@ -13,7 +13,7 @@ import { SmallScreenNotice } from './SmallScreenNotice';
 import { SettingsButton } from './Settings';
 import { Modal } from './Modal';
 import { Overlays } from './Overlays';
-import { Feedback } from './Feedback';
+import { Feedback, announceApps } from './Feedback';
 import { Browser } from './apps/Browser';
 import { HandbookApp } from './apps/Handbook';
 import { MailApp } from './apps/Mail';
@@ -281,6 +281,48 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     expect(store.get('nyx')).toBeGreaterThan(1); // nie rückwärts
     store.reset();
     expect(store.get('nyx')).toBe(0);
+  });
+});
+
+describe('Ansage neuer Apps (Announcer)', () => {
+  function Probe() {
+    const { emit, act } = useGame();
+    return (
+      <>
+        <button onClick={() => emit('mail.action:auftrag')}>Auftrag</button>
+        <button onClick={() => act({ type: 'dismissTip' })}>nichts Neues</button>
+      </>
+    );
+  }
+
+  it('zwei gleichzeitig freigeschaltete Apps ergeben genau eine Ansage, erneutes Rendern keine weitere', async () => {
+    const { user, container } = setup(
+      <>
+        <Feedback />
+        <Probe />
+      </>,
+      desktopStart(),
+    );
+    const region = container.querySelector('.toast-area')!;
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region.querySelectorAll('.announce')).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Auftrag' }));
+    expect(region.querySelectorAll('.announce')).toHaveLength(1);
+    expect(region).toHaveTextContent('Neue Apps: Browser, NEON-Chat');
+    const node = region.querySelector('.announce');
+    await user.click(screen.getByRole('button', { name: 'nichts Neues' }));
+    expect(region.querySelectorAll('.announce')).toHaveLength(1);
+    expect(region.querySelector('.announce')).toBe(node);
+    expect(region).toHaveTextContent('Neue Apps: Browser, NEON-Chat');
+  });
+
+  it('eine App: „Neue App: Pinnwand“', () => {
+    expect(announceApps(['pinnwand'])).toBe('Neue App: Pinnwand');
+  });
+
+  it('beim Start eines Spiels werden vorhandene Apps nicht angesagt', () => {
+    const { container } = setup(<Feedback />, desktopStart());
+    expect(container.querySelectorAll('.announce')).toHaveLength(0);
   });
 });
 

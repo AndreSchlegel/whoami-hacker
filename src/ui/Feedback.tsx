@@ -1,7 +1,53 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useGame } from '../engine/GameContext';
 import { useT } from './useT';
 import { ui } from '../logic/text';
+import type { UiKey } from '../content/de/ui';
+import type { AppId } from '../engine/types';
+
+const APP_LABELS: Record<AppId, UiKey> = {
+  messages: 'phone.app.messages',
+  phoneBrowser: 'phone.app.phoneBrowser',
+  neon: 'phone.app.neon',
+  browser: 'desktop.app.browser',
+  mail: 'desktop.app.mail',
+  handbook: 'desktop.app.handbook',
+  chat: 'desktop.app.chat',
+  pinnwand: 'desktop.app.pinnwand',
+  werkstatt: 'desktop.app.werkstatt',
+  bericht: 'desktop.app.bericht',
+  terminal: 'desktop.app.terminal',
+};
+
+/** Satz für neu freigeschaltete Apps: eine App „Neue App: X“, mehrere in einem Satz „Neue Apps: X, Y“. */
+export function announceApps(apps: readonly AppId[]): string {
+  const names = apps.map((a) => ui(APP_LABELS[a]));
+  return names.length === 1 ? ui('announce.app', { name: names[0] }) : ui('announce.apps', { names: names.join(', ') });
+}
+
+/**
+ * Sagt neu freigeschaltete Apps einmal in der bestehenden höflichen Live-Region (`toast-area`) an (design.md D3).
+ * Handbuch-Einträge haben ihre eigene Meldung „Neu im Handbuch“ und werden hier nicht angesagt.
+ */
+function Announcer() {
+  const { state } = useGame();
+  const previous = useRef(state.newApps);
+  const [text, setText] = useState('');
+
+  useEffect(() => {
+    const added = state.newApps.filter((a) => !previous.current.includes(a));
+    previous.current = state.newApps;
+    if (added.length > 0) setText(announceApps(added));
+  }, [state.newApps]);
+
+  useEffect(() => {
+    if (!text) return;
+    const id = setTimeout(() => setText(''), 5000);
+    return () => clearTimeout(id);
+  }, [text]);
+
+  return text ? <span className="sr-only announce">{text}</span> : null;
+}
 
 /** Zu welchem Element ein Bedienungs-Tipp gehört (S-4/S-7): Es bekommt den Hervorhebungsrahmen (`attn`), der Tipp sitzt darunter. */
 const TIP_TARGETS: Record<string, string> = {
@@ -81,6 +127,7 @@ export function Feedback() {
       </div>
       <div className="toast-area" aria-live="polite">
         {state.toast && <div className="toast">✔ {t(state.toast)}</div>}
+        <Announcer />
       </div>
     </>
   );
