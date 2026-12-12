@@ -38,7 +38,9 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| – | – | – | Erste Prüfrunde abgeschlossen; Umsetzung wartet auf Entscheidungen E1–E8 |
+| Developer A (Engine) | `feat/persistenz-basis` | `src/engine/**`, `src/main.tsx`, `src/test/states.ts`, `src/ui/ErrorBoundary.tsx` | M1, M2 in Arbeit |
+| UX | `design/desktop-fokus` | `src/ui/**` (ohne ErrorBoundary), `src/ui/styles.css` | M3 in Arbeit |
+| Developer B (Inhalte) | – | `src/content/de/**`, `src/logic/password.ts` | wartet auf E1–E5 |
 
 ## Zwischenstand
 
