@@ -12,6 +12,7 @@ import { HintPanel } from './HintPanel';
 import { SettingsButton } from './Settings';
 import { SmallScreenNotice } from './SmallScreenNotice';
 import { Feedback } from './Feedback';
+import { NotebookFrame } from './NotebookFrame';
 import { ui } from '../logic/text';
 import { SeenProvider, createSeenStore } from './useSeen';
 import { focusWithPulse } from './focus';
@@ -136,11 +137,13 @@ export function App() {
       {screen === 'game' && state.beat >= 0 && (
         <SeenProvider store={seen}>
           <main id="spiel" className={`game scene-${state.scene}`}>
-            {state.scene === 'phone' ? <Phone /> : <Desktop />}
-            <SettingsButton />
-            <HintPanel />
-            <Feedback />
-            <Overlays />
+            <NotebookFrame active={state.scene === 'desktop'}>
+              {state.scene === 'phone' ? <Phone /> : <Desktop />}
+              <SettingsButton />
+              <HintPanel />
+              <Feedback />
+              <Overlays />
+            </NotebookFrame>
           </main>
         </SeenProvider>
       )}

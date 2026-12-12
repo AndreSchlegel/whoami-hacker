@@ -1,10 +1,36 @@
 export type Style = 'user' | 'admin' | 'root';
 export type FontSize = 'normal' | 'gross' | 'sehrgross';
 
+/** Hintergründe des Notebook-Desktops (Registry: `content/de/backgrounds.ts`). */
+export type BackgroundId = 'raster' | 'horizont' | 'netz' | 'strom';
+
 export interface Settings {
   style: Style;
   fontSize: FontSize;
   effects: boolean;
+  /** Notebook-Rahmen um den Desktop (Standard an; aus = Vollfläche). */
+  frame: boolean;
+  /** Hintergrund des Notebook-Desktops. */
+  background: BackgroundId;
+}
+
+/** Beschreibung eines Desktop-Hintergrunds. */
+export interface BackgroundDef {
+  id: BackgroundId;
+  name: string;
+  /** Ein Satz für die Auswahl in den Einstellungen. */
+  description: string;
+  /** Bewegt sich (Canvas); sonst reines CSS. */
+  animated: boolean;
+  /** Reagiert sanft auf die Maus. */
+  mouse: boolean;
+  /**
+   * Deckkraft der Zeichenebene: bei animierten die CSS-Deckkraft des Canvas (`.bg-<id> .bg-canvas`),
+   * bei statischen der größte Mischanteil einer CSS-Schicht.
+   */
+  layerOpacity: number;
+  /** Hellste Farbe, die der Hintergrund zeichnen kann (Kontrastprüfung in `theme.test.ts`). */
+  maxColor: string;
 }
 
 /** Text in Kurz- (user), Standard- (admin) und Langfassung (root). Fehlende Fassungen fallen auf admin zurück. */
@@ -106,7 +132,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {

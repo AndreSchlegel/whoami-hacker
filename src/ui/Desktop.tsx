@@ -13,6 +13,7 @@ import { WerkstattApp } from './apps/Werkstatt';
 import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 import { RankOverview } from './RankOverview';
+import { DesktopBackground } from './DesktopBackground';
 
 export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'mail', label: ui('desktop.app.mail'), icon: '✉' },
@@ -110,6 +111,7 @@ export function Desktop() {
 
   return (
     <div className="desktop">
+      <DesktopBackground />
       <h1 className="sr-only">whoami: Hacker</h1>
       <ul className="desktop-icons" aria-label={ui('desktop.apps')} ref={iconsRef}>
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
@@ -232,9 +234,13 @@ function Window({
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
+          // Begrenzung am Display (Desktop-Fläche), nicht am Browserfenster: Titelleiste und Schließen-Knopf bleiben sichtbar.
+          const desktop = ref.current?.closest<HTMLElement>('.desktop');
+          const w = desktop?.clientWidth || window.innerWidth;
+          const h = desktop?.clientHeight || window.innerHeight;
           onMove(
-            Math.min(Math.max(0, e.clientX - drag.current.dx), Math.max(0, window.innerWidth - 120)),
-            Math.min(Math.max(0, e.clientY - drag.current.dy), Math.max(0, window.innerHeight - 100)),
+            Math.min(Math.max(0, e.clientX - drag.current.dx), Math.max(0, w - 120)),
+            Math.min(Math.max(0, e.clientY - drag.current.dy), Math.max(0, h - 100)),
           );
         }}
         onPointerUp={() => {

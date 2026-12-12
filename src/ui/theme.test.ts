@@ -1,4 +1,6 @@
-import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio } from './theme';
+import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
+import { BACKGROUNDS } from '../content/de/backgrounds';
+import { LAYER_OPACITY } from '../logic/background/safety';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
@@ -84,5 +86,55 @@ describe('Stilregeln der Hervorhebung (kein Dauerblinken)', () => {
   it('Rahmen: 3px outline in --c-attn', () => {
     const base = highlight.find(([sel]) => sel === '.attn, .tip-target')!;
     expect(base[1]).toMatch(/outline:\s*3px solid var\(--c-attn\)/);
+  });
+});
+
+describe('Lesbar auf jedem Desktop-Hintergrund (desktop-background, D4)', () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (sel: string) => {
+    const m = new RegExp(`(?:^|\\})\\s*${sel.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`).exec(plain);
+    return m?.[1] ?? '';
+  };
+
+  /** Plakette der Desktop-Symbole: Desktop-Farbe zu 82 % über dem Hintergrund. */
+  const PLAQUE = 0.82;
+
+  it('Desktop-Symbole haben eine Plakette (82 % Desktop-Farbe)', () => {
+    expect(rule('.desktop-icon')).toMatch(/background:\s*color-mix\(in srgb, var\(--c-bg\) 82%, transparent\)/);
+  });
+
+  describe.each(BACKGROUNDS.map((b) => [b.id, b] as const))('%s', (_id, b) => {
+    const plaque = mixHex(b.maxColor, colors.bg, PLAQUE);
+    it.each(['text', 'muted'] as const)('%s auf der Plakette über maxColor erreicht mindestens 4,5:1', (fg) => {
+      expect(contrastRatio(colors[fg], plaque)).toBeGreaterThanOrEqual(4.5);
+    });
+    it.each(['cyan', 'attn', 'warn'] as const)('%s auf maxColor erreicht mindestens 3:1', (fg) => {
+      expect(contrastRatio(colors[fg], b.maxColor)).toBeGreaterThanOrEqual(3);
+    });
+
+    it('maxColor ist eine echte Obergrenze dessen, was gezeichnet wird', () => {
+      const limit = luminance(b.maxColor) + 1e-4;
+      if (b.animated) {
+        // Canvas-Ebene: Deckkraft je Hintergrund in CSS gleich layerOpacity und LAYER_OPACITY; jede Farbe darin höchstens voll deckend.
+        const opacity = /opacity:\s*([\d.]+)/.exec(rule(`.bg-${b.id} .bg-canvas`))?.[1];
+        expect(Number(opacity)).toBe(b.layerOpacity);
+        expect(LAYER_OPACITY[b.id as keyof typeof LAYER_OPACITY]).toBe(b.layerOpacity);
+        for (const c of ['cyan', 'magenta'] as const) expect(luminance(mixHex(colors.bg, colors[c], b.layerOpacity))).toBeLessThanOrEqual(limit);
+      } else {
+        // Statisch: jede Schicht höchstens layerOpacity, alle color-mix-Schichten übereinander (schlimmster Fall) unter maxColor.
+        const body = rule(`.bg-${b.id}`);
+        const layers = [...body.matchAll(/color-mix\(in srgb, var\(--c-(\w+)\) (\d+)%, transparent\)/g)];
+        expect(layers.length, b.id).toBeGreaterThan(0);
+        for (const m of layers) expect(Number(m[2]) / 100).toBeLessThanOrEqual(b.layerOpacity);
+        const worst = layers.reduce((acc, m) => mixHex(acc, colors[m[1] as ColorName], Number(m[2]) / 100), colors.bg as string);
+        expect(luminance(worst)).toBeLessThanOrEqual(limit);
+      }
+    });
+  });
+
+  it('Fenster, Taskleiste und Modals haben deckende Flächen', () => {
+    expect(rule('.taskbar')).toMatch(/background:\s*var\(--c-panel\)/);
+    expect(plain).toMatch(/\.window \{[^}]*background:\s*var\(--c-panel\)/);
+    expect(rule('.modal')).toMatch(/background:\s*var\(--c-panel\)/);
   });
 });

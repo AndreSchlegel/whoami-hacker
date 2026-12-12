@@ -100,8 +100,14 @@ export function Feedback() {
       }
       if (!el) return setAnchor(null);
       const r = el.getBoundingClientRect();
-      const left = Math.max(8, Math.min(r.left, window.innerWidth - 20 * 16));
-      setAnchor((old) => (old && old.top === r.bottom + 10 && old.left === left ? old : { top: r.bottom + 10, left, transform: 'none' }));
+      // Im Notebook ist das Display der Bezugsrahmen für `position: fixed` (contain: layout): relativ dazu rechnen.
+      const display = el.closest('.notebook-screen.contained')?.getBoundingClientRect();
+      const offsetLeft = display?.left ?? 0;
+      const offsetTop = display?.top ?? 0;
+      const width = display?.width || window.innerWidth;
+      const top = r.bottom - offsetTop + 10;
+      const left = Math.max(8, Math.min(r.left - offsetLeft, width - 20 * 16));
+      setAnchor((old) => (old && old.top === top && old.left === left ? old : { top, left, transform: 'none' }));
     };
     place();
     const id = setInterval(place, 400);

@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, initialState } from '../engine/reducer';
 import type { Beat, GameState, MissionDef, Settings, StartProfile } from '../engine/types';
 import { initialTerminal } from './terminal';
 
-const SETTINGS: Settings = { style: 'root', fontSize: 'gross', effects: false };
+const SETTINGS: Settings = { style: 'root', fontSize: 'gross', effects: false, frame: false, background: 'strom' };
 
 const PROFILE: StartProfile = {
   rank: 1,
