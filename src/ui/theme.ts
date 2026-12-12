@@ -44,6 +44,9 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['onAccent', 'lime'],
   ['onAccent', 'warn'],
   ['warn', 'panel2'],
+  // Lexikon: externe Links (lime) im Fenster, im Vollbild und im Hinweisdialog; Zieladresse lime auf bg.
+  ['lime', 'panel2'],
+  ['magenta', 'bg'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */

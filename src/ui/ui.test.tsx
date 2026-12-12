@@ -42,6 +42,8 @@ describe('Startbildschirm', () => {
     expect(screen.queryByRole('button', { name: 'Weiterspielen' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Code laden' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lexikon' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Für Erwachsene' })).toBeInTheDocument();
   });
 
   it('bietet mit Spielstand „Weiterspielen“ an und fragt vor dem Überschreiben nach', async () => {
