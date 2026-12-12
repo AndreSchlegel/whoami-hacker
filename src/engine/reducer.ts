@@ -1,5 +1,5 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
-import { newPuzzle, registerFail, requestHint } from '../logic/hints';
+import { newPuzzle, registerFail, requestHint, styleSuggestedFlag } from '../logic/hints';
 import { initialTerminal, runCommand } from '../logic/terminal';
 import type { TextKey } from '../content/de/texts';
 import { LIMITS } from './limits';
@@ -63,6 +63,9 @@ export type Action =
   | { type: 'terminalRun'; raw: string; now: number }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
+
+/** Plätze am Ende der Flag-Liste, die nur die Stilwechsel-Merker nutzen dürfen (`style.suggested:<stil>`). */
+const RESERVED_FLAGS = 3;
 
 const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list : [...list, item]);
 
@@ -131,7 +134,7 @@ export function advance(s: GameState, beats: Beat[], now: number): GameState {
 
 function emit(s: GameState, event: string, beats: Beat[], now: number): GameState {
   // Flags sind begrenzt, damit der Stand sich immer wieder laden lässt; die Ereignis-Wirkungen laufen trotzdem.
-  const storable = event.length <= LIMITS.string && (s.flags.length < LIMITS.items || s.flags.includes(event));
+  const storable = event.length <= LIMITS.string && (s.flags.length < LIMITS.items - RESERVED_FLAGS || s.flags.includes(event));
   let state: GameState = { ...s, flags: storable ? addUnique(s.flags, event) : s.flags };
   const beat = beats[state.beat];
   if (beat?.on?.[event]) state = applyEffects(state, beat.on[event], now);
@@ -193,8 +196,12 @@ export function createReducer(beats: Beat[]) {
         return s.puzzle ? { ...s, puzzle: requestHint(s.puzzle, a.now) } : s;
       case 'hintOffered':
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, offeredAtLevel: s.puzzle.level } } : s;
-      case 'styleSuggested':
-        return s.puzzle ? { ...s, puzzle: { ...s.puzzle, styleSuggested: true } } : s;
+      case 'styleSuggested': {
+        if (!s.puzzle) return s;
+        const flag = styleSuggestedFlag(s.settings.style);
+        const flags = s.flags.length < LIMITS.items ? addUnique(s.flags, flag) : s.flags; // Platz ist reserviert
+        return { ...s, flags, puzzle: { ...s.puzzle, styleSuggested: true } };
+      }
       case 'setName':
         return emit({ ...s, name: a.name.slice(0, LIMITS.name), overlay: s.overlay === 'name' ? null : s.overlay }, 'name.chosen', beats, a.now);
       case 'openedApp':

@@ -19,8 +19,6 @@ export function Overlays() {
   if (o === 'hack') return <HackOverlay />;
   if (o === 'reallife-hack') return <RealLifeHackOverlay />;
   if (o === 'check') return <CheckOverlay />;
-  if (o === 'export') return <ExportOverlay />;
-  if (o === 'end') return <EndOverlay />;
   return null;
 }
 
@@ -124,8 +122,10 @@ function RealLifeHackOverlay() {
 function RankOverlay({ rank }: { rank: number }) {
   const close = useClose();
   const { state } = useGame();
+  // Rang 1 ist das Ende von Mission 1: ein einziges Abschluss-Overlay statt drei zum Weiterklicken.
+  const abschluss = rank === 1;
   return (
-    <Modal title={ui('rank.title')} className="rank-modal">
+    <Modal title={abschluss ? ui('end.title') : ui('rank.title')} className="rank-modal">
       <p className={`rank-name ${state.settings.effects ? 'glow' : ''}`}>{RANKS[rank]}</p>
       <p>
         {rank === 0 ? ui('rank.text.0') : ui('rank.text.1')}
@@ -136,8 +136,17 @@ function RankOverlay({ rank }: { rank: number }) {
           <li key={u}>✦ {u}</li>
         ))}
       </ul>
+      {abschluss && (
+        <>
+          <h3>{ui('exportOverlay.title')}</h3>
+          <p>{ui('exportOverlay.text')}</p>
+          <ExportCodeBox />
+          <p className="muted">{ui('end.pause')}</p>
+          <p className="muted">{ui('end.note')}</p>
+        </>
+      )}
       <button className="btn primary" onClick={close}>
-        {ui('common.next')}
+        {abschluss ? ui('end.back') : ui('common.next')}
       </button>
     </Modal>
   );
@@ -204,32 +213,6 @@ export function CheckOverlay() {
           {ui('check.skip')}
         </button>
       </div>
-    </Modal>
-  );
-}
-
-function ExportOverlay() {
-  const close = useClose();
-  return (
-    <Modal title={ui('exportOverlay.title')}>
-      <p>{ui('exportOverlay.text')}</p>
-      <ExportCodeBox />
-      <button className="btn primary" onClick={close}>
-        {ui('common.next')}
-      </button>
-    </Modal>
-  );
-}
-
-function EndOverlay() {
-  const close = useClose();
-  return (
-    <Modal title={ui('end.title')}>
-      <p>{ui('end.text')}</p>
-      <p className="muted">{ui('end.note')}</p>
-      <button className="btn primary" onClick={close}>
-        {ui('end.back')}
-      </button>
     </Modal>
   );
 }

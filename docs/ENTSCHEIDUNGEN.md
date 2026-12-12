@@ -85,3 +85,17 @@ Nichts. Nicht gefragt (weiter laut Review offen): Rang-Plan (F6), zweite NEON-Fi
 
 - **Wunsch:** Eine Enzyklopädie, in der man Themen auch abseits des Spiels nachlesen kann (z. B. OSINT, Terminal, Betriebssystem, Netzwerk …), kindgerecht für 10–16-Jährige erklärt, mit weiterführenden Links zu neutralen, seriösen Quellen wie Wikipedia.
 - **Leitplanken (Orchestrator):** Links sind reine, vom Kind selbst ausgelöste Navigation (kein Laden fremder Inhalte im Spiel, keine eingebetteten Bilder/Videos, `rel="noopener noreferrer"`, Hinweis „Du verlässt das Spiel“). Bevorzugt kindgerechte Quellen (z. B. Klexikon, Internet-ABC, klicksafe) neben Wikipedia; keine Anleitungen zu Angriffen auf echte Systeme; § 202a-Hinweis, wo es um Hacking geht. Keine Lösungen der Missionen in den Artikeln.
+
+## Nachtrag: Offene Fragen der drei Pläne (2026-12-12)
+
+Projektverantwortliche:
+- **Direkteinstieg:** kurzer Einstiegsbildschirm – alles erfunden, Kodex (5 Punkte) aktiv annehmen, konkret wie man Nyx prüft (zweiter Weg, Teamseite; ohne Code); danach Hackername und Stil.
+- **Notebook-Rahmen:** dauerhaft sichtbar, in den Einstellungen abschaltbar; bei knappem Platz schmal, nie automatisch ausgeblendet.
+- **Ort der Auswahl:** im bestehenden Einstellungsdialog; eine Einstellungs-App im Fake-Desktop ggf. später.
+- **Name:** „Lexikon“.
+
+Team (Orchestrator, nach Review):
+- Missionsauswahl für alle sichtbar, als zweitrangiger Knopf; Rangübersicht über die Rang-Anzeige in der Taskleiste; Prüfcodes sind Weltdaten und erst ab Freischaltung durch ihre Mission sichtbar; Startprofil Mission 2 mit Handbuch „Passwörter“ und „OSINT“ (neutral); Glow: drei Pulse (je ≥ 1 s, < 3 Hz), dann ruhig.
+- Rahmen auch für migrierte Spielstände an; Standard-Hintergrund „Raster“; vier Varianten, kein „Matrix-Regen“; Sparstufe still, Hinweis in den Einstellungen.
+- Lexikon ohne eigenes Desktop-Symbol (Reiter im Handbuch, Knopf auf dem Startbildschirm); Hinweisdialog bei jedem externen Link (Fokus auf „Abbrechen“); Klexikon als „für Kinder“ neben Wikipedia.
+- **Reihenfolge:** 1. Lexikon, 2. Hervorhebung/Ränge/Missionsauswahl, 3. Notebook-Layout (Container-Einheiten) vor der UI von Mission 2, 4. Mission 2 (Spielstand v6), 5. Notebook-Spielstand zuletzt (nächste freie Version). Wer zuerst mergt, nimmt die nächste Spielstand-Nummer.

@@ -138,7 +138,7 @@ export const UI = {
   'reallife.title': '🌍 Im echten Leben',
   'rank.title': 'Neuer Rang!',
   'rank.text.0': 'Du bist jetzt Mitglied bei NEON. Jedes Signal fängt klein an.',
-  'rank.text.1': 'Aufnahmetest bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
+  'rank.text.1': 'Du hast den Aufnahmetest von NEON bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
   'rank.new': 'Neu für dich',
   'hack.title': 'Zugang erhalten',
   'hack.banner': 'ZUGANG ERHALTEN',
@@ -157,7 +157,7 @@ export const UI = {
   'exportOverlay.text':
     'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Damit er nicht verloren geht, heb dir diesen Code auf:',
   'end.title': 'Mission 1 geschafft 🎉',
-  'end.text': 'Du hast den Aufnahmetest von NEON bestanden. Es gibt keinen Countdown und nichts verfällt.',
+  'end.pause': 'Du kannst jetzt in Ruhe eine Pause machen. Es gibt keinen Countdown und nichts verfällt.',
   'end.note': 'Das ist das Ende des Prototyps. Mission 2 kommt bald.',
   'end.back': 'Zum Laptop zurück',
 
