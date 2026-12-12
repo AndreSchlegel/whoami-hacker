@@ -1,4 +1,5 @@
 import type { DeviceDef, FileLine, FsNode, HostDef, NetDef, ProcessDef } from '../../engine/types';
+import { DOWNLOADS_DIR, UEBERGABE_DIR } from './uebergabe';
 
 /**
  * Der Büro-Laptop „kiste-pc“ des Jugendtreffs „Die Kiste“ aus Mission 3 (design.md D6) und das Netz, das man von dort
@@ -236,6 +237,9 @@ export const KISTE_ROOT: FsNode = dir('', [
       dir('Dokumente', [
         file('Programm.txt', KISTE_PROGRAMM.map((t) => line(t))),
       ]),
+      // Mission 4: erst mit dem Auftrag sichtbar (Flag), vorher gibt es sie für Terminal und Apps nicht.
+      UEBERGABE_DIR,
+      DOWNLOADS_DIR,
     ]),
   ]),
 ]);

@@ -19,6 +19,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   terminal: 'desktop.app.terminal',
   dateien: 'desktop.app.dateien',
   netzkarte: 'desktop.app.netzkarte',
+  kryptolabor: 'desktop.app.kryptolabor',
 };
 
 /** Satz für neu freigeschaltete Apps: eine App „Neue App: X“, mehrere in einem Satz „Neue Apps: X, Y“. */

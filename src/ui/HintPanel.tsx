@@ -92,7 +92,7 @@ export function HintPanel() {
                   setOpen(true);
                 } else {
                   act({ type: 'styleSuggested' });
-                  act({ type: 'setSettings', settings: { style: STYLE_SUGGESTION_TARGET[style] ?? style } });
+                  act({ type: 'setSettings', settings: { style: STYLE_SUGGESTION_TARGET[style] ?? style }, now: Date.now() });
                 }
                 setOffer(null);
               }}

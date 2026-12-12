@@ -25,9 +25,22 @@ const within = (path: string, base: string) => path === base || path.startsWith(
 export const isHidden = (name: string) => name.startsWith('.');
 export const isDir = (n: FsNode) => !!n.children;
 
-function child(node: FsNode, name: string): FsNode | undefined {
+/** Sichtbar für Terminal und Apps: ohne Flag immer, sonst erst, wenn die Story das Flag gesetzt hat (Mission 4). */
+export const isVisible = (n: FsNode, flags: readonly string[]) => !n.flag || flags.includes(n.flag);
+
+function child(node: FsNode, name: string, flags: readonly string[]): FsNode | undefined {
   const lower = name.toLowerCase();
-  return node.children?.find((c) => c.name.toLowerCase() === lower);
+  return node.children?.find((c) => c.name.toLowerCase() === lower && isVisible(c, flags));
+}
+
+/** Ist jeder Knoten auf dem Weg bis `path` (kanonisch) vorhanden und sichtbar? */
+export function visiblePath(root: FsNode, path: string, flags: readonly string[]): boolean {
+  let node: FsNode | undefined = root;
+  for (const seg of path.split('/').filter(Boolean)) {
+    node = node?.children?.find((c) => c.name === seg);
+    if (!node || !isVisible(node, flags)) return false;
+  }
+  return true;
 }
 
 /** Knoten zu einem kanonischen absoluten Pfad (exakte Schreibweise), sonst undefined. */
@@ -99,14 +112,15 @@ export function suggestName(input: string, names: readonly string[]): string | n
 }
 
 /** Löst eine Eingabe gegen den Baum auf und prüft dabei Sperren (ein gesperrter Ordner verrät seinen Inhalt nicht). */
-export function resolvePath(root: FsNode, home: string, cwd: string, input: string, granted: readonly string[]): Resolved {
+export function resolvePath(root: FsNode, home: string, cwd: string, input: string, granted: readonly string[], flags: readonly string[] = []): Resolved {
   let node = root;
   let path = '/';
   for (const seg of segments(cwd, home, input)) {
     if (!isDir(node)) return { ok: false, reason: 'notDir', name: node.name };
-    const next = child(node, seg);
+    const next = child(node, seg, flags);
     if (!next) {
-      const names = (node.children ?? []).map((c) => c.name).filter((n) => !isHidden(n) || seg.startsWith('.'));
+      // Noch nicht freigegebene Knoten gibt es nicht: auch kein Vorschlag, der sie verrät.
+      const names = (node.children ?? []).filter((c) => isVisible(c, flags)).map((c) => c.name).filter((n) => !isHidden(n) || seg.startsWith('.'));
       return { ok: false, reason: 'unknown', name: seg, suggestion: suggestName(seg, names) };
     }
     const nextPath = join(path, next.name);
@@ -121,11 +135,12 @@ export function resolvePath(root: FsNode, home: string, cwd: string, input: stri
 }
 
 /** Inhalt eines Ordners in Baum-Reihenfolge. Teilweise freigegebene Ordner zeigen nur den Weg zur Zustimmung. */
-export function listDir(root: FsNode, path: string, granted: readonly string[], all: boolean): DirEntry[] {
+export function listDir(root: FsNode, path: string, granted: readonly string[], all: boolean, flags: readonly string[] = []): DirEntry[] {
   const node = findNode(root, path);
-  if (!node?.children) return [];
+  if (!node?.children || !visiblePath(root, path, flags)) return [];
   const partial = access(root, path, granted) === 'partial';
   return node.children
+    .filter((c) => isVisible(c, flags))
     .filter((c) => all || !isHidden(c.name))
     .map((c): DirEntry => {
       const p = join(path, c.name);
@@ -136,9 +151,9 @@ export function listDir(root: FsNode, path: string, granted: readonly string[], 
 }
 
 /** Zeilen einer Datei bei vollem Zugriff, sonst null. */
-export function readFile(root: FsNode, path: string, granted: readonly string[]): FileLine[] | null {
+export function readFile(root: FsNode, path: string, granted: readonly string[], flags: readonly string[] = []): FileLine[] | null {
   const node = findNode(root, path);
-  if (!node?.lines || access(root, path, granted) !== 'full') return null;
+  if (!node?.lines || access(root, path, granted) !== 'full' || !visiblePath(root, path, flags)) return null;
   return node.lines;
 }
 
@@ -152,14 +167,14 @@ export function displayPath(path: string, home: string): string {
 export type Completion = { kind: 'none' } | { kind: 'one'; value: string } | { kind: 'many'; options: string[] };
 
 /** Vervollständigt ein Pfad-Argument: eindeutig → ergänzen (Ordner mit `/`), mehrdeutig → Liste, Eingabe bleibt. */
-export function completePath(root: FsNode, home: string, cwd: string, partial: string, granted: readonly string[]): Completion {
+export function completePath(root: FsNode, home: string, cwd: string, partial: string, granted: readonly string[], flags: readonly string[] = []): Completion {
   const slash = partial.lastIndexOf('/');
   const dirPart = slash >= 0 ? partial.slice(0, slash + 1) : '';
   const base = slash >= 0 ? partial.slice(slash + 1) : partial;
-  const dir = resolvePath(root, home, cwd, dirPart || '.', granted);
+  const dir = resolvePath(root, home, cwd, dirPart || '.', granted, flags);
   if (!dir.ok || !isDir(dir.node)) return { kind: 'none' };
   const lower = base.toLowerCase();
-  const hits = listDir(root, dir.path, granted, base.startsWith('.')).filter((e) => e.name.toLowerCase().startsWith(lower));
+  const hits = listDir(root, dir.path, granted, base.startsWith('.'), flags).filter((e) => e.name.toLowerCase().startsWith(lower));
   if (hits.length === 0) return { kind: 'none' };
   if (hits.length > 1) return { kind: 'many', options: hits.map((h) => h.name) };
   const hit = hits[0];

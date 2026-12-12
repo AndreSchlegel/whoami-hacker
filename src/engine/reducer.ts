@@ -9,8 +9,11 @@ import type { TextKey } from '../content/de/texts';
 import { HOSTS } from '../content/de/agpc';
 import { FLAG_CLUE } from '../content/de/kiste';
 import { deviceById, initialNetState, validNetState } from '../logic/net';
+import { EMPTY_CRYPTO, isPhishingDone, validCryptoState, visibleInbox } from '../logic/crypto';
+import { inboxMailById, KISTE_INBOX } from '../content/de/postfach';
+import { CLUES } from '../content/de/clues';
 import { LIMITS } from './limits';
-import { NET_EVENTS, type AppId, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
+import { CRYPTO_EVENTS, isCryptoFailEvent, NET_EVENTS, type AppId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -22,7 +25,8 @@ export type Action =
   | { type: 'startMission'; mission: MissionId; settings: Settings; name: string; now: number }
   | { type: 'load'; state: GameState }
   | { type: 'reset' }
-  | { type: 'setSettings'; settings: Partial<Settings> }
+  /** `now` braucht es nur, wenn ein Stilwechsel ein Rätsel löst (Postfach der Kiste, Mission 4). */
+  | { type: 'setSettings'; settings: Partial<Settings>; now?: number }
   | { type: 'emit'; event: string; now: number }
   | { type: 'fail'; now: number }
   | { type: 'progress'; now: number }
@@ -41,6 +45,8 @@ export type Action =
   | { type: 'terminalRun'; raw: string; now: number }
   /** Netzwerkkarte: gescanntes Gerät als auffällig markieren (Notiz, kein Befehl; design.md A7). */
   | { type: 'mapFlag'; id: string; now: number }
+  /** Postfach der Kiste: Mail als Phishing markieren (Mission 4, design.md A8). */
+  | { type: 'mailMark'; id: string; now: number }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -84,6 +90,36 @@ export function applyNet(s: GameState, next: NetState | undefined): NetState | n
   const net = s.remote ? HOSTS[s.remote.host]?.net : undefined;
   if (!s.net || !next || !net) return s.net;
   return validNetState(net, next) ? next : s.net;
+}
+
+/** Übernimmt den Krypto-Zustand aus dem Terminal, nur mit bekannten IDs und in den Grenzen der Inhalte. */
+export function applyCrypto(prev: CryptoState | null, next: CryptoState | undefined): CryptoState | null {
+  if (!next) return prev;
+  return validCryptoState(next) ? next : prev;
+}
+
+/** Ist das Postfach der Kiste offen und sind alle im Stil sichtbaren Phishing-Mails markiert? Dann `phish.done`. */
+function checkPhishing(s: GameState, beats: Beat[], now: number): GameState {
+  if (!s.flags.includes(KISTE_INBOX.flag) || s.flags.includes(CRYPTO_EVENTS.phishDone)) return s;
+  return isPhishingDone(s.settings.style, s.crypto?.marked ?? []) ? emit(s, CRYPTO_EVENTS.phishDone, beats, now) : s;
+}
+
+/**
+ * Postfach der Kiste: nur sichtbare Mails (Stil) bei offenem Postfach. Phishing wird markiert, eine echte Mail bleibt
+ * unverändert und ist ein Fehlversuch (Wissensfrage, `CRYPTO_FAIL_EVENTS`).
+ */
+function mailMark(s: GameState, id: string, beats: Beat[], now: number): GameState {
+  const mail = inboxMailById(id);
+  if (!mail || !s.flags.includes(KISTE_INBOX.flag) || !visibleInbox(s.settings.style).includes(mail)) return s;
+  const crypto = s.crypto ?? EMPTY_CRYPTO;
+  if (crypto.marked.includes(mail.id)) return s;
+  if (!mail.phishing) {
+    const ev = CRYPTO_EVENTS.mailKept(mail.id);
+    const next = emit(s, ev, beats, now);
+    return isCryptoFailEvent(ev) ? fail(next) : next;
+  }
+  const marked = emit({ ...s, crypto: { ...crypto, marked: [...crypto.marked, mail.id] } }, CRYPTO_EVENTS.mailMarked(mail.id), beats, now);
+  return checkPhishing(marked, beats, now);
 }
 
 /** Markieren in der Netzwerkkarte: nur gescannte Geräte; das Ziel kommt auf die Pinnwand, andere sind ein Fehlversuch. */
@@ -147,12 +183,16 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
     case 'connect': {
       const host = HOSTS[e.host];
       if (!host) return s;
+      const crypto = s.crypto ?? EMPTY_CRYPTO;
+      // Schon verbunden: nichts ändern (Pfad, Prozesse, repariertes Netz bleiben; Mission 4, design.md A2).
+      if (s.remote?.host === e.host) return { ...s, crypto };
       const lines = [...s.terminal.lines, { kind: 'out' as const, key: 'connected', params: { host: e.host } }].slice(-LIMITS.terminalLines);
       return {
         ...s,
         remote: { host: e.host, cwd: host.home, killed: [], granted: [] },
         // Ein Rechner mit Netz bringt sein Netz mit (Mission 3); sonst gibt es keins.
         net: host.net ? initialNetState(host.net) : null,
+        crypto,
         terminal: { ...s.terminal, lines },
       };
     }
@@ -161,6 +201,10 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
     case 'report':
       return addFlag(s, `report.def:${e.id}`);
+    case 'clue':
+      // Karte aus den Inhaltsdaten (z. B. der Schlüssel aus dem Telefonat), idempotent; Unbekanntes wird ignoriert.
+      if (!Object.hasOwn(CLUES, e.id) || s.clues.includes(e.id) || s.clues.length >= LIMITS.items) return s;
+      return { ...s, clues: [...s.clues, e.id], toast: 'toast.clue.collected' };
   }
 }
 
@@ -227,8 +271,11 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return a.state;
       case 'reset':
         return initialState(s.settings);
-      case 'setSettings':
-        return { ...s, settings: { ...s.settings, ...a.settings } };
+      case 'setSettings': {
+        const next = { ...s, settings: { ...s.settings, ...a.settings } };
+        // Nach einem Stilwechsel zählt das Postfach im neuen Stil (Mission 4).
+        return next.settings.style !== s.settings.style ? checkPhishing(next, beats, a.now ?? Date.now()) : next;
+      }
       case 'emit':
         return emit(s, a.event, beats, a.now);
       case 'fail':
@@ -287,13 +334,25 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
       }
       case 'terminalRun': {
-        const r = runCommand(a.raw, s.terminal, { commands: s.commands, flags: s.flags, name: s.name, style: s.settings.style, remote: s.remote, net: s.net });
-        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net) };
-        if (r.failed) next = fail(next);
+        const r = runCommand(a.raw, s.terminal, {
+          commands: s.commands,
+          flags: s.flags,
+          name: s.name,
+          style: s.settings.style,
+          remote: s.remote,
+          net: s.net,
+          crypto: s.crypto,
+          clues: s.clues,
+        });
+        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net), crypto: applyCrypto(s.crypto, r.crypto) };
+        // Höchstens ein Fehlversuch je Eingabe (unbekannter Befehl oder Pfad, falscher Schlüssel).
+        if (r.failed || r.events.some(isCryptoFailEvent)) next = fail(next);
         return r.events.reduce((acc, ev) => emit(acc, ev, beats, a.now), next);
       }
       case 'mapFlag':
         return mapFlag(s, a.id, beats, a.now);
+      case 'mailMark':
+        return mailMark(s, a.id, beats, a.now);
       case 'dismissTip':
         return { ...s, tip: null };
       case 'toast':

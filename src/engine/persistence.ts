@@ -10,9 +10,10 @@ import { LIMITS } from './limits';
 import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
 import { advance, finalOverlayId, RANKS } from './reducer';
 import { HOSTS } from '../content/de/agpc';
-import { access, findNode } from '../logic/fs';
+import { access, findNode, visiblePath } from '../logic/fs';
+import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -26,8 +27,9 @@ const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien', 'netzkarte',
+  'kryptolabor',
 ];
-const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel'];
+const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
 const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fotobox-login', 'kiste-home'];
 const STYLES = ['user', 'admin', 'root'] as const;
@@ -127,12 +129,14 @@ function grantablePaths(beats: Beat[]): string[] {
  * Verbundener Rechner (v7). Nur bekannte Rechner, existierende Ordner und bekannte Prozesse. Zustimmungen nur für
  * Pfade, die eine `grant`-Freigabe der Story kennt: Ein manipulierter Code kann keine Wege um Sperren herum einschleusen.
  */
-function remoteState(x: unknown, beats: Beat[]): RemoteState | null {
+function remoteState(x: unknown, beats: Beat[], flags: readonly string[]): RemoteState | null {
   if (x === null) return null;
   if (!isRecord(x)) return bad('remote');
   const host = HOSTS[oneOf(x.host, Object.keys(HOSTS) as Array<keyof typeof HOSTS>, 'remote')];
-  const cwd = str(x.cwd, 'remote');
+  let cwd = str(x.cwd, 'remote');
   if (!findNode(host.root, cwd)?.children) bad('remote');
+  // Ordner, deren Flag fehlt, gibt es noch nicht (Mission 4): zurück in den Home-Ordner statt Hänger.
+  if (!visiblePath(host.root, cwd, flags)) cwd = host.home;
   const killed = known(x.killed, 'remote', (id) => host.processes.some((p) => p.id === id));
   const grantable = grantablePaths(beats);
   const granted = known(x.granted, 'remote', (g) => grantable.includes(g) && !!findNode(host.root, g));
@@ -153,6 +157,18 @@ function netState(x: unknown, remote: RemoteState | null): NetState | null {
   const ids = (v: unknown) => list(v, 'net').map((id) => str(id, 'net', 40));
   const state: NetState = { discovered: ids(x.discovered), scanned: ids(x.scanned), flagged: ids(x.flagged), dns: str(x.dns, 'net', 40) };
   return validNetState(def, state) ? state : bad('net');
+}
+
+/**
+ * Krypto-Zustand (v9). Nur IDs aus `uebergabe.ts` bzw. `postfach.ts` (über `Map`), keine Doppelten,
+ * `decrypted` ⊆ `verified`. Fremdes (z. B. `__proto__`) wird abgelehnt.
+ */
+function cryptoState(x: unknown): CryptoState | null {
+  if (x === null) return null;
+  if (!isRecord(x)) return bad('crypto');
+  const ids = (v: unknown) => list(v, 'crypto').map((id) => str(id, 'crypto', 40));
+  const state: CryptoState = { verified: ids(x.verified), decrypted: ids(x.decrypted), marked: ids(x.marked) };
+  return validCryptoState(state) ? state : bad('crypto');
 }
 
 function attempt(x: unknown): Attempt {
@@ -262,6 +278,8 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   6: (raw) => ({ ...raw, version: 7, remote: null }),
   // v7 → v8: Mission 3 bringt den Netzwerkzustand (`net`). Ältere Stände haben kein Netz.
   7: (raw) => ({ ...raw, version: 8, net: null }),
+  // v8 → v9: Mission 4 bringt den Krypto-Zustand (`crypto`). Ältere Stände haben noch nichts geprüft.
+  8: (raw) => ({ ...raw, version: 9, crypto: null }),
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
@@ -343,8 +361,9 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     counter: int(raw.counter, 'counter', 0, 1_000_000),
     remote: null,
     net: null,
+    crypto: cryptoState(raw.crypto),
   };
-  const remote = remoteState(raw.remote, beats);
+  const remote = remoteState(raw.remote, beats, state.flags);
   return { ...state, remote, net: netState(raw.net, remote) };
 }
 
