@@ -47,17 +47,17 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 5. Oberfläche (`src/ui`)
 
-- [ ] 5.1 Terminal-Fenster: Prompt mit Host und Pfad, Ankündigung „Verbunden mit ag-pc“, Tab-Liste bei mehreren Treffern; Prüfung: Komponententest in `ui.test.tsx`
-- [ ] 5.2 Anklickbare Ausgaben im Stil user (`ls`-Einträge → `cd`/`cat`, `ps`-Zeilen → `kill <PID>`, nur in die Eingabezeile); in admin/root nicht anklickbar; Prüfung: Komponententest je Stil
-- [ ] 5.3 Sammelbare Hinweise in Dateiausgaben (Terminal und Dateien-App) per Maus und Tastatur, Karte mit Pfad als Quelle; Prüfung: Komponententest und Tastaturtest in `keyboard.test.tsx`
-- [ ] 5.4 Dateien-App: Baum, Öffnen per Klick und Tastatur, gleichwertiger Befehl sichtbar und über den Terminal-Runner ausgeführt, „Versteckte anzeigen“ erst nach `ls -a`, Sperr-Erklärung; Prüfung: Komponententests inkl. identischer Ereignisse wie im Terminal
-- [ ] 5.5 Systemanzeige (CPU in %, „Lüfter: laut/leise“ als Text, Animation nur mit Effekten), „Gratis-Skins!“-Fenster bis zum Stoppen; Prüfung: Komponententest vor/nach `process.killed`, Kontrastpaar in `theme.test.ts`
-- [ ] 5.6 Hack-Effekt „PROZESS GESTOPPT“ im Terminal-Fenster, abschaltbar, ohne Overlay; Prüfung: Komponententest mit Effekten an/aus
-- [ ] 5.7 NEON-Chat mit Name der Absender:in als Text über jeder Nachricht; Ethik-Antworten ohne ✖; Raptor nur im gemeinsamen Chat, kein eigener Kanal; Prüfung: Komponententest für Raptor-Nachricht, Grenz-Wahl und dafür, dass keine Unterhaltung „raptor“ entsteht
-- [ ] 5.8 Bericht-App liest `ReportDef` statt fester Mika-Werte, zeigt flag-abhängige Einträge vorbelegt, danach „Check für dich“ im selben Fenster ohne Speicherung; Prüfung: bestehende Bericht-Tests von Mission 1 grün, neue Tests für Bericht `ag` und dafür, dass Check-Antworten nicht im Spielstand landen
-- [ ] 5.9 Kombiniertes Abschluss-Overlay (Rang, Freischaltungen, Export-Code, Pausenangebot), Fokusführung und Escape wie bei den bestehenden Overlays; Prüfung: Komponententest und Tastaturtest
-- [ ] 5.10 Hilfe-Panel zeigt in der Grenze den Verweis auf den Auftrag statt einer Hinweisstufe, im Stil user H3 von Terminal-Rätseln als Chip; Prüfung: Komponententest
-- [ ] 5.11 Teamseite `neon-team` (`src/ui/apps/pages.tsx`) um Raptor mit Prüfcode ergänzen, ohne Altersangabe (E8), Texte aus `src/content/de`; Prüfung: Komponententest, dass die Teamseite Raptor mit Prüfcode und ohne Zahl zum Alter zeigt
+- [x] 5.1 Terminal-Fenster: Prompt mit Host und Pfad, Ankündigung „Verbunden mit ag-pc“, Tab-Liste bei mehreren Treffern; Prüfung: Komponententest in `ui.test.tsx`
+- [x] 5.2 Anklickbare Ausgaben im Stil user (`ls`-Einträge → `cd`/`cat`, `ps`-Zeilen → `kill <PID>`, nur in die Eingabezeile); in admin/root nicht anklickbar; Prüfung: Komponententest je Stil
+- [x] 5.3 Sammelbare Hinweise in Dateiausgaben (Terminal und Dateien-App) per Maus und Tastatur, Karte mit Pfad als Quelle; Prüfung: Komponententest und Tastaturtest in `keyboard.test.tsx`
+- [x] 5.4 Dateien-App: Baum, Öffnen per Klick und Tastatur, gleichwertiger Befehl sichtbar und über den Terminal-Runner ausgeführt, „Versteckte anzeigen“ erst nach `ls -a`, Sperr-Erklärung; Prüfung: Komponententests inkl. identischer Ereignisse wie im Terminal
+- [x] 5.5 Systemanzeige (CPU in %, „Lüfter: laut/leise“ als Text, Animation nur mit Effekten), „Gratis-Skins!“-Fenster bis zum Stoppen; Prüfung: Komponententest vor/nach `process.killed`, Kontrastpaar in `theme.test.ts`
+- [x] 5.6 Hack-Effekt „PROZESS GESTOPPT“ im Terminal-Fenster, abschaltbar, ohne Overlay; Prüfung: Komponententest mit Effekten an/aus
+- [x] 5.7 NEON-Chat mit Name der Absender:in als Text über jeder Nachricht; Ethik-Antworten ohne ✖; Raptor nur im gemeinsamen Chat, kein eigener Kanal; Prüfung: Komponententest für Raptor-Nachricht, Grenz-Wahl und dafür, dass keine Unterhaltung „raptor“ entsteht
+- [x] 5.8 Bericht-App liest `ReportDef` statt fester Mika-Werte, zeigt flag-abhängige Einträge vorbelegt, danach „Check für dich“ im selben Fenster ohne Speicherung; Prüfung: bestehende Bericht-Tests von Mission 1 grün, neue Tests für Bericht `ag` und dafür, dass Check-Antworten nicht im Spielstand landen
+- [x] 5.9 Kombiniertes Abschluss-Overlay (Rang, Freischaltungen, Export-Code, Pausenangebot), Fokusführung und Escape wie bei den bestehenden Overlays; Prüfung: Komponententest und Tastaturtest
+- [x] 5.10 Hilfe-Panel zeigt in der Grenze den Verweis auf den Auftrag statt einer Hinweisstufe, im Stil user H3 von Terminal-Rätseln als Chip; Prüfung: Komponententest
+- [x] 5.11 Teamseite `neon-team` (`src/ui/apps/pages.tsx`) um Raptor mit Prüfcode ergänzen, ohne Altersangabe (E8), Texte aus `src/content/de`; Prüfung: Komponententest, dass die Teamseite Raptor mit Prüfcode und ohne Zahl zum Alter zeigt
 
 ## 6. Integration
 

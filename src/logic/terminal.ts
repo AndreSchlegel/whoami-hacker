@@ -427,7 +427,8 @@ export function completeCommand(partial: string, unlocked: string[]): string | n
  * Eindeutig → `value` (neue Eingabe), mehrdeutig → `options` (Eingabe bleibt), sonst leer.
  */
 export function completeInput(input: string, ctx: RunContext): { value?: string; options?: string[] } {
-  if (!/\s/.test(input.trim())) {
+  // „cat “ mit Leerzeichen am Ende vervollständigt schon das Argument, nicht mehr den Befehl.
+  if (!/\s/.test(input.trimStart())) {
     const c = completeCommand(input, ctx.commands);
     return c ? { value: c } : {};
   }

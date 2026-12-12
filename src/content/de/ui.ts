@@ -282,7 +282,7 @@ export const UI = {
   // ── Apps: Pinnwand ──
   'pinn.clues': 'Hinweise',
   'pinn.cluesAria': 'Hinweiskarten',
-  'pinn.noClues': 'Noch keine Hinweise. Klick in Mikas Profil auf Auffälliges.',
+  'pinn.noClues': 'Noch keine Hinweise. Klick auf hervorgehobene Stellen, zum Beispiel in einem Profil oder in einer Datei.',
   'pinn.source': 'Quelle: {source}',
   'pinn.addAria': '{label} in den Baukasten',
   'pinn.add': '+ Baukasten',
@@ -445,6 +445,21 @@ export const UI = {
   'term.grepUsage': 'So geht es: grep wort datei – oder: ps | grep wort',
   'term.grepNone': 'Keine Zeile enthält „{pattern}“.',
   'term.tabOptions': 'Möglich: {options}',
+  'term.linkAria': '{cmd} in die Eingabezeile schreiben',
+  'hint.openMission': 'Auftrag öffnen',
+
+  // ── Apps: Dateien und Systemanzeige (Mission 2) ──
+  'dateien.where': 'Du bist hier:',
+  'dateien.up': 'Eine Ebene höher',
+  'dateien.hidden': 'Versteckte anzeigen',
+  'dateien.hiddenNote': 'Echte Dateimanager können das auch, zum Beispiel der Explorer oder der Finder.',
+  'dateien.list': 'Ordnerinhalt',
+  'dateien.cmd': 'Gleicher Befehl im Terminal:',
+  'sysmon.title': 'Systemanzeige {host}',
+  'sysmon.cpu': 'CPU: {load} %',
+  'sysmon.fanLoud': 'Lüfter: laut',
+  'sysmon.fanQuiet': 'Lüfter: leise',
+  'sysmon.popup': 'Gratis-Skins! Jetzt klicken!',
   'term.prompt': 'Eingabe',
 } as const satisfies Record<string, string>;
 

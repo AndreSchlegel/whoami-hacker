@@ -19,6 +19,7 @@ export const colors = {
   danger: '#ff8095',
   onAccent: '#0b0d1a',
   attn: '#3ef2ff', // Hervorhebungsrahmen für Neues (Neon-Cyan), ≥ 3:1 auf allen Hintergründen
+  term: '#05060d', // Terminal und Dateiinhalte
 } as const;
 
 export type ColorName = keyof typeof colors;
@@ -48,6 +49,11 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   // Lexikon: externe Links (lime) im Fenster, im Vollbild und im Hinweisdialog; Zieladresse lime auf bg.
   ['lime', 'panel2'],
   ['magenta', 'bg'],
+  // Mission 2: Terminal (Ausgabe lime, Prompt und Hinweise cyan, Fehler warn, Eingabe text), Systemanzeige, „Gratis-Skins!“.
+  ['lime', 'term'],
+  ['cyan', 'term'],
+  ['warn', 'term'],
+  ['text', 'term'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */

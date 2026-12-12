@@ -12,6 +12,9 @@ import { PinnwandApp } from './apps/Pinnwand';
 import { WerkstattApp } from './apps/Werkstatt';
 import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
+import { DateienApp } from './apps/Dateien';
+import { SystemMonitor } from './SystemMonitor';
+import { onOpenAppRequest } from './bridge';
 import { RankOverview } from './RankOverview';
 import { DesktopBackground } from './DesktopBackground';
 
@@ -24,16 +27,20 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'werkstatt', label: ui('desktop.app.werkstatt'), icon: '🔧' },
   { id: 'bericht', label: ui('desktop.app.bericht'), icon: '📝' },
   { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
+  { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
 ];
 
-function appContent(app: AppId): ReactNode {
+/** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
+const BROWSER_PAGES = ['fotobox-mika', 'fotobox-login', 'neon-home', 'neon-team'] as const;
+
+function appContent(app: AppId, pages: readonly string[]): ReactNode {
   switch (app) {
     case 'mail':
       return <MailApp />;
     case 'handbook':
       return <HandbookApp />;
     case 'browser':
-      return <Browser allowed={['fotobox-mika', 'fotobox-login', 'neon-home', 'neon-team']} initial="fotobox-mika" />;
+      return <Browser allowed={[...BROWSER_PAGES]} initial={BROWSER_PAGES.find((p) => pages.includes(p)) ?? 'fotobox-mika'} />;
     case 'chat':
       return <ChatApp />;
     case 'pinnwand':
@@ -44,6 +51,8 @@ function appContent(app: AppId): ReactNode {
       return <BerichtApp />;
     case 'terminal':
       return <TerminalApp />;
+    case 'dateien':
+      return <DateienApp />;
     default:
       return null;
   }
@@ -101,6 +110,13 @@ export function Desktop() {
     setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   };
 
+  // Andere Teile der Oberfläche (Hilfe-Panel) können eine App öffnen lassen; nur freigeschaltete Apps.
+  const openRef = useRef(open);
+  openRef.current = open;
+  const appsRef = useRef(state.apps);
+  appsRef.current = state.apps;
+  useEffect(() => onOpenAppRequest((app) => appsRef.current.includes(app) && openRef.current(app)), []);
+
   const close = (app: AppId) => {
     // Fokus zurück auf das Symbol der App (sonst fiele er auf body).
     document.querySelector<HTMLElement>(`[data-app-icon="${app}"]`)?.focus();
@@ -113,6 +129,7 @@ export function Desktop() {
     <div className="desktop">
       <DesktopBackground />
       <h1 className="sr-only">whoami: Hacker</h1>
+      <SystemMonitor />
       <ul className="desktop-icons" aria-label={ui('desktop.apps')} ref={iconsRef}>
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
@@ -146,7 +163,7 @@ export function Desktop() {
           onClose={() => close(w.app)}
           onMove={(x, y) => move(w.app, x, y)}
         >
-          {appContent(w.app)}
+          {appContent(w.app, state.pages)}
         </Window>
       ))}
 

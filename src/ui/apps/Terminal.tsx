@@ -1,27 +1,94 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { COMMAND_HELP, completeCommand, renderTermLine } from '../../logic/terminal';
+import { COMMAND_HELP, completeInput, promptText, renderTermLine } from '../../logic/terminal';
 import { ui } from '../../logic/text';
+import { displayPath, findNode } from '../../logic/fs';
+import { HOSTS } from '../../content/de/agpc';
+import type { GameState, TermLine } from '../../engine/types';
+import { FileLineView } from './FileText';
+import { onTerminalSuggest } from '../bridge';
 
 export { COMMAND_HELP };
+
+const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/')) || '/';
+
+/**
+ * Eine Terminalzeile. Im Stil user sind `ls`-Einträge und `ps`-Zeilen anklickbar und schreiben den passenden Befehl
+ * in die Eingabezeile (nie direkt ausführen). Dateizeilen zeigen sammelbare Hinweise. „PROZESS GESTOPPT“ erscheint
+ * im Fenster, mit Effekten als Leuchtschrift, ohne Effekte als schlichte Zeile.
+ */
+function LineView({ l, state, suggest }: { l: TermLine; state: GameState; suggest: (t: string) => void }): ReactNode {
+  const p = l.params ?? {};
+  const clickable = state.settings.style === 'user';
+  if (l.key === 'file.line') {
+    const host = HOSTS[p.host as keyof typeof HOSTS];
+    const line = host ? findNode(host.root, p.file ?? '')?.lines?.[Number(p.n)] : undefined;
+    if (!line) return renderTermLine(l);
+    return (
+      <>
+        {p.num && `${p.num}: `}
+        <FileLineView line={line} />
+      </>
+    );
+  }
+  if (l.key === 'hack') {
+    return state.settings.effects ? (
+      <span className="hack-banner term-hack glow" role="status">
+        {renderTermLine(l)}
+      </span>
+    ) : (
+      <strong role="status">{renderTermLine(l)}</strong>
+    );
+  }
+  if (clickable && l.key === 'ls.entry' && p.type !== 'locked' && state.remote) {
+    const home = HOSTS[state.remote.host]?.home ?? '';
+    const target = parentOf(p.path ?? '') === state.remote.cwd ? (p.name ?? '') : displayPath(p.path ?? '', home);
+    const cmd = `${p.type === 'dir' ? 'cd' : 'cat'} ${target}`;
+    return (
+      <button type="button" className="term-link" aria-label={ui('term.linkAria', { cmd })} onClick={() => suggest(cmd)}>
+        {renderTermLine(l)}
+      </button>
+    );
+  }
+  if (clickable && l.key === 'ps.row' && p.pid) {
+    const cmd = `kill ${p.pid}`;
+    return (
+      <button type="button" className="term-link" aria-label={ui('term.linkAria', { cmd })} onClick={() => suggest(cmd)}>
+        {renderTermLine(l)}
+      </button>
+    );
+  }
+  return renderTermLine(l);
+}
 
 export function TerminalApp() {
   const { state, act } = useGame();
   const { lines, history } = state.terminal;
   const [input, setInput] = useState('');
   const [histPos, setHistPos] = useState<number | null>(null);
+  const [options, setOptions] = useState<string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const prompt = `${state.name ?? ui('common.default')}@neon:~$`;
+  const prompt = promptText(state.name, state.remote);
   const showChips = state.settings.style === 'user';
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [lines]);
 
+  const suggest = (text: string) => {
+    setInput(text);
+    setOptions(null);
+    setHistPos(null);
+    inputRef.current?.focus();
+  };
+  // Chips aus dem Hilfe-Panel und Befehle aus „Dateien“ landen in der Eingabezeile.
+  useEffect(() => onTerminalSuggest(suggest), []);
+
   const run = (raw: string) => {
     setHistPos(null);
     setInput('');
+    setOptions(null);
     act({ type: 'terminalRun', raw });
   };
 
@@ -49,26 +116,37 @@ export function TerminalApp() {
       e.stopPropagation();
       setInput('');
       setHistPos(null);
+      setOptions(null);
     } else if (e.key === 'Tab') {
-      const c = completeCommand(input, state.commands);
-      if (c) {
+      const c = completeInput(input, { commands: state.commands, flags: state.flags, name: state.name, style: state.settings.style, remote: state.remote });
+      // Ohne Treffer bleibt Tab beim Fokuswechsel (Tastaturbedienung); mit Treffer ergänzt es.
+      if (c.value !== undefined) {
         e.preventDefault();
-        setInput(c);
+        setInput(c.value);
+        setOptions(null);
+      } else if (c.options) {
+        e.preventDefault();
+        setOptions(c.options);
       }
     }
   };
 
   return (
-    <div className="terminal mono" onClick={() => inputRef.current?.focus()}>
+    <div className="terminal mono" onClick={(e) => (e.target as HTMLElement).closest('button') || inputRef.current?.focus()}>
       <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">
         {lines.map((l, i) => (
           // Zeilen werden nur angehängt oder ganz geleert; der Index ist je Zeile stabil, solange das Limit nicht abschneidet.
           <div key={`${i}:${l.key}`} className={`term-${l.kind}`}>
-            {renderTermLine(l)}
+            <LineView l={l} state={state} suggest={suggest} />
           </div>
         ))}
         <div ref={endRef} />
       </div>
+      {options && (
+        <p className="term-options" role="status">
+          {ui('term.tabOptions', { options: options.join('  ') })}
+        </p>
+      )}
       <form
         className="terminal-in"
         onSubmit={(e) => {
@@ -81,7 +159,10 @@ export function TerminalApp() {
           id="term-input"
           ref={inputRef}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setOptions(null);
+          }}
           onKeyDown={onKey}
           autoComplete="off"
           spellCheck={false}
@@ -91,15 +172,7 @@ export function TerminalApp() {
       {showChips && (
         <div className="chips" aria-label={ui('term.chips')}>
           {state.commands.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="btn small"
-              onClick={() => {
-                setInput(c);
-                inputRef.current?.focus();
-              }}
-            >
+            <button key={c} type="button" className="btn small" onClick={() => suggest(c)}>
               {c}
             </button>
           ))}
