@@ -1,3 +1,5 @@
+import { KODEX_NUMBERED } from './kodex';
+
 export interface HandbookEntry {
   id: string;
   title: string;
@@ -22,7 +24,8 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Hacken heißt, Technik so gut zu verstehen, dass man ihre Schwächen findet. White-Hat-Hacker:innen (die Guten mit Erlaubnis) tun das, um Menschen zu schützen. Sie arbeiten nur mit Erlaubnis und melden, was sie finden. Erlauben kann nur, wem das Konto oder System gehört – vorher, ausdrücklich und mit Grenzen. Ohne Erlaubnis in fremde Konten oder Systeme einzudringen, ist verboten.',
     deep:
-      'Die fünf Regeln von NEON:\n1. Wir hacken nur mit Erlaubnis.\n2. Wir schützen die Daten anderer und schaden niemandem.\n3. Wir melden, was wir finden – an die, die es beheben können.\n4. Wir teilen Wissen, keine Beute.\n5. Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.\n\nIn Deutschland ist es nach § 202a des Strafgesetzbuchs strafbar, sich ohne Berechtigung Zugang zu geschützten Daten zu verschaffen. Viele Firmen laden Hacker:innen aber ausdrücklich ein, Lücken zu suchen – in sogenannten Bug-Bounty-Programmen. Wer dort eine Lücke meldet, bekommt oft sogar eine Belohnung.',
+      `Die fünf Regeln von NEON:\n${KODEX_NUMBERED}\n\n` +
+      'In Deutschland ist es nach § 202a des Strafgesetzbuchs strafbar, sich ohne Berechtigung Zugang zu geschützten Daten zu verschaffen. Viele Firmen laden Hacker:innen aber ausdrücklich ein, Lücken zu suchen – in sogenannten Bug-Bounty-Programmen. Wer dort eine Lücke meldet, bekommt oft sogar eine Belohnung.',
   },
   {
     id: 'fake-kontakte',
@@ -64,7 +67,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'OSINT – Infos aus offenen Quellen',
     core: 'Was öffentlich ist, kann jede:r lesen und kombinieren.',
     short:
-      'OSINT steht für „Open Source Intelligence“: Informationen aus offenen Quellen wie Profilen, Posts oder Webseiten. Einzelne Infos wirken harmlos, zusammen verraten sie viel. Genau so hast du Mikas Passwort gefunden.',
+      'OSINT steht für „Open Source Intelligence“: Informationen aus offenen Quellen wie Profilen, Posts oder Webseiten. Einzelne Infos wirken harmlos, zusammen verraten sie viel. So lassen sich zum Beispiel Passwörter erraten, die aus persönlichen Infos bestehen.',
     deep:
       'Journalist:innen und Sicherheitsforscher:innen nutzen OSINT, um Dinge aufzudecken. Angreifer:innen nutzen dieselben Methoden, um Passwörter zu erraten oder Menschen zu täuschen. Deshalb gilt: Je weniger Privates öffentlich ist, desto schwerer wird es für sie.',
     realLife: [

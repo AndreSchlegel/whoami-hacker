@@ -1,8 +1,9 @@
 import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { GameProvider, defaultSettings } from '../engine/GameContext';
-import { loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
+import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
+import { SeenProvider, createSeenStore } from './useSeen';
+import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
 import { Desktop } from './Desktop';
@@ -12,7 +13,7 @@ import { SmallScreenNotice } from './SmallScreenNotice';
 import { SettingsButton } from './Settings';
 import { Modal } from './Modal';
 import { Overlays } from './Overlays';
-import { Feedback } from './Feedback';
+import { Feedback, announceApps } from './Feedback';
 import { Browser } from './apps/Browser';
 import { HandbookApp } from './apps/Handbook';
 import { MailApp } from './apps/Mail';
@@ -42,6 +43,7 @@ describe('Startbildschirm', () => {
     expect(screen.queryByRole('button', { name: 'Weiterspielen' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Code laden' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mission wählen' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lexikon' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Für Erwachsene' })).toBeInTheDocument();
   });
@@ -78,6 +80,134 @@ describe('Startbildschirm', () => {
     await user.click(screen.getByRole('button', { name: 'Laden' }));
     expect(screen.getByRole('alert')).toHaveTextContent('nicht gelesen');
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+  });
+});
+
+describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
+  it('zeigt Prolog und Mission 1 mit Titel und Satz, Hinweis zur Reihenfolge, ohne Mission 2', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Mission wählen' })).toBeInTheDocument();
+    expect(screen.getByText(/zum Nacheinander-Spielen gedacht/)).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Missionen' });
+    const items = within(list).getAllByRole('button');
+    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual(['Prolog: Die Nachricht', 'Mission 1: Der Test']);
+    for (const b of items) expect(b.querySelector('span')?.textContent?.length).toBeGreaterThan(10);
+    expect(list).not.toHaveTextContent(/Mission 2/);
+    await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
+    expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
+  });
+
+  it('Abbruch der Bestätigung lässt den Spielstand unverändert, „Weiterspielen“ führt dorthin zurück', async () => {
+    saveLocal(missionStart());
+    const { user } = setup(<App />);
+    // Erst nach dem Laden lesen: Beim Laden wird der Stand mit frischer Rätselzeit gespeichert.
+    const before = localStorage.getItem(STORAGE_KEY);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Mission starten?' });
+    expect(dialog).toHaveTextContent(/Export-Code/);
+    expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus();
+    await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+    await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    expect(screen.getByRole('button', { name: /^Browser/ })).toBeInTheDocument();
+    expect(saved().clues).toEqual(missionStart().clues);
+    expect(saved().flags).toContain('mail.action:auftrag');
+  });
+
+  it('Prolog gewählt: Start wie „Neues Spiel“, ohne zusätzlichen Einstieg', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Prolog: Die Nachricht/ }));
+    await user.click(screen.getByRole('button', { name: /Los geht/ }));
+    expect(screen.queryByText(/Ich nehme den Kodex an/)).toBeNull();
+    expect(await screen.findByRole('button', { name: /Nachricht von Ayla öffnen/ })).toBeInTheDocument();
+    expect(saved().beat).toBe(0);
+    expect(saved().flags).not.toContain('start.direct');
+  });
+
+  it('Mission 1 direkt: Stil, Einstieg mit Kodex-Annahme, Hackername, dann der erste Story-Schritt', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    // Stil und Darstellung wie bei „Neues Spiel“; der Spielstand entsteht erst am Ende.
+    await user.click(screen.getByRole('radio', { name: /root/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    // Einstieg: Fiktion, fünf Kodex-Punkte, Vertrauen mit Prüfweg über die Teamseite, ohne Prüfcode.
+    const intro = screen.getByRole('heading', { level: 1, name: 'Bevor es losgeht' }).closest('section')!;
+    expect(intro).toHaveTextContent('NEON, Nyx und alle Figuren in diesem Spiel sind erfunden.');
+    expect(within(intro).getAllByRole('listitem')).toHaveLength(5);
+    expect(intro).toHaveTextContent('Wir hacken nur mit Erlaubnis.');
+    expect(intro).toHaveTextContent(/auch Nyx nicht/);
+    expect(intro).toHaveTextContent(/NEON-Teamseite/);
+    expect(intro).toHaveTextContent(/erwachsene Person/);
+    expect(intro).toHaveTextContent(/Rang Signal/);
+    expect(intro.textContent).not.toMatch(/NX-\d/);
+    // Kein Weiter ohne Annahme: Es gibt nur „Ich nehme den Kodex an“ und „Zurück“.
+    expect(within(intro).getAllByRole('button').map((b) => b.textContent)).toEqual(['Ich nehme den Kodex an', 'Zurück']);
+    expect(screen.queryByLabelText(/Hackername/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    // Hackername nach denselben Regeln wie im Prolog.
+    const input = screen.getByLabelText(/Hackername/);
+    expect(input).toHaveFocus();
+    expect(screen.getByText(/Benutze nicht deinen echten Namen/)).toBeInTheDocument();
+    await user.type(input, 'ab');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('3–16 Zeichen');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Vorschlag/ }));
+    expect((input as HTMLInputElement).value).toMatch(/^[A-Za-zÄÖÜäöüß_-]{3,16}$/);
+    await user.clear(input);
+    await user.type(input, 'Nova-Fuchs');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    // Mission 1 beginnt mit ihrem ersten Story-Schritt auf dem Desktop.
+    expect(await screen.findByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rang: Signal – alle Ränge ansehen' })).toBeInTheDocument();
+    const s = saved();
+    expect(s.name).toBe('Nova-Fuchs');
+    expect(s.settings.style).toBe('root');
+    expect(s.handbook).toEqual(['kodex', 'fake-kontakte']);
+    expect(s.newHandbook).toEqual([]);
+    expect(s.flags).toEqual(expect.arrayContaining(['start.direct', 'start.direct:m1']));
+  });
+
+  it('Zurück aus dem Namensschritt und dem Einstieg: Der gewählte Stil bleibt erhalten', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    await user.click(screen.getByRole('radio', { name: /root/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    const introHeading = screen.getByRole('heading', { level: 1, name: 'Bevor es losgeht' });
+    expect(introHeading.closest('section')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    expect(screen.getByRole('radio', { name: /root/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    await user.type(screen.getByLabelText(/Hackername/), 'Nova-Fuchs');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    await screen.findByRole('button', { name: /^Mail, neu/ });
+    expect(saved().settings.style).toBe('root');
+  });
+
+  it('Prolog: das Namens-Overlay verhält sich unverändert', async () => {
+    const s = atNyx();
+    const { user } = setup(<Overlays />, { ...s, name: null, overlay: 'name', beat: 2, flags: s.flags.filter((f) => f !== 'name.chosen') });
+    const dialog = screen.getByRole('dialog', { name: /Wie sollen wir dich nennen/ });
+    const input = within(dialog).getByLabelText(/Hackername/);
+    expect(input).toHaveFocus();
+    await user.type(input, 'x');
+    await user.click(within(dialog).getByRole('button', { name: 'Kontakt aufnehmen' }));
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+    await user.clear(input);
+    await user.type(input, 'Nova-Fuchs');
+    await user.click(within(dialog).getByRole('button', { name: 'Kontakt aufnehmen' }));
+    expect(saved().name).toBe('Nova-Fuchs');
   });
 });
 
@@ -173,6 +303,232 @@ describe('Smartphone', () => {
     const btn = await screen.findByRole('button', { name: /Codes stimmen überein/ }, { timeout: 6000 });
     await user.click(btn);
     expect(saved().flags).toContain('choice:verify-match');
+  });
+});
+
+describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
+  it('erste Benachrichtigung im Prolog trägt den Rahmen und hat den Fokus', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    await user.click(screen.getByRole('button', { name: /Los geht/ }));
+    const note = await screen.findByRole('button', { name: /Nachricht von Ayla öffnen, neu/ });
+    expect(note).toHaveClass('attn');
+    expect(note).toHaveFocus();
+  });
+
+  it('p2-phone: Die Benachrichtigung ist das einzige auffällige Ziel, die Icons bleiben „neu“ im Namen', async () => {
+    setup(<Phone />, phoneStart());
+    const note = screen.getByRole('button', { name: /Nachricht von Ayla öffnen/ });
+    expect(document.querySelectorAll('.attn')).toHaveLength(1);
+    expect(note).toHaveClass('attn');
+    const icon = screen.getByRole('button', { name: /^Nachrichten/ });
+    expect(icon).not.toHaveClass('attn');
+    expect(icon).toHaveAccessibleName(/neu/);
+  });
+
+  it('ohne Benachrichtigung tragen neue Icons am Smartphone wieder den Rahmen', () => {
+    setup(<Phone />, { ...phoneStart(), unread: [] });
+    expect(screen.getByRole('button', { name: /^Nachrichten/ })).toHaveClass('attn');
+  });
+
+  it('der programmatische Fokus hält den Puls (attn-keep), echte Eingaben beenden das', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    // Tastatur: Enter auf „Los geht’s“.
+    screen.getByRole('button', { name: /Los geht/ }).focus();
+    await user.keyboard('{Enter}');
+    const note = await screen.findByRole('button', { name: /Nachricht von Ayla öffnen/ });
+    expect(note).toHaveFocus();
+    expect(note).toHaveClass('attn-keep');
+    await user.keyboard('{Shift}');
+    expect(note).not.toHaveClass('attn-keep');
+  });
+
+  it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
+    const s = missionStart();
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'] });
+    const icon = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+    expect(icon).toHaveClass('attn');
+    expect(within(icon).getByText('Neu')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Mail/ })).not.toHaveClass('attn');
+    await user.click(icon);
+    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Pinnwand' });
+    expect(after).not.toHaveClass('attn');
+    expect(within(after).queryByText('Neu')).toBeNull();
+  });
+
+  it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {
+    const s = atNyx();
+    const { user } = setup(<Phone />, { ...s, unread: [], newApps: ['neon'] });
+    const neon = screen.getByRole('button', { name: /^NEON/ });
+    expect(neon).toHaveClass('attn');
+    expect(neon).toHaveAccessibleName(/neu/);
+    await user.click(neon);
+    await user.click(screen.getByRole('button', { name: 'Startbildschirm' }));
+    expect(screen.getByRole('button', { name: /^NEON/ })).not.toHaveClass('attn');
+  });
+
+  it('neuer Handbuch-Eintrag: Rahmen und „Neu“ bis zum Öffnen', async () => {
+    const { user } = setup(<HandbookApp />, { ...afterHack(), newHandbook: ['osint'] });
+    const entry = screen.getByRole('button', { name: /OSINT.*Neu/ });
+    expect(entry).toHaveClass('attn');
+    await user.click(entry);
+    const opened = screen.getByRole('button', { name: /OSINT/ });
+    expect(opened).not.toHaveClass('attn');
+    expect(within(opened).queryByText('Neu')).toBeNull();
+    expect(screen.getByRole('button', { name: /Passwörter/ })).not.toHaveClass('attn');
+  });
+});
+
+describe('Neue Chat-Nachrichten (useSeen)', () => {
+  function Probe() {
+    const { act } = useGame();
+    return (
+      <button
+        onClick={() => {
+          act({ type: 'collectClue', id: 'kruemel' });
+          act({ type: 'attemptPassword', candidate: 'Krümel2014' });
+        }}
+      >
+        zwei Nachrichten
+      </button>
+    );
+  }
+
+  it('markiert zwei neue Nyx-Nachrichten, nach Schließen und erneutem Öffnen nicht mehr', async () => {
+    const s = missionStart({ effects: false });
+    const { user } = setup(
+      <SeenProvider>
+        <Desktop />
+        <Probe />
+      </SeenProvider>,
+      s,
+    );
+    const before = s.messages.filter((m) => m.conv === 'nyx').length;
+    await user.click(screen.getByRole('button', { name: 'zwei Nachrichten' }));
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    const chat = screen.getByRole('region', { name: 'NEON-Chat' });
+    await waitFor(() => expect(chat.querySelectorAll('.bubble.them')).toHaveLength(before + 2), { timeout: 4000 });
+    const bubbles = [...chat.querySelectorAll('.bubble.them')];
+    expect(bubbles.slice(0, before).some((b) => b.classList.contains('attn'))).toBe(false);
+    expect(bubbles.slice(before).every((b) => b.classList.contains('attn'))).toBe(true);
+    expect(bubbles[before]).toHaveTextContent(/^Neu:/);
+    await user.click(within(chat).getByRole('button', { name: 'NEON-Chat schließen' }));
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    const again = screen.getByRole('region', { name: 'NEON-Chat' });
+    expect(again.querySelectorAll('.bubble.them')).toHaveLength(before + 2);
+    expect(again.querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('nach dem Neuladen gilt alles Geladene als gesehen', async () => {
+    const { user } = setup(
+      <SeenProvider>
+        <Desktop />
+      </SeenProvider>,
+      missionStart({ effects: false }),
+    );
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    expect(screen.getByRole('region', { name: 'NEON-Chat' }).querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('nach „Code laden“ gilt alles Importierte als gesehen', async () => {
+    const code = await exportCode(missionStart({ effects: false }));
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Code laden' }));
+    await user.click(screen.getByLabelText(/Export-Code/));
+    await user.paste(code);
+    await user.click(screen.getByRole('button', { name: 'Laden' }));
+    await user.click(await screen.findByRole('button', { name: /^NEON-Chat/ }));
+    const chat = screen.getByRole('region', { name: 'NEON-Chat' });
+    expect(chat.querySelectorAll('.bubble.them').length).toBeGreaterThan(0);
+    expect(chat.querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('restore übernimmt die Zählung aus Nachrichten', () => {
+    const store = createSeenStore();
+    store.restore(atNyx().messages);
+    expect(store.get('nyx')).toBe(atNyx().messages.filter((m) => m.conv === 'nyx').length);
+    store.restore([]);
+    expect(store.get('nyx')).toBe(0);
+  });
+
+  it('createSeenStore zählt je Unterhaltung, reset beginnt bei null', () => {
+    const store = createSeenStore(atNyx().messages);
+    expect(store.get('nyx')).toBeGreaterThan(0);
+    store.set('nyx', 1);
+    expect(store.get('nyx')).toBeGreaterThan(1); // nie rückwärts
+    store.reset();
+    expect(store.get('nyx')).toBe(0);
+  });
+});
+
+describe('Ansage neuer Apps (Announcer)', () => {
+  function Probe() {
+    const { emit, act } = useGame();
+    return (
+      <>
+        <button onClick={() => emit('mail.action:auftrag')}>Auftrag</button>
+        <button onClick={() => act({ type: 'dismissTip' })}>nichts Neues</button>
+      </>
+    );
+  }
+
+  it('zwei gleichzeitig freigeschaltete Apps ergeben genau eine Ansage, erneutes Rendern keine weitere', async () => {
+    const { user, container } = setup(
+      <>
+        <Feedback />
+        <Probe />
+      </>,
+      desktopStart(),
+    );
+    const region = container.querySelector('.toast-area')!;
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region.querySelectorAll('.announce')).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Auftrag' }));
+    expect(region.querySelectorAll('.announce')).toHaveLength(1);
+    expect(region).toHaveTextContent('Neue Apps: Browser, NEON-Chat');
+    const node = region.querySelector('.announce');
+    await user.click(screen.getByRole('button', { name: 'nichts Neues' }));
+    expect(region.querySelectorAll('.announce')).toHaveLength(1);
+    expect(region.querySelector('.announce')).toBe(node);
+    expect(region).toHaveTextContent('Neue Apps: Browser, NEON-Chat');
+  });
+
+  it('eine App: „Neue App: Pinnwand“', () => {
+    expect(announceApps(['pinnwand'])).toBe('Neue App: Pinnwand');
+  });
+
+  it('beim Start eines Spiels werden vorhandene Apps nicht angesagt', () => {
+    const { container } = setup(<Feedback />, desktopStart());
+    expect(container.querySelectorAll('.announce')).toHaveLength(0);
+  });
+});
+
+describe('Rangübersicht (progression)', () => {
+  it('öffnet über „Rang: Spark“ alle fünf Ränge, Spark ist „Dein Rang“, ohne Druckmechanik', async () => {
+    const { user } = setup(<Desktop />, { ...desktopStart(), rank: 1 });
+    await user.click(screen.getByRole('button', { name: 'Rang: Spark – alle Ränge ansehen' }));
+    const dialog = screen.getByRole('dialog', { name: 'Alle Ränge' });
+    const list = within(dialog).getAllByRole('list')[0];
+    const ranks = [...list.children] as HTMLElement[];
+    expect(ranks.map((li) => li.querySelector('strong')?.textContent)).toEqual(['Signal', 'Spark', 'Glow', 'Flare', 'Neon']);
+    const current = ranks.filter((li) => li.getAttribute('aria-current') === 'step');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('Spark');
+    expect(current[0]).toHaveTextContent('Dein Rang');
+    expect(ranks[1]).toHaveTextContent('nach Mission 1');
+    expect(ranks[1]).toHaveTextContent(/Terminal mit den Befehlen help, whoami und clear/);
+    // Künftiger Rang: nur der Meilenstein, keine Werkzeuge.
+    expect(ranks[2]).toHaveTextContent('nach Mission 2');
+    expect(ranks[2].querySelector('ul')).toBeNull();
+    expect(ranks[3]).toHaveTextContent('später in der Geschichte');
+    expect(ranks[4]).toHaveTextContent('später in der Geschichte');
+    expect(within(dialog).queryByRole('progressbar')).toBeNull();
+    expect(dialog.querySelector('progress, meter')).toBeNull();
+    expect(dialog).not.toHaveTextContent(/nur noch|%|Countdown|gesperrt/);
+    expect(dialog).toHaveTextContent(/Ränge kommen mit der Geschichte, lass dir Zeit/);
+    await user.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

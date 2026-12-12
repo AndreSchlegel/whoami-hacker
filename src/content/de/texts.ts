@@ -1,4 +1,5 @@
 import type { TextDef } from '../../engine/types';
+import { KODEX_NUMBERED } from './kodex';
 
 /**
  * Alle Spieltexte (Deutsch). Schlüssel werden aus Story, Logik und UI referenziert.
@@ -55,8 +56,7 @@ export const TEXTS = {
     admin: 'Gut gemacht! Woran man den Fake erkennt: falscher Prüfcode, Fragen nach privaten Daten wie Name oder Schule, Zeitdruck („Du hast 1 Minute!“) und Geheimhaltung („Das bleibt unter uns“). Echte Freund:innen drängeln nicht so. Und wer will, dass du etwas vor deinen Eltern geheim hältst, ist ein Warnzeichen.',
   },
   'nyx.kodex.1': 'Bei NEON gibt es einen Kodex, also feste Regeln. Er ist das Wichtigste, was wir haben:',
-  'nyx.kodex.2':
-    '1. Wir hacken nur mit Erlaubnis.\n2. Wir schützen die Daten anderer und schaden niemandem.\n3. Wir melden, was wir finden – an die, die es beheben können.\n4. Wir teilen Wissen, keine Beute.\n5. Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.',
+  'nyx.kodex.2': KODEX_NUMBERED,
   'nyx.kodex.3': 'Punkt 5 ist mir besonders wichtig: Zeig deinen Eltern oder anderen Erwachsenen, die auf dich aufpassen, ruhig, was du hier machst. Bei NEON gibt es keine Geheimnisse vor ihnen. Willst du dabei sein?',
   'choice.kodex-accept': 'Ich nehme den Kodex an',
   'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻',

@@ -1,3 +1,5 @@
+import { KODEX } from './kodex';
+
 /** Seite „Für Erwachsene“ (Eltern und Lehrkräfte). Du-/Sie-Form: Sie, weil sich die Seite an Erwachsene richtet. */
 export interface AdultsContent {
   title: string;
@@ -27,13 +29,7 @@ export const ADULTS: AdultsContent = {
   },
   kodex: {
     title: 'Der NEON-Kodex',
-    items: [
-      'Wir hacken nur mit Erlaubnis.',
-      'Wir schützen die Daten anderer und schaden niemandem.',
-      'Wir melden, was wir finden – an die, die es beheben können.',
-      'Wir teilen Wissen, keine Beute.',
-      'Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.',
-    ],
+    items: [...KODEX],
     note: 'Im Spiel wird ausschließlich an erfundenen Testsystemen geübt. Das Spiel betont: Wer ohne Erlaubnis in fremde Konten eindringt, macht sich strafbar (§ 202a StGB), auch „nur aus Spaß“.',
   },
   privacy: {

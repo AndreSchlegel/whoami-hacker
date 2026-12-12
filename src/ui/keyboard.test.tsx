@@ -115,7 +115,7 @@ describe('Tastatur-Hilfen', () => {
     const user = userEvent.setup();
     render(
       <GameProvider>
-        <StartScreen onNew={() => {}} onContinue={() => {}} />
+        <StartScreen onNew={() => {}} onContinue={() => {}} onSelect={() => {}} />
       </GameProvider>,
     );
     expect(screen.getByText(/Spielstand konnte nicht geladen werden/)).toBeTruthy();
@@ -179,6 +179,44 @@ describe('Tastatur-Hilfen', () => {
     await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(true));
     await user.click(screen.getByRole('button', { name: 'OK' }));
     await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(false));
+  });
+
+  it('Tipp und neue App am Mail-Symbol: genau ein Rahmen; nach dem Tipp bleibt der Rahmen für „neu“', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={desktopStart()}>
+        <Desktop />
+        <Feedback />
+      </GameProvider>,
+    );
+    const icon = document.querySelector('[data-app-icon="mail"]')!;
+    await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(true));
+    expect(icon).toHaveClass('attn');
+    // Ein Rahmen: nur das Symbol selbst trägt die Hervorhebung, kein Kind und kein zweites Element.
+    expect(icon.querySelectorAll('.attn, .tip-target')).toHaveLength(0);
+    expect(document.querySelectorAll('.tip-target')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(false));
+    expect(icon).toHaveClass('attn');
+  });
+
+  it('Rangübersicht nur mit Tastatur: Enter öffnet, Escape schließt, Fokus zurück auf der Rang-Anzeige', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={{ ...desktopStart(), rank: 1 }}>
+        <Desktop />
+      </GameProvider>,
+    );
+    const rank = screen.getByRole('button', { name: /^Rang: Spark/ });
+    // Per Tab erreichbar: nach den App-Symbolen.
+    for (let i = 0; i < 10 && document.activeElement !== rank; i++) await user.tab();
+    expect(rank).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const dialog = screen.getByRole('dialog', { name: 'Alle Ränge' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(rank).toHaveFocus();
   });
 
   it('Lexikon nur mit Tastatur: suchen, Artikel öffnen, Vertiefung aufklappen, Link-Hinweis abbrechen/bestätigen, zurück', async () => {

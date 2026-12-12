@@ -97,6 +97,15 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .subtitle { color: var(--c-muted); }
 .start-menu { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; margin-top: 2.5rem; }
 .start-menu .btn { min-width: 16rem; font-size: 1.1rem; }
+.start-menu .start-secondary { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+.start-menu .start-secondary .btn { min-width: 7.6rem; font-size: 1rem; }
+/* ── Missionsauswahl und Direkteinstieg ── */
+.mission-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.6rem; }
+.mission-item { width: 100%; text-align: left; display: grid; gap: 0.2rem; background: var(--c-panel); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.75rem 1rem; font: inherit; cursor: pointer; }
+.mission-item:hover { border-color: var(--c-cyan); }
+.mission-item strong { color: var(--c-cyan); font-size: 1.1rem; }
+.direct-intro ol { padding-left: 1.4rem; }
+.direct-intro .fiction { font-weight: 700; }
 .style-options { display: grid; gap: 0.5rem; }
 .style-option { display: grid; grid-template-columns: auto 5rem 1fr; gap: 0.75rem; align-items: center; padding: 0.6rem; border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
 .style-option.selected { border-color: var(--c-cyan); background: var(--c-panel); }
@@ -206,6 +215,15 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; gap: 1rem; align-items: center; padding: 0.4rem 1rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
 .taskbar-user { color: var(--c-muted); }
 .taskbar-user strong { color: var(--c-magenta); }
+.rank-btn { background: none; color: inherit; font: inherit; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.1rem 0.5rem; cursor: pointer; }
+.rank-btn:hover { border-color: var(--c-cyan); }
+/* Rangübersicht: alle Ränge in voller Textfarbe (nichts ausgegraut oder „gesperrt“), der aktuelle mit Rahmen und Text. */
+.rank-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.5rem; }
+.rank-list > li { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.4rem 0.75rem; }
+.rank-list > li.current { border: 2px solid var(--c-cyan); background: var(--c-panel2); }
+.rank-list-name { margin: 0; }
+.rank-list-name strong { font-family: var(--mono); color: var(--c-magenta); font-size: 1.1rem; }
+.rank-list ul { margin: 0.2rem 0; padding-left: 1.2rem; }
 .taskbar-windows { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
 /* ── Apps ── */
@@ -313,9 +331,35 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Tipps am Ziel (S-4/S-7) */
 .tip.anchored { position: fixed; transform: none; max-width: 20rem; }
 .tip.anchored::before { content: ''; position: absolute; top: -0.5rem; left: 1.2rem; width: 0.8rem; height: 0.8rem; background: var(--c-panel2); border-left: 1px solid var(--c-warn); border-top: 1px solid var(--c-warn); transform: rotate(45deg); }
-.tip-target { outline: 3px solid var(--c-warn); outline-offset: 3px; animation: ring 1.8s infinite; }
-.no-effects .tip-target { animation: none !important; }
-@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-warn) 60%, transparent); } 50% { box-shadow: 0 0 0 0.6rem transparent; } }
+
+/* ── Hervorhebung neuer Elemente (Capability `attention-highlight`, design.md D1) ──
+   Ein Muster für alles Neue und für Bedienungs-Tipps (`.tip-target` = dasselbe Muster, setzt dieselbe `outline`,
+   daher nie ein Doppelrahmen). Drei Pulse zu je 1,4 s (unter 3 Hz), danach ruhiger Rahmen, bis das Element
+   angesehen ist. Fokus oder Mauszeiger beenden die Animation sofort. Effekte aus / „Bewegung reduzieren“:
+   nur der statische Rahmen, ohne Glow. Kontrast von --c-attn gegen alle Hintergründe ≥ 3:1 (theme.test.ts). */
+.attn, .tip-target {
+  outline: 3px solid var(--c-attn);
+  outline-offset: 3px;
+  box-shadow: 0 0 0.7rem 0.15rem color-mix(in srgb, var(--c-attn) 50%, transparent);
+  animation: attn-pulse 1.4s ease-in-out 3;
+}
+/* Die Benachrichtigung fällt zuerst herein und pulsiert danach. */
+.notification.attn, .notification.tip-target { animation: drop 0.4s ease-out, attn-pulse 1.4s ease-in-out 0.4s 3; }
+/* In Listen mit Scrollbereich liegt der Rahmen innen, damit er nicht abgeschnitten wird. */
+.mail-item.attn, .bubble.attn { outline-offset: -3px; }
+/* Mauszeiger und echter Tastaturfokus beenden den Puls. Programmatischer Fokus (z. B. auf der ersten Benachrichtigung)
+   setzt `attn-keep` (focusWithPulse in focus.ts): Der Puls läuft weiter, bis eine echte Eingabe kommt. */
+.attn:hover, .tip-target:hover { animation: none; }
+.attn:focus-visible:not(.attn-keep), .tip-target:focus-visible:not(.attn-keep) { animation: none; }
+.attn:focus-visible, .tip-target:focus-visible { outline-color: var(--c-warn); }
+.no-effects .attn, .no-effects .tip-target { animation: none !important; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .attn, .tip-target { animation: none !important; box-shadow: none; }
+}
+@keyframes attn-pulse {
+  0%, 100% { box-shadow: 0 0 0.7rem 0.15rem color-mix(in srgb, var(--c-attn) 50%, transparent); }
+  50% { box-shadow: 0 0 1.6rem 0.45rem color-mix(in srgb, var(--c-attn) 85%, transparent); }
+}
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
 .scene-desktop .hint-area { bottom: 0.4rem; }

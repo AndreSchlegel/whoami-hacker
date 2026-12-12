@@ -1,0 +1,115 @@
+import { initialState } from '../engine/initial';
+import { LIMITS } from '../engine/limits';
+import type { AppId, GameState, PageId, Settings, StartProfile, Style, TextDef } from '../engine/types';
+import { HANDBOOK } from '../content/de/handbook';
+import { MAILS } from '../content/de/mails';
+import { CLUES } from '../content/de/clues';
+import { TEXTS, HINTS } from '../content/de/texts';
+import { UI } from '../content/de/ui';
+import { BOOKMARKS, EXAMPLE_TEXTS, HIDDEN_WORD, PAGE_URLS, PROFILES, TEAM, WORLD_PARAMS } from '../content/de/world';
+import { fillParams, resolveText } from './text';
+
+/**
+ * Legt ein Startprofil über den Anfangszustand (design.md D6/D7): Rang, Szene, Apps, Befehle, Handbuch-Einträge,
+ * Seiten und Flags. Nichts davon gilt als „neu“ (`newApps`/`newHandbook` bleiben leer), und es gibt keine Funde,
+ * Versuche, Nachrichten, Mails, Antworten, Rätsel oder Terminal-Verlauf.
+ */
+export function buildStartState(profile: StartProfile, settings: Settings, name: string): GameState {
+  const base = initialState(settings);
+  const unique = <T,>(xs: readonly T[]) => [...new Set(xs)];
+  return {
+    ...base,
+    name: name.slice(0, LIMITS.name),
+    rank: profile.rank,
+    scene: profile.scene,
+    apps: unique(profile.apps),
+    commands: unique(profile.commands),
+    handbook: unique(profile.handbook),
+    pages: unique(profile.pages),
+    flags: unique(['start.direct', ...profile.flags]),
+  };
+}
+
+const STYLES: Style[] = ['user', 'admin', 'root'];
+
+/** Ein Text in allen drei Stilen, mit eingesetzten Weltdaten (so, wie ihn das Spiel anzeigen kann). */
+function allStyles(def: TextDef, name: string): string[] {
+  return STYLES.map((st) => fillParams(resolveText(def, st), { ...WORLD_PARAMS, name }));
+}
+
+const uiWithPrefix = (...prefixes: string[]) =>
+  Object.entries(UI)
+    .filter(([k]) => prefixes.some((p) => k.startsWith(p)))
+    .map(([, v]) => v);
+const textsWithPrefix = (prefix: string, name: string) =>
+  Object.entries(TEXTS)
+    .filter(([k]) => k.startsWith(prefix))
+    .flatMap(([, v]) => allStyles(v as TextDef, name));
+
+/** Was eine Seite anzeigt (Texte und Weltdaten). */
+function pageTexts(page: PageId): string[] {
+  const common = [PAGE_URLS[page]];
+  switch (page) {
+    case 'neon-home':
+      return [...common, ...uiWithPrefix('site.home'), HIDDEN_WORD];
+    case 'neon-team':
+      return [...common, ...uiWithPrefix('site.team'), JSON.stringify(TEAM)];
+    case 'fotobox-mika':
+      return [...common, ...uiWithPrefix('site.foto')];
+    case 'fotobox-login':
+      return [...common, ...uiWithPrefix('site.login')];
+  }
+}
+
+/** Was eine App ohne weiteren Story-Fortschritt anzeigt. Nachrichten, Mails und Funde stehen im Spielstand selbst. */
+function appTexts(app: AppId, name: string): string[] {
+  switch (app) {
+    case 'werkstatt':
+      return [JSON.stringify(EXAMPLE_TEXTS), ...uiWithPrefix('werk.')];
+    case 'bericht':
+      return textsWithPrefix('bericht.', name);
+    case 'pinnwand':
+      return uiWithPrefix('pinn.');
+    case 'terminal':
+      return uiWithPrefix('term.');
+    case 'browser':
+    case 'phoneBrowser':
+      return BOOKMARKS.map(([, label]) => label);
+    default:
+      return [];
+  }
+}
+
+/** Alle Texte, die aus einem Spielstand heraus erreichbar sind (ohne weitere Story-Schritte). */
+export function reachableTexts(state: GameState): string[] {
+  const name = state.name ?? '';
+  // Zahlen (Zeitstempel, Zähler) sind keine Texte; sonst fände „2014“ zufällig etwas in einem Zeitstempel.
+  const serialized = JSON.stringify(state, (_k, v: unknown) => (typeof v === 'number' ? undefined : v));
+  const texts: string[] = [serialized];
+  for (const id of state.handbook) {
+    const h = HANDBOOK.find((e) => e.id === id);
+    if (h) texts.push(h.title, h.core, h.short, h.deep, ...(h.realLife ?? []));
+  }
+  for (const page of state.pages) texts.push(...pageTexts(page));
+  for (const id of state.mails) {
+    const m = MAILS[id];
+    if (m) texts.push(m.from, m.subject, ...allStyles(m.body, name), m.permission ?? '', m.action?.label ?? '');
+  }
+  for (const m of state.messages) {
+    texts.push(...allStyles(TEXTS[m.textId], name), JSON.stringify(PROFILES[m.conv]));
+    for (const c of m.choices ?? []) texts.push(...allStyles(TEXTS[`choice.${c}`], name));
+  }
+  for (const id of state.clues) texts.push(JSON.stringify(CLUES[id] ?? ''));
+  for (const app of state.apps) texts.push(...appTexts(app, name));
+  if (state.puzzle) texts.push(...(HINTS[state.puzzle.id] ?? []).flatMap((h) => allStyles(h, name)));
+  return texts;
+}
+
+/**
+ * Sucht Lösungsmarker im serialisierten Spielstand und in allen daraus erreichbaren Texten (Handbuch, Seiten, Mails,
+ * Nachrichten, Apps), ohne Beachtung der Groß-/Kleinschreibung. Liefert die gefundenen Marker, sonst eine leere Liste.
+ */
+export function findSolutionLeaks(state: GameState, markers: readonly string[]): string[] {
+  const haystack = reachableTexts(state).join('\n').toLowerCase();
+  return markers.filter((m) => m.trim() !== '' && haystack.includes(m.toLowerCase()));
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useFocusRescue } from './focus';
+import { focusWithPulse, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView } from './apps/Chat';
@@ -57,7 +57,7 @@ export function Phone() {
     const a = document.activeElement;
     // Nur ein wirklich freier Fokus wird verschoben; der Container der geöffneten App (`screenRef`) zählt nicht.
     const idle = !a || a === document.body || a.classList.contains('game');
-    if (idle) notifRef.current?.focus();
+    if (idle && notifRef.current) focusWithPulse(notifRef.current);
   }, [notifId]);
 
   const openNotification = () => {
@@ -82,7 +82,12 @@ export function Phone() {
           {notifyConv && lastMsg ? ui('phone.newMessage', { name: PROFILES[notifyConv].name }) : ''}
         </div>
         {notifyConv && lastMsg && (
-          <button ref={notifRef} className="notification" aria-label={ui('phone.openMessage', { name: PROFILES[notifyConv].name })} onClick={openNotification}>
+          <button
+            ref={notifRef}
+            className="notification attn"
+            aria-label={`${ui('phone.openMessage', { name: PROFILES[notifyConv].name })}, ${ui('common.new')}`}
+            onClick={openNotification}
+          >
             <strong>{PROFILES[notifyConv].name}</strong>
             <span className="notification-text">{t(lastMsg.textId)}</span>
           </button>
@@ -91,7 +96,12 @@ export function Phone() {
           {view.app === 'home' && (
             <div className="phone-home">
               {PHONE_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
-                <button key={a.id} className="phone-icon" onClick={() => open(a.id)}>
+                <button
+                  key={a.id}
+                  // Solange eine Benachrichtigung zu sehen ist, ist sie das einzige auffällige Ziel; „neu“ bleibt im Namen.
+                  className={`phone-icon ${state.newApps.includes(a.id) && !(notifyConv && lastMsg) ? 'attn' : ''}`}
+                  onClick={() => open(a.id)}
+                >
                   <span className="icon" aria-hidden="true">
                     {a.icon}
                   </span>

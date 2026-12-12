@@ -12,6 +12,7 @@ import { PinnwandApp } from './apps/Pinnwand';
 import { WerkstattApp } from './apps/Werkstatt';
 import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
+import { RankOverview } from './RankOverview';
 
 export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'mail', label: ui('desktop.app.mail'), icon: '✉' },
@@ -61,6 +62,8 @@ export function Desktop() {
   const iconsRef = useRef<HTMLUListElement>(null);
   const [iconsW, setIconsW] = useState(140);
   const [focusReq, setFocusReq] = useState<{ app: AppId; n: number } | null>(null);
+  const [ranksOpen, setRanksOpen] = useState(false);
+  const rankName = state.rank >= 0 ? RANKS[state.rank] : '–';
 
   // Breite der Icon-Spalten messen, damit neue Fenster nicht auf den Icons landen.
   useEffect(() => {
@@ -112,7 +115,7 @@ export function Desktop() {
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
-              className="desktop-icon"
+              className={`desktop-icon ${state.newApps.includes(a.id) ? 'attn' : ''}`}
               data-app-icon={a.id}
               aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
                 .filter(Boolean)
@@ -147,7 +150,16 @@ export function Desktop() {
 
       <footer className="taskbar">
         <span className="taskbar-user mono">
-          {state.name}@neon · {ui('desktop.rank')} <strong>{state.rank >= 0 ? RANKS[state.rank] : '–'}</strong>
+          {state.name}@neon ·{' '}
+          <button
+            type="button"
+            className="rank-btn"
+            aria-label={ui('desktop.rankOpen', { rank: rankName })}
+            aria-haspopup="dialog"
+            onClick={() => setRanksOpen(true)}
+          >
+            {ui('desktop.rank')} <strong>{rankName}</strong>
+          </button>
         </span>
         <nav className="taskbar-windows" aria-label={ui('desktop.windows')}>
           {wins.map((w) => (
@@ -157,6 +169,7 @@ export function Desktop() {
           ))}
         </nav>
       </footer>
+      {ranksOpen && <RankOverview current={state.rank} onClose={() => setRanksOpen(false)} />}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
-import { RANK_UNLOCKS } from '../content/de/story';
-import { NAME_PARTS } from '../content/de/texts';
+import { RANK_INFO } from '../content/de/ranks';
+import { NameForm } from './NameForm';
 import { Modal } from './Modal';
 import { ExportCodeBox } from './Settings';
 import { useT } from './useT';
@@ -27,56 +27,15 @@ function useClose() {
   return () => act({ type: 'closeOverlay' });
 }
 
-export const NAME_PATTERN = /^[A-Za-z0-9ÄÖÜäöüß_-]{3,16}$/;
-
-function randomName(): string {
-  const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)];
-  return `${pick(NAME_PARTS.first)}-${pick(NAME_PARTS.second)}`.slice(0, 16);
-}
-
 export function NameOverlay() {
   const { act } = useGame();
-  const [name, setName] = useState('');
-  const [touched, setTouched] = useState(false);
-  const valid = NAME_PATTERN.test(name);
-
   return (
     <Modal title={ui('name.title')}>
       <p>
         {ui('name.introBefore')}
         <strong>{ui('name.introStrong')}</strong>.
       </p>
-      <p className="warning">{ui('name.warning')}</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setTouched(true);
-          if (valid) act({ type: 'setName', name });
-        }}
-      >
-        <label htmlFor="hacker-name">{ui('name.label')}</label>
-        <div className="row">
-          <input
-            id="hacker-name"
-            value={name}
-            maxLength={16}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="off"
-            aria-invalid={touched && !valid}
-          />
-          <button type="button" className="btn" onClick={() => setName(randomName())}>
-            {ui('name.suggest')}
-          </button>
-        </div>
-        {touched && !valid && (
-          <p className="error" role="alert">
-            {ui('name.error')}
-          </p>
-        )}
-        <button className="btn primary" type="submit">
-          {ui('name.submit')}
-        </button>
-      </form>
+      <NameForm submitLabel={ui('name.submit')} onSubmit={(name) => act({ type: 'setName', name })} />
     </Modal>
   );
 }
@@ -119,6 +78,13 @@ function RealLifeHackOverlay() {
   );
 }
 
+/** Freischaltungen plus Ausblick (`next`), wie sie das Aufstiegs- bzw. Abschluss-Overlay zeigt. */
+export function rankOverlayItems(rank: number): string[] {
+  const info = RANK_INFO[rank];
+  if (!info) return [];
+  return info.next ? [...info.unlocks, info.next] : info.unlocks;
+}
+
 function RankOverlay({ rank }: { rank: number }) {
   const close = useClose();
   const { state } = useGame();
@@ -132,7 +98,7 @@ function RankOverlay({ rank }: { rank: number }) {
       </p>
       <h3>{ui('rank.new')}</h3>
       <ul>
-        {(RANK_UNLOCKS[rank] ?? []).map((u) => (
+        {rankOverlayItems(rank).map((u) => (
           <li key={u}>✦ {u}</li>
         ))}
       </ul>

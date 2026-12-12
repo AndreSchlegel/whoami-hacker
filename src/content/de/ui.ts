@@ -36,6 +36,7 @@ export const UI = {
   'start.new': 'Neues Spiel',
   'start.loadCode': 'Code laden',
   'start.adults': 'Für Erwachsene',
+  'start.missions': 'Mission wählen',
   'start.confirm.title': 'Neues Spiel?',
   'start.confirm.text':
     'Dein bisheriger Spielstand wird dabei überschrieben. Wenn du ihn behalten willst, kopier vorher in den Einstellungen deinen Export-Code.',
@@ -45,6 +46,32 @@ export const UI = {
   'start.code.load': 'Laden',
   'start.code.error':
     '{detail}Dieser Code konnte nicht gelesen werden. Prüf, ob du ihn vollständig kopiert hast. Dein bisheriger Spielstand bleibt unverändert.',
+
+  // ── Missionsauswahl und Direkteinstieg (Capability `mission-select`) ──
+  'select.title': 'Mission wählen',
+  'select.hint':
+    'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen.',
+  'select.list': 'Missionen',
+  'select.back': 'Zurück zum Start',
+  'select.confirm.title': 'Mission starten?',
+  'select.confirm.yes': 'Ja, Spielstand ersetzen',
+  'mission.prolog.title': 'Prolog: Die Nachricht',
+  'mission.prolog.teaser': 'Eine Nachricht auf deinem Smartphone führt dich zu NEON.',
+  'mission.m1.title': 'Mission 1: Der Test',
+  'mission.m1.teaser': 'Dein Aufnahmetest bei NEON – an einem Übungskonto, mit Erlaubnis.',
+  'intro.title': 'Bevor es losgeht',
+  'intro.fiction': 'NEON, Nyx und alle Figuren in diesem Spiel sind erfunden.',
+  'intro.kodex': 'Bei NEON gilt ein Kodex mit fünf Regeln:',
+  'intro.trust.title': 'Trau Fremden im Netz nicht blind – auch Nyx nicht.',
+  'intro.trust.text':
+    'Nyx ist bei NEON deine Mentor:in. Prüf trotzdem, wer dir schreibt, und zwar über einen zweiten, unabhängigen Weg. Bei Nyx ist das die NEON-Teamseite: Dort hat jedes Mitglied einen Prüfcode, und der muss genau mit dem Code im Chatprofil übereinstimmen.',
+  'intro.reallife':
+    'Im echten Leben: Schreibt dich jemand Unbekanntes an, zieh eine erwachsene Person hinzu, der du vertraust.',
+  'intro.rank': 'Du startest mit dem Rang {rank}.',
+  'intro.accept': 'Ich nehme den Kodex an',
+  'intro.name.title': 'Wie sollen wir dich nennen?',
+  'intro.name.intro': 'Wähl einen Hackernamen, mit dem dich NEON ansprechen soll.',
+  'intro.name.submit': 'Mission starten',
 
   // ── Fehlerseite ──
   'error.title': 'Hoppla, da ist etwas schiefgelaufen',
@@ -123,6 +150,7 @@ export const UI = {
   'desktop.app.terminal': 'Terminal',
   'desktop.unread': 'ungelesene Nachricht',
   'desktop.rank': 'Rang:',
+  'desktop.rankOpen': 'Rang: {rank} – alle Ränge ansehen',
   'desktop.windows': 'Offene Fenster',
   'desktop.closeWindow': '{title} schließen',
 
@@ -140,6 +168,20 @@ export const UI = {
   'rank.text.0': 'Du bist jetzt Mitglied bei NEON. Jedes Signal fängt klein an.',
   'rank.text.1': 'Du hast den Aufnahmetest von NEON bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
   'rank.new': 'Neu für dich',
+
+  // ── Rangübersicht (Capability `progression`) ──
+  'ranks.title': 'Alle Ränge',
+  'ranks.intro': 'Ränge kommen mit der Geschichte, lass dir Zeit. Es gibt kein Zeitlimit.',
+  'ranks.current': 'Dein Rang',
+  'ranks.unlocked': 'Damit freigeschaltet:',
+  'rank.milestone.0': 'Kommt, wenn du den Kodex annimmst.',
+  'rank.milestone.1': 'Kommt nach Mission 1.',
+  'rank.milestone.2': 'Kommt nach Mission 2.',
+  'rank.milestone.later': 'Kommt später in der Geschichte.',
+
+  // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
+  'announce.app': 'Neue App: {name}',
+  'announce.apps': 'Neue Apps: {names}',
   'hack.title': 'Zugang erhalten',
   'hack.banner': 'ZUGANG ERHALTEN',
   'hack.handbook': 'Neu im Handbuch: „Passwörter“ und „OSINT“.',
