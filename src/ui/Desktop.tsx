@@ -4,6 +4,7 @@ import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
 import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
+import type { TextKey } from '../content/de/texts';
 import { MailApp } from './apps/Mail';
 import { HandbookApp } from './apps/Handbook';
 import { Browser } from './apps/Browser';
@@ -65,8 +66,15 @@ interface Win {
   z: number;
 }
 
+/**
+ * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
+ * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
+ */
+const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail' };
+
 export function Desktop() {
   const { state, act } = useGame();
+  const tipTarget = state.tip ? TIP_TARGET[state.tip] : undefined;
   const [wins, setWins] = useState<Win[]>([]);
   const zTop = useRef(1);
   const iconsRef = useRef<HTMLUListElement>(null);
@@ -142,7 +150,7 @@ export function Desktop() {
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
-              className={`desktop-icon ${state.newApps.includes(a.id) ? 'attn' : ''}`}
+              className={`desktop-icon ${(tipTarget ? a.id === tipTarget : state.newApps.includes(a.id)) ? 'attn' : ''}`}
               data-app-icon={a.id}
               aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
                 .filter(Boolean)

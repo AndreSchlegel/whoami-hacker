@@ -349,7 +349,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
 
   it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
     const s = missionStart();
-    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'] });
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: null });
     const icon = screen.getByRole('button', { name: /^Pinnwand, neu/ });
     expect(icon).toHaveClass('attn');
     expect(within(icon).getByText('Neu')).toBeInTheDocument();
@@ -358,6 +358,19 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
     const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Pinnwand' });
     expect(after).not.toHaveClass('attn');
     expect(within(after).queryByText('Neu')).toBeNull();
+  });
+
+  it('Tipp mit Ziel-App: nur das Ziel leuchtet, neue Apps behalten nur „Neu“', async () => {
+    const s = missionStart();
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: 'tip.m2.mail' });
+    const mail = screen.getByRole('button', { name: /^Mail/ });
+    const pinn = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+    expect(mail).toHaveClass('attn');
+    expect(pinn).not.toHaveClass('attn');
+    expect(within(pinn).getByText('Neu')).toBeInTheDocument();
+    // Nach dem Öffnen der Ziel-App ist der Tipp weg, die neuen Apps leuchten wieder.
+    await user.click(mail);
+    expect(screen.getByRole('button', { name: /^Pinnwand, neu/ })).toHaveClass('attn');
   });
 
   it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {
