@@ -125,7 +125,11 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .check-q { margin: 0.5rem 0; }
 
 /* ── Spiel ── */
-.game { position: relative; min-height: 100vh; overflow: hidden; }
+.game { position: relative; min-height: 100vh; overflow: hidden; --dw: 100vw; --dh: 100vh; }
+/* Display-Maße: Im Notebook misst sich der Desktop am Display (Container), nicht am Viewport (design.md D1). */
+@supports (container-type: size) {
+  .scene-desktop { --dw: 100cqw; --dh: 100cqh; }
+}
 .game:focus, .start:focus, .setup:focus, .window:focus, .hint-panel:focus, .modal:focus, #root:focus { outline: none; }
 /* Nach dem Skip-Link-Sprung ist der Fokus sichtbar (Tastatur), bei Maus/Programmfokus nicht. */
 .game:focus-visible, .window:focus-visible, .phone-screen:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
@@ -196,15 +200,12 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .login label { display: grid; gap: 0.2rem; }
 
 /* ── Desktop ── */
-.desktop { position: relative; height: 100vh; overflow: hidden; background:
-  linear-gradient(color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-  linear-gradient(90deg, color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-  var(--c-bg); }
-.desktop-icons { list-style: none; margin: 0; padding: 0.6rem; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 0.3rem; width: fit-content; max-width: 100vw; max-height: calc(100vh - 3.8rem); overflow: auto; }
+.desktop { position: relative; height: var(--dh); overflow: hidden; background: var(--c-bg); }
+.desktop-icons { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0.6rem; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 0.3rem; width: fit-content; max-width: var(--dw); max-height: calc(var(--dh) - 3.8rem); overflow: auto; }
 .desktop-icon { width: 6.6rem; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
 .desktop-icon:hover { border-color: var(--c-line); background: var(--c-panel); }
 .desktop-icon .icon { font-size: 1.4rem; color: var(--c-cyan); width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 0.7rem; border: 1px solid var(--c-border); }
-.window { --win-w: min(60rem, calc(100vw - 8rem)); --win-h: min(42rem, calc(100vh - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(100vw - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(100vh - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
+.window { --win-w: min(60rem, calc(var(--dw) - 8rem)); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window.active { border-color: var(--c-cyan); box-shadow: var(--glow), 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window-heading { margin: 0; font-size: inherit; font-weight: inherit; }
 .window-title { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.6rem 0.35rem 0.9rem; background: var(--c-panel2); border-radius: var(--radius) var(--radius) 0 0; cursor: move; user-select: none; font-weight: 600; touch-action: none; }
@@ -297,7 +298,7 @@ a.btn { display: inline-block; text-decoration: none; }
 /* ── Hilfe ── */
 .hint-area { position: fixed; right: 1rem; bottom: 1rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }
 .hint-btn { background: var(--c-warn); color: var(--c-onAccent); border-color: var(--c-warn); font-weight: 700; }
-.hint-panel { max-height: calc(100vh - 8rem); overflow: auto; width: min(24rem, calc(100vw - 2rem)); background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.hint-panel { max-height: calc(var(--dh) - 8rem); overflow: auto; width: min(24rem, calc(var(--dw) - 2rem)); background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
 .hint-panel ol { padding-left: 1.2rem; }
 .hint-panel li { margin: 0.4rem 0; }
 .hint-panel li.solution { color: var(--c-lime); }
@@ -364,3 +365,71 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
 .scene-desktop .hint-area { bottom: 0.4rem; }
 .scene-desktop .taskbar { padding-right: 9rem; }
+
+/* ── Notebook-Rahmen (Capability `fake-desktop`, design.md D1/D2) ──
+   Reines CSS, Maße in px (die Schriftgröße vergrößert nur den Inhalt). Bei 1024 × 768: Display 1004 × 726 px.
+   Das Display ist ein Container (`container-type: size`) mit `contain: layout paint`: Elemente mit `position: fixed`
+   (Taskleiste, Tipps, Meldungen, Hilfe) ordnen sich darin an. Dialoge liegen per Portal in `body` und darüber. */
+.notebook.desktop-mode { height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.notebook.desktop-mode .notebook-lid { position: relative; display: flex; flex: 1; min-height: 0; width: 100%; }
+.notebook-screen.contained { position: relative; flex: 1; min-width: 0; min-height: 0; container-type: size; contain: layout paint; overflow: hidden; }
+.notebook.framed { background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
+.notebook.framed .notebook-lid { padding: 10px 10px 18px; background: var(--c-panel); border-radius: 14px 14px 4px 4px; box-shadow: inset 0 0 0 1px var(--c-border); }
+.notebook.framed .notebook-screen { border-radius: 4px; box-shadow: 0 0 0 1px var(--c-line); }
+/* Kamera-Punkt oben in der Mitte des Rahmens. */
+.notebook.framed .notebook-lid::before { content: ''; position: absolute; top: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--c-line); }
+/* Angedeutete Unterseite mit Griffmulde. */
+.notebook-base { position: relative; flex: none; height: 14px; width: 100%; background: linear-gradient(var(--c-panel2), var(--c-panel)); border-radius: 0 0 14px 14px; clip-path: polygon(0 0, 100% 0, 98.5% 100%, 1.5% 100%); }
+.notebook-base::before { content: ''; position: absolute; top: 0; left: 50%; width: 120px; height: 5px; margin-left: -60px; border-radius: 0 0 6px 6px; background: var(--c-bg); }
+/* Schmale Variante bei knappem Platz: Rand 4 px, ohne Unterseite. Automatisch ausgeblendet wird der Rahmen nie. */
+@media (max-width: 1023px) {
+  .notebook.framed .notebook-lid { padding: 4px; border-radius: 6px; }
+  .notebook.framed .notebook-lid::before, .notebook.framed .notebook-base { display: none; }
+}
+@media (max-height: 799px) {
+  :root[data-font-size='sehrgross'] .notebook.framed .notebook-lid { padding: 4px; border-radius: 6px; }
+  :root[data-font-size='sehrgross'] .notebook.framed .notebook-lid::before, :root[data-font-size='sehrgross'] .notebook.framed .notebook-base { display: none; }
+}
+/* Ohne Container-Einheiten gilt die Vollfläche (Fallback 100vw/100vh), der Rahmen wird nicht gezeigt. */
+@supports not (container-type: size) {
+  .notebook.framed .notebook-lid { padding: 0; box-shadow: none; }
+  .notebook.framed .notebook-lid::before, .notebook.framed .notebook-base { display: none; }
+}
+/* Ruhige Einblendung beim ersten Wechsel zum Notebook: nur Deckkraft und Größe, 500 ms, einmal. */
+.notebook.enter { animation: notebook-enter 500ms ease-out 1 both; }
+@keyframes notebook-enter {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.no-effects .notebook.enter { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .notebook.enter { animation: none !important; }
+}
+
+/* ── Desktop-Hintergründe (Capability `desktop-background`) ──
+   Statisch: reines CSS. Animiert: Canvas hinter dem Desktop, ohne Mausereignisse. Die Canvas-Deckkraft (16 %)
+   begrenzt jede gezeichnete Farbe; `theme.test.ts` prüft Kontrast und Obergrenzen (`maxColor` in backgrounds.ts). */
+.desktop-bg { position: absolute; inset: 0; pointer-events: none; }
+.bg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0.16; pointer-events: none; }
+.bg-raster { background:
+  linear-gradient(color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+  linear-gradient(90deg, color-mix(in srgb, var(--c-cyan) 6%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+  var(--c-bg); }
+.bg-horizont { background:
+  linear-gradient(transparent calc(62% - 1px), color-mix(in srgb, var(--c-cyan) 12%, transparent) calc(62% - 1px) 62%, transparent 62%),
+  repeating-linear-gradient(transparent 0 2.2rem, color-mix(in srgb, var(--c-magenta) 4%, transparent) 2.2rem calc(2.2rem + 1px)) 0 100% / 100% 38% no-repeat,
+  radial-gradient(ellipse 60% 30% at 50% 62%, color-mix(in srgb, var(--c-magenta) 4%, transparent), transparent 70%),
+  var(--c-bg); }
+.bg-netz, .bg-strom { background: var(--c-bg); }
+
+/* Auswahl in den Einstellungen: statische Vorschau, keine laufende Animation. */
+.bg-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; margin-top: 0.4rem; }
+.bg-options-label { grid-column: 1 / -1; }
+.bg-option { display: grid; gap: 0.2rem; padding: 0.5rem 0.6rem; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.bg-option.selected { border-color: var(--c-cyan); background: var(--c-panel2); }
+.bg-option label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; font-weight: 600; }
+.bg-swatch { flex: none; width: 3rem; height: 2rem; border-radius: 0.3rem; border: 1px solid var(--c-border); }
+.bg-swatch.bg-netz { background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c-cyan) 16%, transparent) 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--c-cyan) 16%, transparent) 0 2px, transparent 3px), var(--c-bg); }
+.bg-swatch.bg-strom { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--c-cyan) 16%, transparent)) 0 35% / 100% 1px no-repeat, linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--c-magenta) 16%, transparent)) 0 70% / 100% 1px no-repeat, var(--c-bg); }
+.bg-tag { font-size: 0.8rem; font-weight: 400; color: var(--c-warn); border: 1px solid var(--c-warn); border-radius: 1rem; padding: 0 0.45rem; }
+.bg-desc { font-size: 0.9rem; }

@@ -1,4 +1,6 @@
-import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio } from './theme';
+import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
+import { BACKGROUNDS } from '../content/de/backgrounds';
+import { LAYER_OPACITY } from '../logic/background/safety';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
@@ -84,5 +86,45 @@ describe('Stilregeln der Hervorhebung (kein Dauerblinken)', () => {
   it('Rahmen: 3px outline in --c-attn', () => {
     const base = highlight.find(([sel]) => sel === '.attn, .tip-target')!;
     expect(base[1]).toMatch(/outline:\s*3px solid var\(--c-attn\)/);
+  });
+});
+
+describe('Lesbar auf jedem Desktop-Hintergrund (desktop-background, D4)', () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (sel: string) => {
+    const m = new RegExp(`(?:^|\\})\\s*${sel.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`).exec(plain);
+    return m?.[1] ?? '';
+  };
+
+  describe.each(BACKGROUNDS.map((b) => [b.id, b] as const))('%s', (_id, b) => {
+    it.each(['text', 'muted'] as const)('%s auf maxColor erreicht mindestens 4,5:1', (fg) => {
+      expect(contrastRatio(colors[fg], b.maxColor)).toBeGreaterThanOrEqual(4.5);
+    });
+    it.each(['border', 'cyan', 'attn'] as const)('%s auf maxColor erreicht mindestens 3:1', (fg) => {
+      expect(contrastRatio(colors[fg], b.maxColor)).toBeGreaterThanOrEqual(3);
+    });
+
+    it('maxColor ist eine echte Obergrenze dessen, was gezeichnet wird', () => {
+      const limit = luminance(b.maxColor) + 1e-4;
+      if (b.animated) {
+        // Canvas-Ebene: Deckkraft in CSS gleich LAYER_OPACITY; jede Farbe darin höchstens voll deckend.
+        const opacity = /opacity:\s*([\d.]+)/.exec(rule('.bg-canvas'))?.[1];
+        expect(Number(opacity)).toBe(LAYER_OPACITY);
+        for (const c of ['cyan', 'magenta'] as const) expect(luminance(mixHex(colors.bg, colors[c], LAYER_OPACITY))).toBeLessThanOrEqual(limit);
+      } else {
+        // Statisch: alle color-mix-Schichten der Regel übereinander (schlimmster Fall).
+        const body = rule(`.bg-${b.id}`);
+        const layers = [...body.matchAll(/color-mix\(in srgb, var\(--c-(\w+)\) (\d+)%, transparent\)/g)];
+        expect(layers.length, b.id).toBeGreaterThan(0);
+        const worst = layers.reduce((acc, m) => mixHex(acc, colors[m[1] as ColorName], Number(m[2]) / 100), colors.bg as string);
+        expect(luminance(worst)).toBeLessThanOrEqual(limit);
+      }
+    });
+  });
+
+  it('Fenster, Taskleiste und Modals haben deckende Flächen', () => {
+    expect(rule('.taskbar')).toMatch(/background:\s*var\(--c-panel\)/);
+    expect(plain).toMatch(/\.window \{[^}]*background:\s*var\(--c-panel\)/);
+    expect(rule('.modal')).toMatch(/background:\s*var\(--c-panel\)/);
   });
 });

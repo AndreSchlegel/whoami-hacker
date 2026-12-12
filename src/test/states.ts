@@ -26,14 +26,18 @@ export function atNyx(settings: Partial<Settings> = {}): GameState {
   return go(s, { type: 'setName', name: 'Nova-Fuchs', now: T });
 }
 
-/** Frisch auf dem Desktop (nach Kodex und Rang Signal). */
-export function desktopStart(settings: Partial<Settings> = {}): GameState {
+/** Noch am Smartphone, Kodex angenommen: Das Schließen des offenen Overlays wechselt zum Notebook. */
+export function beforeDesktop(settings: Partial<Settings> = {}): GameState {
   let s = atNyx(settings);
   s = choose(s, 'fake-block');
   s = choose(s, 'verify-match');
   s = go(s, close);
-  s = choose(s, 'kodex-accept');
-  return go(s, close);
+  return choose(s, 'kodex-accept');
+}
+
+/** Frisch auf dem Desktop (nach Kodex und Rang Signal). */
+export function desktopStart(settings: Partial<Settings> = {}): GameState {
+  return go(beforeDesktop(settings), close);
 }
 
 /** Auftrag angenommen, Profil offen, noch keine Hinweise. */

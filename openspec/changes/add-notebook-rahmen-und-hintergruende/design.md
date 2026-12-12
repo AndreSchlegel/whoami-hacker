@@ -66,6 +66,8 @@ Jeder Hintergrund nennt mit `maxColor` die hellste Farbe, die er zeichnen kann, 
 
 Dieser Change legt keine Versionsnummer fest. Er nimmt die **nächste freie Version beim Merge**, also `SAVE_VERSION` des dann aktuellen `main` + 1. Heute ist v5 aktuell, Mission 2 nimmt v6, und der Notebook-Spielstand kommt laut Reihenfolge zuletzt. Wer zuerst mergt, nimmt die nächste Nummer. Die Migration ergänzt fehlende `settings.frame`/`settings.background` mit den Standardwerten. `normalize` prüft beide streng (`bool`, `oneOf(BACKGROUND_IDS)`). Eine Fixture des jeweils vorherigen Formats sichert die Migration ab. Das gilt auch für den Export-Code, weil er dieselben Wege nutzt.
 
+**Umsetzung:** Das Team hat entschieden, dass dieser Change vor Mission 2 mergt. Er nimmt deshalb **v6** (`SAVE_VERSION` 5 → 6, Fixture `saveV5.ts`); Mission 2 rückt auf v7. Die Darstellungseinstellungen (`style`, `fontSize`, `effects`) stehen bereits im Spielstand (`settings`), `frame` und `background` folgen diesem Muster.
+
 *Alternative:* Felder optional lassen und ohne Versionssprung mit Standardwerten auffüllen. Abgelehnt, weil das Projekt Formatänderungen immer mit Version und Migration führt und die strenge Ladeprüfung sonst aufgeweicht würde.
 
 ### D7 Reihenfolge

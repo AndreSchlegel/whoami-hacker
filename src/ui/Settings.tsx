@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
 import { Modal } from './Modal';
 import { ui } from '../logic/text';
+import { BACKGROUNDS, backgroundDef } from '../content/de/backgrounds';
+import { useSaverLevel } from './backgroundStatus';
 
 export const STYLE_OPTIONS: Array<{ value: Style; title: string; description: string }> = [
   { value: 'user', title: 'user', description: ui('style.user') },
@@ -54,6 +56,57 @@ export function DisplayFields({ settings, onChange }: { settings: Settings; onCh
         <input type="checkbox" checked={settings.effects} onChange={(e) => onChange({ effects: e.target.checked })} />
         {ui('display.effects')}
       </label>
+    </fieldset>
+  );
+}
+
+/**
+ * Abschnitt „Notebook“ (nur im Einstellungsdialog, nicht im Setup): Rahmen an/aus und Hintergrund.
+ * Die Hintergründe sind eine native Radiogruppe (Pfeiltasten); animierte tragen den Zusatz „bewegt“.
+ */
+export function NotebookFields({ settings, onChange }: { settings: Settings; onChange: (s: Partial<Settings>) => void }) {
+  const saver = useSaverLevel() !== 'full';
+  const selected = backgroundDef(settings.background);
+  const groupId = useId();
+  return (
+    <fieldset className="notebook-fields">
+      <legend>{ui('notebook.legend')}</legend>
+      <label className="inline block">
+        <input type="checkbox" checked={settings.frame} onChange={(e) => onChange({ frame: e.target.checked })} />
+        {ui('notebook.frame')}
+      </label>
+      <div className="bg-options" role="radiogroup" aria-labelledby={`${groupId}-label`}>
+        <span id={`${groupId}-label`} className="bg-options-label">
+          {ui('notebook.background')}
+        </span>
+        {BACKGROUNDS.map((b) => (
+          <div key={b.id} className={`bg-option ${settings.background === b.id ? 'selected' : ''}`}>
+            <label>
+              <input
+                type="radio"
+                name="background"
+                value={b.id}
+                checked={settings.background === b.id}
+                aria-describedby={`${groupId}-${b.id}`}
+                onChange={() => onChange({ background: b.id })}
+              />
+              <span className={`bg-swatch bg-${b.id}`} aria-hidden="true" />
+              <span className="bg-name">{b.name}</span>
+              {b.animated && ' '}
+              {b.animated && <span className="bg-tag">{ui('notebook.moving')}</span>}
+            </label>
+            <span id={`${groupId}-${b.id}`} className="bg-desc muted">
+              {b.description}
+            </span>
+          </div>
+        ))}
+      </div>
+      {selected.animated && !settings.effects && <p className="muted">{ui('notebook.still')}</p>}
+      {selected.animated && saver && (
+        <p className="warn-text">
+          <strong>{ui('notebook.saver')}</strong> {ui('notebook.saverHint')}
+        </p>
+      )}
     </fieldset>
   );
 }
@@ -113,6 +166,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Modal title={ui('settings.open')} onClose={onClose} className="wide">
       <StyleFields value={state.settings.style} onChange={(style) => update({ style })} />
       <DisplayFields settings={state.settings} onChange={update} />
+      <NotebookFields settings={state.settings} onChange={update} />
       <fieldset>
         <legend>{ui('settings.save')}</legend>
         <ExportCodeBox />
