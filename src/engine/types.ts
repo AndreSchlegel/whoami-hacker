@@ -51,7 +51,8 @@ export type AppId =
   | 'werkstatt'
   | 'bericht'
   | 'terminal'
-  | 'dateien';
+  | 'dateien'
+  | 'netzkarte';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';
@@ -62,10 +63,10 @@ export type ChoiceId = TextKey extends infer K ? (K extends `choice.${infer C}` 
 
 export type ConvId = 'ayla' | 'nyx' | 'fake';
 
-export type PageId = 'neon-home' | 'neon-team' | 'fotobox-mika' | 'fotobox-login';
+export type PageId = 'neon-home' | 'neon-team' | 'fotobox-mika' | 'fotobox-login' | 'kiste-home';
 
 /** Wer im gemeinsamen NEON-Chat schreibt (Name als Text über der Nachricht). Frau Demir schreibt nur per Mail. */
-export type Speaker = 'nyx' | 'raptor' | 'demir';
+export type Speaker = 'nyx' | 'raptor' | 'demir' | 'pixel';
 
 export interface ChatMessage {
   id: string;
@@ -160,7 +161,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -211,10 +212,23 @@ export interface GameState {
   counter: number;
   /** Verbundener fremder Rechner (Mission 2); null = nur der eigene NEON-Laptop. */
   remote: RemoteState | null;
+  /** Zustand im Netz des verbundenen Rechners (Mission 3); null = kein Rechner mit Netz verbunden. */
+  net: NetState | null;
+}
+
+/**
+ * Zustand im Netz des verbundenen Rechners (design.md A2): nur IDs aus dem `NetDef` des Hosts, keine Eingaben.
+ * `discovered` ⊇ `scanned` ⊇ `flagged`; `dns` ist die ID des eingetragenen DNS-Servers.
+ */
+export interface NetState {
+  discovered: string[];
+  scanned: string[];
+  flagged: string[];
+  dns: string;
 }
 
 /** Rechner, mit denen sich das Terminal verbinden kann. */
-export type HostId = 'ag-pc';
+export type HostId = 'ag-pc' | 'kiste-pc';
 
 /** Zustand auf dem verbundenen Rechner: nur Pfade und IDs, keine Eingaben (design.md A2). */
 export interface RemoteState {
@@ -269,6 +283,73 @@ export interface HostDef {
   home: string;
   root: FsNode;
   processes: ProcessDef[];
+  /** Netz, das man von diesem Rechner aus sieht (Mission 3). `connect` setzt dann `GameState.net`. */
+  net?: NetDef;
+}
+
+// ---- Inhaltsschemata für Netze (design.md A1, Mission 3) ---------------------
+
+/** Art eines Geräts: bestimmt Scope (anpingbar, scanbar) und Darstellung in der Netzwerkkarte. */
+export type DeviceKind = 'self' | 'router' | 'treff' | 'guest' | 'ghost' | 'internet';
+
+/** Eine offene Tür (Port) mit Dienst und kurzer Bedeutung je Stil. */
+export interface PortDef {
+  port: number;
+  service: string;
+  /** Bedeutung als Text (Fassungen user/admin/root). */
+  meaning: TextKey;
+  /** Unnötig und unsicher (z. B. Port 23): Grund, das Gerät als auffällig zu markieren. */
+  risky?: boolean;
+}
+
+export interface DeviceDef {
+  /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
+  id: string;
+  /** Gerätename; ohne Punkt ein lokaler Name im Netz, mit Punkt ein Name im Übungs-Internet (`.example`). */
+  name: string;
+  ip: string;
+  kind: DeviceKind;
+  /** Ab welchem Stil das Gerät in Listen und Karte erscheint (user ⊂ admin ⊂ root). */
+  minStyle: Style;
+  ports: PortDef[];
+  /** Das Gerät mit der unnötig offenen Tür (Ziel des Port-Rätsels). */
+  target?: boolean;
+  /** Ein Satz, warum ein anderes gescanntes Gerät nicht auffällig ist (Rückmeldung beim Markieren). */
+  flagReason?: TextKey;
+  /** Antwortet nicht (abgebauter oder abgeschalteter Rechner). */
+  down?: boolean;
+  /** Feste Antwortzeit in Millisekunden (kein Zufall). */
+  ms: number;
+  /** Verbunden mit (Linie in der Karte, Pfeiltasten): ID des Geräts darüber; fehlt nur beim Router. */
+  parent?: string;
+  /** Weg vom Router zu diesem Gerät für `traceroute` (Geräte-IDs, letzte = Ziel); nur im Internet. */
+  route?: string[];
+  /** Feste Position in der Karte (Prozent der Breite und Höhe). */
+  pos: { x: number; y: number };
+}
+
+export interface NetDef {
+  /** Netz in CIDR-Schreibweise, z. B. `10.0.0.0/24`. */
+  cidr: string;
+  devices: DeviceDef[];
+  /** ID des Routers (Gateway). */
+  routerId: string;
+  /** ID des eigenen Geräts. */
+  selfId: string;
+  /** DNS-Server: ID → antwortet? */
+  dnsServers: Record<string, { works: boolean }>;
+  /** Eingetragener DNS-Server zu Beginn. */
+  initialDns: string;
+  /** DNS-Server des Anbieters, den `router` je Stil nennt (design.md D5/R4). */
+  providerDns: string;
+  /** Stile, in denen `router` den Anbieter-DNS nennt. */
+  providerDnsStyles: Style[];
+  /** WLAN-Namen in der Nähe (erfunden). */
+  wlans: string[];
+  /** Ziel der root-Challenge (`traceroute`). */
+  webId: string;
+  /** Flag, ab dem `router dns` erlaubt ist (fehlt: immer). */
+  dnsChangeFlag?: string;
 }
 
 /** Eine Auswahl im Bericht. */
@@ -308,6 +389,12 @@ export interface ReportDef {
   reply?: TextKey;
   /** „Check für dich“ im selben Fenster; Ereignis beim Schließen. */
   checkEvent?: string;
+  /** Wer antwortet (Name als Text); fehlt es, Frau Demir (Mission 2). */
+  replyFrom?: TextKey;
+  /** Absätze des Checks (Standard: Check von Mission 2). */
+  checkTexts?: TextKey[];
+  /** Beschriftung des Knopfs „Fertig“ im Check. */
+  checkDone?: TextKey;
 }
 
 /** Ereignisnamen aus Terminal und Dateien-App (design.md A5). Fehlversuch nur bei `process.kept` und `path.unknown`. */
@@ -323,8 +410,79 @@ export const TERMINAL_EVENTS = {
   pathUnknown: 'path.unknown',
 } as const;
 
+/**
+ * Ereignisse aus Netz-Befehlen und Netzwerkkarte (design.md A4). Fehlversuch nur bei `net.unknown`, `dns.kept` und
+ * `map.kept`; gesperrte Aktionen (`net.denied`, `net.outside`, `cmd.blocked`) zählen nicht.
+ */
+export const NET_EVENTS = {
+  pingOk: (id: string) => `ping.ok:${id}`,
+  pingLost: (id: string) => `ping.lost:${id}`,
+  scanDone: (id: string) => `scan.done:${id}`,
+  denied: (id: string) => `net.denied:${id}`,
+  outside: 'net.outside',
+  unknown: 'net.unknown',
+  dnsTimeout: (id: string) => `dns.timeout:${id}`,
+  dnsOk: (id: string) => `dns.ok:${id}`,
+  dnsFixed: 'dns.fixed',
+  dnsKept: 'dns.kept',
+  traceDone: (id: string) => `trace.done:${id}`,
+  mapFlagged: (id: string) => `map.flagged:${id}`,
+  mapKept: (id: string) => `map.kept:${id}`,
+} as const;
+
+/** Ereignisse, die als Fehlversuch für das Hilfe-Angebot zählen (Netz, Mission 3). */
+/** `map.kept:<id>` zählt ebenfalls (Präfix), siehe Reducer `mapFlag`. */
+export const NET_FAIL_EVENTS: readonly string[] = [NET_EVENTS.unknown, NET_EVENTS.dnsKept, 'map.kept:'];
+
+/** Neue Zeilenschlüssel des Terminals für Netz-Befehle (Parameter: `logic/terminal.ts`, `LINE_PARAMS`). */
+export const NET_LINE_KEYS = [
+  'net.none',
+  'net.usage',
+  'net.invalid',
+  'net.outside',
+  'net.unknownIp',
+  'net.unknownName',
+  'net.denied.guest',
+  'net.denied.internet',
+  'net.noDns',
+  'net.hack',
+  'ipconfig.head',
+  'ipconfig.row',
+  'ping.head',
+  'ping.reply',
+  'ping.ok',
+  'ping.lost',
+  'router.net',
+  'router.dns',
+  'router.providerDns',
+  'router.wlanHead',
+  'router.wlan',
+  'router.devHead',
+  'router.dev',
+  'router.blocked',
+  'router.dnsUsage',
+  'router.dnsSet',
+  'router.dnsSame',
+  'router.dnsKept',
+  'scan.head',
+  'scan.port',
+  'scan.none',
+  'scan.noAnswer',
+  'dns.ask',
+  'dns.timeout',
+  'dns.answer',
+  'dns.nx',
+  'dns.notServer',
+  'dns.usage',
+  'dns.local',
+  'trace.head',
+  'trace.hop',
+  'trace.lost',
+  'trace.usage',
+] as const;
+
 /** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
-export type MissionId = 'prolog' | 'm1' | 'm2';
+export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3';
 
 /**
  * Festgelegter Startzustand einer direkt gewählten Mission (design.md D6). Enthält nur, was die Mission voraussetzt,

@@ -5,6 +5,7 @@ import { Clue } from '../Clue';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
 import { HIDDEN_WORD, PAGE_URLS, TEAM } from '../../content/de/world';
+import { KISTE_PROGRAMM } from '../../content/de/kiste';
 
 export { PAGE_URLS };
 
@@ -18,7 +19,29 @@ export function PageView({ page, navigate }: { page: PageId; navigate: (p: PageI
       return <FotoboxProfile navigate={navigate} />;
     case 'fotobox-login':
       return <FotoboxLogin navigate={navigate} />;
+    case 'kiste-home':
+      return <KisteHome />;
   }
+}
+
+/** Webseite des Jugendtreffs (Mission 3): erreichbar erst nach dem DNS-Fix. Programm aus der Datei des kiste-pc. */
+function KisteHome() {
+  return (
+    <article className="site kiste-site">
+      <header className="site-header">
+        <span className="logo">▣ Die Kiste</span>
+      </header>
+      <h1>{ui('site.kiste.title')}</h1>
+      <p>{ui('site.kiste.text')}</p>
+      <h2>{ui('site.kiste.week')}</h2>
+      <ul>
+        {KISTE_PROGRAMM.map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+      <footer className="muted small">{ui('site.kiste.footer')}</footer>
+    </article>
+  );
 }
 
 function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {

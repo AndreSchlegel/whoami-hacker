@@ -23,7 +23,7 @@ const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\
 const fileText = (path: string) => (findNode(AGPC_ROOT, path)?.lines ?? []).map((l) => l.text).join('\n');
 
 /** Alle Beats von Mission 2. */
-const M2_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm2-post'));
+const M2_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm2-post'), BEATS.findIndex((b) => b.id === 'm3-post'));
 const m2Effects = M2_BEATS.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
 const M2_MESSAGE_KEYS = [...new Set(m2Effects.flatMap((e) => (e.type === 'message' ? [e.textId] : [])))];
 const NYX_FEEDBACK: TextKey[] = ['bericht.ag.fb.musik', 'bericht.ag.fb.einstellungen', 'bericht.ag.fb.alt', 'bericht.ag.fb.laptop', 'bericht.ag.fb.loeschen'];
@@ -50,7 +50,7 @@ function mandatoryAdmin(): { part: string; text: string }[] {
     },
     {
       part: 'Overlay',
-      text: [UI['end.title.2'], 'Glow', UI['rank.text.2'], UI['rank.new'], ...rankOverlayItems(2), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.2'], UI['end.back']].join(' '),
+      text: [UI['end.title.2'], 'Glow', UI['rank.text.2'], UI['rank.new'], ...rankOverlayItems(2), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
     },
   ];
 }

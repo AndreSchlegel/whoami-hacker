@@ -1,3 +1,4 @@
+import { GAME_COMMANDS } from './terminal';
 import { initialState } from '../engine/initial';
 import { LIMITS } from '../engine/limits';
 import type { AppId, GameState, PageId, Settings, StartProfile, Style, TextDef } from '../engine/types';
@@ -58,11 +59,31 @@ function pageTexts(page: PageId): string[] {
       return [...common, ...uiWithPrefix('site.foto')];
     case 'fotobox-login':
       return [...common, ...uiWithPrefix('site.login')];
+    case 'kiste-home':
+      return [...common, ...uiWithPrefix('site.kiste')];
   }
 }
 
+/** Ausgaben, die nur mit einem verbundenen Netz erscheinen (Mission 3). */
+const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.weg'];
+
+/**
+ * Terminal-Texte, die aus dem Spielstand erreichbar sind: Hilfe nur zu freigeschalteten Befehlen
+ * (`term.help.<cmd>`, `term.detail.<cmd>`, `term.example.<cmd>`), Netz-Ausgaben nur mit Netz.
+ */
+function terminalTexts(state: GameState): string[] {
+  return Object.entries(UI)
+    .filter(([k]) => k.startsWith('term.'))
+    .filter(([k]) => {
+      const cmd = /^term\.(?:help|detail|example)\.([a-z]+)$/.exec(k)?.[1];
+      if (cmd && GAME_COMMANDS.includes(cmd as (typeof GAME_COMMANDS)[number])) return state.commands.includes(cmd);
+      return state.net !== null || !NET_UI_PREFIXES.some((p) => k.startsWith(p));
+    })
+    .map(([, v]) => v);
+}
+
 /** Was eine App ohne weiteren Story-Fortschritt anzeigt. Nachrichten, Mails und Funde stehen im Spielstand selbst. */
-function appTexts(app: AppId, name: string): string[] {
+function appTexts(app: AppId, name: string, state: GameState): string[] {
   switch (app) {
     case 'werkstatt':
       return [JSON.stringify(EXAMPLE_TEXTS), ...uiWithPrefix('werk.')];
@@ -71,7 +92,7 @@ function appTexts(app: AppId, name: string): string[] {
     case 'pinnwand':
       return uiWithPrefix('pinn.');
     case 'terminal':
-      return uiWithPrefix('term.');
+      return terminalTexts(state);
     case 'browser':
     case 'phoneBrowser':
       return BOOKMARKS.map(([, label]) => label);
@@ -100,7 +121,7 @@ export function reachableTexts(state: GameState): string[] {
     for (const c of m.choices ?? []) texts.push(...allStyles(TEXTS[`choice.${c}`], name));
   }
   for (const id of state.clues) texts.push(JSON.stringify(CLUES[id] ?? ''));
-  for (const app of state.apps) texts.push(...appTexts(app, name));
+  for (const app of state.apps) texts.push(...appTexts(app, name, state));
   if (state.puzzle) texts.push(...(HINTS[state.puzzle.id] ?? []).flatMap((h) => allStyles(h, name)));
   return texts;
 }

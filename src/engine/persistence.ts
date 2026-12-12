@@ -11,7 +11,8 @@ import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
 import { advance, finalOverlayId, RANKS } from './reducer';
 import { HOSTS } from '../content/de/agpc';
 import { access, findNode } from '../logic/fs';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { initialNetState, validNetState } from '../logic/net';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -24,11 +25,11 @@ const MAX_ITEMS: number = LIMITS.items;
 const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
-  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien',
+  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien', 'netzkarte',
 ];
-const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir'];
+const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
-const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fotobox-login'];
+const PAGES: readonly PageId[] = ['neon-home', 'neon-team', 'fotobox-mika', 'fotobox-login', 'kiste-home'];
 const STYLES = ['user', 'admin', 'root'] as const;
 const FONT_SIZES = ['normal', 'gross', 'sehrgross'] as const;
 const RESULTS = ['success', 'near', 'fail', 'repeat'] as const;
@@ -139,6 +140,21 @@ function remoteState(x: unknown, beats: Beat[]): RemoteState | null {
   return { host: host.id, cwd, killed, granted };
 }
 
+/**
+ * Netzwerkzustand (v8). Nur mit einem verbundenen Rechner, der ein Netz hat; nur IDs aus dessen `NetDef` (über `Map`
+ * bzw. `Object.hasOwn`), ein bekannter DNS-Server. Fremdes (z. B. `__proto__` oder ein unbekanntes Gerät) wird abgelehnt.
+ */
+function netState(x: unknown, remote: RemoteState | null): NetState | null {
+  const def = remote ? HOSTS[remote.host].net : undefined;
+  // Verbunden mit einem Rechner mit Netz, aber ohne Netzwerkzustand (manipuliert): Anfangszustand statt Hänger.
+  if (x === null) return def ? initialNetState(def) : null;
+  if (!isRecord(x)) return bad('net');
+  if (!def) return bad('net');
+  const ids = (v: unknown) => list(v, 'net').map((id) => str(id, 'net', 40));
+  const state: NetState = { discovered: ids(x.discovered), scanned: ids(x.scanned), flagged: ids(x.flagged), dns: str(x.dns, 'net', 40) };
+  return validNetState(def, state) ? state : bad('net');
+}
+
 function attempt(x: unknown): Attempt {
   if (!isRecord(x)) return bad('attempts');
   return {
@@ -244,6 +260,8 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   },
   // v6 → v7: Mission 2 bringt den verbundenen Rechner (`remote`). Ältere Stände sind mit keinem verbunden.
   6: (raw) => ({ ...raw, version: 7, remote: null }),
+  // v7 → v8: Mission 3 bringt den Netzwerkzustand (`net`). Ältere Stände haben kein Netz.
+  7: (raw) => ({ ...raw, version: 8, net: null }),
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
@@ -323,9 +341,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     terminal: terminal(raw.terminal),
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
-    remote: remoteState(raw.remote, beats),
+    remote: null,
+    net: null,
   };
-  return state;
+  const remote = remoteState(raw.remote, beats);
+  return { ...state, remote, net: netState(raw.net, remote) };
 }
 
 function attemptList(x: unknown): Attempt[] {

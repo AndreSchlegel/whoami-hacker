@@ -1,0 +1,35 @@
+import type { EncyclopediaArticle } from './types';
+
+/** Lexikon-Artikel „WLAN und Heimnetz“ (Mission 3, design.md D10). Spielunabhängig. */
+export const wlanHeimnetz: EncyclopediaArticle = {
+  id: 'wlan-heimnetz',
+  title: 'WLAN und Heimnetz',
+  block: 'netz',
+  keywords: ['WLAN', 'Heimnetz', 'Gastnetz', 'Gäste-WLAN', 'Gerätename', 'SSID', 'WPA'],
+  core: 'Im WLAN sehen sich alle Geräte gegenseitig, deshalb trennt ein Gastnetz Besuch und eigene Geräte.',
+  short:
+    'Ein WLAN verbindet Geräte per Funk mit dem Router. Alle Geräte im selben WLAN bilden ein gemeinsames Netz. Sie können sich gegenseitig sehen und miteinander sprechen. Das ist praktisch, zum Beispiel für Drucker oder Lautsprecher. Es bedeutet aber auch: Jedes Gerät im Netz sieht die Namen der anderen. Heißt ein Handy wie seine Besitzerin, wissen alle im WLAN, wer gerade da ist. Viele Router bieten deshalb ein Gastnetz an. Gäste kommen damit ins Internet, sehen aber die eigenen Geräte nicht. Auch der Name eines WLANs ist für alle in der Nähe sichtbar. Er sollte deshalb nichts Persönliches verraten.',
+  deep:
+    'Ein WLAN wird mit einem Passwort geschützt und verschlüsselt, heute meist mit WPA2 oder WPA3. Ohne Verschlüsselung könnte jede Person in Funkreichweite mitlesen.\n\nIn Cafés, Zügen oder Hotels teilt man das Netz mit vielen Fremden. Dort ist es klug, nur verschlüsselte Webseiten zu nutzen und die Freigaben des eigenen Geräts abzuschalten.\n\nDer Router merkt sich, welche Geräte verbunden sind. Wer ihn verwaltet, kann diese Liste sehen und Geräte trennen. Darum gehört das Passwort für die Router-Einstellungen nur der Person, die sich um das Netz kümmert. Fremde Netze und Geräte anderer Leute untersucht man nicht, auch nicht aus Neugier. Das ist ohne Erlaubnis tabu.',
+  realLife: [
+    'Schau in den Einstellungen nach, wie dein Gerät heißt. Steht dort dein voller Name, ändere ihn mit einer erwachsenen Person.',
+    'Verbinde dich nicht mit fremden offenen WLANs, nur weil sie kein Passwort haben.',
+    'Gibt es zu Hause ein Gastnetz? Frag die Person, die sich um euren Router kümmert.',
+  ],
+  links: [
+    {
+      url: 'https://klexikon.zum.de/wiki/Internet',
+      label: 'Internet',
+      source: 'Klexikon',
+      audience: 'kinder',
+      checkedAt: '2026-12-12',
+    },
+    {
+      url: 'https://de.wikipedia.org/wiki/Wireless_Local_Area_Network',
+      label: 'Wireless Local Area Network',
+      source: 'Wikipedia',
+      audience: 'jugendliche',
+      checkedAt: '2026-12-12',
+    },
+  ],
+};

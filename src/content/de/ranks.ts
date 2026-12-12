@@ -17,6 +17,14 @@ export const RANK_INFO: RankInfo[] = [
       'Der Befehl grep zum Filtern',
     ],
   },
-  { milestone: 'rank.milestone.later', unlocks: [] },
+  {
+    milestone: 'rank.milestone.3',
+    unlocks: [
+      'Die App „Netzwerkkarte“',
+      'Die Befehle ipconfig und ping für Adressen und Antworten',
+      'Die Befehle router und scan für Geräte und offene Türen',
+      'Die Befehle nslookup und traceroute für Namen und Wege',
+    ],
+  },
   { milestone: 'rank.milestone.later', unlocks: [] },
 ];

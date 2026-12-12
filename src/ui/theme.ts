@@ -54,6 +54,10 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['cyan', 'term'],
   ['warn', 'term'],
   ['text', 'term'],
+  // Mission 3: Netzwerkkarte (Knoten text/muted auf panel2, Rahmen auf bg), Ports mit warn auf panel2, Weg lime auf panel, Ausgabe wie im Terminal.
+  ['muted', 'panel2'],
+  ['warn', 'panel2'],
+  ['lime', 'panel'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
@@ -65,6 +69,12 @@ export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
   ['attn', 'bg'],
   ['attn', 'panel'],
   ['attn', 'panel2'],
+  // Mission 3: Linien und Knotenrahmen der Netzwerkkarte auf dem Kartenhintergrund (bg).
+  ['border', 'bg'],
+  ['danger', 'bg'],
+  ['warn', 'bg'],
+  ['lime', 'bg'],
+  ['cyan', 'panel2'],
 ];
 
 /** Hintergründe, auf denen der Hervorhebungsrahmen erscheint (Fläche → Theme-Farbe). */

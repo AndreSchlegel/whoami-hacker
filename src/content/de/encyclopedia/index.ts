@@ -8,6 +8,8 @@ import { netzwerkInternet } from './netzwerk-internet';
 import { osint } from './osint';
 import { passwoerter } from './passwoerter';
 import { phishingSocialEngineering } from './phishing-social-engineering';
+import { portsDienste } from './ports-dienste';
+import { wlanHeimnetz } from './wlan-heimnetz';
 import { prozesse } from './prozesse';
 import { terminal } from './terminal';
 import { verschluesselung } from './verschluesselung';
@@ -30,6 +32,8 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   terminal,
   netzwerkInternet,
   ipDns,
+  portsDienste,
+  wlanHeimnetz,
   passwoerter,
   verschluesselung,
   phishingSocialEngineering,

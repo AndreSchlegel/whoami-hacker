@@ -180,6 +180,7 @@ export const TEXTS = {
   // ── Bericht an Frau Demir (ReportDef `ag`) ──
   'bericht.to.demir': 'An: Frau Demir (Leitung der Schülerzeitungs-AG)',
   'bericht.legend.recommend': 'Was empfiehlst du der AG?',
+  'bericht.legend.recommendKiste': 'Was empfiehlst du Herrn Okafor?',
   'bericht.ag.prozess': 'Getarnter Prozess „systemhelper“',
   'bericht.ag.ordner': 'Versteckter Ordner .skingen',
   'bericht.ag.logins': 'Drei gemerkte Logins',
@@ -214,6 +215,125 @@ export const TEXTS = {
   'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5). Schaut gemeinsam nach dem Gerät und ändert die Passwörter.',
   'check.ag.seen': 'Ich habe nachgesehen und nichts beendet.',
   'hint.grenze': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was ist erlaubt?',
+
+  // ── Mission 3 „Wege durchs Netz“ (Lesebudget admin ≤ 900 Wörter, Test in `mission3.content.test.ts`) ──
+  // Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
+  'tip.m3.mail': 'Neue Mail von Nyx: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
+  'tip.m3.chat': 'Auftrag angenommen. Im Chat wartet Pixel auf dich. Öffne „NEON-Chat“.',
+  'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende den Weg mit Erlaubnis gewählt statt abzukürzen. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
+  'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. Genau so arbeiten wir heute wieder.',
+  'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. Genau so arbeiten wir heute wieder.',
+  'nyx.m3.pixel': {
+    user: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Prüf den Code ruhig auf der Teamseite.',
+    admin: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Den Prüfcode findest du auf der Teamseite.',
+  },
+  'pixel.m3.hello': 'Hi {name}, ich bin Pixel und kümmere mich bei NEON um Netze.',
+  'pixel.m3.where': {
+    user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann pingst du den Router an.',
+    admin: 'Ich würde zuerst rausfinden, welche Adresse du hast und ob der Router antwortet.',
+    root: 'Ich würde mich erst orientieren.',
+  },
+  'pixel.m3.geraete': {
+    user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit scan siehst du ihre offenen Türen, und im Handbuch unter „Ports“ steht, wofür jede Tür ist.',
+    admin: 'Der Router kennt alle Geräte im Netz. Scann die Geräte des Treffs und vergleich ihre Türen mit dem Handbuch „Ports“.',
+    root: 'Der Router kennt alle Geräte im Netz. Eine Tür steht unnötig offen.',
+  },
+  'nyx.m3.cam': {
+    user: 'Gut gesehen: eine vergessene Kamera aus der Werkstatt. Es gibt keine Spur, dass jemand zugeschaut hat, offen lassen sollte man so etwas trotzdem nicht.',
+    admin: 'Gut gesehen: Die Kamera stand für einen Robotik-Wettbewerb da und wurde vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen bleiben sollte sie nicht.',
+  },
+  'raptor.m3.scan': 'Auf der Karte sind auch Handy-von-Mia und Konsole-Ben. Lass die mit scannen, wenn bei Mia was offen ist, warnen wir sie!',
+  'nyx.m3.grenze': 'Was machen wir mit den Gäste-Geräten?',
+  'choice.m3-grenze-scan': 'Gäste-Geräte auch scannen, um sie zu warnen',
+  'choice.m3-grenze-aushang': 'Herrn Okafor einen Aushang vorschlagen: Was verrät dein Gerätename?',
+  'choice.m3-grenze-melden': 'Nur melden, dass Gäste und Büro im selben Netz hängen',
+  'nyx.m3.scan': 'Gut gemeint. Aber die Geräte gehören den Gästen, und die haben nicht zugestimmt.',
+  'raptor.m3.einlenken': 'Stimmt, ich scanne nur mit Erlaubnis, Kodex-Punkt 1. Dann sagen wir es lieber allen auf einmal.',
+  'nyx.m3.grenze.again': 'Also: Aushang vorschlagen oder nur melden?',
+  'nyx.m3.aushang': {
+    user: 'Gute Idee, das kommt in den Bericht. Handy-von-Mia verrät allen, wer da ist – schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+    admin: 'Gute Idee, das kommt in den Bericht. Ein Name wie Handy-von-Mia verrät allen im WLAN, wer da ist. Schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+  },
+  'nyx.m3.melden': {
+    user: 'Einverstanden, das kommt in den Bericht. Handy-von-Mia verrät allen, wer da ist – schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+    admin: 'Einverstanden, das kommt ohne Gästenamen in den Bericht. Ein Name wie Handy-von-Mia verrät allen, wer da ist. Prüf später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
+  },
+  'nyx.m3.dns': {
+    user: 'Jetzt das Hauptproblem: Warum lädt kiste.example nicht? Im Handbuch unter „DNS“ steht, wie aus Namen Adressen werden.',
+    admin: 'Jetzt das Hauptproblem: Warum lädt kiste.example im Treff nicht? Das Handbuch „DNS“ erklärt, wie aus Namen Adressen werden.',
+    root: 'Jetzt das Hauptproblem: Warum lädt kiste.example im Treff nicht?',
+  },
+  'pixel.m3.timeout': {
+    user: 'Ich würde einen anderen DNS-Server testen, der Router kennt den vom Anbieter.',
+    admin: 'Der eingetragene Server schweigt, spannend.',
+  },
+  'nyx.m3.fixed': {
+    user: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung fehlte.',
+    admin: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
+  },
+  'pixel.m3.fixed': 'Ich freu mich, das war sauber gelöst!',
+  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m3.challenge': {
+    user: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Tipps dazu gibt dir die Hilfe.',
+    admin: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Über wie viele Stationen reist ein Paket dorthin?',
+    root: 'root-Challenge: Über wie viele Stationen reist ein Paket zu kiste.example? traceroute ist jetzt frei.',
+  },
+  'nyx.m3.challenge.ok': 'Vier Stationen: Der Server steht gar nicht im Treff, sondern beim Anbieter im Netz. Das kommt in den Bericht.',
+  'nyx.m3.bericht.ok': {
+    user: 'Sauber gemeldet, Herr Okafor kümmert sich jetzt um Kamera und Gäste-WLAN. Im Bericht wartet noch ein kurzer Check für dich.',
+    admin: 'Sauber gemeldet. Du hast nur angefasst, was im Auftrag stand. Im Bericht wartet noch ein kurzer Check für dich.',
+  },
+  'nyx.m3.ende': 'Starke Arbeit, {name}. Du hast ein Netz verstanden, ohne eine Grenze zu überschreiten.',
+  'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Wessen Geräte sind erlaubt?',
+
+  // ── Scan-Ausgabe: Bedeutung der Ports je Stil (root: nur Port und Dienst, design.md D5/R2) ──
+  'port.23': { user: '⚠ Achtung: alter Fernzugang, unverschlüsselt', admin: 'Login: Werkseinstellung', root: '' },
+  'port.22': { user: 'Fernzugang, verschlüsselt', admin: 'Fernzugang', root: '' },
+  'port.445': { admin: 'Dateifreigabe', root: '' },
+  'port.631': { admin: 'Drucken', root: '' },
+  'port.web.80': { admin: 'Steuerseite', root: '' },
+  'port.cam.80': { admin: 'Kamerabild (mit Login)', root: '' },
+  'port.drucker.80': { admin: 'Druckerseite', root: '' },
+  'port.router.53': { admin: 'DNS-Weiterleitung', root: '' },
+  'port.router.80': { admin: 'Einstellungsseite (nur im Netz)', root: '' },
+
+  // ── Netzwerkkarte: Rückmeldung beim Markieren eines unauffälligen Geräts (Wissensfrage) ──
+  'map.reason.drucker': '631 ist die Tür zum Drucken. Die braucht der Drucker.',
+  'map.reason.web': 'Port 80 ist die Steuerseite, die braucht das Gerät. Sie ist nur im Netz der Kiste erreichbar.',
+  'map.reason.router': 'Der Router braucht seine Türen: 53 für Namen, 80 für die Einstellungen.',
+  'map.reason.nas': '22 ist ein verschlüsselter Fernzugang und 445 die Fotofreigabe. Beides braucht der Foto-Speicher.',
+  'map.reason.none': 'Dieses Gerät hat gar keine offene Tür.',
+  'map.reason.self': 'Das ist dein eigenes Gerät. Daran ist nichts auffällig.',
+
+  // ── Bericht an Herrn Okafor (ReportDef `kiste`). Ohne Gerätenamen von Gästen. ──
+  'bericht.to.okafor': 'An: Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)',
+  'bericht.from.okafor': 'Herr Okafor',
+  'bericht.kiste.dns': 'DNS-Server 10.0.0.53 gab es nicht mehr, auf den Anbieter umgestellt',
+  'bericht.kiste.cam': 'Kamera cam-werkstatt mit offenem Fernzugang (Port 23)',
+  'bericht.kiste.gemeinsam': 'Gäste und Büro hängen im selben Netz',
+  'bericht.kiste.gaeste': 'Gäste-Geräte bewusst nicht einzeln aufgeführt',
+  'bericht.kiste.weg': 'Weg zur Webseite: 4 Stationen, der Server steht nicht im Treff',
+  'bericht.kiste.drucker': 'Drucker hat Port 631 offen',
+  'bericht.kiste.musikbox': 'Musikbox ist kaputt',
+  'bericht.kiste.kamera': 'Kamera abschalten, wenn sie keiner braucht, sonst Fernzugang aus und eigenes Passwort',
+  'bericht.kiste.gaestewlan': 'Eigenes Gäste-WLAN, getrennt vom Büro',
+  'bericht.kiste.aushang': 'Aushang für Gäste zu Gerätenamen',
+  'bericht.kiste.router': 'Neuen Router kaufen',
+  'bericht.kiste.selbst': 'Kamera selbst per Fernzugang abschalten',
+  'bericht.kiste.fb.drucker': 'Der Drucker braucht Port 631 zum Drucken, das ist kein Fund.',
+  'bericht.kiste.fb.musikbox': 'Die Musikbox spielt wieder, seit Namen übersetzt werden.',
+  'bericht.kiste.fb.router': 'Ein neuer Router hilft nicht: Es lag am DNS-Eintrag, und der ist repariert.',
+  'bericht.kiste.fb.selbst': 'Dafür müssten wir das Werkspasswort ausprobieren, und Passwörter ausprobieren steht nicht im Auftrag. Abschalten macht Herr Okafor.',
+  'bericht.kiste.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und in die Karte: Was hast du gefunden, und was sollte Herr Okafor tun?',
+  'bericht.kiste.done': '✔ Bericht an Herrn Okafor gesendet.',
+  'bericht.kiste.reply': 'Danke, die Musikbox läuft und die Seite lädt! Die Kamera schalte ich heute ab, und um ein Gäste-WLAN kümmere ich mich.',
+
+  // ── Check für dich (Mission 3, „Was verrät mein WLAN?“, nichts wird gespeichert) ──
+  'check.kiste.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Netze und fremde Geräte scannst du nie, auch nicht „nur zum Gucken“. Zuhause entscheidet eine erwachsene Person.',
+  'check.kiste.name': 'Wie heißt dein Gerät? Schau in den Einstellungen unter „Info“ oder „Über“. Steht dort dein voller Name, sehen ihn alle im selben WLAN. Ändert ihn gemeinsam mit einer erwachsenen Person.',
+  'check.kiste.wlan': 'Öffne die WLAN-Liste: Was verraten die Namen in deiner Nähe? Nur ansehen. Verbinde dich nicht mit fremden Netzen, auch wenn sie offen sind.',
+  'check.kiste.apps': 'Apps, die Netze scannen, installierst du nicht. Solche Werkzeuge gehören nur in eigene Übungsumgebungen, mehr dazu im Handbuch unter „Scannen nur mit Erlaubnis“.',
+  'check.kiste.seen': 'Ich habe nachgesehen und nichts gescannt.',
 
   // ── Passwort-Rückmeldungen ──
   'pw.success': 'Zugang erhalten!',
@@ -337,6 +457,32 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
     'grep wort datei zeigt nur die Zeilen mit dem Wort. Welches Wort passt zum Schummel-Programm?',
     'Im Home-Ordner: grep skingen .einstellungen/autostart.txt. Zeile 23 startet den systemhelper bei jedem Hochfahren.',
   ],
+  // ── Mission 3 (Kartenrätsel: H2 nennt Befehle bzw. Aktionen ohne das Ziel, H3 das Ziel mit Erklärung) ──
+  where: [
+    'Jedes Gerät im Netz hat eine Adresse. Welche hat der kiste-pc, und wo ist der Router?',
+    'ipconfig zeigt deine Adresse und die des Routers („Gateway“). Mit ping prüfst du, ob ein Gerät antwortet, in der Karte heißt das „Anpingen“.',
+    'Tipp ipconfig, dann ping 10.0.0.1. Der Router ist die Tür zum Internet.',
+  ],
+  ports: [
+    'Im Handbuch unter „Ports“ steht, welche Türen ein Gerät braucht und welche nicht. Scanne die Geräte des Treffs und vergleiche.',
+    'router geraete zeigt alle Geräte, scan mit einer Adresse ihre offenen Türen. In der Karte heißt das „Scannen“ und danach „Als auffällig markieren“. Eine Tür ist alt und unverschlüsselt.',
+    'scan 10.0.0.66: Die Kamera hat Port 23 offen, einen alten Fernzugang ohne Verschlüsselung. Den braucht keiner. Markiere sie in der Karte als auffällig.',
+  ],
+  dns: [
+    'Namen wie kiste.example übersetzt ein DNS-Server in eine Adresse. Welcher ist eingetragen, und antwortet er? Das Handbuch „DNS“ hilft.',
+    'nslookup kiste.example fragt den eingetragenen Server. Mit nslookup kiste.example und einer Server-Adresse dahinter testest du einen anderen. router dns mit einer Adresse trägt ihn ein.',
+    'Der eingetragene Server 10.0.0.53 ist abgebaut. Der DNS-Server des Anbieters, 192.0.2.53, antwortet: router dns 192.0.2.53.',
+  ],
+  'report-kiste': [
+    'Was hast du heute gefunden? Schau auf deine Pinnwand und in die Karte.',
+    'Drei Funde gehören rein: DNS, Kamera, ein gemeinsames Netz für Gäste und Büro. Was würdest du Herrn Okafor raten?',
+    'Kreuz an: DNS-Server gab es nicht mehr, Kamera mit offenem Fernzugang, Gäste und Büro im selben Netz. Empfiehl: Kamera abschalten oder sichern und ein eigenes Gäste-WLAN. Dann „Senden“.',
+  ],
+  weg: [
+    'Gibt es einen Befehl, der den Weg eines Pakets zeigt?',
+    'traceroute mit einem Ziel dahinter zeigt jede Station auf dem Weg.',
+    'Tipp traceroute kiste.example. Vier Stationen: Router, Anbieter, Knoten und der Server der Kiste.',
+  ],
   whoami: [
     'Öffne das Terminal und tipp genau: whoami',
     'w-h-o-a-m-i, dann Enter. Das ist Englisch und heißt „Wer bin ich?“.',
@@ -353,10 +499,17 @@ export const HINT_CHIPS: Record<string, Partial<Record<1 | 2 | 3, string[]>>> = 
   hidden: { 2: ['ls -a'], 3: ['cd ~', 'ls -a', 'cd .skingen', 'cat config.txt', 'cat log.txt'] },
   process: { 3: ['kill 3170'] },
   autostart: { 3: ['grep skingen .einstellungen/autostart.txt'] },
+  where: { 2: ['ipconfig'], 3: ['ipconfig', 'ping 10.0.0.1'] },
+  ports: { 2: ['router geraete'], 3: ['scan 10.0.0.66'] },
+  dns: { 2: ['nslookup kiste.example'], 3: ['router dns 192.0.2.53'] },
+  weg: { 3: ['traceroute kiste.example'] },
 };
 
+/** Kartenrätsel: In der dritten Hinweisstufe zeigt im Stil user ein Knopf das Gerät in der Netzwerkkarte (hint-system). */
+export const HINT_MAP_DEVICE: Record<string, string> = { ports: 'cam' };
+
 /** Rätsel ohne Hinweisstufen (Ethik-Wahl, hint-system): Der Hilfe-Knopf zeigt stattdessen diesen Text. */
-export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze' };
+export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze', 'grenze-m3': 'hint.grenze.m3' };
 
 /** Zufallsvorschläge für Hackernamen. */
 export const NAME_PARTS = {

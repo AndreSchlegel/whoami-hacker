@@ -9,6 +9,18 @@ import {
   type ProcessDef,
   type RemoteState,
   type ReportDef,
+  NET_EVENTS,
+  NET_FAIL_EVENTS,
+  NET_LINE_KEYS,
+  type DeviceDef,
+  type HostDef,
+  type HostId,
+  type MissionId,
+  type NetDef,
+  type NetState,
+  type PageId,
+  type PortDef,
+  type Speaker,
 } from './types';
 
 /** Verträge von Mission 2 (Tasks 1.1/1.2): Beispielobjekte müssen sich gegen die Typen kompilieren lassen. */
@@ -25,7 +37,7 @@ describe('Verträge Mission 2', () => {
     ];
     expect(effects).toHaveLength(7);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {
@@ -62,5 +74,47 @@ describe('Verträge Mission 2', () => {
     expect(TERMINAL_EVENTS.kept('desktop')).toBe('process.kept:desktop');
     expect(TERMINAL_EVENTS.grepMatch('/home/ag/a.txt', 23)).toBe('grep.match:/home/ag/a.txt:23');
     expect(TERMINAL_EVENTS.pathUnknown).toBe('path.unknown');
+  });
+});
+
+/** Verträge von Mission 3 (Tasks 1.1/1.2): Netz-Schemata, Ereignisse und Zeilenschlüssel. */
+describe('Verträge Mission 3', () => {
+  it('Werte und Spielstand: kiste-pc, pixel, netzkarte, kiste-home, m3, net', () => {
+    expectTypeOf<'kiste-pc'>().toMatchTypeOf<HostId>();
+    expectTypeOf<'pixel'>().toMatchTypeOf<Speaker>();
+    expectTypeOf<'netzkarte'>().toMatchTypeOf<AppId>();
+    expectTypeOf<'kiste-home'>().toMatchTypeOf<PageId>();
+    expectTypeOf<'m3'>().toMatchTypeOf<MissionId>();
+    expectTypeOf<GameState['net']>().toEqualTypeOf<NetState | null>();
+    const net: NetState = { discovered: ['self'], scanned: [], flagged: [], dns: 'alt-dns' };
+    expect(net.discovered).toEqual(['self']);
+  });
+
+  it('Inhaltsschemata: Port, Gerät, Netz', () => {
+    const port: PortDef = { port: 23, service: 'telnet', meaning: 'port.23', risky: true };
+    const device: DeviceDef = { id: 'cam', name: 'cam', ip: '10.0.0.66', kind: 'treff', minStyle: 'user', ports: [port], target: true, ms: 4, parent: 'router', pos: { x: 1, y: 2 } };
+    const def: NetDef = {
+      cidr: '10.0.0.0/24',
+      devices: [device],
+      routerId: 'router',
+      selfId: 'self',
+      dnsServers: { 'alt-dns': { works: false } },
+      initialDns: 'alt-dns',
+      providerDns: 'isp-dns',
+      providerDnsStyles: ['user'],
+      wlans: ['Kiste-WLAN'],
+      webId: 'web',
+    };
+    const host: Pick<HostDef, 'net'> = { net: def };
+    expect(host.net?.devices[0].ports[0].port).toBe(23);
+  });
+
+  it('Ereignisnamen und Zeilenschlüssel', () => {
+    expect(NET_EVENTS.pingOk('router')).toBe('ping.ok:router');
+    expect(NET_EVENTS.mapFlagged('cam')).toBe('map.flagged:cam');
+    expect(NET_EVENTS.dnsFixed).toBe('dns.fixed');
+    expect(NET_FAIL_EVENTS).toEqual(expect.arrayContaining(['net.unknown', 'dns.kept']));
+    expect(NET_LINE_KEYS).toEqual(expect.arrayContaining(['ipconfig.head', 'scan.port', 'dns.timeout', 'trace.hop', 'net.hack']));
+    expect(new Set(NET_LINE_KEYS).size).toBe(NET_LINE_KEYS.length);
   });
 });

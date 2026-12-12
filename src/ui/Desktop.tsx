@@ -14,6 +14,7 @@ import { WerkstattApp } from './apps/Werkstatt';
 import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
+import { NetzkarteApp } from './apps/Netzkarte';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest } from './bridge';
 import { RankOverview } from './RankOverview';
@@ -29,10 +30,11 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'bericht', label: ui('desktop.app.bericht'), icon: '📝' },
   { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
   { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
+  { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
-const BROWSER_PAGES = ['fotobox-mika', 'fotobox-login', 'neon-home', 'neon-team'] as const;
+const BROWSER_PAGES = ['fotobox-mika', 'fotobox-login', 'neon-home', 'neon-team', 'kiste-home'] as const;
 
 function appContent(app: AppId, pages: readonly string[]): ReactNode {
   switch (app) {
@@ -54,6 +56,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <TerminalApp />;
     case 'dateien':
       return <DateienApp />;
+    case 'netzkarte':
+      return <NetzkarteApp />;
     default:
       return null;
   }
@@ -70,7 +74,7 @@ interface Win {
  * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
  * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
  */
-const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail' };
+const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail', 'tip.m3.mail': 'mail', 'tip.m3.chat': 'chat' };
 
 export function Desktop() {
   const { state, act } = useGame();
@@ -107,7 +111,7 @@ export function Desktop() {
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
-    if (app === 'mail') act({ type: 'dismissTip' });
+    if (app === 'mail' || app === tipTarget) act({ type: 'dismissTip' });
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {

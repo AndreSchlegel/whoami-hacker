@@ -153,7 +153,7 @@ describe('rankOverview', () => {
       expect(x.unlocks).toEqual([]);
       expect(x.milestone).not.toMatch(/Terminal|Befehl|Werkzeug|help|whoami/);
     }
-    expect(rankOverview(1)[3].milestone).toMatch(/später in der Geschichte/);
+    expect(rankOverview(1)[3].milestone).toMatch(/nach Mission 3/);
     expect(rankOverview(1)[4].milestone).toMatch(/später in der Geschichte/);
   });
 

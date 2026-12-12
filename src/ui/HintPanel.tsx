@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
-import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES } from '../content/de/texts';
-import { requestOpenApp, suggestTerminalIfOpened } from './bridge';
+import { HINTS, HINT_CHIPS, HINT_MAP_DEVICE, NO_HINT_PUZZLES } from '../content/de/texts';
+import { requestOpenApp, showOnMap, suggestTerminalIfOpened } from './bridge';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
@@ -58,6 +58,10 @@ export function HintPanel() {
   const noHint = NO_HINT_PUZZLES[puzzle.id];
   // Im Stil user stehen die vollständigen Eingaben von Terminal-Rätseln als Chips neben der Stufe.
   const chips = style === 'user' ? HINT_CHIPS[puzzle.id] : undefined;
+  // Kartenrätsel (Mission 3): Im Stil user zeigt die letzte Stufe das Gerät in der Netzwerkkarte.
+  // Der Knopf erscheint, sobald das Gerät in der Karte steht (entdeckt, z. B. über die Geräteliste des Routers).
+  const mapDevice =
+    style === 'user' && Object.hasOwn(HINT_MAP_DEVICE, puzzle.id) && state.net?.discovered.includes(HINT_MAP_DEVICE[puzzle.id]) ? HINT_MAP_DEVICE[puzzle.id] : undefined;
 
   return (
     <aside
@@ -150,6 +154,11 @@ export function HintPanel() {
                           </button>
                         ))}
                       </span>
+                    )}
+                    {mapDevice && i === MAX_HINT_LEVEL - 1 && state.apps.includes('netzkarte') && (
+                      <button type="button" className="btn small" onClick={() => showOnMap(mapDevice)}>
+                        {ui('map.show')}
+                      </button>
                     )}
                   </li>
                 ))}

@@ -1,4 +1,5 @@
 import type { FileLine, FsNode, HostDef, HostId, ProcessDef } from '../../engine/types';
+import { KISTE_PC } from './kiste';
 
 /**
  * Der AG-Laptop „ag-pc“ aus Mission 2 (design.md D6, D5/R4). Dateibaum und Lösungen sind in allen Stilen gleich;
@@ -134,7 +135,8 @@ export const AGPC: HostDef = {
   processes: AGPC_PROCESSES,
 };
 
-export const HOSTS: Record<HostId, HostDef> = { 'ag-pc': AGPC };
+/** Alle Rechner, mit denen sich das Terminal verbinden kann (Mission 2: ag-pc, Mission 3: kiste-pc). */
+export const HOSTS: Record<HostId, HostDef> = { 'ag-pc': AGPC, 'kiste-pc': KISTE_PC };
 
 /** Wichtige Pfade der Mission (Story, Hinweise, Bericht). */
 export const AGPC_PATHS = {

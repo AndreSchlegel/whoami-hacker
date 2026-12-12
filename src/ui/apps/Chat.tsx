@@ -5,6 +5,7 @@ import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import { useSeen } from '../useSeen';
+import { openBrowserPage } from '../bridge';
 
 const TYPING_MS = { on: 900, off: 250 };
 
@@ -127,5 +128,5 @@ export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvI
 
 /** Chat-App auf dem Laptop: nur Nyx. */
 export function ChatApp() {
-  return <ConvView conv="nyx" />;
+  return <ConvView conv="nyx" onLink={openBrowserPage} />;
 }

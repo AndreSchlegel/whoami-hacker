@@ -30,7 +30,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change', () => {
+  it('enthält die 11 Artikel aus dem Change und die 2 aus Mission 3', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -44,6 +44,8 @@ describe('Lexikon: Typ und Liste', () => {
         'verschluesselung',
         'phishing-social-engineering',
         'ethik-recht',
+        'ports-dienste',
+        'wlan-heimnetz',
       ].sort(),
     );
   });

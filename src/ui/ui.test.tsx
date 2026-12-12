@@ -84,7 +84,7 @@ describe('Startbildschirm', () => {
 });
 
 describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
-  it('zeigt Prolog, Mission 1 und Mission 2 mit Titel und Satz und den Hinweis zur Reihenfolge', async () => {
+  it('zeigt Prolog und Mission 1 bis 3 mit Titel und Satz und den Hinweis zur Reihenfolge', async () => {
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Mission wählen' })).toBeInTheDocument();
@@ -95,6 +95,7 @@ describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
       'Prolog: Die Nachricht',
       'Mission 1: Der Test',
       'Mission 2: Unter der Oberfläche',
+      'Mission 3: Wege durchs Netz',
     ]);
     for (const b of items) expect(b.querySelector('span')?.textContent?.length).toBeGreaterThan(10);
     await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
@@ -537,7 +538,7 @@ describe('Rangübersicht (progression)', () => {
     // Künftiger Rang: nur der Meilenstein, keine Werkzeuge.
     expect(ranks[2]).toHaveTextContent('nach Mission 2');
     expect(ranks[2].querySelector('ul')).toBeNull();
-    expect(ranks[3]).toHaveTextContent('später in der Geschichte');
+    expect(ranks[3]).toHaveTextContent('nach Mission 3');
     expect(ranks[4]).toHaveTextContent('später in der Geschichte');
     expect(within(dialog).queryByRole('progressbar')).toBeNull();
     expect(dialog.querySelector('progress, meter')).toBeNull();
@@ -635,14 +636,14 @@ describe('Apps', () => {
 
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
-    expect(screen.getByText(/4 von 8 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(/4 von 12 entdeckt/)).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');
   });
 
   it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
     setup(<HandbookApp />, desktopStart());
-    expect(screen.getByText(/2 von 8 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(/2 von 12 entdeckt/)).toBeInTheDocument();
     expect(document.querySelector('details')).not.toHaveAttribute('open');
   });
 });
