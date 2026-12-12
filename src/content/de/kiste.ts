@@ -207,6 +207,9 @@ export const KISTE_NET: NetDef = {
   webId: 'web',
 };
 
+/** Wochenprogramm: Datei auf dem kiste-pc und Webseite kiste.example. */
+export const KISTE_PROGRAMM = ['Montag: Kicker-Turnier', 'Dienstag: Robotik', 'Mittwoch: Musik-Werkstatt', 'Freitag: Filmabend'];
+
 /** Dateibaum des kiste-pc (D6): ASCII-Namen, Lösungsdateien höchstens fünf Zeilen. */
 export const KISTE_ROOT: FsNode = dir('', [
   dir('home', [
@@ -223,7 +226,7 @@ export const KISTE_ROOT: FsNode = dir('', [
         ]),
       ]),
       dir('Dokumente', [
-        file('Programm.txt', [line('Montag: Kicker-Turnier'), line('Dienstag: Robotik'), line('Mittwoch: Musik-Werkstatt'), line('Freitag: Filmabend')]),
+        file('Programm.txt', KISTE_PROGRAMM.map((t) => line(t))),
       ]),
     ]),
   ]),

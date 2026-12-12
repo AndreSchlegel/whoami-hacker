@@ -65,7 +65,7 @@ function pageTexts(page: PageId): string[] {
 }
 
 /** Ausgaben, die nur mit einem verbundenen Netz erscheinen (Mission 3). */
-const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.'];
+const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.weg'];
 
 /**
  * Terminal-Texte, die aus dem Spielstand erreichbar sind: Hilfe nur zu freigeschalteten Befehlen

@@ -73,11 +73,11 @@ function ReportForm({ def }: { def: ReportDef }) {
         </p>
         {def.reply && (
           <div className="msg-group">
-            <p className="msg-from">{SPEAKERS.demir.name}</p>
+            <p className="msg-from">{def.replyFrom ? t(def.replyFrom) : SPEAKERS.demir.name}</p>
             <p className="bubble them">{t(def.reply)}</p>
           </div>
         )}
-        {def.checkEvent && !state.flags.includes(def.checkEvent) && <ReportCheck onDone={() => emit(def.checkEvent!)} />}
+        {def.checkEvent && !state.flags.includes(def.checkEvent) && <ReportCheck texts={def.checkTexts ?? CHECK_TEXTS} done={def.checkDone ?? 'check.ag.seen'} onDone={() => emit(def.checkEvent!)} />}
       </div>
     );
   }
@@ -137,8 +137,8 @@ function ReportForm({ def }: { def: ReportDef }) {
 
 const CHECK_TEXTS: TextKey[] = ['check.ag.bridge', 'check.ag.taskmanager', 'check.ag.look', 'check.ag.normal', 'check.ag.gratis'];
 
-/** „Check für dich“ nach dem Bericht von Mission 2: nur Lesen und Nachsehen, nichts wird gespeichert. */
-function ReportCheck({ onDone }: { onDone: () => void }) {
+/** „Check für dich“ nach dem Bericht (Mission 2 und 3): nur Lesen und Nachsehen, nichts wird gespeichert. */
+function ReportCheck({ texts, done, onDone }: { texts: readonly TextKey[]; done: TextKey; onDone: () => void }) {
   const t = useT();
   return (
     <section className="bericht-check" aria-labelledby="bericht-check-title">
@@ -146,12 +146,12 @@ function ReportCheck({ onDone }: { onDone: () => void }) {
       <p>
         <strong>{ui('check.introStrong')}</strong>
       </p>
-      {CHECK_TEXTS.map((k) => (
+      {texts.map((k) => (
         <p key={k}>{t(k)}</p>
       ))}
       <div className="row">
         <button type="button" className="btn primary" onClick={onDone}>
-          {t('check.ag.seen')}
+          {t(done)}
         </button>
         <button type="button" className="btn" onClick={onDone}>
           {ui('check.skip')}

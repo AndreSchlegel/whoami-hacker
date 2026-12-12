@@ -4,8 +4,10 @@
  * - Eingabezeile des Terminals: Chips (Hinweise im Stil user) schreiben hier hinein. Geschrieben wird nur in die
  *   Eingabezeile, ausgeführt erst mit Enter (Terminal-Spec „Anklickbare Ausgaben“).
  * - App öffnen: z. B. „Auftrag öffnen“ im Hilfe-Panel während der Grenze.
+ * - Browser-Seite öffnen: Link in einer Chat-Nachricht (Mission 3: kiste.example).
+ * - Gerät in der Netzwerkkarte zeigen: Knopf „In der Karte zeigen“ im Hilfe-Panel (Mission 3, Stil user).
  */
-import type { AppId } from '../engine/types';
+import type { AppId, PageId } from '../engine/types';
 
 /** Ein Zuhörer meldet `false`, wenn er den Wert ablehnt (z. B. App nicht freigeschaltet). */
 type Listener<T> = (value: T) => boolean | void;
@@ -49,6 +51,26 @@ export const suggestToTerminal = terminalInput.send;
 export const onTerminalSuggest = terminalInput.listen;
 export const requestOpenApp = appOpen.send;
 export const onOpenAppRequest = appOpen.listen;
+
+const browserPage = channel<PageId>();
+const mapDevice = channel<string>();
+
+export const onBrowserPage = browserPage.listen;
+export const onMapDevice = mapDevice.listen;
+
+/** Öffnet den Browser auf einer Seite; geht der Browser nicht auf, entfällt der Seitenwunsch. */
+export function openBrowserPage(page: PageId): boolean {
+  if (!requestOpenApp('browser')) return false;
+  browserPage.send(page);
+  return true;
+}
+
+/** Öffnet die Netzwerkkarte und wählt das Gerät aus; geht die Karte nicht auf, entfällt die Auswahl. */
+export function showOnMap(id: string): boolean {
+  if (!requestOpenApp('netzkarte')) return false;
+  mapDevice.send(id);
+  return true;
+}
 
 /** Öffnet das Terminal und schreibt den Befehl in die Eingabezeile; geht das Terminal nicht auf, entfällt der Vorschlag. */
 export function suggestTerminalIfOpened(text: string): boolean {

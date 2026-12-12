@@ -6,6 +6,8 @@ import { displayPath, findNode } from '../../logic/fs';
 import { HOSTS } from '../../content/de/agpc';
 import type { GameState, TermLine } from '../../engine/types';
 import { FileLineView } from './FileText';
+import { Clue } from '../Clue';
+import { SHARED_NET_CLUE } from '../../content/de/kiste';
 import { onTerminalSuggest } from '../bridge';
 
 export { COMMAND_HELP };
@@ -17,7 +19,7 @@ const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/')) || '/';
  * in die Eingabezeile (nie direkt ausführen). Dateizeilen zeigen sammelbare Hinweise. „PROZESS GESTOPPT“ erscheint
  * im Fenster, mit Effekten als Leuchtschrift, ohne Effekte als schlichte Zeile.
  */
-function LineView({ l, state, suggest }: { l: TermLine; state: GameState; suggest: (t: string) => void }): ReactNode {
+export function LineView({ l, state, suggest }: { l: TermLine; state: GameState; suggest: (t: string) => void }): ReactNode {
   const p = l.params ?? {};
   const clickable = state.settings.style === 'user';
   if (l.key === 'file.line') {
@@ -31,7 +33,21 @@ function LineView({ l, state, suggest }: { l: TermLine; state: GameState; sugges
       </>
     );
   }
-  if (l.key === 'hack') {
+  if (l.key === 'router.net') {
+    // „Büro und Gäste gemeinsam“ ist sammelbar wie eine Dateizeile (Mission 3).
+    const text = renderTermLine(l);
+    const mark = ui('term.router.netMark');
+    const at = text.indexOf(mark);
+    if (at < 0) return text;
+    return (
+      <>
+        {text.slice(0, at)}
+        <Clue id={SHARED_NET_CLUE}>{mark}</Clue>
+        {text.slice(at + mark.length)}
+      </>
+    );
+  }
+  if (l.key === 'hack' || l.key === 'net.hack') {
     return state.settings.effects ? (
       <span className="hack-banner term-hack glow">{renderTermLine(l)}</span>
     ) : (
@@ -81,6 +97,10 @@ function useLineIds() {
 const challengeOpen = (s: GameState) =>
   s.commands.includes('grep') && !s.flags.includes('challenge.autostart') && !s.flags.includes('report.sent:ag');
 
+/** Mission 3: Die freiwillige Weg-Challenge ist offen (traceroute gibt es erst ab Beat 6), bis sie gelöst oder der Bericht abgeschickt ist. */
+const wegChallengeOpen = (s: GameState) =>
+  s.commands.includes('traceroute') && !s.flags.includes('challenge.weg') && !s.flags.includes('report.sent:kiste');
+
 export function TerminalApp() {
   const { state, act } = useGame();
   const { lines, history } = state.terminal;
@@ -92,7 +112,8 @@ export function TerminalApp() {
   const prompt = promptText(state.name, state.remote);
   const showChips = state.settings.style === 'user';
   const lineId = useLineIds();
-  const highlightChallenge = state.settings.style === 'root' && challengeOpen(state);
+  const wegOpen = wegChallengeOpen(state);
+  const highlightChallenge = state.settings.style === 'root' && (wegOpen || challengeOpen(state));
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -157,7 +178,7 @@ export function TerminalApp() {
     <div className="terminal mono" onClick={(e) => (e.target as HTMLElement).closest('button') || inputRef.current?.focus()}>
       {highlightChallenge && (
         <p className="term-challenge" role="note" aria-label={ui('term.challenge.label')}>
-          <strong>{ui('term.challenge.label')}</strong> {ui('term.challenge.text')}
+          <strong>{ui('term.challenge.label')}</strong> {ui(wegOpen ? 'term.challenge.weg' : 'term.challenge.text')}
         </p>
       )}
       <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">

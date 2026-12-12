@@ -603,6 +603,7 @@ export const UI = {
   'site.kiste.week': 'Diese Woche',
   'site.kiste.footer': 'Jugendtreff „Die Kiste“ · Leitung: Herr Okafor',
   'site.kiste.notFound': 'Seite nicht erreichbar',
+  'net.page.noName': 'Name unbekannt: {url}. Der DNS-Server hat keine Adresse zu diesem Namen geliefert.',
 } as const satisfies Record<string, string>;
 
 export type UiKey = keyof typeof UI;
