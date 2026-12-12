@@ -14,5 +14,6 @@ export function fillParams(text: string, params: Record<string, string>): string
 
 /** Feste Beschriftung aus `content/de/ui.ts`; der Schlüssel ist typgeprüft. */
 export function ui(key: UiKey, params: Record<string, string> = {}): string {
-  return fillParams(UI[key], params);
+  // Nur eigene Schlüssel: Ein fremder Wert (z. B. aus einem manipulierten Spielstand) darf nie auf `Object.prototype` greifen.
+  return Object.hasOwn(UI, key) ? fillParams(UI[key], params) : String(key);
 }

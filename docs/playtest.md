@@ -148,10 +148,12 @@ Geprüft und in Ordnung:
 - Terminal: Prompt mit Host und Pfad, Tab-Vervollständigung (`cd .sk` → `cd .skingen/`), Kleinschreibung toleriert, `help ls` nennt `-a`. `rm` gesperrt mit Erklärung, `kill` und `grep` vor ihrer Freischaltung mit „brauchst du gerade noch nicht“, privater Ordner mit Kodex-Erklärung, `kill 402` erklärt den Pfad.
 - Stil user: `ls`-Einträge und `ps`-Zeilen schreiben nur in die Eingabezeile; Hinweis-Chips (H2 `ls -a`, H3 als Folge) ebenso. Grenze: Hilfe zeigt nur den Verweis auf den Auftrag mit „Auftrag öffnen“.
 - Weg (a): Nyx und Raptor lenken ein, danach nur noch (b)/(c). Weg (b): Kopie lesbar, Rest von Lena gesperrt. Bericht: Kopie bzw. „Lena prüft ihren Ordner selbst“ und Autostart vorbelegt; „SkinGen selbst löschen“ als Haltungsfrage ohne ✖, „Musikprogramm“ als Fehlversuch mit ✖.
-- `kill 3170`: „PROZESS GESTOPPT“ im Fenster (mit Effekten Leuchtschrift, ohne Effekte fette Zeile), CPU 4 %, „Lüfter: leise“, Fenster weg. Nach Neuladen bleibt der Prozess gestoppt.
+- `kill 3170`: „PROZESS GESTOPPT“ im Fenster (mit Effekten Leuchtschrift, ohne Effekte fette Zeile), CPU 4 % (nach Review auf 8 % angepasst, siehe unten), „Lüfter: leise“, Fenster weg. Nach Neuladen bleibt der Prozess gestoppt.
 - Bericht → Antwort von Frau Demir → „Check für dich“ im selben Fenster → Abschluss-Overlay „Mission 2 geschafft“ mit Glow, Freischaltungen, Export-Code und Pause.
 - Keine Fehler in der Konsole, keine CSP-Verletzungen.
 
 Beim Durchlauf behoben: Systemanzeige lag über dem Einstellungs-Knopf; Hinweis-Chips brachen mitten im Befehl um; fehlender Hinweis auf die neue Mail beim Start von Mission 2.
 
-Offen für den Kindertest: Lesezeit und Tippen von Pfaden (Ziel admin ≤ 30 Min.), Wirkung des Malware-Themas, ob Kinder die Dateien-App als Brücke nutzen. Die Summe der CPU-Werte in `ps` (Stil root 105 %) passt nicht genau zur Anzeige 91 % (Werte aus der Design-Tabelle).
+Offen für den Kindertest: Lesezeit und Tippen von Pfaden (Ziel admin ≤ 30 Min.), Wirkung des Malware-Themas, ob Kinder die Dateien-App als Brücke nutzen.
+
+Nachtrag nach dem Review (2026-12-12): Die CPU-Werte sind angepasst (Teamentscheidung). Die Anzeige zeigt 91 % vor und 8 % nach `kill 3170`. Die Spalte CPU in `ps` ergibt in jedem Stil dieselbe Summe, weil die nur in admin oder root sichtbaren Prozesse 0 % brauchen. Ein Test prüft „Summe in ps = Anzeige“ je Stil.

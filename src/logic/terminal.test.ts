@@ -90,7 +90,7 @@ describe('3.6 ps und kill', () => {
       expect(lines).toHaveLength(n + 1);
       expect(lines[0]).toMatch(/PID.*NAME.*CPU.*PFAD/);
     }
-    expect(out('ps').find((l) => l.includes('3170'))).toMatch(/3170\s+systemhelper\s+87 %\s+\/home\/ag\/\.skingen/);
+    expect(out('ps').find((l) => l.includes('3170'))).toMatch(/3170\s+systemhelper\s+83 %\s+\/home\/ag\/\.skingen/);
   });
 
   it('kill auf das Ziel stoppt es (Hack-Moment), ein zweites Mal ändert nichts', () => {
@@ -206,5 +206,43 @@ describe('3.11 Prompt', () => {
     expect(completeInput('cd Dok', ctx())).toEqual({ value: 'cd Dokumente/' });
     expect(completeInput('cat .', ctx())).toEqual({ options: ['.skingen', '.einstellungen'] });
     expect(completeInput('cd zz', ctx())).toEqual({});
+  });
+});
+
+describe('Review: geerbte Schlüssel und manipulierte Zeilen bringen nichts zum Absturz', () => {
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])('Eingabe „%s“ ist ein unbekannter Befehl', (word) => {
+    const r = run(word);
+    expect(r.failed).toBe(true);
+    const lines = r.terminal.lines.map(renderTermLine);
+    expect(lines.at(-1)).toMatch(/kenne ich nicht|Meintest du/);
+    expect(() => run(`help ${word}`).terminal.lines.map(renderTermLine)).not.toThrow();
+    expect(() => run(`ps | grep ${word}`).terminal.lines.map(renderTermLine)).not.toThrow();
+  });
+
+  it('renderTermLine fällt bei fremden Schlüsseln und Parametern sicher zurück', () => {
+    const cases = [
+      { kind: 'out', key: 'file.line', params: { host: '__proto__', file: '/x', n: '0' } },
+      { kind: 'out', key: 'file.line', params: { host: 'ag-pc', file: '/__proto__/constructor', n: 'length' } },
+      { kind: 'out', key: 'help.detail', params: { cmd: 'xyz' } },
+      { kind: 'out', key: 'help.example', params: { cmd: '__proto__' } },
+      { kind: 'out', key: 'help.row', params: { cmd: 'constructor' } },
+      { kind: 'err', key: 'blocked', params: { cmd: 'constructor' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: 'gibt.es.nicht' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: '__proto__' } },
+      { kind: 'out', key: 'ps.row', params: { host: '__proto__', pid: '1' } },
+    ] as const;
+    for (const l of cases) {
+      const text = renderTermLine(l as never);
+      expect(typeof text, l.key).toBe('string');
+    }
+  });
+
+  it('Pipe reicht einen Fehler des linken Befehls unverändert durch, inklusive Fehlversuch', () => {
+    const plain = run('cat gibtsnicht.txt');
+    const piped = run('cat gibtsnicht.txt | grep x');
+    expect(piped.failed).toBe(true);
+    expect(piped.failed).toBe(plain.failed);
+    expect(piped.terminal.lines.slice(1).map(renderTermLine)).toEqual(plain.terminal.lines.slice(1).map(renderTermLine));
+    expect(piped.events).toContain('path.unknown');
   });
 });

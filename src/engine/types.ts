@@ -269,8 +269,6 @@ export interface HostDef {
   home: string;
   root: FsNode;
   processes: ProcessDef[];
-  /** Grundlast ohne Ziel-Prozesse (Systemanzeige). */
-  idleLoad: number;
 }
 
 /** Eine Auswahl im Bericht. */

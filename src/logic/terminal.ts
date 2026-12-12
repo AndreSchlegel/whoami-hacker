@@ -19,12 +19,95 @@ export { levenshtein };
 export const GAME_COMMANDS = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'] as const;
 
 /** Bekannt, aber im Auftrag gesperrt: Erklärung statt „Meintest du …?“, kein Fehlversuch (design.md A5). */
-const BLOCKED: Record<string, UiKey> = { rm: 'term.blocked.rm', rmdir: 'term.blocked.rm' };
+const BLOCKED = new Map<string, UiKey>([
+  ['rm', 'term.blocked.rm'],
+  ['rmdir', 'term.blocked.rm'],
+]);
+
+/** Begründungen, die `kill` für geschützte oder harmlose Prozesse nennen darf. */
+const KILL_REASONS: readonly UiKey[] = [
+  'term.kill.reason.system',
+  'term.kill.reason.desktop',
+  'term.kill.reason.systemhelper',
+  'term.kill.reason.protected',
+  'term.kill.reason.harmless',
+];
+
+const isGameCommand = (cmd: string | undefined): cmd is (typeof GAME_COMMANDS)[number] => (GAME_COMMANDS as readonly string[]).includes(cmd ?? '');
+
+/** Rechner nur über eigene Schlüssel (kein Zugriff über `__proto__` und Co.). */
+export function hostById(id: string | undefined): HostDef | undefined {
+  return id !== undefined && Object.hasOwn(HOSTS, id) ? HOSTS[id as keyof typeof HOSTS] : undefined;
+}
+
+/**
+ * Erlaubte Parameter je Zeilenschlüssel. Was hier fehlt, verwirft der Spielstand beim Laden (`sanitizeTermLine`),
+ * damit manipulierte Zeilen weder abstürzen noch fremde Inhalte zeigen.
+ */
+const LINE_PARAMS: Record<string, readonly string[]> = {
+  welcome: [],
+  echo: ['prompt', 'text'],
+  unknown: ['input'],
+  'unknown.suggest': ['input', 'suggestion'],
+  'help.row': ['cmd'],
+  'help.detail': ['cmd'],
+  'help.example': ['cmd'],
+  'help.unknown': ['cmd'],
+  'whoami.name': ['name'],
+  'whoami.welcome': [],
+  connected: ['host'],
+  notConnected: [],
+  notYet: [],
+  blocked: ['cmd'],
+  'pipe.onlyGrep': [],
+  'opt.unknown': ['opt', 'cmd'],
+  'path.unknown': ['name', 'suggestion'],
+  'fs.denied': ['path'],
+  isDir: ['name'],
+  notDir: ['name'],
+  'cat.usage': [],
+  pwd: ['path'],
+  'ls.entry': ['name', 'type', 'path'],
+  'ls.empty': [],
+  'file.line': ['host', 'file', 'n', 'num'],
+  truncated: ['total'],
+  'ps.head': [],
+  'ps.row': ['host', 'pid'],
+  'kill.usage': [],
+  'kill.unknown': ['pid'],
+  'kill.stopped': ['pid', 'name'],
+  'kill.already': ['pid', 'name'],
+  'kill.kept': ['pid', 'name', 'reason'],
+  hack: [],
+  'grep.usage': [],
+  'grep.none': ['pattern'],
+};
+
+/** Werte, die auf Inhalte verweisen, müssen bekannt sein; sonst ist die Zeile ungültig. */
+const VALUE_CHECKS: Record<string, (v: string) => boolean> = {
+  host: (v) => !!hostById(v),
+  reason: (v) => (KILL_REASONS as readonly string[]).includes(v),
+  type: (v) => ['dir', 'file', 'locked'].includes(v),
+};
+
+/**
+ * Prüft eine geladene Zeile: unbekannter Schlüssel oder unbekannter Verweis → null (Zeile entfällt);
+ * unbekannte Parameter werden verworfen.
+ */
+export function sanitizeTermLine(l: TermLine): TermLine | null {
+  if (!Object.hasOwn(LINE_PARAMS, l.key)) return null;
+  const allowed = LINE_PARAMS[l.key];
+  const params = Object.fromEntries(Object.entries(l.params ?? {}).filter(([k]) => allowed.includes(k)));
+  for (const [k, v] of Object.entries(params)) if (Object.hasOwn(VALUE_CHECKS, k) && !VALUE_CHECKS[k](v)) return null;
+  if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isGameCommand(params.cmd)) return null;
+  if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
+  return Object.keys(params).length ? { kind: l.kind, key: l.key, params } : { kind: l.kind, key: l.key };
+}
 
 /** Höchstens so viele Ausgabezeilen pro Befehl; darüber wird gekürzt (Spec „Kurze Ausgaben“). */
 export const MAX_OUTPUT = 20;
 
-export const COMMAND_HELP: Record<string, string> = Object.fromEntries(
+export const COMMAND_HELP: Readonly<Record<string, string>> = Object.fromEntries(
   GAME_COMMANDS.map((c) => [c, ui(`term.help.${c}` as UiKey)]),
 );
 
@@ -49,11 +132,11 @@ export function promptText(name: string | null, remote: RemoteState | null | und
 /** Text einer Dateizeile aus dem Inhalt (null, wenn es sie nicht gibt). Der Zugriff wurde beim Ausführen geprüft. */
 export function fileLineText(l: TermLine): string | null {
   const p = l.params ?? {};
-  return findLine(HOSTS[p.host as keyof typeof HOSTS], p.file, Number(p.n)) ?? null;
+  return findLine(hostById(p.host), p.file, Number(p.n)) ?? null;
 }
 
 function findLine(host: HostDef | undefined, file: string | undefined, n: number): string | undefined {
-  if (!host || !file) return undefined;
+  if (!host || !file || !Number.isInteger(n) || n < 0) return undefined;
   let node = host.root;
   for (const seg of file.split('/').filter(Boolean)) {
     const next = node.children?.find((c) => c.name === seg);
@@ -65,7 +148,7 @@ function findLine(host: HostDef | undefined, file: string | undefined, n: number
 
 /** Zeile `ps` zu einer PID. */
 export function psRow(hostId: string | undefined, pid: string | undefined): string {
-  const proc = HOSTS[hostId as keyof typeof HOSTS]?.processes.find((p) => String(p.pid) === pid);
+  const proc = hostById(hostId)?.processes.find((p) => String(p.pid) === pid);
   if (!proc) return pid ?? '';
   return `${String(proc.pid).padStart(5)}  ${proc.name.padEnd(15)}  ${`${proc.cpu} %`.padStart(5)}  ${proc.path}`;
 }
@@ -86,11 +169,11 @@ export function renderTermLine(l: TermLine): string {
     case 'unknown.suggest':
       return ui('term.unknownSuggest', { input: p.input ?? '', suggestion: p.suggestion ?? '' });
     case 'help.row':
-      return `  ${(p.cmd ?? '').padEnd(8)} ${COMMAND_HELP[p.cmd ?? ''] ?? ''}`;
+      return `  ${(p.cmd ?? '').padEnd(8)} ${isGameCommand(p.cmd) ? COMMAND_HELP[p.cmd] : ''}`;
     case 'help.detail':
-      return ui(`term.detail.${p.cmd}` as UiKey);
+      return isGameCommand(p.cmd) ? ui(`term.detail.${p.cmd}` as UiKey) : ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'help.example':
-      return ui(`term.example.${p.cmd}` as UiKey);
+      return isGameCommand(p.cmd) ? ui(`term.example.${p.cmd}` as UiKey) : '';
     case 'help.unknown':
       return ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'whoami.name':
@@ -104,7 +187,7 @@ export function renderTermLine(l: TermLine): string {
     case 'notYet':
       return ui('term.notYet');
     case 'blocked':
-      return ui(BLOCKED[p.cmd ?? ''] ?? 'term.blocked.rm');
+      return ui(BLOCKED.get(p.cmd ?? '') ?? 'term.blocked.rm');
     case 'pipe.onlyGrep':
       return ui('term.pipeOnlyGrep');
     case 'opt.unknown':
@@ -144,7 +227,11 @@ export function renderTermLine(l: TermLine): string {
     case 'kill.already':
       return ui('term.killAlready', { pid: p.pid ?? '', name: p.name ?? '' });
     case 'kill.kept':
-      return ui('term.killKept', { pid: p.pid ?? '', name: p.name ?? '', reason: ui((p.reason ?? 'term.kill.reason.protected') as UiKey) });
+      return ui('term.killKept', {
+        pid: p.pid ?? '',
+        name: p.name ?? '',
+        reason: ui(KILL_REASONS.includes(p.reason as UiKey) ? (p.reason as UiKey) : 'term.kill.reason.protected'),
+      });
     case 'hack':
       return ui('term.hack');
     case 'grep.usage':
@@ -326,8 +413,8 @@ type Step = { kind: 'run'; cmd: string; args: string[] } | { kind: 'stop'; out: 
 /** Prüft einen Befehlsnamen: gesperrt, noch nicht freigeschaltet, unbekannt oder ausführbar. */
 function check(word: string, args: string[], ctx: RunContext): Step {
   const cmd = word.toLowerCase();
-  if (BLOCKED[cmd]) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd })], events: [EV.blocked(cmd)] } };
-  if (ctx.commands.includes(cmd)) return { kind: 'run', cmd, args };
+  if (BLOCKED.has(cmd)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd })], events: [EV.blocked(cmd)] } };
+  if (ctx.commands.includes(cmd) && Object.hasOwn(HANDLERS, cmd)) return { kind: 'run', cmd, args };
   if ((GAME_COMMANDS as readonly string[]).includes(cmd)) return { kind: 'stop', out: { lines: [errLine('notYet')], events: [] } };
   const suggestion = suggestCommand(cmd, ctx.commands);
   return {
@@ -359,6 +446,8 @@ function execute(text: string, ctx: RunContext): Output {
   if (left.kind === 'stop') return left.out;
   if (!rightArgs[0]) return { lines: [errLine('grep.usage')], events: [] };
   const out = HANDLERS[left.cmd](left.args, env, ctx);
+  // Fehler des linken Befehls (z. B. unbekannter Pfad) unverändert durchreichen, samt Fehlversuch.
+  if (out.failed || out.lines.some((l) => l.kind === 'err')) return { ...out, events: [EV.command(left.cmd), ...out.events] };
   const filtered = pipeToGrep(out, rightArgs[0]);
   return { ...filtered, events: [EV.command(left.cmd), EV.command('grep'), ...filtered.events] };
 }

@@ -34,3 +34,16 @@ describe('3.3 Prozesse', () => {
     expect(cpuLoad(AGPC, ['skingen'])).toBeLessThan(10);
   });
 });
+
+describe('Review: CPU-Werte (Teamentscheidung)', () => {
+  it('Anzeige 91 % vorher und 8 % nachher, in jedem Stil gleich der Summe in ps', () => {
+    expect(cpuLoad(AGPC, [])).toBe(91);
+    expect(cpuLoad(AGPC, ['skingen'])).toBe(8);
+    for (const st of ['user', 'admin', 'root'] as const) {
+      for (const killed of [[], ['skingen']]) {
+        const sum = visibleProcesses(AGPC.processes, st, killed).reduce((s, p) => s + p.cpu, 0);
+        expect(sum, `${st} ${killed.join()}`).toBe(cpuLoad(AGPC, killed));
+      }
+    }
+  });
+});

@@ -108,20 +108,21 @@ export const AGPC_ROOT: FsNode = dir('', [
 ]);
 
 /**
- * Prozesstabelle (Obermenge mit fester PID). Der Stil bestimmt nur, welche Zeilen `ps` zeigt (user 6, admin 10, root 12),
+ * Prozesstabelle (Obermenge mit fester PID). CPU-Werte (Teamentscheidung): Summe 91 % mit, 8 % ohne Schummel-Programm;
+ * Prozesse, die erst ab admin oder root sichtbar sind, brauchen 0 %, damit `ps` in jedem Stil die Anzeige ergibt. Der Stil bestimmt nur, welche Zeilen `ps` zeigt (user 6, admin 10, root 12),
  * damit ein Stilwechsel mitten im Rätsel nichts verschiebt.
  */
 export const AGPC_PROCESSES: ProcessDef[] = [
   { id: 'system', pid: 1, name: 'system', cpu: 2, path: '/system', minStyle: 'user', kind: 'protected', reason: 'term.kill.reason.system' },
-  { id: 'desktop', pid: 117, name: 'desktop', cpu: 3, path: '/system', minStyle: 'user', kind: 'protected', reason: 'term.kill.reason.desktop' },
-  { id: 'browser', pid: 245, name: 'browser', cpu: 4, path: '/programme', minStyle: 'user', kind: 'harmless' },
+  { id: 'desktop', pid: 117, name: 'desktop', cpu: 2, path: '/system', minStyle: 'user', kind: 'protected', reason: 'term.kill.reason.desktop' },
+  { id: 'browser', pid: 245, name: 'browser', cpu: 2, path: '/programme', minStyle: 'user', kind: 'harmless' },
   { id: 'musik', pid: 311, name: 'musik', cpu: 1, path: '/programme', minStyle: 'user', kind: 'harmless' },
-  { id: 'zeitung-layout', pid: 820, name: 'zeitung-layout', cpu: 5, path: '/programme', minStyle: 'user', kind: 'harmless' },
-  { id: 'skingen', pid: 3170, name: 'systemhelper', cpu: 87, path: '/home/ag/.skingen', minStyle: 'user', kind: 'target' },
-  { id: 'mail', pid: 230, name: 'mail', cpu: 1, path: '/programme', minStyle: 'admin', kind: 'harmless' },
-  { id: 'systemhelper', pid: 402, name: 'systemhelper', cpu: 1, path: '/system', minStyle: 'admin', kind: 'protected', reason: 'term.kill.reason.systemhelper' },
+  { id: 'zeitung-layout', pid: 820, name: 'zeitung-layout', cpu: 1, path: '/programme', minStyle: 'user', kind: 'harmless' },
+  { id: 'skingen', pid: 3170, name: 'systemhelper', cpu: 83, path: '/home/ag/.skingen', minStyle: 'user', kind: 'target' },
+  { id: 'mail', pid: 230, name: 'mail', cpu: 0, path: '/programme', minStyle: 'admin', kind: 'harmless' },
+  { id: 'systemhelper', pid: 402, name: 'systemhelper', cpu: 0, path: '/system', minStyle: 'admin', kind: 'protected', reason: 'term.kill.reason.systemhelper' },
   { id: 'textedit', pid: 418, name: 'textedit', cpu: 0, path: '/programme', minStyle: 'admin', kind: 'harmless' },
-  { id: 'netzwerk', pid: 512, name: 'netzwerk', cpu: 1, path: '/system', minStyle: 'admin', kind: 'protected' },
+  { id: 'netzwerk', pid: 512, name: 'netzwerk', cpu: 0, path: '/system', minStyle: 'admin', kind: 'protected' },
   { id: 'updater', pid: 503, name: 'updater', cpu: 0, path: '/system', minStyle: 'root', kind: 'protected' },
   { id: 'drucker', pid: 903, name: 'drucker', cpu: 0, path: '/system', minStyle: 'root', kind: 'protected' },
 ];
@@ -131,8 +132,6 @@ export const AGPC: HostDef = {
   home: '/home/ag',
   root: AGPC_ROOT,
   processes: AGPC_PROCESSES,
-  // Grundlast ohne das Schummel-Programm: 4 % + 87 % = 91 % vorher, 4 % nachher.
-  idleLoad: 4,
 };
 
 export const HOSTS: Record<HostId, HostDef> = { 'ag-pc': AGPC };

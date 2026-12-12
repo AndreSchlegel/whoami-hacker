@@ -7,7 +7,7 @@ import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
-import { initialTerminal } from '../logic/terminal';
+import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
 import { advance, finalOverlayId, RANKS } from './reducer';
 import { HOSTS } from '../content/de/agpc';
 import { access, findNode } from '../logic/fs';
@@ -117,18 +117,24 @@ function message(x: unknown): ChatMessage {
   return out;
 }
 
+/** Pfade, die die Story per Effekt `grant` freigeben kann (z. B. Lenas Kopie in Mission 2). */
+function grantablePaths(beats: Beat[]): string[] {
+  return beats.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]).flatMap((e) => (e.type === 'grant' ? [e.path] : []));
+}
+
 /**
- * Verbundener Rechner (v7). Nur bekannte Rechner, existierende Ordner, bekannte Prozesse und Zustimmungen für
- * existierende, gesperrte Pfade: Ein manipulierter Code kann keine Wege um Sperren herum einschleusen.
+ * Verbundener Rechner (v7). Nur bekannte Rechner, existierende Ordner und bekannte Prozesse. Zustimmungen nur für
+ * Pfade, die eine `grant`-Freigabe der Story kennt: Ein manipulierter Code kann keine Wege um Sperren herum einschleusen.
  */
-function remoteState(x: unknown): RemoteState | null {
+function remoteState(x: unknown, beats: Beat[]): RemoteState | null {
   if (x === null) return null;
   if (!isRecord(x)) return bad('remote');
   const host = HOSTS[oneOf(x.host, Object.keys(HOSTS) as Array<keyof typeof HOSTS>, 'remote')];
   const cwd = str(x.cwd, 'remote');
   if (!findNode(host.root, cwd)?.children) bad('remote');
   const killed = known(x.killed, 'remote', (id) => host.processes.some((p) => p.id === id));
-  const granted = known(x.granted, 'remote', (g) => !!findNode(host.root, g) && access(host.root, g, []) === 'denied');
+  const grantable = grantablePaths(beats);
+  const granted = known(x.granted, 'remote', (g) => grantable.includes(g) && !!findNode(host.root, g));
   if (access(host.root, cwd, granted) === 'denied') bad('remote');
   return { host: host.id, cwd, killed, granted };
 }
@@ -161,7 +167,11 @@ function terminal(x: unknown): TerminalState {
   if (x === undefined) return initialTerminal();
   if (!isRecord(x) || !Array.isArray(x.lines) || !Array.isArray(x.history)) return bad('terminal');
   return {
-    lines: x.lines.slice(-LIMITS.terminalLines).map(termLine),
+    // Unbekannte oder manipulierte Zeilen entfallen still, statt das Spiel beim Anzeigen abstürzen zu lassen.
+    lines: x.lines
+      .slice(-LIMITS.terminalLines)
+      .map(termLine)
+      .flatMap((l) => sanitizeTermLine(l) ?? []),
     history: x.history.slice(-LIMITS.terminalHistory).map((h) => str(h, 'terminal')),
   };
 }
@@ -313,7 +323,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     terminal: terminal(raw.terminal),
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
-    remote: remoteState(raw.remote),
+    remote: remoteState(raw.remote, beats),
   };
   return state;
 }

@@ -22,8 +22,7 @@ export function decideKill(procs: readonly ProcessDef[], pid: number, killed: re
   return proc.kind === 'target' ? { kind: 'stopped', proc } : { kind: 'kept', proc };
 }
 
-/** CPU-Last für die Systemanzeige: Grundlast plus laufende Ziel-Prozesse, höchstens 99 %. */
+/** CPU-Last für die Systemanzeige: Summe aller nicht gestoppten Prozesse (gleich der Spalte CPU in `ps`), höchstens 100 %. */
 export function cpuLoad(host: HostDef, killed: readonly string[]): number {
-  const busy = host.processes.filter((p) => p.kind === 'target' && !killed.includes(p.id)).reduce((sum, p) => sum + p.cpu, 0);
-  return Math.min(99, host.idleLoad + busy);
+  return Math.min(100, host.processes.filter((p) => !killed.includes(p.id)).reduce((sum, p) => sum + p.cpu, 0));
 }

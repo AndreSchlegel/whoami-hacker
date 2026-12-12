@@ -165,7 +165,7 @@ describe('5.5 Systemanzeige und „Gratis-Skins!“-Fenster', () => {
     expect(container.querySelectorAll('.skins-popup')).toHaveLength(3);
     unmount();
     const after = setup(<SystemMonitor />, atBericht());
-    expect(screen.getByText('CPU: 4 %')).toBeInTheDocument();
+    expect(screen.getByText('CPU: 8 %')).toBeInTheDocument();
     expect(screen.getByText('Lüfter: leise')).toBeInTheDocument();
     expect(after.container.querySelectorAll('.skins-popup')).toHaveLength(0);
   });

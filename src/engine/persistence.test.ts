@@ -565,3 +565,33 @@ describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
     expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
   });
 });
+
+describe('Review: manipulierte Terminalzeilen und Zustimmungen', () => {
+  const base = () => serialize(close(atAbschluss())) as Record<string, unknown> & { terminal: { lines: unknown[]; history: string[] } };
+
+  it('verwirft unbekannte Zeilenschlüssel, unbekannte Parameter und fremde Werte; bekannte Zeilen bleiben', async () => {
+    const { renderTermLine } = await import('../logic/terminal');
+    const raw = base();
+    const good = { kind: 'out', key: 'file.line', params: { host: 'ag-pc', file: '/home/ag/Dokumente/AG-Orga/Probleme.txt', n: '0' } };
+    raw.terminal.lines = [
+      { kind: 'out', key: 'file.line', params: { host: '__proto__', file: '/x', n: '0' } },
+      { kind: 'out', key: 'help.detail', params: { cmd: 'xyz' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: 'toString' } },
+      { kind: 'err', key: 'blocked', params: { cmd: 'constructor' } },
+      { kind: 'out', key: 'gibt.es.nicht' },
+      { kind: 'out', key: 'pwd', params: { path: '/home/ag', extra: 'boese' } },
+      good,
+    ];
+    const s = restoreState(raw, NOW);
+    expect(s.terminal.lines).toEqual([{ kind: 'out', key: 'pwd', params: { path: '/home/ag' } }, good]);
+    expect(() => s.terminal.lines.map(renderTermLine)).not.toThrow();
+  });
+
+  it('Zustimmung nur für Pfade, die eine Story-Freigabe (`grant`) kennt', () => {
+    const raw = base();
+    const remote = (granted: string[]) => ({ ...raw, remote: { host: 'ag-pc', cwd: '/home/ag', killed: [], granted } });
+    expect(restoreState(remote(['/home/lena/privat/skingen-kopie']), NOW).remote?.granted).toEqual(['/home/lena/privat/skingen-kopie']);
+    expect(() => restoreState(remote(['/home/jonas']), NOW)).toThrow();
+    expect(() => restoreState(remote(['/home/lena/privat']), NOW)).toThrow();
+  });
+});
