@@ -15,6 +15,6 @@ describe('Verträge der reinen Funktionen (Signaturen)', () => {
       () => selectableMissions([], []),
       () => rankOverview(0),
     ];
-    for (const c of calls) expect(typeof c).toBe('function');
+    for (const c of calls) expect(c).not.toThrow();
   });
 });

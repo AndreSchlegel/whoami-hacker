@@ -18,10 +18,10 @@ Voraussetzungen: Alle Fragen F1–F6 sind entschieden (design.md, „Entschieden
 
 ## 3. Logik (`src/logic`)
 
-- [ ] 3.1 `missionStart.ts`: `buildStartState(profile, settings, name)` legt das Profil über den Anfangszustand, mit leeren `newApps`/`newHandbook`, ohne Funde, Versuche, Nachrichten, Mails, Antworten, Rätsel und Terminal-Verlauf, mit den Flags `start.direct` und `start.direct:<id>`; Prüfung: Unit-Tests mit einem Test-Profil prüfen jedes Feld
-- [ ] 3.2 `findSolutionLeaks(state, markers)`: durchsucht den serialisierten Spielstand und alle daraus erreichbaren Texte (freigeschaltete Handbuch-Einträge in allen drei Stilen, Seiten, Mails, Nachrichten) ohne Beachtung der Groß-/Kleinschreibung; Prüfung: Unit-Test mit absichtlich eingeschleustem Marker in Handbuch, Flag und Nachricht findet alle drei, sauberer Zustand liefert eine leere Liste
-- [ ] 3.3 `selectableMissions(missions, beats)`: nur Missionen, deren `firstBeat` existiert, in Story-Reihenfolge; Prüfung: Unit-Test mit Test-Story mit und ohne `m2`-Beats
-- [ ] 3.4 `ranks.ts`: `rankOverview(current)` liefert je Rang Name, `current`, den statischen Meilenstein aus `RANK_INFO` und Freischaltungen nur für erreichte Ränge; Prüfung: Unit-Tests für Rang Signal, Spark und Glow, für Glow ohne vorhandene Mission-2-Beats („nach Mission 2“) und für einen künftigen Rang, der keine Werkzeuge nennt
+- [x] 3.1 `missionStart.ts`: `buildStartState(profile, settings, name)` legt das Profil über den Anfangszustand, mit leeren `newApps`/`newHandbook`, ohne Funde, Versuche, Nachrichten, Mails, Antworten, Rätsel und Terminal-Verlauf, mit den Flags `start.direct` und `start.direct:<id>`; Prüfung: Unit-Tests mit einem Test-Profil prüfen jedes Feld
+- [x] 3.2 `findSolutionLeaks(state, markers)`: durchsucht den serialisierten Spielstand und alle daraus erreichbaren Texte (freigeschaltete Handbuch-Einträge in allen drei Stilen, Seiten, Mails, Nachrichten) ohne Beachtung der Groß-/Kleinschreibung; Prüfung: Unit-Test mit absichtlich eingeschleustem Marker in Handbuch, Flag und Nachricht findet alle drei, sauberer Zustand liefert eine leere Liste
+- [x] 3.3 `selectableMissions(missions, beats)`: nur Missionen, deren `firstBeat` existiert, in Story-Reihenfolge; Prüfung: Unit-Test mit Test-Story mit und ohne `m2`-Beats
+- [x] 3.4 `ranks.ts`: `rankOverview(current)` liefert je Rang Name, `current`, den statischen Meilenstein aus `RANK_INFO` und Freischaltungen nur für erreichte Ränge; Prüfung: Unit-Tests für Rang Signal, Spark und Glow, für Glow ohne vorhandene Mission-2-Beats („nach Mission 2“) und für einen künftigen Rang, der keine Werkzeuge nennt
 
 ## 4. Engine (`src/engine`)
 
