@@ -74,3 +74,9 @@ Nichts. Nicht gefragt (weiter laut Review offen): Rang-Plan (F6), zweite NEON-Fi
 - **Ränge:** Eine Übersicht zeigt alle Ränge (Signal → Spark → Glow → Flare → Neon), den aktuellen Rang und was noch kommt – ohne Druck- oder Suchtmechanik (keine Fortschrittsbalken mit „nur noch …“, keine Countdowns).
 - **Missionsauswahl:** Direkt zu einer Mission springen ist möglich (z. B. für die Schule). Dabei dürfen keine Lösungsdetails früherer Missionen sichtbar werden. Ein Hinweis sagt, dass die Missionen zum Nacheinander-Spielen gedacht sind.
 - **Annahme des Orchestrators (überprüfbar):** Wer direkt in eine Mission springt, bekommt trotzdem einen kurzen Einstieg mit Fiktionshinweis, Kodex und dem Grundsatz „Fremden im Netz – auch Nyx – nicht blind trauen“, weil diese Inhalte sonst nur im Prolog vorkommen.
+
+## Nachtrag: Notebook-Rahmen und Hintergründe (2026-12-12)
+
+- **Notebook-Rahmen:** Wie das Smartphone im Prolog komplett als Gerät zu sehen ist, soll beim Wechsel zum Laptop zunächst ein Monitor-/Notebook-Rahmen erkennbar sein, damit klar ist: „Ich bin jetzt am Notebook“. Der Rahmen lässt sich in den Einstellungen abschalten (dann wie heute Vollfläche).
+- **Hintergründe:** In den Einstellungen des Notebooks wählt man aus mehreren Hintergründen, alle im Neon-Design. Einige animiert, gern auch auf die Maus reagierend (Vorbild: Partikel-Netz wie bei particles.js).
+- **Leitplanken dafür (Orchestrator):** eigene, kleine Canvas-Umsetzung ohne Fremdbibliothek und ohne externe Ressourcen; bei „Effekte aus“ bzw. `prefers-reduced-motion` statisch; kein Flackern/Blitzen (Fotosensibilität); Animation pausiert bei verborgenem Tab und ist auf schwachen Schulrechnern sparsam (Bildrate begrenzen); Text bleibt auf jedem Hintergrund WCAG-AA-lesbar (Fenster haben eigene Flächen); Auswahl wird im Spielstand gespeichert.
