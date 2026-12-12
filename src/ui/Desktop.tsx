@@ -15,6 +15,7 @@ import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
+import { KryptolaborApp } from './apps/Kryptolabor';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest } from './bridge';
 import { RankOverview } from './RankOverview';
@@ -31,6 +32,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
   { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
   { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
+  { id: 'kryptolabor', label: ui('desktop.app.kryptolabor'), icon: '🔐' },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
@@ -58,6 +60,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <DateienApp />;
     case 'netzkarte':
       return <NetzkarteApp />;
+    case 'kryptolabor':
+      return <KryptolaborApp />;
     default:
       return null;
   }
@@ -74,7 +78,15 @@ interface Win {
  * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
  * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
  */
-const TIP_TARGET: Partial<Record<TextKey, AppId>> = { 'tip.desktop': 'mail', 'tip.m2.mail': 'mail', 'tip.m3.mail': 'mail', 'tip.m3.chat': 'chat' };
+export const TIP_TARGET: Partial<Record<TextKey, AppId>> = {
+  'tip.desktop': 'mail',
+  'tip.m2.mail': 'mail',
+  'tip.m3.mail': 'mail',
+  'tip.m3.chat': 'chat',
+  'tip.m4.mail': 'mail',
+  'tip.m4.chat': 'chat',
+  'tip.m4.postfach': 'mail',
+};
 
 export function Desktop() {
   const { state, act } = useGame();

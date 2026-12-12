@@ -9,6 +9,7 @@ import { FileLineView } from './FileText';
 import { Clue } from '../Clue';
 import { SHARED_NET_CLUE } from '../../content/de/kiste';
 import { onTerminalSuggest } from '../bridge';
+import { caesarFileLine } from '../../logic/cryptoCommands';
 
 export { COMMAND_HELP };
 
@@ -33,6 +34,11 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </>
     );
   }
+  if (l.key === 'caesar.line') {
+    // Entschlüsselte Zeile: nur bei der richtigen Verschiebung sammelbar (Prüfsumme, Tresor).
+    const line = caesarFileLine(p);
+    return line ? <FileLineView line={line} /> : renderTermLine(l);
+  }
   if (l.key === 'router.net') {
     // „Büro und Gäste gemeinsam“ ist sammelbar wie eine Dateizeile (Mission 3).
     const text = renderTermLine(l);
@@ -47,7 +53,7 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </>
     );
   }
-  if (l.key === 'hack' || l.key === 'net.hack') {
+  if (l.key === 'hack' || l.key === 'net.hack' || l.key === 'crypto.hack') {
     return state.settings.effects ? (
       <span className="hack-banner term-hack glow">{renderTermLine(l)}</span>
     ) : (

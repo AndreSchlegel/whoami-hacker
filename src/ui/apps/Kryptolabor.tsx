@@ -1,0 +1,340 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useGame } from '../../engine/GameContext';
+import { ui } from '../../logic/text';
+import { caesarShift, frequencies, fileText, practiceChecksum } from '../../logic/crypto';
+import { displayPath, findNode, visiblePath } from '../../logic/fs';
+import { renderTermLine } from '../../logic/terminal';
+import { SECRET_MASK } from '../../logic/cryptoCommands';
+import { HOSTS } from '../../content/de/agpc';
+import { CLUES } from '../../content/de/clues';
+import { CLUE_CHECKSUM, CLUE_KEY, CRYPTO_FILES } from '../../content/de/uebergabe';
+import type { GameState, TermLine } from '../../engine/types';
+import { Tabs } from '../Tabs';
+import { LineView } from './Terminal';
+
+type Tab = 'caesar' | 'freq' | 'hash' | 'key';
+/** Reiter und der Befehl, der ihn freischaltet (design.md A6: keine gesperrten Platzhalter). */
+const TAB_CMD: Record<Tab, string> = { caesar: 'caesar', freq: 'haeufigkeit', hash: 'pruefsumme', key: 'entschluessele' };
+const TAB_ORDER: Tab[] = ['caesar', 'freq', 'hash', 'key'];
+const TAB_LABEL: Record<Tab, Parameters<typeof ui>[0]> = { caesar: 'krypto.tab.caesar', freq: 'krypto.tab.freq', hash: 'krypto.tab.hash', key: 'krypto.tab.key' };
+
+/** Satz für die Vorführung „Ein Buchstabe ändert alles“ und zwei Abwandlungen mit je einem anderen Buchstaben. */
+export const DEMO_SENTENCES = ['Die Kiste ist super', 'Die Liste ist super', 'Die Kiste ist supar'] as const;
+const CHECKSUM_RE = /^[0-9A-Fa-f]{0,4}(?:-[0-9A-Fa-f]{0,4})?$/;
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** Zeilen, deren Text als Ein-Satz-Meldung in die Live-Region darf (Ergebnis statt Ausgabe). */
+const RESULT_KEYS = new Set(['hash.match', 'hash.diff', 'hash.format', 'decrypt.wrong', 'decrypt.unverified', 'decrypt.notEncrypted', 'decrypt.noCard', 'crypto.usage', 'crypto.shiftRange', 'crypto.notText', 'crypto.hack']);
+
+interface LabFile {
+  id: string;
+  path: string;
+  name: string;
+  /** Pfad für den Befehl, unabhängig vom aktuellen Ordner. */
+  arg: string;
+}
+
+/** Sichtbare Dateien der Übergabe für einen Reiter (nur Inhaltsdaten, nur mit gesetztem Flag). */
+function labFiles(state: GameState, kind: 'cipher' | 'blob'): LabFile[] {
+  const host = state.remote ? HOSTS[state.remote.host] : undefined;
+  if (!host) return [];
+  return CRYPTO_FILES.flatMap((f) => {
+    const node = findNode(host.root, f.path);
+    if (!node || !visiblePath(host.root, f.path, state.flags)) return [];
+    if (kind === 'cipher' ? f.shift === undefined : !node.blob) return [];
+    return [{ id: f.id, path: f.path, name: node.name, arg: displayPath(f.path, host.home) }];
+  });
+}
+
+function FileSelect({ files, value, onChange }: { files: LabFile[]; value: string; onChange: (id: string) => void }) {
+  if (files.length === 0) return <p className="muted">{ui('krypto.noFile')}</p>;
+  return (
+    <label className="krypto-field">
+      {ui('krypto.file')}{' '}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {files.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.arg}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Verschiebung als Drehfeld (`spinbutton`): Pfeiltasten, Bild-Tasten, Pos1 = 0, Ende = 25. Kein Freitext. */
+function ShiftSpinner({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const set = (n: number) => onChange(((n % 26) + 26) % 26);
+  const onKey = (e: KeyboardEvent) => {
+    const next =
+      e.key === 'ArrowUp' || e.key === 'ArrowRight' ? value + 1
+      : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? value - 1
+      : e.key === 'PageUp' ? value + 5
+      : e.key === 'PageDown' ? value - 5
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? 25
+      : null;
+    if (next === null) return;
+    e.preventDefault();
+    set(next);
+  };
+  return (
+    <div className="krypto-spin">
+      <button type="button" className="btn small" aria-label={ui('krypto.shiftDown')} onClick={() => set(value - 1)}>
+        −
+      </button>
+      <div role="spinbutton" tabIndex={0} aria-label={ui('krypto.shift')} aria-valuemin={0} aria-valuemax={25} aria-valuenow={value} className="krypto-spin-value mono" onKeyDown={onKey}>
+        {value}
+      </div>
+      <button type="button" className="btn small" aria-label={ui('krypto.shiftUp')} onClick={() => set(value + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
+/** Caesar-Rad als Grafik (nur Zusatz, `aria-hidden`): außen Klartext, innen um `shift` verschoben. */
+function Wheel({ shift }: { shift: number }) {
+  const ring = (r: number, offset: number, cls: string) =>
+    [...LETTERS].map((ch, i) => {
+      const a = ((i * 360) / 26 - 90) * (Math.PI / 180);
+      return (
+        <text key={`${cls}${ch}`} x={60 + r * Math.cos(a)} y={60 + r * Math.sin(a)} className={cls} textAnchor="middle" dominantBaseline="central">
+          {LETTERS[(i + offset) % 26]}
+        </text>
+      );
+    });
+  return (
+    <svg className="krypto-wheel" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="60" r="57" className="wheel-outer" />
+      <circle cx="60" cy="60" r="40" className="wheel-inner" />
+      {ring(49, 0, 'wheel-plain')}
+      {ring(32, shift, 'wheel-cipher')}
+    </svg>
+  );
+}
+
+/** Wer im Labor etwas tut, sieht genau den Block der eigenen Aktion – auch wenn danach im Terminal getippt wird. */
+function useLabRunner() {
+  const { state, act } = useGame();
+  const [shown, setShown] = useState<{ cmd: string; lines: TermLine[] } | null>(null);
+  const pending = useRef<{ cmd: string; before: Set<TermLine> } | null>(null);
+  useEffect(() => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    setShown({ cmd: p.cmd, lines: state.terminal.lines.filter((l) => !p.before.has(l)) });
+  }, [state.terminal.lines]);
+  const run = (cmd: string) => {
+    pending.current = { cmd, before: new Set(state.terminal.lines) };
+    act({ type: 'terminalRun', raw: cmd });
+  };
+  return { shown, run };
+}
+
+/** Ein Satz für die Live-Region: das Ergebnis, sonst der Hinweis auf „Ausgabe“. */
+function liveSentence(lines: TermLine[]): string {
+  const out = lines.filter((l) => l.kind !== 'in');
+  const result = [...out].reverse().find((l) => RESULT_KEYS.has(l.key) || l.kind === 'err');
+  if (!result) return ui('krypto.live.done');
+  const text = renderTermLine(result);
+  return text.split(/(?<=[.!?])\s/)[0];
+}
+
+export function KryptolaborApp() {
+  const { state } = useGame();
+  const tabs = TAB_ORDER.filter((t) => state.commands.includes(TAB_CMD[t]));
+  const [tab, setTab] = useState<Tab>('caesar');
+  const { shown, run } = useLabRunner();
+  const cipherFiles = labFiles(state, 'cipher');
+  const blobFiles = labFiles(state, 'blob');
+  const [cipherId, setCipherId] = useState('');
+  const [blobId, setBlobId] = useState('');
+  const [shift, setShift] = useState(0);
+  const [expected, setExpected] = useState('');
+  const [demo, setDemo] = useState(0);
+  const host = state.remote ? HOSTS[state.remote.host] : undefined;
+  if (!host || tabs.length === 0) return <p className="muted">{ui('term.notConnected')}</p>;
+
+  const cipher = cipherFiles.find((f) => f.id === cipherId) ?? cipherFiles[0];
+  const blob = blobFiles.find((f) => f.id === blobId) ?? blobFiles[0];
+  const cipherNode = cipher ? findNode(host.root, cipher.path) : undefined;
+  const firstLine = cipherNode?.lines?.[0]?.text ?? '';
+  const boardSum = state.clues.includes(CLUE_CHECKSUM) ? (CLUES[CLUE_CHECKSUM]?.label.match(/[0-9A-F]{4}-[0-9A-F]{4}/)?.[0] ?? null) : null;
+  const hasKey = state.clues.includes(CLUE_KEY);
+  const valueOk = /^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/.test(expected);
+  const user = state.settings.style === 'user';
+
+  const panel = (): ReactNode => {
+    switch (tabs.includes(tab) ? tab : tabs[0]) {
+      case 'caesar':
+        return (
+          <div className="krypto-panel">
+            <FileSelect files={cipherFiles} value={cipher?.id ?? ''} onChange={setCipherId} />
+            <div className="krypto-caesar">
+              <Wheel shift={shift} />
+              <div>
+                <ShiftSpinner value={shift} onChange={setShift} />
+                <p>{ui('krypto.mapping', { a: 'A', b: LETTERS[shift] })}</p>
+                {user && cipher && (
+                  <p className="krypto-preview">
+                    {ui('krypto.preview')} <span className="mono">{caesarShift(firstLine, -shift).slice(0, 40)}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="krypto-actions">
+              <button type="button" className="btn primary" disabled={!cipher} onClick={() => cipher && run(`caesar ${shift} ${cipher.arg}`)}>
+                {ui('krypto.apply')}
+              </button>
+              <button type="button" className="btn" disabled={!cipher} onClick={() => cipher && run(`caesar alle ${cipher.arg}`)}>
+                {ui('krypto.all')}
+              </button>
+            </div>
+          </div>
+        );
+      case 'freq': {
+        const rows = shown?.cmd.startsWith('haeufigkeit ') && cipherNode ? frequencies(fileText(cipherNode)).slice(0, 6) : [];
+        const max = rows[0]?.count ?? 1;
+        return (
+          <div className="krypto-panel">
+            <FileSelect files={cipherFiles} value={cipher?.id ?? ''} onChange={setCipherId} />
+            <div className="krypto-actions">
+              <button type="button" className="btn primary" disabled={!cipher} onClick={() => cipher && run(`haeufigkeit ${cipher.arg}`)}>
+                {ui('krypto.count')}
+              </button>
+            </div>
+            {rows.length > 0 && (
+              <div className="krypto-freq">
+                <div className="krypto-bars" aria-hidden="true">
+                  {rows.map((r) => (
+                    <div key={r.letter} className="krypto-bar">
+                      <span className="mono">{r.letter}</span>
+                      <span className="krypto-bar-fill" style={{ width: `${(r.count / max) * 100}%` }} />
+                    </div>
+                  ))}
+                </div>
+                <table className="krypto-table">
+                  <caption>{ui('krypto.freq.table')}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{ui('krypto.freq.letter')}</th>
+                      <th scope="col">{ui('krypto.freq.n')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.letter}>
+                        <td className="mono">{r.letter}</td>
+                        <td>{r.count}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      }
+      case 'hash': {
+        const base = practiceChecksum(DEMO_SENTENCES[0]);
+        const sum = practiceChecksum(DEMO_SENTENCES[demo]);
+        const diff = [...sum].filter((c, i) => c !== base[i]).length;
+        return (
+          <div className="krypto-panel">
+            <FileSelect files={blobFiles} value={blob?.id ?? ''} onChange={setBlobId} />
+            <label className="krypto-field">
+              {ui('krypto.hash.value')}{' '}
+              <input
+                type="text"
+                className="mono"
+                value={expected}
+                maxLength={9}
+                pattern="[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}"
+                inputMode="text"
+                autoComplete="off"
+                spellCheck={false}
+                size={10}
+                onChange={(e) => CHECKSUM_RE.test(e.target.value) && setExpected(e.target.value.toUpperCase())}
+              />
+            </label>
+            <div className="krypto-actions">
+              {boardSum && (
+                <button type="button" className="btn" onClick={() => setExpected(boardSum)}>
+                  {ui('krypto.hash.fromBoard')}
+                </button>
+              )}
+              <button type="button" className="btn primary" disabled={!blob || !valueOk} onClick={() => blob && run(`pruefsumme ${blob.arg} ${expected}`)}>
+                {ui('krypto.hash.check')}
+              </button>
+              <button type="button" className="btn" disabled={!blob} onClick={() => blob && run(`pruefsumme ${blob.arg}`)}>
+                {ui('krypto.hash.only')}
+              </button>
+            </div>
+            <section className="krypto-demo" aria-labelledby="krypto-demo-title">
+              <h4 id="krypto-demo-title">{ui('krypto.demo.title')}</h4>
+              <p className="muted">{ui('krypto.demo.text')}</p>
+              <div role="group" aria-label={ui('krypto.demo.sentences')} className="krypto-actions">
+                {DEMO_SENTENCES.map((s, i) => (
+                  <button key={s} type="button" className={`btn small ${demo === i ? 'active' : ''}`} aria-pressed={demo === i} onClick={() => setDemo(i)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <p className="mono">{ui('krypto.demo.sum', { sum })}</p>
+              <p>{demo === 0 ? ui('krypto.demo.same') : ui('krypto.demo.diff', { n: String(diff) })}</p>
+            </section>
+          </div>
+        );
+      }
+      case 'key':
+        return (
+          <div className="krypto-panel">
+            <p>{ui('krypto.key.compare')}</p>
+            <FileSelect files={blobFiles} value={blob?.id ?? ''} onChange={setBlobId} />
+            <p className="mono">{hasKey ? ui('krypto.key.label', { mask: SECRET_MASK }) : ui('krypto.key.none')}</p>
+            {hasKey && (
+              <div className="krypto-actions">
+                <button type="button" className="btn primary" disabled={!blob} onClick={() => blob && run(`entschluessele ${blob.arg} ${SECRET_MASK}`)}>
+                  {ui('krypto.key.use')}
+                </button>
+              </div>
+            )}
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="krypto">
+      <Tabs tabs={tabs} active={tab} onSelect={setTab} label={ui('krypto.tabs')} tabLabel={(t) => ui(TAB_LABEL[t])}>
+        {panel()}
+      </Tabs>
+      {shown && (
+        <>
+          <p className="dateien-cmd">
+            {ui('krypto.cmd')} <code>{shown.cmd}</code>
+          </p>
+          <section className="krypto-output mono" aria-label={ui('krypto.output')}>
+            <h4 className="sr-only">{ui('krypto.output')}</h4>
+            {shown.lines
+              .filter((l) => l.kind !== 'in')
+              .map((l, i) =>
+                l.key === 'crypto.hack' ? (
+                  <div key={i} className={state.settings.effects ? 'hack-banner term-hack glow3' : 'krypto-hack'}>
+                    {renderTermLine(l)}
+                  </div>
+                ) : (
+                  <div key={i} className={l.kind === 'err' ? 'term-err' : undefined}>
+                    <LineView l={l} state={state} suggest={() => undefined} />
+                  </div>
+                ),
+              )}
+          </section>
+        </>
+      )}
+      <p className="sr-only" role="status" aria-live="polite" aria-label={ui('krypto.live')}>
+        {shown ? liveSentence(shown.lines) : ''}
+      </p>
+    </div>
+  );
+}
