@@ -1,0 +1,63 @@
+# whoami: Hacker
+
+Ein Browser-Lernspiel für 10- bis 16-Jährige: Als neues Mitglied des White-Hat-Kollektivs **NEON** lernen Spieler:innen, wie Computer, Netze und Passwörter funktionieren – und wie man sich selbst schützt. Konzept: [KONZEPT.md](KONZEPT.md). Aktueller Umfang: Prolog und Mission 1 „Der Test“ (OpenSpec-Change `add-prolog-mission-1`).
+
+Das Spiel läuft komplett im Browser. Es gibt keinen Server, keine Telemetrie und keine externen Schriften oder CDNs. Der Spielstand liegt nur im `localStorage` und lässt sich als Code exportieren.
+
+## Befehle
+
+Voraussetzung: Node.js 20 oder neuer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Startet den Entwicklungsserver unter http://localhost:5173.
+
+```bash
+npm run build
+```
+
+Prüft die Typen (`tsc -b`) und baut die statische Seite nach `dist/`. Die Seite funktioniert aus jedem Unterordner (`base: './'`), etwa auf einem Schulserver.
+
+```bash
+npm run preview
+```
+
+Zeigt den fertigen Build lokal an.
+
+```bash
+npm test
+```
+
+Führt alle Tests einmal aus (Vitest mit jsdom). Mit `npm run test:watch` laufen sie bei jeder Änderung neu. Einen einzelnen Test startest du zum Beispiel so:
+
+```bash
+npx vitest run src/logic -t "Passwort"
+```
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `src/engine` | Spielzustand (Reducer + Context), Story-Engine, Speichern und Export-Code |
+| `src/logic` | Reine Rätsel-Logik ohne UI: Passwort-Bewertung, Hinweise, Terminal, Ratezeiten, Textauflösung |
+| `src/content/de` | Alle Inhalte als Daten: Story-Beats, Texte je Spielstil, Hinweise, Handbuch, Mails, Pinnwand-Hinweise |
+| `src/ui` | React-Komponenten: Start, Smartphone, Desktop mit Fenstern, Apps, Overlays, Theme |
+| `src/test` | Test-Setup und echte Spielzustände für Komponententests |
+| `docs` | Playtest-Leitfaden |
+| `openspec` | Anforderungen, Design und Aufgaben (OpenSpec) |
+
+Die Story ist eine Liste von **Beats** in `src/content/de/story.ts`. Jeder Beat wendet beim Betreten Effekte an (App freischalten, Nyx schreibt, Rätsel starten …). Er reagiert auf Ereignisse (`on`) und geht weiter, sobald alle Ereignisse in `until` eingetreten sind. Texte können je Spielstil (`user`, `admin`, `root`) unterschiedlich sein. Fehlt eine Fassung, gilt die admin-Fassung.
+
+## Online spielen
+
+Bei jedem Push auf `main` baut ein GitHub-Actions-Workflow (`.github/workflows/deploy.yml`) das Spiel, führt vorher alle Tests aus und veröffentlicht `dist/` auf GitHub Pages. Die Adresse steht nach dem ersten Lauf in den Repository-Einstellungen unter **Pages** (Quelle: „GitHub Actions“). Auch online verlässt kein Spielstand den Browser.
+
+## Mitarbeit
+
+Wie die Rollen (Orchestrator, Developer, Reviews) zusammenarbeiten, steht in [docs/ARBEITSWEISE.md](docs/ARBEITSWEISE.md).

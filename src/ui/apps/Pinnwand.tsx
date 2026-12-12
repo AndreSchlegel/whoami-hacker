@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { useGame } from '../../engine/GameContext';
+import { CLUES } from '../../content/de/clues';
+import { useT } from '../useT';
+
+interface Token {
+  key: number;
+  text: string;
+}
+
+export function PinnwandApp() {
+  const { state, act } = useGame();
+  const t = useT();
+  const [tokens, setTokens] = useState<Token[]>([]);
+  const [extra, setExtra] = useState('');
+  const [nextKey, setNextKey] = useState(1);
+  const solved = state.flags.includes('login.success');
+  const candidate = tokens.map((x) => x.text).join('');
+  const attempts = state.attempts;
+  const last = attempts[attempts.length - 1];
+
+  const add = (text: string) => {
+    if (!text) return;
+    setTokens((ts) => [...ts, { key: nextKey, text }]);
+    setNextKey((k) => k + 1);
+  };
+
+  return (
+    <div className="pinnwand">
+      <section aria-label="Hinweiskarten">
+        <h3>Hinweise</h3>
+        {state.clues.length === 0 && <p className="muted">Noch keine Hinweise. Klick in Mikas Profil auf Auffälliges.</p>}
+        <ul className="cards">
+          {state.clues.map((id) => {
+            const c = CLUES[id];
+            if (!c) return null;
+            return (
+              <li
+                key={id}
+                className="card"
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData('text/plain', c.token)}
+              >
+                <strong>{c.label}</strong>
+                <span className="muted small">Quelle: {c.source}</span>
+                <button className="btn small" disabled={solved} onClick={() => add(c.token)} aria-label={`${c.label} in den Baukasten`}>
+                  + Baukasten
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-label="Baukasten">
+        <h3>Baukasten</h3>
+        <div
+          className="builder"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            add(e.dataTransfer.getData('text/plain'));
+          }}
+        >
+          {tokens.length === 0 && <span className="muted">Karten hierher ziehen oder „+ Baukasten“ klicken</span>}
+          {tokens.map((tok) => (
+            <span key={tok.key} className="token mono">
+              {tok.text}
+              <button
+                className="token-remove"
+                aria-label={`${tok.text} entfernen`}
+                onClick={() => setTokens((ts) => ts.filter((x) => x.key !== tok.key))}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add(extra.trim());
+            setExtra('');
+          }}
+        >
+          <label htmlFor="builder-extra">Zahl/Zeichen ergänzen:</label>
+          <input id="builder-extra" value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
+          <button className="btn small" type="submit" disabled={!extra.trim()}>
+            Hinzufügen
+          </button>
+        </form>
+        <p>
+          Kandidat: <strong className="mono">{candidate || '–'}</strong>
+        </p>
+        <div className="row">
+          <button
+            className="btn primary"
+            disabled={!candidate || solved}
+            onClick={() => act({ type: 'attemptPassword', candidate })}
+          >
+            Am Login ausprobieren
+          </button>
+          <button className="btn" disabled={tokens.length === 0} onClick={() => setTokens([])}>
+            Leeren
+          </button>
+        </div>
+        {last && !solved && (
+          <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
+            {last.result === 'near' ? '≈' : '✖'} {t(`pw.${last.code}`)}
+          </p>
+        )}
+        {solved && <p className="success">✔ Zugang erhalten!</p>}
+      </section>
+
+      {attempts.length > 0 && (
+        <section aria-label="Versuche">
+          <h3>Bisherige Versuche</h3>
+          <ul className="attempts">
+            {attempts
+              .filter((a) => a.result !== 'repeat')
+              .map((a, i) => (
+                <li key={i}>
+                  <span className="mono">{a.candidate}</span>{' '}
+                  {a.result === 'success' ? '✔ richtig' : a.result === 'near' ? '≈ fast' : '✖ falsch'}
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,203 @@
+import { evaluatePassword, attemptKey } from '../logic/password';
+import { newPuzzle, registerFail, requestHint } from '../logic/hints';
+import type { AppId, Beat, ConvId, Effect, GameState, Settings } from './types';
+
+export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
+
+export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', effects: true };
+
+export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
+  return {
+    version: 1,
+    beat: -1,
+    scene: 'phone',
+    settings,
+    name: null,
+    rank: -1,
+    apps: [],
+    newApps: [],
+    commands: [],
+    handbook: [],
+    newHandbook: [],
+    mails: [],
+    pages: [],
+    messages: [],
+    chosen: {},
+    unread: [],
+    blocked: [],
+    clues: [],
+    attempts: [],
+    flags: [],
+    overlay: null,
+    tip: null,
+    puzzle: null,
+    toast: null,
+    counter: 0,
+  };
+}
+
+export type Action =
+  | { type: 'newGame'; settings: Settings; now: number }
+  | { type: 'load'; state: GameState }
+  | { type: 'reset' }
+  | { type: 'setSettings'; settings: Partial<Settings> }
+  | { type: 'emit'; event: string; now: number }
+  | { type: 'fail'; now: number }
+  | { type: 'progress'; now: number }
+  | { type: 'collectClue'; id: string; now: number }
+  | { type: 'attemptPassword'; candidate: string; now: number }
+  | { type: 'choose'; messageId: string; choiceId: string; now: number }
+  | { type: 'hintRequest'; now: number }
+  | { type: 'hintOffered' }
+  | { type: 'styleSuggested' }
+  | { type: 'setName'; name: string; now: number }
+  | { type: 'openedApp'; app: AppId }
+  | { type: 'readHandbook'; id: string }
+  | { type: 'readConv'; conv: ConvId }
+  | { type: 'block'; conv: ConvId }
+  | { type: 'closeOverlay'; now: number }
+  | { type: 'dismissTip' }
+  | { type: 'toast'; text: string | null };
+
+const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list : [...list, item]);
+
+function applyEffect(s: GameState, e: Effect, now: number): GameState {
+  switch (e.type) {
+    case 'scene':
+      return { ...s, scene: e.scene };
+    case 'unlockApp':
+      return s.apps.includes(e.app) ? s : { ...s, apps: [...s.apps, e.app], newApps: addUnique(s.newApps, e.app) };
+    case 'unlockCommand':
+      return { ...s, commands: addUnique(s.commands, e.cmd) };
+    case 'unlockHandbook':
+      return s.handbook.includes(e.id)
+        ? s
+        : { ...s, handbook: [...s.handbook, e.id], newHandbook: addUnique(s.newHandbook, e.id) };
+    case 'unlockPage':
+      return { ...s, pages: addUnique(s.pages, e.page) };
+    case 'addMail':
+      return { ...s, mails: addUnique(s.mails, e.id) };
+    case 'message': {
+      const id = `m${s.counter}`;
+      return {
+        ...s,
+        counter: s.counter + 1,
+        messages: [...s.messages, { id, conv: e.conv, textId: e.textId, choices: e.choices, link: e.link }],
+        unread: addUnique(s.unread, e.conv),
+      };
+    }
+    case 'rank':
+      return { ...s, rank: e.rank, overlay: `rank-${e.rank}` };
+    case 'overlay':
+      return { ...s, overlay: e.id };
+    case 'tip':
+      return { ...s, tip: e.textId };
+    case 'puzzle':
+      return { ...s, puzzle: newPuzzle(e.id, now) };
+    case 'fail':
+      return fail(s);
+    case 'block':
+      return { ...s, blocked: addUnique(s.blocked, e.conv) };
+  }
+}
+
+function applyEffects(s: GameState, effects: Effect[] | undefined, now: number): GameState {
+  return (effects ?? []).reduce((acc, e) => applyEffect(acc, e, now), s);
+}
+
+function enterBeat(s: GameState, index: number, beats: Beat[], now: number): GameState {
+  const beat = beats[index];
+  if (!beat) return s;
+  return applyEffects({ ...s, beat: index, puzzle: null }, beat.enter, now);
+}
+
+/** Schaltet weiter, solange der aktive Beat seine Bedingungen erfüllt. */
+function advance(s: GameState, beats: Beat[], now: number): GameState {
+  let state = s;
+  for (let guard = 0; guard < beats.length; guard++) {
+    const beat = beats[state.beat];
+    if (!beat || beat.until.length === 0) return state;
+    if (!beat.until.every((f) => state.flags.includes(f))) return state;
+    if (state.beat + 1 >= beats.length) return state;
+    state = enterBeat(state, state.beat + 1, beats, now);
+  }
+  return state;
+}
+
+function emit(s: GameState, event: string, beats: Beat[], now: number): GameState {
+  let state: GameState = { ...s, flags: addUnique(s.flags, event) };
+  const beat = beats[state.beat];
+  if (beat?.on?.[event]) state = applyEffects(state, beat.on[event], now);
+  if (state.puzzle) state = { ...state, puzzle: { ...state.puzzle, lastProgressAt: now } };
+  return advance(state, beats, now);
+}
+
+function fail(s: GameState): GameState {
+  return s.puzzle ? { ...s, puzzle: registerFail(s.puzzle) } : s;
+}
+
+export function createReducer(beats: Beat[]) {
+  return function reducer(s: GameState, a: Action): GameState {
+    switch (a.type) {
+      case 'newGame':
+        return enterBeat(initialState(a.settings), 0, beats, a.now);
+      case 'load':
+        return a.state;
+      case 'reset':
+        return initialState(s.settings);
+      case 'setSettings':
+        return { ...s, settings: { ...s.settings, ...a.settings } };
+      case 'emit':
+        return emit(s, a.event, beats, a.now);
+      case 'fail':
+        return fail(s);
+      case 'progress':
+        return s.puzzle ? { ...s, puzzle: { ...s.puzzle, lastProgressAt: a.now } } : s;
+      case 'collectClue': {
+        if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' };
+        const collected = { ...s, clues: [...s.clues, a.id], toast: 'toast.clue.collected' };
+        return emit(emit(collected, 'clue.collected', beats, a.now), `clue.collected:${a.id}`, beats, a.now);
+      }
+      case 'attemptPassword': {
+        const key = attemptKey(a.candidate);
+        if (s.attempts.some((t) => t.candidate === key && t.result !== 'repeat')) {
+          return { ...s, attempts: [...s.attempts, { candidate: key, result: 'repeat', code: 'repeat' }] };
+        }
+        const r = evaluatePassword(a.candidate);
+        const next = { ...s, attempts: [...s.attempts, { candidate: key, result: r.result, code: r.code }] };
+        if (r.result === 'success') return emit(next, 'login.success', beats, a.now);
+        return fail(next);
+      }
+      case 'choose': {
+        if (s.chosen[a.messageId]) return s;
+        const chosen = { ...s, chosen: { ...s.chosen, [a.messageId]: a.choiceId } };
+        return emit(chosen, `choice:${a.choiceId}`, beats, a.now);
+      }
+      case 'hintRequest':
+        return s.puzzle ? { ...s, puzzle: requestHint(s.puzzle, a.now) } : s;
+      case 'hintOffered':
+        return s.puzzle ? { ...s, puzzle: { ...s.puzzle, offeredAtLevel: s.puzzle.level } } : s;
+      case 'styleSuggested':
+        return s.puzzle ? { ...s, puzzle: { ...s.puzzle, styleSuggested: true } } : s;
+      case 'setName':
+        return emit({ ...s, name: a.name, overlay: s.overlay === 'name' ? null : s.overlay }, 'name.chosen', beats, a.now);
+      case 'openedApp':
+        return { ...s, newApps: s.newApps.filter((x) => x !== a.app) };
+      case 'readHandbook':
+        return { ...s, newHandbook: s.newHandbook.filter((x) => x !== a.id) };
+      case 'readConv':
+        return s.unread.includes(a.conv) ? { ...s, unread: s.unread.filter((c) => c !== a.conv) } : s;
+      case 'block':
+        return { ...s, blocked: addUnique(s.blocked, a.conv) };
+      case 'closeOverlay': {
+        if (!s.overlay) return s;
+        const id = s.overlay;
+        return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+      }
+      case 'dismissTip':
+        return { ...s, tip: null };
+      case 'toast':
+        return { ...s, toast: a.text };
+    }
+  };
+}

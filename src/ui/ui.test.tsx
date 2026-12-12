@@ -1,0 +1,389 @@
+import { act as rtlAct, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { GameProvider, defaultSettings } from '../engine/GameContext';
+import { saveLocal, STORAGE_KEY } from '../engine/persistence';
+import type { GameState } from '../engine/types';
+import { App } from './App';
+import { Desktop } from './Desktop';
+import { Phone } from './Phone';
+import { HintPanel } from './HintPanel';
+import { SmallScreenNotice } from './SmallScreenNotice';
+import { SettingsButton } from './Settings';
+import { Overlays } from './Overlays';
+import { Feedback } from './Feedback';
+import { Browser } from './apps/Browser';
+import { HandbookApp } from './apps/Handbook';
+import { MailApp } from './apps/Mail';
+import { PinnwandApp } from './apps/Pinnwand';
+import { TerminalApp } from './apps/Terminal';
+import { WerkstattApp } from './apps/Werkstatt';
+import { PageView } from './apps/pages';
+import { afterHack, atNyx, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
+
+function setup(ui: ReactNode, state?: GameState) {
+  const user = userEvent.setup();
+  const utils = render(<GameProvider initial={state}>{ui}</GameProvider>);
+  return { user, ...utils };
+}
+
+const saved = (): GameState => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+
+function setWidth(w: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+}
+
+beforeEach(() => setWidth(1280));
+
+describe('Startbildschirm', () => {
+  it('zeigt ohne Spielstand kein „Weiterspielen“', () => {
+    setup(<App />);
+    expect(screen.queryByRole('button', { name: 'Weiterspielen' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Code laden' })).toBeInTheDocument();
+  });
+
+  it('bietet mit Spielstand „Weiterspielen“ an und fragt vor dem Überschreiben nach', async () => {
+    saveLocal(desktopStart());
+    const { user } = setup(<App />);
+    expect(screen.getByRole('button', { name: 'Weiterspielen' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    expect(screen.getByRole('dialog', { name: 'Neues Spiel?' })).toBeInTheDocument();
+  });
+
+  it('zeigt die Seite für Erwachsene', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Für Erwachsene' }));
+    expect(screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ })).toBeInTheDocument();
+  });
+
+  it('weist einen ungültigen Code ab, ohne den Bestand zu verändern', async () => {
+    saveLocal(desktopStart());
+    const before = localStorage.getItem(STORAGE_KEY);
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Code laden' }));
+    await user.type(screen.getByLabelText(/Export-Code/), 'kaputt.123');
+    await user.click(screen.getByRole('button', { name: 'Laden' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('nicht gelesen');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+  });
+});
+
+describe('Einstellungen', () => {
+  it('wählt admin vor und startet im gewählten Stil', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    expect(screen.getByRole('radio', { name: /admin/ })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: /root/ }));
+    await user.click(screen.getByRole('button', { name: /Los geht/ }));
+    expect(saved().settings.style).toBe('root');
+  });
+
+  it('wechselt den Stil im Spiel ohne Fortschrittsverlust', async () => {
+    const s = missionStart();
+    const { user } = setup(<SettingsButton />, s);
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    await user.click(screen.getByRole('radio', { name: /user/ }));
+    const after = saved();
+    expect(after.settings.style).toBe('user');
+    expect(after.beat).toBe(s.beat);
+    expect(after.apps).toEqual(s.apps);
+  });
+
+  it('löscht den Spielstand erst nach Bestätigung', async () => {
+    const { user } = setup(<SettingsButton />, missionStart());
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    await user.click(screen.getByRole('button', { name: 'Spielstand löschen' }));
+    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: /Ja, löschen/ }));
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('schaltet Effekte bei prefers-reduced-motion standardmäßig ab', () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q })) as unknown as typeof window.matchMedia;
+    expect(defaultSettings().effects).toBe(false);
+    window.matchMedia = ((q: string) => ({ matches: false, media: q })) as unknown as typeof window.matchMedia;
+    expect(defaultSettings().effects).toBe(true);
+    window.matchMedia = original;
+  });
+
+  it('setzt Schriftgröße und Effekte am Dokument', async () => {
+    const { user } = setup(<App />, desktopStart());
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
+    await user.click(screen.getByRole('radio', { name: 'Sehr groß' }));
+    await user.click(screen.getByRole('checkbox', { name: /Animationen/ }));
+    expect(document.documentElement.dataset.fontSize).toBe('sehrgross');
+    expect(document.documentElement).toHaveClass('no-effects');
+  });
+});
+
+describe('Hinweis bei kleinem Bildschirm', () => {
+  it('erscheint unter 1024 px und lässt sich wegklicken', async () => {
+    setWidth(800);
+    const user = userEvent.setup();
+    render(<SmallScreenNotice />);
+    await user.click(screen.getByRole('button', { name: 'Trotzdem weiter' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('erscheint nicht ab 1024 px', () => {
+    setWidth(1024);
+    render(<SmallScreenNotice />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Smartphone', () => {
+  it('öffnet über die Benachrichtigung die Nachricht', async () => {
+    const { user } = setup(<Phone />, phoneStart());
+    await user.click(screen.getByRole('button', { name: /Ayla/ }));
+    expect(await screen.findByRole('button', { name: /Link öffnen/ }, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('bietet Antwortknöpfe an und merkt sich die Wahl', async () => {
+    const { user } = setup(<Phone />, { ...atNyx(), unread: ['nyx', 'fake'] });
+    await user.click(screen.getByRole('button', { name: /^Nyx(?!_)/ }));
+    const btn = await screen.findByRole('button', { name: /Codes stimmen überein/ }, { timeout: 6000 });
+    await user.click(btn);
+    expect(saved().flags).toContain('choice:verify-match');
+  });
+});
+
+describe('Desktop und Fenster', () => {
+  it('zeigt nur freigeschaltete Apps, „Neu“ verschwindet nach dem Öffnen', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    const apps = screen.getByRole('list', { name: 'Apps' });
+    expect(within(apps).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      expect.stringContaining('Mail'),
+      expect.stringContaining('Handbuch'),
+    ]);
+    expect(screen.getByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Mail/ }));
+    expect(within(apps).getByRole('button', { name: 'Mail' })).toBeInTheDocument();
+    expect(screen.getByText(/Rang/)).toHaveTextContent('Signal');
+  });
+
+  it('holt Fenster per Fokus nach vorn und schließt sie per Tastatur', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    await user.click(screen.getByRole('button', { name: /^Mail/ }));
+    await user.click(screen.getByRole('button', { name: /^Handbuch/ }));
+    const mail = screen.getByRole('region', { name: 'Mail' });
+    const handbook = screen.getByRole('region', { name: 'Handbuch' });
+    expect(handbook).toHaveClass('active');
+    await user.click(within(screen.getByRole('navigation', { name: 'Offene Fenster' })).getByRole('button', { name: 'Mail' }));
+    expect(mail).toHaveClass('active');
+    within(mail).getByRole('button', { name: 'Mail schließen' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('region', { name: 'Mail' })).not.toBeInTheDocument();
+    within(handbook).getByRole('button', { name: 'Handbuch schließen' }).focus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Handbuch' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Apps', () => {
+  it('Mail: „Auftrag annehmen“ löst die Story aus', async () => {
+    const { user } = setup(<MailApp />, desktopStart());
+    expect(screen.getByText(/ERLAUBNIS/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Auftrag annehmen' }));
+    expect(saved().apps).toContain('browser');
+  });
+
+  it('Browser: wechselt über Lesezeichen die Seite', async () => {
+    const { user } = setup(<Browser allowed={['neon-home', 'neon-team']} initial="neon-home" />, atNyx());
+    expect(screen.getByRole('heading', { name: 'Wir sind NEON.' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'NEON-Team' }));
+    expect(screen.getByRole('table')).toHaveTextContent('NX-7-LUX');
+  });
+
+  it('Hinweise lassen sich per Maus und Tastatur sammeln, Duplikate werden erkannt', async () => {
+    const { user } = setup(
+      <>
+        <PageView page="fotobox-mika" navigate={() => {}} />
+        <Feedback />
+      </>,
+      missionStart(),
+    );
+    await user.click(screen.getByRole('button', { name: /Krümel – als Hinweis sammeln/ }));
+    screen.getByRole('button', { name: /Pizza – als Hinweis sammeln/ }).focus();
+    await user.keyboard('{Enter}');
+    expect(saved().clues).toEqual(['kruemel', 'pizza']);
+    await user.click(screen.getByRole('button', { name: /Krümel – gesammelt/ }));
+    expect(saved().clues).toEqual(['kruemel', 'pizza']);
+    expect(screen.getByText(/schon auf der Pinnwand/)).toBeInTheDocument();
+  });
+
+  it('Pinnwand: baut Krümel2014 nur mit der Tastatur', async () => {
+    let s = missionStart();
+    s = { ...s, clues: ['kruemel', 'einzug'] };
+    const { user } = setup(<PinnwandApp />, s);
+    screen.getByRole('button', { name: 'Hund: Krümel in den Baukasten' }).focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByLabelText(/ergänzen/));
+    await user.keyboard('2014{Enter}');
+    expect(screen.getByText('Krümel2014')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'Am Login ausprobieren' }).focus();
+    await user.keyboard('{Enter}');
+    expect(saved().flags).toContain('login.success');
+  });
+
+  it('Werkstatt: hat kein freies Passwort-Textfeld', () => {
+    setup(<WerkstattApp />, afterHack());
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(document.querySelector('input[type="password"], input[type="text"]')).toBeNull();
+    expect(screen.getByText(/Gib nie dein echtes Passwort/)).toBeInTheDocument();
+  });
+
+  it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
+    setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
+    expect(screen.getByText(/4 von 4 entdeckt/)).toBeInTheDocument();
+    const details = document.querySelector('details');
+    expect(details).toHaveAttribute('open');
+  });
+
+  it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
+    setup(<HandbookApp />, desktopStart());
+    expect(screen.getByText(/2 von 4 entdeckt/)).toBeInTheDocument();
+    expect(document.querySelector('details')).not.toHaveAttribute('open');
+  });
+});
+
+describe('Terminal', () => {
+  it('Historie per Pfeiltaste und Tab-Vervollständigung', async () => {
+    const { user } = setup(<TerminalApp />, atTerminal());
+    const input = screen.getByRole('textbox');
+    await user.type(input, 'help{Enter}');
+    await user.type(input, 'wh');
+    await user.keyboard('{Tab}');
+    expect(input).toHaveValue('whoami');
+    await user.clear(input);
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('help');
+  });
+
+  it('schlägt bei Tippfehlern den richtigen Befehl vor', async () => {
+    const { user } = setup(<TerminalApp />, atTerminal());
+    await user.type(screen.getByRole('textbox'), 'whoamu{Enter}');
+    expect(screen.getByText(/Meintest du „whoami“/)).toBeInTheDocument();
+  });
+
+  it('zeigt im Stil user anklickbare Befehle', async () => {
+    const { user } = setup(<TerminalApp />, atTerminal({ style: 'user' }));
+    await user.click(screen.getByRole('button', { name: 'whoami' }));
+    expect(screen.getByRole('textbox')).toHaveValue('whoami');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(saved().flags).toContain('terminal:whoami');
+  });
+
+  it('zeigt im Stil admin keine Befehls-Knöpfe', () => {
+    setup(<TerminalApp />, atTerminal());
+    expect(screen.queryByRole('button', { name: 'whoami' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Hilfe', () => {
+  it('zeigt drei Hinweise in Reihenfolge, der letzte ist die Lösung', async () => {
+    const { user } = setup(<HintPanel />, missionStart());
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    await user.click(screen.getByRole('button', { name: 'Tipp zeigen' }));
+    await user.click(screen.getByRole('button', { name: 'Nächster Tipp' }));
+    await user.click(screen.getByRole('button', { name: 'Lösung zeigen' }));
+    const items = within(screen.getByRole('dialog', { name: 'Tipps' })).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[2]).toHaveTextContent(/^Lösung:/);
+    expect(saved().puzzle?.level).toBe(3);
+  });
+
+  it('bietet im Stil user nach 60 Sekunden von sich aus Hilfe an, im Stil root nie', () => {
+    vi.useFakeTimers();
+    try {
+      const now = Date.now();
+      const user = missionStart({ style: 'user' });
+      const { unmount } = render(
+        <GameProvider initial={{ ...user, puzzle: { ...user.puzzle!, lastProgressAt: now } }}>
+          <HintPanel />
+        </GameProvider>,
+      );
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      rtlAct(() => vi.advanceTimersByTime(61_000));
+      expect(screen.getByRole('status')).toBeInTheDocument();
+      unmount();
+
+      const root = missionStart({ style: 'root' });
+      render(
+        <GameProvider initial={{ ...root, puzzle: { ...root.puzzle!, lastProgressAt: Date.now() } }}>
+          <HintPanel />
+        </GameProvider>,
+      );
+      rtlAct(() => vi.advanceTimersByTime(600_000));
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('Check und Datenschutz', () => {
+  it('speichert die Antworten des Checks nicht', async () => {
+    let s = afterHack();
+    s = { ...s, overlay: 'check' };
+    const { user } = setup(<Overlays />, s);
+    const dialog = screen.getByRole('dialog');
+    for (const group of within(dialog).getAllByRole('group')) {
+      await user.click(within(group).getByRole('radio', { name: 'Ja' }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Fertig' }));
+    const raw = localStorage.getItem(STORAGE_KEY)!;
+    expect(raw).not.toMatch(/"(ja|nein|yes|no)"/i);
+    expect(JSON.parse(raw).overlay).not.toBe('check');
+  });
+
+  it('der Hackername akzeptiert nur 3–16 erlaubte Zeichen', async () => {
+    const s = { ...phoneStart(), overlay: 'name' as const };
+    const { user } = setup(<Overlays />, s);
+    const input = screen.getByLabelText(/Hackername/);
+    await user.type(input, 'ab{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('3–16');
+    await user.clear(input);
+    await user.type(input, 'Nova-Fuchs{Enter}');
+    expect(saved().name).toBe('Nova-Fuchs');
+  });
+});
+
+describe('root-Challenge', () => {
+  it('ist im Stil root aufgeklappt, lösbar und blockiert die Mission nicht', async () => {
+    const s = afterHack({ style: 'root' });
+    const { user } = setup(<WerkstattApp />, s);
+    const challenge = document.querySelector('details.root-challenge')!;
+    expect(challenge).toHaveAttribute('open');
+    const selects = within(challenge as HTMLElement).getAllByRole('combobox');
+    // Reihenfolge wie angezeigt: 1234, Krümel2014, Passphrase
+    await user.selectOptions(selects[0], '4');
+    await user.selectOptions(selects[1], '6');
+    await user.selectOptions(selects[2], '13');
+    await user.click(within(challenge as HTMLElement).getByRole('button', { name: 'Prüfen' }));
+    expect(screen.getByText(/root-Challenge geschafft/)).toBeInTheDocument();
+    expect(saved().flags).toContain('challenge.root.done');
+    expect(saved().beat).toBe(s.beat);
+  });
+
+  it('ist im Stil admin zugeklappt', () => {
+    setup(<WerkstattApp />, afterHack());
+    expect(document.querySelector('details.root-challenge')).not.toHaveAttribute('open');
+  });
+});
+
+describe('Hack-Effekt', () => {
+  it('zeigt den Glitch nur mit eingeschalteten Effekten, der Text bleibt gleich', () => {
+    const base = { ...missionStart(), overlay: 'hack' as const };
+    const { unmount } = setup(<Overlays />, base);
+    expect(screen.getByText('ZUGANG ERHALTEN')).toHaveClass('glitch');
+    unmount();
+    setup(<Overlays />, { ...base, settings: { ...base.settings, effects: false } });
+    expect(screen.getByText('ZUGANG ERHALTEN')).not.toHaveClass('glitch');
+    expect(screen.getByRole('button', { name: 'Weiter' })).toBeInTheDocument();
+  });
+});

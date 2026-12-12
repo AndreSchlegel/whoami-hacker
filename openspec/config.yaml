@@ -1,0 +1,44 @@
+schema: spec-driven
+
+context: |
+  Language: Deutsch
+  All artifacts must be written in Deutsch.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projekt: "whoami: Hacker" – deutschsprachiges Browser-Lernspiel für 10–16-Jährige ohne Technik-Vorwissen.
+  Spieler:innen werden als White-Hat-Hacker:innen ins Kollektiv NEON aufgenommen und lernen Informatik
+  (Betriebssysteme, Netzwerke, Krypto, Programmieren) sowie gesellschaftliche Technikthemen.
+  Maßgebliche Produktentscheidungen stehen in KONZEPT.md, die Gamedesign-Kritik in REVIEW-GAMEDESIGN.md.
+  Harte Leitplanken:
+  - NEON hackt nur mit Erlaubnis (Testsysteme, Aufträge, Bug-Bounty, Whistleblower:innen); nie Eindringen ohne Auftrag zeigen.
+  - Mentor:in Nyx (~17, geschlechtsneutral) fordert früh dazu auf, Nyx zu überprüfen; kein Grooming-Muster.
+  - Nur PC/Laptop mit Tastatur; kein Touch-Support.
+  - Keine Daten verlassen den Browser: Spielstand nur in localStorage + Export-Code, keine Telemetrie,
+    keine externen Fonts/CDNs/Analytics, kein echtes Sprachmodell.
+  - Eine Hauptstory; Spielstil-Schalter user/admin/root (Textmenge, Hilfen, Erklärtiefe) jederzeit wechselbar,
+    optionale root-Challenges.
+  - Alle Spieltexte ausgelagert (i18n-fähig), Sprache Deutsch, gendergerecht mit Doppelpunkt.
+  - Neon-Cyberpunk-Look, aber WCAG-AA-Kontrast, skalierbare Schrift, abschaltbare Effekte.
+  Tech-Stack: Vite + TypeScript + React, statisches Hosting.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

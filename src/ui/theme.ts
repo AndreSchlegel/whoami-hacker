@@ -1,0 +1,70 @@
+/**
+ * Neon-Theme. Die Farben werden beim Start als CSS-Variablen gesetzt (siehe `applyTheme`).
+ *
+ * Kontrastprüfung (WCAG AA, ≥ 4,5:1 für normalen Text): Alle Paare in `CONTRAST_PAIRS`
+ * werden in `theme.test.ts` automatisch nachgerechnet. Wer Farben ändert, muss den Test grün halten.
+ */
+export const colors = {
+  bg: '#0b0d1a',
+  panel: '#151933',
+  panel2: '#1e2347',
+  border: '#4a5294',
+  text: '#e8ecff',
+  muted: '#b3bbe0',
+  cyan: '#3ef2ff',
+  magenta: '#ff7ad9',
+  lime: '#9dff7a',
+  warn: '#ffd166',
+  danger: '#ff8095',
+  onAccent: '#0b0d1a',
+} as const;
+
+export type ColorName = keyof typeof colors;
+
+/** Text-/Hintergrund-Paare, die im Spiel vorkommen. */
+export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
+  ['text', 'bg'],
+  ['text', 'panel'],
+  ['text', 'panel2'],
+  ['muted', 'bg'],
+  ['muted', 'panel'],
+  ['muted', 'panel2'],
+  ['cyan', 'bg'],
+  ['cyan', 'panel'],
+  ['cyan', 'panel2'],
+  ['magenta', 'panel'],
+  ['magenta', 'panel2'],
+  ['lime', 'panel'],
+  ['lime', 'bg'],
+  ['warn', 'panel'],
+  ['danger', 'panel'],
+  ['onAccent', 'cyan'],
+  ['onAccent', 'magenta'],
+  ['onAccent', 'lime'],
+];
+
+function channel(c: number): number {
+  const s = c / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+export function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const [hi, lo] = la > lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+export function applyTheme(root: HTMLElement = document.documentElement): void {
+  for (const [name, value] of Object.entries(colors)) {
+    root.style.setProperty(`--c-${name}`, value);
+  }
+}

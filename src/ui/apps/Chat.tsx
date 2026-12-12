@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from 'react';
+import { useGame } from '../../engine/GameContext';
+import type { ConvId, PageId } from '../../engine/types';
+import { useT } from '../useT';
+
+/** Öffentliche Profilangaben der Chat-Kontakte (für die Verifikation im Prolog). */
+export const PROFILES: Record<ConvId, { name: string; info: string; code?: string }> = {
+  ayla: { name: 'Ayla', info: 'Aus deiner Klasse' },
+  nyx: { name: 'Nyx', info: 'NEON-Mitglied · 17 Jahre', code: 'NX-7-LUX' },
+  fake: { name: 'Nyx_offiziell', info: 'Neuer Kontakt', code: 'NX-7-LUK' },
+};
+
+const TYPING_MS = { on: 900, off: 250 };
+
+export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageId) => void }) {
+  const { state, act } = useGame();
+  const t = useT();
+  const messages = state.messages.filter((m) => m.conv === conv);
+  const [shown, setShown] = useState(messages.length);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const blocked = state.blocked.includes(conv);
+  const profile = PROFILES[conv];
+
+  // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
+  useEffect(() => {
+    if (shown >= messages.length) return;
+    const id = setTimeout(() => setShown((n) => n + 1), state.settings.effects ? TYPING_MS.on : TYPING_MS.off);
+    return () => clearTimeout(id);
+  }, [shown, messages.length, state.settings.effects]);
+
+  useEffect(() => {
+    act({ type: 'readConv', conv });
+  }, [conv, messages.length, act]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [shown, state.chosen]);
+
+  const typing = shown < messages.length;
+
+  return (
+    <div className="conv">
+      <header className="conv-header">
+        <button className="link-btn" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
+          {profile.name} <span className="muted">· Profil {profileOpen ? '▲' : '▼'}</span>
+        </button>
+        {profileOpen && (
+          <div className="profile-card">
+            <div>{profile.info}</div>
+            {profile.code && (
+              <div>
+                Prüfcode: <strong className="mono">{profile.code}</strong>
+              </div>
+            )}
+          </div>
+        )}
+      </header>
+      <div className="conv-body" aria-live="polite">
+        {messages.slice(0, shown).map((m) => {
+          const chosen = state.chosen[m.id];
+          return (
+            <div key={m.id} className="msg-group">
+              <p className="bubble them">{t(m.textId)}</p>
+              {m.link && (
+                <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
+                  🔗 {t('link.open')}
+                </button>
+              )}
+              {m.choices && !chosen && !blocked && (
+                <div className="choices">
+                  {m.choices.map((c) => (
+                    <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
+                      {t(`choice.${c}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {chosen && <p className="bubble me">{t(`choice.${chosen}`)}</p>}
+            </div>
+          );
+        })}
+        {typing && (
+          <p className="bubble them typing" aria-label={`${profile.name} schreibt`}>
+            <span>●</span>
+            <span>●</span>
+            <span>●</span>
+          </p>
+        )}
+        {blocked && <p className="system-note">🚫 Du hast diesen Kontakt blockiert und gemeldet.</p>}
+        <div ref={endRef} />
+      </div>
+    </div>
+  );
+}
+
+/** Liste von Unterhaltungen (NEON-App auf dem Handy). */
+export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvId) => void }) {
+  const { state } = useGame();
+  return (
+    <ul className="conv-list">
+      {convs.map((c) => (
+        <li key={c}>
+          <button className="conv-item" onClick={() => onOpen(c)}>
+            <strong>{PROFILES[c].name}</strong>
+            {state.unread.includes(c) && <span className="badge">neu</span>}
+            {state.blocked.includes(c) && <span className="muted"> · blockiert</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Chat-App auf dem Laptop: nur Nyx. */
+export function ChatApp() {
+  return <ConvView conv="nyx" />;
+}

@@ -1,0 +1,55 @@
+/** Echte Spielzustände an bestimmten Story-Stellen – für Komponententests. */
+import { BEATS } from '../content/de/story';
+import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
+import type { GameState, Settings } from '../engine/types';
+
+const T = 1_000;
+const real = createReducer(BEATS);
+const go = (s: GameState, ...a: Action[]) => a.reduce(real, s);
+const emit = (event: string): Action => ({ type: 'emit', event, now: T });
+const close: Action = { type: 'closeOverlay', now: T };
+
+function choose(s: GameState, choiceId: string) {
+  const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId) && !s.chosen[m.id]);
+  if (!msg) throw new Error(`Keine offene Antwort ${choiceId}`);
+  return real(s, { type: 'choose', messageId: msg.id, choiceId, now: T });
+}
+
+export function phoneStart(settings: Partial<Settings> = {}): GameState {
+  return real(initialState(), { type: 'newGame', settings: { ...DEFAULT_SETTINGS, ...settings }, now: T });
+}
+
+/** Nyx hat sich gemeldet, die Prüfcode-Frage ist offen. */
+export function atNyx(settings: Partial<Settings> = {}): GameState {
+  let s = phoneStart(settings);
+  s = go(s, emit('browser.visit:neon-home'), emit('puzzle.solved:hidden-word'));
+  return go(s, { type: 'setName', name: 'Nova-Fuchs', now: T });
+}
+
+/** Frisch auf dem Desktop (nach Kodex und Rang Signal). */
+export function desktopStart(settings: Partial<Settings> = {}): GameState {
+  let s = atNyx(settings);
+  s = choose(s, 'fake-block');
+  s = choose(s, 'verify-match');
+  s = go(s, close);
+  s = choose(s, 'kodex-accept');
+  return go(s, close);
+}
+
+/** Auftrag angenommen, Profil offen, noch keine Hinweise. */
+export function missionStart(settings: Partial<Settings> = {}): GameState {
+  return go(desktopStart(settings), emit('mail.action:auftrag'));
+}
+
+/** Nach dem Hack: Werkstatt offen. */
+export function afterHack(settings: Partial<Settings> = {}): GameState {
+  let s = go(missionStart(settings), { type: 'collectClue', id: 'kruemel', now: T });
+  s = go(s, { type: 'attemptPassword', candidate: 'Krümel2014', now: T });
+  return go(s, close);
+}
+
+/** Terminal freigeschaltet, `whoami` steht aus. */
+export function atTerminal(settings: Partial<Settings> = {}): GameState {
+  let s = go(afterHack(settings), emit('workshop.sorted'), emit('workshop.passphrase'), emit('report.sent'));
+  return go(s, close);
+}

@@ -1,0 +1,45 @@
+# Arbeitsweise
+
+So entwickeln mehrere Claude-Sessions und Subagents „whoami: Hacker“ gemeinsam weiter.
+
+## Rollen
+
+| Rolle | Art | Modell / Effort | Auftrag |
+|---|---|---|---|
+| Orchestrator | Session | Opus | Plant, entscheidet, merged. Einzige Rolle mit Commits auf `main` |
+| Game-Designer | Subagent, lesend | Opus, high | Spielfluss, Motivation, Schwierigkeitskurve, Konzept Mission 2 |
+| Didaktik & Jugendschutz | Subagent, lesend | Opus, high | Lernziele, Altersgerechtheit 10–16, Grooming-, Sucht- und Rechtsrisiken (§ 202a StGB), Texte für Eltern |
+| Grafik & UX | Subagent (Prüfung) bzw. Session im Worktree (Umsetzung) | Sonnet, medium | Neon-Look, Lesbarkeit, Barrierefreiheit, Screenshots |
+| Developer | Session im Worktree | Sonnet, high (Architektur: Opus) | Umsetzung beschlossener Changes, Tests zuerst |
+| Code-Reviewer | Subagent, lesend | Opus, high | Diff-Review je Branch: Korrektheit, Einfachheit |
+| Security & Datenschutz | Subagent, lesend | Opus, high | Keine Datenabflüsse, CSP, `npm audit`, keine Geheimnisse, Pages-Workflow mit minimalen Rechten |
+| QA / Playtester | Session, lesend plus Browser | Sonnet, medium | Durchspielen aller Stile, nur Tastatur, Zeitmessung, Fehlerliste |
+| Text & Lektorat | Subagent, lesend | Sonnet, medium | Deutsch, Gendern mit Doppelpunkt, Lesbarkeit für 10-Jährige, Nyx' Ton |
+
+Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und Durchspielen.
+
+## Regeln
+
+- **Nur der Orchestrator entscheidet und merged.** Agents liefern Befunde oder Branches, nie Commits auf `main`.
+- **Lesende Rollen ändern keine Dateien.** Der Orchestrator legt ihren Bericht kurz in `docs/reviews/<datum>-<rolle>.md` ab: Befunde mit Schweregrad, `Datei:Zeile` und Vorschlag.
+- **Schreibende Rollen** arbeiten je in einem eigenen Git-Worktree und Branch (`feat/…`, `fix/…`, `design/…`).
+- **Ein Dateibereich hat zu jeder Zeit genau einen Schreiber** (Tabelle unten).
+- Keine Geheimnisse, Tokens oder persönlichen Daten ins Repo oder in Agent-Briefs.
+- Nichts pushen, veröffentlichen oder bei GitHub anlegen ohne ausdrückliche Zustimmung der Projektverantwortlichen.
+
+## Vom Befund zum Merge
+
+1. Befunde aus Reviews werden zu Tasks mit Priorität **Muss / Soll / Kann** und werden einem Schreiber zugeteilt.
+2. Größere Änderungen laufen als OpenSpec-Change (propose → apply → archive). Kleine Fixes reichen als Branch mit Test.
+3. Vor jedem Merge: `npm test` und `npm run build` grün, Reviewer-Subagent auf dem Diff, bei UI-Änderungen ein kurzer Browser-Check.
+4. Konflikte zwischen Rollen (etwa Design gegen Didaktik) entscheidet der Orchestrator. Grundsatzfragen gehen an die Projektverantwortlichen.
+
+## Wer arbeitet gerade woran
+
+| Rolle | Branch | Dateibereich | Status |
+|---|---|---|---|
+| – | – | – | Erste Prüfrunde (nur lesend) |
+
+## Zwischenstand
+
+- 2026-12-12: Repository angelegt, Pages-Workflow vorbereitet, erste Prüfrunde gestartet.

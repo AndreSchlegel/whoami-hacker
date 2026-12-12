@@ -1,0 +1,242 @@
+import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
+import { clearLocal, exportCode, importCode, loadLocal, saveLocal, STORAGE_KEY } from './persistence';
+import type { Beat, GameState } from './types';
+import { BEATS } from '../content/de/story';
+import { InvalidCodeError } from '../logic/saveCodec';
+
+const T = 1_000;
+
+/** Kleine Test-Story, unabhängig vom echten Inhalt. */
+const TEST_BEATS: Beat[] = [
+  {
+    id: 'a',
+    enter: [
+      { type: 'unlockApp', app: 'mail' },
+      { type: 'message', conv: 'nyx', textId: 'x', choices: ['ok', 'nein'] },
+      { type: 'puzzle', id: 'p' },
+    ],
+    on: { 'choice:nein': [{ type: 'fail' }, { type: 'message', conv: 'nyx', textId: 'retry' }] },
+    until: ['choice:ok', 'clue.collected'],
+  },
+  {
+    id: 'b',
+    enter: [
+      { type: 'unlockCommand', cmd: 'whoami' },
+      { type: 'unlockHandbook', id: 'kodex' },
+      { type: 'unlockPage', page: 'neon-team' },
+      { type: 'addMail', id: 'm' },
+      { type: 'tip', textId: 't' },
+      { type: 'rank', rank: 0 },
+    ],
+    until: ['overlay.closed:rank-0'],
+  },
+  { id: 'c', enter: [{ type: 'scene', scene: 'desktop' }], until: [] },
+];
+
+const reduce = createReducer(TEST_BEATS);
+const run = (s: GameState, ...actions: Action[]) => actions.reduce(reduce, s);
+const start = () => reduce(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+
+describe('Story-Engine', () => {
+  it('betritt beim neuen Spiel den ersten Beat und wendet seine Effekte an', () => {
+    const s = start();
+    expect(s.beat).toBe(0);
+    expect(s.apps).toEqual(['mail']);
+    expect(s.newApps).toEqual(['mail']);
+    expect(s.messages).toHaveLength(1);
+    expect(s.unread).toEqual(['nyx']);
+    expect(s.puzzle?.id).toBe('p');
+  });
+
+  it('schaltet erst weiter, wenn alle Bedingungen erfüllt sind – egal in welcher Reihenfolge', () => {
+    let s = start();
+    s = run(s, { type: 'collectClue', id: 'k', now: T });
+    expect(s.beat).toBe(0);
+    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T });
+    expect(s.beat).toBe(1);
+    expect(s.puzzle).toBeNull();
+  });
+
+  it('reagiert mit `on`-Effekten auf Ereignisse und zählt Fehlversuche', () => {
+    let s = start();
+    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'nein', now: T });
+    expect(s.messages.map((m) => m.textId)).toEqual(['x', 'retry']);
+    expect(s.puzzle?.fails).toBe(1);
+    expect(s.beat).toBe(0);
+  });
+
+  it('lässt jede Antwort nur einmal zu', () => {
+    let s = start();
+    const id = s.messages[0].id;
+    s = run(s, { type: 'choose', messageId: id, choiceId: 'nein', now: T });
+    s = run(s, { type: 'choose', messageId: id, choiceId: 'ok', now: T });
+    expect(s.chosen[id]).toBe('nein');
+  });
+
+  it('wendet alle Effekttypen an', () => {
+    let s = start();
+    s = run(
+      s,
+      { type: 'collectClue', id: 'k', now: T },
+      { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T },
+    );
+    expect(s.commands).toEqual(['whoami']);
+    expect(s.handbook).toEqual(['kodex']);
+    expect(s.newHandbook).toEqual(['kodex']);
+    expect(s.pages).toEqual(['neon-team']);
+    expect(s.mails).toEqual(['m']);
+    expect(s.tip).toBe('t');
+    expect(s.rank).toBe(0);
+    expect(s.overlay).toBe('rank-0');
+    s = run(s, { type: 'closeOverlay', now: T });
+    expect(s.beat).toBe(2);
+    expect(s.scene).toBe('desktop');
+  });
+
+  it('erkennt doppelte Hinweise und wiederholte Passwörter', () => {
+    let s = start();
+    s = run(s, { type: 'collectClue', id: 'k', now: T }, { type: 'collectClue', id: 'k', now: T });
+    expect(s.clues).toEqual(['k']);
+    expect(s.toast).toBe('toast.clue.duplicate');
+    s = run(s, { type: 'attemptPassword', candidate: 'Pizza', now: T }, { type: 'attemptPassword', candidate: 'Pizza', now: T });
+    expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'repeat']);
+    expect(s.puzzle?.fails).toBe(1);
+  });
+
+  it('setzt Hinweisstufen und Angebote', () => {
+    let s = start();
+    s = run(s, { type: 'hintRequest', now: T }, { type: 'hintOffered' }, { type: 'styleSuggested' });
+    expect(s.puzzle).toMatchObject({ level: 1, offeredAtLevel: 1, styleSuggested: true });
+  });
+
+  it('wechselt den Spielstil ohne Fortschrittsverlust', () => {
+    let s = start();
+    s = run(s, { type: 'collectClue', id: 'k', now: T });
+    const before = { ...s };
+    s = run(s, { type: 'setSettings', settings: { style: 'user' } });
+    expect(s.settings.style).toBe('user');
+    expect(s.clues).toEqual(before.clues);
+    expect(s.beat).toBe(before.beat);
+    expect(s.puzzle).toEqual(before.puzzle);
+  });
+
+  it('verwaltet App-, Handbuch-, Chat- und Blockier-Status', () => {
+    let s = start();
+    s = run(s, { type: 'openedApp', app: 'mail' }, { type: 'readConv', conv: 'nyx' }, { type: 'block', conv: 'fake' });
+    expect(s.newApps).toEqual([]);
+    expect(s.unread).toEqual([]);
+    expect(s.blocked).toEqual(['fake']);
+  });
+
+  it('setzt beim Zurücksetzen alles außer den Einstellungen zurück', () => {
+    let s = run(start(), { type: 'setSettings', settings: { fontSize: 'gross' } });
+    s = run(s, { type: 'reset' });
+    expect(s.beat).toBe(-1);
+    expect(s.settings.fontSize).toBe('gross');
+  });
+});
+
+describe('Speichern', () => {
+  it('speichert, lädt und vergleicht den Zustand', () => {
+    const s = run(start(), { type: 'collectClue', id: 'k', now: T });
+    saveLocal(s);
+    expect(loadLocal()).toEqual(s);
+  });
+
+  it('setzt nach dem Laden mitten in der Story korrekt fort', () => {
+    let s = run(start(), { type: 'collectClue', id: 'k', now: T });
+    saveLocal(s);
+    s = loadLocal()!;
+    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T });
+    expect(s.beat).toBe(1);
+  });
+
+  it('ignoriert beschädigte Daten im Speicher', () => {
+    localStorage.setItem(STORAGE_KEY, '{kaputt');
+    expect(loadLocal()).toBeNull();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 99 }));
+    expect(loadLocal()).toBeNull();
+  });
+
+  it('löscht den Spielstand', () => {
+    saveLocal(start());
+    clearLocal();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('exportiert und importiert per Code', () => {
+    const s = run(start(), { type: 'collectClue', id: 'k', now: T });
+    expect(importCode(exportCode(s))).toEqual({ ...s, overlay: null, toast: null });
+  });
+
+  it('lehnt ungültige Codes ab, ohne den Bestand zu verändern', () => {
+    const s = start();
+    saveLocal(s);
+    expect(() => importCode('kaputt.12345678')).toThrow(InvalidCodeError);
+    expect(() => importCode(exportCode(s).slice(0, 20))).toThrow(InvalidCodeError);
+    expect(loadLocal()).toEqual(s);
+  });
+});
+
+describe('Echte Story', () => {
+  const real = createReducer(BEATS);
+  const go = (s: GameState, ...a: Action[]) => a.reduce(real, s);
+  const choose = (s: GameState, choiceId: string) => {
+    const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId) && !s.chosen[m.id]);
+    if (!msg) throw new Error(`Keine offene Antwort ${choiceId}`);
+    return real(s, { type: 'choose', messageId: msg.id, choiceId, now: T });
+  };
+  const emit = (event: string): Action => ({ type: 'emit', event, now: T });
+
+  it('lässt sich von Anfang bis Ende durchspielen', () => {
+    let s = real(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+    s = go(s, emit('browser.visit:neon-home'), emit('puzzle.solved:hidden-word'));
+    expect(s.overlay).toBe('name');
+    s = go(s, { type: 'setName', name: 'Nova-Fuchs', now: T });
+    expect(s.overlay).toBeNull();
+    // Fake zuerst antworten wollen, dann blockieren; Nyx erst falsch, dann richtig verifizieren
+    s = choose(s, 'fake-reply');
+    s = choose(s, 'fake-block');
+    expect(s.blocked).toContain('fake');
+    s = choose(s, 'verify-mismatch');
+    s = choose(s, 'verify-match');
+    expect(s.overlay).toBe('reallife');
+    s = go(s, { type: 'closeOverlay', now: T });
+    s = choose(s, 'kodex-accept');
+    expect(s.rank).toBe(0);
+    s = go(s, { type: 'closeOverlay', now: T });
+    expect(s.scene).toBe('desktop');
+    expect(s.apps).toEqual(expect.arrayContaining(['mail', 'handbook']));
+    s = go(s, emit('mail.action:auftrag'), { type: 'collectClue', id: 'kruemel', now: T });
+    expect(s.apps).toContain('pinnwand');
+    s = go(s, { type: 'attemptPassword', candidate: 'Krümel2024', now: T }, { type: 'attemptPassword', candidate: 'Krümel2014', now: T });
+    expect(s.overlay).toBe('hack');
+    expect(s.handbook).toEqual(expect.arrayContaining(['passwoerter', 'osint']));
+    s = go(s, { type: 'closeOverlay', now: T }, emit('workshop.sorted'), emit('workshop.passphrase'));
+    s = go(s, emit('report.group'));
+    expect(s.beat).toBe(BEATS.findIndex((b) => b.id === 'm10-report'));
+    s = go(s, emit('report.sent'));
+    expect(s.overlay).toBe('check');
+    s = go(s, { type: 'closeOverlay', now: T });
+    expect(s.commands).toEqual(['help', 'whoami', 'clear']);
+    s = go(s, emit('terminal:whoami'));
+    expect(s.rank).toBe(1);
+    s = go(s, { type: 'closeOverlay', now: T });
+    expect(s.overlay).toBe('export');
+    s = go(s, { type: 'closeOverlay', now: T });
+    expect(s.overlay).toBe('end');
+    expect(BEATS[s.beat].id).toBe('ende');
+  });
+
+  it('verwendet nur Texte und Hinweise, die es gibt', async () => {
+    const { TEXTS, HINTS } = await import('../content/de/texts');
+    for (const beat of BEATS) {
+      const effects = [...beat.enter, ...Object.values(beat.on ?? {}).flat()];
+      for (const e of effects) {
+        if (e.type === 'message' || e.type === 'tip') expect(TEXTS[e.textId], e.textId).toBeDefined();
+        if (e.type === 'message') for (const c of e.choices ?? []) expect(TEXTS[`choice.${c}`], c).toBeDefined();
+        if (e.type === 'puzzle') expect(HINTS[e.id], e.id).toBeDefined();
+      }
+    }
+  });
+});
