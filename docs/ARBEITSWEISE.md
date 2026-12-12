@@ -38,8 +38,9 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| – | – | – | Erste Prüfrunde (nur lesend) |
+| – | – | – | Erste Prüfrunde abgeschlossen; Umsetzung wartet auf Entscheidungen E1–E8 |
 
 ## Zwischenstand
 
-- 2026-12-12: Repository angelegt, Pages-Workflow vorbereitet, erste Prüfrunde gestartet.
+- 2026-12-12: Repository angelegt, Pages-Workflow vorbereitet (Rechte je Job, Actions per SHA gepinnt).
+- 2026-12-12: Erste Prüfrunde mit sieben Rollen abgeschlossen, siehe [reviews/2026-12-12-uebersicht.md](reviews/2026-12-12-uebersicht.md). GitHub-Repo noch nicht angelegt (Freigabe ausstehend).
