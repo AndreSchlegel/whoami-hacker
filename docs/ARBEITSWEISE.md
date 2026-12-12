@@ -32,7 +32,8 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 1. Befunde aus Reviews werden zu Tasks mit Priorität **Muss / Soll / Kann** und werden einem Schreiber zugeteilt.
 2. Größere Änderungen laufen als OpenSpec-Change (propose → apply → archive). Kleine Fixes reichen als Branch mit Test.
 3. Vor jedem Merge: `npm test` und `npm run build` grün, Reviewer-Subagent auf dem Diff, bei UI-Änderungen ein kurzer Browser-Check.
-4. Konflikte zwischen Rollen (etwa Design gegen Didaktik) entscheidet der Orchestrator. Grundsatzfragen gehen an die Projektverantwortlichen.
+4. Nach grünem Review, grünen Tests/Build und Browser-Check merged der Orchestrator selbstständig und startet die nächsten geplanten Pakete, ohne nachzufragen. Gefragt wird nur bei echten Entscheidungen (Inhalt, Gestaltung, Grundsätze) und bei Außenwirkung (GitHub, Push, Veröffentlichung).
+5. Konflikte zwischen Rollen (etwa Design gegen Didaktik) entscheidet der Orchestrator. Grundsatzfragen gehen an die Projektverantwortlichen.
 
 ## Wer arbeitet gerade woran
 
