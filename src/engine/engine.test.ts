@@ -1,3 +1,4 @@
+import { LIMITS } from './limits';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
 import type { Beat, ChoiceId, GameState } from './types';
 import { BEATS } from '../content/de/story';
@@ -101,10 +102,26 @@ describe('Story-Engine', () => {
     expect(s.puzzle?.fails).toBe(1);
   });
 
+  it('hält Platz für den Stilwechsel-Merker, auch wenn die Flags voll sind', () => {
+    let s = start();
+    const fill = Array.from({ length: LIMITS.items }, (_, i) => `x${i}`);
+    s = run({ ...s, flags: fill }, { type: 'emit', event: 'neu', now: T });
+    // Gewöhnliche Ereignisse füllen die Liste nie ganz auf …
+    expect(s.flags.length).toBeLessThanOrEqual(LIMITS.items);
+    s = run({ ...s, flags: fill.slice(0, LIMITS.items - 3) }, { type: 'emit', event: 'neu', now: T });
+    expect(s.flags).not.toContain('neu');
+    // … sodass der Merker immer hineinpasst.
+    s = run(s, { type: 'styleSuggested' });
+    expect(s.flags).toContain('style.suggested:admin');
+    expect(s.flags.length).toBeLessThanOrEqual(LIMITS.items);
+  });
+
   it('setzt Hinweisstufen und Angebote', () => {
     let s = start();
     s = run(s, { type: 'hintRequest', now: T }, { type: 'hintOffered' }, { type: 'styleSuggested' });
     expect(s.puzzle).toMatchObject({ level: 1, offeredAtLevel: 1, styleSuggested: true });
+    // Einmalig über den ganzen Spielstand: das Angebot merkt sich der Stand, nicht nur das Rätsel.
+    expect(s.flags).toContain('style.suggested:admin');
   });
 
   it('wechselt den Spielstil ohne Fortschrittsverlust', () => {
@@ -184,11 +201,12 @@ describe('Echte Story', () => {
     expect(s.commands).toEqual(['help', 'whoami', 'clear']);
     s = go(s, emit('terminal:whoami'));
     expect(s.rank).toBe(1);
+    expect(s.overlay).toBe('rank-1');
     s = go(s, { type: 'closeOverlay', now: T });
-    expect(s.overlay).toBe('export');
-    s = go(s, { type: 'closeOverlay', now: T });
-    expect(s.overlay).toBe('end');
-    expect(BEATS[s.beat].id).toBe('ende');
+    // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken.
+    expect(s.overlay).toBeNull();
+    expect(BEATS[s.beat].id).toBe('m13-spark');
+    expect(BEATS.at(-1)!.id).toBe('m13-spark');
   });
 
   it('verwendet nur Texte und Hinweise, die es gibt', async () => {

@@ -14,8 +14,8 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 - [ ] 2.3 Reducer-Aktionen für das Terminal-Ergebnis auf dem fremden Rechner (neuer `cwd`, `killed` ergänzen) umsetzen, mit Grenzen aus `limits.ts`; Prüfung: Unit-Tests für Wechsel, Kill, Grenzwerte
 - [ ] 2.4 `message.from` durchreichen und im Spielstand speichern; Prüfung: Unit-Test, dass Absender:in nach Speichern und Laden erhalten bleibt
 - [ ] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
-- [ ] 2.6 Spielstand v5: Migration v4→v5 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: Fixture `fixtures/saveV4.ts` (Ende Mission 1, mit und ohne `report.group`) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
-- [ ] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand mit `overlay.closed:end` in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
+- [ ] 2.6 Spielstand v6: Migration v5→v6 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV5.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
+- [ ] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand nach dem Abschluss-Overlay von Mission 1 (`overlay.closed:rank-1` im Beat `m13-spark`) in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
 - [ ] 2.8 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
 
 ## 3. Logik (`src/logic`)
@@ -60,7 +60,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 6. Integration
 
-- [ ] 6.1 Durchspiel-Test von Mission 2 je Stil (user, admin, root) auf Basis des v4-Fixtures vom Ende von Mission 1, mit Stilwechsel mitten im Prozess-Rätsel; Prüfung: Test endet auf Rang Glow und Abschluss-Overlay
+- [ ] 6.1 Durchspiel-Test von Mission 2 je Stil (user, admin, root) auf Basis des v5-Fixtures vom Ende von Mission 1, mit Stilwechsel mitten im Prozess-Rätsel; Prüfung: Test endet auf Rang Glow und Abschluss-Overlay
 - [ ] 6.2 Netzwerk- und Speicherprüfung: Mission 2 stellt keine Netzwerkanfragen, Export-Code enthält keine Dateitexte und keine Check-Antworten; Prüfung: bestehender Netzwerk-Test erweitert, Inhaltsprüfung des Export-Codes
 - [ ] 6.3 Manueller Durchlauf im Browser in allen drei Stilen mit Zeitmessung je Beat, Ergebnis in `docs/playtest.md` notieren; Prüfung: Notiz mit Zeiten liegt vor, Stil admin ≤ 30 Min.
 

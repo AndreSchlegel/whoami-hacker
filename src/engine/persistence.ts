@@ -187,6 +187,19 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   },
   // v3 → v4: Terminal-Verlauf kommt dazu (fehlt er, setzt `normalize` den Anfangswert).
   3: (raw) => ({ ...raw, version: 4 }),
+  // v4 → v5: Das Ende von Mission 1 ist ein einziges Abschluss-Overlay. Die Beats `m13-export` und `ende`
+  // und die Overlays `export` und `end` entfallen; wer dort stand, landet im Abschluss (`m13-spark`, `rank-1`).
+  4: (raw) => {
+    const { beatId, overlay, ...rest } = raw;
+    const entfallen = overlay === 'export' || overlay === 'end';
+    return {
+      ...rest,
+      version: 5,
+      beatId: beatId === 'm13-export' || beatId === 'ende' ? 'm13-spark' : beatId,
+      // Hatte jemand ein altes Overlay offen, erscheint der Abschluss (mit Export-Code) noch einmal.
+      overlay: entfallen ? 'rank-1' : overlay,
+    };
+  },
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */

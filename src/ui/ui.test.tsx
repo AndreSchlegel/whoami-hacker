@@ -20,7 +20,7 @@ import { PinnwandApp } from './apps/Pinnwand';
 import { TerminalApp } from './apps/Terminal';
 import { WerkstattApp } from './apps/Werkstatt';
 import { PageView } from './apps/pages';
-import { afterHack, atNyx, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
+import { afterHack, atAbschluss, atNyx, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 
 function setup(ui: ReactNode, state?: GameState) {
   const user = userEvent.setup();
@@ -557,5 +557,74 @@ describe('Fokus und Tastatur', () => {
     await user.click(screen.getByRole('button', { name: /Hilfe/ }));
     await user.click(screen.getByRole('button', { name: 'Tipps schließen' }));
     expect(screen.getByRole('button', { name: /Hilfe/ })).toHaveFocus();
+  });
+});
+
+describe('Abschluss von Mission 1 (ein Overlay)', () => {
+  it('zeigt Rang, Freischaltungen, Export-Code und Pause in einem Fenster', async () => {
+    setup(<Overlays />, atAbschluss());
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Mission 1 geschafft/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Spark')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Das Terminal mit den Befehlen/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Spielstand sichern/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/keinen Countdown/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Countdown bis/)).toBeNull();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Zum Laptop zurück' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('Stilwechsel admin → user', () => {
+  const festgefahren = (flags: string[] = []): GameState => {
+    const s = missionStart({ style: 'admin' });
+    return { ...s, flags: [...s.flags, ...flags], puzzle: { ...s.puzzle!, totalFails: 5, fails: 0, lastProgressAt: Date.now() } };
+  };
+
+  it('bietet nach 5 Fehlversuchen an und wechselt auf Wunsch zu user', async () => {
+    const { user } = setup(<HintPanel />, festgefahren());
+    expect(await screen.findByText(/Vorliebe, keine Prüfung/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /zu „user“ wechseln/ }));
+    expect(saved().settings.style).toBe('user');
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+  });
+
+  it('lässt sich ablehnen, ohne den Stil zu ändern', async () => {
+    const { user } = setup(<HintPanel />, festgefahren());
+    await screen.findByText(/Vorliebe, keine Prüfung/);
+    await user.click(screen.getByRole('button', { name: 'Nein, ich bleib dran' }));
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+  });
+
+  it('zeigt das Angebot nach drei Hinweisen auch im offenen Panel und behält es bis zur Antwort', async () => {
+    const s = missionStart({ style: 'admin' });
+    const { user } = setup(<HintPanel />, { ...s, puzzle: { ...s.puzzle!, lastProgressAt: Date.now() } });
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    await user.click(screen.getByRole('button', { name: 'Tipp zeigen' }));
+    await user.click(screen.getByRole('button', { name: 'Nächster Tipp' }));
+    await user.click(screen.getByRole('button', { name: 'Lösung zeigen' }));
+    expect(await screen.findByText(/Vorliebe, keine Prüfung/)).toBeInTheDocument();
+    // Panel schließen und wieder öffnen beantwortet das Angebot nicht.
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    expect(screen.getByText(/Vorliebe, keine Prüfung/)).toBeInTheDocument();
+    expect(saved().flags).not.toContain('style.suggested:admin');
+    await user.click(screen.getByRole('button', { name: 'Nein, ich bleib dran' }));
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+    expect(saved().flags).toContain('style.suggested:admin');
+  });
+
+  it('wertet Escape als Absage und fragt danach nicht mehr', async () => {
+    const { user } = setup(<HintPanel />, festgefahren());
+    await screen.findByText(/Vorliebe, keine Prüfung/);
+    await user.tab();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
+    expect(saved().flags).toContain('style.suggested:admin');
+  });
+
+  it('bietet nicht erneut an, wenn es schon gemacht wurde', async () => {
+    setup(<HintPanel />, festgefahren(['style.suggested:admin']));
+    await new Promise((r) => setTimeout(r, 1200));
+    expect(screen.queryByText(/Vorliebe, keine Prüfung/)).toBeNull();
   });
 });

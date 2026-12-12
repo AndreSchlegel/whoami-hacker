@@ -22,11 +22,11 @@ Das Spiel MUST NOT Spielstände, Eingaben oder Nutzungsdaten an einen Server üb
 - **THEN** stellt das Spiel keine Netzwerkanfragen außer an den eigenen Ursprung für statische Dateien
 
 ### Requirement: Export-Code
-Das Spiel SHALL den Spielstand als kopierbaren Export-Code anbieten. Es MUST am Ende jeder Mission aktiv darauf hinweisen und den Code jederzeit in den Einstellungen verfügbar machen.
+Das Spiel SHALL den Spielstand als kopierbaren Export-Code anbieten. Es MUST am Ende jeder Mission aktiv darauf hinweisen, und zwar im Abschluss-Overlay der Mission, und den Code jederzeit in den Einstellungen verfügbar machen.
 
 #### Scenario: Hinweis am Missionsende
-- **WHEN** eine Spieler:in Mission 1 abschließt
-- **THEN** zeigt das Spiel den Export-Code mit dem Hinweis, ihn aufzubewahren, falls der Browser-Speicher gelöscht wird
+- **WHEN** eine Spieler:in eine Mission abschließt
+- **THEN** zeigt das Abschluss-Overlay den Export-Code mit dem Hinweis, ihn aufzubewahren, falls der Browser-Speicher gelöscht wird
 
 ### Requirement: Import-Code
 Das Spiel SHALL einen Spielstand aus einem Export-Code wiederherstellen. Ungültige oder beschädigte Codes MUST mit einer verständlichen Meldung abgelehnt werden, ohne den aktuellen Spielstand zu verändern.
@@ -46,3 +46,18 @@ Das Spiel SHALL das Löschen des lokalen Spielstands nach einer Bestätigung erm
 #### Scenario: Neu anfangen
 - **WHEN** eine Spieler:in „Spielstand löschen“ wählt und bestätigt
 - **THEN** sind alle lokal gespeicherten Spieldaten entfernt und das Startmenü bietet nur „Neues Spiel“ und „Code laden“ an
+
+### Requirement: Migration beim Straffen des Missionsendes
+Das Spiel SHALL Spielstände, die in entfallenen Beats oder Overlays des alten Missionsendes stehen, beim Laden und Importieren auf den Abschluss abbilden, ohne den Stand abzulehnen. Ältere Versionen MUST über die Migrationskette ebenfalls dorthin gelangen.
+
+#### Scenario: Stand im alten Export-Overlay
+- **WHEN** ein Stand der Version 4 mit offenem Export-Overlay geladen wird
+- **THEN** zeigt das Spiel das Abschluss-Overlay, und Schließen führt in den Endzustand
+
+#### Scenario: Stand im alten Ende mit offenem Overlay
+- **WHEN** ein Stand der Version 4 im Beat `ende` mit offenem Ende-Overlay geladen wird
+- **THEN** zeigt das Spiel das Abschluss-Overlay einmal (mit Export-Code), und Schließen führt in den Endzustand
+
+#### Scenario: Stand im alten Ende ohne Overlay
+- **WHEN** ein Stand der Version 4 im Beat `ende` ohne offenes Overlay geladen wird
+- **THEN** wird er ohne Overlay im letzten Beat von Mission 1 geladen
