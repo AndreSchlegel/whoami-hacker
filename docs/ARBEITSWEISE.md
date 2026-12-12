@@ -40,9 +40,10 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 |---|---|---|---|
 | Developer A (Engine) | `feat/persistenz-basis` | `src/engine/**`, `src/main.tsx`, `src/test/states.ts`, `src/ui/ErrorBoundary.tsx` | M1, M2 in Arbeit |
 | UX | `design/desktop-fokus` | `src/ui/**` (ohne ErrorBoundary), `src/ui/styles.css` | M3 in Arbeit |
-| Developer B (Inhalte) | – | `src/content/de/**`, `src/logic/password.ts` | wartet auf E1–E5 |
+| Developer B (Inhalte) | – | `src/content/de/**`, `src/logic/password.ts` | Entscheidungen liegen vor (`docs/ENTSCHEIDUNGEN.md`), Start nach Freigabe |
 
 ## Zwischenstand
 
 - 2026-12-12: Repository angelegt, Pages-Workflow vorbereitet (Rechte je Job, Actions per SHA gepinnt).
 - 2026-12-12: Erste Prüfrunde mit sieben Rollen abgeschlossen, siehe [reviews/2026-12-12-uebersicht.md](reviews/2026-12-12-uebersicht.md). GitHub-Repo noch nicht angelegt (Freigabe ausstehend).
+- 2026-12-12: Entscheidungen E1–E8 per Interview geklärt, siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).

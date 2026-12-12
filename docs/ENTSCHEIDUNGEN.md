@@ -1,0 +1,49 @@
+# Entscheidungen zu den Fragen E1–E8 (2026-12-12)
+
+Quelle: Interview mit der Projektverantwortlichen bzw. dem Projektverantwortlichen. Alle Entscheidungen folgten der jeweils empfohlenen Option. Die Begründungen stammen aus den Optionsbeschreibungen, die bestätigt wurden. Eigene Freitext-Begründungen gab es nicht. Nichts ist offen. Nummerierung nach `docs/reviews/2026-12-12-uebersicht.md`.
+
+## E1 Fiktionshinweis: **Ja, ausdrücklich**
+- Begründung: schützt vor Nachahmer:innen, der Immersionsverlust ist akzeptiert.
+- Umsetzung: Im Overlay „Im echten Leben“ (`Overlays.tsx`) und auf der Erwachsenenseite steht: „NEON und Nyx gibt es nur in diesem Spiel. Schreibt dich jemand so an, ist das ein Fake: blockieren und einer erwachsenen Person zeigen.“ (Entwurf Didaktik-Review G3.) Zuständig: Inhalte (`src/content/de`), Erwachsenenseite.
+
+## E2 Kodex-Punkt zu Eltern: **Ja, als Kodex-Punkt 5**
+- Begründung: bricht das Muster „geheime Gruppe“ am deutlichsten.
+- Umsetzung: Kodex wird 5 statt 4 Punkte. Punkt 5: „Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.“ Zusätzlich ein Nyx-Satz im Dialog (`nyx.kodex.*`). Betroffen: Kodex-Texte, Kodex-Overlay, Handbuch, Spec/KONZEPT.md (Kodex-Zahl) und alle Stellen mit „4 Regeln“ oder „vier Punkte“.
+
+## E3 Laptop-Übergabe: **„NEON schaltet deinen Übungs-Laptop frei“**
+- Begründung: Geschenk plus Kanalwechsel ist ein Grooming-Muster.
+- Umsetzung: `texts.ts:52` und `story.ts:188` umformulieren. Nyx schenkt nichts, der Kodex schaltet den Desktop frei. Betroffen: Inhalte Prolog-Ende, Overlay-Texte.
+
+## E4 Altersempfehlung: **Ab 10, die ersten Minuten begleitet**
+- Begründung: passt zur Zielgruppe 10–16. Eine abschließende Prüfung folgt im Playtest mit 10-Jährigen (Lesezeit, Rechnung 2024 − 10).
+- Umsetzung: Startseite, Erwachsenenseite und Handbuch nennen „ab 10, der Einstieg (Prolog) gemeinsam mit einer erwachsenen Person“. Das Playtest-Ergebnis bleibt als Revisionspunkt.
+
+## E5 Ethik-Wahlen: **Kleine bleibende Folgen, kein Fehlversuch**
+- Begründung: Ethik soll als Haltung wirken, nicht als Quiz mit Raten bis zur richtigen Antwort.
+- Umsetzung (laut Game-Design-Review B-S3):
+  - Ethik-Wahlen lösen kein `fail` mehr aus (`story.ts:44-46`, `:144`) und zählen nicht für den Stilwechselvorschlag.
+  - Nyx erklärt in Chat-Optik statt mit „✖“ (`Bericht.tsx:86`).
+  - Im Bericht statt der offensichtlich falschen Option eine verlockende („Mika direkt anschreiben“ als Beispiel).
+  - Die Wahl wird als Flag gespeichert; Nyx erinnert sich in Mission 2 mit einer Zeile.
+  - Kein Zweig, kein Game Over, keine Punkte.
+- Zuständigkeit: Inhalte `src/content/de` plus kleine Engine-Änderung (Flag, kein `fail`).
+
+## E6 Mission 2: **Schul-AG mit erwachsener Auftraggeberin, Task-Manager-Transfer erlaubt**
+- Rahmen: Auftrag der Leitung der Schülerzeitungs-AG (erwachsen, z. B. Frau Demir) über NEON/Nyx. Thema „Gratis-Skin-Generator“ als Schadsoftware, sachlich, ohne echte Marken oder Spieletitel. Erlaubnis-Block mit Scope und Grenzen („nichts löschen ohne Rücksprache“, private Ordner nur mit Zustimmung). Skizze: `docs/reviews/2026-12-12-gamedesign.md`, Abschnitt 4.
+- Transfer: Der freiwillige „Check für dich“ darf auffordern, am eigenen Gerät den Task-Manager zu öffnen („Nur ansehen, nichts beenden. Kennst du nicht alles? Frag eine erwachsene Person.“). Nichts wird gespeichert.
+- Hinweis: F4 (Thema) und F5 (Transfer) des Game-Design-Reviews sind damit ebenfalls bejaht.
+
+## E7 `Kruemel2014`: **Ja, als richtig akzeptieren**
+- Begründung: barrierearm, kein Kind ohne „ü“-Taste soll hängen bleiben (Chromebooks).
+- Umsetzung: `src/logic/password.ts` (Normalisierung bzw. Treffer), Tests in `src/logic/logic.test.ts`. Hinweistexte `pw.near-ue` und H3 (`texts.ts:107`, `:149`) passen sich an: die Schreibweise „Krümel“ mit ü bleibt als Hinweis, dass der Name mit ü geschrieben wird. Zusätzlich greifen B-M1-Regeln für Leerzeichen und Zusätze (`near-space`, `near-extra`). Zuständig: Developer A (Logik) plus Inhalte.
+
+## E8 Alter der Figuren: **Altersangaben weglassen**
+- Begründung: entschärft das Muster „Älterer wirbt Kind an“.
+- Umsetzung: Keine Zahlen auf der Teamseite (`pages.tsx:97-102`, `texts.ts:25-27`, `Chat.tsx:9`). Nyx sagt „bin selbst noch Schüler:in“. Kiwi wird intern unter 18 gesetzt (Konzept anpassen). Auch Raptor (Mission 2) ohne Altersangabe.
+
+## Zusatz: Login-Versuche (Review R6): **Nur als Kategorie/Code, kein Klartext**
+- Fotobox-Login-Versuche werden nicht mehr im Klartext in `state.attempts`, `localStorage` und im Export-Code gespeichert, sondern nur als Kategorie bzw. Code. Die Wiederholungserkennung bleibt erhalten. Unter dem Login-Feld steht der Hinweis „Nur für Mikas Testkonto – gib hier nie eigene Passwörter ein.“
+- Betroffen: `reducer.ts`, `password.ts`, `persistence.ts`, `pages.tsx:221-234` (Developer A) plus ein Hinweistext.
+
+## Offen
+Nichts. Nicht gefragt (weiter laut Review offen): Domain `neon-kollektiv.net` (Didaktik-E3 / G4: selbst registrieren oder `.example`), Rang-Plan (F6), zweite NEON-Figur (F9), Stilnamen (F10), Reihenfolge Bericht vor Werkstatt (F8), Rolle von root (F1).
