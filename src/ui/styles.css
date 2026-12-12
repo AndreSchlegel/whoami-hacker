@@ -347,8 +347,10 @@ a.btn { display: inline-block; text-decoration: none; }
 .notification.attn, .notification.tip-target { animation: drop 0.4s ease-out, attn-pulse 1.4s ease-in-out 0.4s 3; }
 /* In Listen mit Scrollbereich liegt der Rahmen innen, damit er nicht abgeschnitten wird. */
 .mail-item.attn, .bubble.attn { outline-offset: -3px; }
-/* Nur sichtbarer Fokus (Tastatur) beendet den Puls: Die erste Benachrichtigung bekommt den Fokus per Programm und soll trotzdem pulsieren. */
-.attn:hover, .attn:focus-visible, .tip-target:hover, .tip-target:focus-visible { animation: none; }
+/* Mauszeiger und echter Tastaturfokus beenden den Puls. Programmatischer Fokus (z. B. auf der ersten Benachrichtigung)
+   setzt `attn-keep` (focusWithPulse in focus.ts): Der Puls läuft weiter, bis eine echte Eingabe kommt. */
+.attn:hover, .tip-target:hover { animation: none; }
+.attn:focus-visible:not(.attn-keep), .tip-target:focus-visible:not(.attn-keep) { animation: none; }
 .attn:focus-visible, .tip-target:focus-visible { outline-color: var(--c-warn); }
 .no-effects .attn, .no-effects .tip-target { animation: none !important; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {

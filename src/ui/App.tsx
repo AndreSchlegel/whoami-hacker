@@ -14,6 +14,7 @@ import { SmallScreenNotice } from './SmallScreenNotice';
 import { Feedback } from './Feedback';
 import { ui } from '../logic/text';
 import { SeenProvider, createSeenStore } from './useSeen';
+import { focusWithPulse } from './focus';
 
 /** Ablauf: start → setup → game; Direkteinstieg: start → select → setup → intro (Kodex, Name) → game. */
 type Screen = 'start' | 'select' | 'setup' | 'intro' | 'game';
@@ -65,7 +66,8 @@ export function App() {
       scene.setAttribute('tabindex', '-1');
       // Am Handy ist die Benachrichtigung das erste Ziel: Der Fokus liegt direkt darauf statt davor.
       const first = scene.matches('.game') ? scene.querySelector<HTMLElement>('.notification') : null;
-      (first ?? scene).focus({ preventScroll: true });
+      if (first) focusWithPulse(first);
+      else scene.focus({ preventScroll: true });
     }
   }, [screen, state.scene]);
 

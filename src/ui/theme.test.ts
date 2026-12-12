@@ -73,9 +73,12 @@ describe('Stilregeln der Hervorhebung (kein Dauerblinken)', () => {
     expect(reduced?.[1]).toMatch(/box-shadow:\s*none/);
   });
 
-  it('Fokus und Mauszeiger beenden die Animation', () => {
-    const stop = highlight.find(([sel]) => sel.includes('.attn:hover') && sel.includes('.attn:focus-visible'));
-    expect(stop?.[1]).toMatch(/animation:\s*none/);
+  it('Mauszeiger und echter Tastaturfokus beenden die Animation, programmatischer Fokus (attn-keep) nicht', () => {
+    const hover = highlight.find(([sel]) => sel.split(',').map((x) => x.trim()).includes('.attn:hover'));
+    expect(hover?.[1]).toMatch(/animation:\s*none/);
+    const focus = highlight.find(([sel, body]) => sel.includes(':focus-visible') && /animation:\s*none/.test(body));
+    expect(focus?.[0]).toMatch(/\.attn:focus-visible:not\(\.attn-keep\)/);
+    expect(highlight.some(([sel, body]) => /\.attn:focus(?!-visible)/.test(sel) && /animation:\s*none/.test(body))).toBe(false);
   });
 
   it('Rahmen: 3px outline in --c-attn', () => {

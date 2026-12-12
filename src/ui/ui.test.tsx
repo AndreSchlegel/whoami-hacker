@@ -296,6 +296,34 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
     expect(note).toHaveFocus();
   });
 
+  it('p2-phone: Die Benachrichtigung ist das einzige auffällige Ziel, die Icons bleiben „neu“ im Namen', async () => {
+    setup(<Phone />, phoneStart());
+    const note = screen.getByRole('button', { name: /Nachricht von Ayla öffnen/ });
+    expect(document.querySelectorAll('.attn')).toHaveLength(1);
+    expect(note).toHaveClass('attn');
+    const icon = screen.getByRole('button', { name: /^Nachrichten/ });
+    expect(icon).not.toHaveClass('attn');
+    expect(icon).toHaveAccessibleName(/neu/);
+  });
+
+  it('ohne Benachrichtigung tragen neue Icons am Smartphone wieder den Rahmen', () => {
+    setup(<Phone />, { ...phoneStart(), unread: [] });
+    expect(screen.getByRole('button', { name: /^Nachrichten/ })).toHaveClass('attn');
+  });
+
+  it('der programmatische Fokus hält den Puls (attn-keep), echte Eingaben beenden das', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Neues Spiel' }));
+    // Tastatur: Enter auf „Los geht’s“.
+    screen.getByRole('button', { name: /Los geht/ }).focus();
+    await user.keyboard('{Enter}');
+    const note = await screen.findByRole('button', { name: /Nachricht von Ayla öffnen/ });
+    expect(note).toHaveFocus();
+    expect(note).toHaveClass('attn-keep');
+    await user.keyboard('{Shift}');
+    expect(note).not.toHaveClass('attn-keep');
+  });
+
   it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
     const s = missionStart();
     const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'] });

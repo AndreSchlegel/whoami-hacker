@@ -51,3 +51,22 @@ export function useFocusRescue(ref: RefObject<HTMLElement | null>) {
     };
   }, [ref]);
 }
+
+/**
+ * Fokus per Programm, ohne den Hervorhebungs-Puls zu beenden (attention-highlight): `focusVisible: false`, wo der
+ * Browser es kennt; sonst hält die Klasse `attn-keep` den Puls auch unter `:focus-visible`. Die erste echte Eingabe
+ * (Taste, Zeiger) oder das Verlassen des Elements entfernt sie wieder.
+ */
+export function focusWithPulse(el: HTMLElement): void {
+  el.classList.add('attn-keep');
+  const release = () => {
+    el.classList.remove('attn-keep');
+    document.removeEventListener('keydown', release, true);
+    document.removeEventListener('pointerdown', release, true);
+    el.removeEventListener('blur', release);
+  };
+  document.addEventListener('keydown', release, true);
+  document.addEventListener('pointerdown', release, true);
+  el.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+  el.addEventListener('blur', release);
+}
