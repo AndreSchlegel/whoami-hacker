@@ -1,15 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
+import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 
 export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
-  const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm'>('none');
+  const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia'>('none');
+  const encButton = useRef<HTMLButtonElement>(null);
+  const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
+  useEffect(() => {
+    if (backFromEncyclopedia && panel === 'none') encButton.current?.focus();
+  }, [backFromEncyclopedia, panel]);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +35,18 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       setLoading(false);
     }
   };
+
+  // Lexikon als Vollbild-Ansicht: ohne Spielstand, legt nichts an und ändert nichts.
+  if (panel === 'encyclopedia') {
+    return (
+      <EncyclopediaScreen
+        onBack={() => {
+          setBackFromEncyclopedia(true);
+          setPanel('none');
+        }}
+      />
+    );
+  }
 
   return (
     <section className="start">
@@ -56,6 +74,16 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
         </button>
         <button className="btn" onClick={() => setPanel('code')}>
           {ui('start.loadCode')}
+        </button>
+        <button
+          ref={encButton}
+          className="btn"
+          onClick={() => {
+            setBackFromEncyclopedia(false);
+            setPanel('encyclopedia');
+          }}
+        >
+          {ui('enc.start')}
         </button>
         <button className="btn link" onClick={() => setPanel('adults')}>
           {ui('start.adults')}
@@ -125,6 +153,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
               <li key={x}>{x}</li>
             ))}
           </ul>
+          <p>{ui('enc.adultsNote')}</p>
           <h3>{ADULTS.help.title}</h3>
           <p>{ADULTS.help.text}</p>
           <h3>{ADULTS.legal.title}</h3>

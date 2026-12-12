@@ -1,0 +1,35 @@
+import type { EncyclopediaArticle } from './types';
+
+/** Lexikon-Artikel „Terminal und Kommandozeile“ (Entwurf: openspec/changes/add-enzyklopaedie/inhalte/terminal.md). */
+export const terminal: EncyclopediaArticle = {
+  id: 'terminal',
+  title: 'Terminal und Kommandozeile',
+  block: 'system',
+  keywords: ['Terminal', 'Kommandozeile', 'Konsole', 'Shell', 'Befehl', 'Eingabeaufforderung', 'Prompt'],
+  core: 'Im Terminal sprichst du mit dem Computer in kurzen Befehlen statt mit Klicks.',
+  short:
+    'Die meisten Menschen bedienen Computer mit Maus, Fingern und bunten Symbolen. Es geht aber auch mit Text. Dafür gibt es das Terminal, auch Kommandozeile oder Konsole genannt. Dort tippst du einen Befehl und drückst Enter. Der Computer antwortet ebenfalls mit Text. Vor deiner Eingabe steht der Prompt. Er zeigt oft, wer du bist und in welchem Ordner du gerade bist. Der Befehl whoami heißt zum Beispiel „Wer bin ich?“. Der Computer antwortet dann mit deinem Benutzernamen. Fachleute mögen das Terminal, weil es schnell ist. Viele Aufgaben lassen sich damit genau beschreiben und wiederholen. Keine Sorge: Ein Tippfehler macht nichts kaputt. Meist sagt der Computer nur, dass er den Befehl nicht kennt.',
+  deep:
+    'Das Programm, das deine Befehle liest und ausführt, heißt Shell. Bekannte Shells sind Bash und Zsh auf Linux und macOS sowie PowerShell auf Windows. Ein Befehl hat oft einen Namen und dahinter Zusatzangaben, die Argumente. Zum Beispiel pwd („print working directory“) zeigt den Ordner, in dem du gerade bist.\n\nFrüher gab es nur Text auf dem Bildschirm. Fenster und Maus kamen erst in den 1980er-Jahren bei Heimcomputern an. Trotzdem ist das Terminal nicht veraltet: Server im Internet haben oft gar keinen Bildschirm und werden nur über Text gesteuert. Und wer immer wieder dieselben Schritte braucht, schreibt sie in ein Skript – eine Datei voller Befehle, die der Computer der Reihe nach abarbeitet.\n\nWichtig: Im echten Terminal gibt es Befehle, die Dateien endgültig löschen oder Einstellungen ändern. Es gibt keinen Papierkorb. Deshalb gilt: nur Befehle ausführen, die du verstehst, und nie Befehle kopieren, die dir Fremde schicken.',
+  realLife: [
+    'Kopier niemals Befehle aus Chats, Videos oder Nachrichten von Fremden in ein echtes Terminal.',
+    'Willst du das Terminal ausprobieren? Frag eine erwachsene Person und nutz einen eigenen Übungsordner.',
+    'Befehle wie whoami oder pwd schauen nur nach und verändern nichts.',
+  ],
+  links: [
+    {
+      url: 'https://klexikon.zum.de/wiki/Computer',
+      label: 'Computer',
+      source: 'Klexikon',
+      audience: 'kinder',
+      checkedAt: '2026-12-12',
+    },
+    {
+      url: 'https://de.wikipedia.org/wiki/Kommandozeile',
+      label: 'Kommandozeile',
+      source: 'Wikipedia',
+      audience: 'jugendliche',
+      checkedAt: '2026-12-12',
+    },
+  ],
+};

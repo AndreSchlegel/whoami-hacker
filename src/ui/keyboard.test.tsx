@@ -180,4 +180,52 @@ describe('Tastatur-Hilfen', () => {
     await user.click(screen.getByRole('button', { name: 'OK' }));
     await vi.waitFor(() => expect(icon.classList.contains('tip-target')).toBe(false));
   });
+
+  it('Lexikon nur mit Tastatur: suchen, Artikel öffnen, Vertiefung aufklappen, Link-Hinweis abbrechen/bestätigen, zurück', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider>
+        <App />
+      </GameProvider>,
+    );
+    const lexikon = screen.getByRole('button', { name: 'Lexikon' });
+    lexikon.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { level: 1, name: 'Lexikon' })).toHaveFocus();
+    await user.tab(); // „Zurück zum Start“
+    await user.tab(); // Suchfeld
+    expect(screen.getByLabelText('Im Lexikon suchen')).toHaveFocus();
+    await user.keyboard('verschluesselung');
+    await user.tab(); // „Suche leeren“
+    await user.tab(); // Artikel
+    expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { level: 2, name: 'Verschlüsselung' })).toHaveFocus();
+    await user.tab();
+    const summary = document.querySelector('.enc-article summary') as HTMLElement;
+    expect(summary).toHaveFocus();
+    // Im Browser klappt Enter/Leertaste auf <summary> nativ auf; jsdom löst dabei kein click aus.
+    summary.click();
+    expect(document.querySelector('.enc-article details')).toHaveAttribute('open');
+    await user.tab();
+    const link = screen.getByRole('button', { name: /Geheimschrift/ });
+    expect(link).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Abbrechen' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+    await user.keyboard(' ');
+    await user.tab();
+    const open = screen.getByRole('link', { name: 'Seite öffnen' });
+    expect(open).toHaveFocus();
+    open.addEventListener('click', (e) => e.preventDefault()); // jsdom navigiert nicht
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+    await user.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+    expect(screen.getByRole('button', { name: /Zur Übersicht/ })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toHaveFocus();
+  });
 });
