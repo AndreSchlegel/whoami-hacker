@@ -46,7 +46,7 @@ Quelle: Interview mit der Projektverantwortlichen bzw. dem Projektverantwortlich
 - Betroffen: `reducer.ts`, `password.ts`, `persistence.ts`, `pages.tsx:221-234` (Developer A) plus ein Hinweistext.
 
 ## Offen
-Nichts. Nicht gefragt (weiter laut Review offen): Domain `neon-kollektiv.net` (Didaktik-E3 / G4: selbst registrieren oder `.example`), Rang-Plan (F6), zweite NEON-Figur (F9), Stilnamen (F10), Reihenfolge Bericht vor Werkstatt (F8), Rolle von root (F1).
+Nichts. Nicht gefragt (weiter laut Review offen): Rang-Plan (F6), zweite NEON-Figur (F9), Stilnamen (F10), Reihenfolge Bericht vor Werkstatt (F8), Rolle von root (F1).
 
 ## Nachtrag: Domain (2026-12-12)
 

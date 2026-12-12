@@ -21,11 +21,12 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | Interaktion | Simulierter Fake-Desktop (Mail, Chat, Dateien, Browser …); das Terminal wird schrittweise freigeschaltet und immer wichtiger |
 | Struktur | **Prolog + in sich abgeschlossene Missionen** mit eigenem Fall und Rahmen. NEON und Nyx verbinden sie; ein durchgehender Gegenspieler ist nicht nötig |
 | Kollektiv | **NEON** – eine Gruppe junger White-Hat-Hacker:innen |
-| Mentor:in | **Nyx**, selbst Jugendliche:r (~17), geschlechtsneutral. Gleich zu Beginn sagt Nyx sinngemäß: „Trau Fremden im Netz nicht – auch mir nicht. Überprüf mich.“ Die erste Aufgabe ist, Nyx und NEON zu verifizieren. Damit wird das Grooming-Muster (anonyme Person lockt Kind in geheime Gruppe) nicht reproduziert, sondern zum Lerninhalt |
+| Mentor:in | **Nyx**, selbst Jugendliche:r (im Spiel ohne Altersangabe, siehe `docs/ENTSCHEIDUNGEN.md` E8), geschlechtsneutral. Gleich zu Beginn sagt Nyx sinngemäß: „Trau Fremden im Netz nicht – auch mir nicht. Überprüf mich.“ Die erste Aufgabe ist, Nyx und NEON zu verifizieren. Damit wird das Grooming-Muster (anonyme Person lockt Kind in geheime Gruppe) nicht reproduziert, sondern zum Lerninhalt |
 | Erlaubnis zum Hacken | **NEON hackt nur mit Erlaubnis** (Kodex-Grundsatz, Abgrenzung zu § 202a StGB). Mission 1 = Training an Nyx' eigenen Testsystemen. Später: Aufträge, Whistleblower:innen, Bug-Bounty-Programme; Lücken werden verantwortungsvoll gemeldet (Responsible Disclosure) |
 | Feedcorp | Fiktiver Tech-Konzern, **nur in den Missionen zu Social Media, Suchtspielen und Datensammelei**. Produkte: Social-Media-App **Swyp** (endloser Feed) und Spiel **Crystal Clash** (Kristalle als Ingame-Währung, Lootboxen) |
 | Vermittlung | Nyx erklärt knapp im Chat; Details landen in einem freischaltbaren „Hacker-Handbuch“ |
-| Ethik | Kodex von NEON + Entscheidungen an Schlüsselstellen mit spürbaren Story-Folgen |
+| Ethik | Kodex von NEON (5 Punkte, Punkt 5: keine Geheimnisse vor den Menschen, die auf uns aufpassen) + Entscheidungen an Schlüsselstellen mit spürbaren Story-Folgen |
+| Fiktion | Das Spiel sagt ausdrücklich, dass NEON und Nyx erfunden sind; fiktive Domain `neon-kollektiv.example` |
 | Fortschritt | Ränge in NEON: **Signal → Spark → Glow → Flare → Neon** + Freischalten neuer Tools/Befehle im Fake-Desktop |
 | Erster Hack | Schwaches Passwort knacken – an einem Testkonto von Nyx (Hinweise aus Mails/Social Media sammeln) |
 | Look | Neon-Cyberpunk, dunkel, aber freundlich und zugänglich |

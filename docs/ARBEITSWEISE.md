@@ -38,9 +38,9 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| Developer A (Engine) | – | – | M1, M2 gemergt; Export-Kompression/Terminal-Verlauf erst nach Merge von Developer B (Überschneidung `src/engine`) |
-| UX | – | – | M3 gemergt; offen: Skip-Link, Anzeige gesicherter Spielstände (nach Developer B) |
-| Developer B (Inhalte) | `feat/inhalte-jugendschutz` | `src/content/de/**`, `src/logic/**`; minimal `src/engine/reducer.ts`, `persistence.ts`, StartScreen, Login-Felder | M4, M5, M7, E5, R6, Lektorat in Arbeit |
+| Developer A (Engine) | – | – | M1, M2 gemergt; bereit für Export-Kompression und Terminal-Verlauf (Start nach Freigabe) |
+| UX | – | – | M3 gemergt; bereit für Skip-Link und Anzeige gesicherter Spielstände (Start nach Freigabe) |
+| Developer B (Inhalte) | – | – | M4–M7, E1–E8, R6 gemergt |
 
 ## Zwischenstand
 
@@ -48,3 +48,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-12: Erste Prüfrunde mit sieben Rollen abgeschlossen, siehe [reviews/2026-12-12-uebersicht.md](reviews/2026-12-12-uebersicht.md). GitHub-Repo noch nicht angelegt (Freigabe ausstehend).
 - 2026-12-12: Entscheidungen E1–E8 per Interview geklärt, siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 - 2026-12-12: `claude/persistenz-basis-a82319` (M1, M2) und `claude/desktop-fokus-9333d2` (M3) nach Review gemergt; 160 Tests grün, Browser-Check (Fokus bei Mausklick, Escape, Fokus-Rückgabe) ok.
+- 2026-12-12: `claude/inhalte-jugendschutz-793452` nach Code- und Didaktik-Review gemergt (175 Tests); Domain `neon-kollektiv.example`; KONZEPT und OpenSpec-Design an E1–E8 angeglichen. Offen vor Veröffentlichung: Impressum und Datenschutzerklärung.

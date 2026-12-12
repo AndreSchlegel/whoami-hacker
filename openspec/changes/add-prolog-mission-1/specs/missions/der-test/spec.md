@@ -51,7 +51,7 @@ Die Mission SHALL mit einem Bericht an Nyx enden. Die Spieler:in wählt, welche 
 
 #### Scenario: Kodexwidrige Wahl
 - **WHEN** die Spieler:in wählt, den Login-Screenshot in einer Gruppe zu posten
-- **THEN** erinnert Nyx an den Kodex, erklärt die Folgen für Mika und lässt die Spieler:in neu wählen
+- **THEN** erinnert Nyx an den Kodex, erklärt die Folgen für Mika und lässt die Spieler:in neu wählen; die Wahl zählt nicht als Fehlversuch und bleibt im Spielstand vermerkt
 
 #### Scenario: Gute Meldung
 - **WHEN** die Spieler:in schwaches Passwort und zu viele private Infos im Profil an Nyx meldet
