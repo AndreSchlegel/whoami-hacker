@@ -86,6 +86,12 @@ export function TerminalApp() {
         setHistPos(pos);
         setInput(history[pos]);
       }
+    } else if (e.key === 'Escape') {
+      // Konvention im Terminal: Escape verwirft die Eingabezeile. Das Fenster bleibt offen, der Verlauf bleibt erhalten.
+      e.preventDefault();
+      e.stopPropagation();
+      setInput('');
+      setHistPos(null);
     } else if (e.key === 'Tab') {
       const c = completeCommand(input, state.commands);
       if (c) {
@@ -97,7 +103,7 @@ export function TerminalApp() {
 
   return (
     <div className="terminal mono" onClick={() => inputRef.current?.focus()}>
-      <div className="terminal-out" role="log" aria-live="polite">
+      <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">
         {lines.map((l, i) => (
           <div key={i} className={`term-${l.kind}`}>
             {l.text}

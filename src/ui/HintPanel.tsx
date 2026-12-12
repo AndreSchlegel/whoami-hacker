@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { HINTS } from '../content/de/texts';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle } from '../logic/hints';
@@ -9,6 +9,8 @@ export function HintPanel() {
   const { state, act } = useGame();
   const t = useT();
   const [open, setOpen] = useState(false);
+  const helpBtn = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [offer, setOffer] = useState<'hint' | 'style' | null>(null);
   const puzzle = state.puzzle;
   const style = state.settings.style;
@@ -36,14 +38,33 @@ export function HintPanel() {
     setOffer(null);
   }, [puzzle?.id]);
 
+  // Verschwindet der „Nächster Tipp“-Knopf, bleibt der Fokus im Panel.
+  const level = puzzle?.level;
+  useEffect(() => {
+    if (panelRef.current && document.activeElement === document.body) panelRef.current.focus();
+  }, [level]);
+
   if (!puzzle || state.overlay) return null;
   const hints = HINTS[puzzle.id] ?? [];
   const shown = hints.slice(0, puzzle.level);
 
   return (
-    <aside className="hint-area" aria-label="Hilfe">
+    <aside
+      className="hint-area"
+      aria-label="Hilfe"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && (open || offer)) {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+          setOffer(null);
+          helpBtn.current?.focus();
+        }
+      }}
+    >
+      <div role="status">
       {offer && !open && (
-        <div className="hint-offer bubble them" role="status">
+        <div className="hint-offer bubble them">
           <strong>{speaker}:</strong> {offer === 'hint' ? t('hint.offer') : t('hint.style.offer')}
           <div className="row">
             <button
@@ -64,8 +85,9 @@ export function HintPanel() {
           </div>
         </div>
       )}
+      </div>
       {open && (
-        <div className="hint-panel" role="dialog" aria-label="Tipps">
+        <div className="hint-panel" role="dialog" aria-label="Tipps" ref={panelRef} tabIndex={-1}>
           <header className="row spread">
             <strong>{speaker} hilft</strong>
             <button className="window-close" aria-label="Tipps schließen" onClick={() => setOpen(false)}>
@@ -89,6 +111,7 @@ export function HintPanel() {
         </div>
       )}
       <button
+        ref={helpBtn}
         className="btn hint-btn"
         aria-expanded={open}
         onClick={() => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView, PROFILES } from './apps/Chat';
@@ -18,6 +19,7 @@ export function Phone() {
   const t = useT();
   const [view, setView] = useState<PhoneView>({ app: 'home' });
   const screenRef = useRef<HTMLDivElement>(null);
+  useFocusRescue(screenRef);
   const viewKey = JSON.stringify(view);
   const firstRender = useRef(true);
 
@@ -56,13 +58,17 @@ export function Phone() {
 
   return (
     <div className="phone-wrap">
-      <div className="phone" aria-label="Smartphone">
+      <section className="phone" aria-label="Smartphone">
+        <h1 className="sr-only">whoami: Hacker – Smartphone</h1>
         <div className="phone-status">
           <span>{new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
           <span>📶 🔋</span>
         </div>
+        <div role="status" className="sr-only">
+          {notifyConv && lastMsg ? `Neue Nachricht von ${PROFILES[notifyConv].name}` : ''}
+        </div>
         {notifyConv && lastMsg && (
-          <button className="notification" onClick={openNotification}>
+          <button className="notification" aria-label={`Nachricht von ${PROFILES[notifyConv].name} öffnen`} onClick={openNotification}>
             <strong>{PROFILES[notifyConv].name}</strong>
             <span className="notification-text">{t(lastMsg.textId)}</span>
           </button>
@@ -103,7 +109,7 @@ export function Phone() {
             ⌂ Home
           </button>
         </nav>
-      </div>
+      </section>
     </div>
   );
 }

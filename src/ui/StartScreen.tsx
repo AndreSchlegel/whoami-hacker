@@ -50,7 +50,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
             <button className="btn primary" onClick={onNew}>
               Ja, neu anfangen
             </button>
-            <button className="btn" onClick={() => setPanel('none')}>
+            <button className="btn" data-autofocus onClick={() => setPanel('none')}>
               Abbrechen
             </button>
           </div>

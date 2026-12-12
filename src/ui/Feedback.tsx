@@ -15,14 +15,16 @@ export function Feedback() {
 
   return (
     <>
-      {state.tip && !state.overlay && (
-        <div className="tip" role="status">
-          <span>💡 {t(state.tip)}</span>
-          <button className="btn small" onClick={() => act({ type: 'dismissTip' })}>
-            OK
-          </button>
-        </div>
-      )}
+      <div role="status">
+        {state.tip && !state.overlay && (
+          <div className="tip">
+            <span>💡 {t(state.tip)}</span>
+            <button className="btn small" onClick={() => act({ type: 'dismissTip' })}>
+              OK
+            </button>
+          </div>
+        )}
+      </div>
       <div className="toast-area" aria-live="polite">
         {state.toast && <div className="toast">✔ {t(state.toast)}</div>}
       </div>

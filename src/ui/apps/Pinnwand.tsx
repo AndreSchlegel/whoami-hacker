@@ -93,6 +93,11 @@ export function PinnwandApp() {
         <p>
           Kandidat: <strong className="mono">{candidate || '–'}</strong>
         </p>
+        {last && !solved && (
+          <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
+            {last.result === 'near' ? '≈' : '✖'} {t(`pw.${last.code}`)}
+          </p>
+        )}
         <div className="row">
           <button
             className="btn primary"
@@ -105,11 +110,6 @@ export function PinnwandApp() {
             Leeren
           </button>
         </div>
-        {last && !solved && (
-          <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
-            {last.result === 'near' ? '≈' : '✖'} {t(`pw.${last.code}`)}
-          </p>
-        )}
         {solved && <p className="success">✔ Zugang erhalten!</p>}
       </section>
 

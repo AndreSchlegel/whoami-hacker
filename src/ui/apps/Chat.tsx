@@ -81,10 +81,11 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
           );
         })}
         {typing && (
-          <p className="bubble them typing" aria-label={`${profile.name} schreibt`}>
-            <span>●</span>
-            <span>●</span>
-            <span>●</span>
+          <p className="bubble them typing" role="status">
+            <span className="sr-only">{profile.name} schreibt</span>
+            <span aria-hidden="true">●</span>
+            <span aria-hidden="true">●</span>
+            <span aria-hidden="true">●</span>
           </p>
         )}
         {blocked && <p className="system-note">🚫 Du hast diesen Kontakt blockiert und gemeldet.</p>}

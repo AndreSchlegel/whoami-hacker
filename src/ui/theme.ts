@@ -8,7 +8,8 @@ export const colors = {
   bg: '#0b0d1a',
   panel: '#151933',
   panel2: '#1e2347',
-  border: '#4a5294',
+  border: '#6872c4', // UI-Rahmen (Felder, Knöpfe): ≥ 3:1 (WCAG 1.4.11)
+  line: '#4a5294', // dekorative Trennlinien
   text: '#e8ecff',
   muted: '#b3bbe0',
   cyan: '#3ef2ff',
@@ -41,6 +42,13 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['onAccent', 'cyan'],
   ['onAccent', 'magenta'],
   ['onAccent', 'lime'],
+];
+
+/** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
+export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
+  ['border', 'bg'],
+  ['border', 'panel'],
+  ['border', 'panel2'],
 ];
 
 function channel(c: number): number {
