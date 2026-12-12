@@ -79,7 +79,7 @@ Summe: 24 Min., mit 20 % Puffer ~29 Min. Beat 2 ist bewusst großzügig angesetz
 
 ### D5 Rätsel je Stil und Hinweisstufen
 
-Der Dateibaum und die Lösungen sind in allen Stilen gleich, damit ein Stilwechsel mitten im Rätsel nichts verschiebt. Die Stile unterscheiden sich in Bedienung, Textmenge, sichtbaren Prozessen und darin, wie direkt Pfade genannt werden (siehe O1).
+Der Dateibaum und die Lösungen sind in allen Stilen gleich, damit ein Stilwechsel mitten im Rätsel nichts verschiebt. Die Stile unterscheiden sich in Bedienung, Textmenge, sichtbaren Prozessen und darin, wie direkt Pfade genannt werden (entschieden in O1).
 
 **R1 Datei finden (`find-file`, Beat 2)**
 
@@ -261,16 +261,16 @@ Freischaltung im Überblick: Beat 1 `pwd`, `ls`, `cd`, `cat` · Beat 5 `ps`, `ki
 2. Bericht von Mission 1 auf Inhaltsdaten umstellen, Mission-1-Tests unverändert grün.
 3. Mission-2-Beats anhängen. Ein Rollback ist das Entfernen der Beats; v5-Stände bleiben ladbar, weil Beats über ihre ID gespeichert werden.
 
-## Open Questions
+## Entschiedene Fragen
 
-Spezifiziert ist jeweils die Empfehlung. Eine andere Antwort ändert die genannten Specs bzw. Tasks. O3, O5, O6 und O9 hat das Team am 2026-12-12 entschieden; O1, O2, O4, O7 und O8 klärt die Orchestrierung mit den Projektverantwortlichen.
+Alle Fragen sind entschieden: O3, O5, O6 und O9 vom Team, O1, O2, O4, O7 und O8 von den Projektverantwortlichen (2026-12-12, siehe `docs/ENTSCHEIDUNGEN.md` auf main). Specs und Tasks setzen die Entscheidungen um.
 
-- **O1 Rolle von root (F1).** Echte Rätselvarianten oder nur Textmenge und Hilfe? *Empfehlung:* „leichte Varianten“ wie in D5 (mehr Prozesse, weniger explizite Pfade, Pipe-Hinweis, hervorgehobene Challenge), gleicher Dateibaum und gleiche Lösungen in allen Stilen. Mehraufwand ca. 10–15 %. Betrifft D5, Tasks 4.x.
-- **O2 Rang Glow nach Mission 2 (F6).** *Empfehlung:* ja. Rangplan: Signal (Prolog), Spark (M1), Glow (M2), Flare (M3 oder M4), Neon (Ende MVP), damit der letzte Rang erreichbar bleibt. Alternative: Glow erst nach M3, dann nach M2 nur neue Werkzeuge. Betrifft `progression`.
+- **O1 Rolle von root (F1). ENTSCHIEDEN: leichte Rätselvarianten ab Mission 2, Story gleich.** Umsetzung wie in D5: mehr Prozesse, weniger explizite Pfade, hervorgehobene Autostart-Challenge; gleicher Dateibaum und gleiche Lösungen in allen Stilen. Mehraufwand ca. 10–15 %.
+- **O2 Rang Glow nach Mission 2 (F6). ENTSCHIEDEN: ja.** Rangplan: Signal (Prolog), Spark (M1), Glow (M2), Flare (M3 oder M4), Neon (Ende MVP). Spec `progression`.
 - **O3 Reihenfolge Grenze vor Hack. ENTSCHIEDEN: ja.** Grenze vor Hack wie in D4. Nach dem Höhepunkt liegen nur ~5 Min. (Bericht, Check, Abschluss) statt ~8, und Raptors Ungeduld („der Lüfter glüht“) macht die Abwägung echt.
-- **O4 Raptor (F9, durch E8 implizit bejaht).** Darstellung und Pronomen offen. *Empfehlung:* Raptor ohne Alter, spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor, damit kein Pronomen festgelegt werden muss. Bild: neutrales Neon-Symbol.
+- **O4 Raptor (F9). ENTSCHIEDEN: ja.** Ohne Altersangabe, nur Ich-Form (niemand spricht in der dritten Person über Raptor, kein Pronomen nötig), von Nyx vorgestellt, auf der Teamseite überprüfbar, nie Privatchat, persönliche Fragen oder Geheimhaltung (Spec `fake-desktop`). Bild: neutrales Neon-Symbol.
 - **O5 Lüftergeräusch. ENTSCHIEDEN: kein Ton.** Nur visuell; Ton bräuchte eigene Einstellung und Barrierefreiheits-Prüfung.
 - **O6 Namen der Figuren. ENTSCHIEDEN: Namen bleiben** (Frau Demir, Jonas, Lena).
-- **O7 Abschluss von Mission 1.** Mission 1 endet weiter mit drei Overlays (B-S5). *Empfehlung:* eigener kleiner Change vor dem Playtest von Mission 2, damit beide Missionen gleich enden.
-- **O8 Stilwechsel-Vorschlag admin → user (B-S2b).** *Empfehlung:* eigener Change. Für Mission 2 wichtig, weil das Tippen von Pfaden 10-Jährige im Stil admin überfordern kann.
+- **O7 Abschluss von Mission 1. ENTSCHIEDEN: eigener Change, umgesetzt vor Mission 2.** Nicht Teil dieses Changes, aber Voraussetzung (proposal, Abhängigkeiten).
+- **O8 Stilwechsel-Vorschlag admin → user (B-S2b). ENTSCHIEDEN: eigener Change, umgesetzt vor Mission 2.** Nicht Teil dieses Changes, aber Voraussetzung.
 - **O9 Ablenker „Jonas aus der AG werfen“. ENTSCHIEDEN: gestrichen**, weil er ein Kind beschämt. Ersetzt durch die verlockende, kodexwidrige Empfehlung „SkinGen selbst löschen“: `rm` ist gesperrt, Nyx erklärt freundlich, dass der Auftrag nur Finden, Anhalten und Melden erlaubt (D8).

@@ -1,6 +1,6 @@
 # Tasks
 
-Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test, dann die Umsetzung. Gruppe 1 legt die Verträge fest und kommt zuerst. Danach laufen die Gruppen 2 (`src/engine`), 3 (`src/logic`), 4 (`src/content/de`) und 5 (`src/ui`) parallel; jede Gruppe ändert nur ihren Dateibereich und bringt ihre Tests mit. Gruppe 6 prüft nur die Integration. O3, O5, O6, O9 sind entschieden; für die offenen Fragen O1, O2, O4, O7, O8 in design.md setzen die Tasks die Empfehlungen um und ändern sich bei anderer Antwort.
+Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test, dann die Umsetzung. Gruppe 1 legt die Verträge fest und kommt zuerst. Danach laufen die Gruppen 2 (`src/engine`), 3 (`src/logic`), 4 (`src/content/de`) und 5 (`src/ui`) parallel; jede Gruppe ändert nur ihren Dateibereich und bringt ihre Tests mit. Gruppe 6 prüft nur die Integration. Alle Fragen O1–O9 sind entschieden (design.md, „Entschiedene Fragen“). Voraussetzung: Die eigenen Changes zu O7 (Abschluss Mission 1) und O8 (Stilwechsel-Vorschlag admin → user) sind vor Gruppe 6 umgesetzt.
 
 ## 1. Verträge (eine Person, vor allen anderen)
 
@@ -66,6 +66,6 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## Workflow follow-up
 
-- Offene Fragen O1, O2, O4, O7, O8 von den Projektverantwortlichen beantworten lassen und design.md, Specs und Tasks bei abweichenden Antworten anpassen.
+- Vor der Integration (Gruppe 6) prüfen, dass die Changes zu O7 und O8 auf main umgesetzt sind.
 - QA-Abnahme und Playtest mit 10-Jährigen (Lesezeit, Pfade tippen, Wirkung des Malware-Themas).
 - Change nach Abnahme archivieren.

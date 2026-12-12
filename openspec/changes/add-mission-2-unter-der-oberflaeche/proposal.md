@@ -16,10 +16,10 @@ Prolog und Mission 1 sind abgenommen. Das Terminal kann aber nur `help`, `whoami
 - **Hinweise aus Dateien** lassen sich wie in Mission 1 auf die Pinnwand legen.
 - **Handbuch als Werkzeug:** Der Eintrag „Prozesse“ wird vor dem Prozess-Rätsel freigeschaltet und wird dort gebraucht.
 - **Bericht als Inhaltsdaten** statt fest auf Mika verdrahtet, damit Mission 2 ihn wiederverwendet.
-- **Rang Glow** nach Mission 2 (Empfehlung, siehe design.md, offene Frage O2). Abschluss, Export-Code und Pausenangebot kommen in **einem** Overlay.
+- **Rang Glow** nach Mission 2 (entschieden, O2). Abschluss, Export-Code und Pausenangebot kommen in **einem** Overlay.
 - **Spielstand v5** mit Migration. Spielstände vom Ende von Mission 1 laufen nahtlos in Mission 2 weiter.
 
-Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt, Zusammenlegen ihrer Abschluss-Overlays), neue Stilnamen, Ton/Geräusche, Autostart und Rechte als Spielmechanik (nur als root-Teaser).
+Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt), neue Stilnamen, Ton/Geräusche, Autostart und Rechte als Spielmechanik (nur als root-Teaser).
 
 ## Capabilities
 
@@ -34,6 +34,12 @@ Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt, Z
 - `handbook`: Mindestens ein Rätsel je Mission braucht einen Handbuch-Eintrag.
 - `progression`: Aufstieg zu Glow nach Mission 2.
 - `save-system`: Spielstände laufen über das Ende einer Mission hinaus in neu erschienene Missionen weiter.
+
+## Abhängigkeiten
+
+Vor Mission 2 umgesetzt, jeweils als eigener Change (Entscheidungen O7, O8 in design.md):
+- Abschluss von Mission 1 in einem Overlay (Rang, Export, Pause), damit beide Missionen gleich enden.
+- Vorschlag zum Stilwechsel auch von admin nach user, weil das Tippen von Pfaden 10-Jährige im Stil admin überfordern kann.
 
 ## Impact
 
