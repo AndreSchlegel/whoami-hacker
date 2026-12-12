@@ -6,8 +6,8 @@ Voraussetzungen: Alle Fragen F1–F6 sind entschieden (design.md, „Entschieden
 
 ## 1. Verträge (eine Person, vor allen anderen)
 
-- [ ] 1.1 In `src/engine/types.ts` die Typen `MissionId`, `MissionDef` (ohne `rankAfter`), `StartProfile` und `RankInfo` sowie die Aktion `startMission { mission, settings, name, now }` anlegen, noch ohne Verhalten (design.md D5–D7); Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
-- [ ] 1.2 Signaturen der reinen Funktionen `buildStartState`, `findSolutionLeaks`, `selectableMissions` und `rankOverview` als Stubs in `src/logic` festlegen, die `not implemented` werfen; Prüfung: Kompilier-Test mit je einem Beispielaufruf, Build grün
+- [x] 1.1 In `src/engine/types.ts` die Typen `MissionId`, `MissionDef` (ohne `rankAfter`), `StartProfile` und `RankInfo` sowie die Aktion `startMission { mission, settings, name, now }` anlegen, noch ohne Verhalten (design.md D5–D7); Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
+- [x] 1.2 Signaturen der reinen Funktionen `buildStartState`, `findSolutionLeaks`, `selectableMissions` und `rankOverview` als Stubs in `src/logic` festlegen, die `not implemented` werfen; Prüfung: Kompilier-Test mit je einem Beispielaufruf, Build grün
 
 ## 2. Inhalte (`src/content/de`)
 

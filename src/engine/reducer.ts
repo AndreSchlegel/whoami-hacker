@@ -1,47 +1,19 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint, styleSuggestedFlag } from '../logic/hints';
-import { initialTerminal, runCommand } from '../logic/terminal';
+import { runCommand } from '../logic/terminal';
+import { initialState } from './initial';
 import type { TextKey } from '../content/de/texts';
 import { LIMITS } from './limits';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChoiceId, type ConvId, type Effect, type GameState, type Settings } from './types';
+import type { AppId, Attempt, Beat, ChoiceId, ConvId, Effect, GameState, MissionId, Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
-export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', effects: true };
-
-export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
-  return {
-    version: SAVE_VERSION,
-    beat: -1,
-    scene: 'phone',
-    settings,
-    name: null,
-    rank: -1,
-    apps: [],
-    newApps: [],
-    commands: [],
-    handbook: [],
-    newHandbook: [],
-    mails: [],
-    pages: [],
-    messages: [],
-    chosen: {},
-    unread: [],
-    blocked: [],
-    clues: [],
-    attempts: [],
-    flags: [],
-    overlay: null,
-    tip: null,
-    puzzle: null,
-    terminal: initialTerminal(),
-    toast: null,
-    counter: 0,
-  };
-}
+export { DEFAULT_SETTINGS, initialState } from './initial';
 
 export type Action =
   | { type: 'newGame'; settings: Settings; now: number }
+  /** Direkteinstieg in eine Mission (Capability `mission-select`). */
+  | { type: 'startMission'; mission: MissionId; settings: Settings; name: string; now: number }
   | { type: 'load'; state: GameState }
   | { type: 'reset' }
   | { type: 'setSettings'; settings: Partial<Settings> }
@@ -154,6 +126,8 @@ export function createReducer(beats: Beat[]) {
     switch (a.type) {
       case 'newGame':
         return enterBeat(initialState(a.settings), 0, beats, a.now);
+      case 'startMission':
+        return s; // Verhalten folgt in Gruppe 4 (tasks.md 4.1)
       case 'load':
         return a.state;
       case 'reset':

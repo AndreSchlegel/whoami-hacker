@@ -1,0 +1,36 @@
+import { initialTerminal } from '../logic/terminal';
+import { SAVE_VERSION, type GameState, type Settings } from './types';
+
+export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', effects: true };
+
+/** Anfangszustand vor dem ersten Beat. Eigenes Modul, damit `logic/missionStart` ihn ohne Importzyklus nutzen kann. */
+export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
+  return {
+    version: SAVE_VERSION,
+    beat: -1,
+    scene: 'phone',
+    settings,
+    name: null,
+    rank: -1,
+    apps: [],
+    newApps: [],
+    commands: [],
+    handbook: [],
+    newHandbook: [],
+    mails: [],
+    pages: [],
+    messages: [],
+    chosen: {},
+    unread: [],
+    blocked: [],
+    clues: [],
+    attempts: [],
+    flags: [],
+    overlay: null,
+    tip: null,
+    puzzle: null,
+    terminal: initialTerminal(),
+    toast: null,
+    counter: 0,
+  };
+}

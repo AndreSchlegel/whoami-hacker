@@ -27,6 +27,7 @@ export type AppId =
   | 'terminal';
 
 import type { TextKey } from '../content/de/texts';
+import type { UiKey } from '../content/de/ui';
 import type { PasswordCode } from '../logic/password';
 
 /** ID einer Antwortmöglichkeit; Beschriftung unter `choice.<id>`. */
@@ -154,4 +155,45 @@ export interface GameState {
   /** Kurze Rückmeldung (z. B. „Hinweis gesammelt“). */
   toast: TextKey | null;
   counter: number;
+}
+
+/** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
+export type MissionId = 'prolog' | 'm1' | 'm2';
+
+/**
+ * Festgelegter Startzustand einer direkt gewählten Mission (design.md D6). Enthält nur, was die Mission voraussetzt,
+ * nie Funde, Versuche, Nachrichten, Mails oder Antworten früherer Missionen.
+ */
+export interface StartProfile {
+  rank: number;
+  scene: Scene;
+  apps: AppId[];
+  commands: string[];
+  handbook: string[];
+  pages: PageId[];
+  /** Immer inklusive `start.direct` und `start.direct:<id>`. */
+  flags: string[];
+}
+
+export interface MissionDef {
+  id: MissionId;
+  title: UiKey;
+  /** Ein spoilerfreier Satz für die Auswahl. */
+  teaser: UiKey;
+  /** Beat-ID in `BEATS`; nur Missionen, deren erster Beat existiert, sind auswählbar. */
+  firstBeat: string;
+  /** null = Prolog: Start wie „Neues Spiel“. */
+  start: StartProfile | null;
+  /** Lösungsdaten dieser Mission; sie dürfen in Startzuständen späterer Missionen nicht vorkommen. */
+  solutionMarkers: string[];
+}
+
+/** Rangdaten aus einer Quelle für Aufstiegs-Anzeige und Rangübersicht (design.md D5). */
+export interface RankInfo {
+  /** Statischer Story-Meilenstein als Satz. */
+  milestone: UiKey;
+  /** Was der Rang freischaltet (nur für erreichte Ränge sichtbar). */
+  unlocks: string[];
+  /** Ausblick, den nur das Abschluss-Overlay zeigt (z. B. „Mission 2 kommt bald“). */
+  next?: string;
 }
