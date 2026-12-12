@@ -26,11 +26,15 @@ Die erste Benachrichtigung am Smartphone im Prolog SHALL den Hervorhebungsrahmen
 - **AND** der Tastaturfokus liegt auf ihr
 
 ### Requirement: Kein Dauerblinken
-Die Animation des Rahmens MUST nach höchstens drei Pulsen enden und in einen ruhigen Rahmen übergehen. Erhält das Element den Fokus oder den Mauszeiger, MUST die Animation sofort enden. Der ruhige Rahmen SHALL bleiben, bis das Element angesehen wurde.
+Die Animation des Rahmens MUST nach höchstens drei Pulsen enden und in einen ruhigen Rahmen übergehen. Jeder Puls MUST mindestens 1 Sekunde dauern (unter 3 Hz). Erhält das Element den Fokus oder den Mauszeiger, MUST die Animation sofort enden. Der ruhige Rahmen SHALL bleiben, bis das Element angesehen wurde.
 
 #### Scenario: Animation endet von selbst
 - **WHEN** eine neue App erscheint und die Spieler:in nichts tut
 - **THEN** pulsiert der Rahmen höchstens dreimal und bleibt danach ruhig sichtbar
+
+#### Scenario: Pulsdauer prüfbar
+- **WHEN** der automatische Test die Stilregeln der Hervorhebung ausliest
+- **THEN** ist die Pulsdauer mindestens 1 s, die Wiederholungszahl höchstens 3 und nirgends `infinite`
 
 #### Scenario: Fokus beendet die Animation
 - **WHEN** die Spieler:in mit Tab auf eine pulsierende Benachrichtigung wechselt

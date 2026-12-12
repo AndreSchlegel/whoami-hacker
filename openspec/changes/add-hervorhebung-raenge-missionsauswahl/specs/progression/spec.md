@@ -26,11 +26,15 @@ Die Rangübersicht SHALL zu jedem Rang in einem Satz den Story-Meilenstein nenne
 - **THEN** nennt sie bei Glow nur den Meilenstein „nach Mission 2“ und keine Werkzeuge oder Lösungen
 
 ### Requirement: Künftige Ränge ohne Spoiler
-Für noch nicht erreichte Ränge MUST NOT die Übersicht Rätsel, Lösungen, Figuren, Werkzeuge oder Befehle der kommenden Missionen nennen. Für Ränge, deren Mission noch nicht erschienen ist, SHALL sie einen allgemeinen Meilenstein wie „später in der Geschichte“ nennen.
+Für noch nicht erreichte Ränge MUST NOT die Übersicht Rätsel, Lösungen, Figuren, Werkzeuge oder Befehle der kommenden Missionen nennen. Die Meilensteine SHALL fest hinterlegt sein, unabhängig davon, ob die zugehörige Mission schon im Spiel ist: Signal „wenn du den Kodex annimmst“, Spark „nach Mission 1“, Glow „nach Mission 2“, Flare und Neon „später in der Geschichte“.
 
-#### Scenario: Rang ohne erschienene Mission
-- **WHEN** die Spieler:in die Übersicht öffnet und Mission 3 noch nicht im Spiel ist
+#### Scenario: Ränge ohne geplante Mission
+- **WHEN** die Spieler:in die Übersicht öffnet
 - **THEN** nennt die Übersicht bei Flare und Neon „später in der Geschichte“
+
+#### Scenario: Mission 2 noch nicht erschienen
+- **WHEN** die Spieler:in mit Rang Spark die Übersicht öffnet und Mission 2 noch nicht im Spiel ist
+- **THEN** nennt die Übersicht bei Glow trotzdem „nach Mission 2“
 
 ### Requirement: Übersicht ohne Druck
 Die Rangübersicht MUST NOT Fortschrittsbalken, Prozentwerte, Zähler bis zum nächsten Rang, Texte wie „nur noch …“, Countdowns, Belohnungsversprechen oder gesperrt wirkende, lockende Symbole zeigen. Sie SHALL in neutralem Ton sagen, dass Ränge mit der Geschichte kommen und es kein Zeitlimit gibt.

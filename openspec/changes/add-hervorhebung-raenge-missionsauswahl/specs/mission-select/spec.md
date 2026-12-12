@@ -51,12 +51,18 @@ Beim Direkteinstieg SHALL das Spiel Spielstil und Darstellung wie bei „Neues S
 - **AND** danach beginnt Mission 1 mit ihrem ersten Story-Schritt
 
 ### Requirement: Kurzer Einstieg mit den Grundsätzen
-Vor einer direkt gewählten Mission SHALL das Spiel einen kurzen Einstieg zeigen: den Hinweis, dass NEON und Nyx erfunden sind; den Kodex mit allen fünf Punkten, den die Spieler:in aktiv annimmt; und den Grundsatz, Fremden im Netz – auch Nyx – nicht blind zu trauen und bei Kontakt durch Unbekannte eine vertraute erwachsene Person einzubeziehen.
+Vor einer direkt gewählten Mission SHALL das Spiel einen Einstiegsbildschirm zeigen: dass NEON, Nyx und alle Figuren erfunden sind; den Kodex mit allen fünf Punkten zur aktiven Annahme; und den Grundsatz, Fremden im Netz – auch Nyx – nicht blind zu trauen. Er MUST konkret sagen, wie man Nyx prüft: über einen zweiten, unabhängigen Weg, die NEON-Teamseite, ohne einen Prüfcode zu nennen.
 
 #### Scenario: Einstieg vor Mission 1
 - **WHEN** die Spieler:in Mission 1 direkt gewählt und den Stil festgelegt hat
 - **THEN** zeigt das Spiel den Fiktionshinweis, die fünf Kodex-Punkte und den Grundsatz zum Vertrauen
 - **AND** es geht erst weiter, wenn sie „Ich nehme den Kodex an“ wählt
+
+#### Scenario: Fiktion und Prüfweg
+- **WHEN** der Einstiegsbildschirm erscheint
+- **THEN** steht dort, dass NEON, Nyx und alle Figuren erfunden sind
+- **AND** er erklärt, dass man Nyx über die NEON-Teamseite als zweiten Weg prüft und bei Kontakt durch Unbekannte eine vertraute erwachsene Person einbezieht
+- **AND** er enthält keinen Prüfcode
 
 #### Scenario: Kein Einstieg beim Prolog
 - **WHEN** die Spieler:in den Prolog wählt

@@ -26,8 +26,9 @@ Nicht Teil dieses Changes: neue Missionen oder Ränge, ein Lehrkräfte-Modus mit
 
 ## Abhängigkeiten und Wechselwirkungen
 
-- **Change O7/O8 (Abschluss Mission 1, Stilwechsel-Vorschlag; läuft in einer anderen Session):** Dieser Change baut darauf auf. Die Freischaltungstexte je Rang (`RANK_UNLOCKS`) nutzen das kombinierte Abschluss-Overlay und die Rangübersicht gemeinsam. Umsetzung erst nach dem Merge von O7/O8 (siehe design.md D9).
-- **`add-mission-2-unter-der-oberflaeche`:** Mission 2 wird auswählbar, sobald ihre Beats existieren. Ihre Erinnerung an die Bericht-Wahl aus Mission 1 muss beim Direkteinstieg neutral bleiben. Wer welchen Teil liefert, steht in design.md D7.
+- **Change O7/O8 (gemergt, archiviert):** Die Freischaltungstexte je Rang (`RANK_UNLOCKS`) nutzen das Abschluss-Overlay `rank-1` und die Rangübersicht gemeinsam. Die Reihenfolge der Umsetzung steht in design.md D9.
+- **`add-mission-2-unter-der-oberflaeche`:** Mission 2 wird auswählbar, sobald ihre Beats existieren. Pflichten für Mission 2 (design.md D7), die ihre tasks.md übernimmt: (1) Die Effekt-Bedingung `if` muss mehrere Bedingungen annehmen (alle müssen gelten), damit Nyx' Lob nur bei `report.sent` und nicht `report.group` erscheint und beim Direkteinstieg ganz entfällt. (2) Der erste Beat von Mission 2 schaltet Chat, Browser, Pinnwand und die Teamseite `neon-team` selbst frei. (3) Mission 2 legt ihren Eintrag samt Startprofil in `missions.ts` an.
+- **Lexikon-Change (wird vorher umgesetzt):** Er ergänzt den Startbildschirm um „Lexikon“. Das MODIFIED von `missions/prolog` „Startbildschirm“ in diesem Change enthält den Knopf bereits, damit beim Archivieren nichts verloren geht.
 
 ## Impact
 
