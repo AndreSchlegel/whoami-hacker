@@ -2,7 +2,7 @@ import { act as rtlAct, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, defaultSettings } from '../engine/GameContext';
-import { saveLocal, STORAGE_KEY } from '../engine/persistence';
+import { loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
 import { Desktop } from './Desktop';
@@ -27,7 +27,7 @@ function setup(ui: ReactNode, state?: GameState) {
   return { user, ...utils };
 }
 
-const saved = (): GameState => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+const saved = (): GameState => loadLocal()!;
 
 function setWidth(w: number) {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });

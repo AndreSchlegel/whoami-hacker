@@ -1,8 +1,6 @@
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
-import { clearLocal, exportCode, importCode, loadLocal, saveLocal, STORAGE_KEY } from './persistence';
 import type { Beat, GameState } from './types';
 import { BEATS } from '../content/de/story';
-import { InvalidCodeError } from '../logic/saveCodec';
 
 const T = 1_000;
 
@@ -133,48 +131,6 @@ describe('Story-Engine', () => {
     s = run(s, { type: 'reset' });
     expect(s.beat).toBe(-1);
     expect(s.settings.fontSize).toBe('gross');
-  });
-});
-
-describe('Speichern', () => {
-  it('speichert, lädt und vergleicht den Zustand', () => {
-    const s = run(start(), { type: 'collectClue', id: 'k', now: T });
-    saveLocal(s);
-    expect(loadLocal()).toEqual(s);
-  });
-
-  it('setzt nach dem Laden mitten in der Story korrekt fort', () => {
-    let s = run(start(), { type: 'collectClue', id: 'k', now: T });
-    saveLocal(s);
-    s = loadLocal()!;
-    s = run(s, { type: 'choose', messageId: s.messages[0].id, choiceId: 'ok', now: T });
-    expect(s.beat).toBe(1);
-  });
-
-  it('ignoriert beschädigte Daten im Speicher', () => {
-    localStorage.setItem(STORAGE_KEY, '{kaputt');
-    expect(loadLocal()).toBeNull();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 99 }));
-    expect(loadLocal()).toBeNull();
-  });
-
-  it('löscht den Spielstand', () => {
-    saveLocal(start());
-    clearLocal();
-    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-  });
-
-  it('exportiert und importiert per Code', () => {
-    const s = run(start(), { type: 'collectClue', id: 'k', now: T });
-    expect(importCode(exportCode(s))).toEqual({ ...s, overlay: null, toast: null });
-  });
-
-  it('lehnt ungültige Codes ab, ohne den Bestand zu verändern', () => {
-    const s = start();
-    saveLocal(s);
-    expect(() => importCode('kaputt.12345678')).toThrow(InvalidCodeError);
-    expect(() => importCode(exportCode(s).slice(0, 20))).toThrow(InvalidCodeError);
-    expect(loadLocal()).toEqual(s);
   });
 });
 

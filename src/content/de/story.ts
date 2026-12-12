@@ -179,7 +179,8 @@ export const BEATS: Beat[] = [
   {
     id: 'ende',
     enter: [{ type: 'overlay', id: 'end' }],
-    until: [],
+    // Kein Sackgassen-Beat: Wer hier steht, rückt weiter, sobald es neue Beats gibt.
+    until: ['overlay.closed:end'],
   },
 ];
 

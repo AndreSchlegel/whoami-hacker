@@ -53,3 +53,10 @@ export function atTerminal(settings: Partial<Settings> = {}): GameState {
   let s = go(afterHack(settings), emit('workshop.sorted'), emit('workshop.passphrase'), emit('report.sent'));
   return go(s, close);
 }
+
+/** Export-Overlay offen (Beat `m13-export`): hier zeigt das Spiel den Code an. */
+export function atExport(settings: Partial<Settings> = {}): GameState {
+  let s = go(atTerminal(settings), emit('terminal:whoami'), close);
+  if (s.overlay !== 'export') throw new Error(`Erwartet Export-Overlay, war ${s.overlay}`);
+  return s;
+}

@@ -1,6 +1,7 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint } from '../logic/hints';
-import type { AppId, Beat, ConvId, Effect, GameState, Settings } from './types';
+import { LIMITS } from './limits';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ConvId, type Effect, type GameState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -8,7 +9,7 @@ export const DEFAULT_SETTINGS: Settings = { style: 'admin', fontSize: 'normal', 
 
 export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
   return {
-    version: 1,
+    version: SAVE_VERSION,
     beat: -1,
     scene: 'phone',
     settings,
@@ -112,7 +113,7 @@ function enterBeat(s: GameState, index: number, beats: Beat[], now: number): Gam
 }
 
 /** Schaltet weiter, solange der aktive Beat seine Bedingungen erfüllt. */
-function advance(s: GameState, beats: Beat[], now: number): GameState {
+export function advance(s: GameState, beats: Beat[], now: number): GameState {
   let state = s;
   for (let guard = 0; guard < beats.length; guard++) {
     const beat = beats[state.beat];
@@ -125,10 +126,15 @@ function advance(s: GameState, beats: Beat[], now: number): GameState {
 }
 
 function emit(s: GameState, event: string, beats: Beat[], now: number): GameState {
-  let state: GameState = { ...s, flags: addUnique(s.flags, event) };
+  // Flags sind begrenzt, damit der Stand sich immer wieder laden lässt; die Ereignis-Wirkungen laufen trotzdem.
+  const storable = event.length <= LIMITS.string && (s.flags.length < LIMITS.items || s.flags.includes(event));
+  let state: GameState = { ...s, flags: storable ? addUnique(s.flags, event) : s.flags };
   const beat = beats[state.beat];
   if (beat?.on?.[event]) state = applyEffects(state, beat.on[event], now);
-  if (state.puzzle) state = { ...state, puzzle: { ...state.puzzle, lastProgressAt: now } };
+  // Nur ein neues, für den Beat bedeutsames Ereignis ist Fortschritt; Wiederholungen und Nebenereignisse nicht.
+  const fresh = !s.flags.includes(event);
+  const relevant = !!beat && (beat.until.includes(event) || !!beat.on?.[event]);
+  if (state.puzzle && fresh && relevant) state = { ...state, puzzle: { ...state.puzzle, lastProgressAt: now } };
   return advance(state, beats, now);
 }
 
@@ -155,16 +161,22 @@ export function createReducer(beats: Beat[]) {
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, lastProgressAt: a.now } } : s;
       case 'collectClue': {
         if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' };
-        const collected = { ...s, clues: [...s.clues, a.id], toast: 'toast.clue.collected' };
+        const collected = {
+          ...s,
+          clues: [...s.clues, a.id],
+          toast: 'toast.clue.collected',
+          puzzle: s.puzzle ? { ...s.puzzle, lastProgressAt: a.now } : s.puzzle,
+        };
         return emit(emit(collected, 'clue.collected', beats, a.now), `clue.collected:${a.id}`, beats, a.now);
       }
       case 'attemptPassword': {
-        const key = attemptKey(a.candidate);
+        const key = attemptKey(a.candidate).slice(0, LIMITS.candidate);
+        const keep = (list: Attempt[]) => list.slice(-LIMITS.attempts);
         if (s.attempts.some((t) => t.candidate === key && t.result !== 'repeat')) {
-          return { ...s, attempts: [...s.attempts, { candidate: key, result: 'repeat', code: 'repeat' }] };
+          return { ...s, attempts: keep([...s.attempts, { candidate: key, result: 'repeat', code: 'repeat' }]) };
         }
         const r = evaluatePassword(a.candidate);
-        const next = { ...s, attempts: [...s.attempts, { candidate: key, result: r.result, code: r.code }] };
+        const next = { ...s, attempts: keep([...s.attempts, { candidate: key, result: r.result, code: r.code }]) };
         if (r.result === 'success') return emit(next, 'login.success', beats, a.now);
         return fail(next);
       }
@@ -180,7 +192,7 @@ export function createReducer(beats: Beat[]) {
       case 'styleSuggested':
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, styleSuggested: true } } : s;
       case 'setName':
-        return emit({ ...s, name: a.name, overlay: s.overlay === 'name' ? null : s.overlay }, 'name.chosen', beats, a.now);
+        return emit({ ...s, name: a.name.slice(0, LIMITS.name), overlay: s.overlay === 'name' ? null : s.overlay }, 'name.chosen', beats, a.now);
       case 'openedApp':
         return { ...s, newApps: s.newApps.filter((x) => x !== a.app) };
       case 'readHandbook':
