@@ -38,8 +38,8 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| Developer A (Engine) | – | – | M1, M2 gemergt; bereit für Export-Kompression und Terminal-Verlauf (Start nach Freigabe) |
-| UX | – | – | M3 gemergt; bereit für Skip-Link und Anzeige gesicherter Spielstände (Start nach Freigabe) |
+| Developer A (Engine) | `feat/export-terminal` | `src/engine/**`, `src/logic/terminal.ts`, `src/ui/apps/Terminal.tsx`, `src/test/states.ts` | Export-Kompression, Terminal-Verlauf, `loadRejected` im Context – in Arbeit |
+| UX | `design/skiplink-fokus-audit` | `src/ui/**` (ohne Terminal.tsx), `styles.css` | Skip-Link, Sicherungs-Hinweis, Tastatur-Audit – in Arbeit |
 | Developer B (Inhalte) | – | – | M4–M7, E1–E8, R6 gemergt |
 
 ## Zwischenstand
