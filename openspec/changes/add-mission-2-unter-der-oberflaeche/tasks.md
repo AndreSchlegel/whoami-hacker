@@ -4,7 +4,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 1. Verträge (eine Person, vor allen anderen)
 
-- [ ] 1.1 In `src/engine/types.ts` die neuen Typen anlegen, noch ohne Verhalten: Effekt-Bedingung `if`, Effekte `flag`, `connect`, `grant`, `report`, `rank` mit `final`, `message.from`, `AppId` `dateien`, `RemoteState`, `SAVE_VERSION` 5; Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
+- [ ] 1.1 In `src/engine/types.ts` die neuen Typen anlegen, noch ohne Verhalten: Effekt-Bedingung `if`, Effekte `flag`, `connect`, `grant`, `report`, `rank` mit `final`, `message.from`, `AppId` `dateien`, `RemoteState`, `SAVE_VERSION` 7; Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
 - [ ] 1.2 Inhaltsschemata `FsNode`, `ProcessDef`, `ReportDef` und die Ereignisnamen aus design.md D11/A5 als Typen bzw. Konstanten in `src/engine/types.ts` festlegen; Prüfung: Typ-Test (`expectTypeOf` oder Kompilier-Test) für je ein Beispielobjekt, Build grün
 
 ## 2. Engine (`src/engine`)
@@ -14,7 +14,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 - [ ] 2.3 Reducer-Aktionen für das Terminal-Ergebnis auf dem fremden Rechner (neuer `cwd`, `killed` ergänzen) umsetzen, mit Grenzen aus `limits.ts`; Prüfung: Unit-Tests für Wechsel, Kill, Grenzwerte
 - [ ] 2.4 `message.from` durchreichen und im Spielstand speichern; Prüfung: Unit-Test, dass Absender:in nach Speichern und Laden erhalten bleibt
 - [ ] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
-- [ ] 2.6 Spielstand v6: Migration v5→v6 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV5.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
+- [ ] 2.6 Spielstand v7: Migration v6→v7 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV6.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`, mit Notebook-Einstellungen; `saveV5.ts` existiert bereits) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
 - [ ] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand nach dem Abschluss-Overlay von Mission 1 (`overlay.closed:rank-1` im Beat `m13-spark`) in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
 - [ ] 2.8 Abstimmung mit der Missionsauswahl (`add-hervorhebung-raenge-missionsauswahl`, design D7.1–D7.3): Eintrag `m2` in `MISSIONS` (`src/content/de/missions.ts`) mit Startprofil nach D6; der erste Beat von Mission 2 schaltet Chat, Browser, Pinnwand und Teamseite selbst frei (idempotent); Texte, die `report.sent`/`report.group` aus Mission 1 lesen, über `if` mit mehreren Bedingungen und neutralem Standard; Prüfung: generischer Lösungsdaten-Test der Missionsauswahl ist für `m2` grün (Startzustand und Zustand nach dem ersten Beat), Test „Direkteinstieg Mission 2“ spielt bis `m2-glow`
 - [ ] 2.9 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
@@ -61,7 +61,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 6. Integration
 
-- [ ] 6.1 Durchspiel-Test von Mission 2 je Stil (user, admin, root) auf Basis des v5-Fixtures vom Ende von Mission 1, mit Stilwechsel mitten im Prozess-Rätsel; Prüfung: Test endet auf Rang Glow und Abschluss-Overlay
+- [ ] 6.1 Durchspiel-Test von Mission 2 je Stil (user, admin, root) auf Basis des v6-Fixtures vom Ende von Mission 1, mit Stilwechsel mitten im Prozess-Rätsel; Prüfung: Test endet auf Rang Glow und Abschluss-Overlay
 - [ ] 6.2 Netzwerk- und Speicherprüfung: Mission 2 stellt keine Netzwerkanfragen, Export-Code enthält keine Dateitexte und keine Check-Antworten; Prüfung: bestehender Netzwerk-Test erweitert, Inhaltsprüfung des Export-Codes
 - [ ] 6.3 Manueller Durchlauf im Browser in allen drei Stilen mit Zeitmessung je Beat, Ergebnis in `docs/playtest.md` notieren; Prüfung: Notiz mit Zeiten liegt vor, Stil admin ≤ 30 Min.
 

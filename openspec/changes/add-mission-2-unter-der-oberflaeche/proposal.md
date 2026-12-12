@@ -17,7 +17,7 @@ Prolog und Mission 1 sind abgenommen. Das Terminal kann aber nur `help`, `whoami
 - **Handbuch als Werkzeug:** Der Eintrag „Prozesse“ wird vor dem Prozess-Rätsel freigeschaltet und wird dort gebraucht.
 - **Bericht als Inhaltsdaten** statt fest auf Mika verdrahtet, damit Mission 2 ihn wiederverwendet.
 - **Rang Glow** nach Mission 2 (entschieden, O2). Abschluss, Export-Code und Pausenangebot kommen in **einem** Overlay.
-- **Spielstand v6** mit Migration (v5 kommt aus `refine-mission-1-abschluss-und-stilwechsel`). Spielstände vom Ende von Mission 1 laufen nahtlos in Mission 2 weiter.
+- **Spielstand v7** mit Migration (v5 aus `refine-mission-1-abschluss-und-stilwechsel`, v6 aus `add-notebook-rahmen-und-hintergruende`). Spielstände vom Ende von Mission 1 laufen nahtlos in Mission 2 weiter.
 
 Nicht Teil dieses Changes: Umbau von Mission 1 (Reihenfolge Bericht/Werkstatt), neue Stilnamen, Ton/Geräusche, Autostart und Rechte als Spielmechanik (nur als root-Teaser).
 
@@ -43,7 +43,7 @@ Vor Mission 2 umgesetzt, jeweils als eigener Change (Entscheidungen O7, O8 in de
 
 ## Impact
 
-- `src/engine`: neue Effekte (bedingte Nachricht, Flag setzen, Verbindung zum Rechner), Zustand für Rechner, Pfad und gestoppte Prozesse, Sprecher:in im Chat, `SAVE_VERSION` 5 mit Migration.
+- `src/engine`: neue Effekte (bedingte Nachricht, Flag setzen, Verbindung zum Rechner), Zustand für Rechner, Pfad und gestoppte Prozesse, Sprecher:in im Chat, `SAVE_VERSION` 7 mit Migration.
 - `src/logic`: virtuelles Dateisystem, Prozesstabelle, Terminal mit Argumenten, Pfaden, Pipe und `grep`, Pfad-Vervollständigung.
 - `src/content/de`: Beats, Texte in drei Stilfassungen, Mail mit Erlaubnis-Block, Dateibaum und Prozesse des ag-pc, Hinweise, vier Handbuch-Einträge, Bericht-Definitionen für Mission 1 und 2.
 - `src/ui`: Dateien-App, Terminal-Prompt und anklickbare Ausgaben, Systemanzeige, Bericht aus Inhaltsdaten, Chat mit Namen, Abschluss-Overlay.
