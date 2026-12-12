@@ -16,7 +16,8 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 - [ ] 2.5 Ethik-Ereignisse zählen nicht als Fehlversuch und nicht für den Stilwechsel-Vorschlag (`hint-system`: Ethik-Wahlen sind keine Rätsel); Prüfung: Unit-Test mit `choice:grenze-trick` lässt `fails` und `totalFails` unverändert
 - [ ] 2.6 Spielstand v6: Migration v5→v6 (`remote: null`) in `persistence.ts`, Export-Code mit `remote`, Ladeprüfung gegen manipulierte Werte; Prüfung: neue Fixture `fixtures/saveV5.ts` (Ende Mission 1 im Abschluss-Beat `m13-spark`, mit und ohne `report.group`) lädt, Export→Import-Rundweg, manipulierter `remote` wird abgelehnt
 - [ ] 2.7 Nach dem Laden einmal `advance` ausführen, damit ein Stand nach dem Abschluss-Overlay von Mission 1 (`overlay.closed:rank-1` im Beat `m13-spark`) in den ersten Beat von Mission 2 rückt; Prüfung: Unit-Test mit Test-Story, deren letzter Beat nachträglich verlängert wird
-- [ ] 2.8 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
+- [ ] 2.8 Abhängigkeit aus `add-hervorhebung-raenge-missionsauswahl` (D7): Mission 2 ist per Missionsauswahl direkt startbar – Freischaltungen (Apps, Befehle, Handbuch-Einträge, Rang Spark) im ersten Beat von Mission 2 setzen statt sich auf Mission-1-Zustand zu verlassen; Bedingungen, die Mission-1-Flags (z. B. `report.group`) lesen, mit neutralem Standard (`if` mit mehreren Bedingungen); Prüfung: Test „Direkteinstieg Mission 2“ startet ohne Lösungsdaten aus Mission 1 und ist durchspielbar
+- [ ] 2.9 `rank` mit `final: true` öffnet das kombinierte Abschluss-Overlay statt Rang- und Export-Overlay nacheinander; Prüfung: Unit-Test auf `overlay`-Zustand
 
 ## 3. Logik (`src/logic`)
 
