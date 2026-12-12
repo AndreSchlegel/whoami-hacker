@@ -206,6 +206,15 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; gap: 1rem; align-items: center; padding: 0.4rem 1rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
 .taskbar-user { color: var(--c-muted); }
 .taskbar-user strong { color: var(--c-magenta); }
+.rank-btn { background: none; color: inherit; font: inherit; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.1rem 0.5rem; cursor: pointer; }
+.rank-btn:hover { border-color: var(--c-cyan); }
+/* Rangübersicht: alle Ränge in voller Textfarbe (nichts ausgegraut oder „gesperrt“), der aktuelle mit Rahmen und Text. */
+.rank-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.5rem; }
+.rank-list > li { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.4rem 0.75rem; }
+.rank-list > li.current { border: 2px solid var(--c-cyan); background: var(--c-panel2); }
+.rank-list-name { margin: 0; }
+.rank-list-name strong { font-family: var(--mono); color: var(--c-magenta); font-size: 1.1rem; }
+.rank-list ul { margin: 0.2rem 0; padding-left: 1.2rem; }
 .taskbar-windows { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
 /* ── Apps ── */

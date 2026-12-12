@@ -200,6 +200,25 @@ describe('Tastatur-Hilfen', () => {
     expect(icon).toHaveClass('attn');
   });
 
+  it('Rangübersicht nur mit Tastatur: Enter öffnet, Escape schließt, Fokus zurück auf der Rang-Anzeige', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={{ ...desktopStart(), rank: 1 }}>
+        <Desktop />
+      </GameProvider>,
+    );
+    const rank = screen.getByRole('button', { name: /^Rang: Spark/ });
+    // Per Tab erreichbar: nach den App-Symbolen.
+    for (let i = 0; i < 10 && document.activeElement !== rank; i++) await user.tab();
+    expect(rank).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const dialog = screen.getByRole('dialog', { name: 'Alle Ränge' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(rank).toHaveFocus();
+  });
+
   it('Lexikon nur mit Tastatur: suchen, Artikel öffnen, Vertiefung aufklappen, Link-Hinweis abbrechen/bestätigen, zurück', async () => {
     const user = userEvent.setup();
     render(

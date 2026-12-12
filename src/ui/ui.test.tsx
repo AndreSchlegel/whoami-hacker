@@ -326,6 +326,34 @@ describe('Ansage neuer Apps (Announcer)', () => {
   });
 });
 
+describe('Rangübersicht (progression)', () => {
+  it('öffnet über „Rang: Spark“ alle fünf Ränge, Spark ist „Dein Rang“, ohne Druckmechanik', async () => {
+    const { user } = setup(<Desktop />, { ...desktopStart(), rank: 1 });
+    await user.click(screen.getByRole('button', { name: 'Rang: Spark – alle Ränge ansehen' }));
+    const dialog = screen.getByRole('dialog', { name: 'Alle Ränge' });
+    const list = within(dialog).getAllByRole('list')[0];
+    const ranks = [...list.children] as HTMLElement[];
+    expect(ranks.map((li) => li.querySelector('strong')?.textContent)).toEqual(['Signal', 'Spark', 'Glow', 'Flare', 'Neon']);
+    const current = ranks.filter((li) => li.getAttribute('aria-current') === 'step');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('Spark');
+    expect(current[0]).toHaveTextContent('Dein Rang');
+    expect(ranks[1]).toHaveTextContent('nach Mission 1');
+    expect(ranks[1]).toHaveTextContent(/Terminal mit den Befehlen help, whoami und clear/);
+    // Künftiger Rang: nur der Meilenstein, keine Werkzeuge.
+    expect(ranks[2]).toHaveTextContent('nach Mission 2');
+    expect(ranks[2].querySelector('ul')).toBeNull();
+    expect(ranks[3]).toHaveTextContent('später in der Geschichte');
+    expect(ranks[4]).toHaveTextContent('später in der Geschichte');
+    expect(within(dialog).queryByRole('progressbar')).toBeNull();
+    expect(dialog.querySelector('progress, meter')).toBeNull();
+    expect(dialog).not.toHaveTextContent(/nur noch|%|Countdown|gesperrt/);
+    expect(dialog).toHaveTextContent(/Ränge kommen mit der Geschichte, lass dir Zeit/);
+    await user.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
 describe('Desktop und Fenster', () => {
   it('zeigt nur freigeschaltete Apps, „Neu“ verschwindet nach dem Öffnen', async () => {
     const { user } = setup(<Desktop />, desktopStart());

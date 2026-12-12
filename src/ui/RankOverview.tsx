@@ -1,0 +1,41 @@
+import { rankOverview } from '../logic/ranks';
+import { ui } from '../logic/text';
+import { Modal } from './Modal';
+
+/**
+ * Rangübersicht (Capability `progression`, design.md D5): alle Ränge in Reihenfolge, der aktuelle mit Text markiert,
+ * je Rang der feste Meilenstein und für erreichte Ränge die Freischaltungen. Bewusst ohne Balken, Prozente, Zähler
+ * oder gesperrt wirkende Ränge.
+ */
+export function RankOverview({ current, onClose }: { current: number; onClose: () => void }) {
+  const items = rankOverview(current);
+  return (
+    <Modal title={ui('ranks.title')} onClose={onClose} className="rank-overview">
+      <p>{ui('ranks.intro')}</p>
+      <ol className="rank-list">
+        {items.map((r) => (
+          <li key={r.name} className={r.current ? 'current' : undefined} aria-current={r.current ? 'step' : undefined}>
+            <p className="rank-list-name">
+              <strong>{r.name}</strong>
+              {r.current && <span className="badge">{ui('ranks.current')}</span>}
+            </p>
+            <p>{r.milestone}</p>
+            {r.unlocks.length > 0 && (
+              <>
+                <p className="muted">{ui('ranks.unlocked')}</p>
+                <ul>
+                  {r.unlocks.map((u) => (
+                    <li key={u}>{u}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <button className="btn" onClick={onClose}>
+        {ui('common.close')}
+      </button>
+    </Modal>
+  );
+}
