@@ -20,7 +20,7 @@ import { TEXTS, type TextKey } from '../content/de/texts';
 import { practiceChecksum } from '../logic/crypto';
 import { restoreState } from '../engine/persistence';
 import { SAVE_V8_SCAN } from '../engine/fixtures/saveV8';
-import { directM4, M4_INPUT, M4_STEPS, m4Reducer, term4 } from '../test/m4';
+import { beat4, directM4, M4_INPUT, M4_STEPS, m4Reducer, term4 } from '../test/m4';
 
 const withStyle = (s: GameState, settings: Partial<Settings>): GameState => ({ ...s, settings: { ...s.settings, ...settings } });
 const accepted = (settings: Partial<Settings> = {}) => M4_STEPS.accept(directM4({ effects: false, ...settings }));
@@ -479,5 +479,25 @@ describe('5.11 Layout', () => {
       expect(css).toMatch(/\.krypto-output \{[^}]*overflow-wrap: anywhere/);
       expect(css).toMatch(/\.mail-address, \.mail-target \{ overflow-wrap: anywhere; \}/);
     }
+  });
+});
+
+describe('Challenges früherer Missionen nur in ihrem Kontext (Review M3, Punkt 3)', () => {
+  it.each([
+    ['Direkteinstieg', () => atBericht({ style: 'root' })],
+    [
+      'aus Mission 3',
+      () => {
+        const start = withStyle(m4Reducer(restoreState(SAVE_V8_SCAN, 1), { type: 'closeOverlay', now: 1 }), { style: 'root', effects: false });
+        const atK = M4_STEPS.grenze(M4_STEPS.phishing(M4_STEPS.hash(M4_STEPS.notiz(M4_STEPS.accept(start)))), 'b');
+        return M4_STEPS.decrypt(M4_STEPS.key(atK));
+      },
+    ],
+  ])('%s, Stil root: keine Autostart- oder Weg-Challenge im Terminal', (_n, make) => {
+    const s = make();
+    expect(beat4(s)).toBe('m4-bericht');
+    setup(<TerminalApp />, s);
+    expect(screen.queryByRole('note', { name: /Challenge/i })).toBeNull();
+    expect(document.querySelector('.term-challenge')).toBeNull();
   });
 });

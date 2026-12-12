@@ -68,7 +68,7 @@ function pageTexts(page: PageId): string[] {
 const NET_UI_PREFIXES = ['term.net.', 'term.ipconfig.', 'term.ping.', 'term.router.', 'term.scan.', 'term.dns.', 'term.trace.', 'term.challenge.weg'];
 
 /** Befehle, die Netz-Ausgaben erzeugen (Mission 3). */
-const NET_COMMANDS = ['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'];
+export const NET_COMMANDS = ['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'];
 
 /**
  * Terminal-Texte, die aus dem Spielstand erreichbar sind: Hilfe nur zu freigeschalteten Befehlen
