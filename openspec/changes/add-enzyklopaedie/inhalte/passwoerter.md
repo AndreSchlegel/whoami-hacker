@@ -1,0 +1,28 @@
+# Passwörter und Passphrasen
+
+- **id:** `passwoerter` · **Themenblock:** Passwörter & Kryptografie · **Handbuch:** `passwoerter`
+- **Stichwörter:** Passwort, Passphrase, Passwort-Manager, Zwei-Faktor, 2FA, Konto, sicher, Brute Force
+
+## Kernsatz
+Lang und zufällig schlägt kurz und kompliziert – und jedes Konto bekommt sein eigenes Passwort.
+
+## Kurz (Stil user)
+Ein Passwort schützt deine Konten. Nur wer es kennt, kommt hinein. Schwache Passwörter sind kurz oder leicht zu erraten. Dazu gehören `123456`, dein Name oder der Name deines Haustiers. Angreifer:innen probieren genau solche Passwörter zuerst aus. Oft lassen sie Computer Millionen Möglichkeiten testen. Jedes zusätzliche Zeichen macht das viel schwerer. Darum ist die Länge so wichtig. Eine gute Idee ist eine Passphrase. Das sind vier oder mehr zufällige Wörter hintereinander, etwa „Wolke Gabel Tiger Pfanne“. So ein Satz ist lang, schwer zu erraten und trotzdem gut zu merken. Wichtig: Nutze für jedes Konto ein anderes Passwort. Sonst sind gleich alle Konten offen, wenn eins verraten wird.
+
+## Vertiefung (Stil admin/root)
+Seriöse Dienste speichern dein Passwort nicht im Klartext, sondern nur einen sogenannten Hash: eine Art Fingerabdruck, aus dem man das Passwort nicht einfach zurückrechnen kann. Wird ein Dienst trotzdem gehackt, versuchen Angreifer:innen, die Hashes durch massenhaftes Raten zu knacken („Brute Force“) oder mit Listen bekannter Passwörter („Wörterbuchangriff“). Gegen lange, zufällige Passphrasen hilft das kaum.
+
+Die Wörter einer Passphrase müssen wirklich zufällig sein – ein bekanntes Zitat oder ein Liedtext ist schnell geraten. Man kann sie zum Beispiel mit Würfeln aus einer Wortliste auswählen.
+
+Ein Passwort-Manager merkt sich viele starke Passwörter für dich, geschützt durch ein einziges Hauptpasswort. Noch sicherer wird ein Konto mit Zwei-Faktor-Authentisierung (2FA): Zusätzlich zum Passwort brauchst du etwas, das du besitzt, etwa einen Code aus einer App. Selbst ein gestohlenes Passwort reicht dann nicht.
+
+## Im echten Leben
+- Gib dein echtes Passwort nie in Spiele oder Webseiten ein, die angeblich prüfen, ob es sicher ist.
+- Nutze für jedes Konto ein anderes Passwort und verrate es niemandem – auch nicht Freund:innen.
+- Schalte, wo möglich, die Zwei-Faktor-Authentisierung ein; frag dafür eine erwachsene Person.
+- Ein Passwort-Manager hilft beim Merken – such ihn gemeinsam mit deinen Eltern aus.
+
+## Weiterlesen (geprüft am 2026-12-12)
+- Internet-ABC: „Passwort – einfach erklärt“ – https://www.internet-abc.de/kinder/lexikon/p/passwort/ – für Kinder
+- BSI: „Sichere Passwörter erstellen“ – https://www.bsi.bund.de/DE/Themen/Verbraucherinnen-und-Verbraucher/Informationen-und-Empfehlungen/Cyber-Sicherheitsempfehlungen/Accountschutz/Sichere-Passwoerter-erstellen/sichere-passwoerter-erstellen_node.html – für Jugendliche und Erwachsene
+- Wikipedia: „Passwort“ – https://de.wikipedia.org/wiki/Passwort – für Jugendliche
