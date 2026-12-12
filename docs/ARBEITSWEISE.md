@@ -38,8 +38,8 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| Developer A (Engine) | `feat/persistenz-basis` | `src/engine/**`, `src/main.tsx`, `src/test/states.ts`, `src/ui/ErrorBoundary.tsx` | M1, M2 in Arbeit |
-| UX | `design/desktop-fokus` | `src/ui/**` (ohne ErrorBoundary), `src/ui/styles.css` | M3 in Arbeit |
+| Developer A (Engine) | – | `src/engine/**`, `src/main.tsx`, `src/test/states.ts` | M1, M2 gemergt; frei für Export-Kompression und Terminal-Verlauf |
+| UX | – | `src/ui/**`, `src/ui/styles.css` | M3 gemergt; offen: Skip-Link, Anzeige gesicherter Spielstände, M7 |
 | Developer B (Inhalte) | – | `src/content/de/**`, `src/logic/password.ts` | Entscheidungen liegen vor (`docs/ENTSCHEIDUNGEN.md`), Start nach Freigabe |
 
 ## Zwischenstand
@@ -47,3 +47,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-12: Repository angelegt, Pages-Workflow vorbereitet (Rechte je Job, Actions per SHA gepinnt).
 - 2026-12-12: Erste Prüfrunde mit sieben Rollen abgeschlossen, siehe [reviews/2026-12-12-uebersicht.md](reviews/2026-12-12-uebersicht.md). GitHub-Repo noch nicht angelegt (Freigabe ausstehend).
 - 2026-12-12: Entscheidungen E1–E8 per Interview geklärt, siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
+- 2026-12-12: `claude/persistenz-basis-a82319` (M1, M2) und `claude/desktop-fokus-9333d2` (M3) nach Review gemergt; 160 Tests grün, Browser-Check (Fokus bei Mausklick, Escape, Fokus-Rückgabe) ok.
