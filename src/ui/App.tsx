@@ -25,12 +25,11 @@ export function App() {
 
   // Bei jedem Szenenwechsel (Start → Setup → Handy → Desktop) beginnt der Fokus am Anfang der neuen Szene,
   // damit Tab nicht an einer zufälligen Stelle weitermacht und Screenreader die neue Überschrift lesen.
-  const first = useRef(true);
+  const prevKey = useRef(`${screen}|${state.scene}`);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const key = `${screen}|${state.scene}`;
+    if (prevKey.current === key) return;
+    prevKey.current = key;
     const scene = document.querySelector<HTMLElement>('.app > .start, .app > .setup, .app > .game');
     if (scene) {
       scene.setAttribute('tabindex', '-1');

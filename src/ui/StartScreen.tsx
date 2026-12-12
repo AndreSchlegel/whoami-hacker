@@ -60,7 +60,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       {panel === 'code' && (
         <Modal title="Spielstand laden" onClose={() => setPanel('none')}>
           <label htmlFor="code-input">Füge deinen Export-Code ein:</label>
-          <textarea id="code-input" rows={4} value={code} onChange={(e) => setCode(e.target.value)} />
+          <textarea id="code-input" rows={4} maxLength={65536} value={code} onChange={(e) => setCode(e.target.value)} />
           {error && (
             <p className="error" role="alert">
               ⚠ {error}

@@ -75,8 +75,13 @@ export function Desktop() {
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => ws.map((w) => (w.app === app ? { ...w, z } : w)));
-    setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   }, []);
+
+  /** Taskleiste: Fenster nach vorn und Fokus hinein. (Mausklicks ins Fenster heben nur das Fenster an.) */
+  const activate = (app: AppId) => {
+    focus(app);
+    setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
+  };
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
@@ -145,7 +150,7 @@ export function Desktop() {
         </span>
         <nav className="taskbar-windows" aria-label="Offene Fenster">
           {wins.map((w) => (
-            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => focus(w.app)}>
+            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>
               {label(w.app)}
             </button>
           ))}
@@ -184,7 +189,7 @@ function Window({
     const el = ref.current;
     if (!el || focusSignal === 0 || el.contains(document.activeElement)) return;
     const body = el.querySelector<HTMLElement>('.window-body');
-    (body && !body.contains(document.activeElement) ? (body.querySelector<HTMLElement>('[autofocus]') ?? focusableIn(body)[0]) : null)?.focus();
+    (body ? (body.querySelector<HTMLElement>('[autofocus]') ?? focusableIn(body)[0]) : null)?.focus({ preventScroll: true });
     if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
   }, [focusSignal]);
 
@@ -213,7 +218,10 @@ function Window({
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
-          onMove(Math.max(0, e.clientX - drag.current.dx), Math.max(0, e.clientY - drag.current.dy));
+          onMove(
+            Math.min(Math.max(0, e.clientX - drag.current.dx), Math.max(0, window.innerWidth - 120)),
+            Math.min(Math.max(0, e.clientY - drag.current.dy), Math.max(0, window.innerHeight - 100)),
+          );
         }}
         onPointerUp={() => {
           drag.current = null;

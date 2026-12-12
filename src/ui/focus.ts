@@ -16,8 +16,10 @@ export function useFocusRescue(ref: RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el) return;
     let had = false;
-    const onIn = () => {
+    let last: HTMLElement | null = null;
+    const onIn = (e: FocusEvent) => {
       had = true;
+      last = e.target as HTMLElement;
     };
     const onOut = (e: FocusEvent) => {
       if (e.relatedTarget instanceof Node && !el.contains(e.relatedTarget)) had = false;
@@ -30,7 +32,9 @@ export function useFocusRescue(ref: RefObject<HTMLElement | null>) {
     document.addEventListener('pointerdown', onPointer);
     const mo = new MutationObserver(() => {
       const a = document.activeElement;
-      if (had && (a === document.body || a === null || (a instanceof HTMLButtonElement && a.disabled))) {
+      // Nur eingreifen, wenn das zuletzt fokussierte Element wirklich entfernt oder deaktiviert wurde.
+      const gone = !!last && (!last.isConnected || (last instanceof HTMLButtonElement && last.disabled));
+      if (had && gone && (a === document.body || a === null || (a instanceof HTMLButtonElement && a.disabled))) {
         // Nach dem Browser-Update prüfen, ob der Fokus wirklich verloren ist.
         queueMicrotask(() => {
           const b = document.activeElement;

@@ -2,7 +2,12 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { focusableIn } from './focus';
 
-let openModals = 0;
+/** Offene Dialoge, unterster zuerst. Nur der oberste ist bedienbar, alle darunter und `#root` sind inert. */
+const stack: HTMLElement[] = [];
+function updateInert() {
+  document.getElementById('root')?.toggleAttribute('inert', stack.length > 0);
+  stack.forEach((el, i) => el.toggleAttribute('inert', i < stack.length - 1));
+}
 
 /**
  * Dialog mit Fokusfalle: Der Hintergrund (`#root`) ist `inert`, Tab bleibt im Dialog,
@@ -27,21 +32,23 @@ export function Modal({
     const el = ref.current;
     if (!el) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const root = document.getElementById('root');
-    openModals += 1;
-    root?.setAttribute('inert', '');
+    const backdrop = el.parentElement as HTMLElement;
+    stack.push(backdrop);
+    updateInert();
     const start = el.querySelector<HTMLElement>('[data-autofocus]') ?? focusableIn(el)[0] ?? el;
     start.focus();
     return () => {
-      openModals -= 1;
-      if (openModals === 0) root?.removeAttribute('inert');
-      if (previous?.isConnected) previous.focus();
-      else if (openModals === 0) {
-        // Auslöser ist verschwunden: Fokus auf die Hauptüberschrift der Szene legen (nicht auf body).
-        const home = document.querySelector<HTMLElement>('#root main, #root section, #root');
-        if (home) {
-          if (!home.hasAttribute('tabindex')) home.setAttribute('tabindex', '-1');
-          home.focus({ preventScroll: true });
+      stack.splice(stack.indexOf(backdrop), 1);
+      updateInert();
+      if (previous?.isConnected && !previous.closest('[inert]')) previous.focus();
+      else if (stack.length === 0) {
+        // Auslöser ist verschwunden: Fokus an den Anfang der aktuellen Szene (nicht auf body).
+        const scene = document.querySelector<HTMLElement>('#root .start, #root .setup, #root .game');
+        if (scene) {
+          const had = scene.hasAttribute('tabindex');
+          if (!had) scene.setAttribute('tabindex', '-1');
+          scene.focus({ preventScroll: true });
+          if (!had) scene.addEventListener('blur', () => scene.removeAttribute('tabindex'), { once: true });
         }
       }
     };

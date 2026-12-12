@@ -10,6 +10,7 @@ import { Phone } from './Phone';
 import { HintPanel } from './HintPanel';
 import { SmallScreenNotice } from './SmallScreenNotice';
 import { SettingsButton } from './Settings';
+import { Modal } from './Modal';
 import { Overlays } from './Overlays';
 import { Feedback } from './Feedback';
 import { Browser } from './apps/Browser';
@@ -455,5 +456,74 @@ describe('Fokus und Tastatur', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Tipps' })).not.toBeInTheDocument();
     expect(btn).toHaveFocus();
+  });
+
+  it('Mausklick ins Fenster verändert den Fokus nicht (nur Taskleiste/Öffnen holen den Fokus hinein)', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    await user.click(screen.getByRole('button', { name: /^Mail/ }));
+    await user.click(screen.getByRole('button', { name: /^Handbuch/ }));
+    const mail = screen.getByRole('region', { name: 'Mail' });
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    await user.pointer({ keys: '[MouseLeft>]', target: within(mail).getByRole('heading', { name: 'Mail' }) });
+    expect(mail).toHaveClass('active');
+    expect(mail.contains(document.activeElement) && document.activeElement?.tagName === 'BUTTON' && document.activeElement !== outside).toBe(false);
+    outside.remove();
+  });
+
+  it('Modal: nur das oberste von zwei Dialogen ist bedienbar, Unmount entfernt inert', () => {
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.appendChild(root);
+    const ui = (n: number) => (
+      <>
+        <Modal title="Eins"><button>a</button></Modal>
+        {n > 1 && <Modal title="Zwei"><button>b</button></Modal>}
+      </>
+    );
+    const { rerender, unmount } = render(ui(1), { container: root });
+    expect(root).toHaveAttribute('inert');
+    rerender(ui(2));
+    const [first, second] = Array.from(document.querySelectorAll('.modal-backdrop'));
+    expect(first).toHaveAttribute('inert');
+    expect(second).not.toHaveAttribute('inert');
+    rerender(ui(1));
+    expect(document.querySelector('.modal-backdrop')).not.toHaveAttribute('inert');
+    unmount();
+    expect(root).not.toHaveAttribute('inert');
+    root.remove();
+  });
+
+  it('Terminal: Escape leert die Eingabe, das Fenster und der Verlauf bleiben', async () => {
+    const { user } = setup(<Desktop />, atTerminal());
+    await user.click(screen.getByRole('button', { name: /^Terminal/ }));
+    const input = screen.getByRole('textbox');
+    await user.type(input, 'help{Enter}whoamu');
+    await user.keyboard('{Escape}');
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('region', { name: 'Terminal' })).toBeInTheDocument();
+    expect(screen.getByRole('log')).toHaveTextContent('help');
+  });
+
+  it('Escape in einem anderen Eingabefeld schließt das Fenster nicht', async () => {
+    const { user } = setup(<Desktop />, afterHack());
+    await user.click(screen.getByRole('button', { name: /^Pinnwand/ }));
+    const field = screen.getByLabelText(/Zahl\/Zeichen/);
+    await user.click(field);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('region', { name: 'Pinnwand' })).toBeInTheDocument();
+  });
+
+  it('Hilfe-Panel: „Tipps schließen“ per Klick gibt den Fokus an den Hilfe-Knopf', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={missionStart()}>
+        <HintPanel />
+      </GameProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /Hilfe/ }));
+    await user.click(screen.getByRole('button', { name: 'Tipps schließen' }));
+    expect(screen.getByRole('button', { name: /Hilfe/ })).toHaveFocus();
   });
 });

@@ -90,7 +90,12 @@ export function HintPanel() {
         <div className="hint-panel" role="dialog" aria-label="Tipps" ref={panelRef} tabIndex={-1}>
           <header className="row spread">
             <strong>{speaker} hilft</strong>
-            <button className="window-close" aria-label="Tipps schließen" onClick={() => setOpen(false)}>
+            <button className="window-close" aria-label="Tipps schließen"
+              onClick={() => {
+                setOpen(false);
+                helpBtn.current?.focus();
+              }}
+            >
               ✕
             </button>
           </header>

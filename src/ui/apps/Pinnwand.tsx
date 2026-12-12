@@ -85,7 +85,7 @@ export function PinnwandApp() {
           }}
         >
           <label htmlFor="builder-extra">Zahl/Zeichen ergänzen:</label>
-          <input id="builder-extra" value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
+          <input id="builder-extra" maxLength={100} value={extra} onChange={(e) => setExtra(e.target.value)} size={8} autoComplete="off" />
           <button className="btn small" type="submit" disabled={!extra.trim()}>
             Hinzufügen
           </button>

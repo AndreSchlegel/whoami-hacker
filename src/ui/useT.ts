@@ -11,7 +11,7 @@ export function useT() {
   const name = state.name ?? '';
   return useCallback(
     (key: string | TextDef, params: Record<string, string> = {}) => {
-      const def = typeof key === 'string' ? (TEXTS[key] ?? key) : key;
+      const def = typeof key === 'string' ? (Object.hasOwn(TEXTS, key) ? TEXTS[key] : key) : key;
       return fillParams(resolveText(def, style), { name, ...params });
     },
     [style, name],
