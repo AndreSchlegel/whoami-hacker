@@ -4,6 +4,7 @@ import type { ConvId, PageId } from '../../engine/types';
 import { useT } from '../useT';
 import { PROFILES } from '../../content/de/world';
 import { ui } from '../../logic/text';
+import { useSeen } from '../useSeen';
 
 const TYPING_MS = { on: 900, off: 250 };
 
@@ -16,6 +17,8 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const endRef = useRef<HTMLDivElement>(null);
   const blocked = state.blocked.includes(conv);
   const profile = PROFILES[conv];
+  // Neue Nachrichten (seit dem letzten Verlassen) tragen den Hervorhebungsrahmen, bis die Unterhaltung verlassen wird.
+  const firstUnseen = useSeen(conv, shown);
 
   // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
   useEffect(() => {
@@ -52,11 +55,15 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
         )}
       </header>
       <div className="conv-body" aria-live="polite">
-        {messages.slice(0, shown).map((m) => {
+        {messages.slice(0, shown).map((m, i) => {
           const chosen = state.chosen[m.id];
+          const fresh = i >= firstUnseen;
           return (
             <div key={m.id} className="msg-group">
-              <p className="bubble them">{t(m.textId)}</p>
+              <p className={`bubble them ${fresh ? 'attn' : ''}`}>
+                {fresh && <span className="sr-only">{ui('common.newBig')}: </span>}
+                {t(m.textId)}
+              </p>
               {m.link && (
                 <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
                   🔗 {t('link.open')}

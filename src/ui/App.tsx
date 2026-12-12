@@ -10,6 +10,7 @@ import { SettingsButton } from './Settings';
 import { SmallScreenNotice } from './SmallScreenNotice';
 import { Feedback } from './Feedback';
 import { ui } from '../logic/text';
+import { SeenProvider, createSeenStore } from './useSeen';
 
 type Screen = 'start' | 'setup' | 'game';
 
@@ -35,6 +36,8 @@ function SkipLink() {
 export function App() {
   const { state } = useGame();
   const [screen, setScreen] = useState<Screen>('start');
+  // „Gesehen“-Marke für Chat-Nachrichten: Geladenes gilt als gesehen, ein neues Spiel beginnt bei null.
+  const [seen] = useState(() => createSeenStore(state.messages));
   const { fontSize, effects } = state.settings;
 
   useEffect(() => {
@@ -69,15 +72,25 @@ export function App() {
       {screen === 'game' && state.beat >= 0 && <SkipLink />}
       <SmallScreenNotice />
       {screen === 'start' && <StartScreen onNew={() => setScreen('setup')} onContinue={() => setScreen('game')} />}
-      {screen === 'setup' && <SetupScreen onDone={() => setScreen('game')} onBack={() => setScreen('start')} />}
+      {screen === 'setup' && (
+        <SetupScreen
+          onDone={() => {
+            seen.reset();
+            setScreen('game');
+          }}
+          onBack={() => setScreen('start')}
+        />
+      )}
       {screen === 'game' && state.beat >= 0 && (
-        <main id="spiel" className={`game scene-${state.scene}`}>
-          {state.scene === 'phone' ? <Phone /> : <Desktop />}
-          <SettingsButton />
-          <HintPanel />
-          <Feedback />
-          <Overlays />
-        </main>
+        <SeenProvider store={seen}>
+          <main id="spiel" className={`game scene-${state.scene}`}>
+            {state.scene === 'phone' ? <Phone /> : <Desktop />}
+            <SettingsButton />
+            <HintPanel />
+            <Feedback />
+            <Overlays />
+          </main>
+        </SeenProvider>
       )}
     </div>
   );

@@ -1,7 +1,8 @@
 import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { GameProvider, defaultSettings } from '../engine/GameContext';
+import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
+import { SeenProvider, createSeenStore } from './useSeen';
 import { loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
@@ -219,6 +220,67 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
     expect(opened).not.toHaveClass('attn');
     expect(within(opened).queryByText('Neu')).toBeNull();
     expect(screen.getByRole('button', { name: /Passwörter/ })).not.toHaveClass('attn');
+  });
+});
+
+describe('Neue Chat-Nachrichten (useSeen)', () => {
+  function Probe() {
+    const { act } = useGame();
+    return (
+      <button
+        onClick={() => {
+          act({ type: 'collectClue', id: 'kruemel' });
+          act({ type: 'attemptPassword', candidate: 'Krümel2014' });
+        }}
+      >
+        zwei Nachrichten
+      </button>
+    );
+  }
+
+  it('markiert zwei neue Nyx-Nachrichten, nach Schließen und erneutem Öffnen nicht mehr', async () => {
+    const s = missionStart({ effects: false });
+    const { user } = setup(
+      <SeenProvider>
+        <Desktop />
+        <Probe />
+      </SeenProvider>,
+      s,
+    );
+    const before = s.messages.filter((m) => m.conv === 'nyx').length;
+    await user.click(screen.getByRole('button', { name: 'zwei Nachrichten' }));
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    const chat = screen.getByRole('region', { name: 'NEON-Chat' });
+    await waitFor(() => expect(chat.querySelectorAll('.bubble.them')).toHaveLength(before + 2), { timeout: 4000 });
+    const bubbles = [...chat.querySelectorAll('.bubble.them')];
+    expect(bubbles.slice(0, before).some((b) => b.classList.contains('attn'))).toBe(false);
+    expect(bubbles.slice(before).every((b) => b.classList.contains('attn'))).toBe(true);
+    expect(bubbles[before]).toHaveTextContent(/^Neu:/);
+    await user.click(within(chat).getByRole('button', { name: 'NEON-Chat schließen' }));
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    const again = screen.getByRole('region', { name: 'NEON-Chat' });
+    expect(again.querySelectorAll('.bubble.them')).toHaveLength(before + 2);
+    expect(again.querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('nach dem Neuladen gilt alles Geladene als gesehen', async () => {
+    const { user } = setup(
+      <SeenProvider>
+        <Desktop />
+      </SeenProvider>,
+      missionStart({ effects: false }),
+    );
+    await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
+    expect(screen.getByRole('region', { name: 'NEON-Chat' }).querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('createSeenStore zählt je Unterhaltung, reset beginnt bei null', () => {
+    const store = createSeenStore(atNyx().messages);
+    expect(store.get('nyx')).toBeGreaterThan(0);
+    store.set('nyx', 1);
+    expect(store.get('nyx')).toBeGreaterThan(1); // nie rückwärts
+    store.reset();
+    expect(store.get('nyx')).toBe(0);
   });
 });
 
