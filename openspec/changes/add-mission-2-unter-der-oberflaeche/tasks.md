@@ -63,7 +63,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 - [x] 6.1 Durchspiel-Test von Mission 2 je Stil (user, admin, root) auf Basis des v6-Fixtures vom Ende von Mission 1, mit Stilwechsel mitten im Prozess-Rätsel; Prüfung: Test endet auf Rang Glow und Abschluss-Overlay
 - [x] 6.2 Netzwerk- und Speicherprüfung: Mission 2 stellt keine Netzwerkanfragen, Export-Code enthält keine Dateitexte und keine Check-Antworten; Prüfung: bestehender Netzwerk-Test erweitert, Inhaltsprüfung des Export-Codes
-- [ ] 6.3 Manueller Durchlauf im Browser in allen drei Stilen mit Zeitmessung je Beat, Ergebnis in `docs/playtest.md` notieren; Prüfung: Notiz mit Zeiten liegt vor, Stil admin ≤ 30 Min.
+- [x] 6.3 Manueller Durchlauf im Browser in allen drei Stilen mit Zeitmessung je Beat, Ergebnis in `docs/playtest.md` notieren; Prüfung: Notiz mit Zeiten liegt vor, Stil admin ≤ 30 Min.
 
 ## Workflow follow-up
 

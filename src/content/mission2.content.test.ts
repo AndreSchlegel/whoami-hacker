@@ -77,6 +77,7 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     for (const style of ['user', 'root'] as const) {
       const chat = M2_MESSAGE_KEYS.map((k) => say(TEXTS[k], style)).join(' ');
       const admin = M2_MESSAGE_KEYS.map((k) => say(TEXTS[k], 'admin')).join(' ');
+      console.info(`Chat-Texte Mission 2: ${style} ${words(chat)} Wörter, admin ${words(admin)} Wörter`);
       expect(words(chat), style).toBeLessThanOrEqual(words(admin));
     }
   });

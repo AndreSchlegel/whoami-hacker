@@ -124,7 +124,7 @@ Build mit CSP (`npm run build`, `vite preview`), Chromium. Kein Kindertest, nur 
 
 ## Technischer Durchlauf: Mission 2 „Unter der Oberfläche“ (2026-12-12)
 
-Build mit CSP (`npm run build`, `vite preview`), Chromium, Viewport 1280 × 800. Direkteinstieg über „Mission wählen“, je Stil ein Durchlauf. Kein Kindertest: Die Zeiten messen nur, dass nichts hängt (Durchspielen ohne Lesepausen). Die Lesezeit schätzen wir über das Lesebudget: Stil admin 853 Pflichtwörter (Test `mission2.content.test.ts`), bei rund 80 Wörtern pro Minute für 10-Jährige etwa 11 Minuten reines Lesen. Dazu kommen Erkunden, Tippen und Hilfe. Die Schätzung für admin liegt bei 20 bis 30 Minuten und muss im Kindertest bestätigt werden.
+Build mit CSP (`npm run build`, `vite preview`), Chromium, Viewport 1280 × 800. Direkteinstieg über „Mission wählen“, je Stil ein Durchlauf. Kein Kindertest: Die Zeiten messen nur, dass nichts hängt (Durchspielen ohne Lesepausen). Die Lesezeit schätzen wir über das Lesebudget: Stil admin 850 Pflichtwörter (Test `mission2.content.test.ts`), bei rund 80 Wörtern pro Minute für 10-Jährige etwa 11 Minuten reines Lesen. Dazu kommen Erkunden, Tippen und Hilfe. Die Schätzung für admin liegt bei 20 bis 30 Minuten und muss im Kindertest bestätigt werden.
 
 | Beat | admin (Dateien-App + Tippen, Weg b, Challenge) | user (Klick-Ausgaben + Hinweis-Chips, Weg c) | root (nur Tippen, Effekte aus, Weg a → b) |
 |---|---|---|---|
