@@ -482,7 +482,7 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   });
 
   it('Export → Import mit „Netz“ und ohne Rahmen', async () => {
-    const s = reducer(missionStart(), { type: 'setSettings', settings: { frame: false, background: 'netz' } });
+    const s = reducer(missionStart(), { type: 'setSettings', settings: { frame: false, background: 'netz' }, now: 1 });
     const imported = await importCode(await exportCode(s), NOW);
     expect(imported.settings).toMatchObject({ frame: false, background: 'netz' });
     expect(imported).toEqual(loaded(s));

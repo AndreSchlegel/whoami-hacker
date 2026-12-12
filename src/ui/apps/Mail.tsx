@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { MAILS } from '../../content/de/mails';
 import { KISTE_INBOX } from '../../content/de/postfach';
@@ -6,6 +6,7 @@ import { visibleInbox } from '../../logic/crypto';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
 import { Tabs } from '../Tabs';
+import { onMailBox } from '../bridge';
 
 type Box = 'own' | 'kiste';
 const BOXES: Box[] = ['own', 'kiste'];
@@ -85,7 +86,10 @@ function KisteInbox() {
   const mark = () => {
     if (!mail || isMarked) return;
     act({ type: 'mailMark', id: mail.id });
-    setLive(mail.phishing ? ui('mail.kiste.liveMarked') : (mail.reason ?? ''));
+    // Erst leeren, dann setzen: Derselbe Satz wird bei einem zweiten Versuch wieder angesagt (Review Kann 1).
+    const text = mail.phishing ? ui('mail.kiste.liveMarked') : (mail.reason ?? '');
+    setLive('');
+    requestAnimationFrame(() => setLive(text));
   };
   const blocked = () => {
     emit('mail.blocked');
@@ -166,6 +170,8 @@ function KisteInbox() {
 export function MailApp() {
   const { state } = useGame();
   const [box, setBox] = useState<Box>('own');
+  // „Mail zeigen“ im Hilfe-Panel öffnet das Postfach der Kiste (Review Kann 8).
+  useEffect(() => onMailBox((b) => setBox(b === 'kiste' ? 'kiste' : 'own')), []);
   if (!state.flags.includes(KISTE_INBOX.flag)) return <OwnInbox />;
   return (
     <Tabs tabs={BOXES} active={box} onSelect={setBox} label={ui('mail.boxes')} tabLabel={(b) => ui(b === 'own' ? 'mail.box.own' : 'mail.box.kiste')} className="mail-boxes">

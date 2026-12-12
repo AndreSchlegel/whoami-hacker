@@ -113,6 +113,12 @@ describe('2.4 mailMark', () => {
     expect(fails4(next)).toEqual([fails4(s)[0] + 1, fails4(s)[1] + 1]);
   });
 
+  it('dieselbe echte Mail noch einmal markiert: kein weiterer Fehlversuch (Review Kann 1)', () => {
+    const once = mark4(atPostfach(), 'rechnung');
+    expect(mark4(mark4(once, 'rechnung'), 'rechnung')).toBe(once);
+    expect(fails4(mark4(once, 'uebung'))[0]).toBe(fails4(once)[0] + 1);
+  });
+
   it('doppelt, unsichtbar (root-Mail im Stil admin) und __proto__ ändern nichts', () => {
     const s = mark4(atPostfach(), 'speicher');
     for (const id of ['speicher', 'doppel', '__proto__', 'constructor', 'toString', 'hasOwnProperty', 'prototype']) expect(mark4(s, id)).toBe(s);

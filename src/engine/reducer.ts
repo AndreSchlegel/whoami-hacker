@@ -26,7 +26,7 @@ export type Action =
   | { type: 'load'; state: GameState }
   | { type: 'reset' }
   /** `now` braucht es nur, wenn ein Stilwechsel ein Rätsel löst (Postfach der Kiste, Mission 4). */
-  | { type: 'setSettings'; settings: Partial<Settings>; now?: number }
+  | { type: 'setSettings'; settings: Partial<Settings>; now: number }
   | { type: 'emit'; event: string; now: number }
   | { type: 'fail'; now: number }
   | { type: 'progress'; now: number }
@@ -115,6 +115,8 @@ function mailMark(s: GameState, id: string, beats: Beat[], now: number): GameSta
   if (crypto.marked.includes(mail.id)) return s;
   if (!mail.phishing) {
     const ev = CRYPTO_EVENTS.mailKept(mail.id);
+    // Dieselbe echte Mail zählt nur einmal als Fehlversuch (Review Kann 1).
+    if (s.flags.includes(ev)) return s;
     const next = emit(s, ev, beats, now);
     return isCryptoFailEvent(ev) ? fail(next) : next;
   }
@@ -274,7 +276,7 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'setSettings': {
         const next = { ...s, settings: { ...s.settings, ...a.settings } };
         // Nach einem Stilwechsel zählt das Postfach im neuen Stil (Mission 4).
-        return next.settings.style !== s.settings.style ? checkPhishing(next, beats, a.now ?? Date.now()) : next;
+        return next.settings.style !== s.settings.style ? checkPhishing(next, beats, a.now) : next;
       }
       case 'emit':
         return emit(s, a.event, beats, a.now);

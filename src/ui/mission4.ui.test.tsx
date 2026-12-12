@@ -321,6 +321,7 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
     expect(markBtn).toHaveAttribute('aria-pressed', 'true');
     expect(markBtn).toHaveTextContent('Als Phishing markiert');
     expect(document.activeElement).toBe(markBtn);
+    await frame();
     expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent('Als Phishing markiert.');
     expect(current!.crypto?.marked).toContain('speicher');
     await user.keyboard('{Escape}');
@@ -334,6 +335,7 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
     await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
     await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+    await frame();
     expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
     expect(current!.crypto?.marked).toEqual([]);
     expect(current!.puzzle?.fails).toBe(1);
@@ -549,5 +551,38 @@ describe('Befund B3: Tipp überdeckt keine Desktop-Icons', () => {
   it('zu schmal: wie bisher unter dem Ziel', () => {
     const p = tipPlacement(box(10, 10, 110, 90), box(10, 10, 230, 700), 500);
     expect(p).toEqual({ top: 100, left: 10, side: false });
+  });
+});
+
+describe('Review Kann 1 und 8: Postfach', () => {
+  it('„Mail zeigen“ öffnet das Postfach der Kiste', async () => {
+    const { user } = setup(
+      <>
+        <HintPanel />
+        <MailApp />
+      </>,
+      atPostfach({ style: 'user' }),
+    );
+    expect(screen.getByRole('tab', { name: 'Mein Postfach' })).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /^(Tipp zeigen|Nächster Tipp|Lösung zeigen)$/ }));
+    await user.click(screen.getByRole('button', { name: 'Mail zeigen' }));
+    expect(screen.getByRole('tab', { name: 'Postfach der Kiste' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).toBeInTheDocument();
+  });
+
+  it('echte Mail zweimal markiert: ein Fehlversuch, die Erklärung wird erneut angesagt', async () => {
+    const { user } = setup(<MailApp />, atPostfach());
+    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    await user.click(screen.getByRole('button', { name: /Rechnung/ }));
+    const markBtn = screen.getByRole('button', { name: 'Als Phishing markieren' });
+    await user.click(markBtn);
+    await frame();
+    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
+    await user.click(markBtn);
+    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent('');
+    await frame();
+    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
+    expect(current!.puzzle?.fails).toBe(1);
   });
 });

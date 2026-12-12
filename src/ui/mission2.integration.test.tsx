@@ -14,7 +14,7 @@ import { Desktop } from './Desktop';
 
 const NOW = 1_000;
 const close = (s: GameState) => m2Reducer(s, { type: 'closeOverlay', now: NOW });
-const setStyle = (s: GameState, style: Style) => m2Reducer(s, { type: 'setSettings', settings: { style } });
+const setStyle = (s: GameState, style: Style) => m2Reducer(s, { type: 'setSettings', settings: { style }, now: 1 });
 
 /** Alle Dateitexte des ag-pc (dürfen nie im Spielstand oder Export-Code stehen). */
 function allFileTexts(): string[] {

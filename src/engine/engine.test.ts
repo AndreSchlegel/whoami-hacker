@@ -128,7 +128,7 @@ describe('Story-Engine', () => {
     let s = start();
     s = run(s, { type: 'collectClue', id: 'k', now: T });
     const before = { ...s };
-    s = run(s, { type: 'setSettings', settings: { style: 'user' } });
+    s = run(s, { type: 'setSettings', settings: { style: 'user' }, now: 1 });
     expect(s.settings.style).toBe('user');
     expect(s.clues).toEqual(before.clues);
     expect(s.beat).toBe(before.beat);
@@ -146,7 +146,7 @@ describe('Story-Engine', () => {
   it('übernimmt Rahmen und Hintergrund, ohne Fortschritt zu ändern', () => {
     let s = run(start(), { type: 'collectClue', id: 'k', now: T });
     const before = s;
-    s = run(s, { type: 'setSettings', settings: { frame: false } }, { type: 'setSettings', settings: { background: 'netz' } });
+    s = run(s, { type: 'setSettings', settings: { frame: false }, now: 1 }, { type: 'setSettings', settings: { background: 'netz' }, now: 1 });
     expect(s.settings).toEqual({ ...before.settings, frame: false, background: 'netz' });
     expect({ ...s, settings: before.settings }).toEqual(before);
   });
@@ -158,7 +158,7 @@ describe('Story-Engine', () => {
   });
 
   it('setzt beim Zurücksetzen alles außer den Einstellungen zurück', () => {
-    let s = run(start(), { type: 'setSettings', settings: { fontSize: 'gross' } });
+    let s = run(start(), { type: 'setSettings', settings: { fontSize: 'gross' }, now: 1 });
     s = run(s, { type: 'reset' });
     expect(s.beat).toBe(-1);
     expect(s.settings.fontSize).toBe('gross');

@@ -161,7 +161,7 @@ export function SettingsButton() {
 function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { state, act } = useGame();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const update = (settings: Partial<Settings>) => act({ type: 'setSettings', settings, now: Date.now() });
+  const update = (settings: Partial<Settings>) => act({ type: 'setSettings', settings });
 
   return (
     <Modal title={ui('settings.open')} onClose={onClose} className="wide">
