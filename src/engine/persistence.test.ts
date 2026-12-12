@@ -18,7 +18,6 @@ import type { Beat, GameState } from './types';
 
 const reducer = createReducer(BEATS);
 const close = (s: GameState) => reducer(s, { type: 'closeOverlay', now: 1 });
-const emit = (s: GameState, event: string) => reducer(s, { type: 'emit', event, now: 1 });
 const NOW = 5_000_000;
 
 /** Wie `s`, aber mit den Sitzungswerten, die beim Laden zurückgesetzt werden. */
