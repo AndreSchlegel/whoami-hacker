@@ -110,3 +110,14 @@ Zitate / Auffälliges:
 ## Auswertung
 
 Erkenntnisse sammeln wir in einem Folge-Change (OpenSpec). Bei jeder Änderung notieren: Welche Beobachtung, bei wie vielen Kindern, welche Altersgruppe.
+
+## Technischer Durchlauf: Lexikon (2026-12-12)
+
+Build mit CSP (`npm run build`, `vite preview`), Chromium. Kein Kindertest, nur Funktionsprüfung.
+
+- Startbildschirm ohne Spielstand: Knopf „Lexikon“ → Vollbild-Ansicht, Fokus auf der Überschrift. Suche „verschluesselung“ → 1 von 11 Artikeln, „Verschlüsselung“. Artikel: Vertiefung zugeklappt (wie admin), kein Handbuch-Verweis.
+- Link „Geheimschrift ↗ extern“ → Hinweis „Du verlässt das Spiel“ mit `klexikon.zum.de`, Fokus auf „Abbrechen“. Einziger echter Link im Dokument: `target="_blank"`, `rel="noopener noreferrer"`, `referrerpolicy="no-referrer"`. „Seite öffnen“ fordert einen neuen Tab an (in der Testumgebung vom eingebetteten Browser blockiert), der Hinweis schließt, das Spiel bleibt offen, Fokus zurück am Link.
+- Im Spiel (Stil root, Mission 1): Handbuch → Reiter „Handbuch“ | „Lexikon“, Zählung „4 von 4 entdeckt“ unverändert. „Mehr dazu im Lexikon“ beim NEON-Kodex → Reiter „Lexikon“, Artikel „Hacker:innen-Ethik und Recht“, Vertiefung offen, Verweis zurück auf „Der NEON-Kodex“.
+- Stile user und admin im Spiel (Vertiefung zugeklappt) sind durch Komponententests abgedeckt, nicht von Hand geprüft.
+- Keine Fehler in der Konsole, keine CSP-Verletzungen.
+- Offen: Didaktik-Review der Artikeltexte mit 2–3 Kindern (Follow-up in `tasks.md`).

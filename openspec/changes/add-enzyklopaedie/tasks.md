@@ -30,7 +30,7 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 - [x] 4.1 Netzwerk- und Einbettungsprüfung: Beim Öffnen aller Artikel entstehen keine Netzwerkanfragen, kein `img`/`iframe`/`link rel=prefetch|preconnect` mit fremder Quelle; CSP-String in `vite.config.ts` unverändert (Snapshot); Prüfung: Test erweitert bestehenden Netzwerk-Test
 - [x] 4.2 Spielstand-Prüfung: Artikel lesen und suchen ändert weder Spielstand noch Export-Code; Prüfung: Test vergleicht Export-Code vor/nach
-- [ ] 4.3 Manueller Durchlauf im Browser (Build mit CSP): Start → Lexikon → Suche → Artikel → Link-Dialog → neuer Tab; im Spiel Handbuch → Reiter; je Stil; Ergebnis in `docs/playtest.md`; Prüfung: Notiz liegt vor
+- [x] 4.3 Manueller Durchlauf im Browser (Build mit CSP): Start → Lexikon → Suche → Artikel → Link-Dialog → neuer Tab; im Spiel Handbuch → Reiter; je Stil; Ergebnis in `docs/playtest.md`; Prüfung: Notiz liegt vor
 
 ## Workflow follow-up
 
