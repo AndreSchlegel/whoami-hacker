@@ -195,6 +195,14 @@ describe('saveCodec Format 2 (komprimiert)', () => {
     expect(bomb.length).toBeLessThan(2_000);
     await expect(decodeCode(bomb)).rejects.toThrow(/zu groß/);
   });
+
+  it('bricht eine große Bombe früh ab, nicht erst nach vollständigem Entpacken', async () => {
+    // ~32 MB entpackt, wenige KB gepackt: darf nur einen Bruchteil davon erzeugen.
+    const bomb = await encodeCode({ x: 'a'.repeat(32_000_000) });
+    const t = performance.now();
+    await expect(decodeCode(bomb)).rejects.toMatchObject({ userFacing: true });
+    expect(performance.now() - t).toBeLessThan(2_000);
+  });
 });
 
 describe('Terminal-Logik', () => {

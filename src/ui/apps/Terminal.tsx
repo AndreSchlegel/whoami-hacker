@@ -61,7 +61,8 @@ export function TerminalApp() {
     <div className="terminal mono" onClick={() => inputRef.current?.focus()}>
       <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">
         {lines.map((l, i) => (
-          <div key={i} className={`term-${l.kind}`}>
+          // Zeilen werden nur angehängt oder ganz geleert; der Index ist je Zeile stabil, solange das Limit nicht abschneidet.
+          <div key={`${i}:${l.key}`} className={`term-${l.kind}`}>
             {renderTermLine(l)}
           </div>
         ))}

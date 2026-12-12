@@ -9,6 +9,10 @@ export const COMMAND_HELP: Record<string, string> = {
   clear: 'leert das Terminal',
 };
 
+/**
+ * Datenschutz: Künftige login-artige Befehle (Passwörter, Zugangsdaten) dürfen die Eingabe NICHT in `history` oder
+ * `lines` speichern – analog zu `attempts.key`, das nie persistiert wird.
+ */
 export const WELCOME_LINE: TermLine = { kind: 'out', key: 'welcome' };
 
 export function initialTerminal(): TerminalState {

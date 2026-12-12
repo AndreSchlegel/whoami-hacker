@@ -187,7 +187,7 @@ export function migrate(raw: unknown, beats: Beat[] = BEATS): Raw {
   }
   let version: number = first;
   if (version > SAVE_VERSION) {
-    throw new InvalidCodeError('Dieser Spielstand stammt aus einer neueren Version des Spiels.');
+    throw new InvalidCodeError('Dieser Spielstand stammt aus einer neueren Version des Spiels.', true);
   }
   while (version < SAVE_VERSION) {
     data = MIGRATIONS[version](data, beats);
@@ -365,6 +365,6 @@ export async function exportCode(state: GameState): Promise<string> {
 
 /** Liest einen Export-Code. Wirft `InvalidCodeError` mit verständlicher Meldung, ohne irgendetwas zu verändern. */
 export async function importCode(code: string, now: number = Date.now()): Promise<GameState> {
-  if (code.length > MAX_CODE_LENGTH) throw new InvalidCodeError('Der Code ist zu lang. Hast du aus Versehen zu viel kopiert?');
+  if (code.length > MAX_CODE_LENGTH) throw new InvalidCodeError('Der Code ist zu lang. Hast du aus Versehen zu viel kopiert?', true);
   return restoreState(await decodeCode(code), now);
 }

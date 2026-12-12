@@ -44,7 +44,12 @@ export function encodeSave(data: unknown): string {
   return `${toBase64Url(bytes)}.${crc32(bytes).toString(16).padStart(8, '0')}`;
 }
 
-export class InvalidCodeError extends Error {}
+export class InvalidCodeError extends Error {
+  /** `userFacing`: Die Meldung ist verständlich und darf Spielenden gezeigt werden (sonst nur eine allgemeine Meldung). */
+  constructor(message: string, readonly userFacing = false) {
+    super(message);
+  }
+}
 
 /** Wirft `InvalidCodeError`, wenn der Code nicht gelesen werden kann. */
 export function decodeSave(code: string): unknown {
@@ -82,22 +87,33 @@ export function compressionAvailable(): boolean {
 
 async function pump(bytes: Uint8Array, stream: { writable: WritableStream; readable: ReadableStream<Uint8Array> }, limit: number): Promise<Uint8Array> {
   const writer = stream.writable.getWriter();
-  // Fehler beim Schreiben (kaputte Daten) tauchen beim Lesen wieder auf; hier nur Unhandled Rejections verhindern.
-  writer.write(bytes as BufferSource).catch(() => {});
-  writer.close().catch(() => {});
   const reader = stream.readable.getReader();
+  // Eingabe in kleinen Stücken schreiben und parallel lesen: Ein einzelner großer Chunk würde sonst
+  // vollständig entpackt, bevor das Limit überhaupt geprüft wird.
+  const feed = (async () => {
+    for (let at = 0; at < bytes.length; at += 1024) {
+      await writer.ready;
+      await writer.write(bytes.subarray(at, at + 1024) as BufferSource);
+    }
+    await writer.close();
+  })();
+  feed.catch(() => {}); // Fehler tauchen beim Lesen wieder auf; hier nur Unhandled Rejections verhindern.
   const chunks: Uint8Array[] = [];
   let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.length;
-    if (total > limit) {
-      await reader.cancel().catch(() => {});
-      throw new InvalidCodeError('Der Code ist zu groß.');
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limit) throw new InvalidCodeError('Der Code ist zu groß.', true);
+      chunks.push(value);
     }
-    chunks.push(value);
+  } catch (e) {
+    await reader.cancel().catch(() => {});
+    writer.abort().catch(() => {});
+    throw e;
   }
+  await feed;
   const out = new Uint8Array(total);
   let at = 0;
   for (const c of chunks) {
@@ -111,7 +127,12 @@ async function pump(bytes: Uint8Array, stream: { writable: WritableStream; reada
 export async function encodeCode(data: unknown): Promise<string> {
   if (!compressionAvailable()) return encodeSave(data);
   const bytes = new TextEncoder().encode(JSON.stringify(data));
-  const packed = await pump(bytes, new CompressionStream('deflate-raw'), Number.POSITIVE_INFINITY);
+  let packed: Uint8Array;
+  try {
+    packed = await pump(bytes, new CompressionStream('deflate-raw'), Number.POSITIVE_INFINITY);
+  } catch {
+    return encodeSave(data); // Komprimieren schlägt fehl: lieber der längere Code als kein Code.
+  }
   return `2.${toBase64Url(packed)}.${hex(crc32(bytes))}`;
 }
 
@@ -126,7 +147,7 @@ export async function decodeCode(code: string): Promise<unknown> {
   const sum = rest.slice(dot + 1);
   if (!/^[A-Za-z0-9_-]+$/.test(body) || !/^[0-9a-f]{8}$/.test(sum)) throw new InvalidCodeError('Ungültige Zeichen');
   if (!compressionAvailable()) {
-    throw new InvalidCodeError('Dieser Code braucht einen neueren Browser (Browser zu alt).');
+    throw new InvalidCodeError('Dieser Code braucht einen neueren Browser (Browser zu alt).', true);
   }
   let packed: Uint8Array;
   try {
