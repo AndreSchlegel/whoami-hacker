@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
 import { SeenProvider, createSeenStore } from './useSeen';
-import { loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
+import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
 import { Desktop } from './Desktop';
@@ -173,6 +173,26 @@ describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
     expect(s.handbook).toEqual(['kodex', 'fake-kontakte']);
     expect(s.newHandbook).toEqual([]);
     expect(s.flags).toEqual(expect.arrayContaining(['start.direct', 'start.direct:m1']));
+  });
+
+  it('Zurück aus dem Namensschritt und dem Einstieg: Der gewählte Stil bleibt erhalten', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
+    await user.click(screen.getByRole('button', { name: /Mission 1: Der Test/ }));
+    await user.click(screen.getByRole('radio', { name: /root/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    const introHeading = screen.getByRole('heading', { level: 1, name: 'Bevor es losgeht' });
+    expect(introHeading.closest('section')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    expect(screen.getByRole('radio', { name: /root/ })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    await user.click(screen.getByRole('button', { name: 'Ich nehme den Kodex an' }));
+    await user.type(screen.getByLabelText(/Hackername/), 'Nova-Fuchs');
+    await user.click(screen.getByRole('button', { name: 'Mission starten' }));
+    await screen.findByRole('button', { name: /^Mail, neu/ });
+    expect(saved().settings.style).toBe('root');
   });
 
   it('Prolog: das Namens-Overlay verhält sich unverändert', async () => {
@@ -409,6 +429,27 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     );
     await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
     expect(screen.getByRole('region', { name: 'NEON-Chat' }).querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('nach „Code laden“ gilt alles Importierte als gesehen', async () => {
+    const code = await exportCode(missionStart({ effects: false }));
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Code laden' }));
+    await user.click(screen.getByLabelText(/Export-Code/));
+    await user.paste(code);
+    await user.click(screen.getByRole('button', { name: 'Laden' }));
+    await user.click(await screen.findByRole('button', { name: /^NEON-Chat/ }));
+    const chat = screen.getByRole('region', { name: 'NEON-Chat' });
+    expect(chat.querySelectorAll('.bubble.them').length).toBeGreaterThan(0);
+    expect(chat.querySelectorAll('.bubble.attn')).toHaveLength(0);
+  });
+
+  it('restore übernimmt die Zählung aus Nachrichten', () => {
+    const store = createSeenStore();
+    store.restore(atNyx().messages);
+    expect(store.get('nyx')).toBe(atNyx().messages.filter((m) => m.conv === 'nyx').length);
+    store.restore([]);
+    expect(store.get('nyx')).toBe(0);
   });
 
   it('createSeenStore zählt je Unterhaltung, reset beginnt bei null', () => {

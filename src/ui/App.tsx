@@ -89,6 +89,7 @@ export function App() {
           }}
           onContinue={() => setScreen('game')}
           onSelect={() => setScreen('select')}
+          onLoaded={(loaded) => seen.restore(loaded.messages)}
         />
       )}
       {screen === 'select' && (
@@ -104,6 +105,7 @@ export function App() {
       )}
       {screen === 'setup' && (
         <SetupScreen
+          initial={direct?.settings ?? undefined}
           onDone={() => {
             seen.reset();
             setScreen('game');

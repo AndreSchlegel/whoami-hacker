@@ -4,6 +4,7 @@ import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
+import type { GameState } from '../engine/types';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 
@@ -27,7 +28,18 @@ export function ConfirmReplace({ title, yesLabel, onYes, onCancel }: { title: st
   );
 }
 
-export function StartScreen({ onNew, onContinue, onSelect }: { onNew: () => void; onContinue: () => void; onSelect: () => void }) {
+export function StartScreen({
+  onNew,
+  onContinue,
+  onSelect,
+  onLoaded,
+}: {
+  onNew: () => void;
+  onContinue: () => void;
+  onSelect: () => void;
+  /** Spielstand per Code geladen (z. B. um die „Gesehen“-Marke der Chat-Nachrichten neu zu setzen). */
+  onLoaded?: (state: GameState) => void;
+}) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
   const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia'>('none');
@@ -45,7 +57,9 @@ export function StartScreen({ onNew, onContinue, onSelect }: { onNew: () => void
     if (loading) return;
     setLoading(true);
     try {
-      act({ type: 'load', state: await importCode(code) });
+      const imported = await importCode(code);
+      act({ type: 'load', state: imported });
+      onLoaded?.(imported);
       setError(null);
       onContinue();
     } catch (e) {

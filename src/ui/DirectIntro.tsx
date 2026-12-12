@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MissionDef } from '../engine/types';
 import { RANKS } from '../engine/reducer';
 import { KODEX } from '../content/de/kodex';
@@ -12,6 +12,12 @@ import { NameForm } from './NameForm';
 export function DirectIntro({ mission, onDone, onBack }: { mission: MissionDef; onDone: (name: string) => void; onBack: () => void }) {
   const [step, setStep] = useState<'kodex' | 'name'>('kodex');
   const rank = mission.start ? RANKS[mission.start.rank] : null;
+  // Zurück aus dem Namensschritt: Fokus an den Anfang des Einstiegs statt auf body.
+  const back = useRef(false);
+  const kodexRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (step === 'kodex' && back.current) kodexRef.current?.focus();
+  }, [step]);
 
   if (step === 'name') {
     return (
@@ -19,12 +25,23 @@ export function DirectIntro({ mission, onDone, onBack }: { mission: MissionDef; 
         <h1>{ui('intro.name.title')}</h1>
         <p>{ui('intro.name.intro')}</p>
         <NameForm autoFocus submitLabel={ui('intro.name.submit')} onSubmit={onDone} />
+        <div className="row">
+          <button
+            className="btn"
+            onClick={() => {
+              back.current = true;
+              setStep('kodex');
+            }}
+          >
+            {ui('common.back')}
+          </button>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="setup direct-intro">
+    <section className="setup direct-intro" ref={kodexRef} tabIndex={-1}>
       <h1>{ui('intro.title')}</h1>
       <p className="muted">{ui(mission.title)}</p>
       <p className="fiction">{ui('intro.fiction')}</p>

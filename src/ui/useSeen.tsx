@@ -11,15 +11,22 @@ export interface SeenStore {
   set(conv: ConvId, count: number): void;
   /** Neues Spiel: noch nichts gesehen. */
   reset(): void;
+  /** Geladener Spielstand (z. B. per Code): alle seine Nachrichten gelten als gesehen. */
+  restore(messages: readonly ChatMessage[]): void;
 }
 
 export function createSeenStore(messages: readonly ChatMessage[] = []): SeenStore {
   const counts = new Map<ConvId, number>();
-  for (const m of messages) counts.set(m.conv, (counts.get(m.conv) ?? 0) + 1);
+  const restore = (list: readonly ChatMessage[]) => {
+    counts.clear();
+    for (const m of list) counts.set(m.conv, (counts.get(m.conv) ?? 0) + 1);
+  };
+  restore(messages);
   return {
     get: (conv) => counts.get(conv) ?? 0,
     set: (conv, count) => void counts.set(conv, Math.max(count, counts.get(conv) ?? 0)),
     reset: () => counts.clear(),
+    restore,
   };
 }
 
