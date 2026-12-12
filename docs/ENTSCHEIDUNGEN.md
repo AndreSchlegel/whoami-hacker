@@ -53,3 +53,17 @@ Nichts. Nicht gefragt (weiter laut Review offen): Rang-Plan (F6), zweite NEON-Fi
 **Entscheidung:** Die fiktive Domain wird `neon-kollektiv.example` (reserviert nach RFC 2606) statt `neon-kollektiv.net`.
 **Begründung:** `.net` ist frei registrierbar; ein Dritter könnte sie besetzen und Kinder mit „Nyx“ ansprechen.
 **Konsequenz:** alle Vorkommen in `src/content/de` (u. a. `mails.ts`, Teamseite in `pages.tsx`) umstellen.
+
+## Nachtrag: Mission 2 (2026-12-12)
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| O1 | root-Rätselvarianten | Ja, leichte Varianten ab Mission 2 (Story bleibt gleich) |
+| O2 | Rang nach Mission 2 | Glow nach Mission 2 |
+| O3 | Ethik-Wahl vor dem Hack | Ja (Team) |
+| O4 | Zweite Figur Raptor | Ja: ohne Altersangabe, Ich-Form, von Nyx vorgestellt, auf der Teamseite überprüfbar, nie Privatchat/persönliche Fragen/Geheimhaltung |
+| O5 | Lüftergeräusch | Kein Ton (Team) |
+| O6 | Namen Frau Demir, Jonas, Lena | Bleiben (Team) |
+| O7 | Abschluss Mission 1 auf ein Overlay kürzen | Eigener Change, vor Mission 2 |
+| O8 | Stilwechsel-Vorschlag admin → user | Eigener Change, vor Mission 2 |
+| O9 | Ablenker „Jonas aus der AG werfen“ | Gestrichen (beschämt ein Kind); stattdessen „SkinGen selbst löschen“ (Team) |
