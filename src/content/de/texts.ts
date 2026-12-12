@@ -116,6 +116,7 @@ export const TEXTS = {
 
   // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
   // Raptor spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor (O4).
+  'tip.m2.mail': 'Neue Mail von Nyx: Die Schülerzeitungs-AG braucht Hilfe. Öffne „Mail“.',
   'nyx.m2.memory.group': 'Letztes Mal hast du dich am Ende fürs Melden entschieden – genau so machen wir’s heute wieder.',
   'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln. So machen wir’s heute wieder.',
   'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',

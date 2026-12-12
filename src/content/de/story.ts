@@ -194,6 +194,7 @@ export const BEATS: Beat[] = [
       { type: 'unlockApp', app: 'browser' },
       { type: 'unlockApp', app: 'pinnwand' },
       { type: 'addMail', id: 'ag-anfrage' },
+      { type: 'tip', textId: 'tip.m2.mail' },
     ],
     until: ['mail.action:ag-anfrage'],
   },

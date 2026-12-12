@@ -452,7 +452,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .dateien-entry:hover, .dateien-entry.active { border-color: var(--c-cyan); }
 .dateien-file { background: var(--c-term); color: var(--c-lime); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; }
 .dateien-cmd code { color: var(--c-lime); background: var(--c-term); padding: 0.1rem 0.3rem; border-radius: 0.2rem; }
-.sysmon { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
+.sysmon { position: absolute; right: 0.75rem; top: 3.75rem; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
 .sysmon-bar { display: block; height: 0.4rem; background: var(--c-panel2); border-radius: 0.2rem; overflow: hidden; }
 .sysmon-bar span { display: block; height: 100%; background: var(--c-lime); }
 .sysmon.loud .sysmon-bar span { background: var(--c-warn); }
@@ -467,3 +467,5 @@ a.btn { display: inline-block; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .sysmon.anim .sysmon-bar span, .skins-popup.anim { animation: none; } }
 .msg-from { margin: 0.4rem 0 0.1rem; font-size: 0.8rem; font-weight: bold; color: var(--c-cyan); }
 .msg-from.from-raptor { color: var(--c-magenta); }
+.hint-panel .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+.hint-panel .chips .btn { white-space: nowrap; }
