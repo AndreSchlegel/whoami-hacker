@@ -59,7 +59,9 @@ export function HintPanel() {
   // Im Stil user stehen die vollständigen Eingaben von Terminal-Rätseln als Chips neben der Stufe.
   const chips = style === 'user' ? HINT_CHIPS[puzzle.id] : undefined;
   // Kartenrätsel (Mission 3): Im Stil user zeigt die letzte Stufe das Gerät in der Netzwerkkarte.
-  const mapDevice = style === 'user' && Object.hasOwn(HINT_MAP_DEVICE, puzzle.id) ? HINT_MAP_DEVICE[puzzle.id] : undefined;
+  // Der Knopf erscheint, sobald das Gerät in der Karte steht (entdeckt, z. B. über die Geräteliste des Routers).
+  const mapDevice =
+    style === 'user' && Object.hasOwn(HINT_MAP_DEVICE, puzzle.id) && state.net?.discovered.includes(HINT_MAP_DEVICE[puzzle.id]) ? HINT_MAP_DEVICE[puzzle.id] : undefined;
 
   return (
     <aside
