@@ -99,3 +99,15 @@ Team (Orchestrator, nach Review):
 - Rahmen auch für migrierte Spielstände an; Standard-Hintergrund „Raster“; vier Varianten, kein „Matrix-Regen“; Sparstufe still, Hinweis in den Einstellungen.
 - Lexikon ohne eigenes Desktop-Symbol (Reiter im Handbuch, Knopf auf dem Startbildschirm); Hinweisdialog bei jedem externen Link (Fokus auf „Abbrechen“); Klexikon als „für Kinder“ neben Wikipedia.
 - **Reihenfolge:** 1. Lexikon, 2. Hervorhebung/Ränge/Missionsauswahl, 3. Notebook-Layout (Container-Einheiten) vor der UI von Mission 2, 4. Mission 2 (Spielstand v6), 5. Notebook-Spielstand zuletzt (nächste freie Version). Wer zuerst mergt, nimmt die nächste Spielstand-Nummer.
+
+## Nachtrag: Mission 3 (2026-12-12)
+
+Fragen aus `docs/reviews/2026-12-12-plan-mission-3-fragen.md`, alle nach Empfehlung entschieden:
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| F1 | Auftraggeber | Herr Okafor, Leiter des Jugendtreffs „Die Kiste“; Gäste Mia, Ben, Emre, Sophie |
+| F2 | Versuchung im Ethik-Moment | Raptor, aus Fürsorge (ab Mission 4 zieht Raptor einmal selbst die Grenze) |
+| F3 | Fund mit offenem Port 23 | Vergessene Werkstatt-Kamera, entschärft (kein Bild, keine Spur von Zuschauern) |
+| F4 | DNS-Fehler beheben | Ja, genau diese eine Einstellung steht im Auftrag; alles andere am Router gesperrt |
+| F5 | Rang | Flare nach Mission 3; Neon bleibt für das Ende des MVP |
