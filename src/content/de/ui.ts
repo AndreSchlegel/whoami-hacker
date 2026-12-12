@@ -59,6 +59,8 @@ export const UI = {
   'mission.prolog.teaser': 'Eine Nachricht auf deinem Smartphone führt dich zu NEON.',
   'mission.m1.title': 'Mission 1: Der Test',
   'mission.m1.teaser': 'Dein Aufnahmetest bei NEON – an einem Übungskonto, mit Erlaubnis.',
+  'mission.m2.title': 'Mission 2: Unter der Oberfläche',
+  'mission.m2.teaser': 'Der Laptop einer Schul-AG spielt verrückt. Du schaust nach, mit Erlaubnis und mit dem Terminal.',
   'intro.title': 'Bevor es losgeht',
   'intro.fiction': 'NEON, Nyx und alle Figuren in diesem Spiel sind erfunden.',
   'intro.kodex': 'Bei NEON gilt ein Kodex mit fünf Regeln:',
@@ -184,6 +186,7 @@ export const UI = {
   'rank.title': 'Neuer Rang!',
   'rank.text.0': 'Du bist jetzt Mitglied bei NEON. Jedes Signal fängt klein an.',
   'rank.text.1': 'Du hast den Aufnahmetest von NEON bestanden! Aus dem Signal ist ein Spark (Funke) geworden.',
+  'rank.text.2': 'Du hast der AG geholfen und dabei jede Grenze geachtet. Aus dem Funken ist ein Leuchten geworden: Glow.',
   'rank.new': 'Neu für dich',
 
   // ── Rangübersicht (Capability `progression`) ──
@@ -216,8 +219,9 @@ export const UI = {
   'exportOverlay.text':
     'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Damit er nicht verloren geht, heb dir diesen Code auf:',
   'end.title': 'Mission 1 geschafft 🎉',
+  'end.title.2': 'Mission 2 geschafft 🎉',
   'end.pause': 'Du kannst jetzt in Ruhe eine Pause machen. Es gibt keinen Countdown und nichts verfällt.',
-  'end.note': 'Das ist das Ende des Prototyps. Mission 2 kommt bald.',
+  'end.note.2': 'Hier endet die Geschichte vorerst. Weitere Missionen kommen später.',
   'end.back': 'Zum Laptop zurück',
 
   // ── Apps: Browser, Chat, Handbuch, Mail ──

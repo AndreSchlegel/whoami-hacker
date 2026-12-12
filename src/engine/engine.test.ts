@@ -217,20 +217,20 @@ describe('Echte Story', () => {
     expect(s.rank).toBe(1);
     expect(s.overlay).toBe('rank-1');
     s = go(s, { type: 'closeOverlay', now: T });
-    // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken.
+    // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken, nur eine ungelesene Mail (Mission 2).
     expect(s.overlay).toBeNull();
-    expect(BEATS[s.beat].id).toBe('m13-spark');
-    expect(BEATS.at(-1)!.id).toBe('m13-spark');
+    expect(BEATS[s.beat].id).toBe('m2-post');
+    expect(BEATS.at(-1)!.id).toBe('m2-glow');
   });
 
   it('verwendet nur Texte und Hinweise, die es gibt', async () => {
-    const { TEXTS, HINTS } = await import('../content/de/texts');
+    const { TEXTS, HINTS, NO_HINT_PUZZLES } = await import('../content/de/texts');
     for (const beat of BEATS) {
       const effects = [...beat.enter, ...Object.values(beat.on ?? {}).flat()];
       for (const e of effects) {
         if (e.type === 'message' || e.type === 'tip') expect(TEXTS[e.textId], e.textId).toBeDefined();
         if (e.type === 'message') for (const c of e.choices ?? []) expect(TEXTS[`choice.${c}`], c).toBeDefined();
-        if (e.type === 'puzzle') expect(HINTS[e.id], e.id).toBeDefined();
+        if (e.type === 'puzzle') expect(HINTS[e.id] ?? NO_HINT_PUZZLES[e.id], e.id).toBeDefined();
       }
     }
   });

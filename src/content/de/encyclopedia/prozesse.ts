@@ -5,6 +5,7 @@ export const prozesse: EncyclopediaArticle = {
   id: 'prozesse',
   title: 'Prozesse',
   block: 'system',
+  handbook: ['prozesse'],
   keywords: [
     'Prozess',
     'Programm',

@@ -49,7 +49,8 @@ describe('Import aus einem Overlay-Beat (M1)', () => {
     expect(imported.overlay).toBe('rank-1');
     const after = close(imported);
     expect(after.overlay).toBeNull();
-    expect(BEATS[after.beat].id).toBe('m13-spark');
+    // Nach dem Abschluss von Mission 1 geht es mit Mission 2 weiter (save-system: Weiterspielen in neuen Missionen).
+    expect(BEATS[after.beat].id).toBe('m2-post');
   });
 
   it('stellt ein fehlendes Overlay des aktiven Beats wieder her', () => {
@@ -67,17 +68,18 @@ describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
   it('zeigt Stände im alten Export-Overlay den Abschluss', () => {
     const state = restoreState(SAVE_V4_EXPORT, NOW);
     expect(state.version).toBe(SAVE_VERSION);
-    expect(BEATS[state.beat].id).toBe('m13-spark');
+    // Der Abschluss war schon geschlossen: Der Stand läuft in Mission 2 weiter und zeigt den Abschluss noch einmal.
+    expect(BEATS[state.beat].id).toBe('m2-post');
     expect(state.overlay).toBe('rank-1');
     expect(close(state).overlay).toBeNull();
   });
 
   it('lädt Stände im alten Ende-Overlay und beim Beat `ende` ohne Overlay', () => {
     const wieder = restoreState(SAVE_V4_ENDE, NOW);
-    expect(BEATS[wieder.beat].id).toBe('m13-spark');
+    expect(BEATS[wieder.beat].id).toBe('m2-post');
     expect(wieder.overlay).toBe('rank-1');
     const ohne = restoreState({ ...SAVE_V4_ENDE, overlay: null }, NOW);
-    expect(BEATS[ohne.beat].id).toBe('m13-spark');
+    expect(BEATS[ohne.beat].id).toBe('m2-post');
     expect(ohne.overlay).toBeNull();
   });
 
@@ -91,7 +93,7 @@ describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
   it('migriert auch den Import-Code mit altem Export-Overlay', async () => {
     const code = encodeSave({ ...SAVE_V4_EXPORT } as never);
     const state = await importCode(code, NOW);
-    expect(BEATS[state.beat].id).toBe('m13-spark');
+    expect(BEATS[state.beat].id).toBe('m2-post');
   });
 });
 
@@ -194,17 +196,23 @@ describe('Migration', () => {
     expect(extended[state.beat].id).toBe(BEATS[s.beat].id);
   });
 
+  /** Story-Stand vor Mission 2: endet mit dem Abschluss von Mission 1. */
+  const OLD = BEATS.slice(0, BEATS.findIndex((b) => b.id === 'm13-spark') + 1);
+  const closeOld = (s: GameState) => createReducer(OLD)(s, { type: 'closeOverlay', now: 1 });
+
   it('schaltet vom Ende in neue Beats weiter', () => {
-    const s = close(atAbschluss());
-    expect(BEATS[s.beat].id).toBe('m13-spark');
-    const extended: Beat[] = [...BEATS, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
-    const state = restoreState(serialize(s), NOW, extended);
+    const s = closeOld(atAbschluss());
+    expect(OLD[s.beat].id).toBe('m13-spark');
+    const extended: Beat[] = [...OLD, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
+    const state = restoreState(serialize(s, OLD), NOW, extended);
     expect(extended[state.beat].id).toBe('m2-start');
+    // Mit der echten Story landet der Stand im ersten Beat von Mission 2.
+    expect(BEATS[restoreState(serialize(s, OLD), NOW).beat].id).toBe('m2-post');
   });
 
   it('bleibt am Ende, solange es keinen neuen Beat gibt', () => {
-    const s = close(atAbschluss());
-    expect(BEATS[restoreState(serialize(s), NOW).beat].id).toBe('m13-spark');
+    const s = closeOld(atAbschluss());
+    expect(OLD[restoreState(serialize(s, OLD), NOW, OLD).beat].id).toBe('m13-spark');
   });
 });
 

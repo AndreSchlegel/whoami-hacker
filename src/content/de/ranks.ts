@@ -7,12 +7,16 @@ import type { RankInfo } from '../../engine/types';
  */
 export const RANK_INFO: RankInfo[] = [
   { milestone: 'rank.milestone.0', unlocks: ['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex'] },
+  { milestone: 'rank.milestone.1', unlocks: ['Das Terminal mit den Befehlen help, whoami und clear'] },
   {
-    milestone: 'rank.milestone.1',
-    unlocks: ['Das Terminal mit den Befehlen help, whoami und clear'],
-    next: 'Mission 2 kommt bald',
+    milestone: 'rank.milestone.2',
+    unlocks: [
+      'Die App „Dateien“',
+      'Die Befehle pwd, ls, cd und cat für Ordner und Dateien',
+      'Die Befehle ps und kill für Prozesse',
+      'Der Befehl grep zum Filtern',
+    ],
   },
-  { milestone: 'rank.milestone.2', unlocks: [] },
   { milestone: 'rank.milestone.later', unlocks: [] },
   { milestone: 'rank.milestone.later', unlocks: [] },
 ];

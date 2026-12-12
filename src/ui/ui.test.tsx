@@ -84,16 +84,19 @@ describe('Startbildschirm', () => {
 });
 
 describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
-  it('zeigt Prolog und Mission 1 mit Titel und Satz, Hinweis zur Reihenfolge, ohne Mission 2', async () => {
+  it('zeigt Prolog, Mission 1 und Mission 2 mit Titel und Satz und den Hinweis zur Reihenfolge', async () => {
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Mission wählen' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Mission wählen' })).toBeInTheDocument();
     expect(screen.getByText(/zum Nacheinander-Spielen gedacht/)).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Missionen' });
     const items = within(list).getAllByRole('button');
-    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual(['Prolog: Die Nachricht', 'Mission 1: Der Test']);
+    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual([
+      'Prolog: Die Nachricht',
+      'Mission 1: Der Test',
+      'Mission 2: Unter der Oberfläche',
+    ]);
     for (const b of items) expect(b.querySelector('span')?.textContent?.length).toBeGreaterThan(10);
-    expect(list).not.toHaveTextContent(/Mission 2/);
     await user.click(screen.getByRole('button', { name: 'Zurück zum Start' }));
     expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
   });
@@ -619,14 +622,14 @@ describe('Apps', () => {
 
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
-    expect(screen.getByText(/4 von 4 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(/4 von 8 entdeckt/)).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');
   });
 
   it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
     setup(<HandbookApp />, desktopStart());
-    expect(screen.getByText(/2 von 4 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(/2 von 8 entdeckt/)).toBeInTheDocument();
     expect(document.querySelector('details')).not.toHaveAttribute('open');
   });
 });

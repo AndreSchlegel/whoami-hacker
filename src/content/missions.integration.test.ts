@@ -7,6 +7,8 @@ import { missingMissionEntries, selectableMissions } from '../logic/missions';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import { initialTerminal } from '../logic/terminal';
 import type { Beat, GameState, MissionDef, MissionId, StartProfile } from '../engine/types';
+import { atAbschluss } from '../test/states';
+import { beatId, directM2, playM2 } from '../test/m2';
 
 const T = 1_000;
 const reducer = createReducer(BEATS);
@@ -14,7 +16,7 @@ const reducer = createReducer(BEATS);
 /** Marker aller Missionen vor `index` (in Story-Reihenfolge). */
 const earlierMarkers = (missions: readonly MissionDef[], index: number) => missions.slice(0, index).flatMap((m) => m.solutionMarkers);
 
-/** Startprofil von Mission 2 nach design.md D6 (Vorlage, bis Mission 2 ihren Eintrag selbst anlegt). */
+/** Startprofil von Mission 2 nach design.md D6 der Missionsauswahl (Vorlage; der Eintrag `m2` muss ihr entsprechen). */
 const M2_TEMPLATE: StartProfile = {
   rank: 1,
   scene: 'desktop',
@@ -97,6 +99,8 @@ describe('6.1 Lösungsdaten-Test über alle Missionen mit Startprofil', () => {
  */
 const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
   m1: [TEAM[0].code],
+  // m2: Teamseite (Raptor prüfen) und Nyx' Chatprofil, sobald der Auftrag angenommen ist (`m2-auftrag`).
+  m2: [TEAM[0].code],
 };
 
 /**
@@ -106,6 +110,7 @@ const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
 const TO_FIRST_PUZZLE: Partial<Record<MissionId, string[]>> = {
   prolog: ['browser.visit:neon-home'],
   m1: ['mail.action:auftrag'],
+  m2: ['mail.action:ag-anfrage'],
 };
 
 describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
@@ -173,5 +178,59 @@ describe('6.3 Abdeckung: jede Mission in BEATS hat einen Eintrag in MISSIONS', (
     expect(missingMissionEntries(BEATS, MISSIONS.filter((m) => m.id !== 'm1'))).toEqual(
       expect.arrayContaining(['m1', 'm3', 'm13']),
     );
+  });
+});
+
+describe('2.8 Mission 2 in der Missionsauswahl', () => {
+  it('Eintrag m2 mit Startprofil nach D6 (gleich der Vorlage)', () => {
+    const m2 = MISSIONS.find((m) => m.id === 'm2')!;
+    expect(m2.firstBeat).toBe('m2-post');
+    expect(m2.start).toEqual(M2_TEMPLATE);
+    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(['prolog', 'm1', 'm2']);
+  });
+
+  it('der erste Beat schaltet Chat, Browser und Pinnwand frei, idempotent und ohne Fotobox', () => {
+    const s = reducer(initialState(), { type: 'startMission', mission: 'm2', settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
+    expect(s.apps).toEqual(expect.arrayContaining(['mail', 'handbook', 'terminal', 'chat', 'browser', 'pinnwand']));
+    expect(s.apps).not.toContain('werkstatt');
+    expect(s.pages).toEqual([]);
+    expect(s.mails).toEqual(['ag-anfrage']);
+    // Für normal Spielende ändert sich nichts: keine doppelten Apps, nichts wird wieder „neu“.
+    const opened = { ...atAbschluss(), newApps: [] };
+    const after = reducer(opened, { type: 'closeOverlay', now: T });
+    expect(BEATS[after.beat].id).toBe('m2-post');
+    expect(after.apps).toEqual(opened.apps);
+    expect(after.newApps).toEqual([]);
+  });
+
+  it('mit dem Auftrag kommt die Teamseite dazu (Raptor prüfen)', () => {
+    let s = reducer(initialState(), { type: 'startMission', mission: 'm2', settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
+    s = reducer(s, { type: 'emit', event: 'mail.action:ag-anfrage', now: T });
+    expect(s.pages).toContain('neon-team');
+    expect(s.remote?.host).toBe('ag-pc');
+  });
+
+  it('Erinnerung an die Bericht-Wahl: Gruppe, sauber gemeldet, neutral beim Direkteinstieg', () => {
+    const memory = (s: GameState) => s.messages.map((m) => m.textId).filter((t) => t.startsWith('nyx.m2.memory'));
+    const fromM1 = (extra: string[]) => {
+      const s = reducer(atAbschluss(), { type: 'closeOverlay', now: T });
+      return reducer({ ...s, flags: [...s.flags, ...extra] }, { type: 'emit', event: 'mail.action:ag-anfrage', now: T });
+    };
+    expect(memory(fromM1([]))).toEqual(['nyx.m2.memory.sent']);
+    expect(memory(fromM1(['report.group']))).toEqual(['nyx.m2.memory.group']);
+    const direct = reducer(reducer(initialState(), { type: 'startMission', mission: 'm2', settings: DEFAULT_SETTINGS, name: 'Nova', now: T }), {
+      type: 'emit',
+      event: 'mail.action:ag-anfrage',
+      now: T,
+    });
+    expect(memory(direct)).toEqual(['nyx.m2.memory.neutral']);
+  });
+
+  it('Direkteinstieg Mission 2 spielt bis m2-glow', () => {
+    const states = playM2(directM2());
+    const end = states.at(-1)!;
+    expect(beatId(end)).toBe('m2-glow');
+    expect(end.overlay).toBe('mission-2-end');
+    expect(end.rank).toBe(2);
   });
 });

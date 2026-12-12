@@ -26,4 +26,12 @@ export const CLUES: Record<string, ClueDef> = {
     token: '0209',
     source: 'Post vom 02.09.2024',
   },
+
+  // ── Mission 2: Hinweise aus Dateien des ag-pc (Quelle: Dateipfad). Ablenker: redaktionsschluss. ──
+  'skingen-pro': { id: 'skingen-pro', label: 'Programm: SkinGen PRO', token: 'SkinGen PRO', source: '~/Dokumente/AG-Orga/Probleme.txt' },
+  'seit-dienstag': { id: 'seit-dienstag', label: 'Langsam seit Dienstag', token: 'Dienstag', source: '~/Dokumente/AG-Orga/Probleme.txt' },
+  systemhelper: { id: 'systemhelper', label: 'Tarnname: systemhelper', token: 'systemhelper', source: '~/.skingen/config.txt' },
+  'skingen-pfad': { id: 'skingen-pfad', label: 'Pfad: ~/.skingen', token: '~/.skingen', source: '~/.skingen/config.txt' },
+  logins: { id: 'logins', label: '3 Logins gemerkt', token: '3 Logins', source: '~/.skingen/log.txt' },
+  redaktionsschluss: { id: 'redaktionsschluss', label: 'Redaktionsschluss Freitag', token: 'Freitag', source: '~/Dokumente/AG-Orga/Termine.txt' },
 };

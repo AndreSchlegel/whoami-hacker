@@ -1,4 +1,4 @@
-import type { ConvId, PageId } from '../../engine/types';
+import type { ConvId, PageId, Speaker } from '../../engine/types';
 
 /**
  * Weltdaten (Deutsch): Rätselrelevante Fakten stehen genau hier und nur hier.
@@ -33,6 +33,16 @@ export const PROFILES: Record<ConvId, { name: string; info: string; code?: strin
   ayla: { name: 'Ayla', info: 'Aus deiner Klasse' },
   nyx: { name: 'Nyx', info: 'NEON-Mitglied', code: NYX_CODE },
   fake: { name: 'Nyx_offiziell', info: 'Neuer Kontakt', code: FAKE_NYX_CODE },
+};
+
+/**
+ * Absender:innen im gemeinsamen NEON-Chat (Name als Text über jeder Nachricht). Raptor steht wie Nyx mit Prüfcode
+ * auf der Teamseite und ist so überprüfbar; keine Altersangaben (E8).
+ */
+export const SPEAKERS: Record<Speaker, { name: string; code?: string }> = {
+  nyx: { name: 'Nyx', code: NYX_CODE },
+  raptor: { name: 'Raptor', code: TEAM[3].code },
+  demir: { name: 'Frau Demir' },
 };
 
 /** Fiktive Adressen (reservierte Domain nach RFC 2606, nie erreichbar). */

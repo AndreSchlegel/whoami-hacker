@@ -5,6 +5,7 @@ export const dateienOrdner: EncyclopediaArticle = {
   id: 'dateien-ordner',
   title: 'Dateien und Ordner',
   block: 'system',
+  handbook: ['dateien-pfade', 'versteckte-dateien'],
   keywords: ['Datei', 'Ordner', 'Verzeichnis', 'Pfad', 'Dateiendung', 'Dateiformat', 'Dateisystem'],
   core:
     'Dateien sind gespeicherte Daten mit Namen, Ordner sind Schubladen, und der Pfad ist die Wegbeschreibung dorthin.',

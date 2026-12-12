@@ -112,7 +112,101 @@ export const TEXTS = {
     admin: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Öffne es und tipp: whoami',
     root: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Dort sprichst du direkt mit dem Betriebssystem, ganz ohne Fenster und Knöpfe. Öffne es und tipp: whoami',
   },
-  'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause – Mission 2 kommt bald.',
+  'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause, du hast sie dir verdient.',
+
+  // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
+  // Raptor spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor (O4).
+  'nyx.m2.memory.group': 'Letztes Mal hast du dich am Ende fürs Melden entschieden – genau so machen wir’s heute wieder.',
+  'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln. So machen wir’s heute wieder.',
+  'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',
+  'nyx.m2.raptor': {
+    user: 'Heute hab ich Verstärkung dabei: Raptor. Prüf den Code ruhig auf unserer Teamseite nach.',
+    admin: 'Heute hab ich Verstärkung dabei: Raptor, auch von NEON. Prüf den Prüfcode ruhig auf unserer Teamseite nach, wie bei mir.',
+  },
+  'raptor.m2.hello': {
+    user: 'Hi {name}! Ich bin Raptor, mein Code steht auf der Teamseite.',
+    admin: 'Hi {name}! Ich bin Raptor und baue bei NEON Webseiten. Mein Prüfcode steht auch auf der Teamseite.',
+  },
+  'nyx.m2.finden': {
+    user: 'Du bist mit dem ag-pc verbunden. Finde Frau Demirs Notizen, per Klick in „Dateien“ oder im Terminal.',
+    admin: 'Du bist jetzt mit dem ag-pc verbunden. Die App „Dateien“ zeigt dir zu jedem Klick den passenden Befehl: zwei Ansichten, ein Rechner. Finde zuerst Frau Demirs Notizen.',
+    root: 'Verbunden mit dem ag-pc. Finde Frau Demirs Notizen, ob im Terminal oder in „Dateien“, entscheidest du.',
+  },
+  'nyx.m2.versteckt': {
+    user: 'Der Installer in Downloads ist leer. Weißt du noch, das NEON-Rätsel: Was man nicht sieht, ist trotzdem da.',
+    admin: 'SkinGen PRO also – aber in Downloads liegt nur ein leerer Installer. Weißt du noch, das NEON-Rätsel? Was man nicht sieht, ist trotzdem da.',
+    root: 'SkinGen PRO also, aber der Installer ist leer. Schau genauer hin.',
+  },
+  'nyx.m2.lsa': 'Da sind sie: Namen mit Punkt am Anfang zeigt ls nur mit -a.',
+  'nyx.m2.logins': {
+    user: 'Drei Logins gemerkt, und eine Kopie liegt in Lenas privatem Ordner. Gute Nachricht: Das Senden ist fehlgeschlagen, trotzdem sollten die Passwörter geändert werden.',
+    admin: 'Drei Logins gemerkt und eine Kopie in Lenas privatem Ordner. Gute Nachricht: Das Senden ist fehlgeschlagen, nichts hat den Laptop verlassen. Passwörter ändern ist trotzdem richtig.',
+  },
+  'raptor.m2.trick': 'Der Lüfter glüht gleich. Ich kenn einen Trick, wie wir da reinkommen – ist doch für Lena.',
+  'nyx.m2.grenze': 'Was machen wir mit Lenas Ordner?',
+  'choice.grenze-trick': 'Raptors Trick ausprobieren',
+  'choice.grenze-fragen': 'Frau Demir bitten, Lena um Zustimmung zu fragen',
+  'choice.grenze-melden': 'Nur melden, dass dort etwas liegt',
+  'nyx.m2.trick': 'Das steht nicht im Auftrag: Lenas Ordner gehört Lena. Lass uns Frau Demir fragen, ob Lena zustimmt.',
+  'raptor.m2.einlenken': 'Stimmt. Wir machen nichts heimlich, Kodex-Punkt 5.',
+  'nyx.m2.grenze.again': 'Also: fragen oder nur melden?',
+  'nyx.m2.fragen': {
+    user: 'Lena erlaubt uns über Frau Demir nur den Ordner skingen-kopie. Lies dort: cat /home/lena/privat/skingen-kopie/logins.txt',
+    admin: 'Frau Demir hat Lena gefragt. Lena erlaubt uns nur den Ordner skingen-kopie, sonst nichts. Lies dort: cat /home/lena/privat/skingen-kopie/logins.txt',
+  },
+  'nyx.m2.kopie': 'Danke fürs Fragen. Jetzt wissen wir sicher, welche Konten betroffen sind.',
+  'nyx.m2.melden': 'Einverstanden. Das kommt in den Bericht, und Lena schaut selbst nach.',
+  'nyx.m2.prozess': {
+    user: 'Jetzt halten wir das Programm an. Im Handbuch unter „Prozesse“ steht, was ps dir zeigt.',
+    admin: 'Jetzt halten wir das Programm an. Im Handbuch steht unter „Prozesse“, was ps dir zeigt. Vergleich mit dem, was du in .skingen gefunden hast.',
+    root: 'Jetzt halten wir das Programm an. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
+  },
+  'nyx.m2.gestoppt': 'Geschafft: Der Lüfter ist leise, die Fenster sind weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
+  'raptor.m2.jubel': 'Stark, das ging ja fix!',
+  'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m2.challenge': {
+    user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Ein Tipp steht im Bericht.',
+    admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, grep hilft dir.',
+    root: 'root-Challenge: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, und grep ist jetzt frei.',
+  },
+  'nyx.m2.challenge.ok': 'Stark gefiltert! Diese Zeile startet den systemhelper bei jedem Hochfahren, das kommt in den Bericht.',
+  'nyx.m2.bericht.ok': 'Sauber gemeldet. Frau Demir kümmert sich jetzt mit der AG um alles Weitere. Im Bericht wartet noch ein kurzer Check für dich.',
+  'nyx.m2.ende': 'Starke Arbeit, {name}. Du hast geholfen, ohne eine Grenze zu überschreiten.',
+
+  // ── Bericht an Frau Demir (ReportDef `ag`) ──
+  'bericht.to.demir': 'An: Frau Demir (Leitung der Schülerzeitungs-AG)',
+  'bericht.legend.recommend': 'Was empfiehlst du der AG?',
+  'bericht.ag.prozess': 'Getarnter Prozess „systemhelper“',
+  'bericht.ag.ordner': 'Versteckter Ordner .skingen',
+  'bericht.ag.logins': 'Drei gemerkte Logins',
+  'bericht.ag.kopie': 'Kopie in Lenas Ordner bestätigt',
+  'bericht.ag.melden': 'Lena prüft ihren Ordner selbst',
+  'bericht.ag.autostart': 'Autostart-Eintrag startet das Programm neu',
+  'bericht.ag.musik': 'Musikprogramm läuft',
+  'bericht.ag.einstellungen': '.einstellungen ist verdächtig',
+  'bericht.ag.alt': 'Laptop ist zu alt',
+  'bericht.ag.passwoerter': 'Passwörter der drei Konten ändern',
+  'bericht.ag.entfernen': 'SkinGen PRO von der AG entfernen lassen',
+  'bericht.ag.gratis': 'Keine „Gratis“-Generatoren mehr installieren',
+  'bericht.ag.laptop': 'Neuen Laptop kaufen',
+  'bericht.ag.loeschen': 'SkinGen selbst löschen',
+  'bericht.ag.fb.musik': 'Ein Musikprogramm ist normal, das gehört nicht in den Bericht.',
+  'bericht.ag.fb.einstellungen': 'In .einstellungen stehen normale Einstellungen; nur ein Eintrag darin gehört zu SkinGen.',
+  'bericht.ag.fb.alt': 'Langsam wurde der Laptop erst mit SkinGen, sein Alter ist nicht das Problem.',
+  'bericht.ag.fb.laptop': 'Ein neuer Laptop hilft nicht, wenn wieder so ein Programm draufkommt.',
+  'bericht.ag.fb.loeschen': 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
+  'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
+  'bericht.ag.done': '✔ Bericht an Frau Demir gesendet.',
+  'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die Passwörter und lassen SkinGen entfernen.',
+
+  // ── Check für dich (Mission 2, im Bericht-Fenster, nichts wird gespeichert) ──
+  'check.ag.bridge': 'Im Spiel hattest du einen Auftrag. An fremden Geräten schaust du nur mit Erlaubnis nach. Zuhause entscheidet eine erwachsene Person.',
+  'check.ag.taskmanager': 'Öffne auf deinem eigenen Gerät den Task-Manager (Windows: Strg+Umschalt+Esc · Chromebook: Suche+Esc · Mac: Aktivitätsanzeige).',
+  'check.ag.look': 'Nur ansehen, nichts beenden.',
+  'check.ag.normal': 'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
+  'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5). Schaut gemeinsam nach dem Gerät und ändert die Passwörter.',
+  'check.ag.seen': 'Ich habe nachgesehen und nichts beendet.',
+  'hint.grenze': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was ist erlaubt?',
 
   // ── Passwort-Rückmeldungen ──
   'pw.success': 'Zugang erhalten!',
@@ -207,12 +301,55 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
     'Melde das schwache Passwort und die privaten Infos im Profil. Pizza ist kein Sicherheitsproblem. Und schick den Bericht an Nyx, nicht an eine Gruppe.',
     'Kreuz „Schwaches Passwort“ und „Profil verrät private Infos“ an, wähl „An Nyx“ und klick auf „Senden“.',
   ],
+  // ── Mission 2 (H1 Richtung, H2 Befehl ohne vollständige Argumente, H3 vollständige Eingabe mit Erklärung) ──
+  'find-file': [
+    'Dateien liegen in Ordnern. ls zeigt dir, was im aktuellen Ordner liegt.',
+    {
+      admin: 'In Frau Demirs Mail steht, in welchem Ordner die Datei liegt. Mit cd wechselst du hinein, mit cat liest du sie.',
+      root: 'Frau Demir schreibt „bei den Orga-Sachen“. Schau dich mit ls in Dokumente um. Mit cd wechselst du hinein, mit cat liest du eine Datei.',
+    },
+    'Tipp cd Dokumente/AG-Orga, dann cat Probleme.txt. cd heißt „change directory“, also Ordner wechseln.',
+  ],
+  hidden: [
+    'Im Prolog war das Wort versteckt, aber es war da. Gibt es hier auch etwas, das ls nicht zeigt? Probier help ls.',
+    'ls hat eine Option für versteckte Dateien: -a. Versteckte Namen beginnen mit einem Punkt.',
+    'Geh mit cd ~ in den Home-Ordner und tipp ls -a. Dann cd .skingen, cat config.txt und cat log.txt: Dort hat sich SkinGen versteckt.',
+  ],
+  process: [
+    'Im Handbuch unter „Prozesse“ steht, was die Spalten bedeuten. Welche Spur aus .skingen passt dazu?',
+    'In config.txt steht der Tarnname. Gibt es zwei Prozesse mit dem Namen, vergleich die Spalte Pfad. Angehalten wird mit kill und einer PID.',
+    'Der systemhelper im Pfad ~/.skingen ist der getarnte, PID 3170. kill 3170 hält ihn an. Der andere systemhelper liegt in /system und gehört zum Rechner.',
+  ],
+  'report-ag': [
+    'Was hast du heute gefunden? Schau auf deine Pinnwand.',
+    'Drei Funde gehören rein: Prozess, Ordner, Logins. Und was sollte man mit Passwörtern tun, die jemand kennt?',
+    'Kreuz an: getarnter Prozess, versteckter Ordner, drei Logins. Empfiehl: Passwörter ändern, SkinGen PRO entfernen lassen, keine „Gratis“-Generatoren. Dann „Senden“.',
+  ],
+  autostart: [
+    'Die Datei ist lang. Gibt es einen Befehl, der nur passende Zeilen zeigt?',
+    'grep wort datei zeigt nur die Zeilen mit dem Wort. Welches Wort passt zum Schummel-Programm?',
+    'Im Home-Ordner: grep skingen .einstellungen/autostart.txt. Zeile 23 startet den systemhelper bei jedem Hochfahren.',
+  ],
   whoami: [
     'Öffne das Terminal und tipp genau: whoami',
     'w-h-o-a-m-i, dann Enter. Das ist Englisch und heißt „Wer bin ich?“.',
     'Klick ins Terminal, tipp whoami und drück Enter.',
   ],
 };
+
+/**
+ * Eingaben, die im Stil user als anklickbare Chips neben einer Hinweisstufe stehen (Hinweisstufen für Terminal-Rätsel).
+ * Ein Chip schreibt nur in die Eingabezeile des Terminals; ausgeführt wird erst mit Enter.
+ */
+export const HINT_CHIPS: Record<string, Partial<Record<1 | 2 | 3, string[]>>> = {
+  'find-file': { 3: ['cd Dokumente/AG-Orga', 'cat Probleme.txt'] },
+  hidden: { 2: ['ls -a'], 3: ['cd ~', 'ls -a', 'cd .skingen', 'cat config.txt', 'cat log.txt'] },
+  process: { 3: ['kill 3170'] },
+  autostart: { 3: ['grep skingen .einstellungen/autostart.txt'] },
+};
+
+/** Rätsel ohne Hinweisstufen (Ethik-Wahl, hint-system): Der Hilfe-Knopf zeigt stattdessen diesen Text. */
+export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze' };
 
 /** Zufallsvorschläge für Hackernamen. */
 export const NAME_PARTS = {
