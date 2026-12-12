@@ -1,5 +1,5 @@
 import { BEATS } from '../content/de/story';
-import { InvalidCodeError, encodeSave } from '../logic/saveCodec';
+import { InvalidCodeError, decodeSave, encodeSave } from '../logic/saveCodec';
 import { atExport, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
   MAX_CODE_LENGTH,
@@ -28,6 +28,8 @@ const NOW = 5_000_000;
 const loaded = (s: GameState, now = NOW): GameState => ({
   ...s,
   toast: null,
+  // Eingaben (`key`) werden nie gespeichert.
+  attempts: s.attempts.map(({ result, code }) => ({ result, code })),
   puzzle: s.puzzle && { ...s.puzzle, lastProgressAt: now, offeredAtLevel: -1 },
 });
 
@@ -61,7 +63,7 @@ describe('Speichern und Laden', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(2);
+    expect(stored.version).toBe(3);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -98,7 +100,7 @@ describe('Migration', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(SAVE_V1));
     const state = loadLocal(localStorage, NOW)!;
     expect(state).not.toBeNull();
-    expect(state.version).toBe(2);
+    expect(state.version).toBe(3);
     expect(BEATS[state.beat].id).toBe(SAVE_V1_BEAT_ID);
     expect(state.name).toBe(SAVE_V1.name);
     expect(state.clues).toEqual(SAVE_V1.clues);
@@ -121,7 +123,7 @@ describe('Migration', () => {
   });
 
   it('lehnt Stände aus einer neueren Version mit verständlicher Meldung ab', () => {
-    expect(() => migrate({ version: 3 })).toThrow(/neueren Version/);
+    expect(() => migrate({ version: 4 })).toThrow(/neueren Version/);
     expect(() => migrate({ version: 'x' })).toThrow(InvalidCodeError);
     expect(() => migrate(null)).toThrow(InvalidCodeError);
   });
@@ -216,11 +218,11 @@ describe('Validierung', () => {
   });
 
   it('verwirft Toast und begrenzt die Rateversuche', () => {
-    const attempts = Array.from({ length: 80 }, (_, i) => ({ candidate: `v${i}`, result: 'fail', code: 'x' }));
+    const attempts = Array.from({ length: 80 }, (_, i) => ({ result: 'fail', code: `c${i}` }));
     const state = importCode(encodeSave(tamper({ ...base, toast: 'toast.clue.collected' }, { attempts })));
     expect(state.toast).toBeNull();
     expect(state.attempts).toHaveLength(50);
-    expect(state.attempts.at(-1)?.candidate).toBe('v79');
+    expect(state.attempts.at(-1)?.code).toBe('c79');
   });
 });
 
@@ -284,15 +286,42 @@ describe('Grenzen gelten auch im Reducer', () => {
     expect(s.attempts.length).toBeLessThanOrEqual(50);
     expect(s.flags.length).toBeLessThanOrEqual(500);
     const back = restoreState(JSON.parse(JSON.stringify(serialize(s))), NOW);
-    expect(back.attempts).toEqual(s.attempts);
+    expect(back.attempts).toEqual(s.attempts.map(({ result, code }) => ({ result, code })));
     expect(back.flags).toEqual(s.flags);
     expect(back.name).toBe(s.name);
   });
 
-  it('kürzt zu lange Rateversuche beim Laden, statt den Stand zu verwerfen', () => {
-    const attempts = [{ candidate: 'a'.repeat(150), result: 'fail', code: 'x' }];
+  it('übernimmt keinen Klartext aus Rateversuchen, auch nicht aus manipulierten Codes', () => {
+    const attempts = [{ candidate: 'MeinEchtesPasswort', key: 'MeinEchtesPasswort', result: 'fail', code: 'generic' }];
     const state = importCode(encodeSave(tamper(desktopStart(), { attempts })));
-    expect(state.attempts[0].candidate).toHaveLength(100);
+    expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
+  });
+});
+
+describe('Login-Versuche ohne Klartext (R6)', () => {
+  const secret = 'MeinGeheimesPasswort77';
+
+  it('speichert weder im Speicher noch im Export-Code den Klartext, erkennt aber Wiederholungen', () => {
+    let s = reducer(missionStart(), { type: 'attemptPassword', candidate: secret, now: 1 });
+    s = reducer(s, { type: 'attemptPassword', candidate: secret, now: 1 });
+    expect(s.attempts.map((a) => a.result)).toEqual(['fail', 'repeat']);
+    saveLocal(s);
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain(secret);
+    const code = exportCode(s);
+    expect(JSON.stringify(decodeSave(code))).not.toContain(secret);
+    expect(JSON.stringify(decodeSave(code))).toContain('generic');
+  });
+
+  it('migriert Stände der Version 2 und entfernt dabei den Klartext', () => {
+    const v2 = {
+      ...serialize(desktopStart()),
+      version: 2,
+      attempts: [{ candidate: secret, result: 'fail', code: 'generic' }],
+    };
+    const state = importCode(encodeSave(v2), NOW);
+    expect(state.version).toBe(3);
+    expect(state.attempts).toEqual([{ result: 'fail', code: 'generic' }]);
+    expect(JSON.stringify(serialize(state))).not.toContain(secret);
   });
 });
 

@@ -196,7 +196,7 @@ function RootChallenge({ highlight }: { highlight: boolean }) {
       <summary>
         <span className="badge">root-Challenge</span> Optional: Wie viele Möglichkeiten?
       </summary>
-      <p>Ordne jedem Passwort zu, wie viele Möglichkeiten ein Angreifer ungefähr durchprobieren müsste.</p>
+      <p>Ordne jedem Passwort zu, wie viele Möglichkeiten Angreifer:innen ungefähr durchprobieren müssten.</p>
       {items.map((e) => (
         <label key={e.id} className="row">
           <span className="mono">{e.label}</span>

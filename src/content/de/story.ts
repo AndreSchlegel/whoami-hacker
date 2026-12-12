@@ -66,7 +66,8 @@ export const BEATS: Beat[] = [
     id: 'p8-kodex',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.kodex.1' },
-      { type: 'message', conv: 'nyx', textId: 'nyx.kodex.2', choices: ['kodex-accept'] },
+      { type: 'message', conv: 'nyx', textId: 'nyx.kodex.2' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.kodex.3', choices: ['kodex-accept'] },
     ],
     until: ['choice:kodex-accept'],
   },
@@ -125,6 +126,11 @@ export const BEATS: Beat[] = [
     until: ['overlay.closed:hack'],
   },
   {
+    id: 'm7-reallife',
+    enter: [{ type: 'overlay', id: 'reallife-hack' }],
+    until: ['overlay.closed:reallife-hack'],
+  },
+  {
     id: 'm8-workshop',
     enter: [
       { type: 'unlockApp', app: 'werkstatt' },
@@ -141,7 +147,8 @@ export const BEATS: Beat[] = [
       { type: 'puzzle', id: 'report' },
     ],
     on: {
-      'report.group': [{ type: 'fail' }, { type: 'message', conv: 'nyx', textId: 'nyx.bericht.group' }],
+      // Ethik-Wahl (E5): kein Fehlversuch. Die Wahl bleibt als Flag gespeichert; Mission 2 kann daran erinnern.
+      'report.group': [{ type: 'flag', flag: 'ethik:bericht-direkt' }, { type: 'message', conv: 'nyx', textId: 'nyx.bericht.group' }],
       'report.sent': [{ type: 'message', conv: 'nyx', textId: 'nyx.bericht.ok' }],
     },
     until: ['report.sent'],
@@ -186,6 +193,6 @@ export const BEATS: Beat[] = [
 
 /** Was ein Rang freischaltet (für die Aufstiegs-Zeremonie). */
 export const RANK_UNLOCKS: Record<number, string[]> = {
-  0: ['Dein Hacker-Laptop', 'Das Hacker-Handbuch mit dem NEON-Kodex'],
-  1: ['Das Terminal mit den Befehlen help, whoami und clear', 'Zugang zu Mission 2 (bald verfügbar)'],
+  0: ['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex'],
+  1: ['Das Terminal mit den Befehlen help, whoami und clear', 'Mission 2 kommt bald'],
 };

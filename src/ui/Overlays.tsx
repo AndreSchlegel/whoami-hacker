@@ -15,6 +15,7 @@ export function Overlays() {
   if (o === 'reallife') return <RealLifeOverlay />;
   if (o.startsWith('rank-')) return <RankOverlay rank={Number(o.slice(5))} />;
   if (o === 'hack') return <HackOverlay />;
+  if (o === 'reallife-hack') return <RealLifeHackOverlay />;
   if (o === 'check') return <CheckOverlay />;
   if (o === 'export') return <ExportOverlay />;
   if (o === 'end') return <EndOverlay />;
@@ -81,14 +82,35 @@ export function NameOverlay() {
 
 function RealLifeOverlay() {
   const close = useClose();
+  const t = useT();
   return (
     <Modal title="🌍 Im echten Leben" className="real-life-modal">
-      <p>Das eben war Teil des Spiels. Aber so etwas passiert auch in echt.</p>
+      <p>{t('reallife.intro')}</p>
       <ul>
-        <li>Wenn dich Unbekannte anschreiben: Schick keine privaten Daten wie Name, Adresse, Schule oder Fotos.</li>
-        <li>Lass dich nicht unter Druck setzen. Echte Freund:innen können warten.</li>
-        <li>Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust.</li>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <li key={n}>{t(`reallife.${n}`)}</li>
+        ))}
       </ul>
+      <p>
+        <strong>{t('reallife.fiction')}</strong>
+      </p>
+      <button className="btn primary" onClick={close}>
+        Verstanden
+      </button>
+    </Modal>
+  );
+}
+
+function RealLifeHackOverlay() {
+  const close = useClose();
+  const t = useT();
+  return (
+    <Modal title={t('reallife.hack.title')} className="real-life-modal">
+      <p>{t('reallife.hack.1')}</p>
+      <p>
+        <strong>{t('reallife.hack.2')}</strong>
+      </p>
+      <p>{t('reallife.hack.3')}</p>
       <button className="btn primary" onClick={close}>
         Verstanden
       </button>
@@ -105,7 +127,7 @@ function RankOverlay({ rank }: { rank: number }) {
       <p>
         {rank === 0
           ? 'Du bist jetzt Mitglied bei NEON. Jedes Signal fängt klein an.'
-          : 'Aufnahmetest bestanden! Aus dem Signal ist ein Funke geworden.'}
+          : 'Aufnahmetest bestanden! Aus dem Signal ist ein Spark (Funke) geworden.'}
       </p>
       <h3>Neu für dich</h3>
       <ul>
@@ -174,7 +196,7 @@ export function CheckOverlay() {
       {answered && (
         <p className="tip-box">
           {anyYes
-            ? '💡 Tipp: Ändere das betroffene Passwort in eine Passphrase aus vier zufälligen Wörtern – und frag deine Eltern nach einem Passwort-Manager.'
+            ? '💡 Tipp: Ersetze das betroffene Passwort durch eine Passphrase aus vier zufälligen Wörtern – und frag deine Eltern oder eine andere erwachsene Person, der du vertraust, nach einem Passwort-Manager.'
             : '💡 Stark! Schau trotzdem ab und zu mal mit fremden Augen auf deine Profile.'}
         </p>
       )}
@@ -207,8 +229,8 @@ function EndOverlay() {
   const close = useClose();
   return (
     <Modal title="Mission 1 geschafft 🎉">
-      <p>Du hast den Aufnahmetest von NEON bestanden. Gönn dir eine Pause – es gibt keinen Countdown und nichts verfällt.</p>
-      <p className="muted">Das ist das Ende des Prototyps. Mission 2 „Unter der Oberfläche“ ist in Arbeit.</p>
+      <p>Du hast den Aufnahmetest von NEON bestanden. Es gibt keinen Countdown und nichts verfällt.</p>
+      <p className="muted">Das ist das Ende des Prototyps. Mission 2 kommt bald.</p>
       <button className="btn primary" onClick={close}>
         Zum Laptop zurück
       </button>

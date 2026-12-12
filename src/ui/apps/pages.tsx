@@ -95,10 +95,10 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
 }
 
 const TEAM = [
-  { name: 'Nyx', age: 17, code: 'NX-7-LUX', role: 'Mentor:in für Neue' },
-  { name: 'Pixel', age: 16, code: 'NX-3-ORB', role: 'Netzwerke' },
-  { name: 'Kiwi', age: 18, code: 'NX-9-ZAP', role: 'Verschlüsselung' },
-  { name: 'Raptor', age: 15, code: 'NX-4-MIO', role: 'Webseiten' },
+  { name: 'Nyx', code: 'NX-7-LUX', role: 'Mentor:in für Neue' },
+  { name: 'Pixel', code: 'NX-3-ORB', role: 'Netzwerke' },
+  { name: 'Kiwi', code: 'NX-9-ZAP', role: 'Verschlüsselung' },
+  { name: 'Raptor', code: 'NX-4-MIO', role: 'Webseiten' },
 ];
 
 function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
@@ -119,7 +119,6 @@ function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
         <thead>
           <tr>
             <th>Name</th>
-            <th>Alter</th>
             <th>Bereich</th>
             <th>Prüfcode</th>
           </tr>
@@ -128,7 +127,6 @@ function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
           {TEAM.map((m) => (
             <tr key={m.name}>
               <td>{m.name}</td>
-              <td>{m.age}</td>
               <td>{m.role}</td>
               <td className="mono">{m.code}</td>
             </tr>
@@ -156,7 +154,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         <div>
           <h1>mika.sonnberg</h1>
           <p>
-            Mika, 15 · ⚽ <Clue id="verein">FC Neonstadt</Clue> · 🐶 Hundepapa · <Clue id="schule">Lichtenberg-Schule</Clue>
+            Mika, 15 · ⚽ <Clue id="verein">FC Neonstadt</Clue> · 🐶 Hundebesitzer:in · <Clue id="schule">Lichtenberg-Schule</Clue>
           </p>
           <p className="muted">Testkonto – Mika ist eine erfundene Person für den NEON-Aufnahmetest.</p>
         </div>
@@ -236,11 +234,13 @@ function FotoboxLogin({ navigate }: { navigate: (p: PageId) => void }) {
           <button className="btn primary" type="submit">
             Anmelden
           </button>
+          <p className="muted">{t('login.warning')}</p>
         </form>
       )}
       {!success && last && (
         <p className={last.result === 'near' ? 'warn-text' : 'error'} role="alert">
-          {last.result === 'near' ? '≈' : '✖'} <span className="mono">„{last.candidate}“</span>: {t(`pw.${last.code}`)}
+          {last.result === 'near' ? '≈' : '✖'} {last.key && <span className="mono">„{last.key}“: </span>}
+          {t(`pw.${last.code}`)}
         </p>
       )}
     </article>

@@ -55,7 +55,16 @@ describe('Startbildschirm', () => {
   it('zeigt die Seite für Erwachsene', async () => {
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Für Erwachsene' }));
-    expect(screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ });
+    expect(dialog).toHaveTextContent('Ab 10 Jahren');
+    expect(dialog).toHaveTextContent('NEON und Nyx gibt es nur in diesem Spiel');
+    expect(dialog).toHaveTextContent('Das Spiel selbst sendet keine Daten');
+    expect(dialog).toHaveTextContent('Platzhalter');
+  });
+
+  it('nennt Altersempfehlung auf der Startseite', () => {
+    setup(<App />);
+    expect(screen.getByText(/Ab 10 Jahren/)).toBeInTheDocument();
   });
 
   it('weist einen ungültigen Code ab, ohne den Bestand zu verändern', async () => {
@@ -67,6 +76,19 @@ describe('Startbildschirm', () => {
     await user.click(screen.getByRole('button', { name: 'Laden' }));
     expect(screen.getByRole('alert')).toHaveTextContent('nicht gelesen');
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before);
+  });
+});
+
+describe('Fotobox-Login', () => {
+  it('warnt vor echten Passwörtern und speichert Eingaben nicht im Klartext', async () => {
+    const { user } = setup(<PageView page="fotobox-login" navigate={() => {}} />, missionStart());
+    expect(screen.getByText(/gib hier nie eigene Passwörter ein/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Passwort'), 'Krümel 2014');
+    await user.click(screen.getByRole('button', { name: 'Anmelden' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Leerzeichen');
+    await waitFor(() => expect(localStorage.getItem(STORAGE_KEY)).toBeTruthy());
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain('Krümel 2014');
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('near-space');
   });
 });
 

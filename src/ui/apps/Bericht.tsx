@@ -82,12 +82,18 @@ export function BerichtApp() {
       <button className="btn primary" type="submit" disabled={!recipient || checked.length === 0}>
         {t('bericht.send')}
       </button>
-      {feedback && (
-        <p className="error" role="alert">
-          ✖ {feedback.from && <strong>{feedback.from}: </strong>}
-          {feedback.text}
-        </p>
-      )}
+      {feedback &&
+        (feedback.from ? (
+          // Ethik-Wahl: Nyx erklärt im Chat-Ton, es ist kein Fehler.
+          <p className="tip-box" role="status">
+            💬 <strong>{feedback.from}: </strong>
+            {feedback.text}
+          </p>
+        ) : (
+          <p className="error" role="alert">
+            ✖ {feedback.text}
+          </p>
+        ))}
     </form>
   );
 }

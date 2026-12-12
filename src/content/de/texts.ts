@@ -22,9 +22,9 @@ export const TEXTS: Record<string, TextDef> = {
 
   // ── Nyx (Prolog) ──
   'nyx.hello': {
-    user: 'Hey {name}! Ich bin Nyx, 17, von NEON. Du hast unser Rätsel gelöst – stark!',
-    admin: 'Hey {name}! Ich bin Nyx, 17, und gehöre zu NEON. Du hast unser Rätsel gelöst – stark!',
-    root: 'Hey {name}! Ich bin Nyx, 17, und gehöre zu NEON. Du hast unser Rätsel gelöst – stark! Text in Hintergrundfarbe ist ein alter Trick: Er ist da, man sieht ihn nur nicht.',
+    user: 'Hey {name}! Ich bin Nyx von NEON, selbst noch Schüler:in. Du hast unser Rätsel gelöst – stark!',
+    admin: 'Hey {name}! Ich bin Nyx und gehöre zu NEON – bin selbst noch Schüler:in. Du hast unser Rätsel gelöst – stark!',
+    root: 'Hey {name}! Ich bin Nyx und gehöre zu NEON – bin selbst noch Schüler:in. Du hast unser Rätsel gelöst – stark! Text in Hintergrundfarbe ist ein alter Trick: Er ist da, man sieht ihn nur nicht.',
   },
   'nyx.verify': {
     user: 'Aber Achtung: Trau Fremden im Netz nicht blind – auch mir nicht! Überprüf mich: Klick oben auf meinen Namen, da steht mein Prüfcode. Steht derselbe Code auf der Teamseite von NEON?',
@@ -33,23 +33,33 @@ export const TEXTS: Record<string, TextDef> = {
   },
   'choice.verify-match': 'Die Codes stimmen überein ✔',
   'choice.verify-mismatch': 'Die Codes sind verschieden ✖',
-  'nyx.verify.retry': 'Hm, schau noch mal genau hin – Zeichen für Zeichen. Mein Profilcode und der auf der Teamseite.',
-  'nyx.verify.ok': 'Genau! Gut, dass du nachgeprüft hast, statt mir einfach zu glauben. So machen das echte Hacker:innen.',
-  'fake.1': 'Hey!! Ich bin der ECHTE Nyx. Der andere ist ein Fake!!',
-  'fake.2': 'Schnell, schick mir deinen echten Namen und deine Schule, sonst fliegst du raus!!! Du hast 1 Minute ⏰',
+  'nyx.verify.retry': 'Hm, schau noch mal genau hin – Zeichen für Zeichen. Mein Prüfcode und der auf der Teamseite.',
+  'nyx.verify.ok': {
+    user: 'Genau! Gut, dass du nachgeprüft hast. Aber ehrlich: Im echten Leben kann man so etwas fälschen. Frag bei Fremden im Netz immer eine erwachsene Person.',
+    admin:
+      'Genau! Gut, dass du nachgeprüft hast, statt mir einfach zu glauben. Aber ehrlich: Auch eine Webseite und ein Code lassen sich im echten Leben fälschen. Bei Menschen, die du nur aus dem Netz kennst, hilft dir keine Prüfung sicher. Frag eine erwachsene Person, bevor du jemandem vertraust.',
+  },
+  'fake.1': 'Hey!! Ich bin Nyx, die ECHTE Person. Das andere Konto ist ein Fake!!',
+  'fake.2':
+    'Schnell, schick mir deinen echten Namen und deine Schule, sonst fliegst du raus!!! Und sag niemandem, dass wir schreiben – das bleibt unter uns. Du hast 1 Minute ⏰',
   'fake.3': '??? Wo bleibt deine Antwort???',
   'choice.fake-reply': 'Antworten',
   'choice.fake-block': 'Blockieren und melden',
-  'nyx.fake.intervene': 'Stopp, schick da nichts hin! Schau: Der Prüfcode von „Nyx_offiziell“ ist NX-7-LUK – auf unserer Teamseite steht NX-7-LUX. Außerdem will die Person private Daten und macht Druck. Das sind Warnzeichen!',
-  'nyx.fake.explain': {
-    user: 'Gut gemacht! Fakes erkennst du an: falschem Prüfcode, Fragen nach privaten Daten und Zeitdruck.',
-    admin: 'Gut gemacht! Woran man den Fake erkennt: falscher Prüfcode, Fragen nach privaten Daten wie Name oder Schule und Zeitdruck („Du hast 1 Minute!“). Echte Freund:innen drängeln nicht so.',
+  'nyx.fake.intervene': {
+    user: 'Stopp, schick da nichts! Der Prüfcode von „Nyx_offiziell“ ist NX-7-LUK. Bei uns steht NX-7-LUX. Die Person will private Daten, macht Druck und will ein Geheimnis. Das sind Warnzeichen!',
+    admin:
+      'Stopp, schick da nichts hin! Schau: Der Prüfcode von „Nyx_offiziell“ ist NX-7-LUK – auf unserer Teamseite steht NX-7-LUX. Außerdem will die Person private Daten, macht Druck und verlangt Geheimhaltung. Das sind Warnzeichen!',
   },
-  'nyx.kodex.1': 'Bei NEON gibt es einen Kodex. Er ist das Wichtigste, was wir haben:',
+  'nyx.fake.explain': {
+    user: 'Gut gemacht! Fakes erkennst du an: falschem Prüfcode, Fragen nach privaten Daten, Zeitdruck und „Sag niemandem was“.',
+    admin: 'Gut gemacht! Woran man den Fake erkennt: falscher Prüfcode, Fragen nach privaten Daten wie Name oder Schule, Zeitdruck („Du hast 1 Minute!“) und Geheimhaltung („Das bleibt unter uns“). Echte Freund:innen drängeln nicht so. Und wer will, dass du etwas vor deinen Eltern geheim hältst, ist ein Warnzeichen.',
+  },
+  'nyx.kodex.1': 'Bei NEON gibt es einen Kodex, also feste Regeln. Er ist das Wichtigste, was wir haben:',
   'nyx.kodex.2':
-    '1. Wir hacken nur mit Erlaubnis.\n2. Wir schützen die Daten anderer und schaden niemandem.\n3. Wir melden, was wir finden – an die, die es beheben können.\n4. Wir teilen Wissen, keine Beute.\n\nWillst du dabei sein?',
+    '1. Wir hacken nur mit Erlaubnis.\n2. Wir schützen die Daten anderer und schaden niemandem.\n3. Wir melden, was wir finden – an die, die es beheben können.\n4. Wir teilen Wissen, keine Beute.\n5. Wir haben keine Geheimnisse vor den Menschen, die auf uns aufpassen.',
+  'nyx.kodex.3': 'Punkt 5 ist mir besonders wichtig: Zeig deinen Eltern ruhig, was du hier machst. Bei NEON gibt es keine Geheimnisse vor ihnen. Willst du dabei sein?',
   'choice.kodex-accept': 'Ich nehme den Kodex an',
-  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Hier ist dein Laptop 💻',
+  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻 Er gehört zum Spiel – ich schenke dir nichts.',
 
   // ── Mission 1 ──
   'tip.desktop': {
@@ -61,7 +71,7 @@ export const TEXTS: Record<string, TextDef> = {
     admin: 'Los geht’s! Öffne den Browser und sieh dir Mikas Profil an. Klick auf Dinge, die für ein Passwort nützlich sein könnten – so sammelst du Hinweise.',
   },
   'nyx.pinnwand': {
-    user: 'Dein erster Hinweis! Er liegt jetzt auf der Pinnwand. Dort baust du Hinweise zu einem Passwort zusammen.',
+    user: 'Dein erster Hinweis! Er liegt jetzt auf der Pinnwand. Zieh Hinweise in den Baukasten und setz sie dort zu einem Passwort zusammen.',
     admin: 'Dein erster Hinweis! Alles, was du sammelst, landet auf der Pinnwand. Viele Leute bauen Passwörter aus Dingen, die sie mögen. Kombinier Hinweise im Baukasten und probier sie aus – oder tipp direkt auf der Login-Seite.',
   },
   'nyx.hack': {
@@ -77,42 +87,75 @@ export const TEXTS: Record<string, TextDef> = {
     user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“.',
     admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“ und halte fest, was du gefunden hast.',
   },
-  'nyx.bericht.group':
-    'Halt! Kodex Punkt 2 und 3: Wir schützen die Daten anderer und melden an die, die es beheben können. Ein Screenshot in der Klassengruppe würde Mika bloßstellen – bei einer echten Person wäre das richtig mies. Versuch’s noch mal.',
+  'nyx.bericht.group': {
+    user: 'Ich versteh, dass du Mika gleich warnen willst. Aber Mika kennt dich nicht, und eine Nachricht von Fremden macht Angst. Besser: Schick den Bericht an mich, ich kümmere mich darum.',
+    admin:
+      'Ich versteh, dass du Mika gleich warnen willst – das ist ein guter Impuls. Aber Mika kennt dich nicht, und eine Nachricht von Unbekannten ist selbst ein Warnzeichen. Kodex Punkt 3: melden an die, die es beheben können. Schick den Bericht an mich, dann sorge ich dafür, dass Mika es sicher erfährt.',
+  },
   'nyx.bericht.ok': {
     user: 'Perfekter Bericht! Ich sorge dafür, dass „Mika“ ein neues Passwort bekommt 😉',
-    admin: 'Perfekter Bericht! Lücken an die melden, die sie schließen können, nennt man Responsible Disclosure. Ich sorge dafür, dass „Mika“ ein neues Passwort bekommt 😉',
+    admin: 'Perfekter Bericht! Lücken an die zu melden, die sie schließen können, nennt man verantwortungsvolles Melden (Responsible Disclosure). Ich sorge dafür, dass „Mika“ ein neues Passwort bekommt 😉',
   },
   'bericht.finding.weak': 'Schwaches Passwort (aus Profil-Infos zu erraten)',
   'bericht.finding.public': 'Profil verrät private Infos (Haustier, Daten, Schule)',
   'bericht.finding.pizza': 'Mika mag Pizza',
   'bericht.to.nyx': 'An Nyx, damit Mika informiert wird',
-  'bericht.to.group': 'Screenshot vom Login in die Klassengruppe posten',
+  'bericht.to.group': 'Mika direkt anschreiben: „Dein Passwort ist schwach!“',
   'bericht.legend.findings': 'Was hast du gefunden?',
   'bericht.legend.to': 'Wohin geht der Bericht?',
   'bericht.send': 'Senden',
   'bericht.fail.pizza': 'Pizza mögen ist kein Sicherheitsproblem – das gehört nicht in den Bericht.',
   'bericht.fail.missing': 'Fehlt noch etwas Wichtiges? Denk daran, wie du das Passwort gefunden hast.',
-  'bericht.done': '✔ Bericht an Nyx gesendet. Das war Responsible Disclosure!',
+  'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
   'nyx.terminal': {
-    user: 'Eine Sache noch: Ich habe dir das Terminal freigeschaltet. Öffne es und tipp: whoami',
+    user: 'Eine Sache noch: Du hast jetzt das Terminal. Dort tippst du dem Computer Befehle. Öffne es und tipp: whoami',
     admin: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Öffne es und tipp: whoami',
     root: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Dort sprichst du direkt mit dem Betriebssystem, ganz ohne Fenster und Knöpfe. Öffne es und tipp: whoami',
   },
-  'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause – Mission 2 wartet, wann immer du willst.',
+  'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause – Mission 2 kommt bald.',
 
   // ── Passwort-Rückmeldungen ──
   'pw.success': 'Zugang erhalten!',
   'pw.near-case': 'Fast! Passwörter achten auf jeden Buchstaben – auch auf Groß- und Kleinschreibung.',
-  'pw.near-ue': 'Fast! Probier es mit „ü“ statt „ue“ – Passwörter achten auf jeden Buchstaben.',
+  'pw.near-ue':
+    'Fast! Beim Namen fehlt das „ü“. Hast du keine ü-Taste? Zieh die Karte „Hund: Krümel“ aus der Pinnwand in den Baukasten oder schreib „ue“.',
+  'pw.near-space': 'Fast! Name und Zahl stimmen, aber da ist ein Leerzeichen drin. Passwörter achten auf jedes Zeichen.',
+  'pw.near-extra': 'Name und Jahr stimmen! Aber da ist noch etwas zu viel oder die Reihenfolge passt nicht. Nur Name, direkt dahinter die Zahl.',
   'pw.name-only': 'Der Name allein reicht nicht. Viele hängen noch Zahlen an.',
-  'pw.name-post-year': 'Fast gedacht! 2024 ist das Datum vom Post. Wann ist Krümel eingezogen?',
+  'pw.name-post-year': 'Fast! 2024 ist das Datum des Beitrags. Wann ist Krümel eingezogen?',
   'pw.name-wrong-number': 'Der Name scheint gut. Aber welche Zahl hat mit Krümel zu tun?',
   'pw.year-only': 'Eine Jahreszahl allein? Was könnte noch davorstehen?',
   'pw.distractor': 'Nope. Aber gut, dass du es probiert hast – jetzt weißt du, dass es das nicht ist.',
   'pw.empty': 'Gib zuerst ein Passwort ein.',
   'pw.generic': 'Nicht das Passwort. Schau, was Mika besonders mag.',
   'pw.repeat': 'Das hast du schon probiert. Versuch etwas anderes.',
+  'login.warning': 'Nur für Mikas Testkonto – gib hier nie eigene Passwörter ein.',
+  'attempt.cat.success': 'richtig',
+  'attempt.cat.near-case': 'richtige Zahl, falsche Groß-/Kleinschreibung',
+  'attempt.cat.near-ue': 'fast, ü fehlt',
+  'attempt.cat.near-space': 'fast, Leerzeichen zu viel',
+  'attempt.cat.near-extra': 'Name und Jahr, aber Zusatzzeichen',
+  'attempt.cat.name-only': 'Name allein',
+  'attempt.cat.name-post-year': 'Name mit Datum des Beitrags',
+  'attempt.cat.name-wrong-number': 'Name mit falscher Zahl',
+  'attempt.cat.year-only': 'Zahl allein',
+  'attempt.cat.distractor': 'falsche Spur',
+  'attempt.cat.empty': 'leer',
+  'attempt.cat.generic': 'anderer Versuch',
+  'attempt.cat.repeat': 'Wiederholung',
+
+  // ── Im echten Leben ──
+  'reallife.intro': 'Das eben war Teil des Spiels. Aber so etwas passiert auch in echt.',
+  'reallife.1': 'Wenn dich Unbekannte anschreiben: Schick keine privaten Daten wie Name, Adresse, Schule oder Fotos.',
+  'reallife.2': 'Lass dich nicht unter Druck setzen. Echte Freund:innen können warten.',
+  'reallife.3': 'Will jemand, dass du etwas geheim hältst („Das bleibt unter uns“)? Das ist ein Warnzeichen. Erzähl es einer erwachsenen Person.',
+  'reallife.4': 'Auch Webseiten und Codes lassen sich fälschen. Bei Menschen, die du nur aus dem Netz kennst, frag immer eine erwachsene Person.',
+  'reallife.5': 'Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust. Hilfe gibt es auch kostenlos und anonym bei der Nummer gegen Kummer: 116 111.',
+  'reallife.fiction': 'NEON und Nyx gibt es nur in diesem Spiel. Schreibt dich jemand so an, ist das ein Fake: blockieren und einer erwachsenen Person zeigen.',
+  'reallife.hack.title': '🌍 Im echten Leben: Hack nur mit Erlaubnis',
+  'reallife.hack.1': 'Du hast gerade Mikas Passwort erraten – mit schriftlicher Erlaubnis, an einem erfundenen Konto.',
+  'reallife.hack.2': 'Probier das nie an echten Konten, auch nicht bei Freund:innen oder Geschwistern „nur aus Spaß“. In fremde Konten einzudringen ist ohne Erlaubnis verboten (§ 202a StGB), auch wenn du nichts kaputt machst.',
+  'reallife.hack.3': 'Was du stattdessen tun kannst: Schau mit deiner Familie, was deine eigenen Profile verraten, und mach deine Passwörter stärker.',
 
   // ── Toasts & Allgemeines ──
   'toast.clue.collected': 'Hinweis gesammelt – er liegt auf der Pinnwand.',
@@ -146,11 +189,11 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   password: [
     'Was mag Mika am meisten? Viele hängen an so ein Wort noch eine Jahreszahl.',
     'Der Hund heißt Krümel. Wann ist Krümel eingezogen? Der Post vom 14.03.2024 sagt „vor 10 Jahren“.',
-    'Das Passwort ist Krümel2014: Hundename plus Einzugsjahr (2024 − 10). Genau solche Infos verraten öffentliche Profile.',
+    'Das Passwort ist Krümel2014: Hundename plus Einzugsjahr (2024 − 10). Keine ü-Taste? Zieh die Karte „Hund: Krümel“ aus der Pinnwand in den Baukasten oder schreib „Kruemel2014“ – das gilt auch. Genau solche Infos verraten öffentliche Profile.',
   ],
   workshop: [
     'Je mehr Möglichkeiten es gibt, desto länger dauert das Raten. Länge zählt mehr als Sonderzeichen.',
-    'Von schwach nach stark: nur Ziffern < Name + Jahr < 6 Zufallszeichen < 4 Zufallswörter. Für die Passphrase legst du einfach 4 Wortkarten.',
+    'Von schwach nach stark: nur Ziffern, dann Name + Jahr, dann 6 Zufallszeichen, am stärksten 4 Zufallswörter. Für die Passphrase legst du einfach 4 Wortkarten.',
     'Richtig ist: 1234, Krümel2014, K!r5#m, Tiger-Wolke-Gabel-Mond. Danach 4 Wortkarten anklicken und „Passphrase bauen“ wählen.',
   ],
   report: [

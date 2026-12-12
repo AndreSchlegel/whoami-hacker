@@ -45,7 +45,7 @@ export function missionStart(settings: Partial<Settings> = {}): GameState {
 export function afterHack(settings: Partial<Settings> = {}): GameState {
   let s = go(missionStart(settings), { type: 'collectClue', id: 'kruemel', now: T });
   s = go(s, { type: 'attemptPassword', candidate: 'Krümel2014', now: T });
-  return go(s, close);
+  return go(s, close, close);
 }
 
 /** Terminal freigeschaltet, `whoami` steht aus. */

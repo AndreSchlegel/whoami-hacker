@@ -97,6 +97,8 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return { ...s, puzzle: newPuzzle(e.id, now) };
     case 'fail':
       return fail(s);
+    case 'flag':
+      return s.flags.length < LIMITS.items || s.flags.includes(e.flag) ? { ...s, flags: addUnique(s.flags, e.flag) } : s;
     case 'block':
       return { ...s, blocked: addUnique(s.blocked, e.conv) };
   }
@@ -172,11 +174,11 @@ export function createReducer(beats: Beat[]) {
       case 'attemptPassword': {
         const key = attemptKey(a.candidate).slice(0, LIMITS.candidate);
         const keep = (list: Attempt[]) => list.slice(-LIMITS.attempts);
-        if (s.attempts.some((t) => t.candidate === key && t.result !== 'repeat')) {
-          return { ...s, attempts: keep([...s.attempts, { candidate: key, result: 'repeat', code: 'repeat' }]) };
+        if (s.attempts.some((t) => t.key === key && t.result !== 'repeat')) {
+          return { ...s, attempts: keep([...s.attempts, { key, result: 'repeat', code: 'repeat' }]) };
         }
         const r = evaluatePassword(a.candidate);
-        const next = { ...s, attempts: keep([...s.attempts, { candidate: key, result: r.result, code: r.code }]) };
+        const next = { ...s, attempts: keep([...s.attempts, { key, result: r.result, code: r.code }]) };
         if (r.result === 'success') return emit(next, 'login.success', beats, a.now);
         return fail(next);
       }

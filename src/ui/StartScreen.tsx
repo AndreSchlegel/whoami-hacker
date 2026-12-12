@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { importCode } from '../engine/persistence';
+import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
 
 export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
@@ -26,6 +27,7 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
         whoami: Hacker
       </h1>
       <p className="subtitle">Ein Spiel über Computer, Netze – und die Frage, wer du im Netz bist.</p>
+      <p className="muted">Ab 10 Jahren. Den Einstieg am besten gemeinsam mit einer erwachsenen Person spielen.</p>
       <nav className="start-menu" aria-label="Hauptmenü">
         {hasSave && (
           <button className="btn primary" onClick={onContinue}>
@@ -78,18 +80,38 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       )}
 
       {panel === 'adults' && (
-        <Modal title="Für Eltern und Lehrkräfte" onClose={() => setPanel('none')}>
-          <p>
-            <strong>whoami: Hacker</strong> ist ein Lernspiel für 10- bis 16-Jährige. Spieler:innen werden Teil eines
-            fiktiven White-Hat-Hackerkollektivs und lernen dabei, wie Computer, Netze und Passwörter funktionieren – und
-            wie man sich selbst schützt.
-          </p>
+        <Modal title={ADULTS.title} onClose={() => setPanel('none')}>
+          <p>{ADULTS.intro}</p>
+          <h3>{ADULTS.learn.title}</h3>
           <ul>
-            <li>Gehackt wird im Spiel nur mit ausdrücklicher Erlaubnis und an erfundenen Testsystemen.</li>
-            <li>Das Spiel speichert nichts auf Servern und überträgt keine Daten. Der Spielstand bleibt im Browser.</li>
-            <li>Keine Werbung, keine Käufe, keine Belohnungen für tägliches Spielen.</li>
+            {ADULTS.learn.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
           </ul>
-          <p className="muted">Prototyp – ausführliche Infos zu Lernzielen folgen.</p>
+          <h3>{ADULTS.kodex.title}</h3>
+          <ol>
+            {ADULTS.kodex.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ol>
+          <p>{ADULTS.kodex.note}</p>
+          <h3>{ADULTS.privacy.title}</h3>
+          <p>{ADULTS.privacy.text}</p>
+          <p>
+            <strong>{ADULTS.fiction}</strong>
+          </p>
+          <h3>{ADULTS.age.title}</h3>
+          <p>{ADULTS.age.text}</p>
+          <h3>{ADULTS.talk.title}</h3>
+          <ul>
+            {ADULTS.talk.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <h3>{ADULTS.help.title}</h3>
+          <p>{ADULTS.help.text}</p>
+          <h3>{ADULTS.legal.title}</h3>
+          <p className="muted">{ADULTS.legal.text}</p>
           <button className="btn" onClick={() => setPanel('none')}>
             Schließen
           </button>
