@@ -1,6 +1,8 @@
 import { act as rtlAct, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in theme.test.ts)
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameProvider, useGame } from '../engine/GameContext';
 import type { GameState, Settings } from '../engine/types';
@@ -22,6 +24,8 @@ import { restoreState } from '../engine/persistence';
 import { SAVE_V8_SCAN } from '../engine/fixtures/saveV8';
 import { beat4, directM4, M4_INPUT, M4_STEPS, m4Reducer, term4 } from '../test/m4';
 
+/** CSS von der Platte: Vitest liefert importiertes CSS leer aus (Review Kann 10, kein leeres `if (css)`). */
+const css: string = readFileSync('src/ui/styles.css', 'utf8');
 const withStyle = (s: GameState, settings: Partial<Settings>): GameState => ({ ...s, settings: { ...s.settings, ...settings } });
 const accepted = (settings: Partial<Settings> = {}) => M4_STEPS.accept(directM4({ effects: false, ...settings }));
 const atHash = (settings: Partial<Settings> = {}) => M4_STEPS.notiz(accepted(settings));
@@ -113,6 +117,7 @@ describe('5.2 Caesar-Rad und Häufigkeit', () => {
     expect(screen.getByText('caesar 7 ~/Uebergabe/notiz-technik-ag.txt')).toBeInTheDocument();
     expect(current!.flags).toEqual(viaTerminal.flags);
     expect(output()).toHaveTextContent('HALLO NACHFOLGER:INNEN!');
+    expect(live()).toHaveTextContent(/^Verschiebung 7: Der Text ist lesbar\.$/);
     // Die Prüfsumme ist im Labor sammelbar wie im Terminal.
     await user.click(screen.getByRole('button', { name: new RegExp(NOTE_CHECKSUM) }));
     expect(current!.clues).toContain('pruefsumme-notiz');
@@ -122,6 +127,9 @@ describe('5.2 Caesar-Rad und Häufigkeit', () => {
     const { user } = setup(<KryptolaborApp />, accepted());
     await user.click(screen.getByRole('button', { name: 'Alle durchprobieren' }));
     expect(screen.getByText('caesar alle ~/Uebergabe/notiz-technik-ag.txt')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Eins mehr' }));
+    await user.click(screen.getByRole('button', { name: 'Anwenden' }));
+    expect(live()).toHaveTextContent(/^Verschiebung 1: noch Zeichensalat\.$/);
     expect(current!.puzzle?.fails).toBe(0);
   });
 
@@ -142,6 +150,7 @@ describe('5.2 Caesar-Rad und Häufigkeit', () => {
     expect(rows).toHaveLength(7);
     expect(within(rows[1]).getAllByRole('cell').map((c) => c.textContent)).toEqual(['L', '25']);
     expect(document.querySelector('.krypto-bars')).toHaveAttribute('aria-hidden', 'true');
+    expect(live()).toHaveTextContent(/^Häufigster Buchstabe: L\.$/);
     expect(current!.flags).toContain('freq.shown:notiz');
   });
 });
@@ -224,17 +233,17 @@ describe('5.4 Schlüssel', () => {
   });
 
   it('CSS: drei Pulse, ruht ohne Effekte und bei prefers-reduced-motion', () => {
-    const css = Object.values(import.meta.glob<string>('/src/ui/styles.css', { query: '?raw', import: 'default', eager: true }))[0] ?? '';
-    if (css) {
-      expect(css).toMatch(/\.glow3 \{ animation: glow [\d.]+s ease-in-out 3; \}/);
-      expect(css).toMatch(/\.no-effects \.glow3 \{ animation: none; \}/);
-      expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important;/);
-    }
+    expect(css.length).toBeGreaterThan(1000);
+    expect(css).toMatch(/\.glow3 \{ animation: glow [\d.]+s ease-in-out 3; \}/);
+    expect(css).toMatch(/\.no-effects \.glow3 \{ animation: none; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important;/);
   });
 
   it('Terminal: „ENTSCHLÜSSELT“ als Leuchtschrift nur mit Effekten', () => {
     const on = setup(<TerminalApp />, withStyle(term4(M4_STEPS.key(atKey()), M4_INPUT.decrypt), { effects: true }));
-    expect(screen.getByText('ENTSCHLÜSSELT').classList.contains('glow')).toBe(true);
+    const banner = screen.getByText('ENTSCHLÜSSELT');
+    expect(banner.classList.contains('glow3')).toBe(true);
+    expect(banner.classList.contains('glow')).toBe(false);
     on.unmount();
     setup(<TerminalApp />, term4(M4_STEPS.key(atKey()), M4_INPUT.decrypt));
     expect(screen.getByText('ENTSCHLÜSSELT').tagName).toBe('STRONG');
@@ -252,6 +261,7 @@ describe('5.5 Live-Region und Ausgabe', () => {
     );
     await user.click(screen.getByRole('tab', { name: 'Prüfsumme' }));
     await user.click(screen.getByRole('button', { name: 'Nur Prüfsumme zeigen' }));
+    expect(live()).toHaveTextContent(`Prüfsumme: ${NOTE_CHECKSUM}.`);
     expect(live().textContent!.split(/(?<=[.!?“])\s/).filter(Boolean)).toHaveLength(1);
     expect(output()).toHaveTextContent(`webseite-backup.kiste: ${NOTE_CHECKSUM}`);
     await user.type(screen.getByRole('textbox', { name: /kiste-pc/ }), 'haeufigkeit Uebergabe/notiz-technik-ag.txt{Enter}');
@@ -472,13 +482,11 @@ describe('5.11 Layout', () => {
     const { user } = setup(<MailApp />, withStyle(atPostfach(), { fontSize: 'sehrgross', frame: true }));
     await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
     expect(document.querySelector('.mail-boxes .mail')).toBeInTheDocument();
-    const css = Object.values(import.meta.glob<string>('/src/ui/styles.css', { query: '?raw', import: 'default', eager: true }))[0] ?? '';
-    if (css) {
-      expect(css).toMatch(/\.krypto \{[^}]*min-width: 0/);
-      expect(css).toMatch(/\.krypto-actions \{[^}]*flex-wrap: wrap/);
-      expect(css).toMatch(/\.krypto-output \{[^}]*overflow-wrap: anywhere/);
-      expect(css).toMatch(/\.mail-address, \.mail-target \{ overflow-wrap: anywhere; \}/);
-    }
+    expect(css.length).toBeGreaterThan(1000);
+    expect(css).toMatch(/\.krypto \{[^}]*min-width: 0/);
+    expect(css).toMatch(/\.krypto-actions \{[^}]*flex-wrap: wrap/);
+    expect(css).toMatch(/\.krypto-output \{[^}]*overflow-wrap: anywhere/);
+    expect(css).toMatch(/\.mail-address, \.mail-target \{ overflow-wrap: anywhere; \}/);
   });
 });
 

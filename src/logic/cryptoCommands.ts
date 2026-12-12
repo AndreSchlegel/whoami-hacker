@@ -170,6 +170,17 @@ export function runCrypto(cmd: CryptoCommand, args: string[], env: Omit<CryptoEn
  * Ersetzt bei `entschluessele` den Schlüssel durch „•••“ (Eingabezeile und Verlauf, design.md D11). Erkennt auch
  * Schreibweisen mit „ü“ und Tippfehler am Wortende, damit ein echter Schlüssel nie gespeichert wird.
  */
+/** Findet den Schlüssel überall in einer Eingabe, ohne Beachtung der Schreibweise. */
+const KEY_RE = new RegExp(BACKUP_KEY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+
+/**
+ * Ersetzt jedes Vorkommen des Schlüssels durch „•••“, egal in welchem Befehl und an welcher Stelle (Review S2).
+ * `entschluessele` behandelt „•••“ wie den Schlüssel von der Pinnwand; ohne Karte wirkt beides nicht.
+ */
+export function hideKey(text: string): string {
+  return text.replace(KEY_RE, SECRET_MASK);
+}
+
 export function maskSecret(text: string): string {
   const [left, ...rest] = text.split('|');
   const tokens = left.trim().split(/\s+/);

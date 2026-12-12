@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCrypto, createReducer, DEFAULT_SETTINGS, initialState } from './reducer';
-import { exportCode, importCode, migrate, restoreState, serialize } from './persistence';
+import { exportCode, importCode, migrate, restoreState, saveLocal, serialize } from './persistence';
 import { decodeCode, encodeCode } from '../logic/saveCodec';
 import { BEATS } from '../content/de/story';
 import { BACKUP_KEY, CLUE_KEY, UEBERGABE_PATHS } from '../content/de/uebergabe';
@@ -255,6 +255,24 @@ describe('2.6 Spielstand v9', () => {
     const s = term4(M4_STEPS.key(atSchluessel()), `entschluessele Uebergabe/webseite-backup.kiste ${BACKUP_KEY.toLowerCase()}`);
     expect(s.crypto?.decrypted).toEqual(['backup']);
     expect(JSON.stringify(serialize(s)).toLowerCase()).not.toContain(BACKUP_KEY.toLowerCase());
+  });
+
+  it.each([
+    ['zwei Teile', `entschluessele ${BACKUP_KEY}`],
+    ['vertauschte Argumente', `entschluessele ${BACKUP_KEY} Uebergabe/webseite-backup.kiste`],
+    ['in cat', `cat ${BACKUP_KEY}`],
+    ['klein, mit Pipe', `ls | grep ${BACKUP_KEY.toLowerCase()}`],
+    ['vor der Wahl', `entschluessele Uebergabe/webseite-backup.kiste ${BACKUP_KEY}`],
+    ['unbekannter Befehl', `${BACKUP_KEY}`],
+  ])('Schlüssel %s: weder in Verlauf, Zeilen noch localStorage (Review S2)', (_n, cmd) => {
+    const s = term4(atSchluessel(), cmd);
+    const json = JSON.stringify(s.terminal).toLowerCase();
+    expect(json).not.toContain(BACKUP_KEY.toLowerCase());
+    expect(s.terminal.history.at(-1)).toContain('•••');
+    const storage = new Map<string, string>();
+    saveLocal(s, { setItem: (k: string, v: string) => storage.set(k, v), getItem: (k: string) => storage.get(k) ?? null, removeItem: () => undefined, clear: () => undefined, key: () => null, length: 0 } as Storage);
+    expect(storage.size).toBe(1);
+    expect([...storage.values()].join('').toLowerCase()).not.toContain(BACKUP_KEY.toLowerCase());
   });
 });
 

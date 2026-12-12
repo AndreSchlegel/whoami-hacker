@@ -7,7 +7,7 @@ import { renderTermLine } from '../../logic/terminal';
 import { SECRET_MASK } from '../../logic/cryptoCommands';
 import { HOSTS } from '../../content/de/agpc';
 import { CLUES } from '../../content/de/clues';
-import { CLUE_CHECKSUM, CLUE_KEY, CRYPTO_FILES } from '../../content/de/uebergabe';
+import { CLUE_CHECKSUM, CLUE_KEY, CRYPTO_FILES, cryptoFileByPath } from '../../content/de/uebergabe';
 import type { GameState, TermLine } from '../../engine/types';
 import { Tabs } from '../Tabs';
 import { LineView } from './Terminal';
@@ -134,6 +134,17 @@ function useLabRunner() {
 /** Ein Satz für die Live-Region: das Ergebnis, sonst der Hinweis auf „Ausgabe“. */
 function liveSentence(lines: TermLine[]): string {
   const out = lines.filter((l) => l.kind !== 'in');
+  // Der Lernschritt als Satz (crypto-lab, „Häufigkeit mit Screenreader“): häufigster Buchstabe bzw. ob Caesar passt.
+  const top = out.find((l) => l.key === 'freq.row');
+  if (top) return ui('krypto.live.freq', { letter: top.params?.letter ?? '' });
+  const line = out.find((l) => l.key === 'caesar.line');
+  if (line?.params) {
+    const def = cryptoFileByPath(line.params.file ?? '');
+    const n = line.params.shift ?? '';
+    return ui(def?.shift === Number(n) ? 'krypto.live.caesarRead' : 'krypto.live.caesarTry', { n });
+  }
+  const sum = out.find((l) => l.key === 'hash.value');
+  if (sum && !out.some((l) => l.key === 'hash.match' || l.key === 'hash.diff')) return ui('krypto.live.sum', { sum: sum.params?.sum ?? '' });
   const result = [...out].reverse().find((l) => RESULT_KEYS.has(l.key) || l.kind === 'err');
   if (!result) return ui('krypto.live.done');
   const text = renderTermLine(result);

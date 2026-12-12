@@ -16,7 +16,7 @@ import { TEXTS } from '../content/de/texts';
 import { resolveText } from './text';
 import { deviceById, IPV4 } from './net';
 import { ipconfig, nslookup, ping, router, scan, traceroute, NET_TARGET_COMMANDS, type NetEnv, type NetOutput } from './netCommands';
-import { CRYPTO_LINE_PARAMS, cryptoLineValid, maskSecret, renderCryptoLine, runCrypto, type CryptoCommand } from './cryptoCommands';
+import { CRYPTO_LINE_PARAMS, cryptoLineValid, hideKey, maskSecret, renderCryptoLine, runCrypto, type CryptoCommand } from './cryptoCommands';
 import type { CryptoState } from '../engine/types';
 
 export { levenshtein };
@@ -730,8 +730,9 @@ function truncate(lines: TermLine[]): TermLine[] {
 
 /** Führt eine Eingabe aus: erzeugt die neuen Zeilen, den neuen Verlauf und Ereignisse, ohne etwas zu verändern. */
 export function runCommand(raw: string, term: TerminalState, ctx: RunContext): RunResult {
-  const text = raw.slice(0, LIMITS.string);
-  // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“.
+  // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
+  // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
+  const text = hideKey(raw.slice(0, LIMITS.string));
   const shown = maskSecret(text);
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;

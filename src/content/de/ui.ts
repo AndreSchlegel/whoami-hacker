@@ -687,6 +687,10 @@ export const UI = {
   'krypto.cmd': 'Gleicher Befehl im Terminal:',
   'krypto.output': 'Ausgabe',
   'krypto.live': 'Ergebnis',
+  'krypto.live.freq': 'Häufigster Buchstabe: {letter}.',
+  'krypto.live.caesarRead': 'Verschiebung {n}: Der Text ist lesbar.',
+  'krypto.live.caesarTry': 'Verschiebung {n}: noch Zeichensalat.',
+  'krypto.live.sum': 'Prüfsumme: {sum}.',
   'krypto.live.done': 'Fertig, das Ergebnis steht unter „Ausgabe“.',
 
   // ── Postfach der Kiste (Mission 4, design.md A7) ──
