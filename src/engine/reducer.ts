@@ -1,5 +1,6 @@
 import { evaluatePassword, attemptKey } from '../logic/password';
 import { newPuzzle, registerFail, requestHint } from '../logic/hints';
+import { initialTerminal, runCommand } from '../logic/terminal';
 import { LIMITS } from './limits';
 import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ConvId, type Effect, type GameState, type Settings } from './types';
 
@@ -32,6 +33,7 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     overlay: null,
     tip: null,
     puzzle: null,
+    terminal: initialTerminal(),
     toast: null,
     counter: 0,
   };
@@ -57,6 +59,7 @@ export type Action =
   | { type: 'readConv'; conv: ConvId }
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
+  | { type: 'terminalRun'; raw: string; now: number }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: string | null };
 
@@ -205,6 +208,12 @@ export function createReducer(beats: Beat[]) {
         if (!s.overlay) return s;
         const id = s.overlay;
         return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+      }
+      case 'terminalRun': {
+        const r = runCommand(a.raw, s.terminal, s);
+        let next: GameState = { ...s, terminal: r.terminal };
+        if (r.failed) next = fail(next);
+        return r.event ? emit(next, r.event, beats, a.now) : next;
       }
       case 'dismissTip':
         return { ...s, tip: null };

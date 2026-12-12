@@ -32,14 +32,15 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 1. Befunde aus Reviews werden zu Tasks mit Priorität **Muss / Soll / Kann** und werden einem Schreiber zugeteilt.
 2. Größere Änderungen laufen als OpenSpec-Change (propose → apply → archive). Kleine Fixes reichen als Branch mit Test.
 3. Vor jedem Merge: `npm test` und `npm run build` grün, Reviewer-Subagent auf dem Diff, bei UI-Änderungen ein kurzer Browser-Check.
-4. Konflikte zwischen Rollen (etwa Design gegen Didaktik) entscheidet der Orchestrator. Grundsatzfragen gehen an die Projektverantwortlichen.
+4. Nach grünem Review, grünen Tests/Build und Browser-Check merged der Orchestrator selbstständig und startet die nächsten geplanten Pakete, ohne nachzufragen. Gefragt wird nur bei echten Entscheidungen (Inhalt, Gestaltung, Grundsätze) und bei Außenwirkung (GitHub, Push, Veröffentlichung).
+5. Konflikte zwischen Rollen (etwa Design gegen Didaktik) entscheidet der Orchestrator. Grundsatzfragen gehen an die Projektverantwortlichen.
 
 ## Wer arbeitet gerade woran
 
 | Rolle | Branch | Dateibereich | Status |
 |---|---|---|---|
-| Developer A (Engine) | – | – | M1, M2 gemergt; bereit für Export-Kompression und Terminal-Verlauf (Start nach Freigabe) |
-| UX | – | – | M3 gemergt; bereit für Skip-Link und Anzeige gesicherter Spielstände (Start nach Freigabe) |
+| Developer A (Engine) | – | – | Export-Kompression (3.388 → 1.090 Zeichen), Terminal-Verlauf, `loadRejected` gemergt |
+| UX | `design/skiplink-fokus-audit` | `src/ui/**` (ohne Terminal.tsx), `styles.css` | Skip-Link, Sicherungs-Hinweis, Tastatur-Audit – in Arbeit |
 | Developer B (Inhalte) | – | – | M4–M7, E1–E8, R6 gemergt |
 
 ## Zwischenstand
@@ -49,3 +50,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-12: Entscheidungen E1–E8 per Interview geklärt, siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 - 2026-12-12: `claude/persistenz-basis-a82319` (M1, M2) und `claude/desktop-fokus-9333d2` (M3) nach Review gemergt; 160 Tests grün, Browser-Check (Fokus bei Mausklick, Escape, Fokus-Rückgabe) ok.
 - 2026-12-12: `claude/inhalte-jugendschutz-793452` nach Code- und Didaktik-Review gemergt (175 Tests); Domain `neon-kollektiv.example`; KONZEPT und OpenSpec-Design an E1–E8 angeglichen. Offen vor Veröffentlichung: Impressum und Datenschutzerklärung.
+- 2026-12-12: `claude/export-terminal-c95d7c` nach Review gemergt (194 Tests): Export-Format 2 mit deflate-raw, Zip-Bomben-Schutz, Terminal-Verlauf (Speicherversion 4).

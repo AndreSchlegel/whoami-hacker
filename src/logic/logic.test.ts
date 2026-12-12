@@ -1,6 +1,6 @@
-import { crc32, decodeSave, encodeSave, InvalidCodeError } from './saveCodec';
+import { crc32, decodeCode, decodeSave, encodeCode, encodeSave, InvalidCodeError, MAX_INFLATED_BYTES } from './saveCodec';
 import { evaluatePassword } from './password';
-import { completeCommand, parseCommand } from './terminal';
+import { completeCommand, initialTerminal, parseCommand, renderTermLine, runCommand } from './terminal';
 import { newPuzzle, registerFail, requestHint, shouldOfferHint, shouldSuggestStyle } from './hints';
 import { crackSeconds, EXAMPLES, formatDuration, isCorrectOrder, passphraseGuesses, STRENGTH_ORDER } from './crack';
 import { fillParams, resolveText } from './text';
@@ -159,5 +159,92 @@ describe('Textauflösung', () => {
   });
   it('ersetzt Platzhalter', () => {
     expect(fillParams('Hey {name}! {x}', { name: 'Nova' })).toBe('Hey Nova! {x}');
+  });
+});
+
+describe('saveCodec Format 2 (komprimiert)', () => {
+  const data = { name: 'Glitch-Fuchs', text: 'Krümel '.repeat(200), n: [1, 2] };
+
+  it('kodiert mit Präfix „2.“ und ist deutlich kürzer als Format 1', async () => {
+    const code = await encodeCode(data);
+    expect(code.startsWith('2.')).toBe(true);
+    expect(code.length).toBeLessThan(encodeSave(data).length / 3);
+    expect(await decodeCode(code)).toEqual(data);
+  });
+
+  it('liest Codes im alten Format 1 weiter', async () => {
+    expect(await decodeCode(encodeSave(data))).toEqual(data);
+  });
+
+  it('toleriert Leerzeichen und Zeilenumbrüche', async () => {
+    const code = await encodeCode(data);
+    expect(await decodeCode(`${code.slice(0, 20)}\n ${code.slice(20)}  `)).toEqual(data);
+  });
+
+  it('erkennt Tippfehler, abgeschnittene und kaputte Codes', async () => {
+    const code = await encodeCode(data);
+    const flipped = code.slice(0, 12) + (code[12] === 'A' ? 'B' : 'A') + code.slice(13);
+    await expect(decodeCode(flipped)).rejects.toThrow(InvalidCodeError);
+    await expect(decodeCode(code.slice(0, 20))).rejects.toThrow(InvalidCodeError);
+    await expect(decodeCode('2.abc')).rejects.toThrow(InvalidCodeError);
+    await expect(decodeCode('2.AAAA.12345678')).rejects.toThrow(InvalidCodeError);
+  });
+
+  it('lehnt Zip-Bomben ab (entpackte Größe begrenzt)', async () => {
+    const bomb = await encodeCode({ x: 'a'.repeat(MAX_INFLATED_BYTES + 10) });
+    expect(bomb.length).toBeLessThan(2_000);
+    await expect(decodeCode(bomb)).rejects.toThrow(/zu groß/);
+  });
+
+  it('bricht eine große Bombe früh ab, nicht erst nach vollständigem Entpacken', async () => {
+    // ~32 MB entpackt, wenige KB gepackt: darf nur einen Bruchteil davon erzeugen.
+    const bomb = await encodeCode({ x: 'a'.repeat(32_000_000) });
+    const t = performance.now();
+    await expect(decodeCode(bomb)).rejects.toMatchObject({ userFacing: true });
+    expect(performance.now() - t).toBeLessThan(2_000);
+  });
+});
+
+describe('Terminal-Logik', () => {
+  const ctx = { commands: ['help', 'whoami', 'clear'], flags: [] as string[], name: 'Nova' };
+
+  it('erzeugt Echo und Ausgabe als strukturierte Zeilen', () => {
+    const r = runCommand('whoami', initialTerminal(), ctx);
+    expect(r.event).toBe('terminal:whoami');
+    expect(r.failed).toBe(false);
+    expect(r.terminal.lines.map(renderTermLine)).toEqual([
+      expect.stringContaining('NEON-Terminal'),
+      'Nova@neon:~$ whoami',
+      'Nova',
+      'Willkommen bei NEON.',
+    ]);
+    expect(r.terminal.history).toEqual(['whoami']);
+  });
+
+  it('meldet Fehlversuche und schlägt Befehle vor', () => {
+    const r = runCommand('whoamu', initialTerminal(), ctx);
+    expect(r.failed).toBe(true);
+    expect(r.event).toBeNull();
+    expect(renderTermLine(r.terminal.lines.at(-1)!)).toContain('Meintest du „whoami“');
+  });
+
+  it('clear leert die Zeilen, aber nicht die Befehlshistorie', () => {
+    const a = runCommand('help', initialTerminal(), ctx).terminal;
+    const b = runCommand('clear', a, ctx).terminal;
+    expect(b.lines).toEqual([]);
+    expect(b.history).toEqual(['help', 'clear']);
+  });
+
+  it('begrenzt Zeilen und Historie', () => {
+    let t = initialTerminal();
+    for (let i = 0; i < 300; i++) t = runCommand('help', t, ctx).terminal;
+    expect(t.lines.length).toBe(200);
+    expect(t.history.length).toBe(50);
+  });
+
+  it('leere Eingaben landen nicht in der Historie', () => {
+    const r = runCommand('   ', initialTerminal(), ctx);
+    expect(r.terminal.history).toEqual([]);
+    expect(r.event).toBeNull();
   });
 });

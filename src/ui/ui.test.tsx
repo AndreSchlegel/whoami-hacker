@@ -301,6 +301,16 @@ describe('Terminal', () => {
     expect(saved().flags).toContain('terminal:whoami');
   });
 
+  it('behält den Verlauf nach erneutem Öffnen und leert ihn mit clear', async () => {
+    const { user, unmount } = setup(<TerminalApp />, atTerminal());
+    await user.type(screen.getByRole('textbox'), 'whoamu{Enter}');
+    unmount();
+    const again = setup(<TerminalApp />, loadLocal()!);
+    expect(screen.getByText(/Meintest du „whoami“/)).toBeInTheDocument();
+    await again.user.type(screen.getByRole('textbox'), 'clear{Enter}');
+    expect(screen.queryByText(/Meintest du/)).not.toBeInTheDocument();
+  });
+
   it('zeigt im Stil admin keine Befehls-Knöpfe', () => {
     setup(<TerminalApp />, atTerminal());
     expect(screen.queryByRole('button', { name: 'whoami' })).not.toBeInTheDocument();
