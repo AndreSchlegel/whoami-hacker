@@ -181,9 +181,3 @@ export const BEATS: Beat[] = [
     until: ['overlay.closed:rank-1'],
   },
 ];
-
-/** Was ein Rang freischaltet (für die Aufstiegs-Zeremonie). */
-export const RANK_UNLOCKS: Record<number, string[]> = {
-  0: ['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex'],
-  1: ['Das Terminal mit den Befehlen help, whoami und clear', 'Mission 2 kommt bald'],
-};

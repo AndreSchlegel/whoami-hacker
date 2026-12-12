@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
-import { RANK_UNLOCKS } from '../content/de/story';
+import { RANK_INFO } from '../content/de/ranks';
 import { NAME_PARTS } from '../content/de/texts';
 import { Modal } from './Modal';
 import { ExportCodeBox } from './Settings';
@@ -119,6 +119,13 @@ function RealLifeHackOverlay() {
   );
 }
 
+/** Freischaltungen plus Ausblick (`next`), wie sie das Aufstiegs- bzw. Abschluss-Overlay zeigt. */
+export function rankOverlayItems(rank: number): string[] {
+  const info = RANK_INFO[rank];
+  if (!info) return [];
+  return info.next ? [...info.unlocks, info.next] : info.unlocks;
+}
+
 function RankOverlay({ rank }: { rank: number }) {
   const close = useClose();
   const { state } = useGame();
@@ -132,7 +139,7 @@ function RankOverlay({ rank }: { rank: number }) {
       </p>
       <h3>{ui('rank.new')}</h3>
       <ul>
-        {(RANK_UNLOCKS[rank] ?? []).map((u) => (
+        {rankOverlayItems(rank).map((u) => (
           <li key={u}>✦ {u}</li>
         ))}
       </ul>

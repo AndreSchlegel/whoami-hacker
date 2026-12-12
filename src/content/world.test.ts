@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FAKE_NYX_CODE, MIKA_PASSWORD, PROFILES, TEAM } from './de/world';
+import { MISSIONS } from './de/missions';
+import { BEATS } from './de/story';
 
 const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/test/**', '!/src/engine/fixtures/**'], {
   query: '?raw',
@@ -19,5 +21,35 @@ describe('Weltdaten', () => {
   it('Chatprofil von Nyx und Teamseite haben denselben Prüfcode, der Fake nicht', () => {
     expect(PROFILES.nyx.code).toBe(TEAM[0].code);
     expect(PROFILES.fake.code).not.toBe(PROFILES.nyx.code);
+  });
+});
+
+describe('Missionen und Lösungsmarker (mission-select)', () => {
+  it('leitet die Marker aus world.ts ab: Prüfcodes im Prolog, Passwort und Bestandteile in Mission 1', () => {
+    const byId = Object.fromEntries(MISSIONS.map((m) => [m.id, m]));
+    expect(byId.prolog.solutionMarkers).toEqual([TEAM[0].code, FAKE_NYX_CODE]);
+    expect(byId.m1.solutionMarkers).toEqual([MIKA_PASSWORD, 'Krümel', '2014']);
+    for (const m of MISSIONS) {
+      expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
+      for (const marker of m.solutionMarkers) expect(marker.trim().length, m.id).toBeGreaterThan(2);
+    }
+  });
+
+  it('jeder firstBeat existiert in BEATS, die Reihenfolge folgt der Story', () => {
+    const idx = MISSIONS.map((m) => BEATS.findIndex((b) => b.id === m.firstBeat));
+    for (const i of idx) expect(i).toBeGreaterThanOrEqual(0);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+  });
+
+  it('Startprofile tragen die Flags start.direct und start.direct:<id>, der Prolog hat keins', () => {
+    for (const m of MISSIONS) {
+      if (m.id === 'prolog') expect(m.start).toBeNull();
+      else expect(m.start?.flags).toEqual(expect.arrayContaining(['start.direct', `start.direct:${m.id}`]));
+    }
+  });
+
+  it('Startprofil Mission 1 nach design.md D6', () => {
+    const m1 = MISSIONS.find((m) => m.id === 'm1')!;
+    expect(m1.start).toMatchObject({ rank: 0, scene: 'desktop', apps: [], commands: [], pages: [], handbook: ['kodex', 'fake-kontakte'] });
   });
 });
