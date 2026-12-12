@@ -7,7 +7,7 @@ Legt den Ablauf des Prologs „Die Nachricht“ fest: vom ersten kleinen Hack am
 ## Requirements
 
 ### Requirement: Startbildschirm
-Das Spiel SHALL mit einem Startbildschirm beginnen, der „Neues Spiel“, „Weiterspielen“ (falls ein Spielstand existiert), „Mission wählen“, „Lexikon“, „Code laden“ und einen Link „Für Erwachsene“ anbietet. „Mission wählen“ führt zur Missionsauswahl nach `mission-select`; „Lexikon“ öffnet das Lexikon aus dem vorher umgesetzten Lexikon-Change.
+Das Spiel SHALL mit einem Startbildschirm beginnen, der „Neues Spiel“, „Weiterspielen“ (falls ein Spielstand existiert), „Mission wählen“, „Lexikon“, „Code laden“ und einen Link „Für Erwachsene“ anbietet. „Mission wählen“ führt zur Missionsauswahl nach `mission-select`; „Lexikon“ öffnet das Lexikon nach `encyclopedia`; es MUST ohne Spielstand nutzbar sein und darf keinen Spielstand anlegen oder verändern.
 
 #### Scenario: Erster Aufruf
 - **WHEN** jemand das Spiel zum ersten Mal öffnet
