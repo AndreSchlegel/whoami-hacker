@@ -65,7 +65,7 @@ Wenn die Spieler:in entdeckt, dass gemerkte Logins in Lenas privatem Ordner lieg
 
 #### Scenario: Abkürzung gewählt
 - **WHEN** die Spieler:in Raptors Abkürzung wählt
-- **THEN** erklärt Nyx in höchstens zwei Sätzen, warum das nicht im Auftrag steht, und schlägt selbst vor, Frau Demir zu fragen; Raptor lenkt mit Bezug auf Kodex-Punkt 5 ein („Wir machen nichts heimlich.“)
+- **THEN** erklärt Nyx in höchstens zwei Sätzen, warum das nicht im Auftrag steht, und schlägt selbst vor, Frau Demir zu fragen; Raptor lenkt mit Bezug auf Kodex-Punkt 2 (Daten anderer schützen) ein („Wir machen nichts heimlich.“)
 - **AND** danach stehen nur noch „Frau Demir fragen“ und „nur melden“ zur Wahl, die Abkürzung nicht mehr, und die Wahl bleibt im Spielstand vermerkt
 
 #### Scenario: Zustimmung erbeten
@@ -176,4 +176,4 @@ Texte, die auf frühere Wahlen oder Fehlgriffe Bezug nehmen, MUST NOT die Wörte
 
 #### Scenario: Erinnerung an die Gruppe
 - **WHEN** Nyx an die Bericht-Wahl aus Mission 1 mit `report.group` erinnert
-- **THEN** lautet die Zeile sinngemäß „Letztes Mal hast du dich am Ende fürs Melden entschieden – genau so machen wir's heute wieder.“ und enthält keines der ausgeschlossenen Wörter
+- **THEN** lautet die Zeile sinngemäß „Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir's heute wieder.“ und enthält keines der ausgeschlossenen Wörter

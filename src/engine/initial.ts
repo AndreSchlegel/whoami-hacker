@@ -38,5 +38,6 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     terminal: initialTerminal(),
     toast: null,
     counter: 0,
+    remote: null,
   };
 }

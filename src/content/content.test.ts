@@ -134,8 +134,9 @@ describe('Rangdaten (RANK_INFO)', () => {
     expect(UI['ranks.intro']).toMatch(/mit der Geschichte/);
   });
 
-  it('das Abschluss-Overlay rank-1 zeigt unverändert dieselben Freischaltungen und den next-Satz', () => {
-    expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear', 'Mission 2 kommt bald']);
+  it('das Abschluss-Overlay rank-1 zeigt die Freischaltungen, ohne „Mission 2 kommt bald“ (Mission 2 ist da)', () => {
+    expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear']);
+    expect(RANK_INFO[1].next).toBeUndefined();
     expect(rankOverlayItems(0)).toEqual(['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex']);
   });
 });

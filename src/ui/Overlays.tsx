@@ -8,6 +8,7 @@ import { ExportCodeBox } from './Settings';
 import { useT } from './useT';
 import { ui } from '../logic/text';
 import { PROFILES } from '../content/de/world';
+import type { UiKey } from '../content/de/ui';
 
 export function Overlays() {
   const { state } = useGame();
@@ -16,6 +17,8 @@ export function Overlays() {
   if (o === 'name') return <NameOverlay />;
   if (o === 'reallife') return <RealLifeOverlay />;
   if (o.startsWith('rank-')) return <RankOverlay rank={Number(o.slice(5))} />;
+  const end = /^mission-(\d+)-end$/.exec(o);
+  if (end) return <RankOverlay rank={Number(end[1])} final />;
   if (o === 'hack') return <HackOverlay />;
   if (o === 'reallife-hack') return <RealLifeHackOverlay />;
   if (o === 'check') return <CheckOverlay />;
@@ -85,17 +88,23 @@ export function rankOverlayItems(rank: number): string[] {
   return info.next ? [...info.unlocks, info.next] : info.unlocks;
 }
 
-function RankOverlay({ rank }: { rank: number }) {
+const RANK_TEXT: Record<number, UiKey> = { 0: 'rank.text.0', 1: 'rank.text.1', 2: 'rank.text.2' };
+const END_TITLE: Record<number, UiKey> = { 1: 'end.title', 2: 'end.title.2' };
+const END_NOTE: Partial<Record<number, UiKey>> = { 2: 'end.note.2' };
+
+/**
+ * Aufstieg bzw. kombinierter Abschluss einer Mission (Rang, Freischaltungen, Export-Code, Pause) in einem Overlay.
+ * Rang 1 (`rank-1`, Ende von Mission 1) und `mission-<rang>-end` (Effekt `rank` mit `final`) sind Abschlüsse.
+ */
+function RankOverlay({ rank, final = false }: { rank: number; final?: boolean }) {
   const close = useClose();
   const { state } = useGame();
-  // Rang 1 ist das Ende von Mission 1: ein einziges Abschluss-Overlay statt drei zum Weiterklicken.
-  const abschluss = rank === 1;
+  const abschluss = final || rank === 1;
+  const note = END_NOTE[rank];
   return (
-    <Modal title={abschluss ? ui('end.title') : ui('rank.title')} className="rank-modal">
+    <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal">
       <p className={`rank-name ${state.settings.effects ? 'glow' : ''}`}>{RANKS[rank]}</p>
-      <p>
-        {rank === 0 ? ui('rank.text.0') : ui('rank.text.1')}
-      </p>
+      <p>{ui(RANK_TEXT[rank] ?? 'rank.text.1')}</p>
       <h3>{ui('rank.new')}</h3>
       <ul>
         {rankOverlayItems(rank).map((u) => (
@@ -108,7 +117,7 @@ function RankOverlay({ rank }: { rank: number }) {
           <p>{ui('exportOverlay.text')}</p>
           <ExportCodeBox />
           <p className="muted">{ui('end.pause')}</p>
-          <p className="muted">{ui('end.note')}</p>
+          {note && <p className="muted">{ui(note)}</p>}
         </>
       )}
       <button className="btn primary" onClick={close}>

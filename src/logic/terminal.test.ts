@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest';
+import type { RemoteState, Style } from '../engine/types';
+import { AGPC_PATHS } from '../content/de/agpc';
+import { completeInput, initialTerminal, promptText, renderTermLine, runCommand, type RunContext } from './terminal';
+
+const ALL = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'];
+const HOME: RemoteState = { host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] };
+
+function ctx(over: Partial<RunContext> = {}): RunContext {
+  return { commands: ALL, flags: [], name: 'Nova', style: 'admin' as Style, remote: HOME, ...over };
+}
+const run = (raw: string, c: RunContext = ctx()) => runCommand(raw, { lines: [], history: [] }, c);
+const out = (raw: string, c?: RunContext) => run(raw, c).terminal.lines.slice(1).map(renderTermLine);
+
+describe('3.4 Befehlstabelle ohne Verhaltensänderung', () => {
+  it('help, whoami, clear wie bisher (ohne Verbindung)', () => {
+    const c = { commands: ['help', 'whoami', 'clear'], flags: [], name: 'Nova' };
+    const r = runCommand('whoami', initialTerminal(), c);
+    expect(r.event).toBe('terminal:whoami');
+    expect(r.terminal.lines.map(renderTermLine).slice(1)).toEqual(['Nova@neon:~$ whoami', 'Nova', 'Willkommen bei NEON.']);
+    expect(runCommand('help', initialTerminal(), c).terminal.lines).toHaveLength(5);
+  });
+});
+
+describe('3.5 pwd, ls, ls -a, cd, cat', () => {
+  it('pwd zeigt den Pfad, cd .. führt eine Ebene hoch', () => {
+    expect(out('pwd')).toEqual(['/home/ag']);
+    const r = run('cd ..', ctx({ remote: { ...HOME, cwd: '/home/ag/Dokumente' } }));
+    expect(r.remote?.cwd).toBe('/home/ag');
+    expect(r.events).toEqual(['terminal:cd']);
+  });
+
+  it('cd ohne Argument führt nach Hause, tolerante Schreibweise', () => {
+    expect(run('cd', ctx({ remote: { ...HOME, cwd: '/home' } })).remote?.cwd).toBe('/home/ag');
+    expect(run('cd DOKUMENTE/').remote?.cwd).toBe('/home/ag/Dokumente');
+    expect(run('CD dokumente').remote?.cwd).toBe('/home/ag/Dokumente');
+  });
+
+  it('ls zeigt nur sichtbare Einträge, ls -a auch versteckte und meldet terminal:ls-a', () => {
+    expect(out('ls')).toEqual(['Dokumente/', 'Downloads/']);
+    const r = run('ls -a');
+    expect(r.terminal.lines.slice(1).map(renderTermLine)).toEqual(['Dokumente/', 'Downloads/', '.skingen/', '.einstellungen/']);
+    expect(r.events).toEqual(['terminal:ls', 'terminal:ls-a']);
+    expect(out('ls Dokumente')).toEqual(['AG-Orga/', 'Artikel/', 'Fotos/']);
+  });
+
+  it('cat liest eine Datei und meldet file.read mit absolutem Pfad', () => {
+    const r = run('cat Dokumente/AG-Orga/Probleme.txt');
+    expect(r.events).toEqual(['terminal:cat', `file.read:${AGPC_PATHS.probleme}`]);
+    expect(r.terminal.lines.slice(1).map(renderTermLine)[3]).toContain('SkinGen PRO');
+    expect(r.failed).toBe(false);
+  });
+
+  it('Ordner statt Datei, unbekannte Option, unbekannter Pfad (Fehlversuch mit Vorschlag)', () => {
+    expect(out('cat Dokumente')[0]).toMatch(/Dokumente ist ein Ordner.*ls Dokumente/);
+    const opt = run('ls -x');
+    expect(renderTermLine(opt.terminal.lines.at(-1)!)).toMatch(/-x.*help ls/);
+    expect(opt.failed).toBe(false);
+    const unknown = run('cd dokumnete');
+    expect(renderTermLine(unknown.terminal.lines.at(-1)!)).toMatch(/gibt es hier nicht.*Meintest du „Dokumente“/);
+    expect(unknown.failed).toBe(true);
+    expect(unknown.events).toEqual(['terminal:cd', 'path.unknown']);
+    expect(unknown.remote).toBeUndefined();
+  });
+
+  it('gesperrter Ordner zählt nicht als Fehlversuch und verändert nichts', () => {
+    for (const raw of ['ls /home/lena/privat', 'cd /home/lena/privat', 'cat /home/lena/privat/skingen-kopie/logins.txt']) {
+      const r = run(raw);
+      expect(r.failed, raw).toBe(false);
+      expect(r.remote, raw).toBeUndefined();
+      expect(r.events, raw).toContain('fs.denied:/home/lena/privat');
+      expect(renderTermLine(r.terminal.lines.at(-1)!)).toMatch(/privat.*nur mit Zustimmung/);
+    }
+    expect(out('ls /home/lena')).toEqual(['privat/ 🔒']);
+  });
+
+  it('nach Lenas Zustimmung ist nur die Kopie lesbar', () => {
+    const c = ctx({ remote: { ...HOME, granted: [AGPC_PATHS.kopie] } });
+    const r = run(`cat ${AGPC_PATHS.logins}`, c);
+    expect(r.events).toContain(`file.read:${AGPC_PATHS.logins}`);
+    expect(r.terminal.lines.slice(1).map(renderTermLine).join('\n')).toMatch(/●●●/);
+    expect(out('ls /home/lena/privat', c)).toEqual(['skingen-kopie/']);
+  });
+});
+
+describe('3.6 ps und kill', () => {
+  it('ps zeigt Kopfzeile und je Stil 6/10/12 Prozesse mit PID, Name, CPU und Pfad', () => {
+    for (const [style, n] of [['user', 6], ['admin', 10], ['root', 12]] as const) {
+      const lines = out('ps', ctx({ style }));
+      expect(lines).toHaveLength(n + 1);
+      expect(lines[0]).toMatch(/PID.*NAME.*CPU.*PFAD/);
+    }
+    expect(out('ps').find((l) => l.includes('3170'))).toMatch(/3170\s+systemhelper\s+83 %\s+\/home\/ag\/\.skingen/);
+  });
+
+  it('kill auf das Ziel stoppt es (Hack-Moment), ein zweites Mal ändert nichts', () => {
+    const r = run('kill 3170');
+    expect(r.events).toEqual(['terminal:kill', 'process.killed:skingen']);
+    expect(r.remote?.killed).toEqual(['skingen']);
+    expect(r.terminal.lines.map((l) => l.key)).toContain('hack');
+    expect(r.failed).toBe(false);
+    const again = run('kill 3170', ctx({ remote: { ...HOME, killed: ['skingen'] } }));
+    expect(again.events).toEqual(['terminal:kill']);
+    expect(out('ps', ctx({ remote: { ...HOME, killed: ['skingen'] } })).join('\n')).not.toContain('3170');
+  });
+
+  it('desktop und der echte systemhelper bleiben, mit Erklärung und Fehlversuch für das Hilfe-Angebot', () => {
+    const d = run('kill 117');
+    expect(d.events).toEqual(['terminal:kill', 'process.kept:desktop']);
+    expect(d.failed).toBe(true);
+    expect(d.remote).toBeUndefined();
+    expect(renderTermLine(d.terminal.lines.at(-1)!)).toMatch(/Benutzeroberfläche der AG\. Prüf erst, dann handle\./);
+    expect(renderTermLine(run('kill 402').terminal.lines.at(-1)!)).toMatch(/gehört zum Rechner/);
+  });
+
+  it('kill 9999 nennt ps; kill vor der Freischaltung hält nichts an und zählt nicht', () => {
+    const u = run('kill 9999');
+    expect(renderTermLine(u.terminal.lines.at(-1)!)).toMatch(/9999.*ps/);
+    const early = run('kill 3170', ctx({ commands: ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat'] }));
+    expect(renderTermLine(early.terminal.lines.at(-1)!)).toMatch(/brauchst du gerade noch nicht/);
+    expect(early.failed).toBe(false);
+    expect(early.events).toEqual([]);
+    expect(early.remote).toBeUndefined();
+  });
+});
+
+describe('3.7 gesperrte und noch nicht freigeschaltete Befehle', () => {
+  it('rm -r .skingen: Erklärung ohne „Meintest du“, kein Fehlversuch, nichts gelöscht', () => {
+    const r = run('rm -r .skingen');
+    expect(renderTermLine(r.terminal.lines.at(-1)!)).toBe('Löschen steht nicht im Auftrag. Erst fragen, dann handeln.');
+    expect(r.events).toEqual(['cmd.blocked:rm']);
+    expect(r.failed).toBe(false);
+    expect(out('ls -a').join(' ')).toContain('.skingen');
+  });
+
+  it('ls vor dem Auftrag und ps | grep helper vor Beat 6: freundlich, kein Fehlversuch', () => {
+    const early = run('ls', { commands: ['help', 'whoami', 'clear'], flags: [], name: 'Nova' });
+    expect(renderTermLine(early.terminal.lines.at(-1)!)).toMatch(/brauchst du gerade noch nicht/);
+    expect(early.failed).toBe(false);
+    const pipe = run('ps | grep helper', ctx({ commands: ALL.filter((c) => c !== 'grep') }));
+    expect(renderTermLine(pipe.terminal.lines.at(-1)!)).toMatch(/brauchst du gerade noch nicht/);
+    expect(pipe.failed).toBe(false);
+  });
+});
+
+describe('3.8 help <befehl>', () => {
+  it('help ls erklärt in einem Satz und nennt ls -a', () => {
+    const lines = out('help ls');
+    expect(lines).toHaveLength(2);
+    expect(lines.join(' ')).toMatch(/ls -a/);
+    expect(out('help nichts')[0]).toMatch(/keine Hilfe/);
+  });
+});
+
+describe('3.9 grep und Pipe', () => {
+  it('ps | grep helper: Kopfzeile und beide systemhelper (admin)', () => {
+    const lines = out('ps | grep helper');
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toMatch(/PID/);
+    expect(lines.slice(1).every((l) => l.includes('systemhelper'))).toBe(true);
+    expect(out('ps | grep HELPER')).toHaveLength(3);
+  });
+
+  it('ps | cat wird abgelehnt', () => {
+    expect(out('ps | cat')[0]).toMatch(/Hinter \| funktioniert hier nur grep/);
+  });
+
+  it('grep skingen .einstellungen/autostart.txt findet Zeile 23 und meldet grep.match', () => {
+    const r = run('grep skingen .einstellungen/autostart.txt');
+    expect(r.events).toEqual(['terminal:grep', `grep.match:${AGPC_PATHS.autostart}:23`]);
+    const lines = r.terminal.lines.slice(1).map(renderTermLine);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^23: .*skingen/);
+    expect(out('cat .einstellungen/autostart.txt | grep SKINGEN')).toHaveLength(1);
+    expect(out('grep zzz .einstellungen/autostart.txt')[0]).toMatch(/Keine Zeile/);
+  });
+});
+
+describe('3.10 lange Ausgaben und gespeicherte Zeilen', () => {
+  it('kürzt über 20 Zeilen mit Hinweis auf grep', () => {
+    const lines = out('cat .einstellungen/autostart.txt');
+    expect(lines).toHaveLength(21);
+    expect(lines[20]).toMatch(/25 Zeilen.*grep/);
+  });
+
+  it('TermLines enthalten keine Dateitexte, nur Verweise', () => {
+    const r = run('cat .skingen/log.txt');
+    const json = JSON.stringify(r.terminal);
+    expect(json).not.toMatch(/Logins gemerkt|fehlgeschlagen/);
+    expect(r.terminal.lines.slice(1).every((l) => l.key === 'file.line')).toBe(true);
+  });
+});
+
+describe('3.11 Prompt', () => {
+  it('Name, Host und Pfad; ohne Verbindung neon', () => {
+    expect(promptText('Nova', HOME)).toBe('Nova@ag-pc:~$');
+    expect(promptText('Nova', { ...HOME, cwd: '/home/ag/Dokumente' })).toBe('Nova@ag-pc:~/Dokumente$');
+    expect(promptText('Nova', { ...HOME, cwd: '/home/lena' })).toBe('Nova@ag-pc:/home/lena$');
+    expect(promptText('Nova', null)).toBe('Nova@neon:~$');
+    expect(promptText(null, null)).toBe('gast@neon:~$');
+    expect(renderTermLine(run('pwd').terminal.lines[0])).toBe('Nova@ag-pc:~$ pwd');
+  });
+
+  it('Vervollständigung: Befehl, Pfad eindeutig, Pfad mehrdeutig', () => {
+    expect(completeInput('wh', ctx())).toEqual({ value: 'whoami' });
+    expect(completeInput('cd Dok', ctx())).toEqual({ value: 'cd Dokumente/' });
+    expect(completeInput('cat .', ctx())).toEqual({ options: ['.skingen', '.einstellungen'] });
+    expect(completeInput('cd zz', ctx())).toEqual({});
+  });
+});
+
+describe('Review: geerbte Schlüssel und manipulierte Zeilen bringen nichts zum Absturz', () => {
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])('Eingabe „%s“ ist ein unbekannter Befehl', (word) => {
+    const r = run(word);
+    expect(r.failed).toBe(true);
+    const lines = r.terminal.lines.map(renderTermLine);
+    expect(lines.at(-1)).toMatch(/kenne ich nicht|Meintest du/);
+    expect(() => run(`help ${word}`).terminal.lines.map(renderTermLine)).not.toThrow();
+    expect(() => run(`ps | grep ${word}`).terminal.lines.map(renderTermLine)).not.toThrow();
+  });
+
+  it('renderTermLine fällt bei fremden Schlüsseln und Parametern sicher zurück', () => {
+    const cases = [
+      { kind: 'out', key: 'file.line', params: { host: '__proto__', file: '/x', n: '0' } },
+      { kind: 'out', key: 'file.line', params: { host: 'ag-pc', file: '/__proto__/constructor', n: 'length' } },
+      { kind: 'out', key: 'help.detail', params: { cmd: 'xyz' } },
+      { kind: 'out', key: 'help.example', params: { cmd: '__proto__' } },
+      { kind: 'out', key: 'help.row', params: { cmd: 'constructor' } },
+      { kind: 'err', key: 'blocked', params: { cmd: 'constructor' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: 'gibt.es.nicht' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: '__proto__' } },
+      { kind: 'out', key: 'ps.row', params: { host: '__proto__', pid: '1' } },
+    ] as const;
+    for (const l of cases) {
+      const text = renderTermLine(l as never);
+      expect(typeof text, l.key).toBe('string');
+    }
+  });
+
+  it('Pipe reicht einen Fehler des linken Befehls unverändert durch, inklusive Fehlversuch', () => {
+    const plain = run('cat gibtsnicht.txt');
+    const piped = run('cat gibtsnicht.txt | grep x');
+    expect(piped.failed).toBe(true);
+    expect(piped.failed).toBe(plain.failed);
+    expect(piped.terminal.lines.slice(1).map(renderTermLine)).toEqual(plain.terminal.lines.slice(1).map(renderTermLine));
+    expect(piped.events).toContain('path.unknown');
+  });
+});

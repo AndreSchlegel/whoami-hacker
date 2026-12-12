@@ -184,7 +184,7 @@ describe('Handbuch-App: Reiter „Handbuch“ | „Lexikon“', () => {
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(['Handbuch', 'Lexikon']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('2 von 4 entdeckt')).toBeInTheDocument();
+    expect(screen.getByText('2 von 8 entdeckt')).toBeInTheDocument();
   });
 
   it('Reiterwechsel per Klick und Pfeiltasten; im Lexikon sind alle Artikel lesbar', async () => {

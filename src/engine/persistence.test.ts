@@ -21,6 +21,7 @@ import { initialTerminal } from '../logic/terminal';
 import { SAVE_V1, SAVE_V1_BEAT_ID } from './fixtures/saveV1';
 import { SAVE_V4_ENDE, SAVE_V4_EXPORT } from './fixtures/saveV4';
 import { SAVE_V5 } from './fixtures/saveV5';
+import { SAVE_V6, SAVE_V6_GROUP } from './fixtures/saveV6';
 import { createReducer, DEFAULT_SETTINGS, initialState } from './reducer';
 import { SAVE_VERSION, type Beat, type GameState } from './types';
 
@@ -48,7 +49,8 @@ describe('Import aus einem Overlay-Beat (M1)', () => {
     expect(imported.overlay).toBe('rank-1');
     const after = close(imported);
     expect(after.overlay).toBeNull();
-    expect(BEATS[after.beat].id).toBe('m13-spark');
+    // Nach dem Abschluss von Mission 1 geht es mit Mission 2 weiter (save-system: Weiterspielen in neuen Missionen).
+    expect(BEATS[after.beat].id).toBe('m2-post');
   });
 
   it('stellt ein fehlendes Overlay des aktiven Beats wieder her', () => {
@@ -66,17 +68,18 @@ describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
   it('zeigt Stände im alten Export-Overlay den Abschluss', () => {
     const state = restoreState(SAVE_V4_EXPORT, NOW);
     expect(state.version).toBe(SAVE_VERSION);
-    expect(BEATS[state.beat].id).toBe('m13-spark');
+    // Der Abschluss war schon geschlossen: Der Stand läuft in Mission 2 weiter und zeigt den Abschluss noch einmal.
+    expect(BEATS[state.beat].id).toBe('m2-post');
     expect(state.overlay).toBe('rank-1');
     expect(close(state).overlay).toBeNull();
   });
 
   it('lädt Stände im alten Ende-Overlay und beim Beat `ende` ohne Overlay', () => {
     const wieder = restoreState(SAVE_V4_ENDE, NOW);
-    expect(BEATS[wieder.beat].id).toBe('m13-spark');
+    expect(BEATS[wieder.beat].id).toBe('m2-post');
     expect(wieder.overlay).toBe('rank-1');
     const ohne = restoreState({ ...SAVE_V4_ENDE, overlay: null }, NOW);
-    expect(BEATS[ohne.beat].id).toBe('m13-spark');
+    expect(BEATS[ohne.beat].id).toBe('m2-post');
     expect(ohne.overlay).toBeNull();
   });
 
@@ -90,7 +93,7 @@ describe('Migration v4 → v5 (ein Abschluss statt drei Overlays)', () => {
   it('migriert auch den Import-Code mit altem Export-Overlay', async () => {
     const code = encodeSave({ ...SAVE_V4_EXPORT } as never);
     const state = await importCode(code, NOW);
-    expect(BEATS[state.beat].id).toBe('m13-spark');
+    expect(BEATS[state.beat].id).toBe('m2-post');
   });
 });
 
@@ -99,7 +102,7 @@ describe('Speichern und Laden', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(6);
+    expect(stored.version).toBe(SAVE_VERSION);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -114,8 +117,8 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(6);
-    expect(serialize(s).version).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
+    expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
     expect(await importCode(await exportCode(s), NOW)).toEqual(loaded(s));
@@ -193,17 +196,23 @@ describe('Migration', () => {
     expect(extended[state.beat].id).toBe(BEATS[s.beat].id);
   });
 
+  /** Story-Stand vor Mission 2: endet mit dem Abschluss von Mission 1. */
+  const OLD = BEATS.slice(0, BEATS.findIndex((b) => b.id === 'm13-spark') + 1);
+  const closeOld = (s: GameState) => createReducer(OLD)(s, { type: 'closeOverlay', now: 1 });
+
   it('schaltet vom Ende in neue Beats weiter', () => {
-    const s = close(atAbschluss());
-    expect(BEATS[s.beat].id).toBe('m13-spark');
-    const extended: Beat[] = [...BEATS, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
-    const state = restoreState(serialize(s), NOW, extended);
+    const s = closeOld(atAbschluss());
+    expect(OLD[s.beat].id).toBe('m13-spark');
+    const extended: Beat[] = [...OLD, { id: 'm2-start', enter: [{ type: 'tip', textId: 'x' as TextKey }], until: ['nie'] }];
+    const state = restoreState(serialize(s, OLD), NOW, extended);
     expect(extended[state.beat].id).toBe('m2-start');
+    // Mit der echten Story landet der Stand im ersten Beat von Mission 2.
+    expect(BEATS[restoreState(serialize(s, OLD), NOW).beat].id).toBe('m2-post');
   });
 
   it('bleibt am Ende, solange es keinen neuen Beat gibt', () => {
-    const s = close(atAbschluss());
-    expect(BEATS[restoreState(serialize(s), NOW).beat].id).toBe('m13-spark');
+    const s = closeOld(atAbschluss());
+    expect(OLD[restoreState(serialize(s, OLD), NOW, OLD).beat].id).toBe('m13-spark');
   });
 });
 
@@ -451,7 +460,7 @@ describe('Terminal-Verlauf (Speicherversion 4)', () => {
 describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   it('lädt einen Stand der Version 5 mit Rahmen an und Hintergrund „Raster“, Fortschritt und übrige Einstellungen bleiben', () => {
     const state = restoreState(SAVE_V5, NOW);
-    expect(state.version).toBe(6);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster' });
     expect(BEATS[state.beat].id).toBe(SAVE_V5.beatId);
     expect(state.name).toBe(SAVE_V5.name);
@@ -465,9 +474,9 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
     expect(loadLocal(localStorage, NOW)!.settings).toMatchObject({ frame: true, background: 'raster' });
   });
 
-  it('migriert ältere Stände (Version 1 und 4) bis Version 6', () => {
+  it('migriert ältere Stände (Version 1 und 4) bis zur aktuellen Version', () => {
     for (const raw of [SAVE_V1, SAVE_V4_EXPORT]) {
-      expect(migrate(raw).version).toBe(6);
+      expect(migrate(raw).version).toBe(SAVE_VERSION);
       expect(restoreState(raw, NOW).settings).toMatchObject({ frame: true, background: 'raster' });
     }
   });
@@ -493,5 +502,96 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   it('ein manipulierter Version-5-Stand mit unbekanntem Hintergrund wird nicht durch die Migration gerettet', () => {
     const raw = { ...SAVE_V5, settings: { ...SAVE_V5.settings, background: 'matrix' } };
     expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
+  });
+});
+
+describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
+  const remote = { host: 'ag-pc', cwd: '/home/ag/Dokumente', killed: ['skingen'], granted: ['/home/lena/privat/skingen-kopie'] } as const;
+  const connected = (): GameState => ({ ...atAbschluss(), remote: { ...remote, killed: [...remote.killed], granted: [...remote.granted] } });
+
+  it('lädt den v6-Stand vom Ende von Mission 1 (Abschluss offen) ohne Verbindung, Einstellungen und Wahl bleiben', () => {
+    for (const raw of [SAVE_V6, SAVE_V6_GROUP]) {
+      const state = restoreState(raw, NOW);
+      expect(state.version).toBe(SAVE_VERSION);
+      expect(state.remote).toBeNull();
+      expect(state.overlay).toBe('rank-1');
+      expect(BEATS[state.beat].id).toBe('m13-spark');
+      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' });
+      expect(state.rank).toBe(1);
+    }
+    expect(restoreState(SAVE_V6_GROUP, NOW).flags).toContain('report.group');
+    expect(restoreState(SAVE_V6, NOW).flags).not.toContain('report.group');
+  });
+
+  it('ein alter Export-Code (v6) wird gelesen, die Bericht-Wahl bleibt erhalten', async () => {
+    const imported = await importCode(await encodeSave(SAVE_V6_GROUP as never), NOW);
+    expect(imported.flags).toContain('report.group');
+    expect(imported.remote).toBeNull();
+  });
+
+  it('Speichern und Laden sowie Export und Import behalten remote', async () => {
+    const s = connected();
+    saveLocal(s);
+    expect(loadLocal(localStorage, NOW)!.remote).toEqual(remote);
+    const code = await exportCode(s);
+    expect((await decodeCode(code)) as Record<string, unknown>).toHaveProperty('remote', remote);
+    expect((await importCode(code, NOW)).remote).toEqual(remote);
+  });
+
+  it('Absender:in einer Chat-Nachricht übersteht Speichern und Laden', () => {
+    const s = atAbschluss();
+    const withFrom: GameState = { ...s, messages: [...s.messages, { id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'raptor' }] };
+    expect(restoreState(serialize(withFrom), NOW).messages.at(-1)).toEqual({ id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'raptor' });
+    expect(() => restoreState(tamper(withFrom, { messages: [{ id: 'mx', conv: 'nyx', textId: 'nyx.ende', from: 'mallory' }] }), NOW)).toThrow(InvalidCodeError);
+  });
+
+  it.each([
+    ['unbekannter Rechner', { ...remote, host: 'pentagon' }],
+    ['Pfad, den es nicht gibt', { ...remote, cwd: '/etc/passwd' }],
+    ['Datei als Ordner', { ...remote, cwd: '/home/ag/.skingen/config.txt' }],
+    ['unbekannter Prozess', { ...remote, killed: ['bitcoin'] }],
+    ['erfundene Zustimmung', { ...remote, granted: ['/home/jonas/geheim'] }],
+    ['Zustimmung für einen offenen Ordner', { ...remote, granted: ['/home/ag'] }],
+    ['Ordner hinter einer Sperre ohne Zustimmung', { ...remote, cwd: '/home/jonas', granted: [] }],
+    ['falscher Typ', 'ag-pc'],
+    ['fehlende Felder', { host: 'ag-pc' }],
+  ])('lehnt manipulierten remote ab: %s', (_label, bad) => {
+    expect(() => restoreState(tamper(connected(), { remote: bad }), NOW)).toThrow(InvalidCodeError);
+  });
+
+  it('lehnt einen v7-Stand ohne remote-Feld ab (nur Migration ergänzt es)', () => {
+    const raw = serialize(atAbschluss()) as Record<string, unknown>;
+    delete raw.remote;
+    expect(() => restoreState(raw, NOW)).toThrow(InvalidCodeError);
+  });
+});
+
+describe('Review: manipulierte Terminalzeilen und Zustimmungen', () => {
+  const base = () => serialize(close(atAbschluss())) as Record<string, unknown> & { terminal: { lines: unknown[]; history: string[] } };
+
+  it('verwirft unbekannte Zeilenschlüssel, unbekannte Parameter und fremde Werte; bekannte Zeilen bleiben', async () => {
+    const { renderTermLine } = await import('../logic/terminal');
+    const raw = base();
+    const good = { kind: 'out', key: 'file.line', params: { host: 'ag-pc', file: '/home/ag/Dokumente/AG-Orga/Probleme.txt', n: '0' } };
+    raw.terminal.lines = [
+      { kind: 'out', key: 'file.line', params: { host: '__proto__', file: '/x', n: '0' } },
+      { kind: 'out', key: 'help.detail', params: { cmd: 'xyz' } },
+      { kind: 'err', key: 'kill.kept', params: { pid: '1', name: 'x', reason: 'toString' } },
+      { kind: 'err', key: 'blocked', params: { cmd: 'constructor' } },
+      { kind: 'out', key: 'gibt.es.nicht' },
+      { kind: 'out', key: 'pwd', params: { path: '/home/ag', extra: 'boese' } },
+      good,
+    ];
+    const s = restoreState(raw, NOW);
+    expect(s.terminal.lines).toEqual([{ kind: 'out', key: 'pwd', params: { path: '/home/ag' } }, good]);
+    expect(() => s.terminal.lines.map(renderTermLine)).not.toThrow();
+  });
+
+  it('Zustimmung nur für Pfade, die eine Story-Freigabe (`grant`) kennt', () => {
+    const raw = base();
+    const remote = (granted: string[]) => ({ ...raw, remote: { host: 'ag-pc', cwd: '/home/ag', killed: [], granted } });
+    expect(restoreState(remote(['/home/lena/privat/skingen-kopie']), NOW).remote?.granted).toEqual(['/home/lena/privat/skingen-kopie']);
+    expect(() => restoreState(remote(['/home/jonas']), NOW)).toThrow();
+    expect(() => restoreState(remote(['/home/lena/privat']), NOW)).toThrow();
   });
 });

@@ -121,3 +121,39 @@ Build mit CSP (`npm run build`, `vite preview`), Chromium. Kein Kindertest, nur 
 - Stile user und admin im Spiel (Vertiefung zugeklappt) sind durch Komponententests abgedeckt, nicht von Hand geprüft.
 - Keine Fehler in der Konsole, keine CSP-Verletzungen.
 - Offen: Didaktik-Review der Artikeltexte mit 2–3 Kindern (Follow-up in `tasks.md`).
+
+## Technischer Durchlauf: Mission 2 „Unter der Oberfläche“ (2026-12-12)
+
+Build mit CSP (`npm run build`, `vite preview`), Chromium, Viewport 1280 × 800. Direkteinstieg über „Mission wählen“, je Stil ein Durchlauf. Kein Kindertest: Die Zeiten messen nur, dass nichts hängt (Durchspielen ohne Lesepausen). Die Lesezeit schätzen wir über das Lesebudget: Stil admin 850 Pflichtwörter (Test `mission2.content.test.ts`), bei rund 80 Wörtern pro Minute für 10-Jährige etwa 11 Minuten reines Lesen. Dazu kommen Erkunden, Tippen und Hilfe. Die Schätzung für admin liegt bei 20 bis 30 Minuten und muss im Kindertest bestätigt werden.
+
+| Beat | admin (Dateien-App + Tippen, Weg b, Challenge) | user (Klick-Ausgaben + Hinweis-Chips, Weg c) | root (nur Tippen, Effekte aus, Weg a → b) |
+|---|---|---|---|
+| `m2-post` (Mail, Auftrag) | 13 s | 10 s | 7 s |
+| `m2-auftrag` (Chat, Raptor) | 20 s | 5 s | 14 s |
+| `m2-finden` (Probleme.txt) | 16 s | 27 s | 14 s* |
+| `m2-versteckt` (`ls -a`, config, log) | 15 s | 21 s | * |
+| `m2-grenze` (Wahl, ggf. Kopie lesen) | 22 s | 14 s | 33 s |
+| `m2-prozess` (`ps`, `kill 3170`) | 7 s | 15 s | 7 s (mit Neuladen) |
+| `m2-bericht` (Bericht, Check) | 21 s | 16 s | 27 s |
+| `m2-glow` (Abschluss-Overlay) | 5 s | 6 s | 8 s |
+| **Summe** | **118 s** | **115 s** | **109 s** |
+
+\* root: Messpunkte für `m2-finden` und `m2-versteckt` zusammengefallen (eine Eingabe ging ohne Enter in die Zeile).
+
+Geprüft und in Ordnung:
+
+- Startseite der Missionsauswahl zeigt Mission 2. Nach dem Kodex beginnt Mission 2 mit Tipp „Neue Mail von Nyx“; Chat, Browser und Pinnwand sind als neu markiert.
+- Nach „Auftrag annehmen“: Systemanzeige „ag-pc · CPU: 91 % · Lüfter: laut“, drei „Gratis-Skins!“-Fenster, Dateien-App neu. Nyx stellt Raptor vor, Raptor schreibt in der Ich-Form; Namen stehen als Text über jeder Nachricht, die Profilkarte nennt Raptors Prüfcode, die Teamseite (Browser startet ohne Fotobox) ebenfalls.
+- Dateien-App: Ordner und Dateien per Klick, darunter „Gleicher Befehl im Terminal: cd Dokumente“, Terminal zeigt dieselben Befehle. Hinweise in Dateizeilen sammelbar.
+- Terminal: Prompt mit Host und Pfad, Tab-Vervollständigung (`cd .sk` → `cd .skingen/`), Kleinschreibung toleriert, `help ls` nennt `-a`. `rm` gesperrt mit Erklärung, `kill` und `grep` vor ihrer Freischaltung mit „brauchst du gerade noch nicht“, privater Ordner mit Kodex-Erklärung, `kill 402` erklärt den Pfad.
+- Stil user: `ls`-Einträge und `ps`-Zeilen schreiben nur in die Eingabezeile; Hinweis-Chips (H2 `ls -a`, H3 als Folge) ebenso. Grenze: Hilfe zeigt nur den Verweis auf den Auftrag mit „Auftrag öffnen“.
+- Weg (a): Nyx und Raptor lenken ein, danach nur noch (b)/(c). Weg (b): Kopie lesbar, Rest von Lena gesperrt. Bericht: Kopie bzw. „Lena prüft ihren Ordner selbst“ und Autostart vorbelegt; „SkinGen selbst löschen“ als Haltungsfrage ohne ✖, „Musikprogramm“ als Fehlversuch mit ✖.
+- `kill 3170`: „PROZESS GESTOPPT“ im Fenster (mit Effekten Leuchtschrift, ohne Effekte fette Zeile), CPU 4 % (nach Review auf 8 % angepasst, siehe unten), „Lüfter: leise“, Fenster weg. Nach Neuladen bleibt der Prozess gestoppt.
+- Bericht → Antwort von Frau Demir → „Check für dich“ im selben Fenster → Abschluss-Overlay „Mission 2 geschafft“ mit Glow, Freischaltungen, Export-Code und Pause.
+- Keine Fehler in der Konsole, keine CSP-Verletzungen.
+
+Beim Durchlauf behoben: Systemanzeige lag über dem Einstellungs-Knopf; Hinweis-Chips brachen mitten im Befehl um; fehlender Hinweis auf die neue Mail beim Start von Mission 2.
+
+Offen für den Kindertest: Lesezeit und Tippen von Pfaden (Ziel admin ≤ 30 Min.), Wirkung des Malware-Themas, ob Kinder die Dateien-App als Brücke nutzen.
+
+Nachtrag nach dem Review (2026-12-12): Die CPU-Werte sind angepasst (Teamentscheidung). Die Anzeige zeigt 91 % vor und 8 % nach `kill 3170`. Die Spalte CPU in `ps` ergibt in jedem Stil dieselbe Summe, weil die nur in admin oder root sichtbaren Prozesse 0 % brauchen. Ein Test prüft „Summe in ps = Anzeige“ je Stil.

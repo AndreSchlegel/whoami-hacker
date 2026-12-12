@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
-import { HINTS } from '../content/de/texts';
+import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES } from '../content/de/texts';
+import { requestOpenApp, suggestTerminalIfOpened } from './bridge';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
@@ -28,7 +29,8 @@ export function HintPanel() {
 
   // Proaktive Angebote prüfen (jede Sekunde, solange ein Rätsel aktiv ist).
   useEffect(() => {
-    if (!puzzle || state.overlay) return;
+    // Rätsel ohne Hinweisstufen (Ethik-Wahl): keine Angebote, keine Stilwechsel.
+    if (!puzzle || state.overlay || NO_HINT_PUZZLES[puzzle.id]) return;
     const check = () => {
       // Das Stilwechsel-Angebot gilt erst als gemacht, wenn es beantwortet wurde (siehe `answerStyle`).
       if (shouldSuggestStyle(style, puzzle, state.flags)) {
@@ -53,6 +55,9 @@ export function HintPanel() {
   if (!puzzle || state.overlay) return null;
   const hints = HINTS[puzzle.id] ?? [];
   const shown = hints.slice(0, puzzle.level);
+  const noHint = NO_HINT_PUZZLES[puzzle.id];
+  // Im Stil user stehen die vollständigen Eingaben von Terminal-Rätseln als Chips neben der Stufe.
+  const chips = style === 'user' ? HINT_CHIPS[puzzle.id] : undefined;
 
   return (
     <aside
@@ -116,16 +121,42 @@ export function HintPanel() {
               ✕
             </button>
           </header>
-          {shown.length === 0 && <p className="muted">{ui('hint.none')}</p>}
-          <ol>
-            {shown.map((h, i) => (
-              <li key={i} className={i === MAX_HINT_LEVEL - 1 ? 'solution' : ''}>
-                {i === MAX_HINT_LEVEL - 1 && <strong>{ui('hint.solution')}</strong>}
-                {t.def(h)}
-              </li>
-            ))}
-          </ol>
-          {puzzle.level < MAX_HINT_LEVEL && (
+          {noHint ? (
+            // Grenze: nichts zu erraten, nur der Verweis auf den Auftrag (hint-system).
+            <>
+              <p>{t(noHint)}</p>
+              <button className="btn small" onClick={() => requestOpenApp('mail')}>
+                {ui('hint.openMission')}
+              </button>
+            </>
+          ) : (
+            <>
+              {shown.length === 0 && <p className="muted">{ui('hint.none')}</p>}
+              <ol>
+                {shown.map((h, i) => (
+                  <li key={i} className={i === MAX_HINT_LEVEL - 1 ? 'solution' : ''}>
+                    {i === MAX_HINT_LEVEL - 1 && <strong>{ui('hint.solution')}</strong>}
+                    {t.def(h)}
+                    {chips?.[(i + 1) as 1 | 2 | 3] && (
+                      <span className="chips" role="group" aria-label={ui('term.chips')}>
+                        {chips[(i + 1) as 1 | 2 | 3]!.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            className="btn small mono"
+                            onClick={() => suggestTerminalIfOpened(c)}
+                          >
+                            {c}
+                          </button>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {!noHint && puzzle.level < MAX_HINT_LEVEL && (
             <button className="btn small" onClick={() => act({ type: 'hintRequest' })}>
               {puzzle.level === MAX_HINT_LEVEL - 1 ? ui('hint.btn.solution') : puzzle.level === 0 ? ui('hint.btn.first') : ui('hint.btn.next')}
             </button>

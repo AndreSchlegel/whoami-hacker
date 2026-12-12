@@ -283,7 +283,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .root-challenge.highlight { border-color: var(--c-magenta); box-shadow: 0 0 0.5rem color-mix(in srgb, var(--c-magenta) 45%, transparent); }
 .root-challenge summary { cursor: pointer; }
 
-.terminal { background: #05060d; color: var(--c-lime); border-radius: 0.5rem; padding: 0.6rem; flex: 1; display: flex; flex-direction: column; min-height: 14rem; cursor: text; }
+.terminal { background: var(--c-term); color: var(--c-lime); border-radius: 0.5rem; padding: 0.6rem; flex: 1; display: flex; flex-direction: column; min-height: 14rem; cursor: text; }
 .terminal-out { flex: 1; overflow: auto; white-space: pre-wrap; }
 .term-in { color: var(--c-text); }
 .term-err { color: var(--c-warn); }
@@ -293,6 +293,12 @@ a.btn { display: inline-block; text-decoration: none; }
 .terminal-in:focus-within { outline: 2px solid var(--c-warn); outline-offset: 3px; border-radius: 0.3rem; }
 .terminal-in input:focus, .terminal-in input:focus-visible { outline: none; }
 .terminal-in input { caret-color: var(--c-cyan); }
+.terminal-in label { overflow-wrap: anywhere; white-space: normal; max-width: 60%; }
+.term-link { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left; white-space: pre; border-bottom: 1px dotted currentColor; }
+.term-link:hover, .term-link:focus-visible { background: var(--c-panel2); }
+.term-hack { display: block; font-size: 1.6rem; margin: 0.4rem 0; }
+.term-options { margin: 0.2rem 0; color: var(--c-cyan); }
+.terminal .clue { color: var(--c-cyan); }
 .chips { display: flex; gap: 0.4rem; margin-top: 0.4rem; font-family: var(--font); }
 
 /* ── Hilfe ── */
@@ -436,3 +442,33 @@ a.btn { display: inline-block; text-decoration: none; }
 .bg-swatch.bg-strom { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--c-cyan) 35%, transparent)) 0 35% / 100% 1px no-repeat, linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--c-magenta) 35%, transparent)) 0 70% / 100% 1px no-repeat, var(--c-bg); }
 .bg-tag { font-size: 0.8rem; font-weight: 400; color: var(--c-warn); border: 1px solid var(--c-warn); border-radius: 1rem; padding: 0 0.45rem; }
 .bg-desc { font-size: 0.9rem; }
+
+/* ── Mission 2: Dateien-App, Systemanzeige, „Gratis-Skins!“-Fenster ── */
+.dateien { display: flex; flex-direction: column; gap: 0.5rem; }
+.dateien-path { color: var(--c-cyan); margin: 0; overflow-wrap: anywhere; }
+.dateien-bar { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.dateien-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.25rem; }
+.dateien-entry { width: 100%; text-align: left; font: inherit; color: var(--c-text); background: var(--c-panel2); border: 1px solid transparent; border-radius: 0.3rem; padding: 0.3rem 0.5rem; cursor: pointer; overflow-wrap: anywhere; }
+.dateien-entry:hover, .dateien-entry.active { border-color: var(--c-cyan); }
+.dateien-file { background: var(--c-term); color: var(--c-lime); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; }
+.dateien-cmd code { color: var(--c-lime); background: var(--c-term); padding: 0.1rem 0.3rem; border-radius: 0.2rem; }
+.sysmon { position: absolute; right: 0.75rem; top: 3.75rem; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
+.sysmon-bar { display: block; height: 0.4rem; background: var(--c-panel2); border-radius: 0.2rem; overflow: hidden; }
+.sysmon-bar span { display: block; height: 100%; background: var(--c-lime); }
+.sysmon.loud .sysmon-bar span { background: var(--c-warn); }
+.sysmon.anim .sysmon-bar span { animation: sysmon-pulse 1s ease-in-out infinite alternate; }
+@keyframes sysmon-pulse { from { opacity: 0.6; } to { opacity: 1; } }
+.skins-popups { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.skins-popup { position: absolute; background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
+.skins-popup.p0 { right: 12%; bottom: 22%; }
+.skins-popup.p1 { right: 30%; top: 30%; }
+.skins-popup.p2 { left: 42%; bottom: 40%; }
+.skins-popup.anim { animation: sysmon-pulse 0.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .sysmon.anim .sysmon-bar span, .skins-popup.anim { animation: none; } }
+.msg-from { margin: 0.4rem 0 0.1rem; font-size: 0.8rem; font-weight: bold; color: var(--c-cyan); }
+.msg-from.from-raptor { color: var(--c-magenta); }
+.hint-panel .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+.hint-panel .chips .btn { white-space: nowrap; }
+
+/* root-Challenge (Mission 2, D5): nur im Stil root hervorgehoben. */
+.term-challenge { margin: 0 0 0.5rem; padding: 0.4rem 0.6rem; border: 1px solid var(--c-lime); border-radius: 4px; }

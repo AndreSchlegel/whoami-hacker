@@ -5,9 +5,21 @@
  */
 import { FAKE_NYX_CODE, MIKA_PASSWORD, PAGE_URLS, TEAM } from '../world';
 import { normalize } from './index';
+import { AGPC_PATHS, AGPC_PROCESSES } from '../agpc';
 
 /** Token aus den Inhaltsdateien: Passwort-Antwort, Prüfcodes, fiktive Adressen. */
 const FROM_CONTENT: string[] = [MIKA_PASSWORD, FAKE_NYX_CODE, ...TEAM.map((t) => t.code), ...Object.values(PAGE_URLS)];
+
+/** Mission 2 aus dem Dateibaum: Lösungspfade und ihre Dateinamen, Ziel-Prozess (PID, Name, Ordner). */
+const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
+const FROM_AGPC: string[] = [
+  ...Object.values(AGPC_PATHS).flatMap((p) => [p, p.split('/').pop()!]),
+  String(TARGET.pid),
+  TARGET.name,
+  TARGET.path.split('/').pop()!,
+  'grep skingen',
+  'kill 3170',
+];
 
 /** Handgepflegt: Mission 1 (Teile der Lösung) und Mission 2 (Pfade, Prozessname, PIDs, Befehle). */
 const MANUAL: string[] = [
@@ -31,7 +43,7 @@ const MANUAL: string[] = [
   'ps | grep',
 ];
 
-export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...MANUAL])];
+export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...FROM_AGPC, ...MANUAL])];
 
 function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

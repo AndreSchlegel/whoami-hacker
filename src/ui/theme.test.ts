@@ -138,3 +138,11 @@ describe('Lesbar auf jedem Desktop-Hintergrund (desktop-background, D4)', () => 
     expect(rule('.modal')).toMatch(/background:\s*var\(--c-panel\)/);
   });
 });
+
+describe('Mission 2: Terminal-Hintergrund und Systemanzeige', () => {
+  it('Terminal-Farben und „Gratis-Skins!“-Fenster sind als Kontrastpaare geprüft', () => {
+    for (const fg of ['lime', 'cyan', 'warn', 'text'] as ColorName[]) expect(CONTRAST_PAIRS).toContainEqual([fg, 'term']);
+    expect(CONTRAST_PAIRS).toContainEqual(['onAccent', 'warn']);
+    expect(contrastRatio(colors.lime, colors.term)).toBeGreaterThanOrEqual(4.5);
+  });
+});

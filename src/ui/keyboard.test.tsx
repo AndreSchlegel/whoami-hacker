@@ -267,3 +267,30 @@ describe('Tastatur-Hilfen', () => {
     expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toHaveFocus();
   });
 });
+
+describe('Mission 2: Hinweise in Dateiausgaben per Tastatur (clue-board)', () => {
+  it('Terminal: mit Tab auf den Tarnnamen in der cat-Ausgabe wechseln, Enter sammelt ihn', async () => {
+    const { atAbschluss } = await import('../test/states');
+    const { M2_STEPS, m2Reducer } = await import('../test/m2');
+    const { TerminalApp } = await import('./apps/Terminal');
+    let s = M2_STEPS.findFile(M2_STEPS.accept(m2Reducer(atAbschluss(), { type: 'closeOverlay', now: 1 })));
+    s = m2Reducer(s, { type: 'terminalRun', raw: 'cat ~/.skingen/config.txt', now: 1 });
+    let clues: string[] = [];
+    function Spy() {
+      clues = useGame().state.clues;
+      return null;
+    }
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={s}>
+        <TerminalApp />
+        <Spy />
+      </GameProvider>,
+    );
+    const clue = screen.getByRole('button', { name: /^systemhelper – / });
+    for (let i = 0; i < 20 && document.activeElement !== clue; i++) await user.tab();
+    expect(clue).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(clues).toContain('systemhelper');
+  });
+});

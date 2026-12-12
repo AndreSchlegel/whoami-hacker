@@ -50,7 +50,8 @@ export type AppId =
   | 'pinnwand'
   | 'werkstatt'
   | 'bericht'
-  | 'terminal';
+  | 'terminal'
+  | 'dateien';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';
@@ -63,9 +64,14 @@ export type ConvId = 'ayla' | 'nyx' | 'fake';
 
 export type PageId = 'neon-home' | 'neon-team' | 'fotobox-mika' | 'fotobox-login';
 
+/** Wer im gemeinsamen NEON-Chat schreibt (Name als Text über der Nachricht). Frau Demir schreibt nur per Mail. */
+export type Speaker = 'nyx' | 'raptor' | 'demir';
+
 export interface ChatMessage {
   id: string;
   conv: ConvId;
+  /** Absender:in im gemeinsamen Chat; fehlt sie, schreibt die Person der Unterhaltung (Nyx). */
+  from?: Speaker;
   /** Schlüssel in den Texten. */
   textId: TextKey;
   /** IDs der Antwortmöglichkeiten; Beschriftung unter `choice.<id>`. */
@@ -106,20 +112,42 @@ export interface PuzzleState {
   styleSuggested: boolean;
 }
 
-export type Effect =
-  | { type: 'scene'; scene: Scene }
-  | { type: 'unlockApp'; app: AppId }
-  | { type: 'unlockCommand'; cmd: string }
-  | { type: 'unlockHandbook'; id: string }
-  | { type: 'unlockPage'; page: PageId }
-  | { type: 'addMail'; id: string }
-  | { type: 'message'; conv: ConvId; textId: TextKey; choices?: ChoiceId[]; link?: PageId }
-  | { type: 'rank'; rank: number }
-  | { type: 'overlay'; id: string }
-  | { type: 'tip'; textId: TextKey }
-  | { type: 'puzzle'; id: string }
-  | { type: 'fail' }
-  | { type: 'block'; conv: ConvId };
+/** Bedingung eines Effekts: Flag gesetzt (bzw. mit `not` nicht gesetzt). */
+export interface EffectCondition {
+  flag: string;
+  not?: boolean;
+}
+
+/** Ein Effekt läuft nur, wenn alle Bedingungen gelten (design.md A1; mehrere Bedingungen nach D7.3 der Missionsauswahl). */
+export interface Conditional {
+  if?: EffectCondition | EffectCondition[];
+}
+
+export type Effect = Conditional &
+  (
+    | { type: 'scene'; scene: Scene }
+    | { type: 'unlockApp'; app: AppId }
+    | { type: 'unlockCommand'; cmd: string }
+    | { type: 'unlockHandbook'; id: string }
+    | { type: 'unlockPage'; page: PageId }
+    | { type: 'addMail'; id: string }
+    | { type: 'message'; conv: ConvId; textId: TextKey; choices?: ChoiceId[]; link?: PageId; from?: Speaker }
+    /** `final`: kombiniertes Abschluss-Overlay `mission-<rang>-end` (Rang, Freischaltungen, Export-Code, Pause). */
+    | { type: 'rank'; rank: number; final?: boolean }
+    | { type: 'overlay'; id: string }
+    | { type: 'tip'; textId: TextKey }
+    | { type: 'puzzle'; id: string }
+    | { type: 'fail' }
+    | { type: 'block'; conv: ConvId }
+    /** Setzt ein Ereignis als Flag (z. B. `grenze.done`), damit verschiedene Wege ein gemeinsames `until` erfüllen. */
+    | { type: 'flag'; flag: string }
+    /** Verbindung zu einem fremden Rechner (Fernwartung); der Pfad beginnt im Home-Ordner. */
+    | { type: 'connect'; host: HostId }
+    /** Zustimmung für einen gesperrten Pfad (z. B. Lenas Kopie-Ordner). */
+    | { type: 'grant'; path: string }
+    /** Aktiviert eine Bericht-Definition (`content/de/reports.ts`), gespeichert als Flag `report.def:<id>`. */
+    | { type: 'report'; id: string }
+  );
 
 export interface Beat {
   id: string;
@@ -132,7 +160,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -181,7 +209,119 @@ export interface GameState {
   /** Kurze Rückmeldung (z. B. „Hinweis gesammelt“). */
   toast: TextKey | null;
   counter: number;
+  /** Verbundener fremder Rechner (Mission 2); null = nur der eigene NEON-Laptop. */
+  remote: RemoteState | null;
 }
+
+/** Rechner, mit denen sich das Terminal verbinden kann. */
+export type HostId = 'ag-pc';
+
+/** Zustand auf dem verbundenen Rechner: nur Pfade und IDs, keine Eingaben (design.md A2). */
+export interface RemoteState {
+  host: HostId;
+  /** Aktueller Ordner als absoluter Pfad. */
+  cwd: string;
+  /** IDs gestoppter Prozesse (`ProcessDef.id`). */
+  killed: string[];
+  /** Pfade, für die eine Zustimmung vorliegt. */
+  granted: string[];
+}
+
+// ---- Inhaltsschemata für fremde Rechner (design.md A3/A4/A7) ----------------
+
+/** Sammelbare Markierung in einer Dateizeile: `mark` ist der hervorgehobene Text, `clue` die Hinweis-ID. */
+export interface FileMark {
+  clue: string;
+  mark: string;
+}
+
+export interface FileLine {
+  text: string;
+  marks?: FileMark[];
+}
+
+/** Knoten im Dateibaum: Ordner (`children`) oder Datei (`lines`). Namen nur ASCII. */
+export interface FsNode {
+  name: string;
+  children?: FsNode[];
+  lines?: FileLine[];
+  /** Privat: nur mit Zustimmung (`RemoteState.granted`) zugänglich. */
+  locked?: boolean;
+}
+
+export interface ProcessDef {
+  /** Stabile ID für Ereignisse (`process.killed:<id>`) und den Spielstand. */
+  id: string;
+  pid: number;
+  name: string;
+  /** CPU-Last in Prozent. */
+  cpu: number;
+  path: string;
+  /** Ab welchem Stil die Zeile in `ps` erscheint (user ⊂ admin ⊂ root). */
+  minStyle: Style;
+  kind: 'target' | 'protected' | 'harmless';
+  /** Ein Satz, warum der Prozess weiterläuft (für `kill` auf Nicht-Ziele). */
+  reason?: UiKey;
+}
+
+export interface HostDef {
+  id: HostId;
+  home: string;
+  root: FsNode;
+  processes: ProcessDef[];
+}
+
+/** Eine Auswahl im Bericht. */
+export interface ReportOption {
+  id: string;
+  label: TextKey;
+  /**
+   * required: muss gewählt sein · distractor: Wissensfrage (Fehlversuch und Rückmeldung) ·
+   * stance: Haltungsfrage (Nyx erklärt in Chat-Optik, kein Fehlversuch) · ok: zulässig, aber nicht nötig.
+   */
+  kind: 'required' | 'distractor' | 'stance' | 'ok';
+  feedback?: TextKey;
+  /** Ereignis, das eine Haltungswahl beim ersten Mal auslöst (z. B. `report.group`). */
+  event?: string;
+  /** Nur sichtbar, wenn das Flag gesetzt ist; dann vorbelegt und nicht abwählbar. */
+  flag?: string;
+}
+
+export interface ReportSection {
+  id: string;
+  legend: TextKey;
+  /** true: Ankreuzen (mehrere), false: genau eine Wahl. */
+  multiple: boolean;
+  options: ReportOption[];
+}
+
+export interface ReportDef {
+  id: string;
+  /** Empfänger:in, wie sie im Bericht steht (leer = Wahl im Bericht selbst). */
+  recipient: TextKey | null;
+  sections: ReportSection[];
+  /** Ereignis beim erfolgreichen Abschicken. */
+  sentEvent: string;
+  missing: TextKey;
+  done: TextKey;
+  /** Antwort der Empfänger:in nach dem Abschicken. */
+  reply?: TextKey;
+  /** „Check für dich“ im selben Fenster; Ereignis beim Schließen. */
+  checkEvent?: string;
+}
+
+/** Ereignisnamen aus Terminal und Dateien-App (design.md A5). Fehlversuch nur bei `process.kept` und `path.unknown`. */
+export const TERMINAL_EVENTS = {
+  command: (cmd: string) => `terminal:${cmd}`,
+  lsAll: 'terminal:ls-a',
+  fileRead: (path: string) => `file.read:${path}`,
+  denied: (path: string) => `fs.denied:${path}`,
+  blocked: (cmd: string) => `cmd.blocked:${cmd}`,
+  killed: (id: string) => `process.killed:${id}`,
+  kept: (id: string) => `process.kept:${id}`,
+  grepMatch: (file: string, line: number) => `grep.match:${file}:${line}`,
+  pathUnknown: 'path.unknown',
+} as const;
 
 /** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
 export type MissionId = 'prolog' | 'm1' | 'm2';

@@ -5,6 +5,7 @@ export const prozesse: EncyclopediaArticle = {
   id: 'prozesse',
   title: 'Prozesse',
   block: 'system',
+  handbook: ['prozesse'],
   keywords: [
     'Prozess',
     'Programm',
@@ -20,7 +21,7 @@ export const prozesse: EncyclopediaArticle = {
   deep:
     'Die Nummer eines Prozesses heißt Prozess-ID oder kurz PID. Zu jedem Prozess merkt sich das Betriebssystem unter anderem:\n• welches Programm dahintersteckt und wo es gespeichert ist,\n• wie viel Rechenzeit (CPU) und Arbeitsspeicher er gerade braucht,\n• welches Benutzerkonto ihn gestartet hat und welche Rechte er hat.\n\nProzesse können andere Prozesse starten. Beim Hochfahren startet das Betriebssystem zuerst seine eigenen Dienste, danach die Programme, die du benutzt. So entsteht eine Art Familienbaum aus Eltern- und Kindprozessen. Ein Virenschutzprogramm beobachtet laufende Prozesse und schlägt Alarm, wenn sich einer ungewöhnlich verhält.\n\nEinen Prozess einfach zu beenden, ist riskant: Wichtige Systemprozesse halten das Betriebssystem am Laufen. Wer den falschen beendet, verliert vielleicht ungespeicherte Arbeit oder bringt das Gerät zum Absturz. Fachleute prüfen deshalb erst und handeln dann.',
   realLife: [
-    'Öffne den Task-Manager (Windows: Strg + Umschalt + Esc) oder die Aktivitätsanzeige (macOS) – nur ansehen, nichts beenden.',
+    'Öffne den Task-Manager (Windows: Strg + Umschalt + Esc, Chromebook: Suche + Esc) oder die Aktivitätsanzeige (macOS) – nur ansehen, nichts beenden.',
     'Viele unbekannte Namen sind normal. Wenn dir etwas komisch vorkommt, frag eine erwachsene Person.',
     'Wird dein Gerät plötzlich sehr langsam, nachdem du etwas installiert hast? Erzähl es jemandem, der sich auskennt.',
   ],

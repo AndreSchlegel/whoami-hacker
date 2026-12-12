@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import type { ConvId, PageId } from '../../engine/types';
 import { useT } from '../useT';
-import { PROFILES } from '../../content/de/world';
+import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import { useSeen } from '../useSeen';
 
@@ -36,6 +36,10 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   }, [shown, state.chosen]);
 
   const typing = shown < messages.length;
+  // Gemeinsamer NEON-Chat mit mehreren Mitgliedern (Mission 2): Name der Absender:in als Text über jeder Nachricht.
+  const group = messages.some((m) => m.from && m.from !== 'nyx');
+  const members = [...new Set(messages.flatMap((m) => (m.from ? [m.from] : [])))].filter((f) => f !== 'nyx' && SPEAKERS[f].code);
+  const senderName = (from: string | undefined) => (from ? SPEAKERS[from as keyof typeof SPEAKERS].name : profile.name);
 
   return (
     <div className="conv">
@@ -51,6 +55,11 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
                 {ui('chat.code')} <strong className="mono">{profile.code}</strong>
               </div>
             )}
+            {members.map((f) => (
+              <div key={f}>
+                {SPEAKERS[f].name} · {ui('chat.code')} <strong className="mono">{SPEAKERS[f].code}</strong>
+              </div>
+            ))}
           </div>
         )}
       </header>
@@ -60,6 +69,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
           const fresh = i >= firstUnseen;
           return (
             <div key={m.id} className="msg-group">
+              {group && <p className={`msg-from from-${m.from ?? 'nyx'}`}>{senderName(m.from)}</p>}
               <p className={`bubble them ${fresh ? 'attn' : ''}`}>
                 {fresh && <span className="sr-only">{ui('common.newBig')}: </span>}
                 {t(m.textId)}
@@ -84,7 +94,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
         })}
         {typing && (
           <p className="bubble them typing" role="status">
-            <span className="sr-only">{ui('chat.typing', { name: profile.name })}</span>
+            <span className="sr-only">{ui('chat.typing', { name: senderName(messages[shown]?.from) })}</span>
             <span aria-hidden="true">●</span>
             <span aria-hidden="true">●</span>
             <span aria-hidden="true">●</span>
