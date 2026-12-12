@@ -13,10 +13,10 @@ export const CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  "img-src 'self' data:",
+  "img-src 'self'",
   "font-src 'self'",
   "connect-src 'none'",
-  "manifest-src 'self'",
+  "manifest-src 'none'",
   "media-src 'none'",
   "object-src 'none'",
   "worker-src 'none'",
@@ -27,9 +27,9 @@ export const CSP = [
 const cspPlugin: Plugin = {
   name: 'inject-csp',
   apply: 'build',
-  transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
-  ],
+  // Direkt nach <meta charset> (das muss in den ersten 1024 Bytes stehen), vor allen Skripten und Styles.
+  transformIndexHtml: (html) =>
+    html.replace(/(<meta charset[^>]*>)/i, `$1\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
 };
 
 export default defineConfig({

@@ -55,7 +55,8 @@ export function Phone() {
   useEffect(() => {
     if (!notifId) return;
     const a = document.activeElement;
-    const idle = !a || a === document.body || a.classList.contains('game') || a === screenRef.current;
+    // Nur ein wirklich freier Fokus wird verschoben; der Container der geöffneten App (`screenRef`) zählt nicht.
+    const idle = !a || a === document.body || a.classList.contains('game');
     if (idle) notifRef.current?.focus();
   }, [notifId]);
 

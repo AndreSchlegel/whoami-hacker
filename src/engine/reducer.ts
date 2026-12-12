@@ -164,11 +164,11 @@ export function createReducer(beats: Beat[]) {
       case 'progress':
         return s.puzzle ? { ...s, puzzle: { ...s.puzzle, lastProgressAt: a.now } } : s;
       case 'collectClue': {
-        if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' as TextKey };
+        if (s.clues.includes(a.id)) return { ...s, toast: 'toast.clue.duplicate' as const satisfies TextKey };
         const collected = {
           ...s,
           clues: [...s.clues, a.id],
-          toast: 'toast.clue.collected' as TextKey,
+          toast: 'toast.clue.collected' as const satisfies TextKey,
           puzzle: s.puzzle ? { ...s.puzzle, lastProgressAt: a.now } : s.puzzle,
         };
         return emit(emit(collected, 'clue.collected', beats, a.now), `clue.collected:${a.id}`, beats, a.now);
