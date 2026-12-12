@@ -99,7 +99,7 @@ describe('Speichern und Laden', () => {
     const s = desktopStart();
     saveLocal(s);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.version).toBe(6);
+    expect(stored.version).toBe(SAVE_VERSION);
     expect(stored.beatId).toBe(BEATS[s.beat].id);
     expect(stored).not.toHaveProperty('beat');
   });
@@ -114,8 +114,8 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(6);
-    expect(serialize(s).version).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
+    expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
     expect(await importCode(await exportCode(s), NOW)).toEqual(loaded(s));
@@ -451,7 +451,7 @@ describe('Terminal-Verlauf (Speicherversion 4)', () => {
 describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   it('lädt einen Stand der Version 5 mit Rahmen an und Hintergrund „Raster“, Fortschritt und übrige Einstellungen bleiben', () => {
     const state = restoreState(SAVE_V5, NOW);
-    expect(state.version).toBe(6);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster' });
     expect(BEATS[state.beat].id).toBe(SAVE_V5.beatId);
     expect(state.name).toBe(SAVE_V5.name);
@@ -465,9 +465,9 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
     expect(loadLocal(localStorage, NOW)!.settings).toMatchObject({ frame: true, background: 'raster' });
   });
 
-  it('migriert ältere Stände (Version 1 und 4) bis Version 6', () => {
+  it('migriert ältere Stände (Version 1 und 4) bis zur aktuellen Version', () => {
     for (const raw of [SAVE_V1, SAVE_V4_EXPORT]) {
-      expect(migrate(raw).version).toBe(6);
+      expect(migrate(raw).version).toBe(SAVE_VERSION);
       expect(restoreState(raw, NOW).settings).toMatchObject({ frame: true, background: 'raster' });
     }
   });

@@ -164,6 +164,7 @@ export const UI = {
   'desktop.app.werkstatt': 'Passwort-Werkstatt',
   'desktop.app.bericht': 'Bericht',
   'desktop.app.terminal': 'Terminal',
+  'desktop.app.dateien': 'Dateien',
   'desktop.unread': 'ungelesene Nachricht',
   'desktop.rank': 'Rang:',
   'desktop.rankOpen': 'Rang: {rank} – alle Ränge ansehen',

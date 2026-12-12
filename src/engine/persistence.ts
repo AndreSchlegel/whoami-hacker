@@ -212,6 +212,8 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
       settings: { ...st, frame: st.frame === undefined ? true : st.frame, background: st.background === undefined ? DEFAULT_BACKGROUND : st.background },
     };
   },
+  // v6 → v7: Mission 2 bringt den verbundenen Rechner (`remote`). Ältere Stände sind mit keinem verbunden.
+  6: (raw) => ({ ...raw, version: 7, remote: null }),
 };
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
@@ -291,6 +293,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     terminal: terminal(raw.terminal),
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
+    remote: null,
   };
   return state;
 }

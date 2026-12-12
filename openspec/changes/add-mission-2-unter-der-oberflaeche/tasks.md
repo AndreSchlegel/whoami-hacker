@@ -4,8 +4,8 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test,
 
 ## 1. Verträge (eine Person, vor allen anderen)
 
-- [ ] 1.1 In `src/engine/types.ts` die neuen Typen anlegen, noch ohne Verhalten: Effekt-Bedingung `if`, Effekte `flag`, `connect`, `grant`, `report`, `rank` mit `final`, `message.from`, `AppId` `dateien`, `RemoteState`, `SAVE_VERSION` 7; Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
-- [ ] 1.2 Inhaltsschemata `FsNode`, `ProcessDef`, `ReportDef` und die Ereignisnamen aus design.md D11/A5 als Typen bzw. Konstanten in `src/engine/types.ts` festlegen; Prüfung: Typ-Test (`expectTypeOf` oder Kompilier-Test) für je ein Beispielobjekt, Build grün
+- [x] 1.1 In `src/engine/types.ts` die neuen Typen anlegen, noch ohne Verhalten: Effekt-Bedingung `if`, Effekte `flag`, `connect`, `grant`, `report`, `rank` mit `final`, `message.from`, `AppId` `dateien`, `RemoteState`, `SAVE_VERSION` 7; Prüfung: `npm run build` (tsc) läuft ohne Fehler, alle bestehenden Tests grün
+- [x] 1.2 Inhaltsschemata `FsNode`, `ProcessDef`, `ReportDef` und die Ereignisnamen aus design.md D11/A5 als Typen bzw. Konstanten in `src/engine/types.ts` festlegen; Prüfung: Typ-Test (`expectTypeOf` oder Kompilier-Test) für je ein Beispielobjekt, Build grün
 
 ## 2. Engine (`src/engine`)
 

@@ -81,6 +81,11 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return fail(s);
     case 'block':
       return { ...s, blocked: addUnique(s.blocked, e.conv) };
+    case 'flag':
+    case 'connect':
+    case 'grant':
+    case 'report':
+      return s; // Verhalten folgt in Gruppe 2 (Engine).
   }
 }
 
