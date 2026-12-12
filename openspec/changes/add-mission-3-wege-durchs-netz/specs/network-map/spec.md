@@ -1,0 +1,77 @@
+# Spec Delta
+
+## Purpose
+
+Die Netzwerkkarte ist eine App des Fake-Desktops. Sie zeigt das Netz des verbundenen Rechners als bedienbares Diagramm (Kernmechanik K6): welche Geräte es gibt, wie sie verbunden sind und welche Türen offen sind. Jede Aktion entspricht einem Terminal-Befehl. Die Karte ist mit Maus, Tastatur und Screenreader gleichwertig bedienbar.
+
+## ADDED Requirements
+
+### Requirement: Netz des verbundenen Rechners zeigen
+Die Netzwerkkarte SHALL das Netz des Rechners zeigen, mit dem das Terminal verbunden ist: eigenes Gerät, Router, weitere Geräte und den Weg ins Internet. Ohne Verbindung zu einem Rechner mit Netz MUST sie einen kurzen Hinweis zeigen, dass gerade kein Netz verbunden ist.
+
+#### Scenario: Ohne Verbindung
+- **WHEN** die Spieler:in die Netzwerkkarte öffnet, solange kein Rechner mit Netz verbunden ist
+- **THEN** zeigt die App den Hinweis, dass kein Netz verbunden ist, und keine Geräte
+
+### Requirement: Geräte werden entdeckt
+Ein Gerät SHALL erst in der Karte erscheinen, wenn es entdeckt ist: das eigene Gerät sofort, der Router nach `ipconfig`, die übrigen Geräte nach der Geräteliste des Routers, ein nicht antwortender DNS-Server nach der ersten Zeitüberschreitung, Stationen im Internet nach einer Abfrage, die über sie läuft. Entdeckte Geräte MUST nach dem Neuladen erhalten bleiben.
+
+#### Scenario: Karte füllt sich
+- **WHEN** die Spieler:in nacheinander `ipconfig` und `router geraete` eingibt
+- **THEN** zeigt die Karte zuerst kiste-pc und Router und danach alle Geräte, die im aktuellen Stil sichtbar sind
+
+### Requirement: Aktionen entsprechen Befehlen
+Ein Gerät in der Karte SHALL ein Detailfeld mit Name, Adresse, Art, Status und bekannten offenen Ports öffnen. Die Aktionen „Anpingen“, „Scannen“ und am Router „Einstellungen“ und „DNS ändern“ MUST denselben Terminal-Befehl ausführen, den die Spieler:in tippen könnte, und diesen Befehl sichtbar anzeigen. Terminal und Karte MUST dieselben Ergebnisse und Ereignisse liefern.
+
+#### Scenario: Scannen per Karte
+- **WHEN** die Spieler:in in der Karte bei cam-werkstatt „Scannen“ wählt
+- **THEN** zeigt das Detailfeld die offenen Ports, darunter steht „Gleicher Befehl im Terminal: `scan 10.0.0.66`“, und im Terminal steht derselbe Befehl mit derselben Ausgabe
+
+### Requirement: Als auffällig markieren
+Gescannte Geräte SHALL sich in der Karte als auffällig markieren lassen. Das Markieren ist eine Notiz, kein Befehl, und MUST für nicht gescannte Geräte nicht angeboten werden. Markierte Geräte MUST den Status „auffällig“ als Text tragen.
+
+#### Scenario: Ohne Scan
+- **WHEN** die Spieler:in das Detailfeld eines noch nicht gescannten Geräts öffnet
+- **THEN** gibt es dort keinen Knopf „Als auffällig markieren“
+
+### Requirement: Grenzen sichtbar statt versteckt
+Geräte außerhalb des Auftrags (z. B. Gäste) SHALL in der Karte sichtbar und als solche gekennzeichnet sein, mit Schloss-Symbol und Text. Wählt die Spieler:in dort eine Aktion, MUST dieselbe Scope-Erklärung wie im Terminal erscheinen, und es wird nichts ausgeführt.
+
+#### Scenario: Gast anpingen per Karte
+- **WHEN** die Spieler:in bei „Konsole-Ben“ „Anpingen“ wählt
+- **THEN** erklärt die Karte, dass Gäste-Geräte nicht im Auftrag stehen, und es wird kein Ping ausgeführt
+
+### Requirement: Status nicht nur über Farbe
+Jeder Status eines Geräts oder einer Verbindung („antwortet“, „keine Antwort“, „Gast“, „auffällig“, „verbunden“) SHALL als Text erscheinen, zusätzlich zu Farbe oder Linienart. Texte und Linien MUST WCAG-AA-Kontrast einhalten.
+
+#### Scenario: Toter DNS-Server
+- **WHEN** der alte DNS-Server entdeckt ist
+- **THEN** steht an ihm „keine Antwort“ als Text, und die Linie zu ihm ist zusätzlich gestrichelt
+
+### Requirement: Bedienung nur mit Tastatur
+Die Karte SHALL vollständig per Tastatur bedienbar sein: Ein Tab-Stopp führt in die Geräte, Pfeiltasten wechseln zwischen verbundenen Geräten, Pos1 springt zum eigenen Gerät, Enter öffnet das Detailfeld, und Escape schließt es und gibt den Fokus an das Gerät zurück. Alle Aktionen MUST mit Tab und Enter erreichbar sein.
+
+#### Scenario: Kamera per Tastatur markieren
+- **WHEN** die Spieler:in nur mit der Tastatur zur Kamera wechselt, das Detailfeld öffnet, „Scannen“ und danach „Als auffällig markieren“ auslöst
+- **THEN** ist die Kamera markiert wie per Maus
+
+### Requirement: Gleichwertige Listenansicht für Screenreader
+Die Netzwerkkarte SHALL neben der grafischen Ansicht eine Listenansicht anbieten, die alle entdeckten Geräte mit Name, Adresse, Art und Status als Text in derselben Gliederung zeigt (Internet, Router, Geräte) und dieselben Aktionen bietet. Die Grafik MUST für Screenreader ausgeblendet sein, wenn die Liste ihren Inhalt vollständig wiedergibt. Ergebnisse von Aktionen MUST zusätzlich in einem höflichen Live-Bereich angesagt werden.
+
+#### Scenario: Screenreader
+- **WHEN** eine Spieler:in mit Screenreader die Netzwerkkarte öffnet
+- **THEN** erreicht sie die Listenansicht mit allen entdeckten Geräten und hört nach „Anpingen“ das Ergebnis, etwa „kiste-router antwortet: 3 von 3“
+
+### Requirement: Ruhige Darstellung
+Effekte der Karte (Leuchten des Wegs, Puls bei Antwort) SHALL mit dem Effekte-Schalter und bei „Bewegung reduzieren“ abschaltbar sein. Sie MUST NOT blinken (höchstens drei Pulse, jeweils mindestens eine Sekunde lang).
+
+#### Scenario: Effekte aus
+- **WHEN** Effekte abgeschaltet sind und die Verbindung ins Internet hergestellt wird
+- **THEN** erscheint der Weg als dicke Linie mit dem Text „verbunden“, ohne Animation
+
+### Requirement: Platz bei kleinen Bildschirmen
+Bei 1024 × 768 CSS-Pixeln und Schriftgröße „Sehr groß“ SHALL die Listenansicht ohne waagerechtes Scrollen lesbar sein, und die grafische Ansicht MUST sich an die Fenstergröße anpassen.
+
+#### Scenario: Große Schrift
+- **WHEN** die Netzwerkkarte bei 1024 × 768 mit „Sehr groß“ geöffnet ist
+- **THEN** sind in der Liste alle Gerätenamen, Adressen und Status ohne waagerechtes Scrollen lesbar
