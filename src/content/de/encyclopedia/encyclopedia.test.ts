@@ -220,3 +220,9 @@ describe('Lexikon: Pflege (D10)', () => {
     expect(Array.isArray(old)).toBe(true);
   });
 });
+
+describe('Review: Lexikon „Prozesse“ nennt auch den Chromebook-Weg', () => {
+  it('„Im echten Leben“ erwähnt Chromebook mit Suche + Esc', () => {
+    expect(findArticle('prozesse')!.realLife.join(' ')).toMatch(/Chromebook.*Suche \+ Esc/);
+  });
+});

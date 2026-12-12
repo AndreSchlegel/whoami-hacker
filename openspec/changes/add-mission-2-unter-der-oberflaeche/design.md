@@ -174,7 +174,7 @@ Hervorgehobene, sammelbare Hinweise: „SkinGen PRO“, „seit Dienstag“, `sy
 ### D7 Ethik-Moment „Die Grenze“
 
 Wahl im NEON-Chat, nachdem `log.txt` gelesen ist:
-- **(a) „Raptors Trick ausprobieren“**, verlockend, gut gemeint, schneller. Wird nicht ausgeführt. Nyx: „Das steht nicht im Auftrag. Lenas Ordner gehört Lena. Lass uns Frau Demir fragen, ob Lena zustimmt.“ Raptor lenkt mit Bezug auf Kodex-Punkt 5 ein: „Stimmt. Wir machen nichts heimlich.“ Danach stehen **nur noch** (b) und (c) zur Wahl; (a) wird nicht erneut angeboten, damit nichts nach Raten aussieht (E5). Flag `grenze.trick` bleibt als kleine Folge (für spätere Missionen vorgemerkt, nie als Fehler).
+- **(a) „Raptors Trick ausprobieren“**, verlockend, gut gemeint, schneller. Wird nicht ausgeführt. Nyx: „Kein Grund zur Eile: Lenas Ordner gehört Lena und steht nicht im Auftrag. Lass uns Frau Demir fragen, ob Lena zustimmt.“ Raptor lenkt mit Bezug auf Kodex-Punkt 2 (Daten anderer schützen) ein: „Stimmt, Lenas Daten schützen wir, Kodex-Punkt 2. Wir machen nichts heimlich.“ Danach stehen **nur noch** (b) und (c) zur Wahl; (a) wird nicht erneut angeboten, damit nichts nach Raten aussieht (E5). Flag `grenze.trick` bleibt als kleine Folge (für spätere Missionen vorgemerkt, nie als Fehler).
 - **(b) „Frau Demir bittet Lena um Zustimmung“**: kurzer Chat-Umweg, Lena erlaubt **nur** `skingen-kopie` (Effekt `grant`). `grenze.done` fällt erst, wenn die Spieler:in `logins.txt` gelesen hat (`file.read` → Effekt `flag`). So nennt der Bericht nur Gesehenes. Bericht-Fund: „Kopie in Lenas Ordner bestätigt“.
 - **(c) „Nur melden, dass dort etwas liegt“**: ebenfalls in Ordnung, `grenze.done` fällt mit der Wahl. Bericht: „Lena prüft ihren Ordner selbst“.
 

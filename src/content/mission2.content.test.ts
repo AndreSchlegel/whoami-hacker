@@ -189,10 +189,11 @@ describe('4.4 Texte: Raptor, Erinnerung, Grenze, entschärfte Wortwahl', () => {
       'choice.grenze-fragen', 'choice.grenze-melden', 'bericht.ag.fb.loeschen', 'hint.grenze',
     ];
     for (const k of keys) for (const st of STYLES) expect(say(TEXTS[k], st), k).not.toMatch(/falsch|fehler|schlecht|enttäuscht|hättest/i);
-    expect(say(TEXTS['nyx.m2.memory.group'])).toMatch(/fürs Melden entschieden/);
+    expect(say(TEXTS['nyx.m2.memory.group'])).toMatch(/wolltest du Mika gleich warnen und hast dann doch an mich gemeldet/);
+    expect(say(TEXTS['nyx.m2.trick'])).toMatch(/Kein Grund zur Eile/);
   });
 
-  it('Raptor: nur Ich-Form, keine persönlichen Fragen, keine Geheimhaltung, Einlenken mit Kodex-Punkt 5', () => {
+  it('Raptor: nur Ich-Form, keine persönlichen Fragen, keine Geheimhaltung, Einlenken mit Kodex-Punkt 2 (Daten anderer schützen)', () => {
     const raptor = (Object.keys(TEXTS) as TextKey[]).filter((k) => k.startsWith('raptor.'));
     expect(raptor.length).toBeGreaterThanOrEqual(4);
     for (const k of raptor) {
@@ -202,7 +203,8 @@ describe('4.4 Texte: Raptor, Erinnerung, Grenze, entschärfte Wortwahl', () => {
         expect(t, k).not.toMatch(/wohn|schule|alter|wie alt|foto|kontakt|nummer|adresse|sag niemandem|unter uns|geheim/i);
       }
     }
-    expect(say(TEXTS['raptor.m2.einlenken'])).toMatch(/nichts heimlich.*Kodex-Punkt 5/);
+    expect(say(TEXTS['raptor.m2.einlenken'])).toMatch(/Kodex-Punkt 2.*nichts heimlich/);
+    expect(say(TEXTS['raptor.m2.einlenken'])).not.toMatch(/Kodex-Punkt 5/);
     // Niemand spricht in der dritten Person über Raptor (O4).
     for (const t of m2All) expect(t).not.toMatch(/Raptor (ist|hat|kann|will|sagt|meint|findet)\b|\b(er|sie) \(Raptor\)/);
   });

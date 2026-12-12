@@ -117,7 +117,7 @@ export const TEXTS = {
   // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
   // Raptor spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor (O4).
   'tip.m2.mail': 'Neue Mail von Nyx: Die Schülerzeitungs-AG braucht Hilfe. Öffne „Mail“.',
-  'nyx.m2.memory.group': 'Letztes Mal hast du dich am Ende fürs Melden entschieden – genau so machen wir’s heute wieder.',
+  'nyx.m2.memory.group': 'Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir’s heute wieder.',
   'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln. So machen wir’s heute wieder.',
   'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',
   'nyx.m2.raptor': {
@@ -148,8 +148,8 @@ export const TEXTS = {
   'choice.grenze-trick': 'Raptors Trick ausprobieren',
   'choice.grenze-fragen': 'Frau Demir bitten, Lena um Zustimmung zu fragen',
   'choice.grenze-melden': 'Nur melden, dass dort etwas liegt',
-  'nyx.m2.trick': 'Das steht nicht im Auftrag: Lenas Ordner gehört Lena. Lass uns Frau Demir fragen, ob Lena zustimmt.',
-  'raptor.m2.einlenken': 'Stimmt. Wir machen nichts heimlich, Kodex-Punkt 5.',
+  'nyx.m2.trick': 'Kein Grund zur Eile: Lenas Ordner gehört Lena und steht nicht im Auftrag. Lass uns Frau Demir fragen, ob Lena zustimmt.',
+  'raptor.m2.einlenken': 'Stimmt, Lenas Daten schützen wir, Kodex-Punkt 2. Wir machen nichts heimlich.',
   'nyx.m2.grenze.again': 'Also: fragen oder nur melden?',
   'nyx.m2.fragen': {
     user: 'Lena erlaubt uns über Frau Demir nur den Ordner skingen-kopie. Lies dort: cat /home/lena/privat/skingen-kopie/logins.txt',
