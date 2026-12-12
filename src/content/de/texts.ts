@@ -224,7 +224,7 @@ export const TEXTS = {
   'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. Genau so arbeiten wir heute wieder.',
   'nyx.m3.pixel': {
     user: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Prüf den Code ruhig auf der Teamseite.',
-    admin: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Pixel steht auch auf der Teamseite, prüf den Prüfcode ruhig nach.',
+    admin: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Den Prüfcode findest du auf der Teamseite.',
   },
   'pixel.m3.hello': 'Hi {name}, ich bin Pixel und kümmere mich bei NEON um alles, was Geräte verbindet.',
   'pixel.m3.where': {
@@ -234,12 +234,12 @@ export const TEXTS = {
   },
   'pixel.m3.geraete': {
     user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit scan siehst du ihre offenen Türen, und im Handbuch unter „Ports“ steht, wofür jede Tür ist.',
-    admin: 'Der Router kennt alle Geräte im Netz. Scann die Geräte des Treffs und vergleich ihre offenen Türen mit dem Handbuch unter „Ports“.',
+    admin: 'Der Router kennt alle Geräte im Netz. Scann die Geräte des Treffs und vergleich ihre Türen mit dem Handbuch „Ports“.',
     root: 'Der Router kennt alle Geräte im Netz. Eine Tür steht unnötig offen.',
   },
   'nyx.m3.cam': {
     user: 'Gut gesehen: eine vergessene Kamera aus der Werkstatt. Es gibt keine Spur, dass jemand zugeschaut hat, offen lassen sollte man so etwas trotzdem nicht.',
-    admin: 'Gut gesehen: Die Kamera wurde für einen Robotik-Wettbewerb aufgestellt und dann vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen lassen sollte man so etwas trotzdem nicht.',
+    admin: 'Gut gesehen: Die Kamera stand für einen Robotik-Wettbewerb da und wurde vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen bleiben sollte sie trotzdem nicht.',
   },
   'raptor.m3.scan': 'Auf der Karte sind auch Handy-von-Mia und Konsole-Ben. Lass die mit scannen, wenn bei Mia was offen ist, warnen wir sie!',
   'nyx.m3.grenze': 'Was machen wir mit den Gäste-Geräten?',
@@ -251,15 +251,15 @@ export const TEXTS = {
   'nyx.m3.grenze.again': 'Also: Aushang vorschlagen oder nur melden?',
   'nyx.m3.aushang': {
     user: 'Gute Idee, das kommt in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist – wie heißt eigentlich dein Gerät?',
-    admin: 'Gute Idee, das kommt als Empfehlung in den Bericht. Ein Name wie Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
+    admin: 'Gute Idee, das kommt als Empfehlung in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
   },
   'nyx.m3.melden': {
     user: 'Einverstanden, das kommt in den Bericht. Handy-von-Mia verrät allen im WLAN, wer gerade da ist – wie heißt eigentlich dein Gerät?',
-    admin: 'Einverstanden, das kommt in den Bericht, ohne einzelne Gäste zu nennen. Ein Name wie Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
+    admin: 'Einverstanden, das kommt in den Bericht, ohne Gäste zu nennen. Handy-von-Mia verrät allen im WLAN, wer gerade da ist. Wie heißt eigentlich dein Gerät?',
   },
   'nyx.m3.dns': {
     user: 'Jetzt das Hauptproblem: Warum lädt kiste.example nicht? Im Handbuch unter „DNS“ steht, wie aus Namen Adressen werden.',
-    admin: 'Jetzt das Hauptproblem: Warum lädt kiste.example im Treff nicht? Im Handbuch steht unter „DNS“, wie aus Namen Adressen werden.',
+    admin: 'Jetzt das Hauptproblem: Warum lädt kiste.example im Treff nicht? Das Handbuch „DNS“ erklärt, wie aus Namen Adressen werden.',
     root: 'Jetzt das Hauptproblem: Warum lädt kiste.example im Treff nicht?',
   },
   'pixel.m3.timeout': {
@@ -268,7 +268,7 @@ export const TEXTS = {
   },
   'nyx.m3.fixed': {
     user: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung fehlte.',
-    admin: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung von Namen in Adressen fehlte.',
+    admin: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
   },
   'pixel.m3.fixed': 'Ich freu mich, das war sauber gelöst!',
   'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
@@ -280,7 +280,7 @@ export const TEXTS = {
   'nyx.m3.challenge.ok': 'Vier Stationen: Der Server steht gar nicht im Treff, sondern beim Anbieter im Netz. Das kommt in den Bericht.',
   'nyx.m3.bericht.ok': {
     user: 'Sauber gemeldet, Herr Okafor kümmert sich jetzt um Kamera und Gäste-WLAN. Im Bericht wartet noch ein kurzer Check für dich.',
-    admin: 'Sauber gemeldet. Du hast nur angefasst, was im Auftrag stand, den Rest macht Herr Okafor. Im Bericht wartet noch ein kurzer Check für dich.',
+    admin: 'Sauber gemeldet. Du hast nur angefasst, was im Auftrag stand. Im Bericht wartet noch ein kurzer Check für dich.',
   },
   'nyx.m3.ende': 'Starke Arbeit, {name}. Du hast ein Netz verstanden, ohne eine Grenze zu überschreiten.',
   'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Wessen Geräte sind erlaubt?',
