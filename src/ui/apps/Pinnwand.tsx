@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { CLUES } from '../../content/de/clues';
 import { useT } from '../useT';
@@ -18,6 +18,13 @@ export function PinnwandApp() {
   const candidate = tokens.map((x) => x.text).join('');
   const attempts = state.attempts;
   const last = attempts[attempts.length - 1];
+
+  const builderRef = useRef<HTMLDivElement>(null);
+  const removeToken = (key: number) => {
+    setTokens((ts) => ts.filter((x) => x.key !== key));
+    // Das ×-Knöpfchen verschwindet: Fokus auf den Baukasten, nicht auf <body>.
+    builderRef.current?.focus();
+  };
 
   const add = (text: string) => {
     if (!text) return;
@@ -56,6 +63,8 @@ export function PinnwandApp() {
         <h3>Baukasten</h3>
         <div
           className="builder"
+          ref={builderRef}
+          tabIndex={-1}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -69,7 +78,7 @@ export function PinnwandApp() {
               <button
                 className="token-remove"
                 aria-label={`${tok.text} entfernen`}
-                onClick={() => setTokens((ts) => ts.filter((x) => x.key !== tok.key))}
+                onClick={() => removeToken(tok.key)}
               >
                 ×
               </button>
@@ -90,7 +99,7 @@ export function PinnwandApp() {
             Hinzufügen
           </button>
         </form>
-        <p>
+        <p role="status">
           Dein Versuch: <strong className="mono">{candidate || '–'}</strong>
         </p>
         {last && !solved && (
@@ -106,7 +115,10 @@ export function PinnwandApp() {
           >
             Am Login ausprobieren
           </button>
-          <button className="btn" disabled={tokens.length === 0} onClick={() => setTokens([])}>
+          <button className="btn" disabled={tokens.length === 0} onClick={() => {
+              setTokens([]);
+              builderRef.current?.focus();
+            }}>
             Leeren
           </button>
         </div>

@@ -68,7 +68,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
   padding: 0.45rem 0.9rem;
   cursor: pointer;
 }
-.btn:hover:not(:disabled) { border-color: var(--c-cyan); }
+.btn:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--c-cyan); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn.primary { background: var(--c-cyan); color: var(--c-onAccent); border-color: var(--c-cyan); font-weight: 600; }
 .btn.danger { border-color: var(--c-danger); color: var(--c-danger); }
@@ -118,6 +118,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 /* ── Spiel ── */
 .game { position: relative; min-height: 100vh; overflow: hidden; }
 .game:focus, .start:focus, .setup:focus, .window:focus, .hint-panel:focus, .modal:focus, #root:focus { outline: none; }
+/* Nach dem Skip-Link-Sprung ist der Fokus sichtbar (Tastatur), bei Maus/Programmfokus nicht. */
+.game:focus-visible, .window:focus-visible, .phone-screen:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
 .settings-btn { position: fixed; top: 0.6rem; right: 0.8rem; z-index: 900; font-size: 1.4rem; background: var(--c-panel); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 50%; width: 2.6rem; height: 2.6rem; cursor: pointer; }
 .tip { position: fixed; top: 0.6rem; left: 50%; transform: translateX(-50%); z-index: 800; display: flex; gap: 0.75rem; align-items: center; background: var(--c-panel2); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.5rem 0.9rem; max-width: 36rem; }
 .scene-phone .tip { left: 0.8rem; transform: none; flex-direction: column; align-items: flex-start; max-width: 17rem; }
@@ -129,7 +131,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .phone { width: 24rem; height: min(46rem, 92vh); border: 3px solid var(--c-border); border-radius: 2.2rem; background: var(--c-bg); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--glow); position: relative; }
 .phone-status { display: flex; justify-content: space-between; padding: 0.5rem 1.2rem; font-size: 0.8rem; color: var(--c-muted); }
 .phone-screen { flex: 1; overflow: auto; display: flex; flex-direction: column; }
-.phone-screen:focus { outline: none; }
+.phone-screen:focus:not(:focus-visible) { outline: none; }
 .phone-home { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1.5rem 1rem; }
 .phone-icon { background: none; border: none; color: var(--c-text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; cursor: pointer; padding: 0.5rem; border-radius: var(--radius); }
 .phone-icon:hover { background: var(--c-panel); }
@@ -249,9 +251,9 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .chips { display: flex; gap: 0.4rem; margin-top: 0.4rem; font-family: var(--font); }
 
 /* ── Hilfe ── */
-.hint-area { position: fixed; right: 1rem; bottom: 3.6rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }
+.hint-area { position: fixed; right: 1rem; bottom: 1rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }
 .hint-btn { background: var(--c-warn); color: var(--c-onAccent); border-color: var(--c-warn); font-weight: 700; }
-.hint-panel { background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.hint-panel { max-height: calc(100vh - 8rem); overflow: auto; width: min(24rem, calc(100vw - 2rem)); background: var(--c-panel); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
 .hint-panel ol { padding-left: 1.2rem; }
 .hint-panel li { margin: 0.4rem 0; }
 .hint-panel li.solution { color: var(--c-lime); }
@@ -273,3 +275,22 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .glitch::after { display: none; }
 }
+
+/* ── Tastatur-Hilfen ── */
+.skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 2000; background: var(--c-warn); color: var(--c-onAccent); font-weight: 700; padding: 0.5rem 0.9rem; border-radius: var(--radius); transform: translateY(-300%); }
+.skip-link:focus { transform: none; }
+
+/* Knopfzustände: gesperrt (grau, gestrichelt) und erledigt (lime, mit Häkchen) unterscheiden sich klar vom aktiven Knopf. */
+.btn:disabled, .btn.primary:disabled { opacity: 1; background: var(--c-panel); color: var(--c-muted); border: 1px dashed var(--c-border); font-weight: 400; cursor: not-allowed; }
+.btn.done, .btn.primary.done { background: var(--c-panel); color: var(--c-lime); border: 2px solid var(--c-lime); font-weight: 600; cursor: default; }
+
+/* Tipps am Ziel (S-4/S-7) */
+.tip.anchored { position: fixed; transform: none; max-width: 20rem; }
+.tip.anchored::before { content: ''; position: absolute; top: -0.5rem; left: 1.2rem; width: 0.8rem; height: 0.8rem; background: var(--c-panel2); border-left: 1px solid var(--c-warn); border-top: 1px solid var(--c-warn); transform: rotate(45deg); }
+.tip-target { outline: 3px solid var(--c-warn); outline-offset: 3px; animation: ring 1.8s infinite; }
+.no-effects .tip-target { animation: none !important; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-warn) 60%, transparent); } 50% { box-shadow: 0 0 0 0.6rem transparent; } }
+
+/* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
+.scene-desktop .hint-area { bottom: 0.4rem; }
+.scene-desktop .taskbar { padding-right: 9rem; }

@@ -6,7 +6,7 @@ import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
 
 export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContinue: () => void }) {
-  const { state, act } = useGame();
+  const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
   const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm'>('none');
   const [code, setCode] = useState('');
@@ -36,6 +36,14 @@ export function StartScreen({ onNew, onContinue }: { onNew: () => void; onContin
       </h1>
       <p className="subtitle">Ein Spiel über Computer, Netze – und die Frage, wer du im Netz bist.</p>
       <p className="muted">Ab 10 Jahren. Den Einstieg am besten gemeinsam mit einer erwachsenen Person spielen.</p>
+      {loadRejected && (
+        <div className="tip-box" role="status">
+          <p>Dein letzter Spielstand konnte nicht geladen werden. Wir haben eine Sicherung aufgehoben.</p>
+          <button className="btn small" onClick={() => dismissLoadRejected()}>
+            Verstanden
+          </button>
+        </div>
+      )}
       <nav className="start-menu" aria-label="Hauptmenü">
         {hasSave && (
           <button className="btn primary" onClick={onContinue}>

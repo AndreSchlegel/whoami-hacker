@@ -29,7 +29,11 @@ export function MailApp() {
           <p className="pre">{t(mail.body)}</p>
           {mail.permission && <pre className="permission">{mail.permission}</pre>}
           {mail.action && (
-            <button className="btn primary" disabled={done} onClick={() => emit(`mail.action:${mail.id}`)}>
+            <button
+              className={`btn primary ${done ? 'done' : ''}`}
+              aria-disabled={done}
+              onClick={() => !done && emit(`mail.action:${mail.id}`)}
+            >
               {done ? mail.action.doneLabel : mail.action.label}
             </button>
           )}
