@@ -61,3 +61,7 @@ Bei jedem Push auf `main` baut ein GitHub-Actions-Workflow (`.github/workflows/d
 ## Mitarbeit
 
 Wie die Rollen (Orchestrator, Developer, Reviews) zusammenarbeiten, steht in [docs/ARBEITSWEISE.md](docs/ARBEITSWEISE.md).
+
+## Lizenz
+
+[MIT](LICENSE). Code und Spielinhalte dürfen frei genutzt, verändert und weitergegeben werden, solange der Lizenzhinweis erhalten bleibt.

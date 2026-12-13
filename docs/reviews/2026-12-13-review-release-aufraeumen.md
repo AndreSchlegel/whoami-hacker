@@ -19,3 +19,7 @@
 ## Prüfung
 
 1767 Tests grün, `tsc -b` und Build grün. Keine UI-Änderung, daher kein Browser-Check.
+
+## Nachtrag
+
+Impressum und Datenschutzerklärung entfallen (ENTSCHEIDUNGEN V1). Lizenz: MIT. Damit sind auch D1 in `2026-12-12-didaktik.md` und M7 in `2026-12-12-uebersicht.md` erledigt.
