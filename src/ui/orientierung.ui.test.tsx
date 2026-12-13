@@ -997,31 +997,31 @@ describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
   const all = playAll();
   const m3 = all.find((s) => beatOf(s) === 'm3-orientieren') ?? all.find((s) => beatOf(s)?.startsWith('m3-') && beatOf(s) !== 'm3-post')!;
   const mixed = (seen = 3): GameState => ({ ...m3, clues: ['kruemel', 'skingen-pro', 'gemeinsam'], cluesSeen: seen });
-  const group = (name: RegExp) => screen.getByText(name, { selector: '.mission-group-title' }).closest('details')!;
+  const group = (name: RegExp) => screen.getByRole('heading', { name }).closest('.mission-group') as HTMLElement;
+  const isOpen = (g: HTMLElement) => g.querySelector('.mission-group-toggle')!.getAttribute('aria-expanded') === 'true';
 
   it('M3 zeigt M1 bis M3, nur M3 offen; Überschrift mit Zahl', () => {
     setup(<PinnwandApp />, mixed());
     const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
     expect(titles).toEqual(['Mission 1 (1)', 'Mission 2 (1)', 'Mission 3 (1)']);
-    expect(group(/^Mission 1/).open).toBe(false);
-    expect(group(/^Mission 2/).open).toBe(false);
-    expect(group(/^Mission 3/).open).toBe(true);
+    expect(isOpen(group(/^Mission 1/))).toBe(false);
+    expect(isOpen(group(/^Mission 2/))).toBe(false);
+    expect(isOpen(group(/^Mission 3/))).toBe(true);
   });
 
-  // Enter/Leertaste auf <summary> sind Browser-Verhalten, das jsdom nicht nachbildet: hier per Aktivierung (Klick),
-  // dazu der Nachweis, dass die Überschrift ein fokussierbares natives <summary> ist; Tastatur selbst in 13.2.
-  it('Überschrift (natives summary) klappt auf; nach Schließen und Öffnen wieder Standard; nichts davon gespeichert', async () => {
+  it('Enter auf dem Knopf in der Überschrift klappt auf; nach Schließen und Öffnen wieder Standard; nichts gespeichert', async () => {
     const { user, unmount } = setup(<PinnwandApp />, mixed());
-    const summary = group(/^Mission 1/).querySelector('summary')!;
-    expect(summary.parentElement!.tagName).toBe('DETAILS');
-    await user.click(summary);
-    await waitFor(() => expect(group(/^Mission 1/).open).toBe(true));
+    const toggle = within(screen.getByRole('heading', { name: /^Mission 1/, level: 4 })).getByRole('button', { expanded: false });
+    expect(group(/^Mission 1/).querySelector('.mission-group-body')).toHaveAttribute('hidden');
+    toggle.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(isOpen(group(/^Mission 1/))).toBe(true));
     const stored = JSON.stringify({ ...localStorage });
     expect(stored).not.toMatch(/openGroups|mission-group|"open"/);
     unmount();
     setup(<PinnwandApp />, mixed());
-    expect(group(/^Mission 1/).open).toBe(false);
-    expect(group(/^Mission 3/).open).toBe(true);
+    expect(isOpen(group(/^Mission 1/))).toBe(false);
+    expect(isOpen(group(/^Mission 3/))).toBe(true);
   });
 
   it('aktuelle Mission ohne Karten: „Noch keine Hinweise“; leere frühere Gruppen fehlen', () => {
@@ -1074,8 +1074,8 @@ describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
       </>,
       { ...m3, clues: ['kruemel', 'skingen-pro'], cluesSeen: 1 },
     );
-    expect(group(/^Mission 2/).open).toBe(false);
-    expect(screen.getByText(/^Mission 2 \(1\)/, { selector: '.mission-group-title' })).toHaveTextContent('Mission 2 (1) · Neu');
+    expect(isOpen(group(/^Mission 2/))).toBe(false);
+    expect(screen.getByRole('heading', { name: /^Mission 2 \(1\)/ })).toHaveTextContent('Mission 2 (1) · Neu');
     expect(live!.cluesSeen).toBe(1);
   });
 

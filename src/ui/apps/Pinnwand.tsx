@@ -36,18 +36,21 @@ export function PinnwandApp() {
     mission,
     items: state.clues.flatMap((id, index) => (Object.hasOwn(CLUES, id) && CLUES[id].mission === mission.id ? [{ id, index, c: CLUES[id] }] : [])),
   })).filter((g) => g.items.length > 0 || g.mission.id === current.id);
-  const [openGroups, setOpenGroups] = useState<Partial<Record<string, boolean>>>(() => ({ [current.id]: true }));
+  const [openGroups, setOpenGroups] = useState<Partial<Record<string, boolean>>>({});
+  // Offen: eigene Wahl, sonst Standard (aktuelle Mission). So gilt auch nach einem Missionswechsel bei offenem
+  // Fenster die neue Mission als offen (Review Kann 3).
+  const isOpen = (mission: string) => openGroups[mission] ?? mission === current.id;
 
   // Gesehen = Pinnwand vorn, Gruppe offen, Karte zur Hälfte sichtbar (gleiche Logik wie im Chat, D13).
   const active = useWindowActive();
   const reduced = useReducedMotion();
   const cardsRef = useRef<HTMLElement>(null);
-  const visibleUpTo = useVisibleUpTo(cardsRef, '.card[data-index]', [state.clues.length, openGroups], false);
+  const visibleUpTo = useVisibleUpTo(cardsRef, '.card[data-index]', [state.clues.length, openGroups, current.id], false);
   let seenNow = state.cluesSeen;
   if (active) {
     while (seenNow < state.clues.length && seenNow < visibleUpTo) {
       const c = Object.hasOwn(CLUES, state.clues[seenNow]) ? CLUES[state.clues[seenNow]] : null;
-      if (c && !openGroups[c.mission]) break;
+      if (c && !isOpen(c.mission)) break;
       seenNow++;
     }
   }
@@ -89,7 +92,7 @@ export function PinnwandApp() {
             title={missionGroupTitle(ui(`mission.${mission.id}.title` as UiKey))}
             count={items.length}
             isNew={items.some(({ index }) => index >= state.cluesSeen)}
-            defaultOpen={mission.id === current.id}
+            defaultOpen={isOpen(mission.id)}
             onToggle={(o) => setOpenGroups((g) => ({ ...g, [mission.id]: o }))}
             level={4}
           >

@@ -30,7 +30,8 @@ function setup(ui: ReactNode, state: GameState) {
   return { user, ...utils };
 }
 const heads = () => [...document.querySelectorAll('.msg-head .msg-from')].map((e) => e.textContent);
-const section = (name: RegExp) => screen.getByRole('heading', { name }).closest('details')!;
+const section = (name: RegExp) => screen.getByRole('heading', { name }).closest('.mission-group') as HTMLElement;
+const isOpen = (g: Element) => g.querySelector('.mission-group-toggle')!.getAttribute('aria-expanded') === 'true';
 
 describe('12.4 Chat-Verlauf', () => {
   it('zwei Nyx-Nachrichten hintereinander → ein Kopf, zwei sr-Namen', () => {
@@ -59,9 +60,12 @@ describe('12.4 Chat-Verlauf', () => {
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(titles.map((t) => t!.replace(/ \(\d+\)$/, ''))).toEqual(['Prolog', 'Mission 1 · Der Test', 'Mission 2 · Unter der Oberfläche', 'Mission 3 · Wege durchs Netz']);
     expect(titles.every((t) => /\(\d+\)$/.test(t!))).toBe(true);
-    expect(section(/^Prolog/).open).toBe(false);
-    expect(section(/^Mission 2/).open).toBe(false);
-    expect(section(/^Mission 3/).open).toBe(true);
+    // Echte Überschriften mit Knopf darin, kein <summary> (Review S5).
+    expect(document.querySelector('details, summary')).toBeNull();
+    expect(within(section(/^Prolog/)).getByRole('heading', { level: 3 }).querySelector('button[aria-expanded][aria-controls]')).not.toBeNull();
+    expect(isOpen(section(/^Prolog/))).toBe(false);
+    expect(isOpen(section(/^Mission 2/))).toBe(false);
+    expect(isOpen(section(/^Mission 3/))).toBe(true);
   });
 
   it('offene Wahl liegt nie in einem zugeklappten Abschnitt', () => {
@@ -69,7 +73,7 @@ describe('12.4 Chat-Verlauf', () => {
       const open = s.messages.some((m) => m.conv === 'nyx' && m.choices && !s.chosen[m.id]);
       if (!open) continue;
       const { unmount } = setup(<ConvView conv="nyx" />, s);
-      for (const b of document.querySelectorAll('.choices')) expect(b.closest('details')!.open, beatOf(s)).toBe(true);
+      for (const b of document.querySelectorAll('.choices')) expect(isOpen(b.closest('.mission-group')!), beatOf(s)).toBe(true);
       unmount();
     }
   });

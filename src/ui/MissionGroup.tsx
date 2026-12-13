@@ -1,11 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { ui } from '../logic/text';
 
 /**
- * Aufklappbare Gruppe je Mission (clue-board D18, chat-presentation D19): natives `<details>`/`<summary>`, damit
- * Tastatur (Enter/Leertaste) und der Zustand für Screenreader ohne eigene Logik funktionieren. Überschrift
- * „Mission 2 (4)“, mit Neuem „Mission 2 (4) · Neu“. Der Zuklapp-Zustand lebt nur hier, er wird nicht gespeichert:
- * Beim Öffnen der App gilt wieder `defaultOpen`.
+ * Aufklappbare Gruppe je Mission (clue-board D18, chat-presentation D19) nach dem Accordion-Muster der WAI-ARIA APG:
+ * echte Überschrift `<h3>`/`<h4>` mit einem Knopf darin (`aria-expanded`, `aria-controls`), Inhalt mit `hidden`.
+ * Review S5: Eine Überschrift im `<summary>` lesen VoiceOver und Teile von JAWS nicht als Überschrift (Kinder des
+ * Disclosure-Knopfs sind präsentational); so bleibt die Überschriften-Navigation verlässlich, Enter/Leertaste kommen
+ * vom nativen Knopf. Überschrift „Mission 2 (4)“, mit Neuem „Mission 2 (4) · Neu“. Der Zuklapp-Zustand lebt nur
+ * hier, er wird nicht gespeichert: Beim Öffnen der App gilt wieder `defaultOpen`.
  */
 export function MissionGroup({
   title,
@@ -28,19 +30,21 @@ export function MissionGroup({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
   const H = level === 3 ? 'h3' : 'h4';
   return (
-    <details
-      className={`mission-group ${className}`}
-      open={open}
-      onToggle={(e) => {
-        const now = e.currentTarget.open;
-        setOpen(now);
-        onToggle?.(now);
-      }}
-    >
-      <summary>
-        <H className="mission-group-title">
+    <section className={`mission-group ${className}`} data-open={open || undefined}>
+      <H className="mission-group-title">
+        <button
+          type="button"
+          className="mission-group-toggle"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => {
+            setOpen(!open);
+            onToggle?.(!open);
+          }}
+        >
           {title}
           {count !== undefined && ` (${count})`}
           {isNew && (
@@ -49,10 +53,12 @@ export function MissionGroup({
               <span className="badge">{ui('common.newBig')}</span>
             </>
           )}
-        </H>
-      </summary>
-      {children}
-    </details>
+        </button>
+      </H>
+      <div id={id} className="mission-group-body" hidden={!open}>
+        {children}
+      </div>
+    </section>
   );
 }
 

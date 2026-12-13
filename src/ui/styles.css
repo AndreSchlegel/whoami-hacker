@@ -650,14 +650,13 @@ a.btn { display: inline-block; text-decoration: none; }
 .mail-head dd { margin: 0; }
 .mail-view h4 { margin: 0.8rem 0 0.2rem; font-size: 1em; }
 
-/* Gruppen je Mission (Pinnwand D18, Chat D19): natives details/summary mit sichtbarem Pfeil. */
+/* Gruppen je Mission (Pinnwand D18, Chat D19): Überschrift mit Knopf (Accordion-Muster), sichtbarer Pfeil. */
 .mission-group { margin: 0.4rem 0; }
-.mission-group > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.4rem; }
-.mission-group > summary::-webkit-details-marker { display: none; }
-.mission-group > summary::before { content: '▸'; color: var(--c-muted); }
-.mission-group[open] > summary::before { content: '▾'; }
-.mission-group-title { display: inline; margin: 0.3rem 0; font-size: 1em; }
-.mission-group > summary:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+.mission-group-title { margin: 0.3rem 0; font-size: 1em; }
+.mission-group-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--c-text); }
+.mission-group-toggle::before { content: '▸'; color: var(--c-muted); }
+.mission-group-toggle[aria-expanded='true']::before { content: '▾'; }
+.mission-group-toggle:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
 
 /* Lesbarer Chat (chat-presentation, design.md D19): Köpfe je Folge, Avatare, Spielzeit, Abschnitte je Mission. */
 .avatar { width: 1.5rem; height: 1.5rem; flex: none; }
@@ -665,7 +664,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .msg-head.me { justify-content: flex-end; }
 .msg-head .msg-from { margin: 0; font-weight: 700; }
 .time-sep { text-align: center; color: var(--c-muted); font-size: 0.85em; margin: 0.8rem 0 0.2rem; }
-.chat-section > summary { position: sticky; top: 0; background: var(--c-panel); z-index: 1; padding: 0.15rem 0; }
+.chat-section > .mission-group-title { position: sticky; top: 0; background: var(--c-panel); z-index: 1; padding: 0.15rem 0; }
 .people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .people-row .person { display: inline-flex; align-items: center; gap: 0.25rem; }
 .profile-card .row { align-items: center; gap: 0.6rem; }
