@@ -37,7 +37,7 @@ export const terminal: EncyclopediaArticle = {
       id: 'hilfe',
       title: 'Hilfe im Terminal',
       keywords: ['help', 'man', 'Hilfe', 'manual', 'clear'],
-      text: 'Niemand kennt alle Befehle auswendig, auch Profis nicht. Darum hat das Terminal eine eingebaute Hilfe. Ein Befehl wie help listet auf, was es gibt. Zu vielen Befehlen gibt es außerdem eine Anleitung, die man mit man aufruft. Das ist kurz für „manual“, also Handbuch. Dort stehen Zweck, Beispiele und alle Zusatzangaben. Wird die Ausgabe zu voll, leert clear das Fenster. Die eingegebenen Befehle bleiben dabei im Verlauf, mit der Pfeiltaste nach oben holt man sie zurück.',
+      text: 'Niemand kennt alle Befehle auswendig, auch Profis nicht. Darum hat das Terminal eine eingebaute Hilfe. Ein Befehl wie help listet auf, was es gibt. Zu vielen Befehlen gibt es außerdem eine Anleitung, die man mit man aufruft. Das ist kurz für „manual“, also Handbuch. Dort stehen Zweck, Beispiele und alle Optionen eines Befehls. Wird die Ausgabe zu voll, leert clear das Fenster. Die eingegebenen Befehle bleiben dabei im Verlauf, mit der Pfeiltaste nach oben holt man sie zurück.',
     },
     {
       id: 'suchen-verketten',

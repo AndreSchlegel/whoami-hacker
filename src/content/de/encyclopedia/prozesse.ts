@@ -53,7 +53,7 @@ export const prozesse: EncyclopediaArticle = {
       id: 'prozesse-beenden',
       title: 'Prozesse ansehen und beenden',
       keywords: ['Prozess beenden', 'beenden', 'PID', 'Prozessliste'],
-      text: 'Welche Prozesse laufen, zeigt unter Windows der Task-Manager, unter macOS die Aktivitätsanzeige. Im Terminal gibt es dafür einen Befehl, der eine Liste mit Nummer, Name und Rechenlast ausgibt. Mit der Nummer, der PID, kann man einen Prozess gezielt beenden. Beenden ist aber nicht löschen: Das Programm liegt weiter auf dem Rechner. Wichtige Systemprozesse beendet man nie, sonst stürzt das Gerät vielleicht ab. Auch ungespeicherte Arbeit kann verloren gehen. Fachleute prüfen deshalb erst Name und Pfad, dann handeln sie.',
+      text: 'Welche Prozesse laufen, zeigt unter Windows der Task-Manager, unter macOS die Aktivitätsanzeige. Im Terminal gibt es dafür einen Befehl, der eine Liste mit Nummer, Name und Rechenlast ausgibt. Jeder Prozess hat eine eigene Nummer, die PID. Mit ihr kann man ihn gezielt beenden. Beenden ist aber nicht löschen: Das Programm liegt weiter auf dem Rechner. Wichtige Systemprozesse beendet man nie, sonst stürzt das Gerät vielleicht ab. Auch ungespeicherte Arbeit kann verloren gehen. Fachleute prüfen deshalb erst Name und Speicherort des Programms, dann handeln sie.',
     },
   ],
 };

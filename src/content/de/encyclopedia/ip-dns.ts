@@ -39,19 +39,27 @@ export const ipDns: EncyclopediaArticle = {
       audience: 'jugendliche',
       checkedAt: '2026-12-12',
     },
+    {
+      // add-lexikon-verweise 4.5: am 2026-12-13 erreichbar (HTTP 200) geprüft; im Dev-Bericht zur Prüfung markiert.
+      url: 'https://de.wikipedia.org/wiki/Ping_(Datenübertragung)',
+      label: 'Ping (Datenübertragung)',
+      source: 'Wikipedia',
+      audience: 'jugendliche',
+      checkedAt: '2026-12-13',
+    },
   ],
   terms: [
     {
       id: 'ping',
       title: 'Ping',
       keywords: ['Ping', 'Echo', 'ICMP', 'erreichbar', 'Millisekunden'],
-      text: 'Ping schickt ein kleines Echo-Paket (ICMP) an ein Gerät und wartet auf die Antwort. Kommt sie zurück, ist das Gerät erreichbar. Ping misst dabei die Zeit in Millisekunden, also Tausendstel Sekunden. Kleine Werte heißen: Die Verbindung ist schnell. Bleibt die Antwort aus, ist das Gerät nicht immer aus. Manche Geräte antworten absichtlich nicht, oder eine Firewall blockt das Echo. Fachleute pingen nur eigene Geräte oder Geräte, für die sie einen Auftrag haben. Viele Pings auf einmal können ein Gerät stören, das ist kein Spaß.',
+      text: 'Ping schickt ein kleines Echo-Paket (ICMP) an ein Gerät und wartet auf die Antwort. Kommt sie zurück, ist das Gerät erreichbar. Ping misst dabei die Zeit in Millisekunden, also Tausendstel Sekunden. Kleine Werte heißen: Die Verbindung ist schnell. Bleibt die Antwort aus, ist das Gerät nicht immer aus. Manche Geräte antworten absichtlich nicht, oder eine Firewall blockiert das Echo. Fachleute pingen nur eigene Geräte oder Geräte, für die sie einen Auftrag haben. Viele Pings auf einmal können ein Gerät stören. Das ist kein Spaß und kann strafbar sein.',
     },
     {
       id: 'traceroute',
       title: 'Traceroute',
       keywords: ['Traceroute', 'Stationen', 'Lebensdauer', 'Weg eines Pakets'],
-      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie ein Brief über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete mit einer kurzen Lebensdauer los: erst 1, dann 2, dann 3. Jeder Router zieht eins ab. Ist nichts mehr übrig, meldet sich der Router zurück. So erfährt man Station für Station, wer auf dem Weg liegt und wie lange jede Etappe dauert. Fachleute finden damit heraus, wo eine Verbindung hängt.',
+      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie ein Brief über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete los, die nur 1 Station weit kommen dürfen, dann 2, dann 3. Jeder Router zieht von dieser Zahl eins ab. Ist sie null, wirft er das Paket weg und meldet sich zurück. So erfährt man Station für Station, wer auf dem Weg liegt und wie lange jede Etappe dauert. Fachleute finden damit heraus, wo eine Verbindung hängt.',
     },
     {
       id: 'nslookup',
@@ -63,7 +71,7 @@ export const ipDns: EncyclopediaArticle = {
       id: 'eigene-adresse',
       title: 'Eigene Adresse und Gateway',
       keywords: ['ipconfig', 'ifconfig', 'Gateway', 'eigene IP-Adresse', 'Standardgateway'],
-      text: 'Jedes Gerät kann dir sagen, welche IP-Adresse es im Netz hat. Unter Windows heißt der Befehl dafür ipconfig, unter Linux und macOS ip oder ifconfig. Die Ausgabe nennt meist drei Dinge: die eigene Adresse, das Netz und das Gateway. Das Gateway ist der Router, also die Tür nach draußen. Alles, was nicht im eigenen Netz liegt, schickt das Gerät dorthin. Adressen, die mit 192.168. oder 10. beginnen, sind privat und gelten nur im eigenen Netz. Im Internet sieht man stattdessen die Adresse des Routers.',
+      text: 'Jedes Gerät kann dir sagen, welche IP-Adresse es im Netz hat. Unter Windows heißt der Befehl dafür ipconfig, unter Linux und macOS ip oder ifconfig. Die Ausgabe nennt meist drei Dinge: die eigene Adresse, die Adressen des eigenen Netzes und das Gateway. Das Gateway ist der Router, also die Tür nach draußen. Alles, was nicht im eigenen Netz liegt, schickt das Gerät dorthin. Adressen, die mit 192.168. oder 10. beginnen, sind privat und gelten nur im eigenen Netz. Im Internet tauchen alle Geräte eines Hauses mit der öffentlichen Adresse des Routers auf.',
     },
   ],
 };

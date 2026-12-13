@@ -25,12 +25,12 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 ## 4. Lexikon-Inhalte: 16 Begriffe
 
-- [ ] 4.1 Netz-Begriffe in `ip-dns.ts` (`ping`, `traceroute`, `nslookup`, `eigene-adresse`), `ports-dienste.ts` (`portscan`), `wlan-heimnetz.ts` (`router-verwaltung`) nach den Leitlinien in design.md (Inhaltsprüfung): was, wie technisch, wozu, Grenze; Rechtsrahmen bei Portscan/Router/Ping; nur reservierte Adressen. Den bisherigen ping/traceroute-Absatz aus `deep` in die Begriffe verschieben. Prüfen: Spec-Szenarien „Was macht ein Ping?“, „Portscan mit Rechtshinweis“ als Inhaltstests.
-- [ ] 4.2 System-Begriffe in `dateien-ordner.ts` (`ordner-ansehen`, `versteckte-dateien`), `prozesse.ts` (`prozesse-beenden`), `terminal.ts` (`hilfe`, `suchen-verketten`), `betriebssystem.ts` (`autostart`), ohne die Token `kill`, `ls -a`, `ps | grep`. Prüfen: Spoiler-Test über alle Begriffe grün.
-- [ ] 4.3 Krypto-Begriffe in `verschluesselung.ts` (`caesar`, `haeufigkeitsanalyse`, `entschluesseln`) und `hashes-pruefsummen.ts` (`pruefsumme-vergleichen`); Caesar- und Kerckhoffs-Sätze aus `deep` verschieben statt doppeln. Prüfen: Test „kein Satz eines Begriffs steht in short/deep desselben Artikels“, Kurzerklärungen weiter 80–150 Wörter.
-- [ ] 4.4 Test-Erweiterungen in `encyclopedia.test.ts`: 16 Pflichtbegriffe vorhanden, je 50–100 Wörter, Spoiler-Token und Lösungsadressen (`KISTE_SOLUTION_MARKERS`, `UEBERGABE_SOLUTION_MARKERS`) in keinem Begriff, keine Aufrufe echter Werkzeuge (Wortliste aus `BLOCKED` in `terminal.ts`).
-- [ ] 4.5 Link „Ping (Datenübertragung)“ (de.wikipedia.org, Zielgruppe jugendliche) in `ip-dns.ts` nach manueller Prüfung mit `checkedAt` ergänzen. Prüfen: `links.test.ts` grün, höchstens vier Links.
-- [ ] 4.6 Lektorat (Sonnet-Subagent) über alle 16 Begriffe: Lesbarkeit für 10-Jährige, kurze Sätze, Gendern mit Doppelpunkt; Befunde einarbeiten. Prüfen: Bericht in `docs/reviews/`.
+- [x] 4.1 Netz-Begriffe in `ip-dns.ts` (`ping`, `traceroute`, `nslookup`, `eigene-adresse`), `ports-dienste.ts` (`portscan`), `wlan-heimnetz.ts` (`router-verwaltung`) nach den Leitlinien in design.md (Inhaltsprüfung): was, wie technisch, wozu, Grenze; Rechtsrahmen bei Portscan/Router/Ping; nur reservierte Adressen. Den bisherigen ping/traceroute-Absatz aus `deep` in die Begriffe verschieben. Prüfen: Spec-Szenarien „Was macht ein Ping?“, „Portscan mit Rechtshinweis“ als Inhaltstests.
+- [x] 4.2 System-Begriffe in `dateien-ordner.ts` (`ordner-ansehen`, `versteckte-dateien`), `prozesse.ts` (`prozesse-beenden`), `terminal.ts` (`hilfe`, `suchen-verketten`), `betriebssystem.ts` (`autostart`), ohne die Token `kill`, `ls -a`, `ps | grep`. Prüfen: Spoiler-Test über alle Begriffe grün.
+- [x] 4.3 Krypto-Begriffe in `verschluesselung.ts` (`caesar`, `haeufigkeitsanalyse`, `entschluesseln`) und `hashes-pruefsummen.ts` (`pruefsumme-vergleichen`); Caesar- und Kerckhoffs-Sätze aus `deep` verschieben statt doppeln. Prüfen: Test „kein Satz eines Begriffs steht in short/deep desselben Artikels“, Kurzerklärungen weiter 80–150 Wörter.
+- [x] 4.4 Test-Erweiterungen in `encyclopedia.test.ts`: 16 Pflichtbegriffe vorhanden, je 50–100 Wörter, Spoiler-Token und Lösungsadressen (`KISTE_SOLUTION_MARKERS`, `UEBERGABE_SOLUTION_MARKERS`) in keinem Begriff, keine Aufrufe echter Werkzeuge (Wortliste aus `BLOCKED` in `terminal.ts`).
+- [x] 4.5 Link „Ping (Datenübertragung)“ (de.wikipedia.org, Zielgruppe jugendliche) in `ip-dns.ts` nach manueller Prüfung mit `checkedAt` ergänzen. Prüfen: `links.test.ts` grün, höchstens vier Links.
+- [x] 4.6 Lektorat (Sonnet-Subagent) über alle 16 Begriffe: Lesbarkeit für 10-Jährige, kurze Sätze, Gendern mit Doppelpunkt; Befunde einarbeiten. Prüfen: Bericht in `docs/reviews/`.
 
 ## 5. Verweise in Spieltexten
 

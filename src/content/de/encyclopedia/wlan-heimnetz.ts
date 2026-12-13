@@ -37,7 +37,7 @@ export const wlanHeimnetz: EncyclopediaArticle = {
       id: 'router-verwaltung',
       title: 'Router-Verwaltung',
       keywords: ['Router', 'Router-Einstellungen', 'Geräteliste', 'Verwaltungsseite'],
-      text: 'Jeder Router hat eine Verwaltungsseite, die man im Browser öffnet. Dort stehen die Einstellungen: der Name des WLANs, das WLAN-Passwort, das Gastnetz und der DNS-Server. Außerdem zeigt die Seite eine Liste aller Geräte, die gerade verbunden sind. Geschützt ist sie mit einem eigenen Passwort. Ändern darf dort nur, wer sich um das Netz kümmert, zu Hause meist eine erwachsene Person. Fachleute öffnen nur eigene Router oder solche, für die sie einen Auftrag haben. Fremde Router zu öffnen oder ihr Passwort zu raten ist verboten (§ 202a StGB).',
+      text: 'Jeder Router hat eine Verwaltungsseite, die man im Browser öffnet. Dort stehen die Einstellungen: der Name des WLANs, das WLAN-Passwort, ein Gastnetz für Besuch und der DNS-Server. Außerdem zeigt die Seite eine Liste aller Geräte, die gerade verbunden sind. Geschützt ist sie mit einem eigenen Passwort. Ändern darf dort nur, wer sich um das Netz kümmert, zu Hause meist eine erwachsene Person. Fachleute öffnen nur eigene Router oder solche, für die sie einen Auftrag haben. Sich in einen fremden Router einzuloggen oder sein Passwort zu erraten ist verboten (§ 202a StGB).',
     },
   ],
 };

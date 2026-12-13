@@ -37,7 +37,7 @@ export const portsDienste: EncyclopediaArticle = {
       id: 'portscan',
       title: 'Portscan',
       keywords: ['Portscan', 'scannen', 'Scan', 'offene Ports'],
-      text: 'Ein Portscan klopft der Reihe nach an die Türen eines Geräts und notiert, welche antworten. Für jede Tür gibt es drei mögliche Ergebnisse: offen, zu oder keine Antwort. Offen heißt, dahinter wartet ein Dienst. Fachleute nutzen Portscans, um eigene Geräte zu prüfen und unnötige Türen zu finden. Fremde Geräte scannt man nur mit Erlaubnis oder Auftrag. Ohne Erlaubnis in fremde Geräte einzudringen ist nach § 202a StGB verboten. Werkzeuge dafür zu beschaffen oder weiterzugeben, um so etwas vorzubereiten, ist nach § 202c StGB strafbar.',
+      text: 'Ein Portscan klopft der Reihe nach an die Türen eines Geräts und notiert, welche antworten. Für jede Tür gibt es drei mögliche Ergebnisse: offen, zu oder keine Antwort. Offen heißt, dahinter wartet ein Programm, das Anfragen beantwortet. Fachleute nutzen Portscans, um eigene Geräte zu prüfen und unnötige Türen zu finden. Fremde Geräte scannt man nur mit Erlaubnis oder Auftrag. Ohne Erlaubnis in fremde Geräte einzudringen ist nach § 202a StGB verboten. Auch wer Programme herstellt, besorgt oder weitergibt, um solche Taten vorzubereiten, macht sich nach § 202c StGB strafbar.',
     },
   ],
 };

@@ -4,12 +4,15 @@ import { ENCYCLOPEDIA, ENCYCLOPEDIA_BLOCKS, findArticle, normalize, searchArticl
 import { isAllowedLink } from './links';
 import { findSpoilers, SPOILER_TOKENS, spoilerPattern } from './spoilers';
 import type { EncyclopediaArticle } from './types';
+import { BLOCKED_COMMANDS } from '../../../logic/terminal';
+import { KISTE_SOLUTION_MARKERS } from '../kiste';
+import { UEBERGABE_SOLUTION_MARKERS } from '../uebergabe';
 
 /** Alle Fließtexte eines Artikels (ohne Stichwörter und Linktitel). */
-const prose = (a: EncyclopediaArticle) => [a.title, a.core, a.short, a.deep, ...a.realLife].join('\n');
+const prose = (a: EncyclopediaArticle) => [a.title, a.core, a.short, a.deep, ...a.realLife, ...(a.terms ?? []).flatMap((t) => [t.title, t.text])].join('\n');
 /** Alles, was angezeigt wird. */
 const allText = (a: EncyclopediaArticle) =>
-  [prose(a), ...a.keywords, ...a.links.flatMap((l) => [l.label, l.source, l.url])].join('\n');
+  [prose(a), ...a.keywords, ...(a.terms ?? []).flatMap((t) => t.keywords), ...a.links.flatMap((l) => [l.label, l.source, l.url])].join('\n');
 
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -228,5 +231,93 @@ describe('Lexikon: Pflege (D10)', () => {
 describe('Review: Lexikon „Prozesse“ nennt auch den Chromebook-Weg', () => {
   it('„Im echten Leben“ erwähnt Chromebook mit Suche + Esc', () => {
     expect(findArticle('prozesse')!.realLife.join(' ')).toMatch(/Chromebook.*Suche \+ Esc/);
+  });
+});
+
+/** Pflichtbegriffe aus add-lexikon-verweise (design.md D6, Inhaltsprüfung). */
+const REQUIRED_TERMS = [
+  'ip-dns#ping',
+  'ip-dns#traceroute',
+  'ip-dns#nslookup',
+  'ip-dns#eigene-adresse',
+  'ports-dienste#portscan',
+  'wlan-heimnetz#router-verwaltung',
+  'dateien-ordner#ordner-ansehen',
+  'dateien-ordner#versteckte-dateien',
+  'prozesse#prozesse-beenden',
+  'terminal#hilfe',
+  'terminal#suchen-verketten',
+  'betriebssystem#autostart',
+  'verschluesselung#caesar',
+  'verschluesselung#haeufigkeitsanalyse',
+  'verschluesselung#entschluesseln',
+  'hashes-pruefsummen#pruefsumme-vergleichen',
+];
+const allTerms = ENCYCLOPEDIA.flatMap((a) => (a.terms ?? []).map((t) => ({ a, t, key: `${a.id}#${t.id}` })));
+
+describe('Lexikon: Begriffe (add-lexikon-verweise, 4.1–4.4)', () => {
+  it('alle 16 Pflichtbegriffe sind vorhanden', () => {
+    expect(allTerms.map((x) => x.key).sort()).toEqual([...REQUIRED_TERMS].sort());
+  });
+
+  it.each(REQUIRED_TERMS)('%s: 50–100 Wörter, kein Satz über 20 Wörtern, Titel und Stichwörter', (key) => {
+    const { t } = allTerms.find((x) => x.key === key)!;
+    const n = words(t.text).length;
+    expect(n, key).toBeGreaterThanOrEqual(50);
+    expect(n, key).toBeLessThanOrEqual(100);
+    for (const s of sentences(t.text)) expect(words(s).length, `${key}: ${s}`).toBeLessThanOrEqual(20);
+    expect(t.title.length).toBeGreaterThan(0);
+    expect(t.keywords.length).toBeGreaterThan(0);
+  });
+
+  it('kein Spoiler-Token und keine Lösungsadresse in einem Begriff', () => {
+    const markers = [...KISTE_SOLUTION_MARKERS, ...UEBERGABE_SOLUTION_MARKERS].map((m) => normalize(m));
+    for (const { key, t } of allTerms) {
+      const text = [t.title, t.text, ...t.keywords].join('\n');
+      expect(findSpoilers(text), key).toEqual([]);
+      for (const m of markers) expect(normalize(text).includes(m), `${key}: ${m}`).toBe(false);
+    }
+  });
+
+  it('kein Begriff ruft echte Werkzeuge auf (Wortliste aus dem Terminal)', () => {
+    for (const { key, t } of allTerms) {
+      for (const cmd of BLOCKED_COMMANDS) expect(t.text, `${key}: ${cmd}`).not.toMatch(new RegExp(`(^|[\\s„(])${cmd}(?=[\\s.,;:!?“)]|$)`));
+    }
+  });
+
+  it('nur reservierte Beispieladressen: IPs aus 192.0.2/198.51.100/203.0.113 oder private Präfixe, Namen .example/.test', () => {
+    for (const { key, t } of allTerms) {
+      for (const ip of t.text.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g) ?? []) expect(ip, key).toMatch(/^(192\.0\.2|198\.51\.100|203\.0\.113)\./);
+      for (const host of t.text.match(/\b[a-z0-9-]+\.(?:de|com|org|net|example|test)\b/g) ?? []) expect(host, key).toMatch(/\.(example|test)$/);
+    }
+  });
+
+  it('kein Satz eines Begriffs steht zusätzlich in Kurzfassung oder Vertiefung desselben Artikels', () => {
+    for (const { a, key, t } of allTerms) {
+      for (const s of sentences(t.text)) {
+        expect(a.short.includes(s), `${key}: ${s}`).toBe(false);
+        expect(a.deep.includes(s), `${key}: ${s}`).toBe(false);
+      }
+    }
+  });
+
+  it('Spec „Was macht ein Ping?“: Echo, Antwortzeit, Grenze', () => {
+    const ping = allTerms.find((x) => x.key === 'ip-dns#ping')!.t.text;
+    expect(ping).toMatch(/Echo/);
+    expect(ping).toMatch(/Millisekunden/);
+    expect(ping).toMatch(/eigene Geräte|Auftrag/);
+  });
+
+  it('Spec „Portscan mit Rechtshinweis“: Erlaubnis, § 202a und § 202c', () => {
+    const scan = allTerms.find((x) => x.key === 'ports-dienste#portscan')!.t.text;
+    expect(scan).toContain('Erlaubnis');
+    expect(scan).toContain('§ 202a');
+    expect(scan).toContain('§ 202c');
+    const router = allTerms.find((x) => x.key === 'wlan-heimnetz#router-verwaltung')!.t.text;
+    expect(router).toContain('§ 202a');
+  });
+
+  it('Suche: „ping“ führt zum Begriff, nicht zum ganzen Artikel', () => {
+    expect(searchArticles('ping').map((h) => [h.id, h.termId])).toEqual([['ip-dns', 'ping']]);
   });
 });

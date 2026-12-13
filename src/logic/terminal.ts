@@ -58,6 +58,8 @@ const BLOCKED = new Map<string, UiKey>([
   // Mission 4: Hashes knackt man nicht, und das Spiel hat dafür kein Werkzeug (design.md D11).
   ...['hashcat', 'john'].map((t): [string, UiKey] => [t, 'term.blocked.hash']),
 ]);
+/** Namen echter Werkzeuge, die das Spiel ablehnt (für Inhaltstests: kein Lexikon-Begriff ruft sie auf). */
+export const BLOCKED_COMMANDS: readonly string[] = [...BLOCKED.keys()];
 
 /** Begründungen, die `kill` für geschützte oder harmlose Prozesse nennen darf. */
 const KILL_REASONS: readonly UiKey[] = [

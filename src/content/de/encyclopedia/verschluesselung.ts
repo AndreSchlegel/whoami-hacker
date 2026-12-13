@@ -59,19 +59,19 @@ export const verschluesselung: EncyclopediaArticle = {
       id: 'caesar',
       title: 'Caesar-Verschiebung',
       keywords: ['Caesar', 'Verschiebung', 'Caesar-Verschiebung'],
-      text: 'Bei der Caesar-Verschiebung rückt jeder Buchstabe um gleich viele Stellen im Alphabet weiter. Bei einer Verschiebung um 3 wird aus A ein D und aus B ein E. Am Ende fängt das Alphabet von vorn an: Aus X wird A. Der Schlüssel ist nur diese eine Zahl. Bei der Caesar-Verschlüsselung gibt es nur 25 mögliche Verschiebungen – man probiert sie einfach alle aus. Deshalb ist das Verfahren heute ein Spiel und kein Schutz.',
+      text: 'Bei der Caesar-Verschiebung rückt jeder Buchstabe um gleich viele Stellen im Alphabet weiter. Bei einer Verschiebung um 3 wird aus A ein D und aus B ein E. Am Ende fängt das Alphabet von vorn an: Aus X wird A. Der Schlüssel ist nur diese eine Zahl. Dabei gibt es nur 25 sinnvolle Verschiebungen. Man probiert sie einfach alle aus. Deshalb ist das Verfahren heute ein Spiel und kein Schutz.',
     },
     {
       id: 'haeufigkeitsanalyse',
       title: 'Häufigkeitsanalyse',
       keywords: ['Häufigkeit', 'Häufigkeitsanalyse', 'Buchstaben zählen'],
-      text: 'Ohne Schlüssel hilft Zählen, denn die Häufigkeit der Buchstaben verrät viel: Im Deutschen ist E der häufigste Buchstabe. Danach folgen meist N, I, S und R. Man zählt also im Geheimtext, welches Zeichen am öftesten vorkommt. Steht dort zum Beispiel H vorn, steht H vermutlich für E. Von E bis H sind es drei Stellen, also probiert man diese Verschiebung zuerst. Bei langen Texten klappt das gut, bei sehr kurzen weniger.',
+      text: 'Ohne Schlüssel hilft Zählen, denn die Häufigkeit der Buchstaben verrät viel: Im Deutschen ist E der häufigste Buchstabe. Danach folgen meist N, I, S und R. Man zählt deshalb im Geheimtext, also im verschlüsselten Text, welches Zeichen am häufigsten vorkommt. Kommt zum Beispiel H am häufigsten vor, steht H vermutlich für E. Von E bis H sind es drei Stellen, also probiert man diese Verschiebung zuerst. Bei langen Texten klappt das gut, bei sehr kurzen weniger.',
     },
     {
       id: 'entschluesseln',
       title: 'Entschlüsseln mit Schlüssel',
       keywords: ['Entschlüsseln', 'Schlüssel', 'Kerckhoffs'],
-      text: 'Zum Entschlüsseln braucht man das Verfahren und den passenden Schlüssel. Gute Verfahren sind öffentlich, nur der Schlüssel bleibt geheim. Das heißt Kerckhoffs’ Prinzip: Fachleute auf der ganzen Welt dürfen das Verfahren prüfen, und es bleibt trotzdem sicher. Ein Programm rechnet die Datei mit dem Schlüssel zurück in lesbaren Text. Mit einem falschen Schlüssel kommt nur Zeichensalat heraus. Weil alles am Schlüssel hängt, schickt man ihn auf einem anderen Weg als die Datei, zum Beispiel am Telefon.',
+      text: 'Zum Entschlüsseln braucht man das Verfahren und den passenden Schlüssel. Gute Verfahren sind öffentlich, nur der Schlüssel bleibt geheim. Das heißt Kerckhoffs’ Prinzip: Ein gutes Verfahren bleibt sicher, auch wenn alle es kennen. Deshalb können Fachleute auf der ganzen Welt es prüfen. Ein Programm rechnet die Datei mit dem Schlüssel zurück in lesbaren Text. Mit einem falschen Schlüssel kommt nur Zeichensalat heraus. Weil alles am Schlüssel hängt, schickt man ihn auf einem anderen Weg als die Datei. Zum Beispiel gibt man ihn persönlich weiter.',
     },
   ],
 };
