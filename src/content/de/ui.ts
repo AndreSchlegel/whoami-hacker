@@ -712,7 +712,7 @@ export const UI = {
   'map.guestNote': '🔒 Gäste-Geräte stehen nicht im Auftrag.',
   'map.flagged': '{name} ist als auffällig markiert. Die Karte liegt auf deiner Pinnwand.',
   'map.flagNote': 'Markieren ist eine Notiz für dich, kein Befehl.',
-  'map.scanned': '{name}: Ports offen: {count} ({ports})',
+  'map.scanned': '{name} – offene Ports: {ports}',
   'map.scannedNone': '{name}: keine offenen Ports',
   'map.live': 'Ergebnis',
   'map.output': 'Ausgabe',
