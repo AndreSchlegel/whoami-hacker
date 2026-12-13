@@ -76,7 +76,7 @@ Der Aufgabeneintrag MUST einen zugänglichen Namen haben, der Mission und Aufgab
 - **THEN** sagt die Live-Region einmal „Neue Aufgabe:“ mit dem neuen Text an
 
 ### Requirement: Platz in der Taskleiste
-Bei 1024 × 768 CSS-Pixeln und Schriftgröße „Sehr groß“ MUST die Taskleiste in einer Zeile bleiben. Wird es eng, MUST zuerst der sichtbare Aufgabentext gekürzt werden (mit „…“), bis nur die Kurzform der Mission bleibt. Danach wird die Geräte-Kennung auf den Rechnernamen gekürzt. Name, Rang, offene Fenster und Hilfe MUST vollständig sichtbar bleiben.
+Bei 1024 × 768 CSS-Pixeln und Schriftgröße „Sehr groß“ MUST die Taskleiste in einer Zeile bleiben. Wird es eng, MUST zuerst der sichtbare Aufgabentext gekürzt werden (mit „…“), bis nur die Kurzform der Mission bleibt. Danach wird die Geräte-Kennung auf den Rechnernamen gekürzt, zuletzt die Beschriftungen der Fensterknöpfe bis auf ihr Symbol. Name, Rang, Hilfe und Einstellungen MUST vollständig sichtbar bleiben, ebenso jeder Fensterknopf mit Symbol und vollständigem zugänglichem Namen.
 
 #### Scenario: Enge Taskleiste
 - **WHEN** das Spiel bei 1024 × 768 mit „Sehr groß“ läuft und drei Fenster offen sind

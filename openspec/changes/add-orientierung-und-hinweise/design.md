@@ -195,9 +195,9 @@ Damit „ein Ziel pro Tipp“ getestet wird, prüft ein generischer Test für al
 
 ### D9 Hilfe-Knopf als Element der Taskleiste
 
-Die Taskleiste bekommt einen Platz rechts (`.taskbar-help`). Dorthin rendert `HintPanel` den Knopf per Portal. Panel und Angebote bleiben in `.hint-area`, die jetzt absolut über dem rechten Ende der Taskleiste sitzt. Am Smartphone ist der Platz in `.phone-bar`. Gibt es keinen Platz (Startbildschirm, Tests ohne Desktop), bleibt es beim bisherigen festen Platz.
+Die Taskleiste bekommt einen Platz rechts (`.taskbar-help` in der System-Zone `.taskbar-system`, D20). Dorthin rendert `HintPanel` den Knopf per Portal. Panel und Angebote bleiben in `.hint-area`, die jetzt absolut über dem rechten Ende der Taskleiste sitzt. Am Smartphone ist der Platz in `.phone-bar`. Gibt es keinen Platz (Startbildschirm, Tests ohne Desktop), bleibt es beim bisherigen festen Platz.
 
-Gemeinsame Klasse `.taskbar-item` für Rang-Anzeige, Aufgabeneintrag, Fensterknöpfe und Hilfe: `min-height: 2rem`, `padding: 0 0.6rem`, Rahmen 1 px `--c-border`, `border-radius: var(--radius)`, Schrift 0.9 rem. Die Hilfe hebt sich nur durch Rahmen- und Textfarbe `--c-warn` und das 💡 ab, ohne gefüllte Fläche. Das `padding-right: 9rem` der Taskleiste entfällt.
+Gemeinsame Grundklasse `.taskbar-item` für alle Einträge: `min-height: 2rem`, `padding: 0 0.6rem`, `border-radius: var(--radius)`, Schrift 0.9 rem. Rahmen und Fläche hängen von der Art des Eintrags ab (D20). Die Hilfe ist ein Werkzeugknopf und hebt sich nur durch Rahmen- und Textfarbe `--c-warn` und das 💡 ab, ohne gefüllte Fläche. Das `padding-right: 9rem` der Taskleiste entfällt.
 
 - *Warum Portal statt Umzug:* `HintPanel` behält seinen Zustand und seine Logik (Angebote, Escape, Fokus-Rückgabe). Desktop und Smartphone stellen nur den Platz.
 - *Warum nicht gefüllt orange:* Der Wunsch lautet „gleiche Form und gleicher Stil“. Die Warnfarbe am Rahmen hält den Knopf trotzdem auffindbar, und die Angebote von Nyx sitzen als Sprechblase direkt darüber.
@@ -397,6 +397,32 @@ Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gib
 - *Warum in den Einstellungen und nicht neben `name`:* Es ist Darstellung, jederzeit änderbar, und die Einstellungen sind schon Teil von Spielstand und Export. `normalize` ersetzt unbekannte IDs durch den Standard. Die Migration v9 → v10 setzt den Standard.
 
 **Barrierefreiheit:** Die Auswahl hat sichtbare Namen („Blitz“, „Welle“ …), und Farben werden mit Namen angesagt.
+
+### D20 Zonen der Taskleiste: Anzeige, Werkzeug, Fenster
+
+Heute stehen Name, Rang-Knopf und Fensterknöpfe gleich aussehend in einer Reihe (`.taskbar-user`, `.rank-btn`, `.btn small`). Der Rang wirkt wie ein Fenster. Die Leiste bekommt deshalb vier Zonen, getrennt durch eine 1 px Linie in `--c-line` mit 0,5 rem Abstand (CSS-Rand an der Zone, `aria-hidden`, kein eigenes Element):
+
+```
+┌──────────────────────────────┬─────────────────────┬──────────────────────────┬──────────────┐
+│ nova@neon · 💻 Dein Notebook │ ┌ M2 · Frag im Chat…┐│ ▐✉ Mail ▌ ▐💬 Chat ▌     │ ┌⚙┐ ┌💡 Hilfe┐│
+│ Rang Script-Kid              │ └───────────────────┘│           ▔▔▔▔▔▔ (vorn)  │ └─┘ └───────┘│
+└──────────────────────────────┴─────────────────────┴──────────────────────────┴──────────────┘
+  Identität: Anzeigen            Aufgabe: Werkzeug      Fenster: Knöpfe             System: Werkzeuge
+```
+
+| Art | Einträge | Aussehen | Rolle |
+|---|---|---|---|
+| Anzeige `.taskbar-status` | Name, Geräte-Kennung, Rang | flach, kein Rahmen, keine Fläche; Beschriftung in `--c-muted`, Wert in Textfarbe | Text; der Rang bleibt ein `button` (öffnet die Rangübersicht) mit gepunkteter Unterstreichung und Fokusrahmen |
+| Werkzeug `.taskbar-tool` | Aufgabe, Hilfe, Einstellungen | Rahmen 1 px, keine Fläche | `button` mit `aria-expanded` bzw. `aria-haspopup="dialog"` |
+| Fenster `.taskbar-win` | offene Fenster | Fläche `--c-panel-2`, Rahmen 1 px, Symbolplatz 1,2 rem links | `button` in `nav` „Offene Fenster“; vorderes Fenster mit `aria-current="true"` |
+
+- *Warum `aria-current` statt `aria-pressed`:* Ein Fensterknopf schaltet nichts ein und aus. Er holt ein Fenster nach vorn, und genau eines ist das aktuelle. `aria-pressed` würde Screenreadern einen Umschalter melden, den man wieder „lösen“ könnte. `aria-current="true"` beschreibt „das aktuelle von mehreren“.
+- *Markierung ohne Farbe:* Das vordere Fenster hat einen 3-px-Balken an der Unterkante in `--c-cyan`, fette Schrift und `aria-current`. Kein Leuchten und keine Animation; das Leuchten bleibt dem Tipp vorbehalten (D4, D5).
+- *Einstellungen in die System-Zone:* Der Zahnrad-Knopf `SettingsButton` sitzt heute fest oben rechts. Auf dem Desktop rendert er per Portal in `.taskbar-system`, wie die Hilfe (D9); am Smartphone und auf dem Startbildschirm bleibt er, wo er ist. Er bleibt ein Werkzeugknopf mit sichtbarem Zahnrad und zugänglichem Namen „Einstellungen öffnen“.
+- *Leere Fensterzone:* Die Fensterzone hat `flex: 1 1 0` und `min-width: 0`, die Aufgabe `flex: 0 1 auto`. Damit bleibt die System-Zone rechts stehen, auch ohne offene Fenster. Bei vielen Fenstern scrollt nur die Fensterzone (D10).
+- *Reihenfolge beim Kürzen (D10):* zuerst der Aufgabentext, dann die Geräte-Kennung, dann die Beschriftungen der Fensterknöpfe bis auf das Symbol (der zugängliche Name bleibt vollständig, `title` zeigt ihn). Name, Rang, Hilfe und Einstellungen werden nie gekürzt.
+
+**Berührung mit `add-neon-optik`:** Der separate Change liefert das neue Icon-Set, die Symbole in Fenstertiteln und Taskleisten-Knöpfen und den Abstand des Notebook-Rahmens. Dieser Change legt nur die Schnittstelle fest: eine Komponente `AppIcon({ app: AppId })` in `src/ui/AppIcon.tsx`, die ein dekoratives Element (`aria-hidden`) mit fester Breite von 1,2 rem liefert. Bis `add-neon-optik` kommt, gibt sie das heutige Symbol der App aus der Desktop-Liste zurück. Die Taskleiste nutzt nur `AppIcon`; welches Symbol erscheint, entscheidet allein `add-neon-optik`. Beide Changes fassen `Desktop.tsx` und `styles.css` an. Wer zuerst merged, legt `AppIcon` an, der andere übernimmt sie. Der Rahmenabstand gehört nicht zu den Platz-Tests hier (6.5). Sie messen innerhalb der Taskleiste und bleiben bei geändertem Rahmen gültig.
 
 ## Risks / Trade-offs
 

@@ -11,7 +11,7 @@ Das Spiel SHALL in jedem Rätsel einen dauerhaft sichtbaren Hilfe-Knopf anbieten
 
 #### Scenario: Hilfe in der Taskleiste
 - **WHEN** auf dem Desktop ein Rätsel aktiv ist
-- **THEN** steht der Hilfe-Knopf rechts in der Taskleiste, mit derselben Höhe wie die Rang-Anzeige, und das Panel öffnet sich darüber
+- **THEN** steht der Hilfe-Knopf rechts in der Taskleiste, in der System-Zone mit derselben Höhe wie die anderen Einträge, und das Panel öffnet sich darüber
 
 ### Requirement: Grenze in Mission 4 ohne Hinweis
 In Raptors Grenz-Moment SHALL der Hilfe-Knopf keinen Lösungshinweis zeigen, sondern sagen, wo die Wahl wartet, und auf den Auftrag verweisen: „Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?“ Das Panel MUST die Knöpfe „Chat öffnen“ und „Auftrag öffnen“ anbieten.

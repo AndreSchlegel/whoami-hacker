@@ -49,15 +49,44 @@ Der NEON-Chat SHALL Nachrichten mehrerer NEON-Mitglieder in einem Gesprächsverl
 ## ADDED Requirements
 
 ### Requirement: Aufbau der Taskleiste
-Die Taskleiste SHALL in einer Zeile von links nach rechts zeigen: Hackername mit Geräte-Kennung (Capability `device-context`) und Rang-Anzeige, Aufgabeneintrag, Knöpfe der offenen Fenster und rechts den Hilfe-Knopf. Rang-Anzeige, Aufgabeneintrag, Fensterknöpfe und Hilfe MUST dieselbe Höhe, dieselbe Eckenrundung und dieselbe Rahmenart haben und vollständig in der Leiste liegen, ohne Überstand nach oben oder unten.
+Die Taskleiste SHALL in einer Zeile vier Zonen in fester Reihenfolge zeigen, von links: Identität (Hackername, Geräte-Kennung aus `device-context`, Rang), Aufgabe, offene Fenster, System (Hilfe und Einstellungen). Zwischen den Zonen MUST ein sichtbarer Trenner stehen. Jede Zone MUST eine Gruppe mit zugänglichem Namen sein, die Fensterzone eine Navigation „Offene Fenster“. Alle Einträge MUST dieselbe Höhe haben und vollständig in der Leiste liegen.
 
-#### Scenario: Einheitliche Höhe
+#### Scenario: Zonen in fester Reihenfolge
 - **WHEN** der automatische Test die Taskleiste mit offenem Mail-Fenster und aktivem Rätsel rendert
-- **THEN** haben Rang-Anzeige, Aufgabeneintrag, Fensterknopf und Hilfe-Knopf dieselbe Höhe und liegen innerhalb der Taskleiste
+- **THEN** folgen Identität, Aufgabe, offene Fenster und System in dieser Reihenfolge, mit je einem Trenner dazwischen, und alle Einträge haben dieselbe Höhe
 
 #### Scenario: Taskleiste im Notebook
 - **WHEN** der Desktop im Notebook-Rahmen bei 1024 × 768 läuft
-- **THEN** liegt der Hilfe-Knopf in der Taskleiste und ragt nicht über ihren Rand
+- **THEN** liegen Hilfe- und Einstellungen-Knopf in der Taskleiste und ragen nicht über ihren Rand
+
+#### Scenario: Leere Fensterzone
+- **WHEN** kein Fenster offen ist
+- **THEN** bleibt die Fensterzone als leerer Platz zwischen ihren Trennern stehen, und die System-Zone springt nicht nach links
+
+### Requirement: Fensterknöpfe unterscheiden sich von Anzeigen
+Die Taskleiste SHALL zwei Arten von Einträgen sichtbar unterscheiden. Anzeigen (Name, Geräte-Kennung, Rang) MUST flach sein, ohne Rahmen und ohne Fläche. Knöpfe der offenen Fenster MUST eine gefüllte Fläche mit Rahmen haben und links Platz für genau ein App-Symbol. Werkzeugknöpfe (Aufgabe, Hilfe, Einstellungen) MUST einen Rahmen ohne Fläche haben. Der Unterschied MUST auch ohne Farbe erkennbar sein.
+
+#### Scenario: Rang ist Anzeige, Fenster ist Knopf
+- **WHEN** der automatische Test die berechneten Stile von Rang und Fensterknopf vergleicht
+- **THEN** hat der Rang weder Rahmen noch Hintergrundfläche, der Fensterknopf beides
+
+#### Scenario: Rang bleibt bedienbar
+- **WHEN** die Spielerin oder der Spieler auf den Rang klickt oder ihn mit Tab erreicht und Enter drückt
+- **THEN** öffnet sich wie bisher die Rangübersicht, und der Fokusrahmen ist sichtbar
+
+### Requirement: Aktives Fenster in der Taskleiste
+Der Knopf des vorderen Fensters SHALL markiert sein: mit `aria-current="true"`, einem Balken an der Unterkante und fetter Schrift, also nicht nur über Farbe. Alle anderen Fensterknöpfe MUST ohne `aria-current` sein. Der Balken MUST ohne Animation erscheinen.
+
+#### Scenario: Wechsel des vorderen Fensters
+- **WHEN** Mail und Chat offen sind und die Spielerin oder der Spieler den Chat nach vorn holt
+- **THEN** trägt nur der Chat-Knopf `aria-current="true"` und den Balken, der Mail-Knopf keinen
+
+### Requirement: Platz für ein App-Symbol
+Jeder Fensterknopf SHALL vor der Beschriftung einen Platz fester Breite für ein Symbol haben, gefüllt über die Komponente `AppIcon` mit der App-ID. Das Symbol MUST dekorativ sein (`aria-hidden`), der zugängliche Name MUST die Beschriftung bleiben. Bis das Icon-Set des Changes `add-neon-optik` da ist, MUST `AppIcon` das heutige Symbol der App liefern.
+
+#### Scenario: Symbol ohne Einfluss auf den Namen
+- **WHEN** der automatische Test den Mail-Knopf in der Taskleiste abfragt
+- **THEN** heißt er für Screenreader „Mail“, und das Symbol davor ist `aria-hidden`
 
 ### Requirement: Neuer Bericht wird markiert
 Gibt die Story ein neues Berichtsformular frei, SHALL die App „Bericht“ wieder die Markierung „Neu“ tragen, bis sie geöffnet wird, auch wenn sie schon früher geöffnet war. Für den Hervorhebungsrahmen gilt die Vorrang-Regel.
