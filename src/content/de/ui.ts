@@ -711,7 +711,7 @@ export const UI = {
   'map.cmd': 'Gleicher Befehl im Terminal:',
   'map.guestNote': '🔒 Gäste-Geräte stehen nicht im Auftrag.',
   'map.flagged': '{name} ist als auffällig markiert. Die Karte liegt auf deiner Pinnwand.',
-  'map.flagNote': 'Markieren ist eine Notiz für dich, kein Befehl.',
+  'map.flagNote': 'Damit hältst du fest: Dieses Gerät ist mir aufgefallen. Am Gerät selbst ändert sich nichts.',
   'map.live': 'Ergebnis',
   'map.output': 'Ausgabe',
   'map.show': 'In der Karte zeigen',
