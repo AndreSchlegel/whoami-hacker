@@ -1,35 +1,48 @@
+import type { CSSProperties, ReactNode } from 'react';
 import type { AppId } from '../engine/types';
+import { ICONS, UI_ICONS, type UiIconName } from './icons';
 
 /**
- * Symbol einer App (Schnittstelle zu `add-neon-optik`, design.md D20): dekorativ (`aria-hidden`), feste Breite 1,2 rem.
- * Bis das neue Icon-Set kommt, das heutige Symbol der Desktop-Liste.
+ * Gemeinsamer SVG-Baustein für Symbole und Avatare (add-neon-optik D3, chat-presentation D19): immer dekorativ
+ * (`aria-hidden`, nicht fokussierbar, ohne `<title>`), Raster 24 × 24. Den Namen trägt stets das umgebende Element.
  */
-const ICONS: Partial<Record<AppId, string>> = {
-  mail: '✉',
-  handbook: '📖',
-  browser: '🌐',
-  chat: '◆',
-  pinnwand: '📌',
-  werkstatt: '🔧',
-  terminal: '>_',
-  dateien: '🗂',
-  netzkarte: '🖧',
-  kryptolabor: '🔐',
-  pwmanager: '🗝',
-  lexikon: '📚',
-  messages: '💬',
-  phoneBrowser: '🌐',
-  neon: '◆',
-};
-
-export function appIconChar(app: AppId): string {
-  return Object.hasOwn(ICONS, app) ? (ICONS[app] ?? '') : '';
+export function Svg({ className, children, style, ...rest }: { className: string; children: ReactNode; style?: CSSProperties } & Record<`data-${string}`, string>) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={style} {...rest}>
+      {children}
+    </svg>
+  );
 }
 
-export function AppIcon({ app }: { app: AppId }) {
+/** Linienzeichnung: kein Füllen, Strich 2 in `currentColor`, runde Enden und Ecken. */
+function Lines({ paths }: { paths: readonly string[] }) {
   return (
-    <span className="app-icon" aria-hidden="true">
-      {appIconChar(app)}
-    </span>
+    <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      {paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </g>
+  );
+}
+
+/**
+ * Symbol einer App (Capability `app-icons`): Farbe der Gruppe, ruhiger Linien-Schein aus `styles.css`.
+ * `inline` (Standard, 1,2 rem): Fenstertitel, Taskleiste, Liste „+N“. `tile`: Kachel auf Desktop und Smartphone.
+ */
+export function AppIcon({ app, size = 'inline' }: { app: AppId; size?: 'inline' | 'tile' }) {
+  const def = ICONS[app];
+  return (
+    <Svg className={`app-icon app-icon--${def.group} app-icon--${size}`} data-icon={app}>
+      <Lines paths={def.paths} />
+    </Svg>
+  );
+}
+
+/** Bediensymbol (Hilfe, Gerät, fremdes Gerät, Bericht verfassen): Textfarbe des Knopfs, nie ein Schein. */
+export function UiIcon({ name }: { name: UiIconName }) {
+  return (
+    <Svg className="app-icon app-icon--ui" data-icon={name}>
+      <Lines paths={UI_ICONS[name].paths} />
+    </Svg>
   );
 }

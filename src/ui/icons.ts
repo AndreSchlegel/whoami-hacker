@@ -1,0 +1,68 @@
+import type { AppId } from '../engine/types';
+import type { IconGroup } from './theme';
+
+/**
+ * Symbolsatz der Spielwelt (Capability `app-icons`, add-neon-optik D1/D2, Entscheidung N1): eigene Linienzeichnungen
+ * des Projekts, keine fremden Pfade, also keine Lizenzpflicht. Raster 24 × 24, Strich 2, runde Enden und Ecken
+ * (Darstellung in `AppIcon.tsx`), nur Grundformen. Nur Pfaddaten: keine Dateien, keine Verweise, keine Adressen.
+ *
+ * `Record<AppId, …>`: Kommt eine App dazu, bricht der TypeScript-Build ab, bis sie ein Symbol hat.
+ */
+export interface IconDef {
+  /** Pfade im 24er-Raster, gezeichnet mit `stroke="currentColor"`, ohne Füllung. */
+  paths: readonly string[];
+}
+
+export interface AppIconDef extends IconDef {
+  /** Farbgruppe (theme.ts `ICON_GROUPS`). */
+  group: IconGroup;
+}
+
+/** Kreis als Pfad (zwei Halbbögen), damit alle Symbole nur aus `<path>` bestehen. */
+const circle = (cx: number, cy: number, r: number) => `M${cx} ${cy - r}a${r} ${r} 0 1 0 0 ${2 * r}a${r} ${r} 0 1 0 0 ${-2 * r}z`;
+
+/** Globus: Browser auf Notebook und Smartphone tragen dasselbe Symbol (app-icons „Gleiche App, gleiches Symbol“). */
+const GLOBE = [circle(12, 12, 9), 'M3 12h18', 'M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z'];
+
+export const ICONS: Record<AppId, AppIconDef> = {
+  // Kommunikation (Cyan)
+  mail: { group: 'komm', paths: ['M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3.5 7.5 12 13l8.5-5.5'] },
+  chat: { group: 'komm', paths: ['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M12 7.5l3 3-3 3-3-3z'] },
+  messages: {
+    group: 'komm',
+    paths: ['M12 3.5c5 0 9 3.3 9 7.3S17 18 12 18c-1 0-2-.1-2.9-.4L4 20l1.4-3.8C4 14.9 3 13 3 10.8 3 6.8 7 3.5 12 3.5z', 'M8 11h.01', 'M12 11h.01', 'M16 11h.01'],
+  },
+  neon: { group: 'komm', paths: ['M12 2.5l9.5 9.5-9.5 9.5L2.5 12z', 'M12 8l4 4-4 4-4-4z'] },
+  // Web (Himmelblau)
+  browser: { group: 'web', paths: GLOBE },
+  phoneBrowser: { group: 'web', paths: GLOBE },
+  // Wissen (Magenta)
+  handbook: { group: 'wissen', paths: ['M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z', 'M12 6.5v13'] },
+  pinnwand: { group: 'wissen', paths: ['M5 7h14v13H5z', circle(12, 5, 2), 'M8.5 12h7', 'M8.5 16h4'] },
+  lexikon: { group: 'wissen', paths: ['M4 18V5a2 2 0 0 1 2-2h11v8', 'M4 18a2 2 0 0 1 2-2h5', 'M4 18a2 2 0 0 0 2 2h5', circle(17, 16.5, 3), 'M19.2 18.7 21.5 21'] },
+  // Werkzeuge (Lime)
+  terminal: { group: 'werkzeug', paths: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M7 9l3 3-3 3', 'M12.5 15h4.5'] },
+  dateien: { group: 'werkzeug', paths: ['M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M3 10h18'] },
+  netzkarte: { group: 'werkzeug', paths: [circle(5.5, 6, 2.5), circle(18.5, 6, 2.5), circle(12, 18, 2.5), 'M8 6h8', 'M6.8 8.2l3.9 7.6', 'M17.2 8.2l-3.9 7.6'] },
+  // Sicherheit (Violett)
+  werkstatt: {
+    group: 'sicherheit',
+    paths: ['M15 3a5 5 0 0 0-4.6 7L3.6 16.8a1.8 1.8 0 0 0 2.6 2.6L13 12.6a5 5 0 0 0 7.5-4.8l-3 2.1-2.4-.9-.9-2.4 2.1-3A5 5 0 0 0 15 3z'],
+  },
+  kryptolabor: { group: 'sicherheit', paths: ['M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z', 'M8 11V8a4 4 0 0 1 8 0v3', 'M12 15v2'] },
+  pwmanager: { group: 'sicherheit', paths: [circle(8, 15.5, 4), 'M10.9 12.6 20 3.5', 'M17 6.5l2.2 2.2', 'M14.2 9.3l2 2'] },
+};
+
+/** Bediensymbole ohne eigene App (add-neon-optik D2): Farbe vom Text des Knopfs, ohne Schein. */
+export type UiIconName = 'help' | 'device' | 'remote' | 'report';
+
+export const UI_ICONS: Record<UiIconName, IconDef> = {
+  // Glühbirne statt 💡
+  help: { paths: ['M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z', 'M9.5 18.5h5', 'M10.5 21h3'] },
+  // Notebook statt 💻
+  device: { paths: ['M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1z', 'M2 19h20l-2-4H4z'] },
+  // Zwei Pfeile statt ⇄
+  remote: { paths: ['M4 8h15', 'M15 4l4 4-4 4', 'M20 16H5', 'M9 12l-4 4 4 4'] },
+  // Blatt mit Haken (früher App „Bericht“): Reiter „Bericht verfassen“ in der Mail-App
+  report: { paths: ['M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v5h5', 'M9 14.5l2 2 4-4'] },
+};

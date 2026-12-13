@@ -21,9 +21,28 @@ export const colors = {
   attn: '#3ef2ff', // Hervorhebungsrahmen für Neues (Neon-Cyan), ≥ 3:1 auf allen Hintergründen
   term: '#05060d', // Terminal und Dateiinhalte
   remote: '#ff8a3d', // Akzent für fremde Rechner (device-context): Bernstein, verschieden von attn, warn und danger
+  sky: '#6cc4ff', // Symbolgruppe Web (app-icons, add-neon-optik D4)
+  violet: '#b49bff', // Symbolgruppe Sicherheit (app-icons, add-neon-optik D4)
 } as const;
 
 export type ColorName = keyof typeof colors;
+
+/**
+ * Fünf Farbgruppen der App-Symbole (app-icons, add-neon-optik D4, Entscheidung N2). Bewusst ohne warn (Hilfe),
+ * danger (Fehler) und remote (fremdes Gerät): `theme.test.ts` prüft Gleichheit und Abstand ΔE.
+ */
+export const ICON_GROUPS = {
+  komm: 'cyan',
+  web: 'sky',
+  wissen: 'magenta',
+  werkzeug: 'lime',
+  sicherheit: 'violet',
+} as const satisfies Record<string, ColorName>;
+
+export type IconGroup = keyof typeof ICON_GROUPS;
+
+/** Flächen, auf denen App-Symbole stehen: Kacheln und Titelleiste (panel2), Taskleiste/Liste (panel), Plakette/Seite (bg). */
+export const ICON_SURFACES = ['bg', 'panel', 'panel2'] as const satisfies readonly ColorName[];
 
 /**
  * Akzentfarben der Figuren (chat-presentation, design.md D19) als Token `--c-p-<id>`. `theme.test.ts` prüft Kontrast
@@ -89,6 +108,13 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['remote', 'panel2'],
   ['remote', 'term'],
   ['remote', 'bg'],
+  // App-Symbole (add-neon-optik D4): Gruppenfarben auch nach Text-Maßstab auf jeder Symbolfläche.
+  ['sky', 'bg'],
+  ['sky', 'panel'],
+  ['sky', 'panel2'],
+  ['violet', 'bg'],
+  ['violet', 'panel'],
+  ['violet', 'panel2'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
@@ -109,6 +135,20 @@ export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
   ['remote', 'bg'],
   ['remote', 'panel'],
   ['remote', 'panel2'],
+  // App-Symbole (add-neon-optik D4): Nicht-Text-Kontrast ≥ 3:1 auf Kachel, Titelleiste, Taskleiste und Seite.
+  ['sky', 'bg'],
+  ['sky', 'panel'],
+  ['sky', 'panel2'],
+  ['violet', 'bg'],
+  ['violet', 'panel'],
+  ['violet', 'panel2'],
+  ['magenta', 'bg'],
+  ['magenta', 'panel'],
+  ['magenta', 'panel2'],
+  ['lime', 'panel'],
+  ['lime', 'panel2'],
+  ['cyan', 'bg'],
+  ['cyan', 'panel'],
 ];
 
 /** Hintergründe, auf denen der Hervorhebungsrahmen erscheint (Fläche → Theme-Farbe). */

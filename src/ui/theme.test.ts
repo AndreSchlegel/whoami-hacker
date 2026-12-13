@@ -1,6 +1,7 @@
-import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, LEX_LINK_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
+import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, ICON_GROUPS, ICON_SURFACES, LEX_LINK_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
 import { BACKGROUNDS } from '../content/de/backgrounds';
 import { LAYER_OPACITY } from '../logic/background/safety';
+import { dEHex, minDE } from '../test/colorDiff';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
@@ -155,5 +156,34 @@ describe('Mission 2: Terminal-Hintergrund und Systemanzeige', () => {
     for (const fg of ['lime', 'cyan', 'warn', 'text'] as ColorName[]) expect(CONTRAST_PAIRS).toContainEqual([fg, 'term']);
     expect(CONTRAST_PAIRS).toContainEqual(['onAccent', 'warn']);
     expect(contrastRatio(colors.lime, colors.term)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('Farbgruppen der App-Symbole (add-neon-optik 2.1, D4)', () => {
+  const groups = Object.entries(ICON_GROUPS);
+
+  it('fünf Gruppen mit fünf verschiedenen Farben', () => {
+    expect(groups).toHaveLength(5);
+    expect(new Set(groups.map(([, c]) => colors[c])).size).toBe(5);
+  });
+
+  it.each(groups)('%s: Symbol (≥ 3:1) und Text (≥ 4,5:1) auf jeder Symbolfläche, als Paare eingetragen', (_g, c) => {
+    for (const bg of ICON_SURFACES) {
+      expect(contrastRatio(colors[c], colors[bg]), `${c} auf ${bg}`).toBeGreaterThanOrEqual(4.5);
+      expect(UI_BORDER_PAIRS, `${c}/${bg} in UI_BORDER_PAIRS`).toContainEqual([c, bg]);
+    }
+  });
+
+  it.each(groups)('%s: weder Warn-, Fehler- noch Fremdgerät-Farbe; Abstand ΔE ≥ 15, zu remote auch bei Farbfehlsichtigkeit', (_g, c) => {
+    for (const s of ['warn', 'danger', 'remote'] as const) {
+      expect(colors[c]).not.toBe(colors[s]);
+      expect(dEHex(colors[c], colors[s]), `${c} vs ${s}`).toBeGreaterThanOrEqual(15);
+    }
+    expect(minDE(colors[c], colors.remote), `${c} vs remote (CVD)`).toBeGreaterThanOrEqual(15);
+  });
+
+  it('Gruppen untereinander klar verschieden (ΔE ≥ 30 bei normalem Sehen)', () => {
+    for (const [i, [a, ca]] of groups.entries())
+      for (const [b, cb] of groups.slice(i + 1)) expect(dEHex(colors[ca], colors[cb]), `${a}/${b}`).toBeGreaterThanOrEqual(30);
   });
 });

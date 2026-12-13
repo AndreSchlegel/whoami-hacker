@@ -32,7 +32,8 @@ export const MAX_CODE_LENGTH = 65_536;
 const MAX_ITEMS: number = LIMITS.items;
 const MAX_STRING: number = LIMITS.string;
 
-const APPS: readonly AppId[] = [
+/** Gespeicherte App-IDs (ohne das abgeleitete `lexikon`). Exportiert für den Symboltest (add-neon-optik 2.3). */
+export const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
   'kryptolabor', 'pwmanager',
 ];

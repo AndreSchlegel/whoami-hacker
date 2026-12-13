@@ -6,11 +6,11 @@
 
 ## 2. Farben und Symbolsatz (Tests zuerst)
 
-- [ ] 2.1 `theme.test.ts`: Paare `sky`/`violet` gegen `bg`, `panel`, `panel2` (≥ 3:1) in `UI_BORDER_PAIRS`. Test, dass keine Gruppenfarbe `warn`, `danger` oder `remote` gleicht und zu `remote` ΔE ≥ 15 hat (Hilfsfunktion aus der Orientierung wiederverwenden)
-- [ ] 2.2 `theme.ts`: Tokens `sky` (#6cc4ff) und `violet` (#b49bff) ergänzen, Feinabstimmung durch UX möglich
-- [ ] 2.3 Neuer `src/ui/icons.test.tsx`: Für jede `AppId` aus der Liste in `persistence.ts` liefert `ICONS` ein Symbol mit Gruppe. Jedes gerenderte SVG ist `aria-hidden="true"`, `focusable="false"`, hat `viewBox="0 0 24 24"` und weder Text noch Emoji. Kein `href`, `url(` oder `http` im Markup
-- [ ] 2.4 `src/ui/icons.ts`: Pfaddaten für alle Namen aus D2 (inklusive `pwmanager`, `lexikon`, `help`, `device`, `remote`, `report`; kein App-Symbol `bericht`, weil die App mit dem Orientierungs-Change entfällt), Raster 24, Strich 2, runde Enden, nur Grundformen
-- [ ] 2.5 `src/ui/AppIcon.tsx`: `AppIcon({ app, size })` nach D3 (Schnittstelle aus der Orientierung bleibt, Standard `inline` mit 1,2 rem), `UiIcon({ name })`, gemeinsamer Baustein `Svg` (mit Avatar-Baustein der Orientierung zusammenführen, falls vorhanden)
+- [x] 2.1 `theme.test.ts`: Paare `sky`/`violet` gegen `bg`, `panel`, `panel2` (≥ 3:1) in `UI_BORDER_PAIRS`. Test, dass keine Gruppenfarbe `warn`, `danger` oder `remote` gleicht und zu `remote` ΔE ≥ 15 hat (Hilfsfunktion aus der Orientierung wiederverwenden)
+- [x] 2.2 `theme.ts`: Tokens `sky` (#6cc4ff) und `violet` (#b49bff) ergänzen, Feinabstimmung durch UX möglich
+- [x] 2.3 Neuer `src/ui/icons.test.tsx`: Für jede `AppId` aus der Liste in `persistence.ts` liefert `ICONS` ein Symbol mit Gruppe. Jedes gerenderte SVG ist `aria-hidden="true"`, `focusable="false"`, hat `viewBox="0 0 24 24"` und weder Text noch Emoji. Kein `href`, `url(` oder `http` im Markup
+- [x] 2.4 `src/ui/icons.ts`: Pfaddaten für alle Namen aus D2 (inklusive `pwmanager`, `lexikon`, `help`, `device`, `remote`, `report`; kein App-Symbol `bericht`, weil die App mit dem Orientierungs-Change entfällt), Raster 24, Strich 2, runde Enden, nur Grundformen
+- [x] 2.5 `src/ui/AppIcon.tsx`: `AppIcon({ app, size })` nach D3 (Schnittstelle aus der Orientierung bleibt, Standard `inline` mit 1,2 rem), `UiIcon({ name })`, gemeinsamer Baustein `Svg` (mit Avatar-Baustein der Orientierung zusammenführen, falls vorhanden)
 
 ## 3. Einsatz in der Oberfläche
 
