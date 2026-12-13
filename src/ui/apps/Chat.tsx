@@ -5,12 +5,15 @@ import type { ConvId, PageId } from '../../engine/types';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
-import { useSeen } from '../useSeen';
+import { useWindowActive } from '../windowActive';
+import { useReducedMotion } from '../backgroundStatus';
 import { openBrowserPage } from '../bridge';
 import { Count, unreadLabel } from '../Count';
 import { tipTarget } from '../../content/de/tips';
 
 const TYPING_MS = { on: 900, off: 250 };
+/** Dauer der drei Pulse von `.attn` (3 × 1,4 s). */
+const FLASH_MS = 4200;
 
 export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageId) => void }) {
   const { state, act } = useGame();
@@ -21,8 +24,14 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const endRef = useRef<HTMLDivElement>(null);
   const blocked = state.blocked.includes(conv);
   const profile = PROFILES[conv];
-  // Neue Nachrichten (seit dem letzten Verlassen) tragen den Hervorhebungsrahmen, bis die Unterhaltung verlassen wird.
-  const firstUnseen = useSeen(conv, shown);
+  const active = useWindowActive();
+  const reduced = useReducedMotion();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const readUpTo = Object.hasOwn(state.readUpTo, conv) ? (state.readUpTo[conv] ?? 0) : 0;
+  // Höchster Index + 1 der fertig getippten Blasen, die mindestens zur Hälfte sichtbar sind (design.md D13).
+  const [visibleUpTo, setVisibleUpTo] = useState(() => (typeof IntersectionObserver === 'undefined' ? Infinity : 0));
+  // Blasen, die bei diesem Lesen von ungelesen auf gelesen wechselten: Sie leuchten (drei Pulse bzw. statisch).
+  const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
 
   // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
   useEffect(() => {
@@ -31,9 +40,42 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     return () => clearTimeout(id);
   }, [shown, messages.length, state.settings.effects]);
 
+  // Sichtbarkeit der Blasen: IntersectionObserver mit Schwelle 0.5; ohne Observer gilt „fertig getippt“ als sichtbar.
   useEffect(() => {
-    act({ type: 'readConv', conv, n: shown });
-  }, [conv, shown, act]);
+    const body = bodyRef.current;
+    if (!body || typeof IntersectionObserver === 'undefined') return;
+    const seen = new Set<number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const i = Number((e.target as HTMLElement).dataset.index);
+          if (e.isIntersecting && e.intersectionRatio >= 0.5) seen.add(i);
+          else seen.delete(i);
+        }
+        setVisibleUpTo(seen.size ? Math.max(...seen) + 1 : 0);
+      },
+      { root: body, threshold: 0.5 },
+    );
+    body.querySelectorAll('.bubble[data-index]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [shown]);
+
+  // Gelesen = fertig getippt, sichtbar und im vorderen Fenster (bzw. offene Unterhaltung am Smartphone).
+  const seenNow = active ? Math.min(shown, visibleUpTo) : 0;
+  useEffect(() => {
+    if (seenNow <= readUpTo) return;
+    setFlash({ from: readUpTo, to: seenNow });
+    act({ type: 'readConv', conv, n: seenNow });
+  }, [conv, seenNow, readUpTo, act]);
+
+  // Mit Effekten endet das Leuchten nach den drei Pulsen; ohne Effekte bzw. mit „Bewegung reduzieren“ bleibt ein
+  // statischer Rahmen bis zum Verlassen oder bis zur nächsten gelesenen Nachricht.
+  const pulsing = state.settings.effects && !reduced;
+  useEffect(() => {
+    if (!flash || !pulsing) return;
+    const id = setTimeout(() => setFlash(null), FLASH_MS);
+    return () => clearTimeout(id);
+  }, [flash, pulsing]);
   // Ein Tipp zum NEON-Chat endet, sobald die Unterhaltung mit Nyx bis zur letzten (wartenden) Nachricht zu sehen ist
   // (design.md D7), auch wenn der Chat schon offen war.
   const chatTip = conv === 'nyx' && tipTarget(state.tip) === 'chat';
@@ -74,14 +116,14 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
           </div>
         )}
       </header>
-      <div className="conv-body" aria-live="polite">
+      <div className="conv-body" aria-live="polite" ref={bodyRef}>
         {messages.slice(0, shown).map((m, i) => {
           const chosen = state.chosen[m.id];
-          const fresh = i >= firstUnseen;
+          const fresh = !!flash && i >= flash.from && i < flash.to;
           return (
             <div key={m.id} className="msg-group">
               {group && <p className={`msg-from from-${m.from ?? 'nyx'}`}>{senderName(m.from)}</p>}
-              <p className={`bubble them ${fresh ? 'attn' : ''}`}>
+              <p className={`bubble them ${fresh ? 'attn' : ''}`} data-index={i}>
                 {fresh && <span className="sr-only">{ui('common.newBig')}: </span>}
                 {t(m.textId)}
               </p>

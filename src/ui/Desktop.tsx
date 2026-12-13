@@ -6,6 +6,7 @@ import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
 import { AppIcon } from './AppIcon';
+import { WindowActive } from './windowActive';
 import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
@@ -197,7 +198,7 @@ export function Desktop() {
           onClose={() => close(w.app)}
           onMove={(x, y) => move(w.app, x, y)}
         >
-          {appContent(w.app, state.pages)}
+          <WindowActive.Provider value={w.app === topApp}>{appContent(w.app, state.pages)}</WindowActive.Provider>
         </Window>
       ))}
 

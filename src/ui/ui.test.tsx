@@ -2,7 +2,6 @@ import { act as rtlAct, render, screen, waitFor, within } from '@testing-library
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
-import { SeenProvider, createSeenStore } from './useSeen';
 import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
@@ -402,7 +401,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
   });
 });
 
-describe('Neue Chat-Nachrichten (useSeen)', () => {
+describe('Neue Chat-Nachrichten (Gelesen-Zustand readUpTo, design.md D13)', () => {
   function Probe() {
     const { act } = useGame();
     return (
@@ -418,12 +417,12 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
   }
 
   it('markiert zwei neue Nyx-Nachrichten, nach Schließen und erneutem Öffnen nicht mehr', async () => {
-    const s = missionStart({ effects: false });
+    const s = readAllBut(missionStart({ effects: false }));
     const { user } = setup(
-      <SeenProvider>
+      <>
         <Desktop />
         <Probe />
-      </SeenProvider>,
+      </>,
       s,
     );
     const before = s.messages.filter((m) => m.conv === 'nyx').length;
@@ -442,19 +441,14 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     expect(again.querySelectorAll('.bubble.attn')).toHaveLength(0);
   });
 
-  it('nach dem Neuladen gilt alles Geladene als gesehen', async () => {
-    const { user } = setup(
-      <SeenProvider>
-        <Desktop />
-      </SeenProvider>,
-      missionStart({ effects: false }),
-    );
+  it('nach dem Neuladen leuchtet schon Gelesenes nicht erneut', async () => {
+    const { user } = setup(<Desktop />, readAllBut(missionStart({ effects: false })));
     await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
     expect(screen.getByRole('region', { name: 'NEON-Chat' }).querySelectorAll('.bubble.attn')).toHaveLength(0);
   });
 
-  it('nach „Code laden“ gilt alles Importierte als gesehen', async () => {
-    const code = await exportCode(missionStart({ effects: false }));
+  it('nach „Code laden“ leuchtet schon Gelesenes nicht erneut', async () => {
+    const code = await exportCode(readAllBut(missionStart({ effects: false })));
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Code laden' }));
     await user.click(screen.getByLabelText(/Export-Code/));
@@ -464,23 +458,6 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     const chat = screen.getByRole('region', { name: 'NEON-Chat' });
     expect(chat.querySelectorAll('.bubble.them').length).toBeGreaterThan(0);
     expect(chat.querySelectorAll('.bubble.attn')).toHaveLength(0);
-  });
-
-  it('restore übernimmt die Zählung aus Nachrichten', () => {
-    const store = createSeenStore();
-    store.restore(atNyx().messages);
-    expect(store.get('nyx')).toBe(atNyx().messages.filter((m) => m.conv === 'nyx').length);
-    store.restore([]);
-    expect(store.get('nyx')).toBe(0);
-  });
-
-  it('createSeenStore zählt je Unterhaltung, reset beginnt bei null', () => {
-    const store = createSeenStore(atNyx().messages);
-    expect(store.get('nyx')).toBeGreaterThan(0);
-    store.set('nyx', 1);
-    expect(store.get('nyx')).toBeGreaterThan(1); // nie rückwärts
-    store.reset();
-    expect(store.get('nyx')).toBe(0);
   });
 });
 

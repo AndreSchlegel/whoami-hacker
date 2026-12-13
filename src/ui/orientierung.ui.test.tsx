@@ -15,6 +15,7 @@ import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
 import { playAll, beatOf } from '../test/story';
 import { saveLocal } from '../engine/persistence';
 import { App } from './App';
+import { unreadCount } from '../engine/selectors';
 import { Feedback } from './Feedback';
 import { Overlays } from './Overlays';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
@@ -507,5 +508,160 @@ describe('6 Taskleiste und Hilfe-Knopf (fake-desktop, hint-system)', () => {
   it('6.7 Smartphone: Einstellungen bleiben oben rechts', async () => {
     await playApp(phoneStart());
     expect(document.querySelector('.settings-btn')).toBeInTheDocument();
+  });
+});
+
+describe('7 Gelesen-Zustand im Chat (design.md D13)', () => {
+  let grab!: ReturnType<typeof useGame>;
+  function Grab() {
+    grab = useGame();
+    return null;
+  }
+  /** Zwei neue Nyx-Nachrichten (Hinweis gesammelt, Passwort richtig). */
+  const twoMessages = () =>
+    rtlAct(() => {
+      grab.act({ type: 'collectClue', id: 'kruemel' });
+      grab.act({ type: 'attemptPassword', candidate: 'Krümel2014' });
+    });
+  const chatIcon = () => within(icons()).getByRole('button', { name: /^NEON-Chat/ });
+  const chatRegion = () => screen.getByRole('region', { name: 'NEON-Chat' });
+
+  /** Gemockter IntersectionObserver: Sichtbarkeit je Index steuerbar. */
+  class FakeIO {
+    static all: FakeIO[] = [];
+    static visible = (_i: number) => true;
+    els: Element[] = [];
+    constructor(private cb: IntersectionObserverCallback) {
+      FakeIO.all.push(this);
+    }
+    observe(el: Element) {
+      this.els.push(el);
+      this.fire();
+    }
+    fire() {
+      const entries = this.els.map((el) => {
+        const v = FakeIO.visible(Number((el as HTMLElement).dataset.index));
+        return { target: el, isIntersecting: v, intersectionRatio: v ? 1 : 0 } as unknown as IntersectionObserverEntry;
+      });
+      this.cb(entries, this as unknown as IntersectionObserver);
+    }
+    disconnect() {
+      FakeIO.all = FakeIO.all.filter((x) => x !== this);
+    }
+    unobserve() {}
+    takeRecords() {
+      return [];
+    }
+  }
+  afterEach(() => {
+    // @ts-expect-error Testaufräumen
+    delete globalThis.IntersectionObserver;
+    FakeIO.visible = () => true;
+  });
+
+  it('7.1 Chat hinten → bleibt ungelesen, Zahl; Chat vorn → sofort gelesen, keine Zahl (Rückfall ohne Observer)', async () => {
+    const s = readAllBut(missionStart({ effects: false }));
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      { ...s, tip: null },
+    );
+    await user.click(chatIcon());
+    await user.click(within(icons()).getByRole('button', { name: /^Handbuch/ }));
+    twoMessages();
+    await waitFor(() => expect(chatRegion().querySelectorAll('.bubble.them:not(.typing)').length).toBe(grab.state.messages.filter((m) => m.conv === 'nyx').length), { timeout: 3000 });
+    expect(chatIcon().querySelector('.count')?.textContent).toBe('2');
+    await user.click(within(screen.getByRole('navigation', { name: 'Offene Fenster' })).getByRole('button', { name: 'NEON-Chat' }));
+    expect(chatIcon().querySelector('.count')).toBeNull();
+    expect(chatRegion().querySelectorAll('.bubble.attn')).toHaveLength(2);
+  });
+
+  it('7.1 mit Observer: weggescrollt → ungelesen; sichtbar → gelesen', async () => {
+    globalThis.IntersectionObserver = FakeIO as unknown as typeof IntersectionObserver;
+    const s = readAllBut(missionStart({ effects: false }));
+    const n = s.messages.filter((m) => m.conv === 'nyx').length;
+    FakeIO.visible = (i) => i < n; // die neuen Blasen liegen unterhalb des sichtbaren Bereichs
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      { ...s, tip: null },
+    );
+    await user.click(chatIcon());
+    twoMessages();
+    await waitFor(() => expect(chatRegion().querySelectorAll('.bubble.them:not(.typing)')).toHaveLength(n + 2), { timeout: 3000 });
+    expect(chatIcon().querySelector('.count')?.textContent).toBe('2');
+    FakeIO.visible = () => true;
+    rtlAct(() => FakeIO.all.forEach((io) => io.fire()));
+    expect(chatIcon().querySelector('.count')).toBeNull();
+  });
+
+  it('7.2 Chat bleibt offen, zehn Nachrichten nacheinander → nie mehr als die gerade neuen mit attn (Effekte aus: statisch)', async () => {
+    const s = readAllBut(missionStart({ effects: false }));
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      { ...s, tip: null },
+    );
+    await user.click(chatIcon());
+    const base = s.messages.length;
+    for (let k = 0; k < 10; k++) {
+      rtlAct(() => {
+        grab.act({ type: 'load', state: { ...grab.state, messages: [...grab.state.messages, { id: `x${k}`, conv: 'nyx', textId: 'nyx.hello' }] } });
+      });
+      await waitFor(() => expect(grab.state.readUpTo.nyx).toBe(grab.state.messages.filter((m) => m.conv === 'nyx').length));
+      const lit = chatRegion().querySelectorAll('.bubble.attn');
+      expect(lit.length, `nach Nachricht ${k + 1}`).toBe(1);
+      expect(lit[0]?.textContent).toMatch(/^Neu:/);
+    }
+    expect(grab.state.messages.length).toBe(base + 10);
+  });
+
+  it('7.2 mit Effekten verschwindet das Leuchten nach den drei Pulsen', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const s = readAllBut(missionStart({ effects: true }), ['nyx']);
+      const { user } = setup(<Desktop />, { ...s, tip: null });
+      await user.click(chatIcon());
+      expect(chatRegion().querySelectorAll('.bubble.attn')).toHaveLength(1);
+      rtlAct(() => vi.advanceTimersByTime(4300));
+      expect(chatRegion().querySelectorAll('.bubble.attn')).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('7.3 Neuladen → gelesene Nachrichten leuchten nicht erneut; useSeen ist entfernt', async () => {
+    const s = readAllBut(missionStart({ effects: false }));
+    saveLocal({ ...s, tip: null });
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    await user.click(await screen.findByRole('button', { name: /^NEON-Chat/ }));
+    expect(chatRegion().querySelectorAll('.bubble.attn')).toHaveLength(0);
+    const files = Object.keys(import.meta.glob('/src/**/*.{ts,tsx}'));
+    expect(files.some((f) => /useSeen/.test(f))).toBe(false);
+  });
+
+  it('7.4 Konsistenz für jeden Beat: Zahl am Symbol = leuchtende Blasen beim nächsten Öffnen', async () => {
+    for (const st of playAll({ effects: false }).filter((x) => !beatOf(x)!.startsWith('p') && x.apps.includes('chat'))) {
+      const s = { ...st, tip: null };
+      const user = userEvent.setup();
+      const r = render(
+        <GameProvider initial={s}>
+          <Desktop />
+        </GameProvider>,
+      );
+      const shown = within(icons()).getByRole('button', { name: /^NEON-Chat/ }).querySelector('.count')?.textContent ?? '0';
+      const n = unreadCount(s, 'nyx');
+      expect(shown, beatOf(st)).toBe(n >= 10 ? '9+' : String(n));
+      await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+      expect(chatRegion().querySelectorAll('.bubble.attn').length, beatOf(st)).toBe(unreadCount(s, 'nyx'));
+      r.unmount();
+    }
   });
 });
