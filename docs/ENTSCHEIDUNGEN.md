@@ -151,6 +151,7 @@ Ausgangspunkt ist der Selbsttest der Nutzerin bzw. des Nutzers. Es gibt vier Cha
 - L3: Links werden sparsam gesetzt.
 - L4: Ein Link wird erst aktiv, wenn der passende Handbuch-Eintrag freigeschaltet ist.
 - L5: Neue Terminal-Befehle `lexikon` und `man`.
+- Umsetzung (add-lexikon-verweise, 2026-12-13): L2 hebt die Entscheidung „kein eigenes Desktop-Symbol“ aus dem Nachtrag Enzyklopädie vom 2026-12-12 ausdrücklich auf. Das Symbol „Lexikon“ trägt nie „Neu“, leuchtet nie und zählt nicht für die Vorrangregel; das Fenster gehört immer zum eigenen Notebook. Die Handbuch-App hat dafür keine Reiter mehr.
 
 **Neon-Optik:**
 - N1: Eigene Linien-SVGs.

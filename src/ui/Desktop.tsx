@@ -5,7 +5,6 @@ import { RANKS } from '../engine/reducer';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
-import { AppIcon } from './AppIcon';
 import { WindowActive } from './windowActive';
 import { currentDevice, remoteHostFor } from '../logic/device';
 import { tipTarget } from '../content/de/tips';
@@ -24,13 +23,17 @@ import { NetzkarteApp } from './apps/Netzkarte';
 import { KryptolaborApp } from './apps/Kryptolabor';
 import { PasswortManagerApp } from './apps/PasswortManager';
 import { SystemMonitor } from './SystemMonitor';
-import { onOpenAppRequest } from './bridge';
+import { onOpenAppRequest, showHandbookEntry } from './bridge';
+import { TaskbarWindows } from './TaskbarWindows';
+import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 import { RankOverview } from './RankOverview';
 import { DesktopBackground } from './DesktopBackground';
 
 export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'mail', label: ui('desktop.app.mail'), icon: '✉' },
   { id: 'handbook', label: ui('desktop.app.handbook'), icon: '📖' },
+  // Lexikon (add-lexikon-verweise D3): sichtbar, sobald das Handbuch da ist; nie „Neu“, nie leuchtend, kein Tipp-Ziel.
+  { id: 'lexikon', label: ui('desktop.app.lexikon'), icon: '📚' },
   { id: 'browser', label: ui('desktop.app.browser'), icon: '🌐' },
   { id: 'chat', label: ui('desktop.app.chat'), icon: '◆' },
   { id: 'pinnwand', label: ui('desktop.app.pinnwand'), icon: '📌' },
@@ -95,6 +98,9 @@ export function Desktop() {
   const [iconsW, setIconsW] = useState(140);
   const [focusReq, setFocusReq] = useState<{ app: AppId; n: number } | null>(null);
   const [ranksOpen, setRanksOpen] = useState(false);
+  // Lexikon-Fenster: Wunsch (Ziel, Suchwort) und auslösendes Element; reiner React-Zustand, nichts wird gespeichert.
+  const [lexNav, setLexNav] = useState<LexikonNav>({ target: null, query: '', n: 0 });
+  const lexOpener = useRef<HTMLElement | null>(null);
   const rankName = state.rank >= 0 ? RANKS[state.rank] : '–';
 
   // Breite der Icon-Spalten messen, damit neue Fenster nicht auf den Icons landen.
@@ -128,7 +134,8 @@ export function Desktop() {
   };
 
   const open = (app: AppId) => {
-    act({ type: 'openedApp', app });
+    // Das Lexikon ist abgeleitet und nie „neu“: kein Eintrag im Spielstand (design.md D12).
+    if (app !== 'lexikon') act({ type: 'openedApp', app });
     // Ein Tipp endet nur an seinem eigenen Ziel (Review S1): Die Mail beendet keinen Chat-Tipp.
     if (app === tipApp) act({ type: 'dismissTip' });
     zTop.current += 1;
@@ -156,9 +163,26 @@ export function Desktop() {
     [],
   );
 
+  /** Verweis, Knopf oder Terminal: Lexikon-Fenster öffnen oder nach vorn holen und zum Ziel springen (design.md D4). */
+  const lexikon: LexikonApi = {
+    open: (target, opener, query = '', opts = {}) => {
+      lexOpener.current = opener ?? null;
+      setLexNav((n) => ({ target, query, n: n.n + 1, focusContent: !!opts.focusContent }));
+      open('lexikon');
+    },
+  };
+  const lexRef = useRef(lexikon);
+  lexRef.current = lexikon;
+  // Stabile Funktion für den Kontext: Verweise rendern nicht bei jedem Desktop-Zustand neu.
+  const [lexApi] = useState<LexikonApi>(() => ({ open: (...args) => lexRef.current.open(...args) }));
+
   const close = (app: AppId) => {
-    // Fokus zurück auf das Symbol der App (sonst fiele er auf body).
-    document.querySelector<HTMLElement>(`[data-app-icon="${app}"]`)?.focus();
+    // Lexikon: Fokus zurück zum auslösenden Verweis, solange er angezeigt wird (design.md D4).
+    const opener = app === 'lexikon' ? lexOpener.current : null;
+    if (app === 'lexikon') lexOpener.current = null;
+    if (opener?.isConnected && !opener.closest('[inert],[hidden]')) opener.focus();
+    // Sonst Fokus zurück auf das Symbol der App (sonst fiele er auf body).
+    else document.querySelector<HTMLElement>(`[data-app-icon="${app}"]`)?.focus();
     setWins((ws) => ws.filter((w) => w.app !== app));
   };
   const move = (app: AppId, x: number, y: number) => setWins((ws) => ws.map((w) => (w.app === app ? { ...w, x, y } : w)));
@@ -170,12 +194,13 @@ export function Desktop() {
   }, [tipApp, topApp, act]);
 
   return (
+    <LexikonContext.Provider value={lexApi}>
     <div className="desktop">
       <DesktopBackground />
       <h1 className="sr-only">whoami: Hacker</h1>
       <SystemMonitor />
       <ul className="desktop-icons" aria-label={ui('desktop.apps')} ref={iconsRef}>
-        {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
+        {DESKTOP_APPS.filter((a) => state.apps.includes(a.id) || (a.id === 'lexikon' && state.apps.includes('handbook'))).map((a) => (
           <li key={a.id}>
             <button
               className={`desktop-icon ${a.id === glow ? 'attn' : ''}`}
@@ -183,7 +208,7 @@ export function Desktop() {
               aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
-              onClick={() => open(a.id)}
+              onClick={() => (a.id === 'lexikon' && !wins.some((w) => w.app === 'lexikon') ? lexikon.open(null) : open(a.id))}
             >
               <span className="icon mono" aria-hidden="true">
                 {a.icon}
@@ -210,7 +235,19 @@ export function Desktop() {
           onClose={() => close(w.app)}
           onMove={(x, y) => move(w.app, x, y)}
         >
-          <WindowActive.Provider value={w.app === topApp}>{appContent(w.app, state.pages)}</WindowActive.Provider>
+          <WindowActive.Provider value={w.app === topApp}>
+            {w.app === 'lexikon' ? (
+              <LexikonView
+                nav={lexNav}
+                onOpenHandbook={(id) => {
+                  open('handbook');
+                  showHandbookEntry(id);
+                }}
+              />
+            ) : (
+              appContent(w.app, state.pages)
+            )}
+          </WindowActive.Provider>
         </Window>
       ))}
 
@@ -232,22 +269,7 @@ export function Desktop() {
         <div className="taskbar-zone taskbar-task" role="group" aria-label={ui('task.bar')}>
           <TaskButton />
         </div>
-        <nav className="taskbar-zone taskbar-windows" aria-label={ui('desktop.windows')}>
-          {wins.map((w) => (
-            <button
-              key={w.app}
-              type="button"
-              className="taskbar-item taskbar-win"
-              aria-current={w.app === topApp ? 'true' : undefined}
-              aria-label={label(w.app)}
-              title={label(w.app)}
-              onClick={() => activate(w.app)}
-            >
-              <AppIcon app={w.app} />
-              <span className="taskbar-win-label">{label(w.app)}</span>
-            </button>
-          ))}
-        </nav>
+        <TaskbarWindows apps={wins.map((w) => w.app)} topApp={topApp} label={label} onActivate={activate} />
         <div className="taskbar-zone taskbar-system" role="group" aria-label={ui('desktop.zone.system')}>
           <span className="taskbar-help" />
           <span className="taskbar-settings" />
@@ -255,6 +277,7 @@ export function Desktop() {
       </footer>
       {ranksOpen && <RankOverview current={state.rank} onClose={() => setRanksOpen(false)} />}
     </div>
+    </LexikonContext.Provider>
   );
 }
 

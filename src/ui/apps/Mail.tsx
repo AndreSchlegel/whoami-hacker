@@ -4,6 +4,7 @@ import { MAILS } from '../../content/de/mails';
 import { KISTE_INBOX } from '../../content/de/postfach';
 import { visibleInbox } from '../../logic/crypto';
 import { useT } from '../useT';
+import { GameText } from '../lexikon';
 import { ui } from '../../logic/text';
 import { Tabs } from '../Tabs';
 import { onMailBox } from '../bridge';
@@ -45,7 +46,9 @@ function OwnInbox() {
         <article className="mail-view">
           <h3>{mail.subject}</h3>
           <p className="muted">{ui('mail.from', { from: mail.from })}</p>
-          <p className="pre">{t.def(mail.body)}</p>
+          <p className="pre">
+            <GameText text={t.richDef(mail.body)} />
+          </p>
           {mail.permission && <pre className="permission">{mail.permission}</pre>}
           {mail.action && (
             <button

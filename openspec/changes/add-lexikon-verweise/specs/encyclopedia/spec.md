@@ -55,7 +55,7 @@ Das Lexikon SHALL für jedes Werkzeug, das im Spiel bis Mission 4 benutzt wird, 
 
 #### Scenario: Jeder Spielbefehl hat ein Ziel
 - **WHEN** der automatische Test alle Befehle des Spiels bis Mission 4 durchgeht
-- **THEN** ist jedem Befehl ein Begriff oder Artikel zugeordnet, der existiert (`whoami` dem Artikel „Terminal und Kommandozeile“)
+- **THEN** ist jedem Befehl ein Begriff oder Artikel zugeordnet, der existiert (`whoami` dem Artikel „Terminal und Kommandozeile“, `verbinde` und `trennen` dem Artikel „Passwort-Manager und Fernzugriff“)
 
 #### Scenario: Was macht ein Portscan?
 - **WHEN** die Spieler:in den Begriff „Portscan“ liest
@@ -69,7 +69,7 @@ Das Lexikon SHALL mindestens diese 16 Begriffe enthalten: Ping, Traceroute, Name
 - **THEN** sind alle 16 Begriffe vorhanden, jeder mit 50 bis 100 Wörtern
 
 ### Requirement: Rechtsrahmen bei Werkzeug-Begriffen
-Die Begriffe „Portscan“, „Router-Verwaltung“ und „Ping“ SHALL sagen, dass man sie nur bei eigenen Geräten oder mit Auftrag einsetzt. „Portscan“ MUST auf § 202a und § 202c StGB verweisen. „Ping“ MUST sagen, dass viele Anfragen auf einmal ein Gerät stören können. Kein Begriff MUST Aufrufe oder Optionen echter Werkzeuge zeigen oder ein echtes Ziel nennen.
+Die Begriffe „Portscan“, „Router-Verwaltung“ und „Ping“ SHALL sagen, dass man sie nur bei eigenen Geräten oder mit Auftrag einsetzt. „Portscan“ MUST auf § 202a und § 202c StGB verweisen. „Ping“ MUST sagen, dass viele Anfragen auf einmal ein Gerät stören können. Kein Begriff MUST Aufrufe oder Optionen von Angriffs- oder Scan-Werkzeugen (Liste `BLOCKED_COMMANDS`) zeigen oder ein Ziel außerhalb reservierter Adressen nennen.
 
 #### Scenario: Portscan mit Rechtshinweis
 - **WHEN** die Spieler:in den Begriff „Portscan“ liest

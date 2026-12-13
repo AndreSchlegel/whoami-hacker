@@ -10,7 +10,7 @@ Zur Motivation siehe `proposal.md`, Abschnitt „Why“. Der Stand auf `main` (S
 - **Im Spiel:** Die Handbuch-App hat die Reiter „Handbuch“ und „Lexikon“. Handbuch-Einträge mit `encyclopedia` zeigen „Mehr dazu im Lexikon“ und wechseln dazu den Reiter. Ein eigenes Desktop-Symbol gibt es nicht (Entscheidung vom 2026-12-12).
 - **Spieltexte** sind Strings. `useT()` löst `TextDef` nach Stil auf und füllt Platzhalter, die Komponenten rendern den String als Kindknoten. Es gibt kein `dangerouslySetInnerHTML`.
 - **Fenster** sind React-Zustand in `Desktop.tsx` (`wins`) und werden nicht gespeichert. `state.apps` wird gespeichert.
-- **Lesebudgets:** Die Content-Tests zählen Wörter der Pflichttexte im Stil admin. Mission 4 liegt bei 895 von 900 Wörtern.
+- **Lesebudgets:** Die Content-Tests zählen Wörter der Pflichttexte im Stil admin. Mission 4 liegt bei 899 von 900 Wörtern.
 
 ## Goals / Non-Goals
 
@@ -63,7 +63,7 @@ Ergebnis: Es gibt **16 Begriffe**. 12 füllen echte Lücken: ping, traceroute, n
 - Keine Aufrufe echter Werkzeuge mit Optionen, keine Werkzeugnamen zum Scannen oder Knacken. Die Spielbefehle stehen nicht im Lexikon, das bleibt spielunabhängig. Die Brücke vom Spielbefehl zum Begriff liegt außerhalb der Artikel (D6).
 - Beispieladressen nur aus `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, Namen nur auf `.example`/`.test`. Keine Adressen und Namen aus `kiste.ts`.
 - Die Spoiler-Token bleiben unverändert. Begriffe umschreiben `kill`, `ls -a` und `ps | grep` („einen Prozess beenden“, „Dateien, deren Name mit einem Punkt beginnt“, „die Ausgabe an den nächsten Befehl weitergeben“). Im Spiel erklärt das Handbuch die Befehle weiterhin.
-- Neue externe Links nur nach Prüfung: `ip-dns` bekommt „Ping (Datenübertragung)“ (Wikipedia, für Jugendliche), sonst bleibt alles gleich (höchstens vier Links je Artikel).
+- Neue externe Links nur nach Prüfung. Der Kandidat „Ping (Datenübertragung)“ (Wikipedia) wurde nach dem Review abgelehnt (zu technisch für 10-Jährige, Weblinks zu Online-Ping-Diensten für echte Ziele). Dieser Change bringt keine neue externe URL; alles bleibt gleich (höchstens vier Links je Artikel).
 
 ## Decisions
 
@@ -153,8 +153,10 @@ export const COMMAND_TERMS: Partial<Record<GameCommand | 'verbinde' | 'trennen',
 - Ist das Ziel noch nicht freigeschaltet (D5), öffnet sich ebenfalls die Übersicht mit dem Suchbegriff. Das ist kein Fehler und kein Fehlversuch, das Lexikon ist ja offen. Es gibt nur keinen Sprung, der auf den Spielfortschritt verweist.
 - Ausgabe: eine Zeile `lexikon.open` („Lexikon geöffnet: Ping“). Die Terminal-Komponente ruft `openLexikon` mit dem Eingabefeld als `opener` auf. Die Zeile landet wie jede andere im Terminal-Verlauf (Schlüssel und Parameter), das Format ändert sich nicht.
 - `help <befehl>` hängt, wenn `COMMAND_TERMS` einen Eintrag hat, die Zeile „Mehr im Lexikon: lexikon <befehl>“ an. Im Stil user ist `lexikon <befehl>` darin als Vorschlag anklickbar, wie es die Spec „Befehle zum Anklicken“ vorsieht.
+- Fokus (Browser-Befund B2): Aus dem Terminal geht der Fokus auf den Inhalt des Lexikons, also die Überschrift von Artikel bzw. Begriff, in der Übersicht die Trefferzahl. Ins Suchfeld geht er nie, deshalb landet Weitertippen nicht in der Suche. Die Ausgabe sagt „… Esc bringt dich zurück ins Terminal.“, und Escape gibt den Fokus an die Eingabezeile zurück. Den Fokus im Terminal zu lassen, wurde verworfen: Fokus holt ein Fenster nach vorn, das Terminal würde das Lexikon sofort wieder verdecken. Außerdem hörten Screenreader-Nutzer:innen den Inhalt nicht.
 - Im Terminal-Log selbst gibt es keine Verweise. Inline-Knöpfe in der Ausgabe würden die Tab-Reihenfolge zwischen Eingabe und Log stören.
 - Lesebudget: Die Pflichtwege der Missionen tippen weder `help <befehl>` noch `lexikon`. Die Zeilen erscheinen also nicht im Budget.
+  > Umsetzung: Das Budget von Mission 2 zählt „help ls“ (Erklärung und Beispiel) als Pflichtteil. Die neue Zeile „Mehr im Lexikon: lexikon ls“ (5 Wörter) zählt dort mit; dafür ist `term.example.ls` kürzer („… zeigt auch versteckte Punkt-Dateien.“, Review S3). Mission 2 steht damit bei 899.
 
 ### D8 Kryptolabor und Netzwerkkarte: Knopf ohne Zusatztext
 
@@ -183,7 +185,7 @@ Jeder Reiter im Kryptolabor („Caesar-Rad“ → `caesar`, „Häufigkeit“ �
   - (c) Jedes Ziel löst auf.
   - (d) Regeln aus D2.
   - (e) Freischaltung: Beim Durchspielen (`playM2`/`playM3`/`playM4`, Prolog/M1-Helfer) ist an jeder neuen Nachricht und Mail das `gate` jedes Verweises bereits in `state.handbook`.
-  - (f) Lesebudgets: Sie werden mit `plainText` gezählt und sind gleich wie vor dem Change (M2/M3/M4 mit festem Erwartungswert aus dem Stand vor der Umsetzung, M4 = 895).
+  - (f) Lesebudgets: Sie werden mit `plainText` gezählt und sind gleich wie vor dem Change (M2/M3/M4 mit festem Erwartungswert aus dem Stand vor der Umsetzung, M4 = 899).
 
 ### D11 Fragen an Nyx (nach `add-orientierung-und-hinweise`)
 
@@ -205,7 +207,7 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 |---|---|---|
 | D4/D5 Vorrangregel, „Neu“, Leuchten | neues Symbol „Lexikon“ | nie `attn`, nie „Neu“; zählt nicht zu „höchstens ein leuchtendes Symbol“ |
 | D1/D3 Aufgabenanzeige (`task`) | Aufgabentexte | kein Markup (D10), Test |
-| D9/D10 Taskleiste, `.taskbar-item`, 1024 × 768 „Sehr groß“ | zusätzlicher Fensterknopf „Lexikon“ | nutzt den scrollenden Bereich der Fensterknöpfe, Browser-Check bei „Sehr groß“ |
+| D9/D10 Taskleiste, `.taskbar-item`, 1024 × 768 „Sehr groß“ | zusätzlicher Fensterknopf „Lexikon“ | Eine Zeile ohne Scrollbalken (Review S4/B1): Bei Platzmangel zeigen die Knöpfe nur das Symbol, der Name steht als `aria-label`/`title` dran. Reicht das nicht, gibt es „+N“ mit einer Liste der übrigen Fenster (Pfeiltasten, Escape, Fokus zurück); das aktive Fenster bleibt direkt sichtbar. Regel in `src/ui/taskbarFit.ts`. Browser: 12 Fenster, 1024 × 768, „Sehr groß“ ergibt 3 Symbole und „+9“. |
 | D13 Gelesen-Zustand im Chat (vorderes Fenster) | Verweis holt das Lexikon nach vorn | gewollt: Nachrichten danach gelten erst beim Zurückkehren als gelesen; Fokus-Rückgabe (D4) führt zurück |
 | D14 Fragen an Nyx (`ask.ts`, `answerFor`) | Begriffsfragen | neue Kategorie nach den Schutzkategorien (D11) |
 | D16 eigenes vs. fremdes Gerät (`device-context`) | Lexikon-Fenster | gehört immer zum eigenen Laptop, keine Fremdgerät-Markierung, auch während einer Sitzung |
@@ -214,7 +216,10 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 | Hinweis-System (einheitliche Hinweise) | Hinweisstufen | kein Markup; Stufe 1 verweist weiter aufs Handbuch |
 | Spielstand v10 | – | keine weitere Version nötig |
 
-**`add-anmeldung-fremde-geraete`** (Worktree `plan-anmeldung-a8316d`, bisher nur `proposal.md` und Specs, Spielstand voraussichtlich v11):
+**`add-anmeldung-fremde-geraete`** (umgesetzt und archiviert, Spielstand v11):
+
+> Stand auf `main` (Task 1.2): Der Artikel heißt `passwort-manager-fernzugriff` („Passwort-Manager und Fernzugriff“), sein Handbuch-Eintrag `passwort-manager` („Passwort-Manager und geteilte Zugänge“, freigeschaltet im Beat `m9-pwmanager` am Ende von Mission 1). Verweise auf den Artikel nutzen `passwort-manager` als `gate`. `COMMAND_TERMS` ordnet `verbinde` und `trennen` (samt Aliassen) diesem Artikel zu. Dieser Change legt dafür keine eigenen Begriffe an.
+
 
 | Thema dort | Berührung | Regel für diesen Change |
 |---|---|---|
@@ -244,7 +249,7 @@ Nach dem Merge beider Changes:
 - [Verweise im Chat verwechselt mit Phishing-Links] → eigene Optik mit 📖 und Button statt Link, nie im Postfach der Kiste, Nyx-Satz im Handbuch „Spiel-Verweise öffnen nur das Lexikon“ (in Task 4.x prüfen, ob das ohne Budgetwirkung geht, sonst weglassen).
 - [Desktop-Symbol widerspricht der Entscheidung vom 2026-12-12] → mit F2 (A) am 2026-12-13 ausdrücklich aufgehoben. ENTSCHEIDUNGEN.md wird bei der Umsetzung nachgetragen (Task 7.2).
 - [Begriffe ohne Spielbefehle wirken für Kinder abstrakt] → Der Terminal-Befehl `lexikon <befehl>` und die 📖-Knöpfe bauen die Brücke. Die Begriffe nennen die echten Fachwörter (Ping, Traceroute, Portscan, Pipe).
-- [Lesebudget M4 bei 895/900] → Verweise fügen keine Wörter hinzu (Linktext = vorhandenes Wort). Knöpfe haben keinen sichtbaren Text. Ein Test schreibt die Werte fest.
+- [Lesebudget M4 bei 899/900] → Verweise fügen keine Wörter hinzu (Linktext = vorhandenes Wort). Knöpfe haben keinen sichtbaren Text. Ein Test schreibt die Werte fest.
 - [Der Anmelde-Change ändert die Artikel-ID oder bringt keinen Artikel] → `COMMAND_TERMS` für `verbinde`/`trennen` nur, wenn der Artikel existiert. Test (c) schlägt sonst fehl, die Task nennt den Fall.
 - [Fokus-Rückgabe zu einem Element, das inzwischen weg ist (Chat neu gerendert)] → Rückfall auf die Desktop-Fokuslogik, getestet.
 

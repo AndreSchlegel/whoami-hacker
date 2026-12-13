@@ -257,6 +257,15 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar-win:hover { border-color: var(--c-cyan); }
 .taskbar-win[aria-current="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--c-cyan); }
 .taskbar-win-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Platzmangel (Review S4, B1): nur Symbol, Name bleibt als aria-label/title; reicht das nicht, „+N“ mit Liste. Eine Zeile. */
+.taskbar-windows.compact > .taskbar-win { min-width: 0; padding: 0 0.45rem; }
+.taskbar-windows.compact > .taskbar-win .taskbar-win-label { display: none; }
+.taskbar-icon-only { padding: 0 0.45rem; }
+.taskbar-more { font-weight: 700; flex: none; }
+.taskbar-measure { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; display: block; white-space: nowrap; }
+.taskbar-menu { position: absolute; bottom: 100%; right: 0.6rem; list-style: none; margin: 0 0 0.3rem; padding: 0.3rem; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 50%); z-index: 510; }
+.taskbar-menu-item { display: flex; align-items: center; gap: 0.4rem; width: 100%; min-height: 2rem; padding: 0.2rem 0.6rem; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.taskbar-menu-item:hover { border-color: var(--c-cyan); }
 .app-icon { display: inline-block; width: 1.2rem; flex: none; text-align: center; }
 .hint-btn.taskbar-tool { background: none; color: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
 .settings-tool { font-size: 1.1rem; }
@@ -298,6 +307,24 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .enc-article details summary { cursor: pointer; color: var(--c-cyan); }
 .enc-links li { margin: 0.35rem 0; }
 .enc-handbook-ref { margin-top: 1rem; }
+/* Begriffe im Artikel und Sprungziel (add-lexikon-verweise D4): statische Markierung, keine Animation. */
+.enc-terms h3, .enc-terms h4 { color: var(--c-magenta); }
+.enc-term { border-left: 3px solid transparent; padding-left: 0.6rem; margin: 0.6rem 0; scroll-margin-top: 0.5rem; }
+.enc-term h4, .enc-term h5 { margin: 0 0 0.2rem; font-size: 1rem; color: var(--c-cyan); }
+.enc-term h4:focus, .enc-term h5:focus { outline: none; }
+.enc-term-target { border-left-color: var(--c-cyan); background: var(--c-panel2); }
+.enc-term-hit { font-size: 0.85rem; }
+.lexikon-app { min-height: 0; }
+/* Verweis im Spieltext (add-lexikon-verweise D9): wie ein Wort im Satz, cyan mit gepunkteter Unterstreichung.
+   Kontrast cyan auf panel (Fenster, Mail, Dialog) und panel2 (Chat-Blase) ≥ 4,5:1 (theme.test.ts, LEX_LINK_PAIRS). */
+.lex-link { display: inline; background: none; border: none; padding: 0; margin: 0; font: inherit; line-height: inherit; color: var(--c-cyan); text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 0.18em; cursor: pointer; text-align: inherit; }
+.lex-link:hover { text-decoration-style: solid; }
+.lex-link:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 1px; border-radius: 2px; }
+.lex-mark { font-size: 0.8em; margin-left: 0.1em; }
+.lex-btn { min-width: 2rem; }
+.lex-btn-row { display: flex; justify-content: flex-end; }
+.lex-btn-row:empty { display: none; }
+.lexikon-modal { max-width: 40rem; }
 /* Externe Links: andere Farbe als spielinterne Verweise (cyan), durchgehend unterstrichen, Text-Symbol „↗ extern“. */
 .ext-link { font: inherit; background: none; border: none; padding: 0.2rem; cursor: pointer; color: var(--c-lime); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-align: left; }
 .ext-mark { font-size: 0.85em; white-space: nowrap; }

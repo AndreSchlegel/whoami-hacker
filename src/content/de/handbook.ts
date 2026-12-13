@@ -11,7 +11,7 @@ export interface HandbookEntry {
   deep: string;
   /** Abschnitt „Im echten Leben“, falls die eigene Sicherheit betroffen ist. */
   realLife?: string[];
-  /** Passender Lexikon-Artikel (ID aus `encyclopedia/`), zeigt „Mehr dazu im Lexikon“. */
+  /** Passender Lexikon-Artikel oder Begriff (`artikel` oder `artikel#begriff`), zeigt „Mehr dazu im Lexikon“. */
   encyclopedia?: string;
 }
 
@@ -70,7 +70,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ein Passwort-Manager merkt sich für jedes Konto ein eigenes, starkes Passwort. Wer dir einen Zugang erlaubt, teilt ihn dort mit dir, nicht per Mail. Mit verbinde und dem Gerätenamen meldest du dich an, den Zugang fügst du mit „Anmelden“ ein. Mit trennen meldest du dich wieder ab. Ohne geteilten Zugang meldest du dich nirgends an.',
     deep:
-      'Einen geteilten Zugang kannst du benutzen, aber nicht lesen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Passwörter zu raten oder auszuprobieren ist Eindringen ohne Erlaubnis und verboten (§ 202a StGB).',
+      'Einen geteilten Zugang kannst du benutzen, aber nicht lesen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Passwörter zu raten oder auszuprobieren ist [[ethik-recht|Eindringen ohne Erlaubnis]] und verboten (§ 202a StGB).',
     realLife: [
       'Richte einen Passwort-Manager zusammen mit einer erwachsenen Person ein: ein langes Hauptpasswort nur dafür, und schalte Zwei-Faktor ein.',
       'Schick Passwörter nie per Mail oder Chat.',
@@ -83,7 +83,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'OSINT – Infos aus offenen Quellen',
     core: 'Was öffentlich ist, kann jede:r lesen und kombinieren.',
     short:
-      'OSINT steht für „Open Source Intelligence“: Informationen aus offenen Quellen wie Profilen, Posts oder Webseiten. Einzelne Infos wirken harmlos, zusammen verraten sie viel. So lassen sich zum Beispiel Passwörter erraten, die aus persönlichen Infos bestehen.',
+      'OSINT steht für „Open Source Intelligence“: Informationen aus offenen Quellen wie Profilen, Posts oder Webseiten. Einzelne Infos wirken harmlos, zusammen verraten sie viel. So lassen sich zum Beispiel [[passwoerter|Passwörter]] erraten, die aus persönlichen Infos bestehen.',
     deep:
       'Journalist:innen und Sicherheitsforscher:innen nutzen OSINT, um Dinge aufzudecken. Angreifer:innen nutzen dieselben Methoden, um Passwörter zu erraten oder Menschen zu täuschen. Deshalb gilt: Je weniger Privates öffentlich ist, desto schwerer wird es für sie.',
     realLife: [
@@ -100,9 +100,9 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Dateien & Pfade',
     core: 'Dateien liegen in Ordnern, und ein Pfad beschreibt den Weg dorthin.',
     short:
-      'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit ls, was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher, und die App „Dateien“ zeigt dasselbe als Bild.',
+      'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit [[dateien-ordner#ordner-ansehen|ls]], was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher, und die App „Dateien“ zeigt dasselbe als Bild.',
     deep:
-      'Absolute Pfade beginnen mit / und gelten von überall. Relative Pfade gehen vom Ordner aus, in dem du gerade bist. Mit der Tab-Taste vervollständigt das Terminal Namen, deshalb tippen Profis selten einen Namen ganz aus.',
+      'Absolute Pfade beginnen mit / und gelten von überall. Relative Pfade gehen vom Ordner aus, in dem du gerade bist. Mit der Tab-Taste vervollständigt das [[terminal|Terminal]] Namen, deshalb tippen Profis selten einen Namen ganz aus.',
   },
   {
     id: 'versteckte-dateien',
@@ -110,7 +110,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Versteckte Dateien',
     core: 'Was man nicht sieht, ist trotzdem da.',
     short:
-      'Dateien und Ordner, deren Name mit einem Punkt beginnt, gelten als versteckt. ls zeigt sie nur mit der Option -a, das steht für „all“. Meist sind das harmlose Einstellungen. Manche Schadprogramme verstecken sich aber genau so.',
+      'Dateien und Ordner, deren Name mit einem Punkt beginnt, gelten als versteckt. ls zeigt sie nur mit der Option -a, das steht für „all“. Meist sind das harmlose Einstellungen. Manche [[betriebssystem|Schadprogramme]] verstecken sich aber genau so.',
     deep:
       'Auch Dateimanager wie der Explorer oder der Finder können versteckte Dateien anzeigen. Versteckt heißt nicht geheim oder geschützt: Die Dateien sind nur aus dem Blick geräumt, damit niemand aus Versehen etwas ändert.',
   },
@@ -122,7 +122,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'ps zeigt alle Prozesse als Tabelle. PID ist die Nummer, mit der du einen Prozess ansprichst. CPU sagt, wie viel Rechenkraft er gerade braucht. Pfad zeigt, wo das Programm liegt, und verrät so, ob es zum System gehört. Gleiche Namen beweisen nichts, denn Schadprogramme tarnen sich gern mit harmlosen Namen.',
     deep:
-      'Mit kill und der PID hält man einen Prozess an. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse hält man nie an, deshalb gilt: erst prüfen, dann handeln.',
+      'Mit kill und der PID [[prozesse#prozesse-beenden|hält man einen Prozess an]]. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse hält man nie an, deshalb gilt: erst prüfen, dann handeln.',
     realLife: [
       'Auf deinem eigenen Gerät zeigt der Task-Manager die Prozesse. Nur ansehen, nichts beenden.',
       'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
@@ -149,7 +149,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'IP-Adressen und Router',
     core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist die Tür zum Internet.',
     short:
-      'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der Router verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit ipconfig siehst du deine Adresse, mit ping prüfst du, ob ein Gerät antwortet.',
+      'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der [[wlan-heimnetz#router-verwaltung|Router]] verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit [[ip-dns#eigene-adresse|ipconfig]] siehst du deine Adresse, mit [[ip-dns#ping|ping]] prüfst du, ob ein Gerät antwortet.',
     deep:
       'Adressen, die mit 10. oder 192.168. beginnen, sind privat: Sie gelten nur im eigenen Netz, und viele Netze auf der Welt benutzen dieselben. Der Router merkt sich, welches Gerät was angefragt hat, und reicht die Antworten aus dem Internet richtig weiter. Er führt auch eine Liste aller Geräte, die gerade verbunden sind.',
   },
@@ -161,7 +161,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ein Gerät kann mehrere Dienste anbieten, und jeder hat seine eigene Tür mit einer Nummer. Häufige Türen: 22 Fernzugang (verschlüsselt), 23 alter Fernzugang (unverschlüsselt, sollte aus sein), 53 DNS, 80 Webseite, 443 Webseite (verschlüsselt), 445 Dateifreigabe, 631 Drucken. Eine Tür, die keiner braucht, ist eine unnötige Angriffsfläche. Unverschlüsselt heißt: Wer im Netz mithört, kann Passwörter mitlesen.',
     deep:
-      'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Türen und einem Werkspasswort, das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Türen schließen und Werkspasswörter ändern.',
+      'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Türen und einem [[passwoerter|Werkspasswort]], das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Türen schließen und Werkspasswörter ändern.',
   },
   {
     id: 'dns',
@@ -169,17 +169,17 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'DNS',
     core: 'DNS übersetzt Namen wie kiste.example in Adressen.',
     short:
-      'Computer finden sich über Adressen, Menschen merken sich lieber Namen. Ein DNS-Server ist wie ein Telefonbuch: Er sagt, welche Adresse zu einem Namen gehört. Antwortet der eingetragene DNS-Server nicht, wirkt eine Webseite „weg“, obwohl sie noch da ist. Mit nslookup fragst du den eingetragenen DNS-Server, mit einer Adresse dahinter einen anderen.',
+      'Computer finden sich über Adressen, Menschen merken sich lieber Namen. Ein DNS-Server ist wie ein Telefonbuch: Er sagt, welche Adresse zu einem Namen gehört. Antwortet der eingetragene DNS-Server nicht, wirkt eine Webseite „weg“, obwohl sie noch da ist. Mit [[ip-dns#nslookup|nslookup]] fragst du den eingetragenen DNS-Server, mit einer Adresse dahinter einen anderen.',
     deep:
       'Welchen DNS-Server die Geräte benutzen, steht meist im Router. Der Router gibt diese Einstellung an alle Geräte im Netz weiter. Fällt der Server aus, funktionieren Adressen aus Zahlen weiter, nur Namen nicht mehr. Das ist ein typisches Fehlerbild, das man mit nslookup und ping schnell erkennt.',
   },
   {
     id: 'scannen',
-    encyclopedia: 'ethik-recht',
+    encyclopedia: 'ports-dienste#portscan',
     title: 'Scannen nur mit Erlaubnis',
     core: 'Geräte und Netze scannst du nur, wenn sie dir gehören oder du eine Erlaubnis hast.',
     short:
-      'Ein Scan klopft an alle Türen eines Geräts und schaut, welche offen sind. Ohne Erlaubnis in fremde Geräte einzudringen ist verboten (§ 202a StGB, unbefugter Zugang). Wer Werkzeuge dafür beschafft, herstellt oder weitergibt, um so etwas vorzubereiten, macht sich ebenfalls strafbar (§ 202c StGB). Echte Scan-Werkzeuge gehören deshalb nur in eigene Übungsumgebungen, und auch dort nur mit Erlaubnis. Der Befehl scan ist simuliert und wirkt nur im Spiel.',
+      'Ein Scan klopft an alle Türen eines Geräts und schaut, welche offen sind. Ohne Erlaubnis in fremde Geräte einzudringen ist verboten (§ 202a StGB, [[ethik-recht|unbefugter Zugang]]). Wer Werkzeuge dafür beschafft, herstellt oder weitergibt, um so etwas vorzubereiten, macht sich ebenfalls strafbar (§ 202c StGB). Echte Scan-Werkzeuge gehören deshalb nur in eigene Übungsumgebungen, und auch dort nur mit Erlaubnis. Der Befehl scan ist simuliert und wirkt nur im Spiel.',
     deep:
       'Profis bekommen für jeden Test einen schriftlichen Auftrag mit Scope: Welche Geräte, welcher Zeitraum, was ist ausdrücklich verboten. Wer ohne Auftrag scannt, kann Geräte stören und gerät schnell in Verdacht, einen Angriff vorzubereiten. Üben kann man in eigenen Übungsumgebungen, die extra dafür gebaut sind.',
     realLife: [
@@ -195,7 +195,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Caesar und Häufigkeit',
     core: 'Caesar verschiebt jeden Buchstaben um gleich viele Stellen im Alphabet. Mit nur 25 Möglichkeiten ist das schnell durchprobiert.',
     short:
-      'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, zählt die Buchstaben: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
+      'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, [[verschluesselung#haeufigkeitsanalyse|zählt die Buchstaben]]: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
     deep:
       'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig mit Freund:innen auf Papier aus.',
   },
@@ -217,7 +217,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Alle dürfen wissen, wie ein modernes Verfahren rechnet, denn Fachleute auf der ganzen Welt haben es geprüft. Ohne den Schlüssel bleibt die Datei trotzdem Zeichensalat. Ein Schlüssel mit 128 Bit hat mehr Möglichkeiten, als man in der Zeit seit dem Urknall durchprobieren könnte. Deshalb schickt man den Schlüssel nie zusammen mit der Datei, sondern auf einem anderen Weg.',
     deep:
-      'Das Prinzip heißt nach Auguste Kerckhoffs, der es 1883 aufschrieb: Ein Verfahren muss sicher bleiben, auch wenn die Gegenseite es kennt. Echte Schlüssel sind lange Zahlen. Ein Programm berechnet sie oft aus einer Passphrase wie TIGER-WOLKE-GABEL, die sich Menschen merken können. Wer Datei und Schlüssel in dieselbe Mail packt, macht die Verschlüsselung nutzlos.',
+      'Das Prinzip heißt nach Auguste Kerckhoffs, der es 1883 aufschrieb: Ein Verfahren muss sicher bleiben, auch wenn die Gegenseite es kennt. Echte Schlüssel sind lange Zahlen. Ein Programm berechnet sie oft aus einer [[passwoerter|Passphrase]] wie TIGER-WOLKE-GABEL, die sich Menschen merken können. Wer Datei und Schlüssel in dieselbe Mail packt, macht die Verschlüsselung nutzlos.',
   },
   {
     id: 'phishing',
@@ -227,7 +227,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Erstens die Absenderadresse: Passt sie wirklich zum Namen davor? Zweitens das Linkziel: Wohin führt der Link, nicht was steht dort? Drittens Druck oder Geschenk, etwa „nur heute“ oder „sofort, sonst ist alles weg“. Viertens eine Frage nach Passwort, Code oder Geld, die ein echter Dienst nie per Mail stellt. Ein einzelnes Zeichen reicht nicht, mehrere zusammen schon.',
     deep:
-      'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Am Handy drückst du lange auf den Link, statt ihn anzutippen. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme einzudringen (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
+      'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Am Handy drückst du lange auf den Link, statt ihn anzutippen. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme [[ethik-recht|einzudringen]] (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
     realLife: [
       'Klick bei verdächtigen Mails auf nichts und öffne keine Anhänge.',
       'Gib dein Passwort nur auf der Seite ein, die du selbst aufgerufen hast, nie über einen Link aus einer Mail.',

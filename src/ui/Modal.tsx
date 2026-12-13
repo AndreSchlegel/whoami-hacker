@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { focusableIn } from './focus';
 
@@ -19,24 +19,29 @@ export function Modal({
   children,
   onClose,
   className = '',
+  returnFocus,
 }: {
   title: string;
   children: ReactNode;
   onClose?: () => void;
   className?: string;
+  /** Auslöser, an den der Fokus beim Schließen zurückgeht; Vorrang vor dem beim Öffnen fokussierten Element (Safari fokussiert angeklickte Knöpfe nicht). */
+  returnFocus?: HTMLElement | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Auslöser schon beim ersten Rendern merken: Inhalte können im eigenen Effekt den Fokus setzen (Sprung im Lexikon).
+  const [opener] = useState(() => returnFocus ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previous = opener;
     const backdrop = el.parentElement as HTMLElement;
     stack.push(backdrop);
     updateInert();
     const start = el.querySelector<HTMLElement>('[data-autofocus]') ?? focusableIn(el)[0] ?? el;
-    start.focus();
+    if (!el.contains(document.activeElement)) start.focus();
     return () => {
       stack.splice(stack.indexOf(backdrop), 1);
       updateInert();

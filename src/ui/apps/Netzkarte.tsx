@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { LexButton } from '../lexikon';
+import { MAP_ACTION_TERMS } from '../../content/de/lexikon-verweise';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
@@ -60,6 +62,9 @@ interface Action {
  * Aktionen eines Geräts als gleichwertige Terminal-Befehle (design.md D2). Nur freigeschaltete Befehle;
  * Gäste haben keine Aktionen (Scope). Markieren läuft nicht über das Terminal, sondern über `mapFlag`.
  */
+/** Aktionen mit Lexikon-Knopf: Anpingen, Scannen, Einstellungen (design.md D8). */
+const LEX_ACTION: Partial<Record<string, string>> = { ping: MAP_ACTION_TERMS.ping, scan: MAP_ACTION_TERMS.scan, router: MAP_ACTION_TERMS.settings };
+
 function actionsFor(d: DeviceDef, def: NetDef, s: GameState): Action[] {
   const has = (c: string) => s.commands.includes(c);
   const a: Action[] = [];
@@ -345,11 +350,18 @@ export function NetzkarteApp() {
             <p className="tip-box">{ui('map.guestNote')}</p>
           ) : (
             <div className="map-actions">
-              {actionsFor(detail, def, state).map((a) => (
-                <button key={a.id} type="button" className="btn small" onClick={() => run(a.cmd)}>
-                  {ui(a.label)}
-                </button>
-              ))}
+              {actionsFor(detail, def, state).map((a) => {
+                const term = LEX_ACTION[a.id];
+                return (
+                  <Fragment key={a.id}>
+                    <button type="button" className="btn small" onClick={() => run(a.cmd)}>
+                      {ui(a.label)}
+                    </button>
+                    {/* Lexikon zur Aktion (add-lexikon-verweise D8), in Karte und Liste gleich. */}
+                    {term && <LexButton target={term} label={ui(a.label)} />}
+                  </Fragment>
+                );
+              })}
               {net.scanned.includes(detail.id) && !net.flagged.includes(detail.id) && (
                 <button type="button" className="btn small" onClick={() => flag(detail)}>
                   {ui('map.action.flag')}
@@ -370,6 +382,7 @@ export function NetzkarteApp() {
               <button type="submit" className="btn small">
                 {ui('map.action.dns')}
               </button>
+              <LexButton target={MAP_ACTION_TERMS.dns} label={ui('map.action.dns')} />
             </form>
           )}
           {net.scanned.includes(detail.id) && <p className="muted small">{ui('map.flagNote')}</p>}

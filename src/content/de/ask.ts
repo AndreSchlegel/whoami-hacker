@@ -59,7 +59,69 @@ export const ASK_KEYWORDS = {
   who: ['wer bist du', 'was bist du', 'bist du echt', 'bist du ein mensch', 'bist du eine ki', 'bist du ein bot', 'bist du real'],
 } as const;
 
-export type AskCategory = keyof typeof ASK_KEYWORDS;
+export type AskCategory = keyof typeof ASK_KEYWORDS | 'term';
+
+/**
+ * Begriffsfragen (add-lexikon-verweise D11): Stichwort (normalisiert, ganze Wörter) → Antwort und Lexikon-Ziel. Die
+ * Antwort trägt einen Verweis; ist das Ziel noch gesperrt, antwortet Nyx mit `ask.term.later` (ohne Verweis, ohne Vorgriff).
+ */
+/** Fragemuster für Begriffsfragen (normalisiert, ohne Umlaute; `erklaer` deckt „erklär“, „erkläre“, „erklärst“ ab). */
+export const ASK_QUESTION_PATTERNS: readonly string[] = [
+  'was ist',
+  'was sind',
+  'was heisst',
+  'was bedeutet',
+  'was macht',
+  'was tut',
+  'wie funktioniert',
+  'wie funktionieren',
+  'wofuer',
+  'wozu',
+  'erklaer',
+  'erklaere',
+  'erklaerst',
+  'was versteht man unter',
+];
+
+/** Hilfe-Bitten: Sie gehen vor jeder Begriffsfrage an die Aufgabe (Stand-Antwort, Review M1). */
+export const ASK_HELP_SIGNALS: readonly string[] = [
+  'weiter',
+  'haenge',
+  'haeng',
+  'fest',
+  'feststecken',
+  'stecke',
+  'hilfe',
+  'hilf',
+  'geht nicht',
+  'klappt nicht',
+  'funktioniert nicht',
+  'finde',
+  'wo',
+  'wie komme',
+  'wie mache',
+  'was soll ich',
+  'was muss ich',
+];
+
+export const ASK_TERMS: ReadonlyArray<{ keywords: readonly string[]; key: AskKey; target: string }> = [
+  { keywords: ['ping', 'pingen', 'anpingen'], key: 'ask.term.ping', target: 'ip-dns#ping' },
+  { keywords: ['traceroute'], key: 'ask.term.traceroute', target: 'ip-dns#traceroute' },
+  { keywords: ['nslookup', 'dns'], key: 'ask.term.dns', target: 'ip-dns#nslookup' },
+  { keywords: ['ipconfig', 'gateway', 'ip adresse'], key: 'ask.term.ip', target: 'ip-dns#eigene-adresse' },
+  { keywords: ['portscan', 'scan', 'scannen', 'port', 'ports'], key: 'ask.term.scan', target: 'ports-dienste#portscan' },
+  { keywords: ['router'], key: 'ask.term.router', target: 'wlan-heimnetz#router-verwaltung' },
+  { keywords: ['versteckt', 'versteckte'], key: 'ask.term.hidden', target: 'dateien-ordner#versteckte-dateien' },
+  { keywords: ['prozess', 'prozesse'], key: 'ask.term.process', target: 'prozesse#prozesse-beenden' },
+  { keywords: ['autostart'], key: 'ask.term.autostart', target: 'betriebssystem#autostart' },
+  { keywords: ['grep', 'pipe'], key: 'ask.term.grep', target: 'terminal#suchen-verketten' },
+  { keywords: ['caesar'], key: 'ask.term.caesar', target: 'verschluesselung#caesar' },
+  { keywords: ['haeufigkeit', 'haeufigkeitsanalyse'], key: 'ask.term.freq', target: 'verschluesselung#haeufigkeitsanalyse' },
+  { keywords: ['pruefsumme', 'hash'], key: 'ask.term.checksum', target: 'hashes-pruefsummen#pruefsumme-vergleichen' },
+  { keywords: ['entschluesseln', 'schluessel'], key: 'ask.term.key', target: 'verschluesselung#entschluesseln' },
+  { keywords: ['phishing'], key: 'ask.term.phishing', target: 'phishing-social-engineering' },
+  { keywords: ['osint'], key: 'ask.term.osint', target: 'osint' },
+];
 
 /** Antworttexte im Stil user, admin und root. `{task}` ist die aktuelle Aufgabe aus der Aufgabenanzeige. */
 export const ASK_TEXTS = {
@@ -93,6 +155,24 @@ export const ASK_TEXTS = {
   'ask.m2-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
   'ask.m3-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
   'ask.m4-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
+  // Begriffsfragen (add-lexikon-verweise D11): ein Satz mit Verweis; gesperrt → `ask.term.later`.
+  'ask.term.ping': 'Ein [[ip-dns#ping|Ping]] prüft, ob ein Gerät antwortet und wie schnell.',
+  'ask.term.traceroute': '[[ip-dns#traceroute|Traceroute]] zeigt die Stationen, über die ein Paket reist.',
+  'ask.term.dns': 'Mit [[ip-dns#nslookup|nslookup]] fragst du, welche Adresse zu einem Namen gehört.',
+  'ask.term.ip': 'ipconfig zeigt deine [[ip-dns#eigene-adresse|Adresse]] und das Gateway, also den Router.',
+  'ask.term.scan': 'Ein [[ports-dienste#portscan|Scan]] klopft an alle Türen eines Geräts, aber nur mit Erlaubnis.',
+  'ask.term.router': 'Im [[wlan-heimnetz#router-verwaltung|Router]] stehen die Einstellungen und die Liste aller Geräte im Netz.',
+  'ask.term.hidden': '[[dateien-ordner#versteckte-dateien|Versteckte]] Dateien sind nur aus dem Blick geräumt, nicht geschützt.',
+  'ask.term.process': 'Ein [[prozesse#prozesse-beenden|Prozess]] ist ein laufendes Programm. Erst prüfen, dann beenden.',
+  'ask.term.autostart': 'Was im [[betriebssystem#autostart|Autostart]] steht, startet bei jedem Hochfahren von selbst.',
+  'ask.term.grep': '[[terminal#suchen-verketten|grep]] zeigt nur die Zeilen, in denen dein Suchwort steht.',
+  'ask.term.caesar': 'Bei [[verschluesselung#caesar|Caesar]] rückt jeder Buchstabe gleich viele Stellen weiter.',
+  'ask.term.freq': 'Die [[verschluesselung#haeufigkeitsanalyse|Häufigkeit]] der Buchstaben verrät viel: Im Deutschen ist E der häufigste Buchstabe.',
+  'ask.term.checksum': 'Eine [[hashes-pruefsummen#pruefsumme-vergleichen|Prüfsumme]] zeigt, ob eine Datei unverändert ist.',
+  'ask.term.key': 'Ohne den richtigen [[verschluesselung#entschluesseln|Schlüssel]] bleibt eine verschlüsselte Datei Zeichensalat.',
+  'ask.term.phishing': '[[phishing-social-engineering|Phishing]] sind gefälschte Nachrichten, die an Passwörter oder Geld wollen.',
+  'ask.term.osint': '[[osint|OSINT]] heißt: Infos aus offenen Quellen wie Profilen sammeln.',
+  'ask.term.later': 'Dazu kommen wir noch. Im Lexikon kannst du jederzeit stöbern.',
 } as const satisfies Record<string, TextDef>;
 
 export type AskKey = keyof typeof ASK_TEXTS;

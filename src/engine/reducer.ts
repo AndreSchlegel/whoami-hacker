@@ -470,6 +470,7 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
           crypto: s.crypto,
           clues: s.clues,
           access: s.access,
+          handbook: s.handbook,
         });
         let next: GameState = { ...s0, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net), crypto: applyCrypto(s.crypto, r.crypto) };
         if (r.logout) next = endSession(next);

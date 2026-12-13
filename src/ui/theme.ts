@@ -158,3 +158,9 @@ export function applyTheme(root: HTMLElement = document.documentElement): void {
   for (const [name, value] of Object.entries(personColors)) root.style.setProperty(`--c-p-${name}`, value);
   for (const [name, value] of Object.entries(playerColors)) root.style.setProperty(`--c-me-${name}`, value);
 }
+
+/** Verweise im Spieltext (add-lexikon-verweise D9): Linkfarbe auf Fenster/Mail/Dialog (panel) und Chat-Blase (panel2). */
+export const LEX_LINK_PAIRS: ReadonlyArray<readonly [ColorName, ColorName]> = [
+  ['cyan', 'panel'],
+  ['cyan', 'panel2'],
+];

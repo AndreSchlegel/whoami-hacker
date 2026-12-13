@@ -18,6 +18,7 @@ import { openBrowserPage } from '../bridge';
 import { Count, unreadLabel } from '../Count';
 import { tipTarget } from '../../content/de/tips';
 import { answerFor, askText, type AskPart } from '../../logic/ask';
+import { GameText } from '../lexikon';
 
 const TYPING_MS = { on: 900, off: 250 };
 /** Höchstlänge einer Frage an Nyx und Zahl der sichtbaren Fragen (ältere fallen weg). */
@@ -162,7 +163,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             {fresh && `${ui('common.newBig')}: `}
             {nameOf(m.from)}:{' '}
           </span>
-          {t(m.textId)}
+          <GameText text={t.rich(m.textId)} />
         </p>
         {m.link && (
           <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
@@ -277,7 +278,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
               {q.ready ? (
                 q.parts.map((p, i) => (
                   <p key={i} className="bubble them">
-                    {askText(p, state.settings.style)}
+                    <GameText text={askText(p, state.settings.style)} />
                   </p>
                 ))
               ) : (

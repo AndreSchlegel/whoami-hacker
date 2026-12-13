@@ -1,4 +1,4 @@
-import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
+import { ATTN_BACKGROUNDS, CONTRAST_PAIRS, LEX_LINK_PAIRS, UI_BORDER_PAIRS, colors, contrastRatio, luminance, mixHex, type ColorName } from './theme';
 import { BACKGROUNDS } from '../content/de/backgrounds';
 import { LAYER_OPACITY } from '../logic/background/safety';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
@@ -11,6 +11,17 @@ const css: string = readFileSync('src/ui/styles.css', 'utf8');
 describe('Theme-Kontrast (WCAG AA)', () => {
   it.each(CONTRAST_PAIRS)('%s auf %s erreicht mindestens 4,5:1', (fg, bg) => {
     expect(contrastRatio(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('Lexikon-Verweise (add-lexikon-verweise 5.1)', () => {
+  it.each(LEX_LINK_PAIRS)('%s auf %s (Blase, Mail, Fenster) erreicht mindestens 4,5:1', (fg, bg) => {
+    expect(contrastRatio(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('Verweis-Stil: gepunktete Unterstreichung und sichtbarer Fokusring', () => {
+    expect(css).toMatch(/\.lex-link \{[^}]*text-decoration: underline dotted/);
+    expect(css).toMatch(/\.lex-link:focus-visible \{[^}]*outline: 3px solid/);
   });
 });
 

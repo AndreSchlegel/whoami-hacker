@@ -5,15 +5,20 @@ import { ui } from '../../logic/text';
 export interface ArticleListProps {
   query: string;
   onQuery: (q: string) => void;
-  onOpen: (id: string) => void;
+  /** Öffnet einen Artikel, bei einem Treffer über einen Begriff mit dessen ID (Sprung zum Begriff). */
+  onOpen: (id: string, termId?: string) => void;
   /** Überschriftenebene der Themenblöcke (2 im Vollbild, 3 im Fenster). */
   level: 2 | 3;
   /** Artikel, dessen Knopf beim Anzeigen den Fokus bekommt (Rückkehr aus dem Artikel). */
   focusId?: string | null;
+  /** Fokus auf die Trefferzahl statt aufs Suchfeld (Aufruf aus dem Terminal, Browser-Befund B2); `focusSignal` wiederholt das. */
+  focusResults?: boolean;
+  focusSignal?: number;
 }
 
-/** Übersicht nach Themenblöcken mit Suche über Titel und Stichwörter (design.md, D3). Speichert nichts. */
-export function ArticleList({ query, onQuery, onOpen, level, focusId }: ArticleListProps) {
+/** Übersicht nach Themenblöcken mit Suche über Titel und Stichwörter von Artikeln und Begriffen (design.md, D3/D6). Speichert nichts. */
+export function ArticleList({ query, onQuery, onOpen, level, focusId, focusResults, focusSignal }: ArticleListProps) {
+  const results = useRef<HTMLParagraphElement>(null);
   const inputId = useId();
   const list = useRef<HTMLElement>(null);
   const hits = searchArticles(query);
@@ -22,6 +27,9 @@ export function ArticleList({ query, onQuery, onOpen, level, focusId }: ArticleL
   useEffect(() => {
     if (focusId) list.current?.querySelector<HTMLElement>(`[data-article="${focusId}"]`)?.focus();
   }, [focusId]);
+  useEffect(() => {
+    if (focusResults) results.current?.focus();
+  }, [focusResults, focusSignal]);
 
   const clear = () => {
     onQuery('');
@@ -40,7 +48,7 @@ export function ArticleList({ query, onQuery, onOpen, level, focusId }: ArticleL
             </button>
           )}
         </div>
-        <p className="muted small" aria-live="polite">
+        <p className="muted small enc-results" aria-live="polite" tabIndex={-1} ref={results}>
           {hits.length === 0
             ? ui('enc.search.none')
             : ui('enc.search.count', { n: String(hits.length), total: String(ENCYCLOPEDIA.length) })}
@@ -53,13 +61,20 @@ export function ArticleList({ query, onQuery, onOpen, level, focusId }: ArticleL
           <section key={b.id} className="enc-block">
             <H>{ui(b.title)}</H>
             <ul>
-              {items.map((a) => (
-                <li key={a.id}>
-                  <button type="button" className="mail-item" data-article={a.id} onClick={() => onOpen(a.id)}>
-                    {a.title}
-                  </button>
-                </li>
-              ))}
+              {items.map((a) => {
+                const term = a.termId ? a.terms?.find((t) => t.id === a.termId) : undefined;
+                return (
+                  <li key={a.id}>
+                    <button type="button" className="mail-item" data-article={a.id} onClick={() => onOpen(a.id, term?.id)}>
+                      {a.title}
+                      {term && <span className="muted enc-term-hit">
+                          {' '}
+                          {ui('enc.termHit', { title: term.title })}
+                        </span>}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         );

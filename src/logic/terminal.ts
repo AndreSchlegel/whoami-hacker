@@ -4,6 +4,8 @@
  * Verweis (`file.line`) gespeichert und erst beim Anzeigen aus dem Inhalt aufgelöst.
  */
 
+import { lexikonRequest, LEXIKON_QUERY_MAX, resolveTarget, targetTitle } from './lexikon';
+import { COMMAND_TERMS } from '../content/de/lexikon-verweise';
 import { LIMITS } from '../engine/limits';
 import { HOSTS } from '../content/de/agpc';
 import type { UiKey } from '../content/de/ui';
@@ -58,6 +60,8 @@ const BLOCKED = new Map<string, UiKey>([
   // Mission 4: Hashes knackt man nicht, und das Spiel hat dafür kein Werkzeug (design.md D11).
   ...['hashcat', 'john'].map((t): [string, UiKey] => [t, 'term.blocked.hash']),
 ]);
+/** Namen echter Werkzeuge, die das Spiel ablehnt (für Inhaltstests: kein Lexikon-Begriff ruft sie auf). */
+export const BLOCKED_COMMANDS: readonly string[] = [...BLOCKED.keys()];
 
 /** Begründungen, die `kill` für geschützte oder harmlose Prozesse nennen darf. */
 const KILL_REASONS: readonly UiKey[] = [
@@ -69,6 +73,18 @@ const KILL_REASONS: readonly UiKey[] = [
 ];
 
 const isGameCommand = (cmd: string | undefined): cmd is (typeof GAME_COMMANDS)[number] => (GAME_COMMANDS as readonly string[]).includes(cmd ?? '');
+
+/**
+ * Lexikon im Terminal (add-lexikon-verweise D7): `lexikon` und `man` sind verfügbar, sobald `help` es ist. Abgeleitet,
+ * nie in `commands` gespeichert; sie lösen keine Story-Ereignisse und keine Fehlversuche aus.
+ */
+export const LEXIKON_COMMAND = 'lexikon';
+const LEXIKON_WORDS = ['lexikon', 'man'];
+const hasLexikon = (commands: readonly string[]) => commands.includes('help');
+/** Befehle für `help`, Tab-Ergänzung und Tippfehler-Vorschläge: freigeschaltete plus `lexikon`. */
+export const visibleCommands = (commands: readonly string[]): string[] => (hasLexikon(commands) ? [...commands, LEXIKON_COMMAND] : [...commands]);
+/** Zeilen und Hilfetexte, die einen Befehl nennen dürfen: Spielbefehle und `lexikon`. */
+const isHelpCommand = (cmd: string | undefined): boolean => isGameCommand(cmd) || cmd === LEXIKON_COMMAND;
 
 /** Rechner nur über eigene Schlüssel (kein Zugriff über `__proto__` und Co.). */
 export function hostById(id: string | undefined): HostDef | undefined {
@@ -88,6 +104,10 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'help.detail': ['cmd'],
   'help.example': ['cmd'],
   'help.unknown': ['cmd'],
+  // Lexikon (add-lexikon-verweise D7): Ziel bzw. Suchwort, beides beim Laden geprüft.
+  'help.lexikon': ['cmd'],
+  'lexikon.open': ['target'],
+  'lexikon.search': ['query'],
   'whoami.name': ['name'],
   'whoami.welcome': [],
   'whoami.account': ['host'],
@@ -223,7 +243,10 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   const allowed = LINE_PARAMS[l.key];
   const params = Object.fromEntries(Object.entries(l.params ?? {}).filter(([k]) => allowed.includes(k)));
   for (const [k, v] of Object.entries(params)) if (Object.hasOwn(VALUE_CHECKS, k) && !VALUE_CHECKS[k](v)) return null;
-  if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isGameCommand(params.cmd)) return null;
+  if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isHelpCommand(params.cmd)) return null;
+  if (l.key === 'help.lexikon' && !Object.hasOwn(COMMAND_TERMS, params.cmd ?? '')) return null;
+  if (l.key === 'lexikon.open' && !resolveTarget(params.target ?? '')) return null;
+  if (l.key === 'lexikon.search' && (params.query ?? '').length > LEXIKON_QUERY_MAX) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
   if (l.key === 'login.unknown' && params.suggestion !== undefined && !hostById(params.suggestion)) return null;
   if (l.key === 'login.greet' && !(Number(params.n) < (hostById(params.host)?.greeting.length ?? 0))) return null;
@@ -236,7 +259,7 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
 export const MAX_OUTPUT = 20;
 
 export const COMMAND_HELP: Readonly<Record<string, string>> = Object.fromEntries(
-  GAME_COMMANDS.map((c) => [c, ui(`term.help.${c}` as UiKey)]),
+  [...GAME_COMMANDS, LEXIKON_COMMAND].map((c) => [c, ui(`term.help.${c}` as UiKey)]),
 );
 
 /**
@@ -300,11 +323,17 @@ export function renderTermLine(l: TermLine): string {
     case 'unknown.suggest':
       return ui('term.unknownSuggest', { input: p.input ?? '', suggestion: p.suggestion ?? '' });
     case 'help.row':
-      return `  ${(p.cmd ?? '').padEnd(10)} ${isGameCommand(p.cmd) ? COMMAND_HELP[p.cmd] : ''}`;
+      return `  ${(p.cmd ?? '').padEnd(10)} ${isHelpCommand(p.cmd) ? COMMAND_HELP[p.cmd ?? ''] : ''}`;
     case 'help.detail':
-      return isGameCommand(p.cmd) ? ui(`term.detail.${p.cmd}` as UiKey) : ui('term.unknownHelp', { cmd: p.cmd ?? '' });
+      return isHelpCommand(p.cmd) ? ui(`term.detail.${p.cmd}` as UiKey) : ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'help.example':
-      return isGameCommand(p.cmd) ? ui(`term.example.${p.cmd}` as UiKey) : '';
+      return isHelpCommand(p.cmd) ? ui(`term.example.${p.cmd}` as UiKey) : '';
+    case 'help.lexikon':
+      return ui('term.lexikon.more', { cmd: p.cmd ?? '' });
+    case 'lexikon.open':
+      return ui('term.lexikon.open', { title: targetTitle(p.target ?? '') ?? '' });
+    case 'lexikon.search':
+      return p.query ? ui('term.lexikon.search', { query: p.query }) : ui('term.lexikon.overview');
     case 'help.unknown':
       return ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'whoami.name':
@@ -584,6 +613,8 @@ export interface RunContext {
   clues?: string[];
   /** Geteilte Zugänge im Passwort-Manager (remote-login). */
   access?: AccessState[];
+  /** Freigeschaltete Handbuch-Einträge: entscheiden, ob `lexikon <wort>` ein Ziel öffnet (add-lexikon-verweise D5). */
+  handbook?: string[];
 }
 
 /** Ergebnis eines einzelnen Befehls, ohne Echo und Kürzung. */
@@ -708,10 +739,18 @@ function connect(args: string[], ctx: RunContext): Output {
 const HANDLERS: Record<string, Handler> = {
   clear: () => ({ lines: [], events: [] }),
   help: (args, _env, ctx) => {
-    if (args.length === 0) return { lines: ctx.commands.map((c) => outLine('help.row', { cmd: c })), events: [] };
-    const cmd = args[0].toLowerCase();
-    if (!ctx.commands.includes(cmd)) return { lines: [errLine('help.unknown', { cmd: args[0] })], events: [] };
-    return { lines: [outLine('help.detail', { cmd }), outLine('help.example', { cmd })], events: [] };
+    if (args.length === 0) return { lines: visibleCommands(ctx.commands).map((c) => outLine('help.row', { cmd: c })), events: [] };
+    const lower = args[0].toLowerCase();
+    const cmd = LEXIKON_WORDS.includes(lower) ? LEXIKON_COMMAND : lower;
+    if (!visibleCommands(ctx.commands).includes(cmd)) return { lines: [errLine('help.unknown', { cmd: args[0] })], events: [] };
+    const lines = [outLine('help.detail', { cmd }), outLine('help.example', { cmd })];
+    // Brücke ins Lexikon (add-lexikon-verweise D7): nicht für `lexikon` selbst.
+    if (cmd !== LEXIKON_COMMAND && Object.hasOwn(COMMAND_TERMS, cmd)) lines.push(outLine('help.lexikon', { cmd }));
+    return { lines, events: [] };
+  },
+  lexikon: (args, _env, ctx) => {
+    const req = lexikonRequest(args, { handbook: ctx.handbook ?? [] });
+    return { lines: [req.kind === 'target' ? outLine('lexikon.open', { target: req.target }) : outLine('lexikon.search', { query: req.query })], events: [] };
   },
   whoami: (_args, env, ctx) => {
     // Auf einem fremden Gerät: das Konto des Geräts und ein Satz zum eigenen Namen (remote-login).
@@ -827,10 +866,11 @@ function check(word: string, args: string[], ctx: RunContext): Step {
   // `ssh ag@ag-pc <zugang>`: Der Zugang wird nicht getippt (Review M2); das Echo ist schon maskiert.
   if ((lower === 'ssh' || lower === 'telnet' || lower === 'rlogin') && args.length > 1) return { kind: 'stop', out: { lines: [errLine('login.typedArg')], events: [EV.blocked(lower)] } };
   if (BLOCKED.has(lower)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd: lower })], events: [EV.blocked(lower)] } };
+  if (LEXIKON_WORDS.includes(lower) && hasLexikon(ctx.commands)) return { kind: 'run', cmd: LEXIKON_COMMAND, args };
   const cmd = ALIASES.get(lower) ?? lower;
   if (ctx.commands.includes(cmd) && Object.hasOwn(HANDLERS, cmd)) return { kind: 'run', cmd, args };
   if ((GAME_COMMANDS as readonly string[]).includes(cmd)) return { kind: 'stop', out: { lines: [errLine('notYet')], events: [] } };
-  const suggestion = suggestCommand(cmd, ctx.commands);
+  const suggestion = suggestCommand(cmd, visibleCommands(ctx.commands));
   return {
     kind: 'stop',
     out: {
@@ -841,6 +881,19 @@ function check(word: string, args: string[], ctx: RunContext): Step {
   };
 }
 
+/**
+ * Wörter nach `lexikon`/`man`, wenn die Eingabe das Lexikon öffnet (ohne Pipe, nur mit `help`); sonst `null`. Das
+ * Terminal-Fenster öffnet damit das Lexikon mit derselben Auflösung wie die Ausgabezeile.
+ */
+export function lexikonArgs(raw: string, commands: readonly string[]): string[] | null {
+  if (raw.includes('|') || !hasLexikon(commands)) return null;
+  const [first, ...args] = raw.trim().split(/\s+/);
+  return LEXIKON_WORDS.includes((first ?? '').toLowerCase()) ? args : null;
+}
+
+/** Ereignis eines ausgeführten Befehls; `lexikon` meldet keines (sonst entstünde ein Flag im Spielstand). */
+const commandEvent = (cmd: string): string[] => (cmd === LEXIKON_COMMAND ? [] : [EV.command(cmd)]);
+
 function execute(text: string, ctx: RunContext): Output {
   const host = ctx.remote ? HOSTS[ctx.remote.host] : undefined;
   const env: Env | null = host && ctx.remote ? { ctx, host, remote: ctx.remote } : null;
@@ -850,7 +903,7 @@ function execute(text: string, ctx: RunContext): Output {
   if (parts.length === 1) {
     if (left.kind === 'stop') return left.out;
     const out = HANDLERS[left.cmd](left.args, env, ctx);
-    return { ...out, events: [EV.command(left.cmd), ...out.events] };
+    return { ...out, events: [...commandEvent(left.cmd), ...out.events] };
   }
   // Pipe: nur `<befehl> | grep <muster>`.
   const [rightWord, ...rightArgs] = parts.slice(1).join('|').trim().split(/\s+/);
@@ -861,9 +914,9 @@ function execute(text: string, ctx: RunContext): Output {
   if (!rightArgs[0]) return { lines: [errLine('grep.usage')], events: [] };
   const out = HANDLERS[left.cmd](left.args, env, ctx);
   // Fehler des linken Befehls (z. B. unbekannter Pfad) unverändert durchreichen, samt Fehlversuch.
-  if (out.failed || out.lines.some((l) => l.kind === 'err')) return { ...out, events: [EV.command(left.cmd), ...out.events] };
+  if (out.failed || out.lines.some((l) => l.kind === 'err')) return { ...out, events: [...commandEvent(left.cmd), ...out.events] };
   const filtered = pipeToGrep(out, rightArgs[0]);
-  return { ...filtered, events: [EV.command(left.cmd), EV.command('grep'), ...filtered.events] };
+  return { ...filtered, events: [...commandEvent(left.cmd), EV.command('grep'), ...filtered.events] };
 }
 
 /** Kürzt Ausgaben über `MAX_OUTPUT` Zeilen mit Hinweis. */
@@ -939,7 +992,7 @@ export function completeCommand(partial: string, unlocked: string[]): string | n
 export function completeInput(input: string, ctx: RunContext): { value?: string; options?: string[] } {
   // „cat “ mit Leerzeichen am Ende vervollständigt schon das Argument, nicht mehr den Befehl.
   if (!/\s/.test(input.trimStart())) {
-    const c = completeCommand(input, ctx.commands);
+    const c = completeCommand(input, visibleCommands(ctx.commands));
     return c ? { value: c } : {};
   }
   const host = ctx.remote ? HOSTS[ctx.remote.host] : undefined;

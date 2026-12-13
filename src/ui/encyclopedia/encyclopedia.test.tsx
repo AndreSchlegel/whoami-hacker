@@ -9,6 +9,7 @@ import type { GameState, Style } from '../../engine/types';
 import { App } from '../App';
 import { HandbookApp } from '../apps/Handbook';
 import { afterHack, desktopStart } from '../../test/states';
+import { Desktop } from '../Desktop';
 import { ArticleList } from './ArticleList';
 import { ArticleView } from './ArticleView';
 import { EncyclopediaScreen } from './Encyclopedia';
@@ -178,50 +179,95 @@ describe('Lexikon: externe Links (ExternalLink)', () => {
   });
 });
 
-describe('Handbuch-App: Reiter „Handbuch“ | „Lexikon“', () => {
-  it('zeigt zwei Reiter, die Zählung bezieht sich nur auf das Handbuch', () => {
+describe('Lexikon-Fenster und Handbuch ohne Reiter (3.2–3.6)', () => {
+  it('Handbuch-App hat keine Reiter mehr; die Zählung bezieht sich auf das Handbuch', () => {
     setup(<HandbookApp />, desktopStart());
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Handbuch', 'Lexikon']);
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(screen.getByText('2 von 17 entdeckt')).toBeInTheDocument();
   });
 
-  it('Reiterwechsel per Klick und Pfeiltasten; im Lexikon sind alle Artikel lesbar', async () => {
-    const { user } = setup(<HandbookApp />, desktopStart());
-    await user.click(screen.getByRole('tab', { name: 'Lexikon' }));
-    expect(screen.getByRole('tab', { name: 'Lexikon' })).toHaveAttribute('aria-selected', 'true');
-    const panel = screen.getByRole('tabpanel', { name: 'Lexikon' });
-    expect(within(panel).getByRole('button', { name: 'Prozesse' })).toBeInTheDocument();
-    expect(within(panel).getByRole('heading', { level: 3, name: 'Gesellschaft & Ethik' })).toBeInTheDocument();
-    screen.getByRole('tab', { name: 'Lexikon' }).focus();
-    await user.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('tab', { name: 'Handbuch' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'Handbuch' })).toHaveAttribute('aria-selected', 'true');
-    await user.keyboard('{End}');
-    expect(screen.getByRole('tab', { name: 'Lexikon' })).toHaveFocus();
-    await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Handbuch' })).toHaveFocus();
+  it('Symbol „Lexikon“ ab dem ersten Desktop: ohne „Neu“, ohne Leuchten, nicht im Spielstand', async () => {
+    let current: GameState = desktopStart();
+    const { useGame } = await import('../../engine/GameContext');
+    const Probe = () => {
+      current = useGame().state;
+      return null;
+    };
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Probe />
+      </>,
+      desktopStart(),
+    );
+    const apps = screen.getByRole('list', { name: 'Apps' });
+    const icon = within(apps).getByRole('button', { name: 'Lexikon' });
+    expect(icon).not.toHaveClass('attn');
+    expect(icon.querySelector('.badge')).toBeNull();
+    await user.click(icon);
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    expect(within(win).getByRole('button', { name: 'Prozesse' })).toBeInTheDocument();
+    expect(within(win).getByRole('heading', { level: 3, name: 'Gesellschaft & Ethik' })).toBeInTheDocument();
+    expect(current.apps).not.toContain('lexikon');
+    expect(current.newApps).not.toContain('lexikon');
+    // Ein zweites Öffnen holt dasselbe Fenster nach vorn, es entsteht kein zweites.
+    await user.click(icon);
+    expect(screen.getAllByRole('region', { name: 'Lexikon' })).toHaveLength(1);
   });
 
-  it('„Mehr dazu im Lexikon“ öffnet den passenden Artikel im selben Fenster', async () => {
-    const { user } = setup(<HandbookApp />, afterHack());
+  it('„Mehr dazu im Lexikon“ öffnet das Lexikon-Fenster beim Artikel; Schließen gibt den Fokus zurück', async () => {
+    const { user } = setup(<Desktop />, afterHack());
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: /^Handbuch/ }));
     await user.click(screen.getByRole('button', { name: /^Passwörter/ }));
-    await user.click(screen.getByRole('button', { name: 'Mehr dazu im Lexikon' }));
-    expect(screen.getByRole('tab', { name: 'Lexikon' })).toHaveAttribute('aria-selected', 'true');
-    const heading = screen.getByRole('heading', { level: 3, name: 'Passwörter und Passphrasen' });
-    expect(heading).toHaveFocus();
-    // Rückweg zum Handbuch-Eintrag (freigeschaltet)
-    await user.click(screen.getByRole('button', { name: 'Passwörter' }));
-    expect(screen.getByRole('tab', { name: 'Handbuch' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { level: 3, name: 'Passwörter' })).toBeInTheDocument();
+    const more = screen.getByRole('button', { name: 'Mehr dazu im Lexikon' });
+    await user.click(more);
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    expect(within(win).getByRole('heading', { level: 3, name: 'Passwörter und Passphrasen' })).toHaveFocus();
+    await user.click(within(win).getByRole('button', { name: 'Lexikon schließen' }));
+    expect(screen.queryByRole('region', { name: 'Lexikon' })).not.toBeInTheDocument();
+    expect(more).toHaveFocus();
   });
 
-  it('Stil root: Vertiefung im Lexikon offen', async () => {
-    const { user } = setup(<HandbookApp />, withStyle(desktopStart(), 'root'));
-    await user.click(screen.getByRole('tab', { name: 'Lexikon' }));
+  it('Rückweg: „Passt zu deinem Handbuch-Eintrag“ zeigt den Eintrag in der Handbuch-App', async () => {
+    const { user } = setup(<Desktop />, afterHack());
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    await user.click(within(win).getByRole('button', { name: 'Passwörter und Passphrasen' }));
+    await user.click(within(win).getByRole('button', { name: 'Passwörter' }));
+    const handbook = screen.getByRole('region', { name: 'Handbuch' });
+    expect(within(handbook).getByRole('heading', { level: 3, name: 'Passwörter' })).toBeInTheDocument();
+  });
+
+  it('Stil root: Vertiefung im Lexikon-Fenster offen', async () => {
+    const { user } = setup(<Desktop />, withStyle(desktopStart(), 'root'));
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
     await user.click(screen.getByRole('button', { name: 'Verschlüsselung' }));
     expect(document.querySelector('.enc-article details')).toHaveAttribute('open');
+  });
+
+  it('das Lexikon-Fenster gehört immer zum eigenen Notebook, auch während einer Fernsitzung', async () => {
+    const remote: GameState = { ...afterHack(), remote: { host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] } };
+    const { user } = setup(<Desktop />, remote);
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    expect(win).not.toHaveClass('remote');
+    expect(within(win).getByRole('heading', { name: 'Lexikon' })).toHaveTextContent(/^Lexikon$/);
+  });
+
+  it('Suchtreffer über einen Begriff springt zum Begriff', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
+    await user.type(screen.getByLabelText('Im Lexikon suchen'), 'ping');
+    await user.click(screen.getByRole('button', { name: /IP-Adresse und DNS.*Begriff: Ping/ }));
+    const term = screen.getByRole('heading', { name: 'Ping' });
+    expect(term).toHaveFocus();
+    expect(term.closest('.enc-term')).toHaveClass('enc-term-target');
+    // Nächste Navigation: Markierung weg.
+    await user.click(screen.getByRole('button', { name: /Zur Übersicht/ }));
+    await user.click(screen.getByRole('button', { name: 'Suche leeren' }));
+    await user.click(screen.getByRole('button', { name: 'IP-Adresse und DNS' }));
+    expect(screen.getByRole('heading', { name: 'IP-Adresse und DNS' })).toHaveFocus();
+    expect(document.querySelector('.enc-term-target')).toBeNull();
   });
 });
 
@@ -321,12 +367,12 @@ describe('Lexikon: kein Netz, keine Einbettung, kein Spielstand (4.1, 4.2)', () 
     };
     const { user } = setup(
       <>
-        <HandbookApp />
+        <Desktop />
         <Probe />
       </>,
       start,
     );
-    await user.click(screen.getByRole('tab', { name: 'Lexikon' }));
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
     await user.type(screen.getByLabelText('Im Lexikon suchen'), 'internet');
     for (const title of ['Netzwerk und Internet', 'IP-Adresse und DNS']) {
       await user.click(screen.getByRole('button', { name: title }));
@@ -338,3 +384,4 @@ describe('Lexikon: kein Netz, keine Einbettung, kein Spielstand (4.1, 4.2)', () 
     expect(await exportCode(current)).toBe(codeBefore);
   });
 });
+

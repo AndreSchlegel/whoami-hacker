@@ -21,6 +21,21 @@ export interface ExternalLink {
   checkedAt: string;
 }
 
+/**
+ * Begriff innerhalb eines Artikels (add-lexikon-verweise, design.md D6): Sprungziel für Verweise aus dem Spiel.
+ * Spielunabhängig wie der Artikel: keine Spielbefehle als Anleitung, keine Lösungen.
+ */
+export interface EncyclopediaTerm {
+  /** kebab-case, eindeutig im Artikel; Sprungziel `artikel#begriff`. */
+  id: string;
+  /** Überschrift, z. B. „Ping“. */
+  title: string;
+  /** Stichwörter für die Suche (ohne Spoiler-Token). */
+  keywords: string[];
+  /** Erklärung: 50–100 Wörter, kurze Sätze. */
+  text: string;
+}
+
 export interface EncyclopediaArticle {
   /** kebab-case, z. B. `passwoerter`. */
   id: string;
@@ -40,4 +55,6 @@ export interface EncyclopediaArticle {
   links: ExternalLink[];
   /** Verwandte Handbuch-Einträge; angezeigt nur, wenn im Spielstand freigeschaltet. */
   handbook?: string[];
+  /** Abschnitt „Begriffe“ (nach der Vertiefung, immer aufgeklappt). */
+  terms?: EncyclopediaTerm[];
 }

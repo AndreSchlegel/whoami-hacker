@@ -1,3 +1,4 @@
+import { plainText } from '../logic/lexikon';
 import { describe, expect, it } from 'vitest';
 import type { FsNode, Style, TextDef } from '../engine/types';
 import { fillParams, resolveText, ui } from '../logic/text';
@@ -18,7 +19,7 @@ import { rankOverlayItems } from '../ui/Overlays';
 import { loginTemplateText, managerText, mission1Mandatory } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
-const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
+const say = (def: TextDef, style: Style = 'admin') => fillParams(plainText(resolveText(def, style)), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 const fileText = (path: string) => (findNode(AGPC_ROOT, path)?.lines ?? []).map((l) => l.text).join('\n');
@@ -46,7 +47,8 @@ function mandatoryAdmin(): { part: string; text: string }[] {
     { part: 'Dateien', text: [AGPC_PATHS.probleme, AGPC_PATHS.config, AGPC_PATHS.log, AGPC_PATHS.logins].map(fileText).join(' ') },
     // Anmelden und Abmelden (remote-login): hier neu, deshalb zählen Terminal-Zeilen und Passwort-Manager voll.
     { part: 'Anmeldung', text: [loginTemplateText(end), managerText('m2-ag-pc')].join(' ') },
-    { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')}` },
+    // add-lexikon-verweise D7: Die Zeile „Mehr im Lexikon: lexikon ls“ zählt mit; dafür ist term.example.ls kürzer.
+    { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')} ${ui('term.lexikon.more', { cmd: 'ls' })}` },
     { part: 'Handbuch Prozesse', text: [proc.title, proc.core, proc.short].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[ag.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[ag.done]), MAILS[ag.replyMail!].subject, say(MAILS[ag.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.ag, say(TEXTS['bericht.send'])].join(' ') },
     {
@@ -69,6 +71,9 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     const total = parts.reduce((s, p) => s + p.words, 0);
     console.info(`Lesebudget Mission 2 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}; Mission 1 zum Vergleich: ${mission1Admin()} Wörter`);
     expect(total).toBeLessThanOrEqual(900);
+    // Fester Wert (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht. „help ls“ zählt die Zeile
+    // „Mehr im Lexikon: lexikon ls“ mit; term.example.ls ist dafür kürzer (Review S3: „Punkt-Dateien“), daher 899.
+    expect(total).toBe(899);
   });
 
   it('auch die Stile user und root bleiben unter dem Budget von admin', () => {

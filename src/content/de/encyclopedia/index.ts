@@ -1,5 +1,5 @@
 import type { UiKey } from '../ui';
-import type { ArticleBlock, EncyclopediaArticle } from './types';
+import type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm } from './types';
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
 import { ethikRecht } from './ethik-recht';
@@ -16,7 +16,7 @@ import { prozesse } from './prozesse';
 import { terminal } from './terminal';
 import { verschluesselung } from './verschluesselung';
 
-export type { ArticleBlock, EncyclopediaArticle, ExternalLink, LinkAudience } from './types';
+export type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm, ExternalLink, LinkAudience } from './types';
 
 /** Themenblöcke in Anzeigereihenfolge, mit dem UI-Schlüssel ihrer Überschrift. */
 export const ENCYCLOPEDIA_BLOCKS: ReadonlyArray<{ id: ArticleBlock; title: UiKey }> = [
@@ -49,6 +49,11 @@ export function findArticle(id: string): EncyclopediaArticle | undefined {
   return ENCYCLOPEDIA.find((a) => a.id === id);
 }
 
+/** Begriff eines Artikels oder `undefined` (kein Zugriff über Prototyp-Namen, nur echte Einträge). */
+export function findTerm(articleId: string, termId: string): EncyclopediaTerm | undefined {
+  return findArticle(articleId)?.terms?.find((t) => t.id === termId);
+}
+
 /** Normalisierung für Suche und Spoiler-Test (D3): Kleinschreibung, ä→ae, ö→oe, ü→ue, ß→ss. */
 export function normalize(text: string): string {
   return text
@@ -59,9 +64,20 @@ export function normalize(text: string): string {
     .replace(/ß/g, 'ss');
 }
 
-/** Filtert nach Titel und Stichwörtern (Teilwort-Suche, normalisiert). Leere Suche liefert alle Artikel. */
-export function searchArticles(query: string, articles: readonly EncyclopediaArticle[] = ENCYCLOPEDIA): EncyclopediaArticle[] {
+/** Treffer der Suche: der Artikel, bei einem Treffer nur über einen Begriff zusätzlich dessen ID (design.md D6). */
+export type SearchHit = EncyclopediaArticle & { termId?: string };
+
+/**
+ * Filtert nach Titel und Stichwörtern der Artikel und ihrer Begriffe (Teilwort-Suche, normalisiert). Passt der Artikel
+ * selbst, ist er ein einfacher Treffer; passt nur ein Begriff, trägt der Treffer dessen ID. Leere Suche liefert alle Artikel.
+ */
+export function searchArticles(query: string, articles: readonly EncyclopediaArticle[] = ENCYCLOPEDIA): SearchHit[] {
   const q = normalize(query.trim());
   if (!q) return [...articles];
-  return articles.filter((a) => [a.title, ...a.keywords].some((t) => normalize(t).includes(q)));
+  const hit = (texts: readonly string[]) => texts.some((t) => normalize(t).includes(q));
+  return articles.flatMap((a): SearchHit[] => {
+    if (hit([a.title, ...a.keywords])) return [a];
+    const term = a.terms?.find((t) => hit([t.title, ...t.keywords]));
+    return term ? [{ ...a, termId: term.id }] : [];
+  });
 }

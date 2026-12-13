@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RemoteState, Style } from '../engine/types';
 import { AGPC_PATHS } from '../content/de/agpc';
-import { completeInput, initialTerminal, promptText, renderTermLine, runCommand, type RunContext } from './terminal';
+import { completeInput, initialTerminal, promptText, renderTermLine, runCommand, sanitizeTermLine, type RunContext } from './terminal';
 
 const ALL = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'];
 const HOME: RemoteState = { host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] };
@@ -18,7 +18,8 @@ describe('3.4 Befehlstabelle ohne Verhaltensänderung', () => {
     const r = runCommand('whoami', initialTerminal(), c);
     expect(r.event).toBe('terminal:whoami');
     expect(r.terminal.lines.map(renderTermLine).slice(1)).toEqual(['Nova@neon:~$ whoami', 'Nova', 'Willkommen bei NEON.']);
-    expect(runCommand('help', initialTerminal(), c).terminal.lines).toHaveLength(5);
+    // Echo, drei Befehle und `lexikon` (add-lexikon-verweise D7: verfügbar mit `help`).
+    expect(runCommand('help', initialTerminal(), c).terminal.lines).toHaveLength(6);
   });
 });
 
@@ -146,8 +147,11 @@ describe('3.7 gesperrte und noch nicht freigeschaltete Befehle', () => {
 describe('3.8 help <befehl>', () => {
   it('help ls erklärt in einem Satz und nennt ls -a', () => {
     const lines = out('help ls');
-    expect(lines).toHaveLength(2);
+    expect(lines).toHaveLength(3);
     expect(lines.join(' ')).toMatch(/ls -a/);
+    expect(lines[2]).toBe('Mehr im Lexikon: lexikon ls');
+    // Review S3: kindgerecht, ohne Kürzel wie „(.name)“.
+    expect(lines[1]).toBe('Beispiele: ls Dokumente · ls -a zeigt auch versteckte Punkt-Dateien.');
     expect(out('help nichts')[0]).toMatch(/keine Hilfe/);
   });
 });
@@ -244,5 +248,53 @@ describe('Review: geerbte Schlüssel und manipulierte Zeilen bringen nichts zum 
     expect(piped.failed).toBe(plain.failed);
     expect(piped.terminal.lines.slice(1).map(renderTermLine)).toEqual(plain.terminal.lines.slice(1).map(renderTermLine));
     expect(piped.events).toContain('path.unknown');
+  });
+});
+
+describe('add-lexikon-verweise 6.1/6.2: lexikon und man', () => {
+  const lex = (over: Partial<RunContext> = {}) => ctx({ handbook: ['kodex', 'ip-router', 'prozesse'], ...over });
+
+  it('„lexikon ping“ öffnet den Begriff, ohne Story-Ereignis und ohne Fehlversuch', () => {
+    const r = run('lexikon ping', lex());
+    expect(r.terminal.lines.slice(1).map(renderTermLine)).toEqual(['Lexikon geöffnet: Ping. Esc bringt dich zurück ins Terminal.']);
+    expect(r.terminal.lines[1].params).toEqual({ target: 'ip-dns#ping' });
+    expect(r.events).toEqual([]);
+    expect(r.event).toBeNull();
+    expect(r.failed).toBe(false);
+  });
+
+  it('„man kill“ öffnet „Prozesse ansehen und beenden“', () => {
+    expect(out('man kill', lex())).toEqual(['Lexikon geöffnet: Prozesse ansehen und beenden. Esc bringt dich zurück ins Terminal.']);
+  });
+
+  it('unbekannter Begriff und gesperrtes Ziel öffnen die Übersicht mit Suchwort', () => {
+    expect(out('lexikon quantencomputer', lex())).toEqual(['Lexikon geöffnet, Suche: quantencomputer. Esc bringt dich zurück ins Terminal.']);
+    expect(out('lexikon scan', lex())).toEqual(['Lexikon geöffnet, Suche: scan. Esc bringt dich zurück ins Terminal.']);
+    expect(out('lexikon', lex())).toEqual(['Lexikon geöffnet. Esc bringt dich zurück ins Terminal.']);
+  });
+
+  it('ohne help kein lexikon (abgeleitet, nicht gespeichert)', () => {
+    const r = run('lexikon ping', lex({ commands: ['whoami'] }));
+    expect(r.failed).toBe(true);
+  });
+
+  it('help listet lexikon, Tab ergänzt es, Tippfehler werden vorgeschlagen', () => {
+    expect(out('help', lex())).toContainEqual(expect.stringMatching(/^ {2}lexikon +schlägt einen Begriff/));
+    expect(completeInput('lex', lex())).toEqual({ value: 'lexikon' });
+    expect(out('lexicon', lex())[0]).toMatch(/lexikon/);
+    expect(out('help man', lex())[0]).toMatch(/^lexikon öffnet/);
+  });
+
+  it('help <befehl> nennt den Lexikon-Weg, wenn es ein Ziel gibt; Pipe meldet kein lexikon-Ereignis', () => {
+    expect(out('help ping', lex({ commands: ['help', 'ping'] })).at(-1)).toBe('Mehr im Lexikon: lexikon ping');
+    expect(run('lexikon ping | grep Ping', lex()).events).not.toContain('terminal:lexikon');
+  });
+
+  it('geladene Zeilen werden geprüft: unbekanntes Ziel, zu langes Suchwort, fremder Befehl fallen weg', () => {
+    expect(sanitizeTermLine({ kind: 'out', key: 'lexikon.open', params: { target: 'ip-dns#ping' } })).not.toBeNull();
+    expect(sanitizeTermLine({ kind: 'out', key: 'lexikon.open', params: { target: '__proto__' } })).toBeNull();
+    expect(sanitizeTermLine({ kind: 'out', key: 'lexikon.search', params: { query: 'x'.repeat(41) } })).toBeNull();
+    expect(sanitizeTermLine({ kind: 'out', key: 'help.lexikon', params: { cmd: 'rm' } })).toBeNull();
+    expect(sanitizeTermLine({ kind: 'out', key: 'help.row', params: { cmd: 'lexikon' } })).not.toBeNull();
   });
 });

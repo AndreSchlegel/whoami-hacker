@@ -1,3 +1,4 @@
+import { plainText } from '../logic/lexikon';
 import { describe, expect, it } from 'vitest';
 import type { FsNode, Style, TextDef } from '../engine/types';
 import { fillParams, resolveText, ui } from '../logic/text';
@@ -19,7 +20,7 @@ import { rankOverlayItems } from '../ui/Overlays';
 import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
-const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
+const say = (def: TextDef, style: Style = 'admin') => fillParams(plainText(resolveText(def, style)), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 
@@ -65,6 +66,8 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     const total = parts.reduce((s, p) => s + p.words, 0);
     console.info(`Lesebudget Mission 3 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}`);
     expect(total).toBeLessThanOrEqual(900);
+    // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
+    expect(total).toBe(900);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {
