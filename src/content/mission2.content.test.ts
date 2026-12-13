@@ -69,6 +69,8 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     const total = parts.reduce((s, p) => s + p.words, 0);
     console.info(`Lesebudget Mission 2 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}; Mission 1 zum Vergleich: ${mission1Admin()} Wörter`);
     expect(total).toBeLessThanOrEqual(900);
+    // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
+    expect(total).toBe(900);
   });
 
   it('auch die Stile user und root bleiben unter dem Budget von admin', () => {

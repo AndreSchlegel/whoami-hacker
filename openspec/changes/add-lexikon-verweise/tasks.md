@@ -4,8 +4,8 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 ## 1. Ausgangslage festhalten
 
-- [ ] 1.1 Lesebudgets von Mission 2, 3 und 4 (Stil admin, Pflichtweg) auf dem Stand nach beiden Vorgänger-Changes messen und als feste Erwartungswerte in die drei Content-Tests schreiben (`toBe(n)` zusätzlich zu `≤ 900`). Prüfen: `npm test -- content` grün, Werte im Testlog notiert.
-- [ ] 1.2 ID des Anmelde-Artikels („Passwort-Manager und Fernzugriff“) und seines Handbuch-Eintrags aus `main` übernehmen und in design.md D13 eintragen. Fehlt der Artikel, Task 6.2 ohne `verbinde`/`trennen` umsetzen und das im Review vermerken. Prüfen: Eintrag in design.md.
+- [x] 1.1 Lesebudgets von Mission 2, 3 und 4 (Stil admin, Pflichtweg) auf dem Stand nach beiden Vorgänger-Changes messen und als feste Erwartungswerte in die drei Content-Tests schreiben (`toBe(n)` zusätzlich zu `≤ 900`). Prüfen: `npm test -- content` grün, Werte im Testlog notiert.
+- [x] 1.2 ID des Anmelde-Artikels („Passwort-Manager und Fernzugriff“) und seines Handbuch-Eintrags aus `main` übernehmen und in design.md D13 eintragen. Fehlt der Artikel, Task 6.2 ohne `verbinde`/`trennen` umsetzen und das im Review vermerken. Prüfen: Eintrag in design.md.
 
 ## 2. Logik und Datenmodell
 

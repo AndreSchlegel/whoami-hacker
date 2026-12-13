@@ -214,7 +214,10 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 | Hinweis-System (einheitliche Hinweise) | Hinweisstufen | kein Markup; Stufe 1 verweist weiter aufs Handbuch |
 | Spielstand v10 | – | keine weitere Version nötig |
 
-**`add-anmeldung-fremde-geraete`** (Worktree `plan-anmeldung-a8316d`, bisher nur `proposal.md` und Specs, Spielstand voraussichtlich v11):
+**`add-anmeldung-fremde-geraete`** (umgesetzt und archiviert, Spielstand v11):
+
+> Stand auf `main` (Task 1.2): Der Artikel heißt `passwort-manager-fernzugriff` („Passwort-Manager und Fernzugriff“), sein Handbuch-Eintrag `passwort-manager` („Passwort-Manager und geteilte Zugänge“, freigeschaltet im Beat `m9-pwmanager` am Ende von Mission 1). Verweise auf den Artikel nutzen `passwort-manager` als `gate`. `COMMAND_TERMS` ordnet `verbinde` und `trennen` (samt Aliassen) diesem Artikel zu. Dieser Change legt dafür keine eigenen Begriffe an.
+
 
 | Thema dort | Berührung | Regel für diesen Change |
 |---|---|---|

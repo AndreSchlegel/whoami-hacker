@@ -65,6 +65,8 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     const total = parts.reduce((s, p) => s + p.words, 0);
     console.info(`Lesebudget Mission 3 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}`);
     expect(total).toBeLessThanOrEqual(900);
+    // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
+    expect(total).toBe(900);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

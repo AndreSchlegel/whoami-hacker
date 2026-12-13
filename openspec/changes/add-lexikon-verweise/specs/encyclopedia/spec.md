@@ -55,7 +55,7 @@ Das Lexikon SHALL für jedes Werkzeug, das im Spiel bis Mission 4 benutzt wird, 
 
 #### Scenario: Jeder Spielbefehl hat ein Ziel
 - **WHEN** der automatische Test alle Befehle des Spiels bis Mission 4 durchgeht
-- **THEN** ist jedem Befehl ein Begriff oder Artikel zugeordnet, der existiert (`whoami` dem Artikel „Terminal und Kommandozeile“)
+- **THEN** ist jedem Befehl ein Begriff oder Artikel zugeordnet, der existiert (`whoami` dem Artikel „Terminal und Kommandozeile“, `verbinde` und `trennen` dem Artikel „Passwort-Manager und Fernzugriff“)
 
 #### Scenario: Was macht ein Portscan?
 - **WHEN** die Spieler:in den Begriff „Portscan“ liest
