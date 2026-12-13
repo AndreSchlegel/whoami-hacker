@@ -464,32 +464,38 @@ a.btn { display: inline-block; text-decoration: none; }
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
 .scene-desktop .hint-area { bottom: 3.2rem; }
 
-/* ── Notebook-Rahmen (Capability `fake-desktop`, design.md D1/D2) ──
-   Reines CSS, Maße in px (die Schriftgröße vergrößert nur den Inhalt). Bei 1024 × 768: Display 1004 × 726 px.
+/* ── Notebook-Rahmen (Capability `fake-desktop`, design.md D1/D2; add-neon-optik D7, Entscheidung N4) ──
+   Reines CSS, Maße in px bzw. vmin (die Schriftgröße vergrößert nur den Inhalt). Außenabstand zum Browserrand
+   `--nb-gap` wächst mit dem Bildschirm (15,4 px bei 1024 × 768, 21,6 px bei 1920 × 1080, höchstens 32 px), unten
+   halb so viel. Bei 1024 × 768: Display 965 × 693 px (94,3 % × 90,2 %). Gehäuse: 1-px-Kante in --c-border (≥ 3:1 gegen
+   den Seitenhintergrund) und ein dunkler Schatten, kein farbiges Leuchten, keine Animation.
    Das Display ist ein Container (`container-type: size`) mit `contain: layout paint`: Elemente mit `position: fixed`
    (Taskleiste, Tipps, Meldungen, Hilfe) ordnen sich darin an. Dialoge liegen per Portal in `body` und darüber. */
 .notebook.desktop-mode { height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
 .notebook.desktop-mode .notebook-lid { position: relative; display: flex; flex: 1; min-height: 0; width: 100%; }
 .notebook-screen.contained { position: relative; flex: 1; min-width: 0; min-height: 0; container-type: size; contain: layout paint; overflow: hidden; }
-.notebook.framed { background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
-.notebook.framed .notebook-lid { padding: 10px 10px 18px; background: var(--c-panel); border-radius: 14px 14px 4px 4px; box-shadow: inset 0 0 0 1px var(--c-border); }
+.notebook.framed { --nb-gap: clamp(8px, 2vmin, 32px); --nb-bezel: 14px; --nb-chin: 22px; --nb-base: 16px; padding: var(--nb-gap) var(--nb-gap) calc(var(--nb-gap) / 2); background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
+.notebook.framed .notebook-lid { padding: var(--nb-bezel) var(--nb-bezel) var(--nb-chin); background: var(--c-panel); border-radius: 14px 14px 4px 4px; box-shadow: 0 0 0 1px var(--c-border), 0 1rem 2rem rgb(0 0 0 / 55%); }
 .notebook.framed .notebook-screen { border-radius: 4px; box-shadow: 0 0 0 1px var(--c-line); }
 /* Kamera-Punkt oben in der Mitte des Rahmens. */
-.notebook.framed .notebook-lid::before { content: ''; position: absolute; top: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--c-line); }
-/* Angedeutete Unterseite mit Griffmulde. */
-.notebook-base { position: relative; flex: none; height: 14px; width: 100%; background: linear-gradient(var(--c-panel2), var(--c-panel)); border-radius: 0 0 14px 14px; clip-path: polygon(0 0, 100% 0, 98.5% 100%, 1.5% 100%); }
-.notebook-base::before { content: ''; position: absolute; top: 0; left: 50%; width: 120px; height: 5px; margin-left: -60px; border-radius: 0 0 6px 6px; background: var(--c-bg); }
-/* Schmale Variante bei knappem Platz: Rand 4 px, ohne Unterseite. Automatisch ausgeblendet wird der Rahmen nie. */
+.notebook.framed .notebook-lid::before { content: ''; position: absolute; top: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--c-line); }
+/* Unterseite mit heller Oberkante und Griffmulde. */
+.notebook-base { position: relative; flex: none; height: var(--nb-base, 16px); width: 100%; background: linear-gradient(var(--c-panel2), var(--c-panel)); border-top: 1px solid var(--c-line); border-radius: 0 0 14px 14px; clip-path: polygon(0 0, 100% 0, 98.5% 100%, 1.5% 100%); }
+.notebook-base::before { content: ''; position: absolute; top: 0; left: 50%; width: 120px; height: 6px; margin-left: -60px; border-radius: 0 0 6px 6px; background: var(--c-bg); }
+/* Schmale Variante bei knappem Platz: Abstand und Rand je 4 px, ohne Unterseite. Automatisch ausgeblendet wird der Rahmen nie. */
 @media (max-width: 1023px) {
-  .notebook.framed .notebook-lid { padding: 4px; border-radius: 6px; }
+  .notebook.framed { --nb-gap: 4px; --nb-bezel: 4px; --nb-chin: 4px; --nb-base: 0px; padding: 4px; }
+  .notebook.framed .notebook-lid { border-radius: 6px; }
   .notebook.framed .notebook-lid::before, .notebook.framed .notebook-base { display: none; }
 }
 @media (max-height: 799px) {
-  :root[data-font-size='sehrgross'] .notebook.framed .notebook-lid { padding: 4px; border-radius: 6px; }
+  :root[data-font-size='sehrgross'] .notebook.framed { --nb-gap: 4px; --nb-bezel: 4px; --nb-chin: 4px; --nb-base: 0px; padding: 4px; }
+  :root[data-font-size='sehrgross'] .notebook.framed .notebook-lid { border-radius: 6px; }
   :root[data-font-size='sehrgross'] .notebook.framed .notebook-lid::before, :root[data-font-size='sehrgross'] .notebook.framed .notebook-base { display: none; }
 }
 /* Ohne Container-Einheiten gilt die Vollfläche (Fallback 100vw/100vh), der Rahmen wird nicht gezeigt. */
 @supports not (container-type: size) {
+  .notebook.framed { padding: 0; }
   .notebook.framed .notebook-lid { padding: 0; box-shadow: none; }
   .notebook.framed .notebook-lid::before, .notebook.framed .notebook-base { display: none; }
 }

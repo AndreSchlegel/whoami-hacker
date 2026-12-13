@@ -29,10 +29,10 @@
 
 ## 5. Notebook-Rahmen
 
-- [ ] 5.1 `notebook.test.tsx` 142–146 bewusst umstellen: Variablen `--nb-gap`, `--nb-bezel`, `--nb-chin`, `--nb-base` aus `styles.css` lesen, `clamp(…, Xvmin, …)` auswerten, Displaygröße für 1024 × 768, 1366 × 768, 1920 × 1080 und die schmale Variante rechnen. Erwartet: ≥ 963 × 692 bei 1024 × 768, Abstand ≥ 12 px bzw. ≥ 20 px bei 1920 × 1080, schmal ≤ 4 px ohne Unterseite
-- [ ] 5.2 Test: Gehäusekante (`--c-border`) gegen `bg` ≥ 3:1. Die Rahmenregeln enthalten keine Animation und keinen farbigen Glow, nur einen schwarzen Schatten
-- [ ] 5.3 `styles.css`: Rahmen nach D7 umbauen (Außenabstand als Padding von `.notebook.framed`, Einfassung, Kante, Schatten, Unterseite 16 px mit Oberkante). Schmale Variante für beide Media-Queries mit Abstand 4 px. Rahmen aus und `@supports not` unverändert ohne Abstand
-- [ ] 5.4 Bestehende Tests zu „Rahmen abgeschaltet“, „Alles im Display bedienbar“ und zum Ziehen an den Rand laufen grün, ohne angepasst zu werden. Falls doch, Grund in der Commit-Nachricht nennen
+- [x] 5.1 `notebook.test.tsx` 142–146 bewusst umstellen: Variablen `--nb-gap`, `--nb-bezel`, `--nb-chin`, `--nb-base` aus `styles.css` lesen, `clamp(…, Xvmin, …)` auswerten, Displaygröße für 1024 × 768, 1366 × 768, 1920 × 1080 und die schmale Variante rechnen. Erwartet: ≥ 963 × 692 bei 1024 × 768, Abstand ≥ 12 px bzw. ≥ 20 px bei 1920 × 1080, schmal ≤ 4 px ohne Unterseite
+- [x] 5.2 Test: Gehäusekante (`--c-border`) gegen `bg` ≥ 3:1. Die Rahmenregeln enthalten keine Animation und keinen farbigen Glow, nur einen schwarzen Schatten
+- [x] 5.3 `styles.css`: Rahmen nach D7 umbauen (Außenabstand als Padding von `.notebook.framed`, Einfassung, Kante, Schatten, Unterseite 16 px mit Oberkante). Schmale Variante für beide Media-Queries mit Abstand 4 px. Rahmen aus und `@supports not` unverändert ohne Abstand
+- [x] 5.4 Bestehende Tests zu „Rahmen abgeschaltet“, „Alles im Display bedienbar“ und zum Ziehen an den Rand laufen grün, ohne angepasst zu werden. Falls doch, Grund in der Commit-Nachricht nennen
 
 ## 6. Eigene Mittel und Abschluss
 
