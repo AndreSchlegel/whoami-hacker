@@ -21,10 +21,10 @@ Geprüft ist jeder Beat von `p2-phone` bis `m4-neon`, jeweils im normalen Durchl
 | L2 | `m3-grenze` | Wahl im NEON-Chat | wie L1 | **ja** | `tip.m3.grenze` → Chat, `hint.grenze.m3` nennt den Chat |
 | L3 | `m4-grenze` | Wahl im NEON-Chat | Okafors Frage kommt als **Mail**, die Wahl steht im **Chat**, die Hilfe zeigt auf den **Auftrag**: drei Orte | **ja** | `tip.m4.grenze` → Chat, Mail-Zahl „1“ informiert, Hilfe nennt Chat und Auftrag |
 | L4 | `m2-auftrag` → `m2-finden` | Raptor kennenlernen, dann Dateien | Kein Tipp auf den Chat (anders als M3/M4); Dateien leuchtet, die Anweisung steht im Chat | **ja** | `tip.m2.chat` → Chat (wie `tip.m3.chat`) |
-| L5 | `m2-bericht`, `m3-bericht`, `m4-bericht` | Formular in „Bericht“ | `unlockApp` ist idempotent, daher kein „Neu“ ab M2; nur eine Chat-Nachricht zeigt hin, danach markiert nichts den Bericht | **ja** | „Neu“ bei neuem Formular; Bericht wird Fokus-App des Beats und leuchtet nach der Vorrang-Regel |
+| L5 | `m2-bericht`, `m3-bericht`, `m4-bericht` | Formular in „Bericht“ | `unlockApp` ist idempotent, daher kein „Neu“ ab M2; nur eine Chat-Nachricht zeigt hin, danach markiert nichts den Bericht | **ja** | Formular wandert in die Mail-App (D17, F7 = B): „Neu“ am Mail-Symbol und am Reiter „Bericht verfassen“; Mail ist Fokus-App des Beats und leuchtet nach der Vorrang-Regel |
 | L6 | `m2-prozess` (auch `m3-geraete`, `m4-pruefsumme`, `m4-postfach`, `m4-schluessel`) | Nyx verweist auf einen neuen Handbuch-Eintrag | Nur die kurze Meldung „Neu im Handbuch“, das Symbol bleibt unmarkiert | **ja** (klein) | „Neu“ am Handbuch-Symbol, ohne Leuchten |
 | L7 | `m3-profile` | Browser (Mikas Profil) | Browser und Chat sind beide neu und leuchten **beide**, die Anweisung steht im Chat | **ja** (zwei Ziele) | Vorrang-Regel: zuerst Chat (ungelesen), danach Browser (Fokus, neu) |
-| L8 | `m4-board`, `m8-workshop`, `m10-report`, `m12-whoami` | neue App (Pinnwand, Werkstatt, Bericht, Terminal) | Die neue App leuchtet, die Anweisung dazu steht ungelesen im Chat (nur ✉) | Reihenfolge unklar | Vorrang-Regel: erst Chat, dann die neue App |
+| L8 | `m4-board`, `m8-workshop`, `m10-report`, `m12-whoami` | neue App bzw. neuer Reiter (Pinnwand, Werkstatt, „Bericht verfassen“ in Mail, Terminal) | Die neue App leuchtet, die Anweisung dazu steht ungelesen im Chat (nur ✉) | Reihenfolge unklar | Vorrang-Regel: erst Chat, dann die neue App |
 | L9 | jeder Beat nach dem Neuladen | wie vor dem Neuladen | Ein mit „OK“ weggeklickter Tipp ist weg, und alle ungeöffneten neuen Apps leuchten zugleich (Beobachtung des Orchestrators) | **ja** | Vorrang-Regel mit gespeichertem Lesestand: höchstens ein Ziel; Aufgabenanzeige |
 | – | `m2-grenze` nach „fragen“ | Kopie im Terminal lesen | Nyx nennt den Befehl im Chat | nein | Aufgabe wechselt zum Schritt „Kopie lesen“ |
 | – | `m4-schluessel` nach „Telefon“ | Backup entschlüsseln | Chat-Nachricht, Kryptolabor ist schon bekannt | nein | Aufgabe wechselt zum Schritt „entschlüsseln“ |
@@ -88,7 +88,7 @@ Das Lesebudget bleibt unberührt. Aufgabentexte zählen nicht zu den 900 Wörter
 | `m3-profile` | Sammle im Browser Hinweise aus Mikas Profil. | browser |
 | `m4-board` | Finde Mikas Passwort mit Hinweisen von der Pinnwand. | pinnwand |
 | `m8-workshop` | Bau in der Werkstatt ein starkes Passwort. | werkstatt |
-| `m10-report` | Schreib deinen Bericht in der App „Bericht“. | bericht |
+| `m10-report` | Schreib den Bericht in der Mail unter „Bericht verfassen“. | mail |
 | `m11-check` | Beantworte die Fragen im Check. | – |
 | `m12-whoami` | Tipp deinen ersten Befehl im Terminal. | terminal |
 | `m2-post`, `m3-post`, `m4-post` | Lies die neue Mail und entscheide über den Auftrag. | mail |
@@ -97,7 +97,7 @@ Das Lesebudget bleibt unberührt. Aufgabentexte zählen nicht zu den 900 Wörter
 | `m2-versteckt` | Such auf dem ag-pc nach dem, was man nicht gleich sieht. | terminal |
 | `m2-grenze` | Antworte im NEON-Chat: Was passiert mit Lenas Ordner? · *nach „fragen“:* Lies die Datei, die Lena freigegeben hat. | chat / terminal |
 | `m2-prozess` | Halte im Terminal das Programm an, das den Laptop bremst. | terminal |
-| `m2-bericht`, `m3-bericht`, `m4-bericht` | Schreib den Bericht in der App „Bericht“. | bericht |
+| `m2-bericht`, `m3-bericht`, `m4-bericht` | Schreib den Bericht in der Mail unter „Bericht verfassen“. | mail |
 | `m3-auftrag` | Lies im NEON-Chat, wer dir heute hilft. | chat |
 | `m3-orientieren` | Finde im Terminal heraus, wie der kiste-pc ins Netz kommt. | terminal |
 | `m3-geraete` | Finde das auffällige Gerät und markiere es in der Karte. | netzkarte |
@@ -151,7 +151,7 @@ Desktop und Smartphone setzen `attn` nur noch auf dieses Ziel. Das Leuchten inne
 |---|---|---|---|
 | Glow-Rahmen (`attn`) | Hier geht es weiter | ein App-Symbol nach D4; Benachrichtigung; neue Nachrichten, Handbuch-Einträge in der Liste | Ziel wechselt bzw. angesehen |
 | Tipp-Karte (`tip`, `tip-target`) | So bedienst du das (ein Ziel) | neben dem Ziel verankert | Ziel geöffnet, nach vorn geholt, gelesen (Chat) oder „OK“ |
-| „Neu“ (Text-Badge) | noch nie geöffnet bzw. gesehen | App-Symbol, Handbuch-Symbol, Pinnwand-Symbol und -Gruppe bei neuen Karten, Bericht bei neuem Formular | erstes Öffnen bzw. Sehen |
+| „Neu“ (Text-Badge) | noch nie geöffnet bzw. gesehen | App-Symbol, Handbuch-Symbol, Pinnwand-Symbol und -Gruppe bei neuen Karten, Mail-Symbol und Reiter „Bericht verfassen“ bei neuem Formular | erstes Öffnen bzw. Sehen |
 | Zahl (`count`) | so viele ungelesene Nachrichten | Chat, Mail, Nachrichten und NEON am Smartphone | Lesen |
 | Erfolgs-Effekt (`glow3`) | Hack gelungen | Hack-Meldung in Terminal und Kryptolabor | nach drei Pulsen |
 | Figurenfarbe und Avatar | wer schreibt | Chat-Köpfe, Kopfzeile, eigene Blasen | nie; kein Reiz, nur Zuordnung |
@@ -289,38 +289,67 @@ const REMOTE_APPS: readonly AppId[] = ['terminal', 'dateien', 'netzkarte', 'kryp
 - **Farbe:** neues Token `--c-remote`, zum Beispiel ein Bernstein- bzw. Orangeton, deutlich verschieden von `--c-attn`, `--c-warn` und `--c-danger`. Den genauen Wert legt UX fest, `theme.test.ts` prüft Kontrast und Abstand zu den anderen Akzenten.
 - **Ansage:** Bei jedem Wechsel von `currentDevice` sagt der `Announcer` einmal „Verbunden mit … (Fernwartung)“ bzw. „Zurück auf deinem Notebook“ an, nicht beim Laden.
 - **Hinweissystem:** Der Geräte-Akzent ist ein Zustand und keine Aufforderung. Deshalb leuchtet er nie und zählt nicht für die Vorrang-Regel (D4). In D5 ist er als eigene Zeile eingetragen.
-- *Warum nicht der ganze Desktop eingefärbt:* Mail, Chat und Bericht laufen weiter auf dem eigenen Notebook. Gerade der Unterschied „Terminal ist fremd, Mail ist meins“ soll sichtbar sein.
+- *Warum nicht der ganze Desktop eingefärbt:* Mail (samt Bericht) und Chat laufen weiter auf dem eigenen Notebook. Gerade der Unterschied „Terminal ist fremd, Mail ist meins“ soll sichtbar sein.
 - *Warum das Kryptolabor als Fern-App:* Es arbeitet auf der Übergabe des kiste-pc, nicht auf eigenen Dateien.
 
-### D17 Bericht als Mail (Empfehlung F7)
+### D17 Bericht in der Mail-App (Entscheidung F7 = B)
 
 **Ausgangslage:**
-- `BerichtApp` hält die Auswahl nur im lokalen Zustand.
+- Die App `bericht` (`BerichtApp`, Symbol 📝) hält die Auswahl nur im lokalen Zustand.
 - Gespeichert wird allein das Flag `def.sentEvent` (`report.sent`, `report.sent:ag|kiste|botschaften`).
 - Die Antwort steht nach dem Senden als Blase im Bericht-Fenster (`def.reply`, `def.replyFrom`).
 - Vorbelegte Punkte (`kind: 'ok'` mit `flag`) lassen sich abwählen. Der gesendete Inhalt lässt sich also nicht verlässlich aus den Flags ableiten.
+- Vier Beats schalten `bericht` frei (`m10-report`, `m2-bericht`, `m3-bericht`, `m4-bericht`); ab M2 ist das wirkungslos, weil `unlockApp` idempotent ist (L5).
 
-**Zustand:** Neues Feld `sentReports: Array<{ id: ReportId; options: string[] }>` in Spielstand v10. Es enthält nur IDs aus `REPORTS`; `normalize` verwirft Unbekanntes und begrenzt die Länge mit `LIMITS.items`. Der Reducer bekommt eine Aktion `reportSent(id, options)`, die die Bericht-App beim erfolgreichen Senden zusammen mit dem bisherigen `emit(def.sentEvent)` auslöst. Die Story hängt weiterhin am Flag, an Beats ändert sich nichts.
+**Entscheidung:** Das Formular wandert in die Mail-App. Die App `bericht` entfällt: kein Desktop-Symbol, kein Fensterknopf, kein Eintrag in `TIP_TARGET`/`TIP_TARGETS`, keine App-ID mehr in `AppId` und `APPS`.
+
+**Mail-App, drei Bereiche:**
+
+```
+┌ Mail ───────────────────────────────────────────────────┐
+│ [ Posteingang (1) ] [ Gesendet ] [ Bericht verfassen Neu ] │
+│ ─────────────────────────────────────────────────────── │
+│ An: Frau Demir (Leitung der Schülerzeitungs-AG)          │
+│ Betreff: Bericht zum AG-Laptop                           │
+│ Was hast du gefunden?   ☑ Getarnter Prozess …            │
+│ Was empfiehlst du der AG?  ☐ …                           │
+│                                   [ Bericht senden ]     │
+└─────────────────────────────────────────────────────────┘
+```
+
+- Reiter `own` (und `kiste` in M3, wie heute), `sent` („Gesendet“) und `compose` („Bericht verfassen“). Die Zahl steht nur am Posteingang.
+- `compose` erscheint, solange ein Formular aktiv ist (Flag `report.def:<id>` der laufenden Mission), und zeigt nach dem Senden `def.done` und den Check. Die bisherige `BerichtApp` wird zur Komponente `ReportCompose` in `src/ui/apps/mail/ReportCompose.tsx`; Logik, Rückmeldungen und Tests bleiben, nur der Rahmen ändert sich.
+- *Erstes Öffnen:* Ist das aktive Formular noch nicht angesehen (kein Flag `report.opened:<id>`), öffnet die Mail-App auf `compose` und setzt das Flag. Sonst gilt der zuletzt gewählte Reiter (React-Zustand wie bisher). Damit landet ein Kind, das dem Glow oder dem Tipp folgt, direkt im Formular.
+- *„Neu“:* Der `report`-Effekt nimmt `mail` wieder in `newApps` auf (Ersatz für Task 3.7 alt) und das Flag `report.opened:<id>` fehlt noch. Das Mail-Symbol trägt „Neu“ bis zum Öffnen, der Reiter bis zum Anzeigen. Es gibt keine Zahl, weil ein Formular keine ungelesene Mail ist.
+- *Fokus und Glow:* `focus` der Bericht-Beats ist `mail` (D2-Tabelle). Tipps, die auf den Bericht zeigen, zielen auf `mail`. Das Hilfe-Panel nennt oben die Aufgabe mit „Bericht verfassen“ (Spec „Aufgabe im Hilfe-Panel“). Hilfe-Stufen, die einen Ort nennen, nennen die Mail-App.
+- *Texte:* „Öffne „Bericht““ in `nyx.bericht`, `nyx.m2.bericht`, `nyx.m3.bericht` und `nyx.m4.bericht` wird zu „Öffne die Mail und dort „Bericht verfassen“.“ (+4 Wörter je Mission). Der Lesebudget-Test bestätigt ≤ 900 Wörter. „Im Bericht wartet noch ein kurzer Check“ bleibt, weil „Bericht“ dort das Dokument meint.
+- *Direkteinstieg:* `appTexts` in `missionStart.ts` liefert die `bericht.*`-Texte künftig unter `mail`, und nur, wenn ein Formular aktiv ist. Die Startprofile (`missions.ts`) enthalten `bericht` nicht und bleiben unverändert.
+
+**Zustand:** Neues Feld `sentReports: Array<{ id: ReportId; options: string[] }>` in Spielstand v10. Es enthält nur IDs aus `REPORTS`; `normalize` verwirft Unbekanntes und begrenzt die Länge mit `LIMITS.items`. Der Reducer bekommt eine Aktion `reportSent(id, options)`, die `ReportCompose` beim erfolgreichen Senden zusammen mit dem bisherigen `emit(def.sentEvent)` auslöst. Die Story hängt weiterhin am Flag. An Beats ändert sich nur, dass `unlockApp: 'bericht'` entfällt.
 
 **Gesendete Mail:** Eine reine Funktion `sentReportMail(report, options, name)` setzt sie aus Bausteinen in `mails.ts` zusammen:
-- `mail.sent.subject.<id>` (Betreff),
+- `mail.sent.subject.<id>` (Betreff, auch im Kopf des Formulars),
 - `mail.sent.greeting.<id>` (Anrede),
 - je Abschnitt `legend` und die `label` der gewählten Optionen als Liste,
 - `mail.sent.closing` mit `{name}`.
 
 Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gibt keinen Freitext, und Haltungs- und Ablenker-Optionen können nicht enthalten sein, weil Senden mit ihnen nicht gelingt.
 
-**Antwort-Mail:** `def.reply` und `def.replyFrom` wandern als Mails `reply-ag`, `reply-kiste` und `reply-botschaften` nach `MAILS` (Betreff höchstens sechs Wörter, Text unverändert). Sie werden per `addMail` im `on`-Handler `report.sent:<id>` der Bericht-Beats ergänzt, ohne Aktionsknopf. Mission 1 bleibt bei Nyx' Chat-Antwort (`nyx.bericht.ok`). Das Bericht-Fenster zeigt nach dem Senden nur `def.done` und den Check. Die Bestätigungstexte bekommen den Zusatz „Die Antwort kommt per Mail.“ (vier Wörter).
+**Antwort-Mail:** `def.reply` und `def.replyFrom` wandern als Mails `reply-ag`, `reply-kiste` und `reply-botschaften` nach `MAILS` (Betreff höchstens sechs Wörter, Text unverändert). Sie werden per `addMail` im `on`-Handler `report.sent:<id>` der Bericht-Beats ergänzt, ohne Aktionsknopf. Mission 1 bleibt bei Nyx' Chat-Antwort (`nyx.bericht.ok`). Die Bestätigungstexte bekommen den Zusatz „Die Antwort kommt per Mail.“ (vier Wörter).
 
-**Mail-App:** Neben den Reitern `own` und `kiste` gibt es einen Reiter `sent` („Gesendet“). Mails dort sind schreibgeschützt, ohne Zahl, „Neu“ und `attn`. `unreadMailCount` (Task 1.2) zählt nur `state.mails`.
+**Gesendet:** Mails dort sind schreibgeschützt, ohne Zahl, „Neu“ und `attn`. `unreadMailCount` (Task 1.2) zählt nur `state.mails`.
 
-**Migration v9 → v10:** Für jeden Bericht mit gesetztem `sentEvent` wird die Vorbelegung übernommen: alle `required` sowie alle `ok`, deren `flag` gesetzt ist. Das entspricht genau dem, was das Formular beim Öffnen vorausgewählt hat. Eine Abweichung entsteht nur, wenn jemand einen vorbelegten Punkt abgewählt hat, und dann fehlt der Punkt nur im Rückblick. Die Antwort-Mail kommt nach `state.mails` und nach `readMails`.
+**Migration v9 → v10:**
+- *App-ID:* `bericht` wird aus `apps` und `newApps` entfernt. Stand `bericht` in `newApps`, kommt `mail` in `newApps`, und `report.opened:<id>` bleibt ungesetzt. Sonst wird `report.opened:<id>` für das aktive Formular gesetzt. Offene Fenster werden nicht gespeichert, ein offenes Bericht-Fenster ist also kein Thema. `normalize` verwirft `bericht` wie jede unbekannte App-ID, falls ein Stand ohne Migration hereinkommt (Export-Code).
+- *Gesendete Berichte:* Für jeden Bericht mit gesetztem `sentEvent` wird die Vorbelegung übernommen: alle `required` sowie alle `ok`, deren `flag` gesetzt ist. Das entspricht genau dem, was das Formular beim Öffnen vorausgewählt hat. Eine Abweichung entsteht nur, wenn jemand einen vorbelegten Punkt abgewählt hat, und dann fehlt der Punkt nur im Rückblick. Die Antwort-Mail kommt nach `state.mails` und nach `readMails`.
 
-**Direkteinstieg:** Die Startprofile setzen keine `report.sent*`-Flags früherer Missionen, nur `start.direct:mN`. Beim Direkteinstieg ist `sentReports` deshalb leer. Bei der Migration werden Berichte von Missionen vor `start.direct:mN` ausdrücklich ausgelassen. Ein Test prüft für jede Mission der Auswahl, dass „Gesendet“ leer ist und keine Antwort früherer Missionen im Posteingang steht.
+**Direkteinstieg:** Die Startprofile setzen keine `report.sent*`-Flags früherer Missionen, nur `start.direct:mN`. Beim Direkteinstieg ist `sentReports` deshalb leer, und „Bericht verfassen“ fehlt bis zum Bericht-Beat. Bei der Migration werden Berichte von Missionen vor `start.direct:mN` ausdrücklich ausgelassen. Ein Test prüft für jede Mission der Auswahl, dass „Gesendet“ leer ist und keine Antwort früherer Missionen im Posteingang steht.
 
-**Lesebudget:** Die Antwort-Mails übernehmen den schon gezählten Antworttext. Neu gezählt werden nur die Betreffzeilen. Die gesendete Mail ist Rückblick und kein Pflicht-Lesetext, ihre Beschriftungen wurden im Formular schon gelesen.
+**Lesebudget:** Die Antwort-Mails übernehmen den schon gezählten Antworttext. Neu gezählt werden die Betreffzeilen und die vier Wörter je Hinweis auf „Bericht verfassen“. Die gesendete Mail ist Rückblick und kein Pflicht-Lesetext, ihre Beschriftungen wurden im Formular schon gelesen.
 
-- *Warum die Bericht-App bleibt:* Die App ist in Tipps, `focus`, Aufgabentexten, Hilfe-Stufen und drei Missions-Specs als „Bericht“ verankert. Ein Umzug in die Mail-App würde all das ändern, ohne dass die Spieler:in etwas gewinnt. Die App bekommt stattdessen einen Mail-Kopf („An: Frau Demir · Betreff: Bericht …“) und den Knopf „Bericht senden“, wirkt also wie „Neue Mail verfassen“. Alternativen: siehe F7.
+**Berührung mit `add-neon-optik`:** Dort entfällt das Symbol `bericht`. `AppIcon` (D20) kennt keine App-ID `bericht`, und das Icon-Set braucht kein Bericht-Symbol. Ein Symbol für den Reiter „Bericht verfassen“ ist kein App-Symbol und bleibt Sache von `add-neon-optik`, falls gewünscht.
+
+- *Warum Umzug statt eigener App:* Entschieden in F7. Auftrag, Bericht und Antwort liegen an einem Ort, und es gibt ein Symbol weniger, das um Aufmerksamkeit konkurriert.
 - *Warum nicht aus Flags ableiten:* Vorbelegte Punkte lassen sich abwählen (siehe oben), und das Ziel ist, genau das Gesendete wiederzufinden.
 
 ### D18 Pinnwand nach Missionen gruppiert
@@ -422,7 +451,7 @@ Heute stehen Name, Rang-Knopf und Fensterknöpfe gleich aussehend in einer Reihe
 - *Leere Fensterzone:* Die Fensterzone hat `flex: 1 1 0` und `min-width: 0`, die Aufgabe `flex: 0 1 auto`. Damit bleibt die System-Zone rechts stehen, auch ohne offene Fenster. Bei vielen Fenstern scrollt nur die Fensterzone (D10).
 - *Reihenfolge beim Kürzen (D10):* zuerst der Aufgabentext, dann die Geräte-Kennung, dann die Beschriftungen der Fensterknöpfe bis auf das Symbol (der zugängliche Name bleibt vollständig, `title` zeigt ihn). Name, Rang, Hilfe und Einstellungen werden nie gekürzt.
 
-**Berührung mit `add-neon-optik`:** Der separate Change liefert das neue Icon-Set, die Symbole in Fenstertiteln und Taskleisten-Knöpfen und den Abstand des Notebook-Rahmens. Dieser Change legt nur die Schnittstelle fest: eine Komponente `AppIcon({ app: AppId })` in `src/ui/AppIcon.tsx`, die ein dekoratives Element (`aria-hidden`) mit fester Breite von 1,2 rem liefert. Bis `add-neon-optik` kommt, gibt sie das heutige Symbol der App aus der Desktop-Liste zurück. Die Taskleiste nutzt nur `AppIcon`; welches Symbol erscheint, entscheidet allein `add-neon-optik`. Beide Changes fassen `Desktop.tsx` und `styles.css` an. Wer zuerst merged, legt `AppIcon` an, der andere übernimmt sie. Der Rahmenabstand gehört nicht zu den Platz-Tests hier (6.5). Sie messen innerhalb der Taskleiste und bleiben bei geändertem Rahmen gültig.
+**Berührung mit `add-neon-optik`:** Der separate Change liefert das neue Icon-Set, die Symbole in Fenstertiteln und Taskleisten-Knöpfen und den Abstand des Notebook-Rahmens. Dieser Change legt nur die Schnittstelle fest: eine Komponente `AppIcon({ app: AppId })` in `src/ui/AppIcon.tsx`, die ein dekoratives Element (`aria-hidden`) mit fester Breite von 1,2 rem liefert. Bis `add-neon-optik` kommt, gibt sie das heutige Symbol der App aus der Desktop-Liste zurück. Eine App-ID `bericht` gibt es nicht mehr (D17), `add-neon-optik` braucht dafür kein Symbol. Die Taskleiste nutzt nur `AppIcon`; welches Symbol erscheint, entscheidet allein `add-neon-optik`. Beide Changes fassen `Desktop.tsx` und `styles.css` an. Wer zuerst merged, legt `AppIcon` an, der andere übernimmt sie. Der Rahmenabstand gehört nicht zu den Platz-Tests hier (6.5). Sie messen innerhalb der Taskleiste und bleiben bei geändertem Rahmen gültig.
 
 ## Risks / Trade-offs
 
@@ -446,21 +475,10 @@ Heute stehen Name, Rang-Knopf und Fensterknöpfe gleich aussehend in einer Reihe
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
-Die Gruppen 7 bis 12 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
+Die Gruppen 7 bis 12 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht in der Mail-App, Pinnwand, lesbarer Chat) folgen nach Gruppe 1 und vor dem Browser-Check.
 
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
 ## Open Questions
 
-Die zehn Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
-
-- **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
-- **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
-- **F4 (wann ist eine Nachricht gelesen):** (B) „beim Öffnen“ vereinfacht D13 auf `readConv` beim Öffnen und bei Ankunft im offenen Fenster; die Spec „Gelesen-Zustand von Chat-Nachrichten“ ändert sich. (C) „beim Schließen“ kehrt zur heutigen Logik zurück und behebt Befund 6 nicht.
-- **F5 (eigener Text im Verlauf):** (B) zeigt den eigenen Text bis zum Verlassen der Unterhaltung, nur im React-Zustand. Die Spec „Freitext wird nicht gespeichert“ verliert den Platzhalter, die Tests bleiben. (C) zeigt gar keine eigene Blase, nur Nyx' Antwort.
-- **F6 (wie deutlich ist der fremde Rechner markiert):** (B) streicht „Fenster auf dem fremden Rechner erkennbar“ aus `device-context` und die Task 9.3. (C) ersetzt die Fenster-Markierung durch einen farbigen Rand um das ganze Display.
-- **F7 (wo der Bericht verfasst wird):** (B) verlegt das Formular in die Mail-App als „Bericht verfassen“; dann ändern sich `focus`, Tipps und Aufgabentexte der Bericht-Beats, die App „Bericht“ entfällt, und die Specs `report-mail` und die Missions-Specs brauchen eine Ergänzung. (C) behält die App und ergänzt in der Mail-App nur einen Knopf „Bericht schreiben“, der sie öffnet (eine zusätzliche Task in Gruppe 10).
-- **F8 (Zeitformat):** (B) ersetzt `time` durch Textschlüssel `timeLabel` je Beat („Später am Nachmittag“) und erfordert Lektorat; (C) streicht die Spec „Zeit in der Spielwelt“.
-- **F9 (Avatar-Wahl am Anfang):** (B) nimmt die Auswahl aus `NameForm` und die Ergänzung der Prolog-Spec zurück, Auswahl nur in den Einstellungen; (C) streicht die Wahl ganz (nur Initiale).
-- **F10 (frühere Missionen im Chat zuklappen):** (B) ersetzt `<details>` im Chat durch reine Überschriften; (C) blendet frühere Missionen ganz aus, mit Knopf „Frühere Missionen zeigen“.
-- **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.
+Keine. Die zehn Fragen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md` sind am 2026-12-13 entschieden: jeweils die Empfehlung (A), außer F7 = (B), Bericht in der Mail-App (D17). Specs und Tasks setzen genau das um.

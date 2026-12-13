@@ -44,3 +44,14 @@ Avatar und Farbe der eigenen Figur SHALL als IDs in den Einstellungen des Spiels
 #### Scenario: Export mit eigener Farbe
 - **WHEN** die Spieler:in eine Farbe wählt, einen Export-Code erzeugt und ihn in einem frischen Browser lädt
 - **THEN** tragen ihre Nachrichten dieselbe Farbe und denselben Avatar
+
+### Requirement: Migration ohne App „Bericht“
+Bei der Migration auf Version 10 SHALL die App-ID `bericht` aus den freigeschalteten und den neuen Apps entfernt werden. War `bericht` noch als neu markiert, MUST die Mail-App als neu gelten und der Reiter „Bericht verfassen“ als nicht angesehen. Sonst MUST das aktive Formular als angesehen gelten. Beim Laden MUST eine unbekannte App-ID wie bisher verworfen werden, ohne den Stand abzulehnen.
+
+#### Scenario: Stand mit ungeöffnetem Bericht
+- **WHEN** ein v9-Stand aus Mission 3 geladen wird, in dem `bericht` freigeschaltet und als neu markiert ist
+- **THEN** gibt es keine App `bericht` mehr, das Mail-Symbol trägt „Neu“, und der Reiter „Bericht verfassen“ trägt „Neu“
+
+#### Scenario: Stand mit schon geöffnetem Bericht
+- **WHEN** ein v9-Stand geladen wird, in dem `bericht` freigeschaltet, aber nicht mehr neu ist
+- **THEN** gibt es keine App `bericht` mehr, und weder Mail-Symbol noch Reiter tragen „Neu“ wegen des Berichts

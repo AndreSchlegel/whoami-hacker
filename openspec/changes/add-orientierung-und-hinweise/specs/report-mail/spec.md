@@ -2,9 +2,24 @@
 
 ## Purpose
 
-Aufträge kommen per Mail, deshalb geht auch jeder abgeschickte Bericht als Mail hinaus: Er liegt im Ordner „Gesendet“, und die Antwort der Auftraggeber:in kommt in den Posteingang. So findet man Bericht und Antwort später wieder.
+Aufträge kommen per Mail, deshalb wird auch jeder Bericht in der Mail-App verfasst und geht als Mail hinaus: Er liegt im Ordner „Gesendet“, und die Antwort der Auftraggeber:in kommt in den Posteingang. Eine eigene App „Bericht“ gibt es nicht mehr. So liegen Auftrag, Bericht und Antwort an einem Ort.
 
 ## ADDED Requirements
+
+### Requirement: Bericht verfassen in der Mail-App
+Die Mail-App SHALL einen Reiter „Bericht verfassen“ anbieten, sobald die Story ein Berichtsformular freigibt, und ihn bis zum Ende der Mission behalten. Er zeigt das Formular mit Mail-Kopf (An, Betreff), die Abschnitte zum Ankreuzen und den Knopf „Bericht senden“, nach dem Senden die Bestätigung und den „Check für dich“. Ohne freigegebenes Formular MUST der Reiter fehlen. Eine eigene App „Bericht“ MUST es nicht geben, weder als Symbol auf dem Desktop noch als Fensterknopf in der Taskleiste.
+
+#### Scenario: Bericht in Mission 2
+- **WHEN** die Spieler:in in Mission 2 den Prozess gestoppt hat und das Formular für Frau Demir freigegeben ist
+- **THEN** hat die Mail-App die Reiter Posteingang, Gesendet und „Bericht verfassen“, und dort steht „An: Frau Demir“ mit den Abschnitten des Berichts
+
+#### Scenario: Vor dem ersten Bericht
+- **WHEN** die Spieler:in in Mission 1 die Mail-App vor dem Beat `m10-report` öffnet
+- **THEN** gibt es keinen Reiter „Bericht verfassen“, und auf dem Desktop steht kein Symbol „Bericht“
+
+#### Scenario: Erstes Öffnen nach der Freigabe
+- **WHEN** ein neues Formular freigegeben ist und die Spieler:in die Mail-App zum ersten Mal danach öffnet
+- **THEN** zeigt sie gleich den Reiter „Bericht verfassen“, und danach merkt sie sich den zuletzt gewählten Reiter wie bisher
 
 ### Requirement: Ordner „Gesendet“
 Die Mail-App SHALL neben dem eigenen Posteingang einen Reiter „Gesendet“ anbieten, per Tastatur erreichbar wie die übrigen Reiter. Er zeigt die abgeschickten Berichte des laufenden Spielstands mit Empfänger:in, Betreff und Inhalt, die neueste zuerst. Ohne gesendete Berichte zeigt er einen kurzen Leertext.
@@ -25,7 +40,7 @@ Beim Abschicken eines Berichts SHALL im Ordner „Gesendet“ eine Mail an die A
 - **THEN** fehlt dieser Punkt auch in der gesendeten Mail
 
 ### Requirement: Antwort kommt als Mail
-Die Antwort der Auftraggeber:in auf einen Bericht SHALL als Mail in den eigenen Posteingang kommen, mit dem bisherigen Antworttext als Inhalt. Im Bericht-Fenster MUST sie nicht mehr als Sprechblase stehen, dort bleibt nur die Bestätigung des Sendens. In Mission 1 antwortet Nyx wie bisher im Chat.
+Die Antwort der Auftraggeber:in auf einen Bericht SHALL als Mail in den eigenen Posteingang kommen, mit dem bisherigen Antworttext als Inhalt. Im Reiter „Bericht verfassen“ MUST sie nicht als Sprechblase stehen, dort bleibt nur die Bestätigung des Sendens. In Mission 1 antwortet Nyx wie bisher im Chat.
 
 #### Scenario: Antwort von Herrn Okafor
 - **WHEN** die Spieler:in den Bericht in Mission 3 abschickt

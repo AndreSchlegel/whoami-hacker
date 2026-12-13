@@ -89,11 +89,11 @@ Jeder Fensterknopf SHALL vor der Beschriftung einen Platz fester Breite für ein
 - **THEN** heißt er für Screenreader „Mail“, und das Symbol davor ist `aria-hidden`
 
 ### Requirement: Neuer Bericht wird markiert
-Gibt die Story ein neues Berichtsformular frei, SHALL die App „Bericht“ wieder die Markierung „Neu“ tragen, bis sie geöffnet wird, auch wenn sie schon früher geöffnet war. Für den Hervorhebungsrahmen gilt die Vorrang-Regel.
+Gibt die Story ein neues Berichtsformular frei, SHALL das Mail-Symbol die Markierung „Neu“ tragen, bis die Mail-App geöffnet wird, auch wenn sie früher schon offen war. Der Reiter „Bericht verfassen“ MUST „Neu“ tragen, bis er angezeigt wurde. Die Mail-App ist die Fokus-App des Bericht-Beats und leuchtet nach der Vorrang-Regel. Die Zahl am Mail-Symbol MUST davon unberührt bleiben, weil ein Formular keine ungelesene Mail ist.
 
 #### Scenario: Bericht in Mission 2
 - **WHEN** die Spieler:in in Mission 2 den Prozess gestoppt hat und das Formular für den Bericht an Frau Demir erscheint
-- **THEN** trägt das Bericht-Symbol „Neu“, obwohl der Bericht aus Mission 1 schon geöffnet war
+- **THEN** trägt das Mail-Symbol „Neu“ ohne Zahl, obwohl die Mail-App schon geöffnet war, und in der Mail-App trägt der Reiter „Bericht verfassen“ „Neu“
 
 ### Requirement: Neues im Handbuch am Symbol
 Solange das Handbuch ungelesene neue Einträge hat, SHALL das Handbuch-Symbol die Markierung „Neu“ tragen und sein zugänglicher Name den Zusatz „neue Einträge“. Das Handbuch-Symbol MUST NOT deswegen leuchten.

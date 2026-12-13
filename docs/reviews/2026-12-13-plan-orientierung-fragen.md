@@ -1,8 +1,10 @@
 # Orientierung und Hinweise: Fragen an die Projektverantwortlichen
 
-Diese Fragen gehören zum OpenSpec-Change `add-orientierung-und-hinweise` (Planungsstand 2026-12-13). Hier stehen nur Fragen zu Gestaltung, Spielgefühl und Jugendschutz, alles andere ist in `design.md` entschieden und begründet. Specs und Tasks setzen jeweils die Empfehlung um. Was sich bei einer anderen Antwort ändert, steht in `design.md` unter „Open Questions“.
+Diese Fragen gehören zum OpenSpec-Change `add-orientierung-und-hinweise` (Planungsstand 2026-12-13). Hier stehen nur Fragen zu Gestaltung, Spielgefühl und Jugendschutz, alles andere ist in `design.md` entschieden und begründet. Alle zehn Fragen sind am 2026-12-13 entschieden: jeweils die Empfehlung (A), außer F7 = (B). Specs und Tasks setzen genau diese Entscheidungen um.
 
 ## F1 Wo und wie wird die aktuelle Aufgabe angezeigt?
+
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
 
 **Empfehlung: (A).**
 
@@ -28,6 +30,8 @@ Bei (A) steht die Aufgabe zusätzlich oben im Hilfe-Panel.
 
 ## F2 Was darf leuchten, wenn kein Tipp aktiv ist?
 
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
+
 Heute leuchten ohne Tipp alle neuen, noch nie geöffneten Apps gleichzeitig, nach dem Neuladen z. B. Browser, Pinnwand und Dateien.
 
 **Empfehlung: (A).**
@@ -37,6 +41,8 @@ Heute leuchten ohne Tipp alle neuen, noch nie geöffneten Apps gleichzeitig, nac
 - **(C) Ohne Tipp leuchtet nichts.** Neue Apps haben nur „Neu“, Nachrichten nur die Zahl. Am ruhigsten, aber nach dem Wegklicken eines Tipps oder nach dem Neuladen fehlt jede Lenkung, und die Lücke aus dem Test (Grenze) wäre nur durch Tipps gedeckt.
 
 ## F3 Wie viel zeigt die Aufgabenanzeige im Stil root?
+
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
 
 Im Stil root gibt es sonst weniger Hilfe (keine proaktiven Angebote, knappere Texte).
 
@@ -48,6 +54,8 @@ Im Stil root gibt es sonst weniger Hilfe (keine proaktiven Angebote, knappere Te
 
 ## F4 Wann gilt eine Chat-Nachricht als gelesen?
 
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
+
 Heute leuchtet im Chat jede Nachricht, die seit dem Öffnen gekommen ist, bis man die Unterhaltung verlässt. Bleibt das Chat-Fenster offen, leuchten deshalb oft Dutzende. Zahl am Symbol, Leuchten und „neu“ sollen künftig demselben Zustand folgen.
 
 **Empfehlung: (A).**
@@ -57,6 +65,8 @@ Heute leuchtet im Chat jede Nachricht, die seit dem Öffnen gekommen ist, bis ma
 - **(C) Beim Schließen der Unterhaltung** (wie heute). Behebt das Problem nicht.
 
 ## F5 Was steht im Verlauf, wenn man Nyx selbst etwas fragt?
+
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
 
 Fest steht: Eingetippter Text wird nie gespeichert (nicht im Spielstand, nicht im Export-Code, nicht im Browser-Speicher). Fragen und Antworten verschwinden beim Verlassen der Unterhaltung. Offen ist nur, was währenddessen zu sehen ist.
 
@@ -83,6 +93,8 @@ Fest steht: Eingetippter Text wird nie gespeichert (nicht im Spielstand, nicht i
 
 ## F6 Wie deutlich wird der fremde Rechner markiert?
 
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
+
 Bisher merkt man kaum, ob man auf dem eigenen NEON-Notebook oder per Fernwartung auf dem ag-pc bzw. kiste-pc arbeitet. Wie man sich verbindet (Anmeldung), plant ein eigener Change. Hier geht es nur um die Anzeige.
 
 **Empfehlung: (A).**
@@ -100,6 +112,8 @@ Bisher merkt man kaum, ob man auf dem eigenen NEON-Notebook oder per Fernwartung
 - **(C) Der ganze Bildschirm bekommt bei Verbindung einen farbigen Rand** (wie bei Fernwartungsprogrammen). Sehr deutlich, aber dann wirken auch Mail und Chat „fremd“, obwohl sie auf dem eigenen Notebook laufen.
 
 ## F7 Wo wird der Bericht verfasst?
+
+**Entschieden am 2026-12-13: (B), abweichend von der Empfehlung.** Das Formular wandert in die Mail-App als Reiter „Bericht verfassen“, die eigene App „Bericht“ entfällt (design.md D17).
 
 Fest steht: Jeder abgeschickte Bericht landet als Mail im neuen Ordner „Gesendet“, und die Antwort kommt als Mail in den Posteingang. Offen ist, wo man ihn schreibt (ankreuzt).
 
@@ -121,6 +135,8 @@ Fest steht: Jeder abgeschickte Bericht landet als Mail im neuen Ordner „Gesend
 
 ## F8 Wie zeigt der Chat die Zeit?
 
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
+
 Fest steht: Es gibt nur Zeit in der Spielwelt, fest aus dem Inhalt. Echte Uhrzeiten, „zuletzt online“ und „vor 5 Minuten“ gibt es nicht.
 
 **Empfehlung: (A).**
@@ -130,6 +146,8 @@ Fest steht: Es gibt nur Zeit in der Spielwelt, fest aus dem Inhalt. Echte Uhrzei
 - **(C) Keine Zeit, nur Missionstrenner.** Am ruhigsten, aber innerhalb einer Mission fehlt jede zeitliche Orientierung.
 
 ## F9 Wählt man Avatar und Farbe schon am Anfang?
+
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
 
 Fest steht: Die Auswahl ist fest (Symbole und die Initiale des Hackernamens, sechs Farben), ohne Fotos, eigene Zeichen oder Gesichter. Sie ist jederzeit in den Einstellungen änderbar.
 
@@ -147,6 +165,8 @@ Fest steht: Die Auswahl ist fest (Symbole und die Initiale des Hackernamens, sec
 - **(C) Gar keine Wahl, nur Initiale und feste Farbe.** Am einfachsten, aber der Wunsch nach einer eigenen Figur bleibt offen.
 
 ## F10 Lassen sich frühere Missionen im Chat zuklappen?
+
+**Entschieden am 2026-12-13: (A), wie empfohlen.**
 
 **Empfehlung: (A).**
 
