@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider } from '../engine/GameContext';
 import type { AppId, GameState } from '../engine/types';
-import { beforeDesktop, desktopStart, missionStart, readAllBut } from '../test/states';
+import { beforeDesktop, missionStart, readAllBut } from '../test/states';
 import { beatOf, playAll } from '../test/story';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
@@ -12,7 +12,7 @@ import { HintPanel } from './HintPanel';
 import { MailApp } from './apps/Mail';
 import { ICONS } from './icons';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 
 const css: string = readFileSync('src/ui/styles.css', 'utf8');
@@ -160,14 +160,35 @@ describe('3.5 Gleich in jedem Spielstil', () => {
 });
 
 describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
-  it('Desktop, Smartphone und App-Listen haben kein Feld icon und kein Emoji-Symbol', () => {
-    for (const f of ['src/ui/Desktop.tsx', 'src/ui/Phone.tsx', 'src/ui/AppIcon.tsx', 'src/ui/TaskbarWindows.tsx', 'src/ui/lexikon.tsx', 'src/ui/Clue.tsx']) {
+  /** Frühere App-Symbole und die ersetzten Bediensymbole. */
+  const APP_CHARS = /✉|📖|🌐|📌|🔧|🗂|🖧|🔐|🗝|📚|💬|💻|⇄|💡|◆|>_/gu;
+  /** Bewusst Text geblieben (design.md D6a): Datei → erlaubte Zeichen. Alles andere ist ein Fund. */
+  const ALLOWED: Record<string, string[]> = {
+    'src/ui/Feedback.tsx': ['💡'], // Marke vor Tipp-Texten, keine App
+    'src/content/de/ui.ts': ['💡'], // check.tipYes/tipNo: Tipp im Selbstcheck, keine App
+    'src/ui/apps/mail/ReportCompose.tsx': ['💬'], // Rückmeldung von Nyx im Bericht, keine App
+    'src/ui/apps/pages.tsx': ['◆'], // NEON-Website-Logo (Entscheidung in Review S6)
+  };
+  const files = (dir: string): string[] =>
+    (readdirSync(dir, { withFileTypes: true }) as Array<{ name: string; isDirectory: () => boolean }>).flatMap((e) =>
+      e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.tsx') && !e.name.includes('.test.') ? [`${dir}/${e.name}`] : [],
+    );
+
+  it('src/ui/**/*.tsx und ui.ts: keine App-Zeichen außer den dokumentierten Ausnahmen, kein Feld icon', () => {
+    const all = [...files('src/ui'), 'src/content/de/ui.ts'];
+    expect(all.length).toBeGreaterThan(40);
+    for (const f of all) {
       const src: string = readFileSync(f, 'utf8');
-      expect(src, f).not.toMatch(/[✉📖🌐📌🔧🗂🖧🔐🗝📚💬💻⇄💡]|icon: '/u);
+      const hits = [...new Set(src.match(APP_CHARS) ?? [])].filter((c) => !(ALLOWED[f] ?? []).includes(c));
+      expect(hits, f).toEqual([]);
+      expect(src, f).not.toMatch(/\bicon: '/);
     }
   });
-});
 
+  it('jede Ausnahme wird noch gebraucht (Liste veraltet nicht)', () => {
+    for (const [f, chars] of Object.entries(ALLOWED)) for (const c of chars) expect(readFileSync(f, 'utf8'), `${f}: ${c}`).toContain(c);
+  });
+});
 
 describe('4.1 Neon-Stil: ruhiger Schein, klar getrennt von der Hervorhebung', () => {
   const iconRules = rules.filter(([sel]) => /\.app-icon/.test(sel));
@@ -206,6 +227,13 @@ describe('4.1 Neon-Stil: ruhiger Schein, klar getrennt von der Hervorhebung', ()
   });
   it('kein .attn- oder .tip-target-Selektor verändert .app-icon', () => {
     for (const [sel] of rules) if (/\.app-icon/.test(sel)) expect(sel).not.toMatch(/\.attn|\.tip-target|:hover|:focus/);
+    // Auch nicht über Umwege (Review S5): kein svg, keine Kachel .icon, kein filter oder --icon-c an der Hervorhebung.
+    const highlight = rules.filter(([sel]) => /\.attn|\.tip-target/.test(sel));
+    expect(highlight.length).toBeGreaterThan(3);
+    for (const [sel, body] of highlight) {
+      expect(sel).not.toMatch(/svg|\.icon\b|\.app-icon|path/);
+      expect(body, sel).not.toMatch(/filter|--icon-c/);
+    }
   });
 
   it('der Hinweis-Rahmen bleibt deutlich stärker: 3-px-Umriss, Schein ≥ 0,7 rem, Puls', () => {
@@ -236,9 +264,27 @@ describe('4.3 Symbol-Schein ist keine Hervorhebung (attention-highlight)', () =>
     expect(chat.querySelector('svg .attn, svg.attn')).toBeNull();
   });
 
-  it('Mehrere neue Apps: höchstens ein Hervorhebungsrahmen, alle Symbole mit Schein-Klasse', () => {
-    setup(<Desktop />, desktopStart());
+  /** Klassen aller Symbole je App, um Zustände zu vergleichen. */
+  const svgClasses = () =>
+    Object.fromEntries([...document.querySelectorAll<SVGElement>('.desktop-icons svg.app-icon')].map((e) => [e.dataset.icon, e.getAttribute('class')]));
+
+  it('Mehrere neue Apps: höchstens ein Hervorhebungsrahmen, Symbole unverändert wie ohne Neues', () => {
+    const calm = everything();
+    const r = setup(<Desktop />, calm);
+    const reference = svgClasses();
+    r.unmount();
+    const s = { ...calm, newApps: ['browser', 'pinnwand', 'dateien'] as AppId[] };
+    expect(s.newApps.length).toBeGreaterThan(1);
+    const r2 = setup(<Desktop />, s);
+    expect(document.querySelectorAll('.desktop-icons .badge').length).toBeGreaterThanOrEqual(3);
     expect(document.querySelectorAll('.desktop-icons .attn').length).toBeLessThanOrEqual(1);
-    for (const svg of document.querySelectorAll('.desktop-icons svg.app-icon')) expect(svg.getAttribute('class')).toMatch(/app-icon--tile/);
+    expect(svgClasses()).toEqual(reference);
+    r2.unmount();
+    // Mit ungelesener Nachricht leuchtet genau ein Symbol (der Chat); die Symbole bleiben trotzdem gleich.
+    setup(<Desktop />, { ...readAllBut(s, ['nyx']), readMails: [...s.mails] });
+    const lit = document.querySelectorAll('.desktop-icons .attn');
+    expect(lit).toHaveLength(1);
+    expect(lit[0].getAttribute('data-app-icon')).toBe('chat');
+    expect(svgClasses()).toEqual(reference);
   });
 });
