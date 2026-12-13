@@ -930,9 +930,9 @@ describe('10 Bericht in der Mail-App (report-mail, design.md D17)', () => {
     expect(live!.state.flags).toContain('report.opened:ag');
   });
 
-  it('Reiter trägt „Neu“, bis er angezeigt wird (Mail-Fenster war schon offen)', async () => {
+  it('Mail-Fenster schon offen, Bericht-Beat beginnt → wechselt auf „Bericht verfassen“ (Review S3)', () => {
     const before = all[all.findIndex((s) => beatOf(s) === 'm2-bericht') - 1];
-    const { user } = setup(
+    setup(
       <>
         <MailApp />
         <Probe />
@@ -940,13 +940,11 @@ describe('10 Bericht in der Mail-App (report-mail, design.md D17)', () => {
       before,
     );
     expect(screen.queryByRole('tab', { name: /Bericht verfassen/ })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Mein Postfach', selected: true })).toBeInTheDocument();
     // Übergang in den Bericht-Beat, während das Mail-Fenster offen ist (Stand wie im echten Spiel).
     rtlAct(() => live!.act({ type: 'load', state: at('m2-bericht') }));
-    const tab = screen.getByRole('tab', { name: /Bericht verfassen/ });
-    expect(tab).toHaveTextContent('Neu');
-    expect(tab).toHaveAttribute('aria-selected', 'false');
-    await user.click(tab);
-    expect(screen.getByRole('tab', { name: 'Bericht verfassen' })).not.toHaveTextContent('Neu');
+    expect(screen.getByRole('tab', { name: 'Bericht verfassen', selected: true })).not.toHaveTextContent('Neu');
+    expect(screen.getByRole('button', { name: 'Bericht senden' })).toBeInTheDocument();
     expect(live!.state.flags).toContain('report.opened:ag');
   });
 

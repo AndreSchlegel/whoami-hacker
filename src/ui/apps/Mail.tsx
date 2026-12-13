@@ -236,6 +236,11 @@ export function MailApp() {
   const opened = form ? `report.opened:${form.id}` : null;
   const unopened = !!opened && !state.flags.includes(opened);
   const [box, setBox] = useState<Box>(unopened ? 'compose' : 'own');
+  // Neues Formular, während die Mail schon offen ist (Review S3): direkt auf „Bericht verfassen“ wechseln.
+  const formId = form?.id ?? null;
+  useEffect(() => {
+    if (formId && unopened) setBox('compose');
+  }, [formId, unopened]);
   // „Mail zeigen“ im Hilfe-Panel öffnet das Postfach der Kiste (Review Kann 8).
   useEffect(() => onMailBox((b) => setBox(b === 'kiste' ? 'kiste' : 'own')), []);
   // Angezeigt heißt geöffnet: Das Flag beendet „Neu“ am Reiter und schaltet ab Mission 2 die Bericht-Hinweise frei.
