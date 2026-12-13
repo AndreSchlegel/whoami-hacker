@@ -322,3 +322,10 @@ describe('Lexikon: Begriffe (add-lexikon-verweise, 4.1–4.4)', () => {
     expect(searchArticles('ping').map((h) => [h.id, h.termId])).toEqual([['ip-dns', 'ping']]);
   });
 });
+
+describe('Review S2: keine neue externe URL in add-lexikon-verweise', () => {
+  it('der abgelehnte Ping-Link (Online-Ping-Dienste für echte Ziele) steht in keinem Artikel', () => {
+    for (const a of ENCYCLOPEDIA) for (const l of a.links) expect(l.url, a.id).not.toMatch(/Ping_\(Daten/);
+    expect(findArticle('ip-dns')!.links.map((l) => l.checkedAt)).toEqual(['2026-12-12', '2026-12-12', '2026-12-12']);
+  });
+});

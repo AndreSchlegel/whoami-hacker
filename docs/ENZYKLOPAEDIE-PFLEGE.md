@@ -35,4 +35,4 @@ Fällt ein Link durch: Ersatz aus `openspec/changes/add-enzyklopaedie/inhalte/QU
 | Datum | Umfang | Ergebnis |
 |---|---|---|
 | 2026-12-12 | alle 36 URLs der 11 Artikel (Abruf, HTTP-Status) | alle erreichbar (200); Inhalte und Zielgruppen siehe `QUELLEN.md` |
-| 2026-12-13 | neu: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Artikel „IP-Adresse und DNS“) | erreichbar (200); Inhalt und Zielgruppe „für Jugendliche“ noch von Hand zu prüfen |
+| 2026-12-13 | geprüft: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Kandidat für „IP-Adresse und DNS“) | **abgelehnt**: für 10-Jährige zu technisch, Weblinks führen zu Online-Ping-Diensten für echte Ziele; der Begriff „Ping“ deckt das Thema ab |

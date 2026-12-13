@@ -39,14 +39,6 @@ export const ipDns: EncyclopediaArticle = {
       audience: 'jugendliche',
       checkedAt: '2026-12-12',
     },
-    {
-      // add-lexikon-verweise 4.5: am 2026-12-13 erreichbar (HTTP 200) geprüft; im Dev-Bericht zur Prüfung markiert.
-      url: 'https://de.wikipedia.org/wiki/Ping_(Datenübertragung)',
-      label: 'Ping (Datenübertragung)',
-      source: 'Wikipedia',
-      audience: 'jugendliche',
-      checkedAt: '2026-12-13',
-    },
   ],
   terms: [
     {

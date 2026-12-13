@@ -63,7 +63,7 @@ Ergebnis: Es gibt **16 Begriffe**. 12 füllen echte Lücken: ping, traceroute, n
 - Keine Aufrufe echter Werkzeuge mit Optionen, keine Werkzeugnamen zum Scannen oder Knacken. Die Spielbefehle stehen nicht im Lexikon, das bleibt spielunabhängig. Die Brücke vom Spielbefehl zum Begriff liegt außerhalb der Artikel (D6).
 - Beispieladressen nur aus `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, Namen nur auf `.example`/`.test`. Keine Adressen und Namen aus `kiste.ts`.
 - Die Spoiler-Token bleiben unverändert. Begriffe umschreiben `kill`, `ls -a` und `ps | grep` („einen Prozess beenden“, „Dateien, deren Name mit einem Punkt beginnt“, „die Ausgabe an den nächsten Befehl weitergeben“). Im Spiel erklärt das Handbuch die Befehle weiterhin.
-- Neue externe Links nur nach Prüfung: `ip-dns` bekommt „Ping (Datenübertragung)“ (Wikipedia, für Jugendliche), sonst bleibt alles gleich (höchstens vier Links je Artikel).
+- Neue externe Links nur nach Prüfung. Der Kandidat „Ping (Datenübertragung)“ (Wikipedia) wurde nach dem Review abgelehnt (zu technisch für 10-Jährige, Weblinks zu Online-Ping-Diensten für echte Ziele). Dieser Change bringt keine neue externe URL; alles bleibt gleich (höchstens vier Links je Artikel).
 
 ## Decisions
 
