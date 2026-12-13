@@ -1,12 +1,12 @@
 # whoami: Hacker
 
-Ein Browser-Lernspiel für 10- bis 16-Jährige: Als neues Mitglied des White-Hat-Kollektivs **NEON** lernen Spieler:innen, wie Computer, Netze und Passwörter funktionieren – und wie man sich selbst schützt. Konzept: [KONZEPT.md](KONZEPT.md). Aktueller Umfang: Prolog und Mission 1 „Der Test“ (OpenSpec-Change `add-prolog-mission-1`).
+Ein Browser-Lernspiel für 10- bis 16-Jährige: Als neues Mitglied des White-Hat-Kollektivs **NEON** lernen Spieler:innen, wie Computer, Netze und Passwörter funktionieren – und wie man sich selbst schützt. Konzept: [KONZEPT.md](KONZEPT.md). Aktueller Umfang: der Prolog „Die Nachricht“ und vier Missionen („Der Test“, „Unter der Oberfläche“, „Wege durchs Netz“ und „Geheimbotschaften“). Dazu kommen ein Lexikon mit Verweisen aus dem Spiel und drei Spielstile (`user`, `admin`, `root`). Die Anforderungen stehen unter `openspec/specs/`.
 
 Das Spiel läuft komplett im Browser. Es gibt keinen Server, keine Telemetrie und keine externen Schriften oder CDNs. Der Spielstand liegt nur im `localStorage` und lässt sich als Code exportieren.
 
 ## Befehle
 
-Voraussetzung: Node.js 20 oder neuer.
+Voraussetzung: Node.js 22.22 oder neuer, 24.15 oder neuer oder ab 26 (so verlangen es Vitest und jsdom, siehe `engines` in `package.json`).
 
 ```bash
 npm install
@@ -46,10 +46,10 @@ npx vitest run src/logic -t "Passwort"
 |---|---|
 | `src/engine` | Spielzustand (Reducer + Context), Story-Engine, Speichern und Export-Code |
 | `src/logic` | Reine Rätsel-Logik ohne UI: Passwort-Bewertung, Hinweise, Terminal, Ratezeiten, Textauflösung |
-| `src/content/de` | Alle Inhalte als Daten: Story-Beats, Texte je Spielstil, Hinweise, Handbuch, Mails, Pinnwand-Hinweise |
+| `src/content/de` | Alle Inhalte als Daten: Story-Beats, Texte je Spielstil, Hinweise, Handbuch, Mails, Pinnwand-Hinweise, Lexikon (`encyclopedia/`) |
 | `src/ui` | React-Komponenten: Start, Smartphone, Desktop mit Fenstern, Apps, Overlays, Theme |
 | `src/test` | Test-Setup und echte Spielzustände für Komponententests |
-| `docs` | Playtest-Leitfaden |
+| `docs` | Arbeitsweise, Entscheidungen, Lexikon-Pflege, Playtest-Leitfaden und Review-Notizen (`docs/reviews/`) |
 | `openspec` | Anforderungen, Design und Aufgaben (OpenSpec) |
 
 Die Story ist eine Liste von **Beats** in `src/content/de/story.ts`. Jeder Beat wendet beim Betreten Effekte an (App freischalten, Nyx schreibt, Rätsel starten …). Er reagiert auf Ereignisse (`on`) und geht weiter, sobald alle Ereignisse in `until` eingetreten sind. Texte können je Spielstil (`user`, `admin`, `root`) unterschiedlich sein. Fehlt eine Fassung, gilt die admin-Fassung.

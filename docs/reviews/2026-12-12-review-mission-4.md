@@ -1,7 +1,7 @@
 # Review Mission 4 „Geheimbotschaften“
 
 - **Branch:** `worktree-agent-a3fb7846228a72da5`, Diff `main...HEAD` (7 Commits, 65 Dateien, +4508/−132)
-- **Worktree:** `/Users/andre/Workspace/hacker-school/.claude/worktrees/agent-a3fb7846228a72da5`
+- **Worktree:** `.claude/worktrees/agent-a3fb7846228a72da5`
 - **Change:** `openspec/changes/add-mission-4-geheimbotschaften/`
 - **Reviewer:** lesend, keine Änderungen im Repo. Datum 2026-12-13.
 
