@@ -1,3 +1,4 @@
+import { reportFormActive } from '../logic/report';
 import { describe, expect, it } from 'vitest';
 import { BEATS } from './de/story';
 import type { GameState } from '../engine/types';
@@ -21,13 +22,14 @@ describe('4.9 Beats von Mission 3', () => {
     expect(M3.filter((b) => isOverlayBeat(b.id)).map((b) => b.id)).toEqual(['m3-flare']);
   });
 
-  it('m3-post schaltet Chat, Browser und Pinnwand idempotent frei; Bericht kommt mit dem Bericht kiste', () => {
+  it('m3-post schaltet Chat, Browser und Pinnwand idempotent frei; das Formular (Mail, „Bericht verfassen“) kommt mit dem Bericht kiste', () => {
     const s = directM3();
     expect(beat3(s)).toBe('m3-post');
     expect(s.apps).toEqual(expect.arrayContaining(['chat', 'browser', 'pinnwand']));
-    expect(s.apps).not.toContain('bericht');
+    expect(reportFormActive(s)).toBeNull();
     const atBericht = M3_STEPS.dns(M3_STEPS.grenze(M3_STEPS.ports(M3_STEPS.where(M3_STEPS.accept(s))), 'c'));
-    expect(atBericht.apps).toContain('bericht');
+    expect(reportFormActive(atBericht)?.id).toBe('kiste');
+    expect(atBericht.newApps).toContain('mail');
     expect(atBericht.flags).toContain('report.def:kiste');
   });
 

@@ -11,7 +11,6 @@ import { TerminalApp } from './apps/Terminal';
 import { MailApp } from './apps/Mail';
 import { DateienApp } from './apps/Dateien';
 import { ChatApp } from './apps/Chat';
-import { BerichtApp } from './apps/Bericht';
 import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
 import { Desktop } from './Desktop';
@@ -276,10 +275,11 @@ describe('5.5 Live-Region und Ausgabe', () => {
 describe('5.6 Mail-App: Postfach der Kiste', () => {
   it('Reiter erst mit m4.postfach', () => {
     const a = setup(<MailApp />, atHash());
-    expect(screen.queryAllByRole('tab')).toEqual([]);
+    // „Gesendet“ gibt es immer (report-mail); das Postfach der Kiste erst mit m4.postfach.
+    expect(tabs()).toEqual(['Mein Postfach', 'Gesendet']);
     a.unmount();
     setup(<MailApp />, atPostfach());
-    expect(tabs()).toEqual(['Mein Postfach', 'Postfach der Kiste']);
+    expect(tabs()).toEqual(['Mein Postfach', 'Postfach der Kiste', 'Gesendet']);
   });
 
   it('volle Adresse, Linkziel als Text, gesperrter Link und Anhang, kein Antworten oder Löschen', async () => {
@@ -464,9 +464,9 @@ describe('5.10 Abschluss und Rangübersicht', () => {
 
 describe('Bericht botschaften', () => {
   it('Haltungsfrage „fluten“: Rückmeldung von Raptor, kein Fehlversuch', async () => {
-    const { user } = setup(<BerichtApp />, atBericht());
+    const { user } = setup(<MailApp />, atBericht());
     await user.click(screen.getByRole('checkbox', { name: /fluten|lahmlegen|überlasten/i }));
-    await user.click(screen.getByRole('button', { name: /Senden|Abschicken/ }));
+    await user.click(screen.getByRole('button', { name: /senden/i }));
     expect(screen.getByText(/Raptor:/)).toBeInTheDocument();
     expect(current!.puzzle?.fails ?? 0).toBe(0);
   });

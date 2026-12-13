@@ -11,7 +11,6 @@ const ICONS: Partial<Record<AppId, string>> = {
   chat: '◆',
   pinnwand: '📌',
   werkstatt: '🔧',
-  bericht: '📝',
   terminal: '>_',
   dateien: '🗂',
   netzkarte: '🖧',

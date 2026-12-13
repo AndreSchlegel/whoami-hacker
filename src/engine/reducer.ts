@@ -12,6 +12,7 @@ import { deviceById, initialNetState, validNetState } from '../logic/net';
 import { EMPTY_CRYPTO, isPhishingDone, validCryptoState, visibleInbox } from '../logic/crypto';
 import { inboxMailById, KISTE_INBOX } from '../content/de/postfach';
 import { CLUES } from '../content/de/clues';
+import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
 import { CRYPTO_EVENTS, isCryptoFailEvent, NET_EVENTS, type AppId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
@@ -44,6 +45,7 @@ export type Action =
   | { type: 'readConv'; conv: ConvId; n: number }
   /** Eine Mail im eigenen Postfach wurde angezeigt (design.md D6). */
   | { type: 'readMail'; id: string }
+  | { type: 'reportSent'; id: string; options: string[] }
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
   | { type: 'terminalRun'; raw: string; now: number }
@@ -337,6 +339,14 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         const old = Object.hasOwn(s.readUpTo, a.conv) ? (s.readUpTo[a.conv] ?? 0) : 0;
         const n = Math.min(Math.max(old, Math.floor(Number.isFinite(a.n) ? a.n : 0)), messageCount(s, a.conv));
         return n === old ? s : { ...s, readUpTo: { ...s.readUpTo, [a.conv]: n } };
+      }
+      case 'reportSent': {
+        // Nur bekannte Berichte und Optionen, jeder Bericht höchstens einmal (design.md D17).
+        const def = Object.hasOwn(REPORTS, a.id) ? REPORTS[a.id] : undefined;
+        if (!def || s.sentReports.some((r) => r.id === a.id) || s.sentReports.length >= LIMITS.items) return s;
+        const known = new Set(def.sections.flatMap((sec) => sec.options.map((o) => o.id)));
+        const options = [...new Set(a.options)].filter((o) => known.has(o));
+        return { ...s, sentReports: [...s.sentReports, { id: a.id, options }] };
       }
       case 'readMail':
         if (!s.mails.includes(a.id) || s.readMails.includes(a.id) || s.readMails.length >= LIMITS.items) return s;

@@ -9,7 +9,7 @@ import { HintPanel } from './HintPanel';
 import { Overlays } from './Overlays';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
-import { BerichtApp } from './apps/Bericht';
+import { MailApp } from './apps/Mail';
 import { ChatApp } from './apps/Chat';
 import { PageView } from './apps/pages';
 import { SystemMonitor } from './SystemMonitor';
@@ -219,56 +219,62 @@ describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
   });
 });
 
-describe('5.8 Bericht-App aus ReportDef', () => {
+describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
   it('Mission 1 unverändert: Pizza ist ein Fehlversuch, „Mika direkt anschreiben“ eine Ethik-Wahl', async () => {
     const ev = (x: GameState, event: string) => m2Reducer(x, { type: 'emit', event, now: 1 });
     const s = ev(ev(afterHack(), 'workshop.sorted'), 'workshop.passphrase');
-    const { user } = setup(<BerichtApp />, s);
+    const { user } = setup(<MailApp />, s);
     await user.click(screen.getByRole('checkbox', { name: /Schwaches Passwort/ }));
     await user.click(screen.getByRole('radio', { name: /Mika direkt anschreiben/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent('Nyx:');
     expect(current!.flags).toContain('report.group');
     await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
     await user.click(screen.getByRole('radio', { name: /An Nyx/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/Pizza/);
     await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
     await user.click(screen.getByRole('checkbox', { name: /Profil verrät/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent');
   });
 
   it('Bericht ag: Empfängerin, flag-abhängige Einträge vorbelegt, „SkinGen selbst löschen“ ohne Fehlversuch', async () => {
     const s = playM2(fromM1(), { way: 'b' })[5];
     expect(s.flags).toContain('grenze.kopie');
-    const { user } = setup(<BerichtApp />, s);
-    expect(screen.getByText(/An: Frau Demir/)).toBeInTheDocument();
+    const { user } = setup(<MailApp />, s);
+    // Kopf der Mail im Reiter „Bericht verfassen“ (design.md D17).
+    expect(screen.getByRole('tab', { name: 'Bericht verfassen', selected: true })).toBeInTheDocument();
+    expect(screen.getByText(/^Frau Demir \(Leitung/)).toBeInTheDocument();
+    expect(screen.getByText('Bericht zum AG-Laptop')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Kopie in Lenas Ordner bestätigt' })).toBeChecked();
     expect(screen.queryByRole('checkbox', { name: /Lena prüft/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /Autostart/ })).not.toBeInTheDocument();
     const fails = s.puzzle!.totalFails;
     await user.click(screen.getByRole('checkbox', { name: 'SkinGen selbst löschen' }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent(/das Löschen übernimmt die AG/);
     expect(document.querySelector('.bericht .error')).toBeNull();
     expect(current!.puzzle!.totalFails).toBe(fails);
     await user.click(screen.getByRole('checkbox', { name: 'Neuen Laptop kaufen' }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/neuer Laptop/i);
     expect(current!.puzzle!.totalFails).toBe(fails + 1);
   });
 
-  it('nach dem Senden: Antwort von Frau Demir und „Check für dich“ im selben Fenster, Antworten nicht im Spielstand', async () => {
+  it('nach dem Senden: Bestätigung, Antwort als Mail (keine Antwortblase), „Check für dich“; Antworten nicht im Spielstand', async () => {
     const s = atBericht();
-    const { user } = setup(<BerichtApp />, s);
+    const { user } = setup(<MailApp />, s);
     for (const name of [/Getarnter Prozess/, /Versteckter Ordner/, /Drei gemerkte/, /Passwörter der drei/, /entfernen lassen/, /Generatoren/]) {
       await user.click(screen.getByRole('checkbox', { name }));
     }
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent:ag');
-    expect(screen.getByText('Frau Demir')).toBeInTheDocument();
-    expect(screen.getByText(/läuft wieder flott/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Antwort folgt per Mail.');
+    expect(screen.queryByText(/läuft wieder flott/)).toBeNull();
+    expect(document.querySelector('.bericht .bubble')).toBeNull();
+    expect(current!.mails).toContain('reply-ag');
+    expect(current!.sentReports.map((r) => r.id)).toEqual(['ag']);
     expect(screen.getByRole('heading', { name: /Check für dich/ })).toBeInTheDocument();
     expect(screen.getByText(/Nur ansehen, nichts beenden/)).toBeInTheDocument();
     const before = JSON.stringify(serialize(current!));
@@ -379,7 +385,7 @@ describe('Review: Autostart-Challenge in der Oberfläche', () => {
   });
 
   it('Bericht öffnen meldet report.opened:ag einmal und wechselt zu den Bericht-Hinweisen', () => {
-    setup(<BerichtApp />, atBericht());
+    setup(<MailApp />, atBericht());
     expect(current!.flags.filter((f) => f === 'report.opened:ag')).toHaveLength(1);
     expect(current!.puzzle?.id).toBe('report-ag');
   });

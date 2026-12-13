@@ -1,5 +1,6 @@
 /** Orientierung und Hinweise (Change `add-orientierung-und-hinweise`): Lesestand, Spielstand v10, Migration. */
 import { BEATS } from '../content/de/story';
+import { MISSIONS } from '../content/de/missions';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from './reducer';
 import { exportCode, importCode, migrate, restoreState, serialize } from './persistence';
 import { messageCount, unreadConvs, unreadCount, unreadMailCount } from './selectors';
@@ -74,7 +75,9 @@ describe('1.4 Migration v9 → v10 (design.md D6)', () => {
     expect(s.readMails).toEqual(['auftrag']);
     expect(unreadMailCount(s)).toBe(1);
     expect(BEATS[s.beat].id).toBe('m2-post');
-    expect(s.flags).toEqual(SAVE_V9.flags);
+    // Einzige Änderung an den Flags: Das Formular von Mission 1 gilt als gesehen (App „Bericht“ war schon geöffnet, D17).
+    expect(s.flags).toEqual([...SAVE_V9.flags, 'report.opened:mika']);
+    expect(s.apps).not.toContain('bericht' as never);
     expect(s.messages).toEqual(SAVE_V9.messages);
     expect(s.name).toBe(SAVE_V9.name);
     expect('unread' in s).toBe(false);
@@ -112,5 +115,70 @@ describe('1.4 Migration v9 → v10 (design.md D6)', () => {
     expect(back.readUpTo).toEqual(s.readUpTo);
     expect(back.readMails).toEqual(s.readMails);
     expect(unreadMailCount(back)).toBe(1);
+  });
+});
+
+describe('10 Bericht in der Mail-App: Spielstand (design.md D17)', () => {
+  const reducer = createReducer(BEATS);
+
+  it('10.1 reportSent speichert genau die bekannten IDs, jeden Bericht einmal', () => {
+    let s: GameState = initialState();
+    s = reducer(s, { type: 'reportSent', id: 'ag', options: ['prozess', 'ordner', 'prozess', 'gibtsnicht'] });
+    expect(s.sentReports).toEqual([{ id: 'ag', options: ['prozess', 'ordner'] }]);
+    expect(reducer(s, { type: 'reportSent', id: 'ag', options: ['logins'] })).toBe(s);
+    expect(reducer(s, { type: 'reportSent', id: 'evil', options: [] })).toBe(s);
+  });
+
+  it('10.1 unbekannte Berichte und Optionen werden beim Laden verworfen; Export/Import enthält sie', async () => {
+    const base = restoreState(structuredClone(SAVE_V9_M3), T);
+    const raw = { ...serialize(base), sentReports: [{ id: 'ag', options: ['prozess', 'x'] }, { id: '__proto__', options: [] }, { id: 'ag', options: [] }] };
+    const s = restoreState(raw, T);
+    expect(s.sentReports).toEqual([{ id: 'ag', options: ['prozess'] }]);
+    const back = await importCode(await exportCode(s));
+    expect(back.sentReports).toEqual([{ id: 'ag', options: ['prozess'] }]);
+  });
+
+  it('10.2 saveV9M3 → Gesendet mit M1 und M2 (Vorbelegung), Antwort Demir im Posteingang und gelesen', () => {
+    const s = restoreState(structuredClone(SAVE_V9_M3), T);
+    expect(s.sentReports.map((r) => r.id)).toEqual(['mika', 'ag']);
+    expect(s.sentReports[1].options).toEqual(expect.arrayContaining(['prozess', 'ordner', 'logins', 'passwoerter', 'entfernen', 'gratis']));
+    expect(s.sentReports[1].options).not.toContain('musik');
+    expect(s.mails).toContain('reply-ag');
+    expect(s.readMails).toContain('reply-ag');
+    expect(unreadMailCount(s)).toBe(1); // nur die neue Mission-3-Mail
+  });
+
+  it('10.2 Direkteinstieg-Stand → Gesendet leer, keine Antwort früherer Missionen', () => {
+    const raw = structuredClone(SAVE_V9_M3) as Record<string, unknown>;
+    raw.flags = [...(raw.flags as string[]), 'start.direct', 'start.direct:m3'];
+    const s = restoreState(raw, T);
+    expect(s.sentReports).toEqual([]);
+    expect(s.mails).not.toContain('reply-ag');
+  });
+
+  it('10.7 saveV9 mit „bericht“ in newApps → Mail neu, Formular noch nicht gesehen; ohne → kein Neu', () => {
+    const raw = structuredClone(SAVE_V9) as Record<string, unknown>;
+    raw.newApps = ['bericht'];
+    const s = restoreState(raw, T);
+    expect(s.newApps).toEqual(['mail']);
+    expect(s.flags).not.toContain('report.opened:mika');
+    expect(s.apps).not.toContain('bericht' as never);
+    const plain = restoreState(structuredClone(SAVE_V9), T);
+    expect(plain.newApps).toEqual([]);
+  });
+
+  it('10.7 Export-Code mit „bericht“ lädt ohne Fehler', async () => {
+    const raw = { ...serialize(restoreState(structuredClone(SAVE_V9_M3), T)), apps: ['mail', 'bericht'], newApps: ['bericht'] };
+    const s = restoreState(raw, T);
+    expect(s.apps).toEqual(['mail']);
+    expect(s.newApps).toEqual([]);
+  });
+
+  it('10.6 Direkteinstieg jeder Mission: Gesendet leer, keine Antwort-Mail früherer Missionen', () => {
+    for (const m of MISSIONS) {
+      const s = reducer(initialState(), { type: 'startMission', mission: m.id, settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
+      expect(s.sentReports, m.id).toEqual([]);
+      expect(s.mails.filter((id) => id.startsWith('reply-')), m.id).toEqual([]);
+    }
   });
 });

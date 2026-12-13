@@ -18,7 +18,6 @@ const APP_LABELS: Record<AppId, UiKey> = {
   chat: 'desktop.app.chat',
   pinnwand: 'desktop.app.pinnwand',
   werkstatt: 'desktop.app.werkstatt',
-  bericht: 'desktop.app.bericht',
   terminal: 'desktop.app.terminal',
   dateien: 'desktop.app.dateien',
   netzkarte: 'desktop.app.netzkarte',

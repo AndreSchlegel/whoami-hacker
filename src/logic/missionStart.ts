@@ -11,6 +11,7 @@ import { BOOKMARKS, EXAMPLE_TEXTS, HIDDEN_WORD, PAGE_URLS, PROFILES, TEAM, WORLD
 import { fillParams, resolveText } from './text';
 import { listDir, readFile } from './fs';
 import { HOSTS } from '../content/de/agpc';
+import { reportFormActive } from './report';
 
 /**
  * Legt ein Startprofil über den Anfangszustand (design.md D6/D7): Rang, Szene, Apps, Befehle, Handbuch-Einträge,
@@ -94,8 +95,9 @@ function appTexts(app: AppId, name: string, state: GameState): string[] {
   switch (app) {
     case 'werkstatt':
       return [JSON.stringify(EXAMPLE_TEXTS), ...uiWithPrefix('werk.')];
-    case 'bericht':
-      return textsWithPrefix('bericht.', name);
+    case 'mail':
+      // Das Bericht-Formular liegt in der Mail-App (design.md D17); seine Texte sind nur bei aktivem Formular erreichbar.
+      return reportFormActive(state) ? textsWithPrefix('bericht.', name) : [];
     case 'pinnwand':
       return uiWithPrefix('pinn.');
     case 'terminal':

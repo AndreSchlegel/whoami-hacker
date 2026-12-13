@@ -1,4 +1,5 @@
 import type { TextDef } from '../../engine/types';
+import { TEXTS } from './texts';
 
 export interface MailDef {
   id: string;
@@ -82,4 +83,34 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Kann man da etwas tun?',
     body: 'Danke! Das ärgert mich sehr. Kann man gegen die Absender:innen etwas tun?',
   },
+  // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──
+  'reply-ag': {
+    id: 'reply-ag',
+    from: 'Frau Demir <demir@ag-zeitung.example>',
+    subject: 'Danke für deinen Bericht',
+    body: TEXTS['bericht.ag.reply'],
+  },
+  'reply-kiste': {
+    id: 'reply-kiste',
+    from: 'Herr Okafor <okafor@kiste.example>',
+    subject: 'Danke für deinen Bericht',
+    body: TEXTS['bericht.kiste.reply'],
+  },
+  'reply-botschaften': {
+    id: 'reply-botschaften',
+    from: 'Herr Okafor <okafor@kiste.example>',
+    subject: 'Danke!',
+    body: TEXTS['bericht.botschaften.reply'],
+  },
 };
+
+/**
+ * Bausteine der gesendeten Bericht-Mail (Reiter „Gesendet“, `sentReportMail`): Betreff, Anrede, Gruß. Die Abschnitte
+ * kommen aus den Beschriftungen des Formulars; es gibt keinen Freitext.
+ */
+export const SENT_MAIL = {
+  to: { mika: 'Nyx <nyx@neon-kollektiv.example>', ag: 'Frau Demir <demir@ag-zeitung.example>', kiste: 'Herr Okafor <okafor@kiste.example>', botschaften: 'Herr Okafor <okafor@kiste.example>' },
+  subject: { mika: 'Bericht zu Mikas Testkonto', ag: 'Bericht zum AG-Laptop', kiste: 'Bericht zum Netz der Kiste', botschaften: 'Übergabe-Bericht' },
+  greeting: { mika: 'Hallo Nyx,', ag: 'Hallo Frau Demir,', kiste: 'Hallo Herr Okafor,', botschaften: 'Hallo Herr Okafor,' },
+  closing: 'Viele Grüße\n{name}',
+} as const satisfies { to: Record<string, string>; subject: Record<string, string>; greeting: Record<string, string>; closing: string };

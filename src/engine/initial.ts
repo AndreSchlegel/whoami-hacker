@@ -29,6 +29,7 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     chosen: {},
     readUpTo: {},
     readMails: [],
+    sentReports: [],
     blocked: [],
     clues: [],
     attempts: [],

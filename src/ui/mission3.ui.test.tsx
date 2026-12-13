@@ -8,7 +8,7 @@ import { NetzkarteApp } from './apps/Netzkarte';
 import { TerminalApp } from './apps/Terminal';
 import { Browser } from './apps/Browser';
 import { ChatApp } from './apps/Chat';
-import { BerichtApp } from './apps/Bericht';
+import { MailApp } from './apps/Mail';
 import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
 import { Desktop } from './Desktop';
@@ -278,17 +278,18 @@ describe('5.9 Layout', () => {
 });
 
 describe('Bericht kiste', () => {
-  it('Absender Herr Okafor und Check aus der ReportDef', async () => {
+  it('Antwort von Herrn Okafor als Mail und Check aus der ReportDef', async () => {
     let s = atBericht();
     s = m3Reducer(s, { type: 'emit', event: 'report.sent:kiste', now: 1 });
-    setup(<BerichtApp />, s);
-    expect(screen.getByText('Herr Okafor')).toBeInTheDocument();
+    expect(s.mails).toContain('reply-kiste');
+    setup(<MailApp />, s);
+    expect(screen.getByText(/Antwort folgt per Mail/)).toBeInTheDocument();
     expect(screen.getByText(/Wie heißt dein Gerät/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ich habe nachgesehen und nichts gescannt.' })).toBeInTheDocument();
   });
 
   it('Pflichtfunde ankreuzen und senden; Haltungsfrage ohne Fehlversuch', async () => {
-    const { user } = setup(<BerichtApp />, atBericht());
+    const { user } = setup(<MailApp />, atBericht());
     expect(current!.puzzle?.id).toBe('report-kiste');
     // Grenz-Wahl (c) ist vorbelegt.
     expect(screen.getByRole('checkbox', { name: /Gäste-Geräte bewusst nicht einzeln/ })).toBeChecked();

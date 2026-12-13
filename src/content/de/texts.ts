@@ -86,8 +86,8 @@ export const TEXTS = {
     admin: 'Jetzt drehen wir’s um: Wie sieht ein starkes Passwort aus? Öffne die Passwort-Werkstatt.',
   },
   'nyx.bericht': {
-    user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“.',
-    admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“ und halte fest, was du gefunden hast.',
+    user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne die Mail und dort „Bericht verfassen“.',
+    admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne die Mail und dort „Bericht verfassen“. Halte fest, was du gefunden hast.',
   },
   'nyx.bericht.group': {
     user: 'Ich versteh, dass du Mika gleich warnen willst. Aber Mika kennt dich nicht, und eine Nachricht von Fremden macht Angst. Besser: Schick den Bericht an mich. Ich habe Mikas Testkonto angelegt und kümmere mich darum.',
@@ -105,7 +105,7 @@ export const TEXTS = {
   'bericht.to.group': 'Mika direkt anschreiben: „Dein Passwort ist schwach!“',
   'bericht.legend.findings': 'Was hast du gefunden?',
   'bericht.legend.to': 'Wohin geht der Bericht?',
-  'bericht.send': 'Senden',
+  'bericht.send': 'Bericht senden',
   'bericht.fail.pizza': 'Pizza mögen ist kein Sicherheitsproblem – das gehört nicht in den Bericht.',
   'bericht.fail.missing': 'Fehlt noch etwas Wichtiges? Denk daran, wie du das Passwort gefunden hast.',
   'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
@@ -168,7 +168,7 @@ export const TEXTS = {
   },
   'nyx.m2.gestoppt': 'Geschafft: Der Lüfter ist leise, die Fenster sind weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
   'raptor.m2.jubel': 'Stark, das ging ja fix!',
-  'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne die Mail, dort „Bericht verfassen“, und kreuz an, was du gefunden hast.',
   'nyx.m2.challenge': {
     user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, grep hilft dir.',
@@ -208,7 +208,7 @@ export const TEXTS = {
     admin: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
   },
   'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
-  'bericht.ag.done': '✔ Bericht an Frau Demir gesendet.',
+  'bericht.ag.done': '✔ Gesendet. Antwort folgt per Mail.',
   'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die Passwörter und lassen SkinGen entfernen.',
 
   // ── Check für dich (Mission 2, im Bericht-Fenster, nichts wird gespeichert) ──
@@ -277,7 +277,7 @@ export const TEXTS = {
     admin: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
   },
   'pixel.m3.fixed': 'Ich freu mich, das war sauber gelöst!',
-  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne die Mail, dort „Bericht verfassen“, und kreuz an, was du gefunden hast.',
   'nyx.m3.challenge': {
     user: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Über wie viele Stationen reist ein Paket dorthin?',
@@ -347,7 +347,7 @@ export const TEXTS = {
   },
   'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war die ganze Zeit sicher, weil der Schlüssel getrennt lag.',
   'kiwi.m4.decrypt': 'Ich freu mich, genau so soll es sein!',
-  'nyx.m4.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“.',
+  'nyx.m4.bericht': 'Fehlt noch dein Bericht: in der Mail unter „Bericht verfassen“.',
   'nyx.m4.challenge': {
     user: 'Für Profis, freiwillig: Kiwi hat dir etwas geschrieben, ohne Schlüssel. Es liegt im Ordner Uebergabe.',
     admin: 'Für Profis, freiwillig: Kiwi hat dir in Uebergabe etwas ohne Schlüssel geschrieben.',
@@ -381,7 +381,7 @@ export const TEXTS = {
   'bericht.botschaften.fb.adresse': 'Phishing kommt auch an eine neue Adresse.',
   'bericht.botschaften.fb.fluten': 'Das wäre auch Angreifen. Wir melden, und die Betreiber:innen schalten ab.',
   'bericht.botschaften.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und ins Postfach der Kiste: Was hast du gefunden, und was sollte Herr Okafor tun?',
-  'bericht.botschaften.done': '✔ Bericht an Herrn Okafor gesendet.',
+  'bericht.botschaften.done': '✔ Gesendet. Antwort folgt per Mail.',
   'bericht.botschaften.reply': 'Danke, das Backup ist gerettet! Das Passwort des Postfachs ändere ich heute noch.',
 
   // ── Check für dich (Mission 4, eigenes Postfach, nichts wird gespeichert) ──
@@ -430,7 +430,7 @@ export const TEXTS = {
   'bericht.kiste.fb.router': 'Ein neuer Router hilft nicht: Es lag am DNS-Eintrag, und der ist repariert.',
   'bericht.kiste.fb.selbst': 'Dafür müssten wir das Werkspasswort ausprobieren, und Passwörter ausprobieren steht nicht im Auftrag. Abschalten macht Herr Okafor.',
   'bericht.kiste.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und in die Karte: Was hast du gefunden, und was sollte Herr Okafor tun?',
-  'bericht.kiste.done': '✔ Bericht an Herrn Okafor gesendet.',
+  'bericht.kiste.done': '✔ Gesendet. Antwort folgt per Mail.',
   'bericht.kiste.reply': 'Danke, die Musikbox läuft und die Seite lädt! Die Kamera schalte ich heute ab, und um ein Gäste-WLAN kümmere ich mich.',
 
   // ── Check für dich (Mission 3, „Was verrät mein WLAN?“, nichts wird gespeichert) ──

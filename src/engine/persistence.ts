@@ -2,6 +2,7 @@ import { BEATS } from '../content/de/story';
 import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
+import { REPORTS } from '../content/de/reports';
 import { TEXTS, type TextKey } from '../content/de/texts';
 import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
@@ -26,7 +27,7 @@ const MAX_ITEMS: number = LIMITS.items;
 const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
-  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien', 'netzkarte',
+  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
   'kryptolabor',
 ];
 const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
@@ -300,8 +301,40 @@ function migrateV9(raw: Raw): Raw {
   }
   const mails = Array.isArray(raw.mails) ? raw.mails.filter((m): m is string => typeof m === 'string') : [];
   const flags = Array.isArray(raw.flags) ? raw.flags : [];
-  const readMails = mails.filter((id, i) => flags.includes(`mail.action:${id}`) || i < mails.length - 1);
-  return { ...rest, version: 10, readUpTo, readMails };
+  let readMails = mails.filter((id, i) => flags.includes(`mail.action:${id}`) || i < mails.length - 1);
+  const stringFlags = flags.filter((f): f is string => typeof f === 'string');
+  // Gesendete Berichte (design.md D17): Vorbelegung des Formulars übernehmen, Antwort-Mail gelesen nachtragen.
+  // Berichte von Missionen vor einem Direkteinstieg (`start.direct:mN`) bleiben ausdrücklich außen vor.
+  const order: readonly string[] = ['prolog', 'm1', 'm2', 'm3', 'm4'];
+  const directAt = order.findIndex((m) => stringFlags.includes(`start.direct:${m}`));
+  const sentReports: GameState['sentReports'] = [];
+  const newMails = [...mails];
+  for (const def of Object.values(REPORTS)) {
+    if (!stringFlags.includes(def.sentEvent)) continue;
+    if (directAt >= 0 && order.indexOf(def.mission) < directAt) continue;
+    const options = def.sections.flatMap((s) =>
+      s.options.filter((o) => (o.flag ? stringFlags.includes(o.flag) : o.kind === 'required') && (o.kind === 'required' || o.kind === 'ok')).map((o) => o.id),
+    );
+    sentReports.push({ id: def.id, options });
+    if (def.replyMail && !newMails.includes(def.replyMail)) newMails.push(def.replyMail);
+    if (def.replyMail && !readMails.includes(def.replyMail)) readMails = [...readMails, def.replyMail];
+  }
+  // App „Bericht“ entfällt: Stand sie in `newApps`, wird die Mail neu; sonst gilt das aktive Formular als gesehen.
+  // Ab Mission 2 setzte v9 `report.opened:<id>` schon selbst beim Öffnen; nur Mission 1 (mika) kannte das Flag nicht.
+  const apps = Array.isArray(raw.apps) ? raw.apps.filter((a) => a !== 'bericht') : raw.apps;
+  let newApps = Array.isArray(raw.newApps) ? raw.newApps : [];
+  let newFlags = [...flags];
+  const hadApp = Array.isArray(raw.apps) && raw.apps.includes('bericht');
+  if (newApps.includes('bericht')) {
+    newApps = newApps.filter((a) => a !== 'bericht');
+    if (!newApps.includes('mail')) newApps = [...newApps, 'mail'];
+  } else if (hadApp) {
+    const last = [...stringFlags].reverse().find((f) => f.startsWith('report.def:'));
+    const id = last ? last.slice('report.def:'.length) : 'mika';
+    const opened = `report.opened:${id}`;
+    if (id === 'mika' && !newFlags.includes(opened)) newFlags = [...newFlags, opened];
+  }
+  return { ...rest, version: 10, readUpTo, readMails, sentReports, mails: newMails, apps, newApps, flags: newFlags };
 }
 
 /** Lesestand je Unterhaltung (v10): nur bekannte Unterhaltungen, Werte auf 0 bis Zahl der Nachrichten begrenzt. */
@@ -375,8 +408,9 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     },
     name,
     rank: int(raw.rank, 'rank', -1, RANKS.length - 1),
-    apps: oneOfList(raw.apps, APPS, 'apps'),
-    newApps: oneOfList(raw.newApps, APPS, 'newApps'),
+    // Unbekannte App-IDs (z. B. die frühere App „Bericht“) entfallen still (save-system, design.md D17).
+    apps: appList(raw.apps, 'apps'),
+    newApps: appList(raw.newApps, 'newApps'),
     commands: known(raw.commands, 'commands', (c) => commands.has(c)),
     handbook: known(raw.handbook, 'handbook', (id) => HANDBOOK.some((h) => h.id === id)),
     newHandbook: known(raw.newHandbook, 'newHandbook', (id) => HANDBOOK.some((h) => h.id === id)),
@@ -387,6 +421,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     readUpTo: {},
     // Unbekannte oder nicht (mehr) vorhandene Mail-IDs entfallen still (design.md D6).
     readMails: [],
+    sentReports: sentReportList(raw.sentReports),
     blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
     clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
     attempts: attemptList(raw.attempts),
@@ -409,6 +444,22 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
 function attemptList(x: unknown): Attempt[] {
   if (!Array.isArray(x)) return bad('attempts');
   return x.slice(-LIMITS.attempts).map(attempt);
+}
+
+function appList(x: unknown, what: string): AppId[] {
+  return [...new Set(strings(x, what))].filter((a): a is AppId => (APPS as readonly string[]).includes(a));
+}
+
+/** Gesendete Berichte (v10): nur bekannte Berichte und Optionen, jeder höchstens einmal, Länge begrenzt. */
+function sentReportList(x: unknown): GameState['sentReports'] {
+  if (!Array.isArray(x)) return bad('sentReports');
+  const out: GameState['sentReports'] = [];
+  for (const r of x.slice(0, LIMITS.items)) {
+    if (!isRecord(r) || typeof r.id !== 'string' || !Object.hasOwn(REPORTS, r.id) || out.some((o) => o.id === r.id)) continue;
+    const known = new Set(REPORTS[r.id].sections.flatMap((s) => s.options.map((o) => o.id)));
+    out.push({ id: r.id, options: [...new Set(strings(r.options, 'sentReports'))].filter((o) => known.has(o)) });
+  }
+  return out;
 }
 
 function oneOfList<T extends string>(x: unknown, allowed: readonly T[], what: string): T[] {

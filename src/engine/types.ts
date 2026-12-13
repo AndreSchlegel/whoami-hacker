@@ -49,7 +49,6 @@ export type AppId =
   | 'chat'
   | 'pinnwand'
   | 'werkstatt'
-  | 'bericht'
   | 'terminal'
   | 'dateien'
   | 'netzkarte'
@@ -219,6 +218,11 @@ export interface GameState {
   readUpTo: Partial<Record<ConvId, number>>;
   /** Angezeigte Mails im eigenen Postfach (IDs aus `MAILS`, Spielstand v10). */
   readMails: string[];
+  /**
+   * Gesendete Berichte (report-mail, design.md D17): nur Bericht- und Options-IDs aus `REPORTS`, nie Freitext.
+   * Neueste zuletzt; die Mail-App zeigt sie im Reiter „Gesendet“.
+   */
+  sentReports: Array<{ id: string; options: string[] }>;
   blocked: ConvId[];
   clues: string[];
   attempts: Attempt[];
@@ -420,6 +424,10 @@ export interface ReportSection {
 
 export interface ReportDef {
   id: string;
+  /** Mission, in der der Bericht geschrieben wird (Reiter „Bericht verfassen“ nur in dieser Mission). */
+  mission: MissionId;
+  /** Antwort-Mail nach dem Senden (`MAILS`), ab Mission 2. */
+  replyMail?: string;
   /** Empfänger:in, wie sie im Bericht steht (leer = Wahl im Bericht selbst). */
   recipient: TextKey | null;
   sections: ReportSection[];

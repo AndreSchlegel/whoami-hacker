@@ -167,7 +167,8 @@ export const BEATS: Beat[] = [
     task: 'task.bericht',
     focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
+      // Das Formular liegt in der Mail-App unter „Bericht verfassen“ (design.md D17).
+      { type: 'report', id: 'mika' },
       { type: 'message', conv: 'nyx', textId: 'nyx.bericht' },
       { type: 'puzzle', id: 'report' },
     ],
@@ -346,7 +347,6 @@ export const BEATS: Beat[] = [
     task: 'task.bericht',
     focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'ag' },
       { type: 'unlockCommand', cmd: 'grep' },
       { type: 'unlockHandbook', id: 'gratis-cheats' },
@@ -365,7 +365,11 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.autostart', if: { flag: 'report.sent:ag', not: true } },
       ],
       'report.opened:ag': [{ type: 'puzzle', id: 'report-ag', if: { flag: 'challenge.autostart', not: true } }],
-      'report.sent:ag': [{ type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht.ok' }],
+      'report.sent:ag': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht.ok' },
+        // Die Antwort kommt per Mail, ohne Aktionsknopf (design.md D17).
+        { type: 'addMail', id: 'reply-ag' },
+      ],
     },
     until: ['report.sent:ag', 'check.closed:ag'],
   },
@@ -516,7 +520,6 @@ export const BEATS: Beat[] = [
     task: 'task.bericht',
     focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'kiste' },
       { type: 'unlockCommand', cmd: 'traceroute' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht' },
@@ -534,7 +537,10 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.weg', if: { flag: 'report.sent:kiste', not: true } },
       ],
       'report.opened:kiste': [{ type: 'puzzle', id: 'report-kiste', if: { flag: 'challenge.weg', not: true } }],
-      'report.sent:kiste': [{ type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht.ok' }],
+      'report.sent:kiste': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht.ok' },
+        { type: 'addMail', id: 'reply-kiste' },
+      ],
     },
     until: ['report.sent:kiste', 'check.closed:kiste'],
   },
@@ -705,7 +711,6 @@ export const BEATS: Beat[] = [
     task: 'task.bericht',
     focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'botschaften' },
       { type: 'flag', flag: CHALLENGE_FLAG },
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht' },
@@ -723,7 +728,10 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.gruss', if: { flag: 'report.sent:botschaften', not: true } },
       ],
       'report.opened:botschaften': [{ type: 'puzzle', id: 'report-botschaften', if: { flag: 'challenge.gruss', not: true } }],
-      'report.sent:botschaften': [{ type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht.ok' }],
+      'report.sent:botschaften': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht.ok' },
+        { type: 'addMail', id: 'reply-botschaften' },
+      ],
     },
     until: ['report.sent:botschaften', 'check.closed:botschaften'],
   },

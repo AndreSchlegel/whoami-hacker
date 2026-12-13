@@ -4,7 +4,7 @@ import { fillParams, resolveText, ui } from '../logic/text';
 import { AGPC, AGPC_PATHS, AGPC_PROCESSES, AGPC_ROOT, AUTOSTART_LINE } from './de/agpc';
 import { BEATS } from './de/story';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
-import { MAILS } from './de/mails';
+import { MAILS, SENT_MAIL } from './de/mails';
 import { HANDBOOK } from './de/handbook';
 import { REPORTS } from './de/reports';
 import { RANK_INFO } from './de/ranks';
@@ -43,7 +43,7 @@ function mandatoryAdmin(): { part: string; text: string }[] {
     { part: 'Dateien', text: [AGPC_PATHS.probleme, AGPC_PATHS.config, AGPC_PATHS.log, AGPC_PATHS.logins].map(fileText).join(' ') },
     { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')}` },
     { part: 'Handbuch Prozesse', text: [proc.title, proc.core, proc.short].join(' ') },
-    { part: 'Bericht', text: [say(TEXTS[ag.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[ag.done]), say(TEXTS[ag.reply!]), say(TEXTS['bericht.send'])].join(' ') },
+    { part: 'Bericht', text: [say(TEXTS[ag.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[ag.done]), MAILS[ag.replyMail!].subject, say(MAILS[ag.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.ag, say(TEXTS['bericht.send'])].join(' ') },
     {
       part: 'Check',
       text: [UI['check.title'], ...(Object.keys(TEXTS) as TextKey[]).filter((k) => k.startsWith('check.ag.')).map((k) => say(TEXTS[k])), UI['check.skip']].join(' '),

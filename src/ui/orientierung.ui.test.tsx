@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { GameProvider, useGame } from '../engine/GameContext';
 import { HintPanel } from './HintPanel';
 import { ChatApp } from './apps/Chat';
+import { MailApp } from './apps/Mail';
 import { exportCode, importCode, loadLocal, serialize } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { Desktop } from './Desktop';
@@ -15,7 +16,7 @@ import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
 import { playAll, beatOf } from '../test/story';
 import { saveLocal } from '../engine/persistence';
 import { App } from './App';
-import { unreadCount } from '../engine/selectors';
+import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { Feedback } from './Feedback';
 import { Overlays } from './Overlays';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
@@ -863,5 +864,103 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
       </GameProvider>,
     );
     expect(announce()).not.toMatch(/Verbunden/);
+  });
+});
+
+describe('10 Bericht in der Mail-App (report-mail, design.md D17)', () => {
+  const all = playAll();
+  const at = (id: string) => all.find((s) => beatOf(s) === id)!;
+  let live: ReturnType<typeof useGame> | null = null;
+  function Probe() {
+    live = useGame();
+    return null;
+  }
+  const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
+
+  it('vor m10-report kein Reiter „Bericht verfassen“', () => {
+    const s = all.find((x) => x.apps.includes('mail') && beatOf(x) === 'm8-workshop')!;
+    setup(<MailApp />, s);
+    expect(screen.queryByRole('tab', { name: /Bericht verfassen/ })).toBeNull();
+    expect(tabNames()).toEqual(['Mein Postfach', 'Gesendet']);
+  });
+
+  it('M2: Mail öffnet auf „Bericht verfassen“ mit An: Frau Demir und setzt report.opened:ag', () => {
+    const s = at('m2-bericht');
+    expect(s.flags).not.toContain('report.opened:ag');
+    setup(
+      <>
+        <MailApp />
+        <Probe />
+      </>,
+      s,
+    );
+    expect(screen.getByRole('tab', { name: 'Bericht verfassen', selected: true })).toBeInTheDocument();
+    expect(screen.getByText(/^Frau Demir/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bericht senden' })).toBeInTheDocument();
+    expect(live!.state.flags).toContain('report.opened:ag');
+  });
+
+  it('Reiter trägt „Neu“, bis er angezeigt wird (Mail-Fenster war schon offen)', async () => {
+    const before = all[all.findIndex((s) => beatOf(s) === 'm2-bericht') - 1];
+    const { user } = setup(
+      <>
+        <MailApp />
+        <Probe />
+      </>,
+      before,
+    );
+    expect(screen.queryByRole('tab', { name: /Bericht verfassen/ })).toBeNull();
+    // Übergang in den Bericht-Beat, während das Mail-Fenster offen ist (Stand wie im echten Spiel).
+    rtlAct(() => live!.act({ type: 'load', state: at('m2-bericht') }));
+    const tab = screen.getByRole('tab', { name: /Bericht verfassen/ });
+    expect(tab).toHaveTextContent('Neu');
+    expect(tab).toHaveAttribute('aria-selected', 'false');
+    await user.click(tab);
+    expect(screen.getByRole('tab', { name: 'Bericht verfassen' })).not.toHaveTextContent('Neu');
+    expect(live!.state.flags).toContain('report.opened:ag');
+  });
+
+  it('abgewählter vorbelegter Punkt fehlt in „Gesendet“; Senden erzeugt keine Zahl, die Antwort genau eine', async () => {
+    const s = all.find((x) => beatOf(x) === 'm2-bericht')!;
+    const withKopie: GameState = { ...s, flags: [...s.flags, 'grenze.kopie'], readMails: [...s.mails] };
+    const { user } = setup(
+      <>
+        <MailApp />
+        <Probe />
+      </>,
+      withKopie,
+    );
+    const kopie = screen.getByRole('checkbox', { name: 'Kopie in Lenas Ordner bestätigt' });
+    expect(kopie).toBeChecked();
+    await user.click(kopie);
+    for (const name of [/Getarnter Prozess/, /Versteckter Ordner/, /Drei gemerkte/, /Passwörter der drei/, /entfernen lassen/, /Generatoren/]) {
+      await user.click(screen.getByRole('checkbox', { name }));
+    }
+    expect(unreadMailCount(live!.state)).toBe(0);
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
+    expect(live!.state.sentReports).toEqual([{ id: 'ag', options: expect.not.arrayContaining(['kopie']) }]);
+    expect(unreadMailCount(live!.state)).toBe(1);
+    expect(live!.state.mails.at(-1)).toBe('reply-ag');
+    await user.click(screen.getByRole('tab', { name: 'Gesendet' }));
+    const view = document.querySelector('.mail-view')!;
+    expect(view).toHaveTextContent('Bericht zum AG-Laptop');
+    expect(view).toHaveTextContent(/Getarnter Prozess/);
+    expect(view).not.toHaveTextContent(/Kopie in Lenas Ordner/);
+    expect(view).toHaveTextContent('Viele Grüße');
+  });
+
+  it('„Gesendet“ nach M2 zeigt zwei Berichte, neueste zuerst; leer mit Leertext; Tastatur wie die übrigen Reiter', async () => {
+    const s: GameState = { ...at('m3-post'), sentReports: [{ id: 'mika', options: [] }, { id: 'ag', options: ['prozess'] }] };
+    const { user, unmount } = setup(<MailApp />, s);
+    screen.getByRole('tab', { name: 'Mein Postfach' }).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Gesendet', selected: true })).toHaveFocus();
+    const items = within(screen.getByRole('list', { name: 'Gesendete Mails' })).getAllByRole('button');
+    expect(items.map((b) => b.querySelector('strong')!.textContent)).toEqual(['Bericht zum AG-Laptop', 'Bericht zu Mikas Testkonto']);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    unmount();
+    const { user: u2 } = setup(<MailApp />, { ...at('m3-post'), sentReports: [] });
+    await u2.click(screen.getByRole('tab', { name: 'Gesendet' }));
+    expect(screen.getByText('Noch nichts gesendet.')).toBeInTheDocument();
   });
 });

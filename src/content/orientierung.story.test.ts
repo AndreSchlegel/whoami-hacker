@@ -3,7 +3,13 @@ import { BEATS } from './de/story';
 import { beatFocus, glowTarget, phoneGlowTarget, stepValue } from '../logic/orientation';
 import { playAll, beatOf } from '../test/story';
 import { readAllBut } from '../test/states';
-import { createReducer } from '../engine/reducer';
+import { createReducer, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
+import { REPORTS } from './de/reports';
+import { MAILS } from './de/mails';
+import { TEXTS } from './de/texts';
+import { resolveText } from '../logic/text';
+import { reportFormActive } from '../logic/report';
+import { reachableTexts } from '../logic/missionStart';
 import { TIP_SELECTORS, TIP_TARGET, tipTarget } from './de/tips';
 import type { AppId, Beat, GameState, Stepped } from '../engine/types';
 
@@ -132,6 +138,45 @@ describe('4 Tipps an Chat-Wahlen', () => {
     for (const t of tips) {
       const n = Number(Object.hasOwn(TIP_TARGET, t)) + Number(Object.hasOwn(TIP_SELECTORS, t));
       expect(n, t).toBe(1);
+    }
+  });
+});
+
+describe('10 Bericht in der Mail-App: Story und Inhalte (design.md D17)', () => {
+  const all = playAll();
+
+  it('nach report.sent:<id> steht die Antwort-Mail im Posteingang (ag, kiste, botschaften)', () => {
+    for (const id of ['ag', 'kiste', 'botschaften']) {
+      const i = all.findIndex((s) => s.flags.includes(`report.sent:${id}`));
+      expect(i, id).toBeGreaterThan(0);
+      expect(all[i].mails, id).toContain(`reply-${id}`);
+      expect(all[i - 1].mails, id).not.toContain(`reply-${id}`);
+    }
+  });
+
+  it('Antwort-Mails: Betreff höchstens 6 Wörter; done-Texte verweisen auf die Mail', () => {
+    for (const def of Object.values(REPORTS)) {
+      if (!def.replyMail) continue;
+      expect(MAILS[def.replyMail].subject.split(/\s+/).length, def.id).toBeLessThanOrEqual(6);
+      expect(resolveText(TEXTS[def.done], 'admin'), def.id).toMatch(/per Mail/);
+    }
+  });
+
+  it('Bericht-Beats führen zur Mail, keine schaltet eine App „bericht“ frei', () => {
+    for (const id of ['m10-report', 'm2-bericht', 'm3-bericht', 'm4-bericht']) {
+      const b = BEATS.find((x) => x.id === id)!;
+      expect(b.focus, id).toBe('mail');
+      expect(JSON.stringify(b), id).not.toMatch(/"app":"bericht"/);
+    }
+  });
+
+  it('Direkteinstieg M2 bis M4: bericht.*-Texte erst im Bericht-Beat erreichbar', () => {
+    const reducer = createReducer(BEATS);
+    for (const m of ['m2', 'm3', 'm4'] as const) {
+      const s = reducer(initialState(), { type: 'startMission', mission: m, settings: DEFAULT_SETTINGS, name: 'Nova', now: 1 });
+      expect(reportFormActive(s), m).toBeNull();
+      const texts = reachableTexts(s).join('\n');
+      expect(texts, m).not.toContain(resolveText(TEXTS['bericht.send'], 'admin'));
     }
   });
 });

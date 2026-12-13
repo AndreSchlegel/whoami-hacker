@@ -18,7 +18,6 @@ import { Browser } from './apps/Browser';
 import { ChatApp } from './apps/Chat';
 import { PinnwandApp } from './apps/Pinnwand';
 import { WerkstattApp } from './apps/Werkstatt';
-import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
@@ -35,7 +34,6 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'chat', label: ui('desktop.app.chat'), icon: '◆' },
   { id: 'pinnwand', label: ui('desktop.app.pinnwand'), icon: '📌' },
   { id: 'werkstatt', label: ui('desktop.app.werkstatt'), icon: '🔧' },
-  { id: 'bericht', label: ui('desktop.app.bericht'), icon: '📝' },
   { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
   { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
   { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
@@ -59,8 +57,6 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <PinnwandApp />;
     case 'werkstatt':
       return <WerkstattApp />;
-    case 'bericht':
-      return <BerichtApp />;
     case 'terminal':
       return <TerminalApp />;
     case 'dateien':

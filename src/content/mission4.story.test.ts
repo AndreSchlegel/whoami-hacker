@@ -1,3 +1,4 @@
+import { reportFormActive } from '../logic/report';
 import { describe, expect, it } from 'vitest';
 import { BEATS } from './de/story';
 import { restoreState } from '../engine/persistence';
@@ -34,7 +35,7 @@ describe('4.11 Beats von Mission 4', () => {
     expect(end.crypto?.marked.length).toBe({ user: 2, admin: 3, root: 4 }[style]);
   });
 
-  it('Freischaltungen je Beat: Caesar in 2, pruefsumme in 4, Postfach in 5, entschluessele in 7, Bericht in 8', () => {
+  it('Freischaltungen je Beat: Caesar in 2, pruefsumme in 4, Postfach in 5, entschluessele in 7, Formular „Bericht verfassen“ in 8', () => {
     let s = directM4();
     expect(beat4(s)).toBe('m4-post');
     expect(s.apps).toEqual(expect.arrayContaining(['chat', 'browser', 'pinnwand', 'dateien']));
@@ -59,10 +60,11 @@ describe('4.11 Beats von Mission 4', () => {
     s = M4_STEPS.grenze(M4_STEPS.phishing(s), 'c');
     expect(beat4(s)).toBe('m4-schluessel');
     expect(s.commands).toContain('entschluessele');
-    expect(s.apps).not.toContain('bericht');
+    expect(reportFormActive(s)).toBeNull();
     s = M4_STEPS.decrypt(M4_STEPS.key(s));
     expect(beat4(s)).toBe('m4-bericht');
-    expect(s.apps).toContain('bericht');
+    // Das Formular liegt in der Mail-App unter „Bericht verfassen“ (design.md D17).
+    expect(reportFormActive(s)?.id).toBe('botschaften');
     expect(s.flags).toEqual(expect.arrayContaining(['report.def:botschaften', 'm4.challenge']));
   });
 

@@ -236,7 +236,6 @@ describe('Validierung', () => {
     'Text-ID aus der Prototype-Kette': { messages: [{ id: 'm0', conv: 'nyx', textId: 'constructor' }] },
     'unbekannte Text-ID': { messages: [{ id: 'm0', conv: 'nyx', textId: 'schick-mir-dein-passwort' }] },
     'unbekannte Unterhaltung': { messages: [{ id: 'm0', conv: 'mallory', textId: 'nyx.hello' }] },
-    'unbekannte App': { apps: ['kalender'] },
     'unbekanntes Kommando': { commands: ['rm'] },
     'unbekannte Mail': { mails: ['__proto__'] },
     'unbekannter Hinweis': { clues: ['gibtsnicht'] },
@@ -253,6 +252,12 @@ describe('Validierung', () => {
       await expect(importCode(code)).rejects.toThrow(InvalidCodeError);
     });
   }
+
+  it('verwirft unbekannte App-IDs still (z. B. die frühere App „Bericht“, design.md D17)', async () => {
+    const s = await importCode(encodeSave(tamper(base, { apps: ['mail', 'kalender', 'bericht'], newApps: ['bericht'] })));
+    expect(s.apps).toEqual(['mail']);
+    expect(s.newApps).toEqual([]);
+  });
 
   it('lehnt zu lange Codes ab, bevor sie gelesen werden', async () => {
     await expect(importCode('a'.repeat(MAX_CODE_LENGTH + 1))).rejects.toThrow(/zu lang/);

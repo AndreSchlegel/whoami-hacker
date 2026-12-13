@@ -61,6 +61,7 @@ describe('Verträge Mission 2', () => {
     const proc: ProcessDef = { id: 'skingen', pid: 3170, name: 'systemhelper', cpu: 87, path: '/home/ag/.skingen', minStyle: 'user', kind: 'target' };
     const report: ReportDef = {
       id: 'ag',
+      mission: 'm2',
       recipient: null,
       sections: [{ id: 'f', legend: 'bericht.legend.findings', multiple: true, options: [{ id: 'a', label: 'bericht.finding.weak', kind: 'required' }] }],
       sentEvent: 'report.sent:ag',
