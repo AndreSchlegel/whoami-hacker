@@ -21,7 +21,7 @@ Zur Motivation siehe `proposal.md`, Abschnitt „Why“. Der Stand auf `main` (S
 
 **Non-Goals:**
 - Keine automatische Verlinkung jedes Vorkommens (siehe D1).
-- Keine Verweise in Aufgabentexten, Tipps, Hinweisstufen, Toasts, Benachrichtigungen, im Bericht-Formular und in den zu prüfenden Mails des Postfachs.
+- Keine Verweise in Aufgabentexten, Tipps, Hinweisstufen, Toasts, Benachrichtigungen, im Bericht-Formular (das in der Mail-App liegt) und in den zu prüfenden Mails des Postfachs.
 - Kein Freischalten von Lexikon-Artikeln. Das Lexikon bleibt vollständig lesbar (siehe D5).
 - Kein Lesestand und kein Verlauf im Spielstand.
 - Keine Begriffe zu Passwort-Manager und Fernzugriff. Die gehören zum Anmelde-Change (D13).
@@ -53,7 +53,7 @@ Geprüft ist jeder Befehl aus `GAME_COMMANDS` und jedes Konzept aus den Handbuch
 | Phishing, Doppelgänger, Linkziel | M4 | gut erklärt | nein | – (Artikel-Verweis) | `phishing` |
 | Fake-Kontakte, Kodex, Recht | Prolog/M1 | gut erklärt (phishing…, ethik-recht) | nein | – (Artikel-Verweis) | `fake-kontakte`, `kodex` |
 | Passwörter, OSINT | M1 | gut erklärt | nein | – (Artikel-Verweis) | `passwoerter`, `osint` |
-| `verbinde`, `trennen`, Passwort-Manager | M2–M4 (Anmelde-Change) | Artikel kommt mit `add-anmeldung-fremde-geraete` | dort | – (nur Verweis auf deren Artikel, D13) | deren Handbuch-Eintrag |
+| `verbinde`, `trennen`, Passwort-Manager | Passwort-Manager ab Ende M1, Anmelden M2–M4 (Anmelde-Change) | Artikel kommt mit `add-anmeldung-fremde-geraete` | dort | – (nur Verweis auf deren Artikel, D13) | deren Handbuch-Eintrag |
 
 Ergebnis: Es gibt **16 Begriffe**. 12 füllen echte Lücken: ping, traceroute, nslookup, eigene Adresse/Gateway, Portscan, Router-Verwaltung, Ordner ansehen, versteckte Dateien, Prozesse beenden, Suchen/Verketten, Hilfe, Autostart. Bei Häufigkeitsanalyse, Entschlüsseln und Prüfsumme wird ein vorhandener Halbsatz zu einer Erklärung des Ablaufs ausgebaut. Caesar braucht nur ein Sprungziel. Dafür werden die Sätze aus `deep` in den Begriff verschoben, nicht doppelt geschrieben.
 
@@ -88,7 +88,7 @@ Inhalte schreiben `[[ziel|Linktext]]`. Das Ziel ist `artikel` oder `artikel#begr
 - Gleich in allen Stilen. Fehlt ein Wort in der user- oder root-Fassung, fehlt dort auch der Verweis. Der Test prüft die Regeln für jede Stilfassung einzeln.
 - Die Regeln gelten für den Inhalt, nicht zur Laufzeit. Ein Content-Test (D10) prüft sie in Spielreihenfolge (`BEATS`, Nachrichten- und Mail-Effekte). Zur Laufzeit gibt es nur die Freischaltung (D5).
 - Erste Auswahl der Stellen (vollständige Liste in Task 4.x):
-  - M1: Passwort, OSINT, Fake-Kontakt.
+  - M1: Passwort, OSINT, Fake-Kontakt, Passwort-Manager (Ende M1, Ziel: Artikel des Anmelde-Changes).
   - M2: Pfad, versteckte Dateien, Prozess, Autostart.
   - M3: IP-Adresse, Ping, Router, DNS, Port, Scan.
   - M4: Caesar, Häufigkeit, Prüfsumme, Schlüssel, Phishing.
@@ -209,7 +209,7 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 | D13 Gelesen-Zustand im Chat (vorderes Fenster) | Verweis holt das Lexikon nach vorn | gewollt: Nachrichten danach gelten erst beim Zurückkehren als gelesen; Fokus-Rückgabe (D4) führt zurück |
 | D14 Fragen an Nyx (`ask.ts`, `answerFor`) | Begriffsfragen | neue Kategorie nach den Schutzkategorien (D11) |
 | D16 eigenes vs. fremdes Gerät (`device-context`) | Lexikon-Fenster | gehört immer zum eigenen Laptop, keine Fremdgerät-Markierung, auch während einer Sitzung |
-| D17 Bericht als Mail | Antwort-Mails | Mails dürfen Verweise tragen (D10), das Bericht-Formular nicht |
+| D17 Bericht als Mail (F7 = B: App „Bericht“ entfällt, Formular „Bericht verfassen“ in der Mail-App) | Mail-App | Mails und Antwort-Mails dürfen Verweise tragen (D10). Das Formular in der Mail-App nicht. Es gibt keine eigene Bericht-App, die einen Knopf oder `GameText` bräuchte. |
 | D18 Pinnwand-Gruppen | Karten | kein Markup |
 | Hinweis-System (einheitliche Hinweise) | Hinweisstufen | kein Markup; Stufe 1 verweist weiter aufs Handbuch |
 | Spielstand v10 | – | keine weitere Version nötig |
@@ -219,7 +219,7 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 | Thema dort | Berührung | Regel für diesen Change |
 |---|---|---|
 | Artikel „Passwort-Manager und Fernzugriff“ | Lexikon-Inhalt | Kein eigener Begriff zu Passwort-Manager, Hauptpasswort, Zugang teilen oder Fernzugriff. Verweise zeigen auf deren Artikel (ID aus deren Umsetzung). Falls er Sprungziele braucht, nutzt er `terms` aus D6 mit eigenen IDs. Unser Change legt dafür nichts an. |
-| Handbuch „Passwort-Manager und geteilte Zugänge“ | `gate` | Verweise auf deren Artikel nutzen diesen Eintrag als `gate` |
+| Handbuch „Passwort-Manager und geteilte Zugänge“ (A2 = B: Einführung schon am Ende von Mission 1) | `gate` | Verweise auf deren Artikel nutzen diesen Eintrag als `gate`. Sie sind also schon ab dem Ende von Mission 1 aktiv. Der Freischaltungs-Test (D10 e) deckt deshalb auch den M1-Helfer ab. |
 | Befehle `verbinde`, `trennen` (Aliasse `exit`, `logout`, `abmelden`) | `COMMAND_TERMS`, `help` | `verbinde`/`trennen` → deren Artikel; `lexikon verbinde` öffnet ihn |
 | `ssh`/`telnet` verweisen auf `verbinde` | gesperrte Werkzeuge | unverändert; kein Lexikon-Verweis in Sperrmeldungen |
 | Prompt `ag@ag-pc`, Fern-Apps ohne Anmeldung | Lexikon-Fenster | Lexikon ist lokal und immer verfügbar, auch ohne Anmeldung |
@@ -242,7 +242,7 @@ Nach dem Merge beider Changes:
 - [Markup rutscht als `[[…]]` in einen String-Kanal] → `plainText` an allen String-Ausgängen und ein UI-Test über alle Szenen (D10 b). Code-Review prüft neue Stellen mit `t(`.
 - [Zu viele Verweise lenken ab, Kinder klicken weg statt zu spielen] → Dichte-Regeln (D2), Fenster statt Seitenwechsel, Fokus-Rückgabe. Im Kinder-Playtest wird beobachtet, wie oft Verweise geklickt werden und ob die Spieler:in den Faden verliert.
 - [Verweise im Chat verwechselt mit Phishing-Links] → eigene Optik mit 📖 und Button statt Link, nie im Postfach der Kiste, Nyx-Satz im Handbuch „Spiel-Verweise öffnen nur das Lexikon“ (in Task 4.x prüfen, ob das ohne Budgetwirkung geht, sonst weglassen).
-- [Desktop-Symbol widerspricht der Entscheidung vom 2026-12-12] → als Frage F2 vorgelegt. Bei Alternative B entfallen nur Symbol und Spec-Szenario, alles andere bleibt.
+- [Desktop-Symbol widerspricht der Entscheidung vom 2026-12-12] → mit F2 (A) am 2026-12-13 ausdrücklich aufgehoben. ENTSCHEIDUNGEN.md wird bei der Umsetzung nachgetragen (Task 7.2).
 - [Begriffe ohne Spielbefehle wirken für Kinder abstrakt] → Der Terminal-Befehl `lexikon <befehl>` und die 📖-Knöpfe bauen die Brücke. Die Begriffe nennen die echten Fachwörter (Ping, Traceroute, Portscan, Pipe).
 - [Lesebudget M4 bei 895/900] → Verweise fügen keine Wörter hinzu (Linktext = vorhandenes Wort). Knöpfe haben keinen sichtbaren Text. Ein Test schreibt die Werte fest.
 - [Der Anmelde-Change ändert die Artikel-ID oder bringt keinen Artikel] → `COMMAND_TERMS` für `verbinde`/`trennen` nur, wenn der Artikel existiert. Test (c) schlägt sonst fehl, die Task nennt den Fall.
@@ -254,7 +254,7 @@ Keine Datenmigration: Spielstand und Export-Code bleiben gleich (D12). Ein Rollb
 
 ## Open Questions
 
-Die fünf Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-lexikon-links-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Keine. F1–F5 sind am 2026-12-13 nach Empfehlung (A) entschieden (`docs/reviews/2026-12-13-plan-lexikon-links-fragen.md`). F2 (A) hebt die Entscheidung vom 2026-12-12 „kein eigenes Desktop-Symbol“ auf. Zur Nachverfolgung steht hier, was sich bei einer anderen Antwort geändert hätte:
 
 - **F1 (Form):**
   - (B) ersetzt D1 und die Tasks 4.x durch eine Begriffsliste mit automatischer Erkennung. Die Spec „Verweise im Spieltext“ ändert sich.

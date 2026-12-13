@@ -1,6 +1,24 @@
 # Verweise ins Lexikon: Fragen an die Projektverantwortlichen
 
-Zum OpenSpec-Change `add-lexikon-verweise` (Planungsstand 2026-12-13). Hier stehen nur Fragen zu Form, Umfang und Bedienung. Alles Technische ist in `design.md` entschieden und begründet. Specs und Tasks setzen jeweils die Empfehlung um. Was sich bei einer anderen Antwort ändert, steht in `design.md` unter „Open Questions“.
+Zum OpenSpec-Change `add-lexikon-verweise` (Planungsstand 2026-12-13).
+
+## Entscheidungen (2026-12-13)
+
+Entschieden von der Projektverantwortlichen bzw. dem Projektverantwortlichen, übermittelt vom Orchestrator: **alle Empfehlungen (A).**
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| F1 | Form der Verweise | (A) Von Hand gesetzt mit `[[ziel\|Linktext]]` |
+| F2 | Ort im Spiel | (A) Eigenes Fenster „Lexikon“ mit Desktop-Symbol, ohne „Neu“ und ohne Leuchten; Handbuch-Reiter entfällt. **Hebt die Entscheidung vom 2026-12-12 „kein eigenes Desktop-Symbol“ auf.** |
+| F3 | Dichte | (A) Erstes Vorkommen je Mission und Kanal, ≤ 1 je Chat-Nachricht, ≤ 3 je Mail |
+| F4 | Freischaltung | (A) Lexikon offen, Verweise aktiv erst mit dem Handbuch-Eintrag |
+| F5 | Terminal | (A) `lexikon <begriff>` und `man`, plus Zeile bei `help <befehl>` |
+
+Folgen aus anderen Changes, eingearbeitet in `design.md` D13 und `tasks.md`:
+- Orientierung F7 = B: Die App „Bericht“ entfällt, das Formular liegt in der Mail-App. Dort gibt es keine Verweise, in Mails und Antwort-Mails schon.
+- Anmeldung A2 = B: Der Passwort-Manager kommt schon am Ende von Mission 1. Verweise auf dessen Artikel sind ab dann aktiv. Der Freischaltungs-Test umfasst deshalb auch Mission 1.
+
+Die ursprünglichen Fragen folgen unverändert. Hier stehen nur Fragen zu Form, Umfang und Bedienung. Alles Technische ist in `design.md` entschieden und begründet. Specs und Tasks setzen jeweils die Empfehlung um. Was sich bei einer anderen Antwort ändert, steht in `design.md` unter „Open Questions“.
 
 ## F1 Form: Wie kommen Begriffe im Spieltext an einen Verweis?
 
