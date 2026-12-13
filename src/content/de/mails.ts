@@ -58,7 +58,7 @@ export const MAILS: Record<string, MailDef> = {
         'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDer Scope steht unten. Was nicht drinsteht, machen wir nicht.',
     },
     permission:
-      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: dich mit dem geteilten Zugang am Büro-Laptop „kiste-pc“ anmelden und das Netz der Kiste ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.',
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: dich mit dem geteilten Zugang am Büro-Laptop „kiste-pc“ anmelden und das Netz der Kiste ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: den Zugang weitergeben. Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // ── Mission 4 „Geheimbotschaften“ ──
@@ -69,12 +69,12 @@ export const MAILS: Record<string, MailDef> = {
     body: {
       user: 'Hi {name}! Herr Okafor aus der Kiste braucht wieder Hilfe. Die Technik-AG hat ihm verschlüsselte Dateien hinterlassen, und seltsame Mails kommen an. Die Erlaubnis steht unten.',
       admin:
-        'Hi {name}!\n\nHerr Okafor schreibt wieder: „Die Technik-AG hat sich aufgelöst und mir eine verschlüsselte Notiz und das Backup unserer Webseite hinterlassen. Dazu kommen seltsame Mails.“\n\nDie Erlaubnis steht unten.',
+        'Hi {name}!\n\nHerr Okafor schreibt wieder: „Die Technik-AG hat sich aufgelöst und mir eine verschlüsselte Notiz und das Backup unserer Webseite hinterlassen.“\n\nDie Erlaubnis steht unten.',
       root:
         'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDer Scope steht unten.',
     },
     permission:
-      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: mit dem geteilten Zugang auf dem kiste-pc den Ordner „Uebergabe“ öffnen und die Notiz der Technik-AG entschlüsseln. Prüfsummen der Dateien prüfen. Das Postfach info@kiste.example lesen und verdächtige Mails markieren. Das Backup mit dem Schlüssel aus meinem Tresor entschlüsseln.\nNicht erlaubt: Links oder Anhänge in verdächtigen Mails öffnen. Passwörter eingeben, ausprobieren oder knacken. Gegen fremde Seiten oder Server vorgehen. Mails beantworten oder löschen.',
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: mit dem geteilten Zugang auf dem kiste-pc den Ordner „Uebergabe“ öffnen und die Notiz der Technik-AG entschlüsseln. Prüfsummen der Dateien prüfen. Das Postfach info@kiste.example lesen und verdächtige Mails markieren. Das Backup mit dem Schlüssel aus meinem Tresor entschlüsseln.\nNicht erlaubt: den Zugang weitergeben. Links oder Anhänge in verdächtigen Mails öffnen. Passwörter eingeben, ausprobieren oder knacken. Gegen fremde Seiten oder Server vorgehen. Mails beantworten oder löschen.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   'kiste-frage': {

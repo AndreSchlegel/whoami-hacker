@@ -213,3 +213,13 @@ describe('Review M1: trennen mitten im Beat verliert keine Zustimmung', () => {
     expect(beat4(m)).toBe('m4-neon');
   });
 });
+
+describe('Review M4: Erlaubnis-Blöcke nennen Weitergabe-Verbot und Ende der Freigabe', () => {
+  it.each(['ag-anfrage', 'kiste-anfrage', 'kiste-uebergabe'] as const)('%s', async (id) => {
+    const { MAILS } = await import('./de/mails');
+    const p = MAILS[id].permission ?? '';
+    expect(p).toMatch(/mit dem geteilten Zugang/);
+    expect(p).toMatch(/Nicht erlaubt: den Zugang weitergeben\./);
+    expect(p).toMatch(/Die Freigabe endet mit dem Auftrag\./);
+  });
+});

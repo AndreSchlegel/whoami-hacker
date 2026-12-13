@@ -331,7 +331,7 @@ export const TEXTS = {
     admin: 'Heute ist Kiwi dabei, zuständig für Verschlüsselung. Prüfcode: siehe Teamseite.',
   },
   'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi und mag Geheimschriften.',
-  'pixel.m4.hello': 'Ich schau heute nur zu. Viel Glück!',
+  'pixel.m4.hello': 'Viel Glück, ich schau nur zu!',
   'kiwi.m4.notiz': {
     user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach Caesar aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',
     admin: 'Zeichensalat, sieht nach Caesar aus. Zähl Buchstaben oder dreh am Rad.',
@@ -369,10 +369,10 @@ export const TEXTS = {
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
     user: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
-    admin: 'Herr Okafor hat mir den Schlüssel am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
+    admin: 'Herr Okafor hat ihn mir am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
   },
   'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war sicher, weil der Schlüssel getrennt lag.',
-  'kiwi.m4.decrypt': 'Genau so soll es sein!',
+  'kiwi.m4.decrypt': 'Genau so!',
   'nyx.m4.bericht': 'Fehlt noch der Bericht: Mail, dann „Bericht verfassen“.',
   'nyx.m4.challenge': {
     user: 'Für Profis, freiwillig: Kiwi hat dir etwas geschrieben, ohne Schlüssel. Es liegt im Ordner Uebergabe.',
