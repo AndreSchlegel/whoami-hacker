@@ -76,3 +76,10 @@ Bei 1024 × 768 Pixeln mit Schriftgröße „Sehr groß“ und Notebook-Rahmen S
 #### Scenario: Sehr große Schrift
 - **WHEN** die Spieler:in bei 1024 × 768 mit „Sehr groß“ den Reiter „Prüfsumme“ öffnet
 - **THEN** sind Dateiauswahl, Wert und Ergebnis ohne waagerechtes Scrollen sichtbar
+
+### Requirement: Werkzeug im Lexikon nachschlagen
+Jeder sichtbare Reiter des Kryptolabors SHALL neben seiner Beschriftung einen Knopf haben, der das Lexikon beim passenden Begriff öffnet. Der Knopf MUST ohne sichtbaren Text auskommen, einen zugänglichen Namen „{Reiter} im Lexikon nachschlagen“ tragen, per Tastatur bedienbar sein und MUST fehlen, solange der Begriff noch nicht freigeschaltet ist.
+
+#### Scenario: Häufigkeit nachschlagen
+- **WHEN** die Spieler:in im Reiter „Häufigkeit“ den Knopf „Häufigkeit im Lexikon nachschlagen“ wählt
+- **THEN** zeigt das Lexikon-Fenster den Begriff „Häufigkeitsanalyse“, und nach dem Schließen liegt der Fokus wieder auf dem Knopf

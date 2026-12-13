@@ -112,11 +112,15 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **THEN** antwortet das Terminal, dass es diese Option nicht kennt, und verweist auf `help ls`
 
 ### Requirement: Hilfe zu einem Befehl
-`help <befehl>` SHALL zu jedem freigeschalteten Befehl einen erklärenden Satz und ein Beispiel ausgeben, bei `ls` auch die Option `-a`.
+`help <befehl>` SHALL zu jedem freigeschalteten Befehl einen erklärenden Satz und ein Beispiel ausgeben, bei `ls` auch die Option `-a`. Gibt es zum Befehl einen Begriff im Lexikon, MUST eine weitere Zeile „Mehr im Lexikon: lexikon <befehl>“ folgen.
 
 #### Scenario: help ls
 - **WHEN** die Spieler:in `help ls` eingibt
 - **THEN** erklärt das Terminal `ls` in einem Satz und nennt `ls -a` als Beispiel für versteckte Dateien
+
+#### Scenario: help ping
+- **WHEN** die Spieler:in in Mission 3 `help ping` eingibt
+- **THEN** folgt auf die Erklärung die Zeile „Mehr im Lexikon: lexikon ping“
 
 ### Requirement: Prozesse anzeigen und anhalten
 `ps` SHALL die Prozesse des verbundenen Rechners als Tabelle mit PID, Name, CPU-Last und Pfad zeigen. `kill <PID>` SHALL einen Prozess nur anhalten, wenn der Auftrag es erlaubt; sonst MUST das Terminal erklären, warum der Prozess weiterläuft. Eine unbekannte PID MUST mit einem Hinweis auf `ps` beantwortet werden.
@@ -339,3 +343,18 @@ Alle Krypto-Befehle SHALL Argumente auf 64 Zeichen kürzen und Dateien, Schlüss
 #### Scenario: Prototyp-Namen
 - **WHEN** die Spieler:in `caesar 7 __proto__`, `pruefsumme constructor` oder `entschluessele webseite-backup.kiste toString` eingibt
 - **THEN** antwortet das Terminal mit „unbekannte Datei“ bzw. „Schlüssel passt nicht“, und der Spielstand bleibt gültig
+
+### Requirement: Im Lexikon nachschlagen
+Das Terminal SHALL den Befehl `lexikon <begriff>` mit dem Alias `man` anbieten, sobald `help` verfügbar ist. Er MUST das Lexikon-Fenster beim passenden Begriff öffnen, wenn der Begriff einem freigeschalteten Befehl oder einem freigeschalteten Begriff eindeutig entspricht, und sonst die Lexikon-Übersicht mit dem Suchwort öffnen. Er MUST eine Zeile ausgeben, was geöffnet wurde, MUST NOT als Fehlversuch zählen und MUST NOT den Spielfortschritt ändern.
+
+#### Scenario: lexikon ping
+- **WHEN** die Spieler:in in Mission 3 `lexikon ping` eingibt
+- **THEN** antwortet das Terminal „Lexikon geöffnet: Ping“, und das Lexikon-Fenster zeigt den Begriff „Ping“
+
+#### Scenario: man kill
+- **WHEN** die Spieler:in in Mission 2 nach dem Prozess-Beat `man kill` eingibt
+- **THEN** öffnet das Lexikon den Begriff „Prozesse ansehen und beenden“
+
+#### Scenario: Unbekannter Begriff
+- **WHEN** die Spieler:in `lexikon quantencomputer` eingibt
+- **THEN** öffnet sich die Lexikon-Übersicht mit „quantencomputer“ im Suchfeld, und es zählt kein Fehlversuch

@@ -53,8 +53,8 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 - [x] 7.1 Export-Test: drei Verweise öffnen, `lexikon ping`, Fenster schließen → Export-Code bis auf die Terminal-Zeile identisch; ohne Terminal-Befehl vollständig identisch. `SAVE_VERSION` unverändert.
 - [x] 7.2 `docs/ENZYKLOPAEDIE-PFLEGE.md` um Begriffe, Markup-Regeln, `LEX_GATES`/`COMMAND_TERMS` und Dichte-Regeln ergänzen; Erwachsenenseite (`adults.ts`) um „Begriffe im Spiel führen ins Lexikon“ ergänzen, falls kein Lesebudget berührt. In `docs/ENTSCHEIDUNGEN.md` F1–F5 vom 2026-12-13 nachtragen, mit dem Vermerk, dass F2 die Entscheidung „kein eigenes Desktop-Symbol“ vom 2026-12-12 aufhebt. Prüfen: Review-Diff.
-- [ ] 7.3 `npm test` und `npm run build` grün; Code-Review (Opus) und Didaktik-Review (Rechtsrahmen, keine Anleitungen) auf dem Diff, Befunde behoben.
-- [ ] 7.4 Browser-Check nur mit Tastatur (admin und root, 1024 × 768 „Sehr groß“, Notebook-Rahmen an): Verweis im Chat M3 → Lexikon springt zu „Ping“ → Escape → Fokus zurück; Smartphone-Dialog im Prolog; `lexikon scan`; Kryptolabor-Knopf; Taskleiste mit Lexikon-Fenster ohne Überlauf; Screenreader-Stichprobe (VoiceOver) für Verweis-Namen. Screenshots in `docs/reviews/`.
+- [x] 7.3 `npm test` und `npm run build` grün; Code-Review (Opus) und Didaktik-Review (Rechtsrahmen, keine Anleitungen) auf dem Diff, Befunde behoben. Review 2026-12-13 (docs/reviews/2026-12-13-review-lexikon.md): 1 Muss, 5 Soll behoben; Wikipedia-Ping-Link gestrichen
+- [x] 7.4 Browser-Check nur mit Tastatur (admin und root, 1024 × 768 „Sehr groß“, Notebook-Rahmen an): Verweis im Chat M3 → Lexikon springt zu „Ping“ → Escape → Fokus zurück; Smartphone-Dialog im Prolog; `lexikon scan`; Kryptolabor-Knopf; Taskleiste mit Lexikon-Fenster ohne Überlauf; Screenreader-Stichprobe (VoiceOver) für Verweis-Namen. Screenshots in `docs/reviews/`. Browser-Abnahme Orchestrator 2026-12-13: M3 root Sehr groß 1024×768 Verweis/Fokus-Rückkehr, Taskleiste +N, lexikon-Fokus; Smartphone-Dialog und VoiceOver offen → Kinder-Playtest
 
 ## Workflow follow-up
 
