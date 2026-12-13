@@ -227,6 +227,14 @@ describe('2.6/2.7 Spielstand v11: Validierung und Migration', () => {
     expect(m4.net?.dns).toBe('isp-dns');
   });
 
+  it('alter v10-Export-Code lädt über importCode wie restoreState', async () => {
+    const code = await encodeCode(structuredClone(SAVE_V10_M3_MITTE));
+    const s = await importCode(code, T);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(ids(s)).toEqual(['m3-kiste-netz:aktiv']);
+    expect(s.remote?.host).toBe('kiste-pc');
+  });
+
   it('Kette v1 → v11 ohne Fehler', () => {
     expect(migrate(structuredClone(SAVE_V1)).version).toBe(SAVE_VERSION);
     expect(() => restoreState(structuredClone(SAVE_V1), T)).not.toThrow();

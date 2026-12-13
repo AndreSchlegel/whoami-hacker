@@ -76,7 +76,7 @@ describe('6.3 Fehlerklasse „vor dem Beat“ in Mission 2', () => {
     expect(s.messages.some((m) => m.textId === 'nyx.m2.abmelden')).toBe(false);
   });
 
-  it('m2-anmelden: schon angemeldet beim Betreten (Wiederholung) → erledigt; ohne Sitzung wartet der Beat', () => {
+  it('m2-anmelden: ohne Sitzung wartet der Beat, die Anmeldung erledigt ihn', () => {
     const only = M2_STEPS.acceptOnly(directM2());
     expect(beatId(only)).toBe('m2-anmelden');
     expect(beatId(M2_STEPS.login(only))).toBe('m2-finden');
