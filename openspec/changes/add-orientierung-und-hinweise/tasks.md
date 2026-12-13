@@ -110,7 +110,7 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 13. Integration und Abnahme
 
-- [ ] 13.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [x] 13.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
 - [ ] 13.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, Bericht in M2 über Mail → „Bericht verfassen“ abschicken (kein Bericht-Symbol auf dem Desktop) und unter „Gesendet“ wiederfinden, Antwort-Mail, Chat mit Avataren, Zeit- und Missionstrennern sowie zugeklappten früheren Missionen in M3 (auch mit Screenreader-Sprung über Überschriften), Avatar- und Farbwahl im Prolog und in den Einstellungen, Pinnwand-Gruppen in M3 (auf- und zuklappen, neue Karte in zugeklappter Gruppe), M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
 - [ ] 13.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
 
