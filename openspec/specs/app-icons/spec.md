@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-neon-optik. Update Purpose after archive.
+Jede App hat ein eigenes, lokal gebündeltes Linien-Symbol in einer von fünf Farbgruppen, das auf Desktop, im Fenstertitel und in der Taskleiste gleich erscheint. Die Symbole leuchten ruhig, sind dekorativ für Screenreader und bleiben klar vom Hinweis-Glow unterscheidbar.
 
 ## Requirements
 
