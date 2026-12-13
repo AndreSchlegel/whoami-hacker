@@ -16,7 +16,7 @@ Branch `worktree-agent-a26816a2317fff617`, ein Commit je Task-Gruppe. Nicht gepu
 
 ## Abweichungen
 
-1. **M2-Budget:** „help ls“ zählt im Budget von Mission 2 mit. Die neue Zeile „Mehr im Lexikon: lexikon ls“ (5 Wörter) zählt ehrlich mit, dafür ist `term.example.ls` um 5 Wörter gekürzt. Vermerkt in design.md D7.
+1. **M2-Budget:** „help ls“ zählt im Budget von Mission 2 mit. Die neue Zeile „Mehr im Lexikon: lexikon ls“ (5 Wörter) zählt ehrlich mit, dafür ist `term.example.ls` kürzer. Nach Review S3 heißt es kindgerecht „… zeigt auch versteckte Punkt-Dateien.“, M2 steht damit bei 899. Vermerkt in design.md D7.
 2. **D2 „Fake-Kontakt“ in M1 nicht verlinkt:** Das Wort steht vorher schon unverlinkt (Regel „erstes Vorkommen“). Der Kodex-Verweis im Prolog liegt deshalb auf „Hacker-Arbeit“.
 3. **Erwachsenenseite:** Der Satz steht in `enc.adultsNote` (ui.ts, Panel „Für Erwachsene“), nicht in `adults.ts`.
 4. **`ENTSCHEIDUNGEN.md`:** L1–L5 standen schon dort (statt F1–F5). Ergänzt ist nur der Umsetzungsvermerk zur Aufhebung vom 2026-12-12.
@@ -29,15 +29,13 @@ Branch `worktree-agent-a26816a2317fff617`, ein Commit je Task-Gruppe. Nicht gepu
 - Lesebudgets (admin, Pflichtweg, bisherige Zählregel mit `plainText`): **M1 877, M2 900, M3 900, M4 899**, unverändert und festgeschrieben.
 - Neu: `src/logic/lexikon.test.ts`, `src/content/lexikon-verweise.content.test.ts` (Felder, Dichte, erstes Vorkommen je Stil, Freischaltung in allen Durchspielen mit und ohne Challenge, Direkteinstieg), `src/ui/lexikon.test.tsx` (Knopf, Fenster, Dialog, Terminal, Labor, Karte, Export). Erweitert: Begriffs-Tests in `encyclopedia.test.ts`, Terminal-, Nyx- und Kontrast-Tests.
 
-## Neue externe URL (bitte prüfen)
+## Externe URL
 
-- `https://de.wikipedia.org/wiki/Ping_(Datenübertragung)` im Artikel „IP-Adresse und DNS“, Zielgruppe „für Jugendliche“. Host steht schon auf der Liste. Am 2026-12-13 erreichbar (HTTP 200). **Inhalt und Zielgruppe sind noch nicht von Hand geprüft.**
+- Keine neue externe URL. Die zuerst ergänzte Seite `Ping_(Datenübertragung)` ist nach Review S2 entfernt worden (siehe Review-Fixes).
 
 ## Offene Punkte
 
-- 7.3 Code-Review (Opus) und Didaktik-Review (Rechtsrahmen, keine Anleitungen) auf dem Diff.
-- 7.4 Browser-Abnahme nur mit Tastatur.
-- Taskleiste bei 1024 × 768 „Sehr groß“: Die Fensterknöpfe schrumpfen (`min-width: 2.6rem`, Ellipse) in einem Bereich mit `overflow: hidden`. Ein Scrollbalken entsteht so nicht, bei sehr vielen offenen Fenstern kann aber ein Knopf abgeschnitten werden. Das gilt schon vor diesem Change, im Browser prüfen.
+- 7.3/7.4: Review und Browser-Abnahme sind gelaufen. Die Befunde sind behoben (siehe Review-Fixes). Eine Nachabnahme im Browser durch die Koordination steht aus.
 - Optik: 📚 als Zeichen. Die Neon-Linien-Symbole kommen mit dem Change Neon-Optik.
 
 ## Browser-Wegweiser (7.4)
@@ -48,3 +46,27 @@ Branch `worktree-agent-a26816a2317fff617`, ein Commit je Task-Gruppe. Nicht gepu
 4. Kryptolabor (Mission 4): Reiter „Häufigkeit“ → 📖. Netzwerkkarte: Detailfeld cam-werkstatt → 📖 neben „Scannen“, dasselbe im Reiter „Liste“.
 5. Root, 1024 × 768, „Sehr groß“, Notebook-Rahmen an: mehrere Fenster plus Lexikon offen, Taskleiste ohne Scrollbalken. Während einer Fernsitzung hat das Lexikon-Fenster keine Fremdgerät-Markierung.
 6. VoiceOver-Stichprobe: Name „…, im Lexikon nachschlagen“, 📖 wird nicht vorgelesen.
+
+## Review-Fixes (2026-12-13)
+
+Je Punkt ein Commit mit Test, auf `worktree-agent-a26816a2317fff617`.
+
+| Punkt | Commit | Änderung | Test |
+|---|---|---|---|
+| M1 | `c6dde49` | Nyx antwortet mit einem Begriff nur auf ein Fragemuster („Was ist/heißt/bedeutet/macht …“, „Wie funktioniert …“, „Erklär …“, kurze Frage mit „?“). Hilferufe wie „Ich komme beim Router nicht weiter“ landen bei der Aufgabe. Die Muster stehen in `ask.ts` (`ASK_QUESTION_PATTERNS`, `ASK_HELP_SIGNALS`). | `ask.test.ts` „Review M1“, positive und negative Fälle |
+| S1 | `463942d` | Dialog am Telefon: Der Fokus geht nach dem Schließen an den Auslöser zurück (`Modal` hat jetzt `returnFocus`). | `lexikon.test.tsx` „Review S1“ |
+| S2 | `05f3f72` | Die Wikipedia-URL „Ping_(Datenübertragung)“ ist entfernt (Entscheidung der Koordination: zu technisch für 10-Jährige, verlinkt Online-Ping-Dienste für echte Ziele). Keine neue externe URL. Das Pflege-Protokoll führt sie als „abgelehnt“. | `encyclopedia.test.ts` „Review S2“ |
+| S3 | `568c5ff` | `term.example.ls`: „Beispiele: ls Dokumente · ls -a zeigt auch versteckte Punkt-Dateien.“ M2-Budget 899 (vorher 900). | `terminal.test.ts` (help ls), `mission2.content.test.ts` |
+| B2 | `332300c` | `lexikon`/`man` aus dem Terminal setzt den Fokus auf den Inhalt (Überschrift von Artikel bzw. Begriff, in der Übersicht die Trefferzahl), nie ins Suchfeld. Die Ausgabe nennt den Rückweg: „… Esc bringt dich zurück ins Terminal.“ Escape schließt und gibt den Fokus an die Eingabe zurück. Der Klick aufs Symbol fokussiert weiter die Suche. | `lexikon.test.tsx` „Browser-Befund B2“ (3 Aufrufe), Terminal-Ausgaben |
+| S4/B1 | `7118c7f` | Taskleiste in einer Zeile, ohne Scrollbalken. Bei Platzmangel nur Symbole (Name als `aria-label`/`title`). Reicht das nicht, gibt es „+N“ mit einer Liste der übrigen Fenster: Enter öffnet, Pfeiltasten wählen, Escape schließt, der Fokus geht zurück auf „+N“. Das aktive Fenster bleibt direkt sichtbar. Die reine Regel steht in `src/ui/taskbarFit.ts`, die Komponente in `src/ui/TaskbarWindows.tsx`. Im Browser geprüft: 12 Fenster, 1024 × 768, „Sehr groß“ ergibt 3 Symbole und „+9“, kein waagerechtes Scrollen. | `taskbar.test.tsx` (Regel und „jedes offene Fenster erreichbar“) |
+| Kann | `b1fd4a2` | K1 Spec präzisiert (Angriffs-/Scan-Werkzeuge laut `BLOCKED_COMMANDS`, nur reservierte Ziele). K3: Das Symbol holt ein offenes Lexikon nur nach vorn. K6 „Wer die Datei verschickt, …“. K7 „Merkmal ‚versteckt‘“. K8 „E der häufigste Buchstabe“. K10 „Lebensdauer (TTL)“. K11 design.md M4 = 899. | `lexikon.test.tsx` „Review K3“, `encyclopedia.test.ts` „Review Kann-Punkte“ |
+
+**B2, Entscheidung:** Fokus auf die Überschrift statt im Terminal. Würde der Fokus im Terminal bleiben, holte das Fokussieren das Terminal-Fenster gleich wieder nach vorn und verdeckte das Lexikon. Außerdem bekämen Screenreader-Nutzer:innen den geöffneten Inhalt nicht mit. Mit der Überschrift landen Tastendrücke nicht in der Suche, und Escape führt in einem Schritt zurück zur Eingabezeile.
+
+**Nicht übernommen (mit Grund):**
+- K2: Der Verweis „Neustart“ in der freiwilligen M2-Challenge verrät die Lösung (Datei oder Zeile) nicht. Er bleibt.
+- K4: Kein Fokusring auf der angesprungenen Begriffs-Überschrift. Die Randmarkierung ersetzt ihn, wie bei `styles.css:288`. Optisch zu entscheiden im Change Neon-Optik.
+- K5: Platzhalter im Linktext verhindert der bestehende Content-Test „kein Platzhalter im Linktext“. Kein Code nötig.
+- K9: Kein Paragraf beim Ping-Hinweis. Der Begriff liegt nahe an der Wortgrenze, und der Rechtsrahmen-Test verlangt dort nur den Störungshinweis.
+
+Prüfungen: `npx vitest run` zweimal grün (1655 Tests), `npx tsc -b`, `npm run build`, `openspec validate add-lexikon-verweise --strict`.
