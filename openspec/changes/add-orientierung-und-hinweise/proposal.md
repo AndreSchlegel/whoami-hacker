@@ -18,6 +18,7 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 - **Eigenes vs. fremdes Gerät (neu):** Die Taskleiste zeigt „Dein Notebook“ bzw. „Verbunden mit ag-pc (Fernwartung)“. Fenster, die auf dem fremden Rechner arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor, Systemanzeige), tragen eine eigene Akzentfarbe mit doppeltem Rahmen und „auf <Rechner>“ im Titel. Der Rechnername im Prompt steht in derselben Farbe. Den Ablauf des Verbindens ändert dieser Change nicht, dafür gibt es den eigenen Change `add-anmeldung-fremde-geraete`.
 - **Bericht als Mail (neu):** Ein abgeschickter Bericht erscheint in der Mail-App im neuen Ordner „Gesendet“, zusammengesetzt aus festen Bausteinen und den angekreuzten Punkten. Die Antwort der Auftraggeber:in kommt als Mail in den Posteingang statt als Blase im Bericht-Fenster. Gespeichert werden nur IDs. „Gesendet“ hat keine Zahl und leuchtet nicht. Beim Direkteinstieg bleibt der Ordner leer. Die App „Bericht“ bleibt als Fenster zum Verfassen.
 - **Pinnwand nach Missionen (geändert):** Hinweiskarten stehen in zuklappbaren Gruppen je Mission mit Anzahl. Die aktuelle Mission ist aufgeklappt, die anderen zugeklappt; der Zustand wird nicht gespeichert. Neue Karten tragen „Neu“ und leuchten kurz beim Sichtbarwerden, eine zugeklappte Gruppe mit neuen Karten zeigt das in der Überschrift.
+- **Lesbarer Chat (neu):** Jede Figur hat einen kleinen Symbol-Avatar und eine eigene, auch bei Farbfehlsichtigkeit unterscheidbare Farbe. Folgen derselben Person sind gruppiert, und die Kopfzeile zeigt, wer dabei ist, mit Prüfcode und Weg zur Teamseite. Trennzeilen zeigen Spielzeit („Tag 3 · 16:20“, aus dem Inhalt) und Missionsbeginn als Überschrift. Frühere Missionen lassen sich wie auf der Pinnwand zuklappen. Die Spieler:in wählt bei der Namenswahl einen Avatar und eine Farbe aus fester Auswahl, später auch in den Einstellungen.
 - **Spielstand v10 (geändert):** Gelesene Nachrichten je Unterhaltung und gelesene Mails werden gespeichert, mit Migration von v9 und einer Fixture.
 
 ## Capabilities
@@ -27,21 +28,24 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 - `task-display`: Anzeige von aktiver Mission und aktueller Aufgabe je Beat und Stil, auf Desktop und Smartphone, ohne Spoiler und ohne Druck.
 - `device-context`: Anzeige, ob auf dem eigenen Notebook oder einem fremden Rechner gearbeitet wird, abgeleitet allein aus dem Verbindungszustand.
 - `report-mail`: Berichte als gesendete Mails und Antworten als Mails im Posteingang, nur mit IDs gespeichert.
+- `chat-presentation`: Avatare, Figurenfarben, Gruppierung, Kopfzeile, Spielzeit und Missionsabschnitte im Chat.
 - `chat-free-text`: eigene Fragen an Nyx mit festen Antworten aus dem Inhalt, ohne Speicherung des Freitexts, mit Schutz vor dem Teilen persönlicher Daten.
 
 ### Modified Capabilities
 
 - `attention-highlight`: Gelesen-Zustand von Chat-Nachrichten und Leuchten nur für wirklich Neues, ein leuchtendes Ziel nach festem Vorrang, Bedeutung jedes Reizes, Zahl ungelesener Nachrichten, Verhalten nach dem Neuladen, Tipps an jeder Wahl im Chat, Erfolgs-Effekt höchstens drei Pulse.
-- `fake-desktop`: NEON-Chat mit Eingabefeld neben den Auswahlknöpfen; neue Apps leuchten nur noch nach der Vorrang-Regel; Taskleiste mit Aufgabenanzeige und Hilfe; „Neu“ für Bericht und Handbuch bei neuem Inhalt; Zähler an Chat und Mail.
+- `fake-desktop`: Name und Avatar je Nachrichtenfolge statt je Nachricht; NEON-Chat mit Eingabefeld neben den Auswahlknöpfen; neue Apps leuchten nur noch nach der Vorrang-Regel; Taskleiste mit Aufgabenanzeige und Hilfe; „Neu“ für Bericht und Handbuch bei neuem Inhalt; Zähler an Chat und Mail.
 - `hint-system`: Hilfe-Knopf als Element der Taskleiste; das Hilfe-Panel nennt die aktuelle Aufgabe; Hilfe an allen Grenzen nennt den Chat.
 - `terminal`: Rechnername im Prompt in der Akzentfarbe für fremde Rechner.
+- `game-settings`: eigener Avatar und eigene Farbe aus fester Auswahl.
+- `missions/prolog`: Avatar- und Farbwahl bei der Namenswahl.
 - `clue-board`: Gruppen je Mission, zuklappbar, neue Karten markiert.
-- `save-system`: Spielstand v10 speichert den Lesestand von Chat und Mail, gesehene Pinnwand-Karten und die gesendeten Berichte (nur IDs), mit Migration von v9.
+- `save-system`: Spielstand v10 speichert den Lesestand von Chat und Mail, gesehene Pinnwand-Karten, die gesendeten Berichte sowie Avatar und Farbe (nur IDs), mit Migration von v9.
 
 ## Impact
 
 - **Code:** `src/ui/Desktop.tsx` (Taskleiste, Vorrang-Regel, Zähler), `src/ui/Phone.tsx` (Aufgabenleiste, Zähler, Vorrang), `src/ui/Feedback.tsx` (`TIP_TARGET`, Tipp-Ende beim Lesen des Chats), `src/ui/HintPanel.tsx` (Knopf in der Taskleiste, Aufgabe im Panel, „Chat öffnen“), neue Komponente für die Aufgabenanzeige, `src/ui/apps/{Chat,Mail,Terminal}.tsx` (Gelesen-Zustand per Sichtbarkeit, Eingabefeld), `src/ui/useSeen.tsx` (entfällt), neue reine Logik `src/logic/ask.ts` und `src/logic/device.ts`, `src/ui/SystemMonitor.tsx` (Schlüsselwörter, Erkennung persönlicher Daten), `src/ui/styles.css`.
 - **Engine:** `src/engine/types.ts` (Beat-Felder `task` und `focus`, Lesestand, `SAVE_VERSION` 10), `reducer.ts` (Lesestand, „Neu“ für Bericht und Handbuch), `persistence.ts` (Migration v9 → v10), neue Fixture `saveV9.ts`.
-- **Inhalte:** `src/content/de/story.ts` (Aufgabe und Fokus-App je Beat, neue Tipps, Antwort-Mails), `reports.ts` und `mails.ts` (Antworten als Mails, Bausteine der gesendeten Mail), `src/ui/apps/Bericht.tsx`, `clues.ts` und `src/ui/apps/Pinnwand.tsx` (Mission je Karte, Gruppen), `texts.ts` (Aufgabentexte, neue Tipps, geänderte `hint.grenze*`), `ui.ts` (Beschriftungen der Taskleiste, Zähler, Ansagen, Eingabefeld); neue Datei `src/content/de/ask.ts` (Antworten von Nyx und Schlüsselwörter).
+- **Inhalte:** `src/content/de/story.ts` (Aufgabe und Fokus-App je Beat, neue Tipps, Antwort-Mails), `reports.ts` und `mails.ts` (Antworten als Mails, Bausteine der gesendeten Mail), `src/ui/apps/Bericht.tsx`, `clues.ts` und `src/ui/apps/Pinnwand.tsx` (Mission je Karte, Gruppen), neue Datei `people.ts`, `NameForm.tsx`, `Settings.tsx`, `texts.ts` (Aufgabentexte, neue Tipps, geänderte `hint.grenze*`), `ui.ts` (Beschriftungen der Taskleiste, Zähler, Ansagen, Eingabefeld); neue Datei `src/content/de/ask.ts` (Antworten von Nyx und Schlüsselwörter).
 - **Tests:** neue Tests für die Aufgabenanzeige, die Vorrang-Regel, Zähler und Migration; angepasste Tests, die bisher „jede neue App leuchtet“ oder das „✉“ prüfen.
 - **Keine** neuen Abhängigkeiten und keine Daten, die den Browser verlassen.

@@ -39,6 +39,13 @@ Der Desktop SHALL einen Chat mit Nyx enthalten, der Nachrichten der Reihe nach m
 - **WHEN** die Spieler:in an der Grenze in Mission 2 „Raptors Trick ausprobieren“ in das Eingabefeld tippt
 - **THEN** antwortet Nyx mit Stand und nächstem Schritt, die Wahl bleibt offen, und es wird keine Wahl getroffen
 
+### Requirement: Mehrere NEON-Mitglieder im Chat
+Der NEON-Chat SHALL Nachrichten mehrerer NEON-Mitglieder in einem Gesprächsverlauf zeigen. Jede Folge von Nachrichten derselben Person MUST den Namen der Absender:in als Text und ihren Avatar tragen, nicht nur Farbe oder Bild; für Screenreader nennt jede einzelne Nachricht die Absender:in. Für alle Mitglieder gilt: keine Altersangabe.
+
+#### Scenario: Raptor schreibt
+- **WHEN** Raptor in Mission 2 eine Nachricht schickt
+- **THEN** erscheint sie im NEON-Chat mit Raptors Avatar und dem Namen „Raptor“ über dem Text
+
 ## ADDED Requirements
 
 ### Requirement: Aufbau der Taskleiste

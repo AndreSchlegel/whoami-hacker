@@ -118,3 +118,38 @@ Fest steht: Jeder abgeschickte Bericht landet als Mail im neuen Ordner „Gesend
 
 - **(B) Das Formular wandert in die Mail-App** („Bericht verfassen“ als Knopf oder Reiter), und die App „Bericht“ entfällt. Das ist am konsequentesten (alles Schriftliche läuft über Mail), aber ein größerer Umbau. Außerdem wird die Mail-App mit Posteingang, Gesendet, Postfach der Kiste und Formular voll, gerade bei 1024 × 768.
 - **(C) Wie (A), dazu in der Mail-App ein Knopf „Bericht schreiben“,** der die App „Bericht“ öffnet. Zwei Wege zum selben Ziel, etwas mehr zu testen.
+
+## F8 Wie zeigt der Chat die Zeit?
+
+Fest steht: Es gibt nur Zeit in der Spielwelt, fest aus dem Inhalt. Echte Uhrzeiten, „zuletzt online“ und „vor 5 Minuten“ gibt es nicht.
+
+**Empfehlung: (A).**
+
+- **(A) Spieltag und Uhrzeit als Trennzeile:** „— Tag 3 · 16:20 —“, sobald sich die Spielzeit ändert. Das kennt man von Messengern, es braucht kaum Platz, und man sieht, dass zwischen Missionen Tage liegen. Bewusst ohne Wochentag, damit nichts mit Story-Details wie „seit Dienstag“ kollidiert.
+- **(B) Erzählende Trenner:** „Am nächsten Nachmittag“, „Etwas später“. Das klingt wärmer, braucht aber für jeden Abschnitt einen eigenen Text, der lektoriert werden muss, und ist schlechter zu vergleichen.
+- **(C) Keine Zeit, nur Missionstrenner.** Am ruhigsten, aber innerhalb einer Mission fehlt jede zeitliche Orientierung.
+
+## F9 Wählt man Avatar und Farbe schon am Anfang?
+
+Fest steht: Die Auswahl ist fest (Symbole und die Initiale des Hackernamens, sechs Farben), ohne Fotos, eigene Zeichen oder Gesichter. Sie ist jederzeit in den Einstellungen änderbar.
+
+**Empfehlung: (A).**
+
+- **(A) Bei der Namenswahl, mit Vorauswahl.** Unter dem Hackernamen stehen Avatare und Farben. Vorausgewählt sind Initiale und Standardfarbe, man muss also nichts wählen. Das passt zum Moment „Ich werde Teil von NEON“ und dauert nur Sekunden.
+
+  ```
+  Dein Hackername: [nova_____] [Vorschlag]
+  Avatar:  (N) ◆ ⚡ 〰 ★ ◐ ▲ ✦ ⬢      Farbe: ● ● ● ● ● ●
+  Vorschau:  (N) nova
+  ```
+
+- **(B) Nur später in den Einstellungen.** Der Einstieg bleibt so kurz wie heute, aber viele finden die Wahl nie.
+- **(C) Gar keine Wahl, nur Initiale und feste Farbe.** Am einfachsten, aber der Wunsch nach einer eigenen Figur bleibt offen.
+
+## F10 Lassen sich frühere Missionen im Chat zuklappen?
+
+**Empfehlung: (A).**
+
+- **(A) Ja, wie auf der Pinnwand.** Jede Mission ist ein Abschnitt mit Überschrift und Anzahl („Mission 2 · Unter der Oberfläche (18)“). Beim Öffnen ist die aktuelle Mission aufgeklappt, frühere sind zugeklappt, und der Zustand wird nicht gespeichert. Der Chat bleibt kurz, und Pinnwand und Chat funktionieren gleich.
+- **(B) Nein, nur Überschriften als Trenner.** Alles bleibt sichtbar, und man scrollt. Mit Screenreader kann man trotzdem über Überschriften springen. Nach vier Missionen wird der Verlauf aber lang.
+- **(C) Frühere Missionen ganz ausblenden,** mit dem Knopf „Frühere Missionen zeigen“. Noch ruhiger, aber anders als die Pinnwand.

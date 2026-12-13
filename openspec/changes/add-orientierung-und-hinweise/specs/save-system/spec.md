@@ -37,3 +37,10 @@ Der Spielstand SHALL speichern, wie viele Hinweiskarten der Pinnwand schon geseh
 #### Scenario: Migration
 - **WHEN** ein Spielstand v9 mit fünf Karten geladen wird
 - **THEN** trägt keine Karte und nicht das Pinnwand-Symbol die Markierung „Neu“
+
+### Requirement: Avatar und Farbe speichern
+Avatar und Farbe der eigenen Figur SHALL als IDs in den Einstellungen des Spielstands stehen und im Export-Code enthalten sein. Unbekannte IDs MUST beim Laden durch den Standard ersetzt werden. Bei der Migration auf Version 10 und beim Direkteinstieg MUST der Standard gelten (Initiale, Standardfarbe).
+
+#### Scenario: Export mit eigener Farbe
+- **WHEN** die Spieler:in eine Farbe wählt, einen Export-Code erzeugt und ihn in einem frischen Browser lädt
+- **THEN** tragen ihre Nachrichten dieselbe Farbe und denselben Avatar

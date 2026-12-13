@@ -154,6 +154,7 @@ Desktop und Smartphone setzen `attn` nur noch auf dieses Ziel. Das Leuchten inne
 | „Neu“ (Text-Badge) | noch nie geöffnet bzw. gesehen | App-Symbol, Handbuch-Symbol, Pinnwand-Symbol und -Gruppe bei neuen Karten, Bericht bei neuem Formular | erstes Öffnen bzw. Sehen |
 | Zahl (`count`) | so viele ungelesene Nachrichten | Chat, Mail, Nachrichten und NEON am Smartphone | Lesen |
 | Erfolgs-Effekt (`glow3`) | Hack gelungen | Hack-Meldung in Terminal und Kryptolabor | nach drei Pulsen |
+| Figurenfarbe und Avatar | wer schreibt | Chat-Köpfe, Kopfzeile, eigene Blasen | nie; kein Reiz, nur Zuordnung |
 | Geräte-Akzent (`remote`) | Hier arbeitest du auf einem fremden Rechner | Geräte-Kennung in der Taskleiste, Fenster der Fern-Apps, Rechnername im Prompt | Verbindung endet; leuchtet und pulsiert nie |
 
 Das „✉“ entfällt. Das „neu“ im Chat-Menü an einer Unterhaltung wird zur Zahl, damit dieselbe Information nicht in zwei Formen auftaucht.
@@ -349,6 +350,54 @@ Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gib
 
 **Direkteinstieg:** Die Startprofile haben keine Karten, also gibt es nur die Gruppe der gewählten Mission. Ein Test über `MISSIONS` sichert das ab, auch für künftige Startprofile.
 
+### D19 Lesbarer Chat: Personen, Spielzeit, Missionsabschnitte (Empfehlungen F8–F10)
+
+**Ausgangslage:**
+- Über jeder Nachricht steht nur der Name (`.msg-from`), Farbe Cyan, Raptor Magenta.
+- `ChatMessage` speichert `conv`, `textId`, `from` und ggf. `choices` bzw. `link`, aber keinen Zeitpunkt und keinen Beat.
+- Der Hackername liegt in `state.name`, die Darstellung in `state.settings` (Teil von Spielstand und Export).
+
+**Figuren (`src/content/de/people.ts`, neu):**
+- Je Figur ein Eintrag `{ avatar: AvatarId, color: ColorToken }`.
+- Avatare sind kleine Inline-SVG-Symbole (Raute für Nyx, Zacken für Raptor, Pixelquadrat für Pixel, Kreis mit Schlüsselbart für Kiwi, Initialen für Ayla und die Erwachsenen), 1,5 rem, `aria-hidden`.
+- Farben als Tokens `--c-p-nyx`, `--c-p-raptor` und so weiter.
+- Die Palette wählt UX. `theme.test.ts` prüft: Kontrast ≥ 4,5:1 auf `--c-panel` und `--c-panel2`, paarweiser Farbabstand ΔE ≥ 15 auch nach Simulation von Protanopie, Deuteranopie und Tritanopie (Brettel/Viénot-Matrizen im Test) und Abstand zu `--c-attn`, `--c-warn`, `--c-danger` und `--c-remote`.
+- Das Fake-Konto nutzt bewusst Nyx' Avatar und Farbe (didaktisch: Bilder beweisen nichts, der Prüfcode schon). Der vorhandene Text `nyx.fake.intervene` nennt schon den Prüfcode als Unterschied, deshalb kommt kein neuer Text dazu.
+
+**Gruppierung:**
+- Aufeinanderfolgende Nachrichten mit gleichem `from` (eigene Wahl-Antworten als „ich“) bilden eine Gruppe mit einem Kopf (Avatar und Name). Ein Trenner (Zeit oder Mission) beginnt eine neue Gruppe.
+- Für Screenreader trägt jede Blase den Namen als `sr-only`-Präfix.
+
+**Kopfzeile:**
+- Statt des Links „Profil ▼“ steht dort dauerhaft eine Reihe der Avatare mit Namen der Teilnehmenden.
+- Aufgeklappt zeigt sie zu jeder NEON-Figur Prüfcode und „Auf der Teamseite prüfen“ (`openBrowserPage('neon-team')`). Damit wird der Prüfweg aus dem Prolog sichtbarer als bisher.
+
+**Beat einer Nachricht:**
+- Eine reine Funktion `beatOfMessage(textId)` baut beim Start eine Tabelle aus `BEATS` (alle `message`-Effekte in `enter` und `on`).
+- Ein Inhaltstest stellt sicher, dass jede `textId` in genau einem Beat vorkommt. Wo eine `textId` heute in zwei Beats steht, bekommt sie einen eigenen Schlüssel.
+- Daraus folgen Mission (über `MISSIONS`) und Spielzeit. Es gibt kein neues Speicherfeld und keine Migration. Alte Stände bekommen Trenner und Zeiten automatisch.
+
+**Spielzeit (Empfehlung F8 A):**
+- Neues Beat-Feld `time: { day: number; at: 'hh:mm' }` in `story.ts`.
+- Grobe Story-Logik: Prolog Tag 1 abends, M1 Tag 2 nachmittags, M2 Tag 3 nach der Schule, M3 Tag 5 nachmittags, M4 Tag 7 nachmittags. Innerhalb einer Mission steigen die Minuten.
+- Die Trennzeile erscheint, wenn sich `day` oder `at` zwischen zwei Nachrichten ändert. `aria-hidden` ist nicht nötig, sie ist kurzer Text.
+- Antworten auf eingetippte Fragen (D14) bekommen keine Zeit, sie liegen außerhalb des Verlaufs.
+- *Warum Spieltag mit Uhrzeit:* Das ist das Muster echter Messenger und braucht kaum Platz. „Tag 3“ ordnet ohne Wochentage ein, die mit Story-Details wie „langsam seit Dienstag“ kollidieren könnten. Relative Trenner („Später am Nachmittag“) müssten für jeden Abschnitt neu geschrieben und lektoriert werden.
+
+**Missionsabschnitte (Empfehlung F10 A):**
+- Je Mission ein `<details>` mit `<summary>` als Überschrift (`<h3>` in der Summary) „Mission 3 · Wege durchs Netz (12)“.
+- Es gilt dieselbe Komponente `MissionGroup` wie auf der Pinnwand (D18): aktuelle Mission offen, frühere zu, nicht gespeichert.
+- Eine offene Wahl liegt immer in der aktuellen Mission, kann also nie zugeklappt sein. Ein Test prüft das trotzdem.
+- Zugeklappte Abschnitte gelten als gelesen, denn nur die aktuelle Mission bekommt neue Nachrichten (D13).
+
+**Eigener Avatar und eigene Farbe (Empfehlung F9 A):**
+- Neue Einstellungen `avatar: PlayerAvatarId` (acht Symbole plus `initial`) und `color: PlayerColorId` (sechs Farben, disjunkt zu den Figurenfarben).
+- Die Auswahl ist eine Radiogruppe mit Pfeiltasten im `NameForm` (Prolog und Direkteinstieg), vorausgewählt `initial` und die Standardfarbe. Dazu gibt es einen Abschnitt in den Einstellungen.
+- Die Initiale ist der erste Buchstabe des Hackernamens, es gibt keine eigene Eingabe.
+- *Warum in den Einstellungen und nicht neben `name`:* Es ist Darstellung, jederzeit änderbar, und die Einstellungen sind schon Teil von Spielstand und Export. `normalize` ersetzt unbekannte IDs durch den Standard. Die Migration v9 → v10 setzt den Standard.
+
+**Barrierefreiheit:** Die Auswahl hat sichtbare Namen („Blitz“, „Welle“ …), und Farben werden mit Namen angesagt.
+
 ## Risks / Trade-offs
 
 - [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
@@ -371,13 +420,13 @@ Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gib
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
-Die Gruppen 7 bis 11 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
+Die Gruppen 7 bis 12 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
 
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
 ## Open Questions
 
-Die sieben Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Die zehn Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
 
 - **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
 - **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
@@ -385,4 +434,7 @@ Die sieben Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12
 - **F5 (eigener Text im Verlauf):** (B) zeigt den eigenen Text bis zum Verlassen der Unterhaltung, nur im React-Zustand. Die Spec „Freitext wird nicht gespeichert“ verliert den Platzhalter, die Tests bleiben. (C) zeigt gar keine eigene Blase, nur Nyx' Antwort.
 - **F6 (wie deutlich ist der fremde Rechner markiert):** (B) streicht „Fenster auf dem fremden Rechner erkennbar“ aus `device-context` und die Task 9.3. (C) ersetzt die Fenster-Markierung durch einen farbigen Rand um das ganze Display.
 - **F7 (wo der Bericht verfasst wird):** (B) verlegt das Formular in die Mail-App als „Bericht verfassen“; dann ändern sich `focus`, Tipps und Aufgabentexte der Bericht-Beats, die App „Bericht“ entfällt, und die Specs `report-mail` und die Missions-Specs brauchen eine Ergänzung. (C) behält die App und ergänzt in der Mail-App nur einen Knopf „Bericht schreiben“, der sie öffnet (eine zusätzliche Task in Gruppe 10).
+- **F8 (Zeitformat):** (B) ersetzt `time` durch Textschlüssel `timeLabel` je Beat („Später am Nachmittag“) und erfordert Lektorat; (C) streicht die Spec „Zeit in der Spielwelt“.
+- **F9 (Avatar-Wahl am Anfang):** (B) nimmt die Auswahl aus `NameForm` und die Ergänzung der Prolog-Spec zurück, Auswahl nur in den Einstellungen; (C) streicht die Wahl ganz (nur Initiale).
+- **F10 (frühere Missionen im Chat zuklappen):** (B) ersetzt `<details>` im Chat durch reine Überschriften; (C) blendet frühere Missionen ganz aus, mit Knopf „Frühere Missionen zeigen“.
 - **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.
