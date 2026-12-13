@@ -142,6 +142,7 @@ describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
     expect(onIcon).toMatch(/position:\s*absolute/);
     expect(css).toMatch(/\.desktop-icon \.icon \{ position: relative;/);
     expect(css).toMatch(/\.phone-icon \.icon \{ position: relative;/);
+    expect(rules.find(([sel]) => sel === '.icon > .badge')![1]).toMatch(/position:\s*absolute/);
     const main = count.find(([sel]) => sel === '.count')![1];
     expect(main).toMatch(/background:\s*var\(--c-panel2\)/);
     expect(main).toMatch(/color:\s*var\(--c-text\)/);

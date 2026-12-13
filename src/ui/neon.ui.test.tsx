@@ -84,10 +84,14 @@ describe('3.1 Symbole an Desktop, Fenstertitel und Taskleiste', () => {
     // Befund Selbsttest: Die Zahl sitzt oben rechts auf dem Symbol, nach dem SVG (wird darüber gezeichnet), nie im SVG.
     expect(chat.querySelector('svg .count')).toBeNull();
     const count = chat.querySelector('.icon > .count')!;
-    expect(count.previousElementSibling?.tagName.toLowerCase()).toBe('svg');
+    const svg = chat.querySelector('.icon > svg')!;
+    expect(svg.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const mail = screen.getByRole('button', { name: /^Mail, neu/ });
     expect(mail.querySelector('.badge')).toBeVisible();
-    expect(mail.querySelector('.icon .badge')).toBeNull();
+    // Befund Selbsttest: „Neu“ sitzt wie die Zahl auf der Kachel (nach dem SVG, also darüber), nie im SVG.
+    expect(mail.querySelector('svg .badge')).toBeNull();
+    const mailSvg = mail.querySelector('.icon > svg')!;
+    expect(mailSvg.compareDocumentPosition(mail.querySelector('.icon > .badge')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

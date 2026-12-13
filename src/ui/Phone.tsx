@@ -125,10 +125,10 @@ export function Phone() {
                 >
                   <span className="icon" aria-hidden="true">
                     <AppIcon app={a.id} size="tile" />
+                    {state.newApps.includes(a.id) && <span className="badge">{ui('common.new')}</span>}
                     <Count n={phoneCount(a.id)} />
                   </span>
                   {a.label}
-                  {state.newApps.includes(a.id) && <span className="badge">{ui('common.new')}</span>}
                 </button>
               ))}
             </div>
