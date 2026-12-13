@@ -329,3 +329,12 @@ describe('Review S2: keine neue externe URL in add-lexikon-verweise', () => {
     expect(findArticle('ip-dns')!.links.map((l) => l.checkedAt)).toEqual(['2026-12-12', '2026-12-12', '2026-12-12']);
   });
 });
+
+describe('Review Kann-Punkte (Wortlaut)', () => {
+  const term = (a: string, t: string) => findArticle(a)?.terms?.find((x) => x.id === t)?.text ?? '';
+  it('K10 Traceroute nennt die Lebensdauer im Text, K7 eindeutiges Bezugswort, K6 neutral ohne „Die Absender:in“', () => {
+    expect(term('ip-dns', 'traceroute')).toContain('Lebensdauer (TTL)');
+    expect(term('dateien-ordner', 'versteckte-dateien')).not.toContain('merkt es sich');
+    expect(term('hashes-pruefsummen', 'pruefsumme-vergleichen')).toContain('Wer die Datei verschickt');
+  });
+});

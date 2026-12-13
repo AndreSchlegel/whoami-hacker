@@ -208,7 +208,7 @@ export function Desktop() {
               aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
-              onClick={() => (a.id === 'lexikon' ? lexikon.open(null) : open(a.id))}
+              onClick={() => (a.id === 'lexikon' && !wins.some((w) => w.app === 'lexikon') ? lexikon.open(null) : open(a.id))}
             >
               <span className="icon mono" aria-hidden="true">
                 {a.icon}

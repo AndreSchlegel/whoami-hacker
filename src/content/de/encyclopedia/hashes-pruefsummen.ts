@@ -56,7 +56,7 @@ export const hashesPruefsummen: EncyclopediaArticle = {
       id: 'pruefsumme-vergleichen',
       title: 'Prüfsumme vergleichen',
       keywords: ['Prüfsumme vergleichen', 'Datei prüfen', 'Download prüfen'],
-      text: 'So prüfst du, ob eine Datei unverändert ist. Die Absender:in nennt dir die Prüfsumme der echten Datei auf einem sicheren Weg, zum Beispiel auf der offiziellen Webseite. Dann rechnest du die Prüfsumme deiner Datei selbst aus. Ein Programm erledigt das in Sekunden. Nun vergleichst du beide Werte Zeichen für Zeichen. Sind sie gleich, ist die Datei unverändert. Weicht auch nur ein Zeichen ab, wurde die Datei verändert oder beschädigt. Dann öffnest du sie besser nicht.',
+      text: 'So prüfst du, ob eine Datei unverändert ist. Wer die Datei verschickt, nennt dir ihre echte Prüfsumme auf einem sicheren Weg, zum Beispiel auf der offiziellen Webseite. Dann rechnest du die Prüfsumme deiner Datei selbst aus. Ein Programm erledigt das in Sekunden. Nun vergleichst du beide Werte Zeichen für Zeichen. Sind sie gleich, ist die Datei unverändert. Weicht auch nur ein Zeichen ab, wurde die Datei verändert oder beschädigt. Dann öffnest du sie besser nicht.',
     },
   ],
 };

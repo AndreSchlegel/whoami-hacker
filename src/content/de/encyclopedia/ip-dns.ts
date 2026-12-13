@@ -51,7 +51,7 @@ export const ipDns: EncyclopediaArticle = {
       id: 'traceroute',
       title: 'Traceroute',
       keywords: ['Traceroute', 'Stationen', 'Lebensdauer', 'Weg eines Pakets'],
-      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie ein Brief über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete los, die nur 1 Station weit kommen dürfen, dann 2, dann 3. Jeder Router zieht von dieser Zahl eins ab. Ist sie null, wirft er das Paket weg und meldet sich zurück. So erfährt man Station für Station, wer auf dem Weg liegt und wie lange jede Etappe dauert. Fachleute finden damit heraus, wo eine Verbindung hängt.',
+      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie ein Brief über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete los, die nur 1 Station weit kommen dürfen, dann 2, dann 3. Diese Zahl heißt Lebensdauer (TTL). Jeder Router zieht davon eins ab. Ist sie null, wirft er das Paket weg und meldet sich zurück. So erfährt man Station für Station, wer auf dem Weg liegt und wie lange jede Etappe dauert. Fachleute finden damit heraus, wo eine Verbindung hängt.',
     },
     {
       id: 'nslookup',

@@ -59,7 +59,7 @@ export const dateienOrdner: EncyclopediaArticle = {
       id: 'versteckte-dateien',
       title: 'Versteckte Dateien',
       keywords: ['versteckt', 'versteckte Dateien', 'Punkt-Dateien', 'unsichtbare Dateien'],
-      text: 'Manche Dateien zeigt der Computer nicht von selbst an. Unter Linux und macOS sind das Dateien, deren Name mit einem Punkt beginnt. Windows merkt es sich stattdessen als Eigenschaft der Datei. Meist stecken darin harmlose Einstellungen von Programmen. So ändert niemand aus Versehen etwas daran. Versteckt heißt aber nicht geschützt: Wer die Anzeige umstellt, sieht sie sofort. Auch Schadprogramme legen sich manchmal so ab, weil kaum jemand hinschaut.',
+      text: 'Manche Dateien zeigt der Computer nicht von selbst an. Unter Linux und macOS sind das Dateien, deren Name mit einem Punkt beginnt. Windows speichert stattdessen ein Merkmal „versteckt“ an der Datei. Meist stecken darin harmlose Einstellungen von Programmen. So ändert niemand aus Versehen etwas daran. Versteckt heißt aber nicht geschützt: Wer die Anzeige umstellt, sieht sie sofort. Auch Schadprogramme legen sich manchmal so ab, weil kaum jemand hinschaut.',
     },
   ],
 };

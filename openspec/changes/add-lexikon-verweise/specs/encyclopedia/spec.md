@@ -69,7 +69,7 @@ Das Lexikon SHALL mindestens diese 16 Begriffe enthalten: Ping, Traceroute, Name
 - **THEN** sind alle 16 Begriffe vorhanden, jeder mit 50 bis 100 Wörtern
 
 ### Requirement: Rechtsrahmen bei Werkzeug-Begriffen
-Die Begriffe „Portscan“, „Router-Verwaltung“ und „Ping“ SHALL sagen, dass man sie nur bei eigenen Geräten oder mit Auftrag einsetzt. „Portscan“ MUST auf § 202a und § 202c StGB verweisen. „Ping“ MUST sagen, dass viele Anfragen auf einmal ein Gerät stören können. Kein Begriff MUST Aufrufe oder Optionen echter Werkzeuge zeigen oder ein echtes Ziel nennen.
+Die Begriffe „Portscan“, „Router-Verwaltung“ und „Ping“ SHALL sagen, dass man sie nur bei eigenen Geräten oder mit Auftrag einsetzt. „Portscan“ MUST auf § 202a und § 202c StGB verweisen. „Ping“ MUST sagen, dass viele Anfragen auf einmal ein Gerät stören können. Kein Begriff MUST Aufrufe oder Optionen von Angriffs- oder Scan-Werkzeugen (Liste `BLOCKED_COMMANDS`) zeigen oder ein Ziel außerhalb reservierter Adressen nennen.
 
 #### Scenario: Portscan mit Rechtshinweis
 - **WHEN** die Spieler:in den Begriff „Portscan“ liest

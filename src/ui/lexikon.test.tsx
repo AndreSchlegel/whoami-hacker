@@ -192,6 +192,17 @@ describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', ()
     expect(screen.getByLabelText('Im Lexikon suchen')).toHaveFocus();
   });
 
+  it('Review K3: Symbol bei offenem Lexikon holt es nur nach vorn, der gelesene Artikel bleibt', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    const icon = () => within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' });
+    await user.click(icon());
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    await user.click(within(win).getAllByRole('button')[1]);
+    const heading = within(win).getByRole('heading', { level: 3 }).textContent;
+    await user.click(icon());
+    expect(within(screen.getByRole('region', { name: 'Lexikon' })).getByRole('heading', { level: 3 }).textContent).toBe(heading);
+  });
+
   it('Netzwerkkarte: „Scannen nachschlagen“ in Karte und Liste gleichwertig', async () => {
     const { M3_STEPS, directM3, term3 } = await import('../test/m3');
     const s = term3(M3_STEPS.where(M3_STEPS.accept(directM3({ effects: false }))), 'router geraete');

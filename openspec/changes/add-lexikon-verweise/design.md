@@ -10,7 +10,7 @@ Zur Motivation siehe `proposal.md`, Abschnitt „Why“. Der Stand auf `main` (S
 - **Im Spiel:** Die Handbuch-App hat die Reiter „Handbuch“ und „Lexikon“. Handbuch-Einträge mit `encyclopedia` zeigen „Mehr dazu im Lexikon“ und wechseln dazu den Reiter. Ein eigenes Desktop-Symbol gibt es nicht (Entscheidung vom 2026-12-12).
 - **Spieltexte** sind Strings. `useT()` löst `TextDef` nach Stil auf und füllt Platzhalter, die Komponenten rendern den String als Kindknoten. Es gibt kein `dangerouslySetInnerHTML`.
 - **Fenster** sind React-Zustand in `Desktop.tsx` (`wins`) und werden nicht gespeichert. `state.apps` wird gespeichert.
-- **Lesebudgets:** Die Content-Tests zählen Wörter der Pflichttexte im Stil admin. Mission 4 liegt bei 895 von 900 Wörtern.
+- **Lesebudgets:** Die Content-Tests zählen Wörter der Pflichttexte im Stil admin. Mission 4 liegt bei 899 von 900 Wörtern.
 
 ## Goals / Non-Goals
 
@@ -185,7 +185,7 @@ Jeder Reiter im Kryptolabor („Caesar-Rad“ → `caesar`, „Häufigkeit“ �
   - (c) Jedes Ziel löst auf.
   - (d) Regeln aus D2.
   - (e) Freischaltung: Beim Durchspielen (`playM2`/`playM3`/`playM4`, Prolog/M1-Helfer) ist an jeder neuen Nachricht und Mail das `gate` jedes Verweises bereits in `state.handbook`.
-  - (f) Lesebudgets: Sie werden mit `plainText` gezählt und sind gleich wie vor dem Change (M2/M3/M4 mit festem Erwartungswert aus dem Stand vor der Umsetzung, M4 = 895).
+  - (f) Lesebudgets: Sie werden mit `plainText` gezählt und sind gleich wie vor dem Change (M2/M3/M4 mit festem Erwartungswert aus dem Stand vor der Umsetzung, M4 = 899).
 
 ### D11 Fragen an Nyx (nach `add-orientierung-und-hinweise`)
 
@@ -249,7 +249,7 @@ Nach dem Merge beider Changes:
 - [Verweise im Chat verwechselt mit Phishing-Links] → eigene Optik mit 📖 und Button statt Link, nie im Postfach der Kiste, Nyx-Satz im Handbuch „Spiel-Verweise öffnen nur das Lexikon“ (in Task 4.x prüfen, ob das ohne Budgetwirkung geht, sonst weglassen).
 - [Desktop-Symbol widerspricht der Entscheidung vom 2026-12-12] → mit F2 (A) am 2026-12-13 ausdrücklich aufgehoben. ENTSCHEIDUNGEN.md wird bei der Umsetzung nachgetragen (Task 7.2).
 - [Begriffe ohne Spielbefehle wirken für Kinder abstrakt] → Der Terminal-Befehl `lexikon <befehl>` und die 📖-Knöpfe bauen die Brücke. Die Begriffe nennen die echten Fachwörter (Ping, Traceroute, Portscan, Pipe).
-- [Lesebudget M4 bei 895/900] → Verweise fügen keine Wörter hinzu (Linktext = vorhandenes Wort). Knöpfe haben keinen sichtbaren Text. Ein Test schreibt die Werte fest.
+- [Lesebudget M4 bei 899/900] → Verweise fügen keine Wörter hinzu (Linktext = vorhandenes Wort). Knöpfe haben keinen sichtbaren Text. Ein Test schreibt die Werte fest.
 - [Der Anmelde-Change ändert die Artikel-ID oder bringt keinen Artikel] → `COMMAND_TERMS` für `verbinde`/`trennen` nur, wenn der Artikel existiert. Test (c) schlägt sonst fehl, die Task nennt den Fall.
 - [Fokus-Rückgabe zu einem Element, das inzwischen weg ist (Chat neu gerendert)] → Rückfall auf die Desktop-Fokuslogik, getestet.
 
