@@ -149,7 +149,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 }
 .game:focus, .start:focus, .setup:focus, .window:focus, .hint-panel:focus, .modal:focus, #root:focus { outline: none; }
 /* Nach dem Skip-Link-Sprung ist der Fokus sichtbar (Tastatur), bei Maus/Programmfokus nicht. */
-.game:focus-visible, .window:focus-visible, .phone-screen:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
+/* Der Spielbereich bekommt den Fokus auch beim Szenenwechsel (App.tsx); sichtbar wird er nur nach dem Skip-Link (K-B1). */
+.game.skip-target:focus-visible, .window:focus-visible, .phone-screen:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
 .settings-btn { position: fixed; top: 0.6rem; right: 0.8rem; z-index: 900; font-size: 1.4rem; background: var(--c-panel); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 50%; width: 2.6rem; height: 2.6rem; cursor: pointer; }
 .tip { position: fixed; top: 0.6rem; left: 50%; transform: translateX(-50%); z-index: 800; display: flex; gap: 0.75rem; align-items: center; background: var(--c-panel2); border: 1px solid var(--c-warn); border-radius: var(--radius); padding: 0.5rem 0.9rem; max-width: 36rem; }
 .scene-phone .tip { left: 0.8rem; transform: none; flex-direction: column; align-items: flex-start; max-width: 17rem; }
