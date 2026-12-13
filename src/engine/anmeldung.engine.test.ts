@@ -6,10 +6,24 @@ import { BEATS } from '../content/de/story';
 import { ACCESS, accessById } from '../content/de/zugaenge';
 import { HOSTS } from '../content/de/agpc';
 import { renderTermLine } from '../logic/terminal';
-import { SAVE_V10_M1_ENDE, SAVE_V10_M1_WERKSTATT, SAVE_V10_M2_MITTE, SAVE_V10_M3_ENDE, SAVE_V10_M3_MITTE, SAVE_V10_M4_MITTE } from './fixtures/saveV10';
+import {
+  SAVE_V10_M1_BERICHT,
+  SAVE_V10_M1_ENDE,
+  SAVE_V10_M1_WERKSTATT,
+  SAVE_V10_M2_ENDE,
+  SAVE_V10_M2_MITTE,
+  SAVE_V10_M2_POST,
+  SAVE_V10_M3_ENDE,
+  SAVE_V10_M3_MITTE,
+  SAVE_V10_M3_POST,
+  SAVE_V10_M4_DIREKT,
+  SAVE_V10_M4_ENDE,
+  SAVE_V10_M4_MITTE,
+  SAVE_V10_M4_POST,
+} from './fixtures/saveV10';
 import { SAVE_V1 } from './fixtures/saveV1';
 import { SAVE_VERSION, type Beat, type GameState } from './types';
-import { directM2, M2_STEPS, playM2 } from '../test/m2';
+import { directM2, M2_STEPS, playM2, term as term2 } from '../test/m2';
 import { directM3, M3_STEPS, playM3 } from '../test/m3';
 import { directM4, M4_STEPS, playM4 } from '../test/m4';
 import { loginWith, logout } from '../test/login';
@@ -145,56 +159,72 @@ describe('2.6/2.7 Spielstand v11: Validierung und Migration', () => {
     await expect(importCode(await encodeCode(none as Record<string, unknown>), T)).rejects.toThrow();
   });
 
-  it('Mission 2 mitten im Auftrag: Sitzung bleibt, Zugang aktiv, login.learned', () => {
-    const s = restoreState(structuredClone(SAVE_V10_M2_MITTE), T, BEATS);
+  const load = (raw: unknown) => restoreState(structuredClone(raw) as Record<string, unknown>, T, BEATS);
+  const ids = (s: GameState) => s.access.map((a) => `${a.id}:${a.active ? 'aktiv' : 'beendet'}`);
+
+  it.each([
+    ['m8-workshop', SAVE_V10_M1_WERKSTATT, [], null],
+    ['m10-report', SAVE_V10_M1_BERICHT, [], null],
+    ['m13-spark', SAVE_V10_M1_ENDE, [], null],
+    ['m2-post (vor dem Auftrag)', SAVE_V10_M2_POST, [], null],
+    ['mitten in Mission 2 (Direkteinstieg)', SAVE_V10_M2_MITTE, ['m2-ag-pc:aktiv'], 'ag-pc'],
+    ['m2-glow (Rang-Beat)', SAVE_V10_M2_ENDE, ['m2-ag-pc:beendet'], null],
+    ['m3-post', SAVE_V10_M3_POST, ['m2-ag-pc:beendet'], null],
+    ['mitten in Mission 3 (Direkteinstieg)', SAVE_V10_M3_MITTE, ['m3-kiste-netz:aktiv'], 'kiste-pc'],
+    ['m3-flare (Rang-Beat)', SAVE_V10_M3_ENDE, ['m2-ag-pc:beendet', 'm3-kiste-netz:beendet'], null],
+    ['m4-post', SAVE_V10_M4_POST, ['m2-ag-pc:beendet', 'm3-kiste-netz:beendet'], null],
+    ['mitten in Mission 4', SAVE_V10_M4_MITTE, ['m2-ag-pc:beendet', 'm3-kiste-netz:beendet', 'm4-kiste-ag:aktiv'], 'kiste-pc'],
+    ['mitten in Mission 4 (Direkteinstieg)', SAVE_V10_M4_DIREKT, ['m4-kiste-ag:aktiv'], 'kiste-pc'],
+    ['m4-neon (Rang-Beat)', SAVE_V10_M4_ENDE, ['m2-ag-pc:beendet', 'm3-kiste-netz:beendet', 'm4-kiste-ag:beendet'], null],
+  ] as const)('%s: Zugänge und Sitzung nach der Beat-ID', (_n, raw, access, session) => {
+    const s = load(raw);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.remote?.host).toBe('ag-pc');
-    expect(s.access).toEqual([{ id: 'm2-ag-pc', active: true }]);
-    expect(s.devices.map((d) => d.host)).toEqual(['ag-pc']);
-    expect(s.flags).toContain('login.learned');
-    expect(beatId(s)).toBe(SAVE_V10_M2_MITTE.beatId);
+    expect(beatId(s)).toBe(raw.beatId);
+    expect(ids(s)).toEqual(access);
+    expect(s.remote?.host ?? null).toBe(session);
+    expect(s.login).toBeNull();
+    // Wer schon angemeldet war (v10 kannte nur die Verbindung), hat das Anmelden gelernt.
+    expect(s.flags.includes('login.learned')).toBe(access.length > 0);
+    // Der Stand des zuletzt verbundenen Geräts bleibt im Gerätestand.
+    if (raw.remote) expect(s.devices.map((d) => d.host)).toEqual([raw.remote.host]);
+    else expect(s.devices).toEqual([]);
+    // net und crypto bleiben unverändert.
+    expect(s.net).toEqual(raw.net);
   });
 
-  it('Mission 3 mitten im Auftrag: Sitzung und Netz bleiben', () => {
-    const s = restoreState(structuredClone(SAVE_V10_M3_MITTE), T, BEATS);
-    expect(s.remote?.host).toBe('kiste-pc');
-    expect(s.net).toEqual(SAVE_V10_M3_MITTE.net);
-    // Direkteinstieg in Mission 3: kein Zugang aus Mission 2.
-    expect(s.access).toEqual([{ id: 'm3-kiste-netz', active: true }]);
+  it('Mission 1: ab m10-report eingerichteter Passwort-Manager ohne „Neu“, davor nichts', () => {
+    for (const raw of [SAVE_V10_M1_BERICHT, SAVE_V10_M1_ENDE, SAVE_V10_M2_POST, SAVE_V10_M4_ENDE]) {
+      const s = load(raw);
+      expect(s.apps, raw.beatId).toContain('pwmanager');
+      expect(s.newApps).not.toContain('pwmanager');
+      expect(s.handbook).toContain('passwort-manager');
+      expect(s.newHandbook).not.toContain('passwort-manager');
+      expect(s.flags).toContain('pwmanager.setup');
+    }
+    const ws = load(SAVE_V10_M1_WERKSTATT);
+    expect(ws.apps).not.toContain('pwmanager');
+    expect(ws.handbook).not.toContain('passwort-manager');
+    expect(ws.flags).not.toContain('pwmanager.setup');
+    // Weiter aus der Werkstatt: Der neue Schritt kommt danach, mit „Neu“.
+    const next = reducer(reducer(ws, { type: 'emit', event: 'workshop.passphrase', now: T }), { type: 'emit', event: 'x', now: T });
+    expect(beatId(next)).toBe('m9-pwmanager');
+    expect(next.newApps).toContain('pwmanager');
   });
 
-  it('Mission 3 am Ende (Rang-Beat): abgemeldet, Zugang beendet, repariertes Netz bleibt', () => {
-    const s = restoreState(structuredClone(SAVE_V10_M3_ENDE), T, BEATS);
-    expect(s.remote).toBeNull();
-    expect(s.access).toEqual([{ id: 'm3-kiste-netz', active: false }]);
-    expect(s.net?.dns).toBe('isp-dns');
+  it('Mitten in Mission 2 geht es nach dem Laden ohne neue Anmeldung weiter', () => {
+    const s = term2(load(SAVE_V10_M2_MITTE), 'ls -a');
+    expect(s.terminal.lines.some((l) => l.key === 'login.needed')).toBe(false);
+  });
+
+  it('Mission 3 am Ende: weiter in Mission 4 mit neuem Zugang, das reparierte Netz bleibt, kiste.example erreichbar', () => {
+    const s = load(SAVE_V10_M3_ENDE);
     expect(s.overlay).toBe('mission-3-end');
-    // Weiter in Mission 4: Anmeldung mit neuem Zugang, das Netz bleibt repariert.
     let m4 = reducer(s, { type: 'closeOverlay', now: T });
     expect(beatId(m4)).toBe('m4-post');
     expect(m4.remote).toBeNull();
     m4 = M4_STEPS.accept(m4);
+    expect(m4.remote?.host).toBe('kiste-pc');
     expect(m4.net?.dns).toBe('isp-dns');
-  });
-
-  it('Mission 4 mitten im Auftrag: nur der Zugang aus Mission 4', () => {
-    const s = restoreState(structuredClone(SAVE_V10_M4_MITTE), T, BEATS);
-    expect(s.access).toEqual([{ id: 'm4-kiste-ag', active: true }]);
-    expect(s.remote?.host).toBe('kiste-pc');
-  });
-
-  it('Mission 1: nach der Werkstatt eingerichteter Passwort-Manager ohne „Neu“, davor nichts', () => {
-    const end = restoreState(structuredClone(SAVE_V10_M1_ENDE), T, BEATS);
-    expect(end.apps).toContain('pwmanager');
-    expect(end.newApps).not.toContain('pwmanager');
-    expect(end.handbook).toContain('passwort-manager');
-    expect(end.newHandbook).not.toContain('passwort-manager');
-    expect(end.flags).toContain('pwmanager.setup');
-    expect(end.access).toEqual([]);
-    const ws = restoreState(structuredClone(SAVE_V10_M1_WERKSTATT), T, BEATS);
-    expect(ws.apps).not.toContain('pwmanager');
-    expect(ws.flags).not.toContain('pwmanager.setup');
-    expect(beatId(ws)).toBe('m8-workshop');
   });
 
   it('Kette v1 → v11 ohne Fehler', () => {
