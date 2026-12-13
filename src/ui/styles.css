@@ -583,14 +583,16 @@ a.btn { display: inline-block; text-decoration: none; }
 .netzkarte { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .map-tabs { display: flex; gap: 0.4rem; }
 .map-canvas { position: relative; width: 100%; aspect-ratio: 10 / 11; min-height: 34rem; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: 0.4rem; overflow: hidden; }
-.map-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Fester Rand oben und unten, damit mehrzeilige Knoten am Ausschnittrand nicht angeschnitten werden (mapBand.ts). */
+.map-canvas { --map-pad: 1.6rem; }
+.map-lines { position: absolute; inset: var(--map-pad) 0; width: 100%; height: calc(100% - 2 * var(--map-pad)); }
 .map-line { stroke: var(--c-border); stroke-width: 2; }
 .map-line.guest { stroke: var(--c-muted); }
 .map-line.down { stroke: var(--c-danger); stroke-dasharray: 6 5; }
 .map-line.broken { stroke: var(--c-warn); stroke-dasharray: 2 4; }
 .map-line.glow { stroke: var(--c-lime); stroke-width: 3; animation: map-path 1.2s ease-in-out 3; }
 @keyframes map-path { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-.map-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.map-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: var(--map-pad) 0; }
 .map-nodes li { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 30%; }
 /* Spaltenabstand 33 % > Knotenbreite 30 %: Spalten überlappen nie, und bei x = 17/83 bleibt jeder Knoten in der Fläche. */
 .map-node { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; max-width: 100%; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }

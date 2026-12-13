@@ -7,6 +7,7 @@ import { ui } from '../../logic/text';
 import { useT } from '../useT';
 import { HOSTS } from '../../content/de/agpc';
 import { deviceById, dnsWorks, isDnsServer, visibleDevices } from '../../logic/net';
+import { mapBand } from './mapBand';
 import type { DeviceDef, GameState, NetDef, NetState, TermLine } from '../../engine/types';
 import { useId } from 'react';
 import type { UiKey } from '../../content/de/ui';
@@ -41,21 +42,6 @@ function statusKey(d: DeviceDef, net: NetState): UiKey {
 const pathOk = (def: NetDef, net: NetState) => dnsWorks(def, net.dns);
 
 /** Nachbarn entlang der Verbindungen: Eltern, Kinder und Geschwister (für die Pfeiltasten). */
-/**
- * Senkrechter Ausschnitt der Karte (Befund Selbsttest): Die Fläche ist nur so hoch wie der Bereich, in dem
- * sichtbare Geräte liegen, plus Rand. So steht das eigene Gerät gleich im Blick, und gescrollt wird erst,
- * wenn viele Geräte bekannt sind. Pixel je Prozentpunkt bleiben gleich, damit der Mindestabstand der
- * Knoten (mission3.content.test.ts: ≥ 9 % übereinander) weiter trägt.
- */
-export function mapBand(shown: Array<Pick<DeviceDef, 'pos'>>): { top: number; span: number } {
-  const PAD = 8;
-  if (!shown.length) return { top: 0, span: 100 };
-  const ys = shown.map((d) => d.pos.y);
-  const top = Math.max(0, Math.min(...ys) - PAD);
-  const bottom = Math.min(100, Math.max(...ys) + PAD);
-  return { top, span: Math.max(bottom - top, 2 * PAD) };
-}
-
 function neighbours(d: DeviceDef, shown: DeviceDef[]) {
   // Der Router hängt oben am Internet: Pfeil hoch führt zum ersten Internet-Knoten unter ihm.
   const parent = shown.find((x) => x.id === d.parent) ?? (d.kind === 'router' ? shown.find((x) => x.kind === 'internet' && x.parent === d.id) : undefined);
@@ -251,7 +237,7 @@ export function NetzkarteApp() {
           <p className="muted small">{ui('map.keys')}</p>
           <div
             className="map-canvas"
-            style={{ aspectRatio: `10 / ${((11 * band.span) / 100).toFixed(3)}`, minHeight: `max(9rem, ${((34 * band.span) / 100).toFixed(2)}rem)` }}
+            style={{ aspectRatio: `10 / ${((11 * band.span) / 100).toFixed(3)}`, minHeight: `max(9rem, calc(3.2rem + ${((34 * band.span) / 100).toFixed(2)}rem))` }}
           >
             <svg className="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               {shown.map((d) => {
