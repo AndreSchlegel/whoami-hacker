@@ -12,15 +12,16 @@ import { ui } from '../logic/text';
 import { Browser } from './apps/Browser';
 import { useT } from './useT';
 import { Modal } from './Modal';
+import { AppIcon } from './AppIcon';
 import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 
 type PhoneView = { app: 'home' } | { app: 'messages' } | { app: 'phoneBrowser'; page: PageId } | { app: 'neon'; conv?: ConvId };
 
 const PHONE_APPS = [
-  { id: 'messages', label: ui('phone.app.messages'), icon: '💬' },
-  { id: 'phoneBrowser', label: ui('phone.app.phoneBrowser'), icon: '🌐' },
-  { id: 'neon', label: ui('phone.app.neon'), icon: '◆' },
-] as const satisfies ReadonlyArray<{ id: AppId; label: string; icon: string }>;
+  { id: 'messages', label: ui('phone.app.messages') },
+  { id: 'phoneBrowser', label: ui('phone.app.phoneBrowser') },
+  { id: 'neon', label: ui('phone.app.neon') },
+] as const satisfies ReadonlyArray<{ id: AppId; label: string }>;
 
 export function Phone() {
   const { state, act } = useGame();
@@ -123,7 +124,7 @@ export function Phone() {
                   onClick={() => open(a.id)}
                 >
                   <span className="icon" aria-hidden="true">
-                    {a.icon}
+                    <AppIcon app={a.id} size="tile" />
                   </span>
                   {a.label}
                   {state.newApps.includes(a.id) && <span className="badge">{ui('common.new')}</span>}

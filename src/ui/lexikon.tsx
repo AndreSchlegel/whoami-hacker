@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type MouseEvent } from 'react';
 import { useGame } from '../engine/GameContext';
 import { isTargetUnlocked, parseLexLinks, type LexPart } from '../logic/lexikon';
 import { ui } from '../logic/text';
+import { AppIcon } from './AppIcon';
 import { Encyclopedia } from './encyclopedia/Encyclopedia';
 
 /**
@@ -31,7 +32,7 @@ export interface LexikonNav {
 }
 
 /**
- * Verweis im Spieltext (design.md D9): ein Knopf mit dem Linktext, gepunktet unterstrichen, 📖 nur zur Zierde. Der
+ * Verweis im Spieltext (design.md D9): ein Knopf mit dem Linktext, gepunktet unterstrichen, das Lexikon-Symbol nur zur Zierde. Der
  * zugängliche Name lautet „{Linktext}, im Lexikon nachschlagen“. Enter und Leertaste öffnen wie bei jedem Knopf.
  */
 export function LexLink({ target, label }: { target: string; label: string }) {
@@ -41,7 +42,7 @@ export function LexLink({ target, label }: { target: string; label: string }) {
     <button type="button" className="lex-link" aria-label={ui('lex.linkAria', { label })} onClick={(e: MouseEvent<HTMLButtonElement>) => lex.open(target, e.currentTarget)}>
       {label}
       <span className="lex-mark" aria-hidden="true">
-        📖
+        <AppIcon app="lexikon" plain />
       </span>
     </button>
   );
@@ -74,7 +75,7 @@ export function LexButton({ target, label }: { target: string; label: string }) 
   const name = ui('lex.buttonAria', { label });
   return (
     <button type="button" className="btn small lex-btn" aria-label={name} title={name} onClick={(e) => lex.open(target, e.currentTarget)}>
-      <span aria-hidden="true">📖</span>
+      <AppIcon app="lexikon" />
     </button>
   );
 }

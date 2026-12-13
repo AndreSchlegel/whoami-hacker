@@ -11,6 +11,8 @@ import { MailApp } from './apps/Mail';
 import { PinnwandApp } from './apps/Pinnwand';
 import { WerkstattApp } from './apps/Werkstatt';
 import { desktopStart, missionStart, phoneStart } from '../test/states';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readFileSync } from 'node:fs';
 
 const mocks = vi.hoisted(() => ({ rejected: false, dismiss: vi.fn() }));
 vi.mock('../engine/GameContext', async (orig) => {
@@ -34,6 +36,29 @@ describe('Tastatur-Hilfen', () => {
     expect(document.activeElement).toBe(skip);
     await user.keyboard('{Enter}');
     expect(document.activeElement?.classList.contains('window')).toBe(true);
+  });
+
+  it('Browser K-B1: Programmfokus nach dem Szenenwechsel ohne Rahmen, nach dem Skip-Link mit Rahmen', async () => {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={desktopStart()}>
+        <App />
+      </GameProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /Weiterspielen/ }));
+    const game = document.querySelector<HTMLElement>('main.game')!;
+    expect(document.activeElement).toBe(game);
+    expect(game).not.toHaveClass('skip-target');
+    game.blur();
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(document.activeElement).toBe(game);
+    expect(game).toHaveClass('skip-target');
+    game.blur();
+    expect(game).not.toHaveClass('skip-target');
+    const css: string = readFileSync('src/ui/styles.css', 'utf8');
+    expect(css).toMatch(/\.game\.skip-target:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--c-warn\)/);
+    expect(css).not.toMatch(/(^|[\s,])\.game:focus-visible/m);
   });
 
   it('Handy: Die Benachrichtigung hat nach dem Start den Fokus, ein Enter öffnet sie', async () => {

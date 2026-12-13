@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import type { PageId } from '../../engine/types';
 import { Clue } from '../Clue';
+import { AppIcon } from '../AppIcon';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
 import { HIDDEN_WORD, PAGE_URLS, TEAM } from '../../content/de/world';
@@ -65,7 +66,9 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
   return (
     <article className="site neon-site">
       <header className="site-header">
-        <span className="logo">◆ NEON</span>
+        <span className="logo">
+          <AppIcon app="neon" plain /> NEON
+        </span>
         <button className="link-btn" onClick={() => navigate('neon-team')}>
           {ui('site.team')}
         </button>
@@ -114,7 +117,7 @@ function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
     <article className="site neon-site">
       <header className="site-header">
         <button className="link-btn logo" onClick={() => navigate('neon-home')}>
-          ◆ NEON
+          <AppIcon app="neon" plain /> NEON
         </button>
         <span>{ui('site.team')}</span>
       </header>

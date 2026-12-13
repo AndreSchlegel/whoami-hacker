@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useGame } from '../engine/GameContext';
 import { ui } from '../logic/text';
+import { AppIcon } from './AppIcon';
 
 /** Sammelbare Textstelle: Klick oder Enter legt den Hinweis auf die Pinnwand. */
 export function Clue({ id, children }: { id: string; children: ReactNode }) {
@@ -15,7 +16,12 @@ export function Clue({ id, children }: { id: string; children: ReactNode }) {
       onClick={() => act({ type: 'collectClue', id })}
     >
       {children}
-      {collected && <span aria-hidden="true"> 📌</span>}
+      {collected && (
+        <>
+          {' '}
+          <AppIcon app="pinnwand" plain />
+        </>
+      )}
     </button>
   );
 }

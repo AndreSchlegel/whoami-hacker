@@ -29,6 +29,9 @@ function SkipLink() {
       document.getElementById('spiel');
     if (!target) return;
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    // Sichtbarer Rahmen am Spielbereich nur nach dem Sprung, nicht beim Programmfokus nach einem Szenenwechsel (Browser K-B1).
+    target.classList.add('skip-target');
+    target.addEventListener('blur', () => target.classList.remove('skip-target'), { once: true });
     target.focus();
   };
   return (

@@ -152,7 +152,7 @@ export const UI = {
   'hint.btn.solution': 'Lösung zeigen',
   'hint.btn.first': 'Tipp zeigen',
   'hint.btn.next': 'Nächster Tipp',
-  'hint.button': '💡 Hilfe',
+  'hint.button': 'Hilfe',
 
   // ── Handy ──
   'phone.label': 'Smartphone',
@@ -340,7 +340,7 @@ export const UI = {
   'enc.dialog.text': 'Dein Spielstand bleibt hier. Schau immer auf die Adresse, bevor du eine Seite öffnest.',
   'enc.dialog.open': 'Seite öffnen',
   'enc.adultsNote':
-    'Über den Knopf „Lexikon“ auf dem Startbildschirm finden Sie kindgerechte Artikel zu allen Themen des Spiels, auch ohne Spielstand. Links führen nur zu geprüften Seiten wie Klexikon, Internet-ABC, BSI oder Wikipedia und öffnen sich erst nach einem Hinweis in einem neuen Tab. Im Spiel führen markierte Begriffe (📖) direkt ins Lexikon, auch über die Befehle „lexikon“ und „man“ im Terminal. Diese Verweise öffnen nie eine Seite außerhalb des Spiels.',
+    'Über den Knopf „Lexikon“ auf dem Startbildschirm finden Sie kindgerechte Artikel zu allen Themen des Spiels, auch ohne Spielstand. Links führen nur zu geprüften Seiten wie Klexikon, Internet-ABC, BSI oder Wikipedia und öffnen sich erst nach einem Hinweis in einem neuen Tab. Im Spiel führen markierte Begriffe (gepunktet unterstrichen, mit kleinem Buch-Symbol) direkt ins Lexikon, auch über die Befehle „lexikon“ und „man“ im Terminal. Diese Verweise öffnen nie eine Seite außerhalb des Spiels.',
   'mail.inbox': 'Posteingang',
   'mail.from': 'Von: {from}',
 

@@ -1,5 +1,6 @@
 import type { PlayerAvatarId } from '../engine/types';
 import type { FigureAvatar } from '../content/de/people';
+import { Svg } from './AppIcon';
 
 /**
  * Kleine Inline-SVG-Avatare (chat-presentation, design.md D19): Symbole oder Initialen, keine Gesichter, keine
@@ -23,7 +24,7 @@ const SHAPES: Record<string, string> = {
 export function Avatar({ avatar, initial, colorVar }: { avatar: FigureAvatar | PlayerAvatarId; initial?: string; colorVar: string }) {
   const letters = typeof avatar === 'object' ? avatar.initials : avatar === 'initial' ? (initial ?? '?').slice(0, 1).toUpperCase() : null;
   return (
-    <svg className="avatar" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style={{ color: `var(${colorVar})` }}>
+    <Svg className="avatar" style={{ color: `var(${colorVar})` }}>
       {letters !== null ? (
         <>
           <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -34,6 +35,6 @@ export function Avatar({ avatar, initial, colorVar }: { avatar: FigureAvatar | P
       ) : (
         <path d={SHAPES[avatar as string]} fill="currentColor" fillRule="evenodd" />
       )}
-    </svg>
+    </Svg>
   );
 }

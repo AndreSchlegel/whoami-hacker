@@ -12,6 +12,8 @@ Stand auf `main` (Spielstand v9):
 - **CSP** (`vite.config.ts:12-25`): `default-src 'none'`, `img-src 'self'`, `font-src 'self'`, `style-src 'self'`. Inline-SVG im React-DOM braucht keine Quelle und fällt unter keine dieser Regeln.
 - **Abhängigkeiten:** zur Laufzeit nur `react` und `react-dom`.
 
+**Stand bei Umsetzung (2026-12-13):** Orientierung, Anmeldung und Lexikon-Verweise sind gemergt und archiviert. `pwmanager` und `lexikon` stehen in `AppId`, `bericht` nicht (F7). Es gibt `--c-remote`, `--c-p-*`/`--c-me-*`, die Vorrang-Regel und eine Taskleiste mit Symbol-Modus bei Platzmangel und Überlaufknopf „+N“ (`TaskbarWindows.tsx`, `taskbarFit.ts`). `AppIcon` liefert bis zu diesem Change Emoji. Damit gilt: `IconName = AppId` (kein Doppelname), beide vorbereiteten Symbole werden sofort genutzt, und D6 „reine Symbolleiste gibt es nicht“ ist durch den Symbol-Modus ersetzt (siehe D6).
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -137,10 +139,20 @@ Der Orientierungs-Change legt die Schnittstelle fest: `AppIcon({ app: AppId })` 
 ### D6 Fenstertitel, Taskleiste und Badges
 
 - **Titel:** `<header class="window-title"><AppIcon name={app} size="inline"/><h2 …>{title}</h2> … </header>`. Das Symbol steht außerhalb von `<h2>`, damit `aria-labelledby` des Fensters nur den Titel liefert. Der Name des Schließen-Knopfs bleibt „{title} schließen“.
-- **Taskleiste:** Im Knopf (`.taskbar-item` nach dem Orientierungs-Change) steht das Symbol vor dem Text. Der zugängliche Name bleibt der App-Name, auch für `getByRole('button', { name: 'Terminal' })`. Text bleibt immer sichtbar, eine reine Symbolleiste gibt es nicht, weil 10-Jährige Symbole noch nicht kennen. Bei Platzmangel gilt der Bereich, der nach Orientierungs-D10 horizontal scrollt.
+- **Taskleiste:** Im Knopf (`.taskbar-item` nach dem Orientierungs-Change) steht das Symbol vor dem Text. Der zugängliche Name bleibt der App-Name, auch für `getByRole('button', { name: 'Terminal' })`. Text bleibt sichtbar, solange er passt. Bei Platzmangel zeigt die Taskleiste seit `add-lexikon-verweise` nur die Symbole (Name als `aria-label`/`title`) und danach „+N“ mit einer Liste. Die Linien-Symbole in Gruppenfarbe machen diesen Modus erst gut erkennbar; die Liste zeigt Symbol und Namen.
 - **Fern-Fenster (`.window.remote`):** Das Symbol behält die Farbe seiner Gruppe. Den Unterschied zeigen der doppelte Rahmen, der Titel in `--c-remote` und der Zusatz „– auf ag-pc“. Das Symbol nimmt also nicht die Akzentfarbe an.
 - **Badges:** „Neu“ und die Zahl-Pille bleiben, wo sie sind (Kachel bzw. Beschriftung), und überdecken das Symbol nicht. Zugängliche Namen („Mail, neu, 2 ungelesen“) ändern sich nicht.
 - **Smartphone:** dieselbe Komponente. Die abgerundete Kachel bleibt als vertraute Handy-Form, darin steht das Linien-Symbol. *Begründung:* Der Prolog ist der erste Kontakt mit NEON. Dieselbe Symbolsprache auf beiden Geräten zeigt, dass der Browser auf dem Smartphone und auf dem Notebook dasselbe Werkzeug ist. Die Raute verbindet die NEON-App am Smartphone mit dem NEON-Chat auf dem Desktop.
+
+### D6a Übrige Zeichen nach der Suche (Task 3.6)
+
+- **Durch Symbole ersetzt:** Verweis-Marke 📖 im Spieltext und der Lexikon-Knopf in Kryptolabor/Netzwerkkarte zeigen das Lexikon-Symbol (im Text als `plain`: Textfarbe, ohne Schein; der Knopf mit Gruppenfarbe). Die Marke 📌 an gesammelten Hinweisen zeigt das Pinnwand-Symbol (`plain`).
+- **NEON-Website-Logo** (`pages.tsx`, Startseite und Team-Seite): zeigt das Raute-Symbol der App NEON (`plain`) statt „◆“, weil es für NEON steht und je nach System anders aussah (Review S6).
+- **Bewusst Text geblieben**, weil sie für keine App stehen (Inhalts- oder Bedienzeichen):
+  - „💡“ vor Tipp-Texten (`Feedback.tsx`, `check.tipYes`/`check.tipNo` in `ui.ts`), „💬“ vor der Rückmeldung von Nyx im Bericht (`mail/ReportCompose.tsx`), 💻 in Nyx' Nachricht `nyx.laptop` (Story-Text).
+  - Inhaltszeichen in den Apps: „▣ Die Kiste“ (Logo der fiktiven Website, keine App), 🔗 (Link im Chat), 📎 und 🔒 (Anhang, verschlüsselte Mail), 📄/📁/🔒 in der Dateien-App, 🔒 in Netzwerkkarte und Browser-Adresszeile.
+  - Bedienzeichen: 📶 🔋 (Smartphone-Statuszeile), ⚙ (Einstellungen), ◎/▾/▴ (Aufgabe), ✕, ✔, ✦ (Rang-Overlay), ⚠ und „…“ beim Verbinden.
+  - Der Test `neon.ui.test.tsx` „3.6“ scannt `src/ui/**/*.tsx` und `ui.ts` auf frühere App-Zeichen und führt die Ausnahmen als Liste.
 
 ### D7 Notebook-Rahmen mit Außenabstand (Empfehlung Frage N4)
 

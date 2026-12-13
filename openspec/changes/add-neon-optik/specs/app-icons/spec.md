@@ -1,18 +1,22 @@
 ## ADDED Requirements
 
 ### Requirement: Ein Symbol für jede App
-Das Spiel SHALL für jede App auf Smartphone und Desktop ein eigenes Symbol aus einem einheitlichen Symbolsatz zeigen: schlichte Linienzeichnungen in gleicher Strichstärke, auf jedem Betriebssystem gleich dargestellt. Emoji oder Schriftzeichen als App-Symbole MUST NOT mehr vorkommen. Kommt eine neue App hinzu, MUST sie ein Symbol aus demselben Satz bekommen, bevor sie freigeschaltet werden kann.
+Das Spiel SHALL für jede App auf Smartphone und Desktop ein eigenes Symbol aus einem einheitlichen Symbolsatz zeigen, auch für Passwort-Manager und Lexikon: schlichte Linienzeichnungen in gleicher Strichstärke, auf jedem Betriebssystem gleich dargestellt. Emoji oder Schriftzeichen als App-Symbole MUST NOT mehr vorkommen. Kommt eine neue App hinzu, MUST sie ein Symbol aus demselben Satz bekommen, bevor sie freigeschaltet werden kann.
 
 #### Scenario: Alle Apps haben ein Symbol
 - **WHEN** der automatische Test für jede App, die das Spiel kennt, das Symbol rendert
 - **THEN** liefert jede App ein Liniensymbol, und kein Symbol besteht aus Emoji oder Schriftzeichen
+
+#### Scenario: Kein Motiv doppelt
+- **WHEN** der automatische Test die Symbole aller Apps vergleicht
+- **THEN** tragen nur Browser auf Smartphone und Notebook dasselbe Motiv, alle anderen Apps ein eigenes
 
 #### Scenario: Gleiche App, gleiches Symbol
 - **WHEN** die Spieler:in den Browser im Prolog auf dem Smartphone und später auf dem Notebook sieht
 - **THEN** tragen beide dasselbe Globus-Symbol
 
 ### Requirement: Symbole an Desktop, Fenstertitel und Taskleiste
-Das Symbol einer App SHALL auf dem Desktop, im Titel ihres Fensters und auf ihrem Fensterknopf in der Taskleiste erscheinen. Der App-Name MUST an allen drei Stellen als Text sichtbar bleiben.
+Das Symbol einer App SHALL auf dem Desktop, im Titel ihres Fensters, auf ihrem Fensterknopf in der Taskleiste und in der Liste des Überlaufknopfs „+N“ erscheinen. Der App-Name MUST an diesen Stellen als Text sichtbar bleiben, außer im Symbol-Modus der Taskleiste.
 
 #### Scenario: Fenster der App zuordnen
 - **WHEN** die Spieler:in Terminal und Dateien öffnet
@@ -25,6 +29,13 @@ Das Symbol einer App SHALL auf dem Desktop, im Titel ihres Fensters und auf ihre
 #### Scenario: Gleich in jedem Spielstil
 - **WHEN** die Spieler:in zwischen user, admin und root wechselt
 - **THEN** bleiben Symbole, Farben und Schein auf Desktop, Fenstertiteln und Taskleiste unverändert
+
+### Requirement: Symbol-Modus der Taskleiste erkennbar
+Zeigen die Fensterknöpfe bei Platzmangel nur ihr Symbol (task-display „Platz in der Taskleiste“), MUST der App-Name zugänglicher Name und Tooltip jedes Knopfs bleiben. Jeder Knopf MUST das Linien-Symbol seiner App in Gruppenfarbe tragen, sodass sich die Fenster an Form und Farbe unterscheiden lassen.
+
+#### Scenario: Viele Fenster bei „Sehr groß“
+- **WHEN** bei 1024 × 768 mit „Sehr groß“ so viele Fenster offen sind, dass die Fensterknöpfe nur noch ihr Symbol zeigen
+- **THEN** trägt jeder Knopf das Symbol seiner App, heißt für Screenreader weiter wie die App, und die Fenster in der Liste „+N“ zeigen Symbol und Namen
 
 ### Requirement: Symbole sind für Screenreader stumm
 Symbole SHALL rein dekorativ sein. Jedes Symbol MUST für Hilfstechnik verborgen und nicht fokussierbar sein. Zugängliche Namen von Desktop-Symbolen, Fenstern, Fensterknöpfen und Schließen-Knöpfen MUST gleich bleiben, also App-Name sowie gegebenenfalls „neu“ bzw. die Zahl ungelesener Nachrichten.

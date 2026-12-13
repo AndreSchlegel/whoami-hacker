@@ -10,6 +10,7 @@ import { Desktop } from './Desktop';
 import { SettingsButton } from './Settings';
 import { DesktopBackground } from './DesktopBackground';
 import { resetSaverLevel, setSaverLevel } from './backgroundStatus';
+import { colors, contrastRatio } from './theme';
 import { atAbschluss, beforeDesktop, desktopStart, missionStart, phoneStart } from '../test/states';
 
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
@@ -139,14 +140,116 @@ describe('Notebook-Layout (Container-Einheiten)', () => {
     expect(screenRule[1]).toMatch(/contain:\s*layout paint/);
   });
 
-  it('Rahmenmaße in px (D2): Rand 10/10/18, Unterseite 14, schmale Variante 4 px ohne Unterseite', () => {
-    expect(css).toMatch(/\.notebook\.framed \.notebook-lid\s*\{[^}]*padding:\s*10px 10px 18px/);
-    expect(css).toMatch(/\.notebook-base\s*\{[^}]*height:\s*14px/);
-    expect(css).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.notebook\.framed \.notebook-lid\s*\{[^}]*padding:\s*4px/);
-    expect(css).toMatch(/:root\[data-font-size='sehrgross'\] \.notebook\.framed \.notebook-lid\s*\{[^}]*padding:\s*4px/);
-    // Display-Anteil bei 1024 × 768: normal 1004 × 726, schmal 1016 × 760 (Spec: mindestens 94 % × 90 %).
-    expect((1024 - 20) / 1024).toBeGreaterThanOrEqual(0.94);
-    expect((768 - 10 - 18 - 14) / 768).toBeGreaterThanOrEqual(0.9);
+  // add-neon-optik 5.1: bewusst umgestellt. Statt fester px-Werte werden die Variablen des Rahmens gelesen und die
+  // Displaygröße für typische Bildschirme gerechnet (D7, Entscheidung N4).
+  describe('Rahmenmaße aus den Variablen (add-neon-optik D7)', () => {
+    type Frame = { gap: (w: number, h: number) => number; bottom: (w: number, h: number) => number; bezel: number; chin: number; base: number };
+    const vars = (body: string) => Object.fromEntries([...body.matchAll(/(--nb-[a-z]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+    const px = (v: string) => {
+      const m = /^(\d+(?:\.\d+)?)px$/.exec(v);
+      expect(m, v).not.toBeNull();
+      return Number(m![1]);
+    };
+    /** `clamp(Apx, Bvmin, Cpx)` oder `Npx` als Funktion der Fenstergröße. */
+    const length = (v: string) => {
+      const c = /^clamp\((\d+(?:\.\d+)?)px,\s*(\d+(?:\.\d+)?)vmin,\s*(\d+(?:\.\d+)?)px\)$/.exec(v);
+      if (!c) {
+        const n = px(v);
+        return () => n;
+      }
+      return (w: number, h: number) => Math.min(Math.max(Number(c[1]), (Number(c[2]) * Math.min(w, h)) / 100), Number(c[3]));
+    };
+    const frame = (body: string): Frame => {
+      const v = vars(body);
+      const gap = length(v['--nb-gap']);
+      // Abstand unten: halb so groß (normal) bzw. wie oben (schmal, `padding: 4px`).
+      const half = /padding:\s*var\(--nb-gap\) var\(--nb-gap\) calc\(var\(--nb-gap\) \/ 2\)/.test(body);
+      return { gap, bottom: half ? (w, h) => gap(w, h) / 2 : gap, bezel: px(v['--nb-bezel']), chin: px(v['--nb-chin']), base: px(v['--nb-base']) };
+    };
+    const normal = frame(rules.find(([sel]) => sel === '.notebook.framed')![1]);
+    const narrowBody = /@media \(max-width: 1023px\)\s*\{\s*\.notebook\.framed\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    const tallBody = /@media \(max-height: 799px\)\s*\{\s*:root\[data-font-size='sehrgross'\] \.notebook\.framed\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    const display = (f: Frame, w: number, h: number) => ({
+      w: w - 2 * f.gap(w, h) - 2 * f.bezel,
+      h: h - f.gap(w, h) - f.bottom(w, h) - f.bezel - f.chin - f.base,
+    });
+
+    it('normal: Lid nutzt die Variablen, Unterseite mit --nb-base, Außenabstand als Padding', () => {
+      expect(css).toMatch(/\.notebook\.framed \.notebook-lid\s*\{[^}]*padding:\s*var\(--nb-bezel\) var\(--nb-bezel\) var\(--nb-chin\)/);
+      expect(css).toMatch(/\.notebook-base\s*\{[^}]*height:\s*var\(--nb-base/);
+      expect(normal.bezel).toBe(14);
+      expect(normal.chin).toBe(22);
+      expect(normal.base).toBe(16);
+    });
+
+    it.each([
+      [1024, 768, 12],
+      [1366, 768, 12],
+      [1920, 1080, 20],
+      [2560, 1440, 20],
+    ])('%i × %i: Display ≥ 94 %% × 90 %%, Außenabstand ≥ %i px, höchstens 32 px', (w, h, minGap) => {
+      const d = display(normal, w, h);
+      expect(d.w / w).toBeGreaterThanOrEqual(0.94);
+      expect(d.h / h).toBeGreaterThanOrEqual(0.9);
+      expect(normal.gap(w, h)).toBeGreaterThanOrEqual(minGap);
+      expect(normal.gap(w, h)).toBeLessThanOrEqual(32);
+    });
+
+    it('1024 × 768: mindestens 963 × 692 px (Spec „1024 × 768 mit normaler Schrift“)', () => {
+      const d = display(normal, 1024, 768);
+      expect(d.w).toBeGreaterThanOrEqual(963);
+      expect(d.h).toBeGreaterThanOrEqual(692);
+    });
+
+    it.each([
+      ['unter 1024 px Breite', () => narrowBody],
+      ['„Sehr groß“ bei niedriger Höhe', () => tallBody],
+    ])('schmal (%s): Abstand und Rand ≤ 4 px, ohne Unterseite, Rahmen bleibt', (_name, body) => {
+      const f = frame(body());
+      expect(f.gap(900, 700)).toBeLessThanOrEqual(4);
+      expect(f.bottom(900, 700)).toBeLessThanOrEqual(4);
+      expect(f.bezel).toBeLessThanOrEqual(4);
+      expect(f.chin).toBeLessThanOrEqual(4);
+      expect(f.base).toBe(0);
+      const d = display(f, 1024, 768);
+      expect(d.w).toBeGreaterThanOrEqual(1008);
+      expect(d.h).toBeGreaterThanOrEqual(752);
+    });
+    it('schmale Varianten blenden die Unterseite aus, aber nie den Rahmen', () => {
+      expect(css).toMatch(/@media \(max-width: 1023px\)\s*\{[^@]*\.notebook\.framed \.notebook-base \{ display: none; \}/);
+      expect(css).not.toMatch(/\.notebook\.framed\s*\{[^}]*display:\s*none/);
+    });
+
+    it('Rahmen aus und ohne Container-Unterstützung: kein Außenabstand', () => {
+      expect(rules.find(([sel]) => sel === '.notebook.desktop-mode')![1]).not.toMatch(/padding/);
+      expect(css).toMatch(/@supports not \(container-type: size\)\s*\{\s*\.notebook\.framed \{ padding: 0; \}/);
+    });
+  });
+
+  // add-neon-optik 5.2: Gehäuse als Gerät erkennbar, aber nie wie ein Hinweis.
+  it('Gehäusekante in --c-border hebt sich mit ≥ 3:1 vom Seitenhintergrund ab', () => {
+    const lid = rules.find(([sel]) => sel === '.notebook.framed .notebook-lid')![1];
+    expect(lid).toMatch(/box-shadow:\s*0 0 0 1px var\(--c-border\)/);
+    // Seitenhintergrund: radialer Verlauf von panel2 nach bg; die Kante hält auf beiden Enden 3:1.
+    expect(contrastRatio(colors.border, colors.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(colors.border, colors.panel2)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('Rahmenregeln ohne Animation und ohne farbigen Schein, nur ein dunkler Schatten', () => {
+    const frameRules = rules.filter(([sel]) => /\.notebook\.framed|\.notebook-base|\.notebook-lid/.test(sel));
+    expect(frameRules.length).toBeGreaterThan(5);
+    for (const [sel, body] of frameRules) {
+      expect(body, sel).not.toMatch(/animation|transition|drop-shadow|text-shadow/);
+      for (const shadow of body.match(/box-shadow:\s*([^;]+)/g) ?? []) {
+        for (const part of shadow.replace(/box-shadow:\s*/, '').split(/,(?![^(]*\))/)) {
+          const p = part.trim();
+          if (p === 'none') continue;
+          // Kante (ohne Unschärfe) in Theme-Farbe oder weicher Schatten in Schwarz.
+          const edge = /^(inset )?0 0 0 1px var\(--c-(border|line)\)$/.test(p);
+          expect(edge || /rgb\(0 0 0 \/ \d+%\)$/.test(p), `${sel}: ${p}`).toBe(true);
+        }
+      }
+    }
   });
 
   it('Tipp am Mail-Symbol wird relativ zum Display verankert', async () => {

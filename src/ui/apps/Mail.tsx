@@ -8,6 +8,7 @@ import { GameText } from '../lexikon';
 import { ui } from '../../logic/text';
 import { Tabs } from '../Tabs';
 import { onMailBox } from '../bridge';
+import { UiIcon } from '../AppIcon';
 import { REPORTS } from '../../content/de/reports';
 import { reportFormActive, sentReportMail } from '../../logic/report';
 import { ReportCompose } from './mail/ReportCompose';
@@ -259,6 +260,7 @@ export function MailApp() {
       onSelect={setBox}
       label={ui('mail.boxes')}
       tabLabel={(b) => ui(BOX_LABEL[b])}
+      tabIcon={(b) => (b === 'compose' ? <UiIcon name="report" /> : null)}
       tabBadge={(b) => (b === 'compose' && unopened ? <> <span className="badge">{ui('common.newBig')}</span></> : null)}
       className="mail-boxes"
     >
