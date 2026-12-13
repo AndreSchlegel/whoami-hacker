@@ -34,7 +34,7 @@ export const ADULTS: AdultsContent = {
   },
   privacy: {
     title: 'Datenschutz',
-    text: 'Kein Konto, keine Werbung, keine Käufe, kein Tracking. Das Spiel selbst sendet keine Daten. Der Webserver, von dem die Seite geladen wird, sieht wie bei jeder Website die IP-Adresse der Besucher:innen. Hackername und Fortschritt bleiben nur im Browser dieses Geräts (technisch notwendiger Speicher, kein Cookie-Banner nötig). Echte Passwörter oder persönliche Angaben werden nie abgefragt; Eingaben beim Übungs-Login werden nur als grobe Kategorie gespeichert, nicht im Klartext. Auf geteilten Geräten können Sie den Spielstand in den Einstellungen löschen. Es gibt keine Streaks, Countdowns oder Belohnungen für tägliches Spielen.',
+    text: 'Kein Konto, keine Werbung, keine Käufe, kein Tracking. Das Spiel selbst sendet keine Daten. Der Webserver, von dem die Seite geladen wird (GitHub Pages), sieht wie bei jeder Website die IP-Adresse der Besucher:innen. Hackername und Fortschritt bleiben nur im Browser dieses Geräts (technisch notwendiger Speicher, kein Cookie-Banner nötig). Echte Passwörter oder persönliche Angaben werden nie abgefragt; Eingaben beim Übungs-Login werden nur als grobe Kategorie gespeichert, nicht im Klartext. Auf geteilten Geräten können Sie den Spielstand in den Einstellungen löschen. Es gibt keine Streaks, Countdowns oder Belohnungen für tägliches Spielen.',
   },
   fiction:
     'Wichtig: NEON und Nyx gibt es nur in diesem Spiel. Meldet sich jemand im echten Leben als ‚Nyx‘ oder ‚NEON‘, ist das ein Fake: blockieren und einer erwachsenen Person zeigen.',
@@ -57,6 +57,6 @@ export const ADULTS: AdultsContent = {
   },
   legal: {
     title: 'Über dieses Projekt',
-    text: 'whoami: Hacker ist ein privates Hobbyprojekt ohne Gewinnabsicht. Es gibt keine Werbung, keine Käufe und keine Firma dahinter.',
+    text: 'whoami: Hacker ist ein privates Hobbyprojekt ohne Gewinnabsicht. Es wird von einer Privatperson betrieben, ohne Firma, ohne Werbung und ohne Käufe.',
   },
 };
