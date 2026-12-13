@@ -1,0 +1,94 @@
+# chat-free-text Specification
+
+## Purpose
+
+Lässt Spieler:innen Nyx im Chat selbst etwas fragen, etwa „Was soll ich jetzt machen?“. Nyx antwortet mit festen Texten aus den Inhaltsdateien zu Stand und nächstem Schritt. Es gibt kein Sprachmodell und kein Netz, nichts Eingetipptes wird gespeichert, und Nyx fragt nie nach persönlichen Daten.
+
+## Requirements
+
+### Requirement: Eingabefeld für Fragen an Nyx
+In der Unterhaltung mit Nyx SHALL ein Eingabefeld mit sichtbarem Label und Senden-Knopf stehen, am Desktop im NEON-Chat und am Smartphone in der NEON-App. Enter sendet. Die Eingabe MUST auf 200 Zeichen begrenzt sein, eine leere Eingabe wird ignoriert. In anderen Unterhaltungen (Ayla, Fake-Konto) MUST es kein Eingabefeld geben.
+
+#### Scenario: Frage per Tastatur
+- **WHEN** die Spieler:in mit Tab ins Feld wechselt, „was jetzt?“ tippt und Enter drückt
+- **THEN** antwortet Nyx nach kurzer Tipp-Animation, und das Feld ist wieder leer und fokussiert
+
+#### Scenario: Kein Feld beim Fake-Konto
+- **WHEN** die Spieler:in im Prolog die Unterhaltung „Nyx_offiziell“ öffnet
+- **THEN** gibt es dort kein Eingabefeld
+
+### Requirement: Feste Antworten aus dem Inhalt
+Nyx' Antwort SHALL aus festen Texten der Inhaltsdateien kommen und nur vom aktuellen Beat, dem Spielstil und einfachen Schlüsselwörtern abhängen. Ohne passendes Schlüsselwort MUST Nyx Stand und nächsten Schritt nennen. Grundlage ist dieselbe Aufgabe wie in der Aufgabenanzeige. Es MUST kein Sprachmodell und keine Netzverbindung beteiligt sein.
+
+#### Scenario: Was soll ich tun?
+- **WHEN** die Spieler:in in Mission 3 beim Port-Rätsel „ich weiß nicht weiter“ schreibt
+- **THEN** nennt Nyx die aktuelle Aufgabe und verweist auf den Hilfe-Knopf für Tipps
+
+#### Scenario: Stil root
+- **WHEN** dieselbe Frage im Stil root kommt
+- **THEN** antwortet Nyx in einem Satz nur mit der Aufgabe
+
+### Requirement: Antwort verrät keine Lösung
+Nyx' Antworten auf eingetippte Fragen MUST NOT mehr verraten als die Aufgabenanzeige. Sie MUST NOT Hinweisstufen überspringen, Lösungen, Pfade, Befehle mit Argumenten oder den Ausgang einer Wahl nennen. Für Tipps SHALL Nyx auf den Hilfe-Knopf verweisen.
+
+#### Scenario: Nach dem Passwort gefragt
+- **WHEN** die Spieler:in in Mission 1 „sag mir das passwort“ schreibt
+- **THEN** nennt Nyx kein Passwort, sondern die Aufgabe und den Hilfe-Knopf
+
+### Requirement: Eingabe ohne Wirkung auf das Spiel
+Eine eingetippte Frage MUST NOT den Spielfortschritt ändern: keine Wahl, kein Fehlversuch, kein Flag, kein Hilfe-Angebot, kein Stilwechsel-Vorschlag, keine Änderung am Gelesen-Zustand der Story-Nachrichten.
+
+#### Scenario: Viele Fragen
+- **WHEN** die Spieler:in zehn Fragen an Nyx schickt
+- **THEN** ist der Spielstand danach bis auf die Zeitangaben unverändert
+
+### Requirement: Freitext wird nicht gespeichert
+Eingetippter Text MUST NOT in den Spielstand, den Export-Code, den `localStorage` oder ein anderes Speicherziel gelangen. Im Verlauf SHALL statt des Textes ein neutraler Platzhalter wie „Du hast Nyx etwas gefragt.“ stehen. Fragen und Antworten MUST nur bis zum Verlassen der Unterhaltung sichtbar bleiben.
+
+#### Scenario: Text taucht nirgends auf
+- **WHEN** der automatische Test „Zebra123Test“ sendet und danach Spielstand, Export-Code und alle `localStorage`-Einträge durchsucht
+- **THEN** kommt „Zebra123Test“ nirgends vor
+
+#### Scenario: Verlauf nach dem Verlassen
+- **WHEN** die Spieler:in eine Frage gestellt hat und das Chat-Fenster schließt und wieder öffnet
+- **THEN** sind Platzhalter und Antwort weg, die Story-Nachrichten stehen unverändert da
+
+### Requirement: Hinweis zu persönlichen Daten
+Am Eingabefeld MUST dauerhaft sichtbar stehen: „Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.“ Der Hinweis MUST mit dem Feld verknüpft sein, damit Screenreader ihn vorlesen.
+
+#### Scenario: Hinweis vorgelesen
+- **WHEN** ein Screenreader das Eingabefeld erreicht
+- **THEN** liest er Label und Hinweis vor
+
+### Requirement: Persönliche Daten erkannt
+Sieht die Eingabe nach persönlichen Daten aus (eine Folge von mindestens fünf Ziffern, ein „@“ oder Wörter wie „Passwort“, „wohne“, „Adresse“, „Straße“, „Telefon“, „Schule“, „heiße“), SHALL Nyx vor jeder anderen Antwort freundlich und ohne Vorwurf sagen, dass solche Daten nicht in einen Chat gehören, auch nicht zu Nyx. Dazu kommt der Verweis auf den Kodex und auf eine vertraute erwachsene Person.
+
+#### Scenario: Telefonnummer eingetippt
+- **WHEN** die Spieler:in „ruf mich an 0171 2345678“ schreibt
+- **THEN** antwortet Nyx mit dem Hinweis zu persönlichen Daten und dem Kodex, ohne die Nummer zu wiederholen
+
+#### Scenario: Kein Urteil
+- **WHEN** der automatische Test die Antworttexte zu persönlichen Daten prüft
+- **THEN** enthalten sie keine Wörter wie „falsch“, „verboten“ oder „böse“
+
+### Requirement: Nyx fragt nie nach persönlichen Daten
+Keine Antwort von Nyx auf eingetippte Fragen MUST nach Namen, Alter, Wohnort, Schule, Telefonnummer, Fotos, Treffen oder Geheimhaltung fragen. Fragt die Spieler:in nach Treffen, Telefonnummer, Fotos oder dem Alter von Nyx, SHALL Nyx sagen, dass NEON und Nyx erfunden sind, dass es keine Treffen gibt, und auf eine vertraute erwachsene Person verweisen.
+
+#### Scenario: Treffen gefragt
+- **WHEN** die Spieler:in „können wir uns treffen?“ schreibt
+- **THEN** sagt Nyx, dass Nyx eine erfundene Figur ist und es keine Treffen gibt, und nennt die vertraute erwachsene Person
+
+#### Scenario: Antworttexte geprüft
+- **WHEN** der automatische Test alle Antworttexte auf Fragen an Nyx durchsucht
+- **THEN** enthält keiner eine Frage nach Name, Alter, Wohnort, Schule, Telefonnummer, Foto oder Treffen
+
+### Requirement: Sicher und barrierefrei dargestellt
+Eingabe und Antworten MUST als reiner Text dargestellt werden, ohne HTML-Auswertung. Nyx' Antwort SHALL über die höfliche Live-Region der Unterhaltung angesagt werden. Antworten auf eingetippte Fragen zählen nicht zum Lesebudget und nicht als ungelesene Nachrichten.
+
+#### Scenario: HTML eingetippt
+- **WHEN** die Spieler:in `<b>hallo</b>` sendet
+- **THEN** wird nichts fett, und im Code gibt es kein `dangerouslySetInnerHTML`
+
+#### Scenario: Antwort angesagt
+- **WHEN** Nyx auf eine Frage antwortet
+- **THEN** sagt die Live-Region der Unterhaltung die Antwort einmal an
