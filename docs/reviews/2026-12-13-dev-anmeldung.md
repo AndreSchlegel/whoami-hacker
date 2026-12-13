@@ -78,11 +78,11 @@ Datum: 2026-12-13 · Branch `worktree-agent-af909668286c7efe2` · Commits 27e913
 - **Kürzungen für die Budgets**
   - Kürzungen in M1–M4 betreffen u. a. `nyx.pinnwand`, `nyx.bericht`, `reallife.hack.2`, die Chat-Texte von M2–M4, `check.kiste.apps`, `check.botschaften.absender`, `end.pause` und `end.note.4`.
   - Alle Inhaltstests mit Pflichtformulierungen sind grün. Das Lektorat steht noch aus (9.4).
-- **Der Chat-Tipp von M3/M4 kommt nach der Anmeldung nicht mehr.** Der Tipp-Platz gehört im Anmelde-Beat `tip.login.manager`.
+- ~~Der Chat-Tipp von M3/M4 kommt nach der Anmeldung nicht mehr.~~ Mit Review S1 behoben, siehe unten.
 - **Zusätzliche Rang-Einträge:** Rang 1 nennt „Der Passwort-Manager“, Rang 2 „Die Befehle verbinde und trennen“.
 - **Kein neues Kontrastpaar in `theme.ts`.** Der Passwort-Manager nutzt nur vorhandene Tokens (`panel2`, `muted`, `cyan`, `border`).
 
-## Lesebudgets (admin, gemeinsame Zählregel, Tipps zählen mit)
+## Lesebudgets (admin, gemeinsame Zählregel, Tipps zählen mit), Stand vor dem Review
 
 | Mission | Wörter |
 |---|---|
@@ -119,3 +119,96 @@ Datum: 2026-12-13 · Branch `worktree-agent-af909668286c7efe2` · Commits 27e913
    - In Mission 3 `verbinde ag-pc`: „Freigabe beendet“.
 7. Export-Code und `localStorage` ansehen: kein Passwort, kein `login`.
 8. Bei 1024×768 und mit „Sehr groß“ prüfen. Screenreader-Stichprobe: Name eines Eintrags im Passwort-Manager, Label „Zugang (wird nicht gespeichert …)“.
+
+## Review-Fixes (nach Review und Browser-Abnahme)
+
+Je Punkt ein Commit mit Test, 51cfafc … d3f0576.
+
+- Tests: 1538 grün, in zwei Läufen hintereinander. `tsc -b`, Build und `openspec validate --strict` sind grün.
+
+### Muss
+
+- **M1 Deadlock in `m2-grenze` (51cfafc)**
+  - Ursache: `grant` brauchte eine Sitzung.
+  - Fix: Ohne Sitzung geht die Zustimmung jetzt in den Gerätestand des Auftragsgeräts (`activeHost`) und kommt mit der Anmeldung zurück.
+  - Regressionstest für den Ablauf, mit und ohne Neuladen.
+  - Neuer Test: `trennen` und erneutes Anmelden in jedem Schritt von Mission 2, 3 und 4.
+  - Kein anderer Effekt braucht eine Sitzung: `mapFlag` und Krypto-Befehle schützt `LoginNeeded` bzw. der Wächter, `mailMark` arbeitet ohne Gerät.
+- **M2 Getippte Zugänge (7e73f32)**
+  - `maskLogin` greift vor Echo und Verlauf.
+    - Bei `verbinde`, `ssh`, `telnet`, `rlogin`, `login`, `anmelden` und `connect` bleibt nur das erste Argument stehen.
+    - Bei `trennen`, `exit`, `logout`, `abmelden`, `su`, `sudo` und `passwd` bleibt kein Argument stehen.
+    - Der Rest wird `•••`, samt Pipe.
+  - `verbinde` mit mehr als einem Wort antwortet: „Zugänge tippst du nicht ein. Gib nur das Gerät an (verbinde ag-pc) und füge den Zugang aus dem Passwort-Manager ein.“ `ssh` mit Zugang bekommt eine entsprechende Antwort.
+  - `login`, `anmelden` und `connect` sind Aliasse für `verbinde`. `su`, `sudo` und `passwd` sind gesperrt, mit Erklärung und ohne Fehlversuch.
+  - Das Zugang-Feld war schon dicht.
+  - Test 2.8 (Review S5) gibt das Testwort jetzt echt ein, im Engine-Test mit acht Befehlsvarianten und im UI-Test über Befehlszeile und Zugang-Feld. Geprüft werden Spielstand, `localStorage`, Export und DOM.
+  - Grenze: Ein Passwort, das als eigener Befehl allein getippt wird, ist von einem Tippfehler nicht zu unterscheiden. Es steht wie jeder unbekannte Befehl im Verlauf.
+- **M3 Lernziel (525f4bf)**
+  - Neue Karten:
+    - (1) „Ein Tresor mit Hauptpasswort“: Hier entsperrt ihn der Laptop, zuhause wählt man mit einer erwachsenen Person ein langes Hauptpasswort nur dafür.
+    - (2) „Zwei-Faktor ist an“.
+    - (3) „Teilen statt schicken“.
+  - Das Handbuch nennt unter „Im echten Leben“ Hauptpasswort und Zwei-Faktor. Ein Inhaltstest prüft beides.
+- **M4 Erlaubnis-Blöcke (4aea0ad)**
+  - M3 und M4 nennen jetzt „Nicht erlaubt: den Zugang weitergeben.“ und „Die Freigabe endet mit dem Auftrag.“
+  - Ein Inhaltstest prüft alle drei Auftrags-Mails.
+
+### Soll
+
+- **S1 (842e05e):** Der Anmelde-Tipp ersetzt keinen laufenden Tipp mehr. Er folgt, sobald der Chat-Tipp gesehen bzw. weggeklickt ist, einmal je Anmelde-Schritt. Wer sofort über den Passwort-Manager anmeldet, behält den Chat-Tipp. Getestet in M2, M3 und M4.
+- **S2 (db27aee):** Die Zählung für M1 enthält jetzt Werkstatt (`werk.*` ohne root-Challenge), `pw.hint`/`pw.empty`, Antwort-Knöpfe und bedingte Nachrichten. Das Handy-Vorspiel vor `m1-desktop` bleibt wie bisher außen vor; die Knöpfe `verify-*`, `fake-*` und `kodex-accept` liegen dort.
+- **S3/S4 (6500fba)**
+  - Der Direkteinstieg in M4 erklärt den Passwort-Manager wie in M3, ohne „neuen“ Zugang.
+  - Zurückgeholt:
+    - „Lies sie genau“ in M2 und M3,
+    - Kamera „offen lassen sollte man so etwas trotzdem nicht“,
+    - „Prüft gemeinsam das Gerät“,
+    - Linkziel „Maus darüber, am Handy lange drücken“,
+    - „Ein Name wie Handy-von-Mia“,
+    - „Prüf seinen Code auf der Teamseite“.
+  - Ausgeglichen ohne Inhaltsverlust:
+    - „jetzt“ aus den Abmelde-Sätzen gestrichen,
+    - Gruß und Jubel von Pixel gekürzt,
+    - zweiter Satz von `kiwi.m4.hashpw` gestrichen, er stand schon im Check,
+    - Bericht-Hinweis in M3, `nyx.m2.bericht.ok`, `raptor.m2.jubel`,
+    - doppelter Satz in der Auftrags-Mail von M4,
+    - Kurzsätze von Kiwi und Pixel, Telefon-Satz.
+- **S5:** mit M2 erledigt.
+- **S6:** M4 bleibt ≤ 900.
+
+### Browser-Abnahme
+
+- **B1 (a936d45):** `AppIcon` liefert 🗝 für den Fensterknopf.
+- **B2 (25fcf89):** Solange das Terminal im Wartezustand den Knopf „Passwort-Manager öffnen“ zeigt, entfällt die Tipp-Karte (`TIP_SUPERSEDED_BY` in `Feedback.tsx`). Der Rahmen am Symbol bleibt. Ohne Terminal-Fenster steht die Karte wie bisher am Symbol.
+
+### Kann
+
+- **Übernommen**
+  - **9cf8d91:**
+    - 1: Karten auch bei offenem Rätsel `pwsetup`.
+    - 2: Nach „Fertig“ liegt der Fokus im Fenster.
+    - 3: Die Maske ist `aria-hidden`, „verdeckt“ steht als `sr-only`, der Name hängt an einer Überschrift `h3` über `aria-labelledby`.
+    - 6: überall `accessById`.
+    - 12: `term.login.noAccess` verweist auf Kodex, Punkt 1.
+  - **d3f0576:**
+    - 9: Testtitel korrigiert.
+    - 10: Smoke-Test für einen v10-Export-Code über `importCode`.
+- **Nicht übernommen, mit Begründung**
+  - **4 Laptop/Notebook:** Das entscheidet das Lektorat (9.4). Die Gerätekennung aus dem Orientierungs-Change sagt „Notebook“.
+  - **5 Ansagen zählen:** Die Live-Region des Terminals zu bündeln greift in die Terminal-Ausgabe aller Missionen ein. Das gehört zur Screenreader-Stichprobe in 9.3.
+  - **7 Antwort auf jedes Enter:** Ohne Begrenzung füllte jedes Enter die Live-Region. Das kommt zur Abnahme mit Screenreader.
+  - **8 Vorlagen-Test samt Passwort-Manager-Text:** Heute etwa 51 Wörter, also unter der Grenze. Der Umbau des Tests ist für die Wirkung zu groß.
+  - **11 Sperrliste für Produktnamen:** Die Texte sind geprüft sauber. Eine Liste veraltet schnell, sie gehört ins Lektorat.
+  - **13 weitere Lektorats-Punkte:** gehen an 9.4.
+
+### Lesebudgets neu (admin)
+
+| Mission | Wörter |
+|---|---|
+| 1 | 877 (neue Zählung mit Werkstatt und Antwort-Knöpfen; vorher gemeldet: 726) |
+| 2 | 900 |
+| 3 | 900 |
+| 4 | 899 |
+
+M2 und M3 stehen jetzt genau auf der Grenze. Jeder neue Satz dort braucht eine Kürzung.
