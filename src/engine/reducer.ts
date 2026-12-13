@@ -107,6 +107,13 @@ export function endSession(s: GameState): GameState {
 /** Tipp beim ersten Warten auf einen Zugang je Anmelde-Schritt (hint-system, design.md D9): genau ein Ziel, der Passwort-Manager. */
 const LOGIN_TIP = 'tip.login.manager' satisfies TextKey;
 
+/** Anmelde-Tipp, einmal je Anmelde-Schritt und nur im Rätsel `login-*` (hint-system, design.md D9). */
+function loginTip(s: GameState, beats: Beat[]): GameState {
+  const tipFlag = `tip.login:${beats[s.beat]?.id ?? ''}`;
+  if (!s.puzzle?.id.startsWith('login-') || s.flags.includes(tipFlag)) return s;
+  return addFlag({ ...s, tip: LOGIN_TIP }, tipFlag);
+}
+
 /**
  * Anmeldung abschließen (design.md D3): Stand aus `devices` (gestoppte Prozesse, Zustimmungen), Pfad im Home-Ordner,
  * Netz nur beim ersten Mal. Danach `login.ok:<host>` und das Flag `login.learned`.
@@ -468,10 +475,10 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         if (r.logout) next = endSession(next);
         if (r.login && !next.remote) {
           // Erster Wartezustand in einem Anmelde-Schritt: ein Tipp auf den Passwort-Manager (hint-system, design.md D9).
-          const tipFlag = `tip.login:${beats[next.beat]?.id ?? ''}`;
-          const firstWait = next.puzzle?.id.startsWith('login-') && !next.flags.includes(tipFlag);
           next = { ...next, login: r.login };
-          if (firstWait) next = addFlag({ ...next, tip: LOGIN_TIP }, tipFlag);
+          // Ein laufender Tipp (etwa der Chat-Tipp nach dem Annehmen) bleibt, bis er gesehen ist; danach folgt der
+          // Anmelde-Tipp (Review S1, Vorrangregel aus attention-highlight).
+          if (!next.tip) next = loginTip(next, beats);
         }
         // Höchstens ein Fehlversuch je Eingabe (unbekannter Befehl oder Pfad, falscher Schlüssel).
         if (r.failed || r.events.some(isCryptoFailEvent)) next = fail(next);
@@ -489,7 +496,8 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'loginAbort':
         return s.login ? appendLines({ ...s, login: null, tip: s.tip === LOGIN_TIP ? null : s.tip }, [{ kind: 'out', key: 'login.aborted' }]) : s;
       case 'dismissTip':
-        return { ...s, tip: null };
+        // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
+        return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };
       case 'toast':
         return { ...s, toast: a.text };
     }

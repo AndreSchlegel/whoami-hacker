@@ -223,3 +223,28 @@ describe('Review M4: Erlaubnis-Blöcke nennen Weitergabe-Verbot und Ende der Fre
     expect(p).toMatch(/Die Freigabe endet mit dem Auftrag\./);
   });
 });
+
+describe('Review S1: Der Chat-Tipp bleibt, bis er gesehen ist; danach der Anmelde-Tipp', () => {
+  it.each([
+    ['M2', () => M2_STEPS.acceptOnly(directM2()), term, 'tip.m2.chat'],
+    ['M3', () => M3_STEPS.acceptOnly(directM3()), term3, 'tip.m3.chat'],
+    ['M4', () => M4_STEPS.acceptOnly(directM4()), term4, 'tip.m4.chat'],
+  ] as const)('%s', (_n, start, run, chatTip) => {
+    let s = start();
+    expect(s.tip).toBe(chatTip);
+    s = run(s, `verbinde ${s.access.find((a) => a.active)!.id === 'm2-ag-pc' ? 'ag-pc' : 'kiste-pc'}`);
+    expect(s.login).not.toBeNull();
+    expect(s.tip).toBe(chatTip);
+    // Chat-Tipp gesehen → jetzt der Anmelde-Tipp, genau einmal.
+    s = m2Reducer(s, { type: 'dismissTip' });
+    expect(s.tip).toBe('tip.login.manager');
+    s = m2Reducer(s, { type: 'dismissTip' });
+    expect(s.tip).toBeNull();
+  });
+
+  it('wer sofort über den Passwort-Manager anmeldet, behält den Chat-Tipp', () => {
+    const s = M2_STEPS.accept(directM2());
+    expect(s.remote?.host).toBe('ag-pc');
+    expect(s.tip).toBe('tip.m2.chat');
+  });
+});
