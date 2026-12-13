@@ -1,6 +1,6 @@
 # Review: add-anmeldung-fremde-geraete
 
-- **Worktree:** `/Users/andre/Workspace/hacker-school/.claude/worktrees/agent-af909668286c7efe2`
+- **Worktree:** `.claude/worktrees/agent-af909668286c7efe2`
 - **Branch:** `worktree-agent-af909668286c7efe2`, Diff `main...HEAD` (5 Commits, 76 Dateien, +2616/−341)
 - **Arbeitsweise:** nur lesend, keine Änderung im Repo. Proben liefen als eigene Testdatei im Scratchpad gegen den echten Reducer. Datum 2026-12-13.
 

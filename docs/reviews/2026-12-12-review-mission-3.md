@@ -1,6 +1,6 @@
 # Review Mission 3 „Wege durchs Netz“
 
-Branch `worktree-agent-a94b498601b5a4640`, Diff `main...90f32a9` (61 Dateien), Worktree `/Users/andre/Workspace/hacker-school/.claude/worktrees/agent-a94b498601b5a4640`.
+Branch `worktree-agent-a94b498601b5a4640`, Diff `main...90f32a9` (61 Dateien), Worktree `.claude/worktrees/agent-a94b498601b5a4640`.
 Reviewer: lesend, keine Änderungen im Repo. Datum 2026-12-12.
 
 ## Prüfläufe

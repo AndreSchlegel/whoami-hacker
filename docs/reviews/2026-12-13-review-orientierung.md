@@ -1,6 +1,6 @@
 # Review: add-orientierung-und-hinweise
 
-- **Worktree:** `/Users/andre/Workspace/hacker-school/.claude/worktrees/agent-a3f9b25ce39c2a0b8`
+- **Worktree:** `.claude/worktrees/agent-a3f9b25ce39c2a0b8`
 - **Branch:** `worktree-agent-a3f9b25ce39c2a0b8`, Diff `main...HEAD` (13 Commits, 81 Dateien, +4693/−522)
 - **Arbeitsweise:** nur lesend, keine Änderung im Repo (`git status` sauber). Datum 2026-12-13.
 
