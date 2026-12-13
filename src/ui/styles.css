@@ -142,7 +142,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .check-q { margin: 0.5rem 0; }
 
 /* ── Spiel ── */
-.game { position: relative; min-height: 100vh; overflow: hidden; --dw: 100vw; --dh: 100vh; }
+.game { position: relative; min-height: 100vh; overflow: hidden; overflow: clip; --dw: 100vw; --dh: 100vh; }
 /* Display-Maße: Im Notebook misst sich der Desktop am Display (Container), nicht am Viewport (design.md D1). */
 @supports (container-type: size) {
   .scene-desktop { --dw: 100cqw; --dh: 100cqh; }
@@ -218,7 +218,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .login label { display: grid; gap: 0.2rem; }
 
 /* ── Desktop ── */
-.desktop { position: relative; height: var(--dh); overflow: hidden; background: var(--c-bg); }
+.desktop { position: relative; height: var(--dh); overflow: hidden; overflow: clip; background: var(--c-bg); }
 .desktop-icons { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0.6rem; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 0.3rem; width: fit-content; max-width: var(--dw); max-height: calc(var(--dh) - 3.8rem); overflow: auto; }
 .desktop-icon { width: 6.6rem; background: color-mix(in srgb, var(--c-bg) 82%, transparent); border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
 .desktop-icon:hover { border-color: var(--c-line); background: var(--c-panel); }
@@ -472,9 +472,9 @@ a.btn { display: inline-block; text-decoration: none; }
    den Seitenhintergrund) und ein dunkler Schatten, kein farbiges Leuchten, keine Animation.
    Das Display ist ein Container (`container-type: size`) mit `contain: layout paint`: Elemente mit `position: fixed`
    (Taskleiste, Tipps, Meldungen, Hilfe) ordnen sich darin an. Dialoge liegen per Portal in `body` und darüber. */
-.notebook.desktop-mode { height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.notebook.desktop-mode { height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; overflow: clip; }
 .notebook.desktop-mode .notebook-lid { position: relative; display: flex; flex: 1; min-height: 0; width: 100%; }
-.notebook-screen.contained { position: relative; flex: 1; min-width: 0; min-height: 0; container-type: size; contain: layout paint; overflow: hidden; }
+.notebook-screen.contained { position: relative; flex: 1; min-width: 0; min-height: 0; container-type: size; contain: layout paint; overflow: hidden; overflow: clip; }
 /* Reserve bei 1024 × 768: Displayhöhe 692,96 px bei geforderten ≥ 692 px, also nur etwa 1 px. Jede Änderung an
    Abstand, Einfassung oder Unterseite muss notebook.test.tsx („Rahmenmaße aus den Variablen“) grün halten. */
 .notebook.framed { --nb-gap: clamp(8px, 2vmin, 32px); --nb-bezel: 14px; --nb-chin: 22px; --nb-base: 16px; padding: var(--nb-gap) var(--nb-gap) calc(var(--nb-gap) / 2); background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
