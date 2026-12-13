@@ -4,6 +4,7 @@ import { beatFocus, glowTarget, phoneGlowTarget, stepValue } from '../logic/orie
 import { playAll, beatOf } from '../test/story';
 import { readAllBut } from '../test/states';
 import { createReducer } from '../engine/reducer';
+import { TIP_SELECTORS, TIP_TARGET, tipTarget } from './de/tips';
 import type { AppId, Beat, GameState, Stepped } from '../engine/types';
 
 const reducer = createReducer(BEATS);
@@ -101,5 +102,36 @@ describe('3.7 „Neu“ für Bericht und Handbuch', () => {
     const opened = reducer({ ...before, newApps: [] }, { type: 'emit', event: 'process.killed:skingen', now: 1 });
     expect(beatOf(opened)).toBe('m2-bericht');
     expect(opened.newApps).toContain('mail');
+  });
+});
+
+describe('4 Tipps an Chat-Wahlen', () => {
+  /** Alle `tip`-Effekte der Story (enter, on, Bedingungen), rekursiv eingesammelt. */
+  function tipsIn(x: unknown, out: string[] = []): string[] {
+    if (Array.isArray(x)) x.forEach((y) => tipsIn(y, out));
+    else if (x && typeof x === 'object') {
+      const o = x as Record<string, unknown>;
+      if (o.type === 'tip' && typeof o.textId === 'string') out.push(o.textId);
+      Object.values(o).forEach((y) => tipsIn(y, out));
+    }
+    return out;
+  }
+
+  it('4.1 an jeder Grenze ist ein Tipp mit Ziel Chat aktiv, ebenso nach „Auftrag annehmen“ in M2', () => {
+    for (const id of ['m2-grenze', 'm3-grenze', 'm4-grenze']) {
+      const s = byBeat(id);
+      expect(s.tip, id).not.toBeNull();
+      expect(tipTarget(s.tip), id).toBe('chat');
+    }
+    expect(BEATS.find((b) => b.id === 'm2-auftrag')!.enter).toContainEqual({ type: 'tip', textId: 'tip.m2.chat' });
+  });
+
+  it('4.3 jeder Tipp in story.ts hat genau ein Ziel (TIP_TARGET oder TIP_SELECTORS)', () => {
+    const tips = [...new Set(tipsIn(BEATS))];
+    expect(tips.length).toBeGreaterThan(8);
+    for (const t of tips) {
+      const n = Number(Object.hasOwn(TIP_TARGET, t)) + Number(Object.hasOwn(TIP_SELECTORS, t));
+      expect(n, t).toBe(1);
+    }
   });
 });

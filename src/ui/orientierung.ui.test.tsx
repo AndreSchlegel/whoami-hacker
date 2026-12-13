@@ -1,15 +1,17 @@
 /** Orientierung und Hinweise (Change `add-orientierung-und-hinweise`): Komponententests. */
-import { render, screen, within } from '@testing-library/react';
+import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { GameProvider } from '../engine/GameContext';
+import { GameProvider, useGame } from '../engine/GameContext';
+import { HintPanel } from './HintPanel';
+import { ChatApp } from './apps/Chat';
 import { loadLocal } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
 import { colors, contrastRatio } from './theme';
 import { atNyx, missionStart, phoneStart, readAllBut } from '../test/states';
-import { M4_STEPS, directM4 } from '../test/m4';
+import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
 import { playAll, beatOf } from '../test/story';
 import { saveLocal } from '../engine/persistence';
 import { App } from './App';
@@ -177,5 +179,80 @@ describe('3 Vorrang-Regel (attention-highlight)', () => {
     for (const [sel, body] of rules.filter(([sel]) => watched.test(sel))) expect(body, sel).not.toMatch(/infinite/);
     expect(rules.some(([sel]) => /(^|[\s,])\.glow\s*$/.test(sel))).toBe(false);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.glow3 \{ animation: none; \} \}/);
+  });
+});
+
+describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
+  let grab: ReturnType<typeof useGame>;
+  function Grab() {
+    grab = useGame();
+    return null;
+  }
+  const ALL = playAll({ effects: false });
+  const before = (id: string) => ALL[ALL.findIndex((x) => beatOf(x) === id) - 1];
+
+  it('4.2 Mail schon offen (hinten), Tipp auf die Mail kommt, nach vorn holen über die Taskleiste → Tipp weg', async () => {
+    const s = { ...before('m4-postfach'), tip: null, overlay: null };
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      s,
+    );
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    await user.click(within(icons()).getByRole('button', { name: /^Terminal/ }));
+    rtlAct(() => {
+      grab.act({ type: 'terminalRun', raw: M4_INPUT.hashReal });
+      grab.act({ type: 'terminalRun', raw: M4_INPUT.hashFake });
+    });
+    expect(grab.state.tip).toBe('tip.m4.postfach');
+    await user.click(within(screen.getByRole('navigation', { name: /Fenster/ })).getByRole('button', { name: 'Mail' }));
+    expect(grab.state.tip).toBeNull();
+  });
+
+  it('4.2 Chat offen, Grenze beginnt → Tipp endet, sobald die wartende Nachricht zu sehen ist', async () => {
+    const s = { ...before('m2-grenze'), tip: null, overlay: null };
+    setup(
+      <>
+        <ChatApp />
+        <Grab />
+      </>,
+      s,
+    );
+    rtlAct(() => {
+      for (const raw of ['cd ~', 'ls -a', 'cat .skingen/config.txt', 'cat .skingen/log.txt']) grab.act({ type: 'terminalRun', raw });
+    });
+    expect(beatOf(grab.state)).toBe('m2-grenze');
+    expect(grab.state.tip).toBe('tip.m2.grenze');
+    await waitFor(() => expect(grab.state.tip).toBeNull(), { timeout: 4000 });
+    expect(screen.getAllByRole('button', { name: /fragen|Lena/i }).length).toBeGreaterThan(0);
+  });
+
+  it.each(['m2-grenze', 'm3-grenze', 'm4-grenze'])('4.4 %s: Hilfe nennt den NEON-Chat, „Chat öffnen“ öffnet den Chat, keine Hinweisstufe', async (id) => {
+    const s = { ...ALL.find((x) => beatOf(x) === id)!, tip: null };
+    const { user } = setup(
+      <>
+        <Desktop />
+        <HintPanel />
+      </>,
+      s,
+    );
+    await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    const panel = screen.getByRole('dialog', { name: 'Tipps' });
+    expect(panel).toHaveTextContent('Die Frage wartet im NEON-Chat.');
+    expect(within(panel).queryByRole('list')).toBeNull();
+    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['✕', 'Chat öffnen', 'Auftrag öffnen']);
+    await user.click(within(panel).getByRole('button', { name: 'Chat öffnen' }));
+    expect(screen.getByRole('region', { name: 'NEON-Chat' })).toBeInTheDocument();
+  });
+
+  it('4.4 Grenze M4: Text wörtlich wie in der Spec', async () => {
+    const s = { ...ALL.find((x) => beatOf(x) === 'm4-grenze')!, tip: null };
+    const { user } = setup(<HintPanel />, s);
+    await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    expect(screen.getByRole('dialog', { name: 'Tipps' })).toHaveTextContent(
+      'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',
+    );
   });
 });

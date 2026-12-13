@@ -30,11 +30,11 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 4. Tipps an Chat-Wahlen und Grenz-Hilfen (design.md D7, D8)
 
-- [ ] 4.1 Texte `tip.m2.chat`, `tip.m2.grenze`, `tip.m3.grenze` und `tip.m4.grenze` in `texts.ts` schreiben (ein Satz, nennt nur den Ort) und als `tip`-Effekt in `m2-auftrag`, `m2-grenze`, `m3-grenze` und `m4-grenze` eintragen. Alle kommen in `TIP_TARGET` → `chat`. Prüfen: Story-Test „an jeder Grenze ist ein Tipp mit Ziel Chat aktiv“.
-- [ ] 4.2 Ende des Tipps auch beim Nach-vorn-Holen über die Taskleiste und wenn die Chat-App die Unterhaltung mit der wartenden Nachricht zeigt. Prüfen: UI-Tests „Chat schon offen, nach vorn holen → Tipp weg“ und „Chat offen, Grenze beginnt → Tipp endet nach Anzeige“.
-- [ ] 4.3 Generischen Test „jeder Desktop-Tipp in `story.ts` hat genau ein Ziel in `TIP_TARGET` oder `TIP_TARGETS`“ schreiben. Er ersetzt den M4-spezifischen. Prüfen: Test grün und schlägt fehl, wenn man ein Ziel entfernt.
-- [ ] 4.4 `hint.grenze`, `hint.grenze.m3` und `hint.grenze.m4` nach D8 umformulieren (M4 wörtlich wie in der Spec). `HintPanel` zeigt bei `NO_HINT_PUZZLES` „Chat öffnen“ und „Auftrag öffnen“. Prüfen: UI-Test je Grenze: Text nennt „NEON-Chat“, „Chat öffnen“ öffnet bzw. holt den Chat nach vorn, keine Hinweisstufe.
-- [ ] 4.5 Lesebudget-Tests der Missionen 2 bis 4 laufen unverändert grün, da Tipps und Hilfen nicht zum Pflicht-Lesetext zählen. Prüfen: `npm test -- content`.
+- [x] 4.1 Texte `tip.m2.chat`, `tip.m2.grenze`, `tip.m3.grenze` und `tip.m4.grenze` in `texts.ts` schreiben (ein Satz, nennt nur den Ort) und als `tip`-Effekt in `m2-auftrag`, `m2-grenze`, `m3-grenze` und `m4-grenze` eintragen. Alle kommen in `TIP_TARGET` → `chat`. Prüfen: Story-Test „an jeder Grenze ist ein Tipp mit Ziel Chat aktiv“.
+- [x] 4.2 Ende des Tipps auch beim Nach-vorn-Holen über die Taskleiste und wenn die Chat-App die Unterhaltung mit der wartenden Nachricht zeigt. Prüfen: UI-Tests „Chat schon offen, nach vorn holen → Tipp weg“ und „Chat offen, Grenze beginnt → Tipp endet nach Anzeige“.
+- [x] 4.3 Generischen Test „jeder Desktop-Tipp in `story.ts` hat genau ein Ziel in `TIP_TARGET` oder `TIP_TARGETS`“ schreiben. Er ersetzt den M4-spezifischen. Prüfen: Test grün und schlägt fehl, wenn man ein Ziel entfernt.
+- [x] 4.4 `hint.grenze`, `hint.grenze.m3` und `hint.grenze.m4` nach D8 umformulieren (M4 wörtlich wie in der Spec). `HintPanel` zeigt bei `NO_HINT_PUZZLES` „Chat öffnen“ und „Auftrag öffnen“. Prüfen: UI-Test je Grenze: Text nennt „NEON-Chat“, „Chat öffnen“ öffnet bzw. holt den Chat nach vorn, keine Hinweisstufe.
+- [x] 4.5 Lesebudget-Tests der Missionen 2 bis 4 laufen unverändert grün, da Tipps und Hilfen nicht zum Pflicht-Lesetext zählen. Prüfen: `npm test -- content`.
 
 ## 5. Aufgabenanzeige (Spec task-display, design.md D1–D3, D10, D12)
 

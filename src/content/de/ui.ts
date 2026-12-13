@@ -465,6 +465,7 @@ export const UI = {
   'term.tabOptions': 'Möglich: {options}',
   'term.linkAria': '{cmd} in die Eingabezeile schreiben',
   'hint.openMission': 'Auftrag öffnen',
+  'hint.openChat': 'Chat öffnen',
 
   // ── Apps: Dateien und Systemanzeige (Mission 2) ──
   'dateien.where': 'Du bist hier:',

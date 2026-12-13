@@ -308,8 +308,10 @@ describe('5.10 Hilfe-Panel', () => {
     );
     await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
     const panel = screen.getByRole('dialog', { name: 'Tipps' });
-    expect(panel).toHaveTextContent(/Schau in den Auftrag/);
-    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['✕', 'Auftrag öffnen']);
+    // Grenz-Hilfe nennt den Chat (design.md D8) und bietet zusätzlich „Chat öffnen“.
+    expect(panel).toHaveTextContent(/Schau vorher in den Auftrag/);
+    expect(panel).toHaveTextContent(/Die Frage wartet im NEON-Chat/);
+    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['✕', 'Chat öffnen', 'Auftrag öffnen']);
     expect(within(panel).queryByRole('list')).not.toBeInTheDocument();
     await user.click(within(panel).getByRole('button', { name: 'Auftrag öffnen' }));
     expect(screen.getByRole('region', { name: 'Mail' })).toBeInTheDocument();

@@ -218,7 +218,7 @@ export const TEXTS = {
   'check.ag.normal': 'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
   'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5). Schaut gemeinsam nach dem Gerät und ändert die Passwörter.',
   'check.ag.seen': 'Ich habe nachgesehen und nichts beendet.',
-  'hint.grenze': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was ist erlaubt?',
+  'hint.grenze': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was ist erlaubt?',
 
   // ── Mission 3 „Wege durchs Netz“ (Lesebudget admin ≤ 900 Wörter, Test in `mission3.content.test.ts`) ──
   // Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
@@ -289,7 +289,7 @@ export const TEXTS = {
     admin: 'Sauber gemeldet. Du hast nur angefasst, was im Auftrag stand. Im Bericht wartet noch ein kurzer Check für dich.',
   },
   'nyx.m3.ende': 'Starke Arbeit, {name}. Du hast ein Netz verstanden, ohne eine Grenze zu überschreiten.',
-  'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Wessen Geräte sind erlaubt?',
+  'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Wessen Geräte sind erlaubt?',
 
   // ── Mission 4 „Geheimbotschaften“ (Lesebudget admin ≤ 900 Wörter, Test in `mission4.content.test.ts`) ──
   // Kiwi, Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
@@ -359,7 +359,7 @@ export const TEXTS = {
     admin: 'Sauber gemeldet, ohne anzugreifen. Im Bericht wartet noch ein kurzer Check für dich.',
   },
   'nyx.m4.ende': 'Starke Arbeit, {name}. Grenze geachtet, Geheimnis gelüftet.',
-  'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was steht unter „Nicht erlaubt“?',
+  'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',
   'hint.phishing.show': 'Mail zeigen',
 
   // ── Bericht an Herrn Okafor (ReportDef `botschaften`) ──

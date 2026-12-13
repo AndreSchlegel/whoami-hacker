@@ -115,6 +115,8 @@ export function Desktop() {
 
   /** Taskleiste: Fenster nach vorn und Fokus hinein. (Mausklicks ins Fenster heben nur das Fenster an.) */
   const activate = (app: AppId) => {
+    // Nach vorn holen über die Taskleiste beendet einen Tipp auf diese App wie das Öffnen (design.md D7).
+    if (app === tipApp) act({ type: 'dismissTip' });
     focus(app);
     setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   };

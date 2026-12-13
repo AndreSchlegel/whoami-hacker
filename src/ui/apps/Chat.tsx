@@ -8,6 +8,7 @@ import { ui } from '../../logic/text';
 import { useSeen } from '../useSeen';
 import { openBrowserPage } from '../bridge';
 import { Count, unreadLabel } from '../Count';
+import { tipTarget } from '../../content/de/tips';
 
 const TYPING_MS = { on: 900, off: 250 };
 
@@ -33,6 +34,13 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   useEffect(() => {
     act({ type: 'readConv', conv, n: shown });
   }, [conv, shown, act]);
+  // Ein Tipp zum NEON-Chat endet, sobald die Unterhaltung mit Nyx bis zur letzten (wartenden) Nachricht zu sehen ist
+  // (design.md D7), auch wenn der Chat schon offen war.
+  const chatTip = conv === 'nyx' && tipTarget(state.tip) === 'chat';
+  const allShown = shown >= messages.length;
+  useEffect(() => {
+    if (chatTip && allShown) act({ type: 'dismissTip' });
+  }, [chatTip, allShown, act]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
