@@ -2,7 +2,7 @@
 
 ## Why
 
-Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben. Nyx wartete im Chat auf eine Wahl, aber nichts zeigte auf den Chat, und die Hilfe verwies nur auf den Auftrag. Dieselbe Lücke haben die Grenzen in Mission 3 und 4. Außerdem gibt es keine Anzeige, welche Mission läuft und was gerade zu tun ist. Ungelesene Nachrichten erscheinen nur als „✉“ ohne Zahl. Hinweise nutzen sechs Muster nebeneinander, die keiner gemeinsamen Regel folgen. Nach dem Neuladen leuchten oft mehrere Apps zugleich, und der Hilfe-Knopf passt nicht in die Taskleiste. Vor dem Kinder-Playtest muss die Orientierung stimmen, denn Kinder spielen allein und dürfen nie in einer Sackgasse landen.
+Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben. Nyx wartete im Chat auf eine Wahl, aber nichts zeigte auf den Chat, und die Hilfe verwies nur auf den Auftrag. Dieselbe Lücke haben die Grenzen in Mission 3 und 4. Außerdem gibt es keine Anzeige, welche Mission läuft und was gerade zu tun ist. Ungelesene Nachrichten erscheinen nur als „✉“ ohne Zahl. Im Chat leuchten viel zu viele Nachrichten als neu, weil es keinen echten Gelesen-Zustand gibt. Hinweise nutzen sechs Muster nebeneinander, die keiner gemeinsamen Regel folgen. Nach dem Neuladen leuchten oft mehrere Apps zugleich, und der Hilfe-Knopf passt nicht in die Taskleiste. Vor dem Kinder-Playtest muss die Orientierung stimmen, denn Kinder spielen allein und dürfen nie in einer Sackgasse landen.
 
 ## What Changes
 
@@ -13,6 +13,8 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 - **Tipps an jeder Wahl im Chat (geändert):** An den Grenzen von Mission 2, 3 und 4 und nach der Auftragsannahme in Mission 2 zeigt ein Tipp auf den NEON-Chat. Die Hilfe an den Grenzen nennt den Chat und bietet „Chat öffnen“ neben „Auftrag öffnen“ an.
 - **Weitere Lücken aus der Prüfung aller Beats (geändert):** Ein neues Berichtsformular markiert die App „Bericht“ wieder mit „Neu“, und neue Handbuch-Einträge markieren das Handbuch-Symbol mit „Neu“. Die vollständige Liste steht in `design.md`.
 - **Hilfe-Knopf in der Taskleiste (geändert):** Auf dem Desktop sitzt „Hilfe“ als Element der Taskleiste, in derselben Form, Höhe und Art wie die Rang-Anzeige und ohne Überstand. Das Hilfe-Panel nennt oben die aktuelle Aufgabe.
+- **Gelesen-Zustand im Chat (geändert):** Eine Nachricht gilt als gelesen, sobald sie im sichtbaren Bereich des vorderen Chat-Fensters stand. Nur dieser Übergang lässt eine Nachricht kurz leuchten, danach verschwindet der Rahmen. Zahl, Leuchten und „neu“ folgen demselben gespeicherten Zustand. Die Laufzeit-Marke `useSeen` entfällt.
+- **Fragen an Nyx (neu):** Im Chat mit Nyx gibt es ein Eingabefeld. Nyx antwortet mit festen Texten aus dem Inhalt zu Stand und nächstem Schritt, je nach Stil ausführlicher oder knapper, und verweist für Tipps auf die Hilfe. Es gibt kein Sprachmodell und kein Netz, und die Eingabe wirkt nicht auf das Spiel. Eingetippter Text wird nie gespeichert, im Verlauf steht nur ein Platzhalter. Ein Hinweis am Feld warnt vor persönlichen Daten. Sieht eine Eingabe danach aus, antwortet Nyx freundlich mit dem Kodex. Nyx fragt nie nach persönlichen Daten.
 - **Spielstand v10 (geändert):** Gelesene Nachrichten je Unterhaltung und gelesene Mails werden gespeichert, mit Migration von v9 und einer Fixture.
 
 ## Capabilities
@@ -20,18 +22,19 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 ### New Capabilities
 
 - `task-display`: Anzeige von aktiver Mission und aktueller Aufgabe je Beat und Stil, auf Desktop und Smartphone, ohne Spoiler und ohne Druck.
+- `chat-free-text`: eigene Fragen an Nyx mit festen Antworten aus dem Inhalt, ohne Speicherung des Freitexts, mit Schutz vor dem Teilen persönlicher Daten.
 
 ### Modified Capabilities
 
-- `attention-highlight`: Ein leuchtendes Ziel nach festem Vorrang, Bedeutung jedes Reizes, Zahl ungelesener Nachrichten, Verhalten nach dem Neuladen, Tipps an jeder Wahl im Chat, Erfolgs-Effekt höchstens drei Pulse.
-- `fake-desktop`: Neue Apps leuchten nur noch nach der Vorrang-Regel; Taskleiste mit Aufgabenanzeige und Hilfe; „Neu“ für Bericht und Handbuch bei neuem Inhalt; Zähler an Chat und Mail.
+- `attention-highlight`: Gelesen-Zustand von Chat-Nachrichten und Leuchten nur für wirklich Neues, ein leuchtendes Ziel nach festem Vorrang, Bedeutung jedes Reizes, Zahl ungelesener Nachrichten, Verhalten nach dem Neuladen, Tipps an jeder Wahl im Chat, Erfolgs-Effekt höchstens drei Pulse.
+- `fake-desktop`: NEON-Chat mit Eingabefeld neben den Auswahlknöpfen; neue Apps leuchten nur noch nach der Vorrang-Regel; Taskleiste mit Aufgabenanzeige und Hilfe; „Neu“ für Bericht und Handbuch bei neuem Inhalt; Zähler an Chat und Mail.
 - `hint-system`: Hilfe-Knopf als Element der Taskleiste; das Hilfe-Panel nennt die aktuelle Aufgabe; Hilfe an allen Grenzen nennt den Chat.
 - `save-system`: Spielstand v10 speichert den Lesestand von Chat und Mail, mit Migration von v9.
 
 ## Impact
 
-- **Code:** `src/ui/Desktop.tsx` (Taskleiste, Vorrang-Regel, Zähler), `src/ui/Phone.tsx` (Aufgabenleiste, Zähler, Vorrang), `src/ui/Feedback.tsx` (`TIP_TARGET`, Tipp-Ende beim Lesen des Chats), `src/ui/HintPanel.tsx` (Knopf in der Taskleiste, Aufgabe im Panel, „Chat öffnen“), neue Komponente für die Aufgabenanzeige, `src/ui/apps/{Chat,Mail,Terminal}.tsx`, `src/ui/styles.css`.
+- **Code:** `src/ui/Desktop.tsx` (Taskleiste, Vorrang-Regel, Zähler), `src/ui/Phone.tsx` (Aufgabenleiste, Zähler, Vorrang), `src/ui/Feedback.tsx` (`TIP_TARGET`, Tipp-Ende beim Lesen des Chats), `src/ui/HintPanel.tsx` (Knopf in der Taskleiste, Aufgabe im Panel, „Chat öffnen“), neue Komponente für die Aufgabenanzeige, `src/ui/apps/{Chat,Mail,Terminal}.tsx` (Gelesen-Zustand per Sichtbarkeit, Eingabefeld), `src/ui/useSeen.tsx` (entfällt), neue reine Logik `src/logic/ask.ts` (Schlüsselwörter, Erkennung persönlicher Daten), `src/ui/styles.css`.
 - **Engine:** `src/engine/types.ts` (Beat-Felder `task` und `focus`, Lesestand, `SAVE_VERSION` 10), `reducer.ts` (Lesestand, „Neu“ für Bericht und Handbuch), `persistence.ts` (Migration v9 → v10), neue Fixture `saveV9.ts`.
-- **Inhalte:** `src/content/de/story.ts` (Aufgabe und Fokus-App je Beat, neue Tipps), `texts.ts` (Aufgabentexte, neue Tipps, geänderte `hint.grenze*`), `ui.ts` (Beschriftungen der Taskleiste, Zähler, Ansagen).
+- **Inhalte:** `src/content/de/story.ts` (Aufgabe und Fokus-App je Beat, neue Tipps), `texts.ts` (Aufgabentexte, neue Tipps, geänderte `hint.grenze*`), `ui.ts` (Beschriftungen der Taskleiste, Zähler, Ansagen, Eingabefeld); neue Datei `src/content/de/ask.ts` (Antworten von Nyx und Schlüsselwörter).
 - **Tests:** neue Tests für die Aufgabenanzeige, die Vorrang-Regel, Zähler und Migration; angepasste Tests, die bisher „jede neue App leuchtet“ oder das „✉“ prüfen.
 - **Keine** neuen Abhängigkeiten und keine Daten, die den Browser verlassen.

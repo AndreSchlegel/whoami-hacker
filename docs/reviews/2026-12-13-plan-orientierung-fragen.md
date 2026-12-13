@@ -1,6 +1,6 @@
 # Orientierung und Hinweise: Fragen an die Projektverantwortlichen
 
-Diese Fragen gehören zum OpenSpec-Change `add-orientierung-und-hinweise` (Planungsstand 2026-12-13). Hier stehen nur Fragen zu Gestaltung und Spielgefühl, alles andere ist in `design.md` entschieden und begründet. Specs und Tasks setzen jeweils die Empfehlung um. Was sich bei einer anderen Antwort ändert, steht in `design.md` unter „Open Questions“.
+Diese Fragen gehören zum OpenSpec-Change `add-orientierung-und-hinweise` (Planungsstand 2026-12-13). Hier stehen nur Fragen zu Gestaltung, Spielgefühl und Jugendschutz, alles andere ist in `design.md` entschieden und begründet. Specs und Tasks setzen jeweils die Empfehlung um. Was sich bei einer anderen Antwort ändert, steht in `design.md` unter „Open Questions“.
 
 ## F1 Wo und wie wird die aktuelle Aufgabe angezeigt?
 
@@ -45,3 +45,38 @@ Im Stil root gibt es sonst weniger Hilfe (keine proaktiven Angebote, knappere Te
 - **(A) Kürzer, ohne App-Namen, außer bei Wahlen im Chat.** Zum Beispiel „Finde Frau Demirs Notizen.“ statt „… in ‚Dateien‘ oder im Terminal.“. An Grenzen steht der Chat immer dabei, weil man dort sonst stecken bleibt. Das passt zum Stil: Man weiß, was zu tun ist, und sucht sich den Weg selbst.
 - **(B) Genauso wie im Stil admin.** Das ist einfacher zu schreiben und zu prüfen, aber root unterscheidet sich hier nicht.
 - **(C) Nur die Mission („M2“), die Aufgabe erst nach Aufklappen.** Am wenigsten Hilfe, aber das Aufklappen ist dann fast immer nötig, und die Anzeige verliert ihren Zweck.
+
+## F4 Wann gilt eine Chat-Nachricht als gelesen?
+
+Heute leuchtet im Chat jede Nachricht, die seit dem Öffnen gekommen ist, bis man die Unterhaltung verlässt. Bleibt das Chat-Fenster offen, leuchten deshalb oft Dutzende. Zahl am Symbol, Leuchten und „neu“ sollen künftig demselben Zustand folgen.
+
+**Empfehlung: (A).**
+
+- **(A) Sobald sie sichtbar im vorderen Chat-Fenster stand.** Eine Nachricht, die ankommt, während das Terminal davor liegt, bleibt ungelesen. Das Chat-Symbol zeigt dann „1“ und leuchtet. Beim Erscheinen pulsiert die Nachricht kurz, danach ist der Rahmen weg. Das kommt dem echten Lesen am nächsten und deckt genau die Fälle ab, in denen man an der Grenze stecken bleibt. Etwas mehr Technik (Sichtbarkeit messen).
+- **(B) Sobald die Unterhaltung geöffnet ist** (auch wenn das Fenster hinten liegt). Einfacher, aber eine Nachricht, die im offenen, verdeckten Chat ankommt, gilt sofort als gelesen. Dann gibt es keine Zahl und kein Leuchten, und die Lücke an der Grenze bleibt.
+- **(C) Beim Schließen der Unterhaltung** (wie heute). Behebt das Problem nicht.
+
+## F5 Was steht im Verlauf, wenn man Nyx selbst etwas fragt?
+
+Fest steht: Eingetippter Text wird nie gespeichert (nicht im Spielstand, nicht im Export-Code, nicht im Browser-Speicher). Fragen und Antworten verschwinden beim Verlassen der Unterhaltung. Offen ist nur, was währenddessen zu sehen ist.
+
+**Empfehlung: (A).**
+
+- **(A) Ein neutraler Platzhalter statt des eigenen Texts.** Im Verlauf steht „Du hast Nyx etwas gefragt.“, darunter Nyx' Antwort. Wer trotz des Hinweises eine Adresse oder Nummer tippt, sieht sie danach nicht „verschickt“ im Chat stehen. Das passt zur Entscheidung, Login-Versuche nur als Kategorie ohne Klartext zu zeigen. Nachteil: wirkt etwas weniger wie ein echter Chat.
+
+  ```
+  ┌ NEON-Chat ──────────────────────────────┐
+  │ Nyx: Was machen wir mit Lenas Ordner?    │
+  │ [Raptors Trick] [Frau Demir fragen] …    │
+  │                Du hast Nyx etwas gefragt.│
+  │ Nyx: Gerade geht es darum: Antworte hier │
+  │ im Chat, was mit Lenas Ordner passiert.  │
+  ├──────────────────────────────────────────┤
+  │ Frag Nyx: [______________________] [➤]  │
+  │ Schreib hier nie echte Namen, Adressen,  │
+  │ Passwörter oder Telefonnummern.          │
+  └──────────────────────────────────────────┘
+  ```
+
+- **(B) Der eigene Text bleibt sichtbar, bis man die Unterhaltung verlässt** (nur im Arbeitsspeicher, nie gespeichert). Fühlt sich wie ein echter Chat an. Nachteil: Eingetippte persönliche Daten stehen sichtbar im Verlauf, als hätte Nyx sie bekommen.
+- **(C) Keine eigene Blase, nur Nyx' Antwort.** Am sparsamsten, aber man sieht nicht, worauf Nyx antwortet, besonders bei mehreren Fragen hintereinander.

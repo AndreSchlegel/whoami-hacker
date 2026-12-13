@@ -29,6 +29,17 @@ Jeder Bedienungs-Tipp SHALL genau ein Ziel hervorheben. Schaltet ein Beat mehrer
 - **WHEN** ein Tipp auf den Chat zeigt, während das Chat-Fenster offen ist, und die Spieler:in das Fenster nach vorn holt
 - **THEN** endet der Tipp
 
+### Requirement: Hervorhebung endet nach dem Ansehen
+Die Hervorhebung SHALL enden, sobald das Element angesehen wurde: eine App beim ersten Öffnen, eine Benachrichtigung beim Öffnen, eine Chat-Nachricht, sobald sie gelesen ist (siehe „Gelesen-Zustand von Chat-Nachrichten“), und ein Handbuch-Eintrag beim ersten Öffnen.
+
+#### Scenario: App geöffnet
+- **WHEN** die Spieler:in die neue Pinnwand zum ersten Mal öffnet
+- **THEN** verschwinden Rahmen und „Neu“-Markierung am Pinnwand-Symbol
+
+#### Scenario: Neue Chat-Nachrichten gelesen
+- **WHEN** Nyx zwei neue Nachrichten schickt und die Spieler:in den Chat öffnet, sodass beide zu sehen sind
+- **THEN** pulsieren die beiden Nachrichten höchstens dreimal, danach verschwindet ihr Rahmen, und beim nächsten Öffnen tragen sie keinen Rahmen mehr
+
 ## ADDED Requirements
 
 ### Requirement: Höchstens ein leuchtendes App-Symbol
@@ -51,12 +62,12 @@ Jeder Reiz SHALL genau eine Bedeutung haben: Glow-Rahmen heißt „hier geht es 
 - **THEN** trägt das Chat-Symbol die Zahl der ungelesenen Nachrichten und kein „✉“
 
 ### Requirement: Zahl ungelesener Nachrichten
-NEON-Chat und Mail auf dem Desktop sowie die Nachrichten-Apps am Smartphone SHALL die Zahl ungelesener Nachrichten bzw. Mails am Symbol zeigen, ab 10 als „9+“. Eine Nachricht gilt als gelesen, sobald ihre Unterhaltung geöffnet war; eine Mail, sobald sie angezeigt wurde. Ohne Ungelesenes MUST keine Zahl erscheinen, auch keine „0“.
+NEON-Chat und Mail auf dem Desktop sowie die Nachrichten-Apps am Smartphone SHALL die Zahl ungelesener Nachrichten bzw. Mails am Symbol zeigen, ab 10 als „9+“. Die Zahl MUST genau dem Gelesen-Zustand entsprechen, der auch das Leuchten im Chat steuert; eine Mail gilt als gelesen, sobald sie angezeigt wurde. Ohne Ungelesenes MUST keine Zahl erscheinen, auch keine „0“.
 
 #### Scenario: Zwei Nachrichten von Nyx
 - **WHEN** Nyx zwei Nachrichten schickt, während der Chat geschlossen ist
 - **THEN** zeigt das Chat-Symbol „2“
-- **AND** nach dem Öffnen des Chats verschwindet die Zahl
+- **AND** sobald beide Nachrichten im geöffneten Chat zu sehen waren, verschwindet die Zahl
 
 #### Scenario: Neue Mail
 - **WHEN** in Mission 4 die Frage von Herrn Okafor als Mail ankommt
@@ -97,3 +108,25 @@ Jede leuchtende Hack-Meldung im Terminal und im Kryptolabor (etwa „VERBINDUNG 
 #### Scenario: Hack-Meldung im Terminal
 - **WHEN** der automatische Test die Stilregeln der Hack-Meldungen ausliest
 - **THEN** hat keine eine Animation mit `infinite`
+
+### Requirement: Gelesen-Zustand von Chat-Nachrichten
+Eine Chat-Nachricht SHALL als gelesen gelten, sobald sie vollständig angezeigt im sichtbaren Bereich der Unterhaltung stand, während das Chat-Fenster vorn ist bzw. die Unterhaltung am Smartphone offen ist. Kommt eine Nachricht, während das Chat-Fenster hinter einem anderen liegt oder weggescrollt ist, MUST sie ungelesen bleiben. Der Zustand MUST gespeichert werden.
+
+#### Scenario: Chat liegt hinten
+- **WHEN** das Chat-Fenster offen ist, das Terminal davor liegt und Nyx eine Nachricht schickt
+- **THEN** zählt die Nachricht als ungelesen, das Chat-Symbol zeigt „1“ und leuchtet nach der Vorrang-Regel
+
+#### Scenario: Chat liegt vorn
+- **WHEN** das Chat-Fenster vorn ist und Nyx eine Nachricht schickt, die nach dem Tippen sichtbar erscheint
+- **THEN** gilt sie sofort als gelesen, und am Chat-Symbol erscheint keine Zahl
+
+### Requirement: Im Chat leuchtet nur wirklich Neues
+In einer Unterhaltung SHALL nur eine Nachricht leuchten, die in diesem Moment vom ungelesenen in den gelesenen Zustand wechselt. Ihr Rahmen MUST nach höchstens drei Pulsen ganz verschwinden. Gelesene Nachrichten MUST NOT erneut leuchten, auch nicht nach dem Neuladen oder erneuten Öffnen.
+
+#### Scenario: Chat bleibt lange offen
+- **WHEN** das Chat-Fenster die ganze Mission vorn bleibt und nacheinander zehn Nachrichten kommen
+- **THEN** leuchtet jede nur kurz beim Erscheinen, und zu keinem Zeitpunkt tragen ältere Nachrichten noch einen Rahmen
+
+#### Scenario: Effekte aus
+- **WHEN** Effekte aus sind und zwei ungelesene Nachrichten sichtbar werden
+- **THEN** tragen sie einen statischen Rahmen und den Zusatz „neu“ für Screenreader, bis die Spieler:in die Unterhaltung verlässt oder eine weitere Nachricht kommt

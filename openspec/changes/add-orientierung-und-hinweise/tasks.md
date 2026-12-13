@@ -1,12 +1,12 @@
 # Tasks
 
-Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 kommt zuletzt, weil sie `styles.css` und die Taskleiste mit 5 teilt.
+Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7.
 
 ## 1. Lesestand und Spielstand v10 (design.md D6)
 
 - [ ] 1.1 Fixture `src/engine/fixtures/saveV9.ts` aus einem v9-Stand mitten in Mission 2 anlegen: NEON-Chat ungelesen, eine Mail mit ausgeführter Aktion, eine ohne. Prüfen: Die Datei lädt im bestehenden Persistenz-Test mit v9 ohne Fehler.
 - [ ] 1.2 In `types.ts` `unread` durch `readUpTo: Partial<Record<ConvId, number>>` ersetzen, `readMails: string[]` ergänzen und `SAVE_VERSION` auf 10 setzen. Dazu Selektoren `unreadCount(state, conv)` und `unreadConvs(state)`, die blockierte Unterhaltungen auslassen, sowie `unreadMailCount(state)` nur für das eigene Postfach. Prüfen: `tsc` grün, Unit-Tests der Selektoren (0, 1, mehrere, blockiert).
-- [ ] 1.3 Im Reducer: `message` verändert den Lesestand nicht, `readConv` setzt `readUpTo[conv]` auf die Zahl der Nachrichten, neue Aktion `readMail`. Prüfen: Engine-Tests „zwei Nachrichten → 2, readConv → 0“ und „readMail → Mail zählt nicht mehr“.
+- [ ] 1.3 Im Reducer: `message` verändert den Lesestand nicht. `readConv(conv, n)` setzt `readUpTo[conv]` auf das Maximum aus altem Wert und n, begrenzt auf die Zahl der Nachrichten. Neue Aktion `readMail`. Prüfen: Engine-Tests „zwei Nachrichten → 2, readConv(…, 1) → 1, kleinerer Wert ändert nichts“ und „readMail → Mail zählt nicht mehr“.
 - [ ] 1.4 Migration v9 → v10 in `persistence.ts` nach D6, `normalize` für die neuen Felder (unbekannte Konversationen und Mail-IDs verwerfen, Zahlen begrenzen). Prüfen: Tests „saveV9 → Chat zeigt 1, Mail-Zählung nach D6, sonst unverändert“, Kette v1 → v10 grün, Export/Import enthält den Lesestand (Spec save-system).
 - [ ] 1.5 Alle Lesestellen von `state.unread` umstellen (`Phone.tsx`, `Chat.tsx`, `Desktop.tsx`, Tests). Prüfen: `grep -rn "\.unread\b" src` findet nur noch die Migration, und `npm test` ist grün.
 
@@ -52,13 +52,28 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 6.2 `HintPanel` rendert den Knopf per Portal in `.taskbar-help` bzw. `.phone-bar`, mit Rückfall auf die feste Position ohne Platz. Panel und Angebote öffnen sich über dem Knopf. Escape und die Fokus-Rückgabe bleiben. Prüfen: bestehende Hilfe-Tests grün, neuer Test „Knopf liegt in der Taskleiste“ und „Szenenwechsel Smartphone → Desktop behält die Hilfe“.
 - [ ] 6.3 Das Hilfe-Panel nennt oben die aktuelle Aufgabe, auch an den Grenzen. Prüfen: UI-Test „Port-Rätsel → Aufgabe steht über den Hinweisstufen“.
 - [ ] 6.4 CSS: gemeinsame Klasse `.taskbar-item` (Höhe, Rahmen, Rundung, Schrift) für Rang, Aufgabe, Fenster und Hilfe; Hilfe mit Rahmen und Text in `--c-warn`, ohne gefüllte Fläche. `padding-right: 9rem` entfernen, Taskleiste `nowrap`, Aufgabentext mit Ellipse. Prüfen: `theme.test.ts` prüft gleiche `min-height` und Rundung der vier Klassen; Kontrast von `--c-warn` auf `--c-panel` ≥ 4,5:1.
-- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 7.2.
+- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 9.2.
 
-## 7. Integration und Abnahme
+## 7. Gelesen-Zustand im Chat (Spec attention-highlight „Gelesen-Zustand …“, „Im Chat leuchtet nur wirklich Neues“; design.md D13)
 
-- [ ] 7.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
-- [ ] 7.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
-- [ ] 7.3 Code-Review und Lektorat-Review auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
+- [ ] 7.1 `ConvView` meldet gesehene Nachrichten per `IntersectionObserver` (Schwelle 0.5) nur bei fertig getippter Blase und vorderem Fenster bzw. offener Unterhaltung am Smartphone, mit Rückfall ohne Observer. `Window` gibt `active` an den Inhalt weiter. Prüfen: UI-Tests mit gemocktem Observer: „Chat hinten → bleibt ungelesen, Zahl 1“, „Chat vorn → sofort gelesen, keine Zahl“, „weggescrollt → ungelesen“.
+- [ ] 7.2 Leuchten der Blasen nur beim Übergang ungelesen → gelesen, Klasse nach den drei Pulsen entfernen. Mit Effekte aus bzw. „Bewegung reduzieren“ statischer Rahmen bis zum Verlassen oder zur nächsten Nachricht, „neu“ für Screenreader. Prüfen: UI-Test „Chat bleibt offen, zehn Nachrichten nacheinander → nie mehr als die gerade neuen mit `attn`“, Test mit Effekte aus.
+- [ ] 7.3 `useSeen.tsx`, `SeenProvider` und `seen.restore/reset` in `App.tsx` entfernen, ebenso die Tests darauf. Für das Smartphone (`Phone.tsx`, Benachrichtigung) gilt derselbe Gelesen-Zustand. Prüfen: `grep -rn useSeen src` leer, `npm test` grün, Test „Neuladen → gelesene Nachrichten leuchten nicht erneut“.
+- [ ] 7.4 Zahl, Leuchten am Symbol und Chat-Menü nutzen ausschließlich `unreadCount` bzw. `unreadConvs`. Prüfen: Konsistenztest, der für jeden Beat im Story-Treiber vergleicht: Zahl am Symbol = Zahl leuchtender, noch ungelesener Blasen beim nächsten Öffnen.
+
+## 8. Fragen an Nyx (Spec chat-free-text; design.md D14, D15)
+
+- [ ] 8.1 Reine Logik `src/logic/ask.ts`: Normalisierung (klein, Umlaute, Wortgrenzen), Erkennung persönlicher Daten (≥ 5 Ziffern, „@“, Wortliste), Kategorien in fester Reihenfolge. Rückgabe ist nur Antwortschlüssel plus Variablen aus dem Spielstand, nie die Eingabe. Prüfen: Unit-Tests je Kategorie, Vorrang „persönliche Daten“ vor allem, Fehlalarm „Schülerzeitung“ bleibt freundlich, Rückgabe enthält die Eingabe nicht.
+- [ ] 8.2 Inhalte in `src/content/de/ask.ts`: Schlüsselwortlisten und Antworten (Stand, Gruß, Dank, „Wer bist du?“, persönliche Daten, Treffen/Telefon/Foto/Alter, Zusätze `ask.<beatId>` für die drei Grenzen) in user, admin und root. In `ui.ts` Label, Hinweis am Feld, Platzhalter „Du hast Nyx etwas gefragt.“ und Senden-Knopf. Prüfen: Inhaltstest nach D15 (keine Fragen nach persönlichen Daten, keine Geheimhaltungs- oder Urteilswörter, keine Lösungswörter aus der Spoiler-Liste von 5.3), Didaktik-Review.
+- [ ] 8.3 Eingabefeld in `ConvView` nur für `nyx`: Label, `aria-describedby` auf den Hinweis, `maxLength=200`, Enter sendet, leere Eingabe ignoriert, Fokus bleibt im Feld. Fragen und Antworten nur im lokalen Zustand mit Tipp-Animation, verworfen beim Verlassen. Prüfen: UI-Tests „Frage per Tastatur“, „kein Feld bei Ayla/Fake“, „nach Schließen und Öffnen weg“, „Antwort in der Live-Region“.
+- [ ] 8.4 Datenschutz-Tests: „Zebra123Test“ senden, dann Spielstand (serialisiert), Export-Code und alle `localStorage`-Schlüssel durchsuchen → nicht enthalten. Spielstand vor/nach zehn Fragen gleich (ohne Zeitstempel). `grep dangerouslySetInnerHTML src` leer, `<b>` wird als Text gezeigt. Prüfen: Tests grün.
+- [ ] 8.5 Stand-Antwort nutzt `currentTask` und verrät nicht mehr als die Aufgabe. Prüfen: Test über alle Beats in allen Stilen: Antwort enthält den Aufgabentext und kein Wort der Spoiler-Liste, im Stil user den Verweis auf „Hilfe“.
+
+## 9. Integration und Abnahme
+
+- [ ] 9.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [ ] 9.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
+- [ ] 9.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
 
 ## Workflow follow-up
 

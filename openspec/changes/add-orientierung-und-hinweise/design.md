@@ -5,6 +5,7 @@
 Zur Motivation siehe `proposal.md`, Abschnitt „Why“. Der Stand auf `main` (Spielstand v9):
 
 - **Hervorhebung:** `Desktop.tsx` setzt `attn` auf das Ziel des Tipps (`TIP_TARGET`), sonst auf **jede** App in `state.newApps`. `Feedback.tsx` hängt `tip-target` und `attn` per DOM an das Ziel und verankert die Tipp-Karte daneben. `Phone.tsx` lässt neue Apps leuchten, solange keine Benachrichtigung steht. Im Chat leuchten neue Nachrichten über `useSeen`. Das ist eine Laufzeit-Marke, die nicht gespeichert wird.
+- **Chat-Leuchten:** `ConvView` legt beim Öffnen `firstUnseen` fest (`useSeen`, nicht gespeichert). Jede Nachricht ab diesem Index trägt `attn`, bis die Unterhaltung verlassen wird. Bleibt das Chat-Fenster offen, was auf dem Desktop die Regel ist, leuchtet deshalb jede seither angekommene Nachricht, oft eine ganze Mission lang. Das ist Befund 6.
 - **Ungelesen:** `state.unread` ist eine Menge von Unterhaltungen ohne Zahl. Am Chat-Symbol steht ein Badge „✉“, im Chat-Menü ein „neu“. Mails haben keinen Lesestand.
 - **Hilfe:** `HintPanel.tsx` liegt mit `position: fixed` unten rechts (`.hint-area`) als gefüllter, orangefarbener Knopf. Die Taskleiste hält rechts 9 rem frei. Knopf und Taskleiste haben unterschiedliche Höhen, und der Knopf ragt über die Leiste.
 - **Erfolgs-Effekt:** `glow3` (drei Pulse) gibt es nur für `crypto.hack`. `hack` und `net.hack` im Terminal nutzen noch `glow` mit `infinite`.
@@ -162,7 +163,7 @@ Die Zahl ist eine ruhige Pille: Fläche `--c-panel2`, Rahmen `--c-cyan`, Text `-
 
 `unread: ConvId[]` wird durch `readUpTo: Partial<Record<ConvId, number>>` ersetzt, also die Zahl gelesener Nachrichten je Unterhaltung. Neu dazu kommt `readMails: string[]`. Ungelesen und Zahl werden daraus abgeleitet (`unreadCount(state, conv)`, `unreadConvs(state)`). So gibt es nur eine Quelle, und „ungelesen“ und Zahl können nicht auseinanderlaufen.
 
-- `readConv` setzt `readUpTo[conv]` auf die Zahl der Nachrichten. Das geschieht wie bisher beim Öffnen und bei jeder neuen Nachricht im offenen Chat.
+- `readConv` setzt `readUpTo[conv]` auf die Zahl der *gesehenen* Nachrichten (D13), nicht mehr pauschal beim Öffnen.
 - Neue Aktion `readMail`, sobald eine Mail im eigenen Postfach angezeigt wird. Beim Öffnen der App ist das die neueste.
 - Das **Postfach der Kiste zählt nicht.** Es ist Arbeitsmaterial des Auftrags und keine Post an die Spieler:in. Eine „6“ am Symbol würde drängen. Es ist schon durch Tipp und Aufgabe erschlossen.
 - Blockierte Unterhaltungen (Fake) zählen nicht.
@@ -213,6 +214,57 @@ Die Taskleiste wird `flex-wrap: nowrap`. Der Aufgabeneintrag bekommt `flex: 1 1 
 
 Die Aufgabe wechselt mit einer Ansage „Neue Aufgabe: …“ in der bestehenden Live-Region (`Announcer`), aber nicht beim ersten Rendern und nicht nach dem Laden. Während ein Overlay offen ist, wartet die Ansage. Die Zahlen werden nicht angesagt, sie stehen im Namen des Symbols. Neue Nachrichten meldet schon die bisherige Ansage, sonst gäbe es eine doppelte Meldung.
 
+### D13 Gelesen-Zustand im Chat: „gesehen im vorderen Fenster“ (Empfehlung F4)
+
+Eine Nachricht gilt als gelesen, wenn drei Bedingungen zugleich erfüllt sind:
+- Ihre Blase ist fertig getippt, sie steht also in `shown`.
+- Sie liegt mindestens zur Hälfte im sichtbaren Bereich von `.conv-body` (`IntersectionObserver`, Schwelle 0.5).
+- Das Chat-Fenster ist vorn (`active`) bzw. am Smartphone die Unterhaltung offen.
+
+Weil Nachrichten nur hinten angehängt werden und der Chat ans Ende scrollt, reicht als Zustand der Index (`readUpTo`). `ConvView` meldet `readConv(conv, n)` mit n = Index der letzten gesehenen Nachricht + 1. Der Reducer nimmt nur das Maximum, sodass der Wert nie zurückfällt. Ohne `IntersectionObserver` (jsdom, alte Browser) gilt als Rückfall „fertig getippt und Fenster vorn“.
+
+Leuchten im Chat: Eine Blase bekommt `attn` genau dann, wenn sie bei diesem Rendern von ungelesen auf gelesen wechselt. Die Klasse bleibt nur für die Dauer der drei Pulse (≈ 4,2 s) und wird dann entfernt. Mit Effekte aus oder „Bewegung reduzieren“ bleibt ein statischer Rahmen, bis die Unterhaltung verlassen wird oder eine neue Nachricht kommt. So verschwinden Hinweise nicht unbemerkt. `useSeen` und `SeenProvider` fallen weg.
+
+- *Warum nicht „gelesen beim Öffnen“:* Dabei zählen Nachrichten, die hinter dem Terminal ankommen, als gelesen. Dann fehlen Zahl und Leuchten genau in den Fällen L1 bis L3.
+- *Warum nicht „gelesen beim Schließen“:* Das ist die heutige Logik und die Ursache von Befund 6.
+
+### D14 Fragen an Nyx: feste Antworten, keine Speicherung (Empfehlung F5)
+
+- **Ort:** ein Eingabefeld unter `.conv-body`, nur in der Unterhaltung `nyx`, also im NEON-Chat am Desktop und in der NEON-App am Smartphone. Dazu ein `<label>`, der Hinweis zu persönlichen Daten per `aria-describedby`, `maxLength=200`, Enter sendet.
+- **Logik:** reine Funktion `answerFor(input, state, style)` in `src/logic/ask.ts`. Die Reihenfolge ist fest, die erste Kategorie, die passt, gewinnt:
+  1. persönliche Daten (`\d[\d\s/-]{3,}\d` mit mindestens fünf Ziffern, `@`, Wortliste),
+  2. Treffen, Telefon, Foto, Alter von Nyx,
+  3. Grüße,
+  4. Dank,
+  5. „Wer bist du?“,
+  6. alles andere → Stand.
+
+  Die Eingabe wird vor dem Vergleich klein geschrieben, Umlaute werden vereinheitlicht, Wortgrenzen beachtet. Schlüsselwörter und Antworten stehen in `src/content/de/ask.ts`, mit den Varianten user, admin und root.
+- **Stand-Antwort:** baut auf `currentTask(state)` aus D1 auf. Im Stil user lautet sie etwa: „Gerade geht es darum: {task} Wenn du feststeckst, drück unten rechts auf ‚Hilfe‘.“, in admin ebenso knapper, in root nur „{task}“. Optional gibt es je Beat einen eigenen Zusatz `ask.<beatId>`, etwa an Grenzen: „Oben im Chat wartet die Frage, da gibt es nichts zu erraten.“. Lösungen gibt es nie. Der Hinweis-Pfad mit seinen drei Stufen bleibt der einzige Weg zu Tipps.
+- **Darstellung:** Fragen und Antworten liegen in lokalem React-Zustand von `ConvView` (`asked: Array<{ id, answerKey, vars }>`), nicht im `GameState`. Sichtbar sind ein Platzhalter „Du hast Nyx etwas gefragt.“ als eigene Blase und Nyx' Antwort mit kurzer Tipp-Animation. Beim Verlassen der Unterhaltung wird beides verworfen. Der Freitext selbst wird nach der Auswertung nicht aufbewahrt. Nur der Antwortschlüssel und die Variablen aus dem Spielstand bleiben.
+- **Keine Wirkung:** Es gibt keinen Dispatch an den Reducer. Damit kann die Eingabe weder speichern noch den Fortschritt ändern. Ein Test vergleicht den Spielstand vor und nach zehn Fragen.
+- **Sicherheit:** Text wird nur als React-Kindknoten gerendert. Ein Test durchsucht `src/` auf `dangerouslySetInnerHTML`.
+- **Live-Region:** `.conv-body` ist schon `aria-live="polite"`, die Antwort wird dort einmal angesagt.
+- *Alternative:* den eigenen Text sichtbar lassen, solange die Unterhaltung offen ist (F5 B). Verworfen als Empfehlung, weil ein Kind, das trotz Hinweis eine Adresse tippt, sie dann groß im Chat stehen sieht, als hätte Nyx sie „bekommen“. Auch das Vorbild spricht dagegen: Login-Versuche speichert das Spiel nur als Kategorie und ohne Klartext (ENTSCHEIDUNGEN, Zusatz R6).
+- *Alternative:* Antworten als echte Nachrichten im Spielstand speichern. Verworfen, weil das Zahl und Gelesen-Zustand verfälschen würde und den Spielstand wachsen ließe.
+
+### D15 Schutz vor Grooming-Mustern in den Antworten
+
+Die Antworttexte stehen unter denselben Regeln wie Nyx' Story-Texte:
+- keine Fragen nach persönlichen Daten,
+- keine Geheimhaltung,
+- kein „nur wir zwei“.
+
+Zur Kategorie „persönliche Daten“ antwortet Nyx etwa so: „Danke, dass du mir schreibst! Echte Namen, Adressen, Nummern oder Passwörter gehören in keinen Chat, auch nicht zu mir. Das steht so im Kodex. Wenn dich etwas beschäftigt, sprich mit einer erwachsenen Person, der du vertraust.“ Die eingegebenen Daten wiederholt Nyx nie.
+
+Zur Kategorie „Treffen/Telefon/Foto/Alter“ antwortet Nyx etwa: „NEON und ich sind erfunden, ich bin eine Figur in diesem Spiel. Treffen oder Telefonieren gibt es nicht. Wenn dich jemand im echten Netz darum bittet, erzähl es einer erwachsenen Person, der du vertraust.“ Das passt zu E1 (ausdrücklich fiktiv) und E8 (keine Altersangaben).
+
+Ein Inhaltstest prüft alle `ask.*`-Texte:
+- kein „?“ in Verbindung mit Name, Alter, Wohnort, Schule, Nummer, Foto oder Treffen,
+- keine Wörter wie „geheim“, „unter uns“, „falsch“, „verboten“ oder „böse“.
+
+Das Didaktik- und Jugendschutz-Review prüft die Texte vor dem Merge.
+
 ## Risks / Trade-offs
 
 - [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
@@ -221,6 +273,9 @@ Die Aufgabe wechselt mit einer Ansage „Neue Aufgabe: …“ in der bestehenden
 - [Die Taskleiste wird bei „Sehr groß“ eng] → D10, Test bei 1024 × 768 im Notebook-Rahmen und ein Browser-Check vor dem Merge.
 - [Ein Tipp an der Grenze nimmt Spannung] → Der Tipp nennt nur den Ort („im Chat wartet eine Frage“), nicht den Inhalt der Wahl.
 - [Kein Leuchten, wenn Fokus-App schon offen ist] → Gewollt: Das offene Fenster ist der Ort, und die Aufgabenanzeige sagt, was zu tun ist.
+- [Schlüsselwörter erkennen persönliche Daten nicht immer] → Der Hinweis steht dauerhaft am Feld, es wird nichts gespeichert und nichts gesendet. Ein Fehlalarm (z. B. „Schule“ für die Schülerzeitungs-AG) ist harmlos, weil die Antwort freundlich bleibt. Die Erkennung ist eine Hilfe, kein Filter.
+- [Kinder erwarten echte Gespräche] → Die Antworten sind kurz und ehrlich, und bei Unbekanntem nennt Nyx den Stand. Die „Wer bist du?“-Antwort sagt, dass Nyx eine Figur im Spiel ist.
+- [`IntersectionObserver` in jsdom] → Es gibt einen Rückfall nach D13. Die Sichtbarkeit wird in Tests per Mock geprüft und im Browser-Check bestätigt.
 - [Portal-Platz fehlt bei schnellem Szenenwechsel] → Rückfall auf die feste Position (D9). Ein Test für den Szenenwechsel Smartphone → Desktop.
 
 ## Migration Plan
@@ -232,12 +287,16 @@ Die Aufgabe wechselt mit einer Ansage „Neue Aufgabe: …“ in der bestehenden
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
+Die Gruppen 7 und 8 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx) folgen nach Gruppe 1 und vor dem Browser-Check.
+
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
 ## Open Questions
 
-Die drei Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Die fünf Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
 
 - **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
 - **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
+- **F4 (wann ist eine Nachricht gelesen):** (B) „beim Öffnen“ vereinfacht D13 auf `readConv` beim Öffnen und bei Ankunft im offenen Fenster; die Spec „Gelesen-Zustand von Chat-Nachrichten“ ändert sich. (C) „beim Schließen“ kehrt zur heutigen Logik zurück und behebt Befund 6 nicht.
+- **F5 (eigener Text im Verlauf):** (B) zeigt den eigenen Text bis zum Verlassen der Unterhaltung, nur im React-Zustand. Die Spec „Freitext wird nicht gespeichert“ verliert den Platzhalter, die Tests bleiben. (C) zeigt gar keine eigene Blase, nur Nyx' Antwort.
 - **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.

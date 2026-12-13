@@ -28,6 +28,17 @@ Der Desktop SHALL die App „Kryptolabor“ anbieten, sobald die Story sie freis
 - **WHEN** die Spieler:in den Auftrag von Mission 4 annimmt
 - **THEN** erscheint das Symbol „Kryptolabor“ auf dem Desktop mit der Markierung „Neu“
 
+### Requirement: NEON-Chat
+Der Desktop SHALL einen Chat mit Nyx enthalten, der Nachrichten der Reihe nach mit Tipp-Animation zeigt. Antworten der Spieler:in, die die Geschichte weiterführen, MUST über Auswahlknöpfe erfolgen. Zusätzlich SHALL ein Eingabefeld für eigene Fragen an Nyx angeboten werden, das den Spielfortschritt nicht beeinflusst (Capability `chat-free-text`).
+
+#### Scenario: Antwort auswählen
+- **WHEN** Nyx eine Frage mit zwei Antwortmöglichkeiten stellt
+- **THEN** zeigt der Chat zwei Knöpfe, und die gewählte Antwort erscheint als Nachricht der Spieler:in
+
+#### Scenario: Eingetippte Frage führt nicht weiter
+- **WHEN** die Spieler:in an der Grenze in Mission 2 „Raptors Trick ausprobieren“ in das Eingabefeld tippt
+- **THEN** antwortet Nyx mit Stand und nächstem Schritt, die Wahl bleibt offen, und es wird keine Wahl getroffen
+
 ## ADDED Requirements
 
 ### Requirement: Aufbau der Taskleiste
