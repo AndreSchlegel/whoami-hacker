@@ -5,7 +5,6 @@ import { RANKS } from '../engine/reducer';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
-import { AppIcon } from './AppIcon';
 import { WindowActive } from './windowActive';
 import { currentDevice, remoteHostFor } from '../logic/device';
 import { tipTarget } from '../content/de/tips';
@@ -25,6 +24,7 @@ import { KryptolaborApp } from './apps/Kryptolabor';
 import { PasswortManagerApp } from './apps/PasswortManager';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
+import { TaskbarWindows } from './TaskbarWindows';
 import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 import { RankOverview } from './RankOverview';
 import { DesktopBackground } from './DesktopBackground';
@@ -269,22 +269,7 @@ export function Desktop() {
         <div className="taskbar-zone taskbar-task" role="group" aria-label={ui('task.bar')}>
           <TaskButton />
         </div>
-        <nav className="taskbar-zone taskbar-windows" aria-label={ui('desktop.windows')}>
-          {wins.map((w) => (
-            <button
-              key={w.app}
-              type="button"
-              className="taskbar-item taskbar-win"
-              aria-current={w.app === topApp ? 'true' : undefined}
-              aria-label={label(w.app)}
-              title={label(w.app)}
-              onClick={() => activate(w.app)}
-            >
-              <AppIcon app={w.app} />
-              <span className="taskbar-win-label">{label(w.app)}</span>
-            </button>
-          ))}
-        </nav>
+        <TaskbarWindows apps={wins.map((w) => w.app)} topApp={topApp} label={label} onActivate={activate} />
         <div className="taskbar-zone taskbar-system" role="group" aria-label={ui('desktop.zone.system')}>
           <span className="taskbar-help" />
           <span className="taskbar-settings" />

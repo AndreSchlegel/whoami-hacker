@@ -207,7 +207,7 @@ Fensterzustand, Ziel, Suchbegriff, Rücksprung und hervorgehobener Begriff sind 
 |---|---|---|
 | D4/D5 Vorrangregel, „Neu“, Leuchten | neues Symbol „Lexikon“ | nie `attn`, nie „Neu“; zählt nicht zu „höchstens ein leuchtendes Symbol“ |
 | D1/D3 Aufgabenanzeige (`task`) | Aufgabentexte | kein Markup (D10), Test |
-| D9/D10 Taskleiste, `.taskbar-item`, 1024 × 768 „Sehr groß“ | zusätzlicher Fensterknopf „Lexikon“ | nutzt den scrollenden Bereich der Fensterknöpfe, Browser-Check bei „Sehr groß“ |
+| D9/D10 Taskleiste, `.taskbar-item`, 1024 × 768 „Sehr groß“ | zusätzlicher Fensterknopf „Lexikon“ | Eine Zeile ohne Scrollbalken (Review S4/B1): Bei Platzmangel zeigen die Knöpfe nur das Symbol, der Name steht als `aria-label`/`title` dran. Reicht das nicht, gibt es „+N“ mit einer Liste der übrigen Fenster (Pfeiltasten, Escape, Fokus zurück); das aktive Fenster bleibt direkt sichtbar. Regel in `src/ui/taskbarFit.ts`. Browser: 12 Fenster, 1024 × 768, „Sehr groß“ ergibt 3 Symbole und „+9“. |
 | D13 Gelesen-Zustand im Chat (vorderes Fenster) | Verweis holt das Lexikon nach vorn | gewollt: Nachrichten danach gelten erst beim Zurückkehren als gelesen; Fokus-Rückgabe (D4) führt zurück |
 | D14 Fragen an Nyx (`ask.ts`, `answerFor`) | Begriffsfragen | neue Kategorie nach den Schutzkategorien (D11) |
 | D16 eigenes vs. fremdes Gerät (`device-context`) | Lexikon-Fenster | gehört immer zum eigenen Laptop, keine Fremdgerät-Markierung, auch während einer Sitzung |

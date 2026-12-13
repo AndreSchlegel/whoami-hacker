@@ -257,6 +257,15 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar-win:hover { border-color: var(--c-cyan); }
 .taskbar-win[aria-current="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--c-cyan); }
 .taskbar-win-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Platzmangel (Review S4, B1): nur Symbol, Name bleibt als aria-label/title; reicht das nicht, „+N“ mit Liste. Eine Zeile. */
+.taskbar-windows.compact > .taskbar-win { min-width: 0; padding: 0 0.45rem; }
+.taskbar-windows.compact > .taskbar-win .taskbar-win-label { display: none; }
+.taskbar-icon-only { padding: 0 0.45rem; }
+.taskbar-more { font-weight: 700; flex: none; }
+.taskbar-measure { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; display: block; white-space: nowrap; }
+.taskbar-menu { position: absolute; bottom: 100%; right: 0.6rem; list-style: none; margin: 0 0 0.3rem; padding: 0.3rem; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 50%); z-index: 510; }
+.taskbar-menu-item { display: flex; align-items: center; gap: 0.4rem; width: 100%; min-height: 2rem; padding: 0.2rem 0.6rem; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.taskbar-menu-item:hover { border-color: var(--c-cyan); }
 .app-icon { display: inline-block; width: 1.2rem; flex: none; text-align: center; }
 .hint-btn.taskbar-tool { background: none; color: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
 .settings-tool { font-size: 1.1rem; }

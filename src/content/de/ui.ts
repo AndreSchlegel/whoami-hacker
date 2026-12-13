@@ -215,6 +215,8 @@ export const UI = {
   'desktop.rank': 'Rang:',
   'desktop.rankOpen': 'Rang: {rank} – alle Ränge ansehen',
   'desktop.windows': 'Offene Fenster',
+  'desktop.moreWindows': '{n} weitere Fenster',
+  'desktop.moreWindowsList': 'Weitere Fenster',
   'desktop.zone.identity': 'Du und dein Gerät',
   'device.own': 'Dein Notebook',
   'device.ownShort': 'Notebook',
