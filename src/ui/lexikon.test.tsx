@@ -176,3 +176,48 @@ describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', ()
     expect(screen.queryByRole('button', { name: 'Schlüssel im Lexikon nachschlagen' })).toBeNull();
   });
 });
+
+describe('7.1 Lexikon ändert keinen Spielstand', () => {
+  it('Verweise, Handbuch-Brücke und „lexikon ping“: Export-Code identisch, keine neuen Flags, SAVE_VERSION 11', async () => {
+    const { exportCode, SAVE_VERSION } = await import('../engine/persistence');
+    const { useGame } = await import('../engine/GameContext');
+    const { M3_STEPS, directM3 } = await import('../test/m3');
+    const start = readAllBut(M3_STEPS.where(M3_STEPS.accept(directM3({ effects: false }))));
+    let current: GameState = start;
+    const Probe = () => {
+      current = useGame().state;
+      return null;
+    };
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Probe />
+      </>,
+      start,
+    );
+    const apps = within(screen.getByRole('list', { name: 'Apps' }));
+    await user.click(apps.getByRole('button', { name: /^Handbuch/ }));
+    await user.click(screen.getByRole('button', { name: /^IP-Adressen/ }));
+    // Vergleichspunkt nach dem Lesen des Eintrags („Neu“ verschwindet, das ist kein Lexikon-Effekt).
+    const before = await exportCode(current);
+    const flags = current.flags;
+    for (const name of ['ping, im Lexikon nachschlagen', 'Router, im Lexikon nachschlagen', 'ipconfig, im Lexikon nachschlagen']) {
+      await user.click(screen.getByRole('button', { name }));
+      await user.click(screen.getByRole('button', { name: 'Lexikon schließen' }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Mehr dazu im Lexikon' }));
+    await user.click(screen.getByRole('button', { name: 'Lexikon schließen' }));
+    expect(await exportCode(current)).toBe(before);
+    expect(current.flags).toEqual(flags);
+    // Terminal: Nur der Verlauf (nicht im Export-Code) bekommt eine Zeile.
+    await user.click(apps.getByRole('button', { name: /^Terminal/ }));
+    await user.type(document.getElementById('term-input') as HTMLInputElement, 'lexikon ping{Enter}');
+    await user.keyboard('{Escape}');
+    expect(current.terminal.lines.some((l) => l.key === 'lexikon.open')).toBe(true);
+    expect(current.flags).toEqual(flags);
+    expect(current.puzzle).toEqual(start.puzzle);
+    // Der Terminal-Verlauf gehört nicht zum Export-Code: weiterhin identisch.
+    expect(await exportCode(current)).toBe(before);
+    expect(SAVE_VERSION).toBe(11);
+  });
+});

@@ -21,8 +21,18 @@ Fällt ein Link durch: Ersatz aus `openspec/changes/add-enzyklopaedie/inhalte/QU
 - Neue Artikel: Kurzfassung 80–150 Wörter, Sätze höchstens 20 Wörter, Gendern mit Doppelpunkt, keine Figuren oder Missionen des Spiels, keine Lösungen. Hacking-Themen nennen „Erlaubnis“ und „§ 202a“.
 - Neue Missionen tragen ihre Lösungs-Token (Passwörter, Codes, Pfade, Prozessnamen, PIDs, Befehlsfolgen) in `spoilers.ts` ein.
 
+## Begriffe und Verweise aus dem Spiel (add-lexikon-verweise)
+
+- **Begriffe:** Ein Artikel kann im Feld `terms` kurze Begriffe tragen (`id` in kebab-case, `title`, `keywords`, `text`). Je Begriff 50–100 Wörter, Sätze höchstens 20 Wörter, gleiche Sprachregeln wie für Artikel. Kein Satz eines Begriffs steht zusätzlich in Kurzfassung oder Vertiefung desselben Artikels (verschieben statt doppeln). Keine Spoiler-Token, keine Lösungsadressen, keine Aufrufe echter Werkzeuge; Beispieladressen nur aus 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 oder mit .example/.test. Die Suche findet Begriffe über Titel und Stichwörter und springt direkt zum Begriff.
+- **Markup im Spieltext:** `[[ziel|Linktext]]`, Ziel `artikel` oder `artikel#begriff`. Der Linktext ist genau das Wort, das sonst im Satz steht; neue Wörter für Verweise gibt es nicht (Lesebudgets). Erlaubt nur in Chat-Nachrichten aus `texts.ts` (nicht `choice.*`, `tip.*`, `task.*`), Mail-Texten, Handbuch `short`/`deep` und Nyx-Antworten in `ask.ts`. Verboten in `ui.ts`, Hinweisen, Pinnwand, Dateien, Terminal-Ausgaben, Bericht-Formular und im Postfach der Kiste (`postfach.ts`).
+- **Dichte:** höchstens ein Verweis je Chat-Nachricht, höchstens drei je Mail und je Handbuch-Eintrag; je Mission und Kanal nur beim ersten Vorkommen des Wortes und je Ziel nur einmal.
+- **Freischaltung:** `src/content/de/lexikon-verweise.ts`. `LEX_GATES` nennt für Begriffe den Handbuch-Eintrag, ab dem ein Verweis aktiv ist. Für ganze Artikel gilt `article.handbook[0]`, sonst der erste Handbuch-Eintrag, der auf den Artikel zeigt; ohne beides ist das Ziel sofort frei. Gesperrte Verweise erscheinen als reiner Text.
+- **Terminal:** `COMMAND_TERMS` ordnet jedem Spielbefehl (samt Aliassen) ein Ziel für `lexikon <befehl>`, `man <befehl>` und die Zeile unter `help <befehl>` zu. Ein neuer Spielbefehl braucht hier einen Eintrag (Test).
+- **Tests:** `src/logic/lexikon.test.ts` (Parser, Auflösung, Brücke), `src/content/lexikon-verweise.content.test.ts` (Felder, Dichte, erstes Vorkommen, Freischaltung in allen Durchspielen), Begriffs-Tests in `encyclopedia.test.ts`.
+
 ## Prüfprotokoll
 
 | Datum | Umfang | Ergebnis |
 |---|---|---|
 | 2026-12-12 | alle 36 URLs der 11 Artikel (Abruf, HTTP-Status) | alle erreichbar (200); Inhalte und Zielgruppen siehe `QUELLEN.md` |
+| 2026-12-13 | neu: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Artikel „IP-Adresse und DNS“) | erreichbar (200); Inhalt und Zielgruppe „für Jugendliche“ noch von Hand zu prüfen |

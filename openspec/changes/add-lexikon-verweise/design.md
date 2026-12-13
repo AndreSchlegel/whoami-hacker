@@ -155,6 +155,7 @@ export const COMMAND_TERMS: Partial<Record<GameCommand | 'verbinde' | 'trennen',
 - `help <befehl>` hängt, wenn `COMMAND_TERMS` einen Eintrag hat, die Zeile „Mehr im Lexikon: lexikon <befehl>“ an. Im Stil user ist `lexikon <befehl>` darin als Vorschlag anklickbar, wie es die Spec „Befehle zum Anklicken“ vorsieht.
 - Im Terminal-Log selbst gibt es keine Verweise. Inline-Knöpfe in der Ausgabe würden die Tab-Reihenfolge zwischen Eingabe und Log stören.
 - Lesebudget: Die Pflichtwege der Missionen tippen weder `help <befehl>` noch `lexikon`. Die Zeilen erscheinen also nicht im Budget.
+  > Umsetzung: Das Budget von Mission 2 zählt „help ls“ (Erklärung und Beispiel) als Pflichtteil. Die neue Zeile „Mehr im Lexikon: lexikon ls“ (5 Wörter) zählt dort mit; dafür ist `term.example.ls` um 5 Wörter kürzer („… zeigt auch versteckte Dateien (.name).“). Mission 2 bleibt bei 900.
 
 ### D8 Kryptolabor und Netzwerkkarte: Knopf ohne Zusatztext
 
