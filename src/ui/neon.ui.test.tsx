@@ -1,0 +1,144 @@
+/** Neon-Optik in der Oberfläche (add-neon-optik 3.1–3.5, 4.1, 4.3; Capabilities `app-icons`, `attention-highlight`). */
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { GameProvider } from '../engine/GameContext';
+import type { AppId, GameState } from '../engine/types';
+import { beforeDesktop, missionStart, readAllBut } from '../test/states';
+import { beatOf, playAll } from '../test/story';
+import { Desktop } from './Desktop';
+import { Phone } from './Phone';
+import { HintPanel } from './HintPanel';
+import { MailApp } from './apps/Mail';
+import { ICONS } from './icons';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readFileSync } from 'node:fs';
+
+
+function setup(node: ReactNode, state: GameState) {
+  const user = userEvent.setup();
+  return { user, ...render(<GameProvider initial={state}>{node}</GameProvider>) };
+}
+
+let all: GameState[] | null = null;
+const ALL = () => (all ??= playAll());
+/** Letzter Stand von Mission 4: alle Apps freigeschaltet, nichts mehr neu. */
+const everything = (): GameState => {
+  const s = ALL()[ALL().length - 1];
+  return { ...readAllBut(s), tip: null, overlay: null, newApps: [], newHandbook: [], cluesSeen: s.clues.length };
+};
+const iconOf = (el: Element | null) => el?.querySelector<SVGElement>('svg.app-icon')?.dataset.icon;
+
+describe('3.1 Symbole an Desktop, Fenstertitel und Taskleiste', () => {
+  it('jede freigeschaltete App: Kachel mit Symbol der App, Name bleibt sichtbar', () => {
+    const s = everything();
+    setup(<Desktop />, s);
+    const apps = screen.getByRole('list', { name: 'Apps' });
+    const btns = within(apps).getAllByRole('button');
+    // Auch Passwort-Werkstatt, Kryptolabor, Netzwerkkarte, Dateien, Passwort-Manager und Lexikon.
+    for (const b of btns) {
+      const id = b.getAttribute('data-app-icon') as AppId;
+      const svg = b.querySelector<SVGElement>('.icon > svg.app-icon')!;
+      expect(svg.dataset.icon).toBe(id);
+      expect(svg.classList.contains('app-icon--tile')).toBe(true);
+      expect(svg.classList.contains(`app-icon--${ICONS[id].group}`)).toBe(true);
+      expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(b.textContent?.trim().length).toBeGreaterThan(0);
+    }
+    expect(btns.map((b) => b.getAttribute('data-app-icon')).sort()).toEqual(expect.arrayContaining(['dateien', 'kryptolabor', 'lexikon', 'netzkarte', 'pwmanager', 'werkstatt']));
+  });
+
+  it('Terminal und Dateien: Titel und Fensterknopf mit Symbol vor dem Namen; Namen unverändert', async () => {
+    const { user } = setup(<Desktop />, everything());
+    const apps = screen.getByRole('list', { name: 'Apps' });
+    await user.click(within(apps).getByRole('button', { name: 'Terminal' }));
+    await user.click(within(apps).getByRole('button', { name: 'Dateien' }));
+    for (const [name, id] of [['Terminal', 'terminal'], ['Dateien', 'dateien']] as const) {
+      const win = screen.getByRole('region', { name });
+      const title = win.querySelector('.window-title')!;
+      expect(iconOf(title)).toBe(id);
+      // Symbol vor dem Namen und außerhalb von <h2>
+      const heading = within(win).getByRole('heading', { level: 2, name });
+      expect(heading.querySelector('svg')).toBeNull();
+      expect(title.querySelector('svg.app-icon')!.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(win).getByRole('button', { name: `${name} schließen` })).toBeInTheDocument();
+      const nav = screen.getByRole('navigation', { name: 'Offene Fenster' });
+      const btn = within(nav).getByRole('button', { name });
+      expect(iconOf(btn)).toBe(id);
+      expect(btn.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+      expect(btn.querySelector('svg')!.nextElementSibling).toHaveTextContent(name);
+    }
+  });
+
+  it('„Neu“ und Zahl bleiben sichtbar und im Namen, das Symbol überdeckt sie nicht', () => {
+    const s = ALL().find((x) => beatOf(x) === 'm2-bericht')!;
+    setup(<Desktop />, { ...readAllBut(s, ['nyx']), tip: null });
+    const chat = document.querySelector<HTMLElement>('[data-app-icon="chat"]')!;
+    expect(chat).toHaveAccessibleName(/, 1 ungelesene Nachricht$/);
+    expect(chat.querySelector('.count')).not.toBeNull();
+    expect(chat.querySelector('.icon .count, svg .count')).toBeNull();
+    const mail = screen.getByRole('button', { name: /^Mail, neu/ });
+    expect(mail.querySelector('.badge')).toBeVisible();
+    expect(mail.querySelector('.icon .badge')).toBeNull();
+  });
+});
+
+describe('3.3 Smartphone im Prolog', () => {
+  it('Nachrichten, Browser und NEON zeigen Symbole aus demselben Satz; Browser wie auf dem Desktop', () => {
+    setup(<Phone />, readAllBut(beforeDesktop()));
+    const ids = ['messages', 'phoneBrowser', 'neon'];
+    const tiles = [...document.querySelectorAll('.phone-icon')];
+    expect(tiles.map(iconOf)).toEqual(ids);
+    for (const t of tiles) expect(t.querySelector('svg')!.classList.contains('app-icon--tile')).toBe(true);
+    expect(ICONS.phoneBrowser.paths).toEqual(ICONS.browser.paths);
+    expect(ICONS.phoneBrowser.group).toBe(ICONS.browser.group);
+  });
+});
+
+describe('3.4 Bediensymbole: Textfarbe, kein Schein', () => {
+  it('Hilfe-Knopf: Glühbirne statt 💡, Name „Hilfe“', () => {
+    setup(<HintPanel />, missionStart());
+    const btn = screen.getByRole('button', { name: 'Hilfe' });
+    expect(btn.textContent).not.toMatch(/💡/);
+    expect(btn.querySelector('svg.app-icon--ui[data-icon="help"]')).not.toBeNull();
+  });
+
+  it('Geräte-Kennung: Notebook bzw. Pfeile als Bediensymbol', () => {
+    setup(<Desktop />, everything());
+    const dev = document.querySelector('.taskbar-device')!;
+    expect(dev.querySelector('svg.app-icon--ui[data-icon="device"]')).not.toBeNull();
+    expect(dev.textContent).not.toMatch(/💻|⇄/);
+  });
+
+  it('Reiter „Bericht verfassen“: Blatt mit Haken, Name unverändert', () => {
+    setup(<MailApp />, ALL().find((x) => beatOf(x) === 'm2-bericht')!);
+    const tab = screen.getByRole('tab', { name: 'Bericht verfassen', selected: true });
+    expect(tab.querySelector('svg.app-icon--ui[data-icon="report"]')).not.toBeNull();
+    for (const other of screen.getAllByRole('tab').filter((t) => t !== tab)) expect(other.querySelector('svg')).toBeNull();
+  });
+
+});
+
+describe('3.5 Gleich in jedem Spielstil', () => {
+  it.each(['user', 'admin', 'root'] as const)('%s: dieselben Symbole auf Desktop und in der Taskleiste', async (style) => {
+    const s = everything();
+    const { user } = setup(<Desktop />, { ...s, settings: { ...s.settings, style } });
+    const apps = screen.getByRole('list', { name: 'Apps' });
+    const tiles = [...apps.querySelectorAll<SVGElement>('svg.app-icon')];
+    expect(tiles.length).toBe(within(apps).getAllByRole('button').length);
+    for (const t of tiles) expect(t.getAttribute('class')).toBe(`app-icon app-icon--${ICONS[t.dataset.icon as AppId].group} app-icon--tile`);
+    await user.click(within(apps).getByRole('button', { name: /^Mail/ }));
+    const nav = screen.getByRole('navigation', { name: 'Offene Fenster' });
+    expect(nav.querySelector('.taskbar-win svg')!.getAttribute('class')).toBe('app-icon app-icon--komm app-icon--inline');
+  });
+});
+
+describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
+  it('Desktop, Smartphone und App-Listen haben kein Feld icon und kein Emoji-Symbol', () => {
+    for (const f of ['src/ui/Desktop.tsx', 'src/ui/Phone.tsx', 'src/ui/AppIcon.tsx', 'src/ui/TaskbarWindows.tsx', 'src/ui/lexikon.tsx', 'src/ui/Clue.tsx']) {
+      const src: string = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/[✉📖🌐📌🔧🗂🖧🔐🗝📚💬💻⇄💡]|icon: '/u);
+    }
+  });
+});
+

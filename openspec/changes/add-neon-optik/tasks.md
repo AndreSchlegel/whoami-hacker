@@ -14,12 +14,12 @@
 
 ## 3. Einsatz in der Oberfläche
 
-- [ ] 3.1 Tests: Desktop-Symbole, Fenstertitel und Fensterknöpfe enthalten je ein `svg.app-icon` der richtigen App. `getByRole('region'/'dialog', { name: 'Mail' })` bzw. `getByRole('button', { name: 'Terminal' })` finden genau den App-Namen. Name des Schließen-Knopfs unverändert. „Neu“ und Zahl-Pille bleiben sichtbar und im Namen
-- [ ] 3.2 `Desktop.tsx`: Feld `icon` aus `DESKTOP_APPS` entfernen, `<AppIcon size="tile">` in der Kachel, `<AppIcon>` im `Window`-Kopf außerhalb von `<h2>` und in den Fensterknöpfen
-- [ ] 3.3 `Phone.tsx`: Feld `icon` aus `PHONE_APPS` entfernen, `<AppIcon size="tile">` in der Smartphone-Kachel. Test: Nachrichten, Browser und NEON zeigen ein SVG, und der Browser hat dasselbe Symbol wie auf dem Desktop
-- [ ] 3.4 UI-Symbole der Orientierung ersetzen: 💡 im Hilfe-Knopf, 💻 und ⇄ in der Geräte-Kennung durch `UiIcon`, dazu `UiIcon name="report"` am Knopf „Bericht verfassen“ in der Mail-App. Test, dass sie keinen Glow-Filter tragen und die Textfarbe erben
-- [ ] 3.5 Test, der Desktop und Taskleiste in den Stilen user, admin und root rendert und dieselben Symbole findet
-- [ ] 3.6 Suche nach verbliebenen App-Emoji in `src/ui` und `src/content/de/ui.ts` (z. B. in Tipps, Overlays). Wo sie für eine App stehen, `AppIcon` verwenden oder bewusst als Text lassen und das in design.md vermerken
+- [x] 3.1 Tests: Desktop-Symbole, Fenstertitel und Fensterknöpfe enthalten je ein `svg.app-icon` der richtigen App. `getByRole('region'/'dialog', { name: 'Mail' })` bzw. `getByRole('button', { name: 'Terminal' })` finden genau den App-Namen. Name des Schließen-Knopfs unverändert. „Neu“ und Zahl-Pille bleiben sichtbar und im Namen
+- [x] 3.2 `Desktop.tsx`: Feld `icon` aus `DESKTOP_APPS` entfernen, `<AppIcon size="tile">` in der Kachel, `<AppIcon>` im `Window`-Kopf außerhalb von `<h2>` und in den Fensterknöpfen
+- [x] 3.3 `Phone.tsx`: Feld `icon` aus `PHONE_APPS` entfernen, `<AppIcon size="tile">` in der Smartphone-Kachel. Test: Nachrichten, Browser und NEON zeigen ein SVG, und der Browser hat dasselbe Symbol wie auf dem Desktop
+- [x] 3.4 UI-Symbole der Orientierung ersetzen: 💡 im Hilfe-Knopf, 💻 und ⇄ in der Geräte-Kennung durch `UiIcon`, dazu `UiIcon name="report"` am Knopf „Bericht verfassen“ in der Mail-App. Test, dass sie keinen Glow-Filter tragen und die Textfarbe erben
+- [x] 3.5 Test, der Desktop und Taskleiste in den Stilen user, admin und root rendert und dieselben Symbole findet
+- [x] 3.6 Suche nach verbliebenen App-Emoji in `src/ui` und `src/content/de/ui.ts` (z. B. in Tipps, Overlays). Wo sie für eine App stehen, `AppIcon` verwenden oder bewusst als Text lassen und das in design.md vermerken
 
 ## 4. Neon-Stil und Abgrenzung
 

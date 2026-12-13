@@ -152,7 +152,7 @@ export const UI = {
   'hint.btn.solution': 'Lösung zeigen',
   'hint.btn.first': 'Tipp zeigen',
   'hint.btn.next': 'Nächster Tipp',
-  'hint.button': '💡 Hilfe',
+  'hint.button': 'Hilfe',
 
   // ── Handy ──
   'phone.label': 'Smartphone',

@@ -5,6 +5,7 @@ import { requestOpenApp, showKisteInbox, showOnMap, suggestTerminalIfOpened } fr
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
+import { UiIcon } from './AppIcon';
 import { ui } from '../logic/text';
 import { createPortal } from 'react-dom';
 import { useSlot } from './useSlot';
@@ -70,6 +71,7 @@ export function HintPanel() {
         setOffer((o) => (o === 'style' ? o : null));
       }}
     >
+      <UiIcon name="help" />
       {ui('hint.button')}
     </button>
   );

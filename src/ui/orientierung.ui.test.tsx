@@ -856,13 +856,13 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
     const r = setup(<Desktop />, { ...at('m4-board'), tip: null });
     expect(within(device()).getByText('Dein Notebook', { selector: '.sr-only' })).toBeInTheDocument();
     expect(device()).not.toHaveClass('remote');
-    expect(device().textContent).toMatch(/💻/);
+    expect(device().querySelector('svg[data-icon="device"]')).not.toBeNull();
     r.unmount();
     setup(<Desktop />, { ...at('m2-finden'), tip: null });
     expect(device()).toHaveClass('remote');
     expect(device().querySelector('.sr-only')).toHaveTextContent('Angemeldet auf ag-pc (Fernwartung)');
     expect(device().querySelector('.device-short')).toHaveTextContent('ag-pc');
-    expect(device().textContent).toMatch(/⇄/);
+    expect(device().querySelector('svg[data-icon="remote"]')).not.toBeNull();
     const cq = css.match(/@container taskbar \(max-width: [\d.]+em\) \{([\s\S]*?)\n\}/);
     expect(cq?.[1]).toMatch(/\.device-long \{ display: none; \}/);
     expect(cq?.[1]).toMatch(/\.device-short \{ display: inline; \}/);

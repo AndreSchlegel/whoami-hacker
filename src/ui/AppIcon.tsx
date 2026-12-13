@@ -28,11 +28,12 @@ function Lines({ paths }: { paths: readonly string[] }) {
 /**
  * Symbol einer App (Capability `app-icons`): Farbe der Gruppe, ruhiger Linien-Schein aus `styles.css`.
  * `inline` (Standard, 1,2 rem): Fenstertitel, Taskleiste, Liste „+N“. `tile`: Kachel auf Desktop und Smartphone.
+ * `plain`: Motiv der App im laufenden Text (Verweis ins Lexikon, gesammelter Hinweis), in Textfarbe und ohne Schein.
  */
-export function AppIcon({ app, size = 'inline' }: { app: AppId; size?: 'inline' | 'tile' }) {
+export function AppIcon({ app, size = 'inline', plain = false }: { app: AppId; size?: 'inline' | 'tile'; plain?: boolean }) {
   const def = ICONS[app];
   return (
-    <Svg className={`app-icon app-icon--${def.group} app-icon--${size}`} data-icon={app}>
+    <Svg className={plain ? 'app-icon app-icon--ui' : `app-icon app-icon--${def.group} app-icon--${size}`} data-icon={app}>
       <Lines paths={def.paths} />
     </Svg>
   );

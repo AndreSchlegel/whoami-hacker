@@ -539,8 +539,10 @@ describe('Desktop und Fenster', () => {
       expect.stringContaining('Mail'),
       expect.stringContaining('Handbuch'),
       // Lexikon (add-lexikon-verweise D3): abgeleitet aus dem Handbuch, nie „neu“.
-      '📚Lexikon',
+      'Lexikon',
     ]);
+    // Linien-Symbol statt Emoji (add-neon-optik): dekorativ, aus dem Symbolsatz.
+    expect(within(apps).getByRole('button', { name: 'Lexikon' }).querySelector('svg[data-icon="lexikon"][aria-hidden="true"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Mail/ }));
     expect(within(apps).getByRole('button', { name: 'Mail' })).toBeInTheDocument();

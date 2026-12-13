@@ -144,6 +144,11 @@ Der Orientierungs-Change legt die Schnittstelle fest: `AppIcon({ app: AppId })` 
 - **Badges:** „Neu“ und die Zahl-Pille bleiben, wo sie sind (Kachel bzw. Beschriftung), und überdecken das Symbol nicht. Zugängliche Namen („Mail, neu, 2 ungelesen“) ändern sich nicht.
 - **Smartphone:** dieselbe Komponente. Die abgerundete Kachel bleibt als vertraute Handy-Form, darin steht das Linien-Symbol. *Begründung:* Der Prolog ist der erste Kontakt mit NEON. Dieselbe Symbolsprache auf beiden Geräten zeigt, dass der Browser auf dem Smartphone und auf dem Notebook dasselbe Werkzeug ist. Die Raute verbindet die NEON-App am Smartphone mit dem NEON-Chat auf dem Desktop.
 
+### D6a Übrige Zeichen nach der Suche (Task 3.6)
+
+- **Durch Symbole ersetzt:** Verweis-Marke 📖 im Spieltext und der Lexikon-Knopf in Kryptolabor/Netzwerkkarte zeigen das Lexikon-Symbol (im Text als `plain`: Textfarbe, ohne Schein; der Knopf mit Gruppenfarbe). Die Marke 📌 an gesammelten Hinweisen zeigt das Pinnwand-Symbol (`plain`).
+- **Bewusst Text geblieben**, weil sie für keine App stehen: „💡“ vor Tipp-Texten (`Feedback.tsx`, `check.tip*` in `ui.ts`), 💻 in Nyx' Nachricht `nyx.laptop` (Story-Text), 📶 🔋 in der Smartphone-Statuszeile, ⚙ (Einstellungen), ◎/▾/▴ (Aufgabe), ✕, ✔, ✦, ⚠ und „…“ beim Verbinden.
+
 ### D7 Notebook-Rahmen mit Außenabstand (Empfehlung Frage N4)
 
 Maße in px bzw. `vmin`, unabhängig von der Schriftgröße. Sie stehen als CSS-Variablen am `.notebook.framed`, damit Tests sie lesen können:

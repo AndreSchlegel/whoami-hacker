@@ -228,6 +228,7 @@ describe('Browser B1: Fensterknopf des Passwort-Managers mit Symbol', () => {
     await user.click(screen.getByRole('button', { name: /^Passwort-Manager/ }));
     const btns = [...document.querySelectorAll<SVGElement>('.taskbar-windows > .taskbar-win .app-icon')].map((e) => e.dataset.icon);
     expect(btns).toContain('pwmanager');
+    expect(document.querySelector('.desktop-icon[data-app-icon="pwmanager"] .app-icon--sicherheit')).not.toBeNull();
   });
 });
 

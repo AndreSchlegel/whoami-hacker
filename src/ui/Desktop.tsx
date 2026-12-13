@@ -25,24 +25,26 @@ import { PasswortManagerApp } from './apps/PasswortManager';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
 import { TaskbarWindows } from './TaskbarWindows';
+import { AppIcon, UiIcon } from './AppIcon';
 import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 import { RankOverview } from './RankOverview';
 import { DesktopBackground } from './DesktopBackground';
 
-export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
-  { id: 'mail', label: ui('desktop.app.mail'), icon: '✉' },
-  { id: 'handbook', label: ui('desktop.app.handbook'), icon: '📖' },
+/** Desktop-Apps in Reihenfolge; das Symbol kommt aus dem Symbolsatz (`icons.ts`, app-icons). */
+export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
+  { id: 'mail', label: ui('desktop.app.mail') },
+  { id: 'handbook', label: ui('desktop.app.handbook') },
   // Lexikon (add-lexikon-verweise D3): sichtbar, sobald das Handbuch da ist; nie „Neu“, nie leuchtend, kein Tipp-Ziel.
-  { id: 'lexikon', label: ui('desktop.app.lexikon'), icon: '📚' },
-  { id: 'browser', label: ui('desktop.app.browser'), icon: '🌐' },
-  { id: 'chat', label: ui('desktop.app.chat'), icon: '◆' },
-  { id: 'pinnwand', label: ui('desktop.app.pinnwand'), icon: '📌' },
-  { id: 'werkstatt', label: ui('desktop.app.werkstatt'), icon: '🔧' },
-  { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
-  { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
-  { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
-  { id: 'kryptolabor', label: ui('desktop.app.kryptolabor'), icon: '🔐' },
-  { id: 'pwmanager', label: ui('desktop.app.pwmanager'), icon: '🗝' },
+  { id: 'lexikon', label: ui('desktop.app.lexikon') },
+  { id: 'browser', label: ui('desktop.app.browser') },
+  { id: 'chat', label: ui('desktop.app.chat') },
+  { id: 'pinnwand', label: ui('desktop.app.pinnwand') },
+  { id: 'werkstatt', label: ui('desktop.app.werkstatt') },
+  { id: 'terminal', label: ui('desktop.app.terminal') },
+  { id: 'dateien', label: ui('desktop.app.dateien') },
+  { id: 'netzkarte', label: ui('desktop.app.netzkarte') },
+  { id: 'kryptolabor', label: ui('desktop.app.kryptolabor') },
+  { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
@@ -210,8 +212,8 @@ export function Desktop() {
                 .join(', ')}
               onClick={() => (a.id === 'lexikon' && !wins.some((w) => w.app === 'lexikon') ? lexikon.open(null) : open(a.id))}
             >
-              <span className="icon mono" aria-hidden="true">
-                {a.icon}
+              <span className="icon" aria-hidden="true">
+                <AppIcon app={a.id} size="tile" />
               </span>
               <span>{a.label}</span>
               {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0) || (a.id === 'pinnwand' && newClues)) && (
@@ -226,6 +228,7 @@ export function Desktop() {
       {wins.map((w) => (
         <Window
           key={w.app}
+          app={w.app}
           title={label(w.app)}
           remoteHost={remoteHostFor(state, w.app)}
           win={w}
@@ -291,7 +294,7 @@ function DeviceLabel() {
   const full = d.kind === 'remote' ? ui('device.remote', { host: d.host }) : d.kind === 'connecting' ? ui('device.connecting', { host: d.host }) : ui('device.own');
   return (
     <span className={`taskbar-item taskbar-status taskbar-device ${d.kind === 'remote' ? 'remote' : ''}`}>
-      <span aria-hidden="true">{d.kind === 'remote' ? '⇄' : d.kind === 'connecting' ? '…' : '💻'}</span>
+      {d.kind === 'connecting' ? <span aria-hidden="true">…</span> : <UiIcon name={d.kind === 'remote' ? 'remote' : 'device'} />}
       <span className="device-long" aria-hidden="true">
         {full}
       </span>
@@ -304,6 +307,7 @@ function DeviceLabel() {
 }
 
 function Window({
+  app,
   title,
   remoteHost,
   win,
@@ -314,6 +318,7 @@ function Window({
   onClose,
   onMove,
 }: {
+  app: AppId;
   title: string;
   /** Fenster einer App auf dem verbundenen Rechner: Akzent `remote` und Titelzusatz „– auf <Rechner>“. */
   remoteHost?: string | null;
@@ -377,9 +382,13 @@ function Window({
           drag.current = null;
         }}
       >
-        <h2 id={titleId} className="window-heading">
-          {remoteHost ? `${title}${ui('device.windowSuffix', { host: remoteHost })}` : title}
-        </h2>
+        {/* Symbol außerhalb von <h2>: Der Name des Fensters (aria-labelledby) bleibt allein der Titel (add-neon-optik D6). */}
+        <span className="window-title-main">
+          <AppIcon app={app} />
+          <h2 id={titleId} className="window-heading">
+            {remoteHost ? `${title}${ui('device.windowSuffix', { host: remoteHost })}` : title}
+          </h2>
+        </span>
         <button className="window-close" aria-label={ui('desktop.closeWindow', { title })} onClick={onClose}>
           ✕
         </button>

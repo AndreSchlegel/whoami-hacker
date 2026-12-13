@@ -11,6 +11,7 @@ export function Tabs<T extends string>({
   label,
   tabLabel,
   tabBadge,
+  tabIcon,
   children,
   className = '',
 }: {
@@ -21,6 +22,8 @@ export function Tabs<T extends string>({
   tabLabel: (t: T) => string;
   /** Zusatz am Reiter, z. B. „Neu“ (Teil des zugänglichen Namens). */
   tabBadge?: (t: T) => ReactNode;
+  /** Dekoratives Symbol vor dem Namen (`aria-hidden`, add-neon-optik D2). */
+  tabIcon?: (t: T) => ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -67,6 +70,7 @@ export function Tabs<T extends string>({
             className={`tab ${current === t ? 'active' : ''}`}
             onClick={() => select(t, false)}
           >
+            {tabIcon?.(t)}
             {tabLabel(t)}
             {tabBadge?.(t)}
           </button>

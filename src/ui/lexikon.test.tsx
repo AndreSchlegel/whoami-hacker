@@ -25,12 +25,14 @@ describe('5.1 GameText und Verweis-Knopf', () => {
       state,
     );
 
-  it('aktiver Verweis: Knopf mit Linktext, Name „…, im Lexikon nachschlagen“, 📖 nur zur Zierde', () => {
+  it('aktiver Verweis: Knopf mit Linktext, Name „…, im Lexikon nachschlagen“, Lexikon-Symbol nur zur Zierde', () => {
     withLex(vi.fn(), 'Lies mehr über [[passwoerter|Passwörter]] nach.', afterHack());
     const btn = screen.getByRole('button', { name: 'Passwörter, im Lexikon nachschlagen' });
     expect(btn).toHaveClass('lex-link');
-    expect(btn).toHaveTextContent('Passwörter📖');
-    expect(btn.querySelector('[aria-hidden="true"]')).toHaveTextContent('📖');
+    expect(btn).toHaveTextContent(/^Passwörter$/);
+    // Symbol ohne Text, ohne Schein (add-neon-optik: `plain` in Textfarbe), für Hilfstechnik verborgen.
+    const mark = btn.querySelector('.lex-mark[aria-hidden="true"] svg.app-icon--ui');
+    expect(mark?.getAttribute('data-icon')).toBe('lexikon');
     expect(document.body.textContent).not.toMatch(/\[\[|\]\]/);
   });
 
