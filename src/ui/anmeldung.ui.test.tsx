@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -13,6 +13,7 @@ import { PasswortManagerApp } from './apps/PasswortManager';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { Desktop } from './Desktop';
+import { Feedback } from './Feedback';
 import { HintPanel } from './HintPanel';
 import { appIconChar } from './AppIcon';
 
@@ -224,5 +225,38 @@ describe('Browser B1: Fensterknopf des Passwort-Managers mit Symbol', () => {
     const btns = [...document.querySelectorAll('.taskbar .app-icon')].map((e) => e.textContent);
     expect(btns).toContain('🗝');
     expect(appIconChar('pwmanager')).toBe('🗝');
+  });
+});
+
+describe('Browser B2: Anmelde-Tipp verdeckt die Terminal-Ausgabe nicht', () => {
+  it('solange der Knopf „Passwort-Manager öffnen“ im Terminal steht, entfällt die Tipp-Karte; der Rahmen am Symbol bleibt', async () => {
+    const s = waiting();
+    expect(s.tip).toBe('tip.login.manager');
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Feedback />
+      </>,
+      s,
+    );
+    // Terminal offen → Knopf im Wartezustand sichtbar, keine Tipp-Karte.
+    await user.click(screen.getByRole('button', { name: /^Terminal/ }));
+    expect(await screen.findByRole('button', { name: 'Passwort-Manager öffnen' })).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('.tip')).toBeNull());
+    expect(document.querySelector('[data-app-icon="pwmanager"]')).toHaveClass('attn');
+    // Abbrechen: kein Wartezustand mehr, der Tipp endet ebenfalls.
+    await user.click(screen.getByRole('button', { name: 'Abbrechen' }));
+    expect(current!.tip).toBeNull();
+  });
+
+  it('ohne Terminal-Fenster steht die Tipp-Karte am Symbol', async () => {
+    setup(
+      <>
+        <Desktop />
+        <Feedback />
+      </>,
+      waiting(),
+    );
+    await waitFor(() => expect(document.querySelector('.tip')).toHaveTextContent(/Passwort-Manager/));
   });
 });
