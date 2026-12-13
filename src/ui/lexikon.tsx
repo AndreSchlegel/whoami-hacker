@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type MouseEvent } from 'react';
 import { useGame } from '../engine/GameContext';
-import { isTargetUnlocked, parseLexLinks } from '../logic/lexikon';
+import { isTargetUnlocked, parseLexLinks, type LexPart } from '../logic/lexikon';
 import { ui } from '../logic/text';
 import { Encyclopedia } from './encyclopedia/Encyclopedia';
 
@@ -48,12 +48,12 @@ export function LexLink({ target, label }: { target: string; label: string }) {
  * Spieltext mit Verweisen: Aktiv ist ein Verweis nur bei freigeschaltetem Ziel (design.md D5); sonst steht dort nur der
  * Linktext, ohne Hinweis auf einen Verweis. Rendert ausschließlich Text und Knöpfe, nie HTML aus dem Inhalt.
  */
-export function GameText({ text }: { text: string }) {
+export function GameText({ text }: { text: string | readonly LexPart[] }) {
   const { state } = useGame();
   const lex = useLexikon();
   return (
     <>
-      {parseLexLinks(text).map((p, i) =>
+      {(typeof text === 'string' ? parseLexLinks(text) : text).map((p, i) =>
         typeof p === 'string' ? p : lex && isTargetUnlocked(p.target, state) ? <LexLink key={i} target={p.target} label={p.label} /> : p.label,
       )}
     </>

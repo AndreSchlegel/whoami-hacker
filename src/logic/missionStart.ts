@@ -1,3 +1,4 @@
+import { plainText } from './lexikon';
 import { GAME_COMMANDS } from './terminal';
 import { initialState } from '../engine/initial';
 import { LIMITS } from '../engine/limits';
@@ -37,9 +38,9 @@ export function buildStartState(profile: StartProfile, settings: Settings, name:
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 
-/** Ein Text in allen drei Stilen, mit eingesetzten Weltdaten (so, wie ihn das Spiel anzeigen kann). */
+/** Ein Text in allen drei Stilen, mit eingesetzten Weltdaten (so, wie ihn das Spiel anzeigen kann: Verweise als Linktext). */
 function allStyles(def: TextDef, name: string): string[] {
-  return STYLES.map((st) => fillParams(resolveText(def, st), { ...WORLD_PARAMS, name }));
+  return STYLES.map((st) => fillParams(plainText(resolveText(def, st)), { ...WORLD_PARAMS, name }));
 }
 
 const uiWithPrefix = (...prefixes: string[]) =>
@@ -122,7 +123,7 @@ export function reachableTexts(state: GameState): string[] {
   const texts: string[] = [serialized];
   for (const id of state.handbook) {
     const h = HANDBOOK.find((e) => e.id === id);
-    if (h) texts.push(h.title, h.core, h.short, h.deep, ...(h.realLife ?? []));
+    if (h) texts.push(h.title, h.core, plainText(h.short), plainText(h.deep), ...(h.realLife ?? []));
   }
   for (const page of state.pages) texts.push(...pageTexts(page));
   for (const id of state.mails) {

@@ -4,6 +4,7 @@
  * Zugang eingefügt, Gruß, Abmelden) sind eine Vorlage: Sie zählen in Mission 2, wo sie neu sind; in Mission 3 und 4
  * zählen sie nicht, solange sie zusammen höchstens 60 Wörter haben (geprüft in `mission1.content.test.ts`).
  */
+import { plainText } from '../logic/lexikon';
 import type { GameState, Style, TermLine, TextDef } from '../engine/types';
 import { fillParams, resolveText } from '../logic/text';
 import { renderTermLine } from '../logic/terminal';
@@ -17,7 +18,7 @@ import { REPORTS } from '../content/de/reports';
 import { rankOverlayItems } from '../ui/Overlays';
 import { accessById } from '../content/de/zugaenge';
 
-export const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
+export const say = (def: TextDef, style: Style = 'admin') => fillParams(plainText(resolveText(def, style)), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
 export const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 /** Terminal-Zeilen der Anmelde-Vorlage (remote-login). */

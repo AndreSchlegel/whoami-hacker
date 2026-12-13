@@ -5,6 +5,7 @@ import { isAllowedLink } from './links';
 import { findSpoilers, SPOILER_TOKENS, spoilerPattern } from './spoilers';
 import type { EncyclopediaArticle } from './types';
 import { BLOCKED_COMMANDS } from '../../../logic/terminal';
+import { resolveTarget } from '../../../logic/lexikon';
 import { KISTE_SOLUTION_MARKERS } from '../kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from '../uebergabe';
 
@@ -109,7 +110,7 @@ describe('Lexikon: Aufbau der Artikel', () => {
 
 describe('Lexikon: Handbuch-Verknüpfung', () => {
   it('Handbuch-Einträge verweisen nur auf existierende Artikel', () => {
-    for (const e of HANDBOOK) if (e.encyclopedia) expect(findArticle(e.encyclopedia), e.id).toBeDefined();
+    for (const e of HANDBOOK) if (e.encyclopedia) expect(resolveTarget(e.encyclopedia), e.id).toBeDefined();
   });
 
   it('Passwörter und OSINT sind in beide Richtungen verknüpft', () => {

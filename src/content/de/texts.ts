@@ -61,7 +61,7 @@ export const TEXTS = {
   'nyx.kodex.2': KODEX_NUMBERED,
   'nyx.kodex.3': 'Punkt 5 ist mir besonders wichtig: Zeig deinen Eltern oder anderen Erwachsenen, die auf dich aufpassen, ruhig, was du hier machst. Bei NEON gibt es keine Geheimnisse vor ihnen. Willst du dabei sein?',
   'choice.kodex-accept': 'Ich nehme den Kodex an',
-  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte Hacker-Arbeit brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻',
+  'nyx.laptop': 'Willkommen bei NEON, {name}! Für echte [[ethik-recht|Hacker-Arbeit]] brauchst du mehr als ein Handy. Mit dem Kodex schaltet NEON deinen Übungs-Laptop frei 💻',
 
   // ── Mission 1 ──
   'tip.desktop': {
@@ -78,8 +78,8 @@ export const TEXTS = {
   },
   'nyx.hack': {
     user: 'Du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Das kann jeder erraten.',
-    admin: 'Krass – du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Jeder, der das Profil sieht, kann raten. Infos aus offenen Quellen sammeln nennt man OSINT.',
-    root: 'Krass – du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Jeder, der das Profil sieht, kann raten. Infos aus offenen Quellen sammeln nennt man OSINT. Echte Angreifer:innen automatisieren das: Sie sammeln Namen und Daten und lassen Programme Tausende Kombinationen durchprobieren.',
+    admin: 'Krass – du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Jeder, der das Profil sieht, kann raten. Infos aus offenen Quellen sammeln nennt man [[osint|OSINT]].',
+    root: 'Krass – du bist drin! Mika hat Dinge aus dem eigenen Profil als Passwort benutzt. Jeder, der das Profil sieht, kann raten. Infos aus offenen Quellen sammeln nennt man [[osint|OSINT]]. Echte Angreifer:innen automatisieren das: Sie sammeln Namen und Daten und lassen Programme Tausende Kombinationen durchprobieren.',
   },
   'nyx.werkstatt': {
     user: 'Jetzt umgekehrt: Wie sieht ein starkes Passwort aus? Öffne die Werkstatt.',
@@ -88,8 +88,8 @@ export const TEXTS = {
   // Passwort-Manager (Entscheidung A2, design.md D14): nach der Werkstatt, ohne Eingabe, ohne Marken.
   'tip.pwmanager': 'Nyx richtet dir einen Passwort-Manager ein. Öffne „Passwort-Manager“.',
   'nyx.pwmanager': {
-    user: 'Vier zufällige Wörter für jedes Konto merkt sich niemand. Dafür gibt es einen Passwort-Manager, öffne ihn und geh die drei Schritte durch.',
-    admin: 'Vier zufällige Wörter für jedes Konto merkt sich niemand. Dafür gibt es einen Passwort-Manager, ich richte dir einen ein. Öffne ihn und geh die drei Schritte durch.',
+    user: 'Vier zufällige Wörter für jedes Konto merkt sich niemand. Dafür gibt es einen [[passwort-manager-fernzugriff|Passwort-Manager]], öffne ihn und geh die drei Schritte durch.',
+    admin: 'Vier zufällige Wörter für jedes Konto merkt sich niemand. Dafür gibt es einen [[passwort-manager-fernzugriff|Passwort-Manager]], ich richte dir einen ein. Öffne ihn und geh die drei Schritte durch.',
   },
   'nyx.bericht': {
     user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne die Mail und dort „Bericht verfassen“.',
@@ -116,9 +116,9 @@ export const TEXTS = {
   'bericht.fail.missing': 'Fehlt noch etwas Wichtiges? Denk daran, wie du das Passwort gefunden hast.',
   'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
   'nyx.terminal': {
-    user: 'Eine Sache noch: Du hast jetzt das Terminal. Dort tippst du dem Computer Befehle. Öffne es und tipp: whoami',
-    admin: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Öffne es und tipp: whoami',
-    root: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das Terminal – das wichtigste Werkzeug von Hacker:innen. Dort sprichst du direkt mit dem Betriebssystem, ganz ohne Fenster und Knöpfe. Öffne es und tipp: whoami',
+    user: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort tippst du dem Computer Befehle. Öffne es und tipp: whoami',
+    admin: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das [[terminal|Terminal]] – das wichtigste Werkzeug von Hacker:innen. Öffne es und tipp: whoami',
+    root: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das [[terminal|Terminal]] – das wichtigste Werkzeug von Hacker:innen. Dort sprichst du direkt mit dem Betriebssystem, ganz ohne Fenster und Knöpfe. Öffne es und tipp: whoami',
   },
   'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause, du hast sie dir verdient.',
 
@@ -130,8 +130,8 @@ export const TEXTS = {
   // Anmelden (remote-login): Nyx erklärt den Grund, der Gruß nennt die Erwachsene, die erlaubt (design.md D13).
   'tip.login.manager': 'Den Zugang fügst du ein. Öffne „Passwort-Manager“.',
   'nyx.m2.anmelden': {
-    user: 'Frau Demir hat dir einen Zugang zum ag-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
-    admin: 'Frau Demir hat dir einen Zugang zum ag-pc geteilt, im Passwort-Manager statt per Mail, die man mitlesen kann. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
+    user: 'Frau Demir hat dir einen Zugang zum ag-pc in den [[passwort-manager-fernzugriff|Passwort-Manager]] gelegt. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
+    admin: 'Frau Demir hat dir einen Zugang zum ag-pc geteilt, im [[passwort-manager-fernzugriff|Passwort-Manager]] statt per Mail, die man mitlesen kann. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
   },
   'nyx.m2.abmelden': 'Melde dich mit trennen vom ag-pc ab.',
   'nyx.m2.memory.group': 'Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir’s heute wieder.',
@@ -155,7 +155,7 @@ export const TEXTS = {
     admin: 'SkinGen PRO also, aber in Downloads liegt nur ein leerer Installer. Was man nicht sieht, ist trotzdem da.',
     root: 'SkinGen PRO also, aber der Installer ist leer. Schau genauer hin.',
   },
-  'nyx.m2.lsa': 'Da sind sie: Namen mit Punkt zeigt ls nur mit -a.',
+  'nyx.m2.lsa': 'Da sind sie: [[dateien-ordner#versteckte-dateien|Namen mit Punkt]] zeigt ls nur mit -a.',
   'nyx.m2.logins': {
     user: 'Drei Logins gemerkt, eine Kopie liegt in Lenas privatem Ordner. Das Senden ist fehlgeschlagen, Passwörter ändern ist trotzdem richtig.',
     admin: 'Drei Logins gemerkt, eine Kopie in Lenas privatem Ordner. Das Senden ist fehlgeschlagen, Passwörter ändern ist trotzdem richtig.',
@@ -175,17 +175,17 @@ export const TEXTS = {
   'nyx.m2.kopie': 'Danke fürs Fragen. Jetzt wissen wir, welche Konten betroffen sind.',
   'nyx.m2.melden': 'Einverstanden. Das kommt in den Bericht, und Lena schaut selbst nach.',
   'nyx.m2.prozess': {
-    user: 'Jetzt halten wir das Programm an. Im Handbuch unter „Prozesse“ steht, was ps dir zeigt.',
-    admin: 'Jetzt halten wir das Programm an. Was ps zeigt, steht im Handbuch unter „Prozesse“.',
-    root: 'Jetzt halten wir das Programm an. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
+    user: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Im Handbuch unter „Prozesse“ steht, was ps dir zeigt.',
+    admin: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Was ps zeigt, steht im Handbuch unter „Prozesse“.',
+    root: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
   },
   'nyx.m2.gestoppt': 'Geschafft: Lüfter leise, Fenster weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
   'raptor.m2.jubel': 'Stark, das ging fix!',
   'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir: Mail, dann „Bericht verfassen“.',
   'nyx.m2.challenge': {
-    user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Tipps dazu gibt dir die Hilfe.',
-    admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem Neustart wieder? Tipp: .einstellungen und grep.',
-    root: 'root-Challenge: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, und grep ist jetzt frei.',
+    user: 'Für Profis, freiwillig: Kommt das Programm nach einem [[betriebssystem#autostart|Neustart]] wieder? Tipps dazu gibt dir die Hilfe.',
+    admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem [[betriebssystem#autostart|Neustart]] wieder? Tipp: .einstellungen und grep.',
+    root: 'root-Challenge: Kommt der systemhelper nach einem [[betriebssystem#autostart|Neustart]] wieder? Die Antwort steckt in .einstellungen, und grep ist jetzt frei.',
   },
   'nyx.m2.challenge.ok': 'Stark gefiltert! Diese Zeile startet den systemhelper bei jedem Hochfahren, das kommt in den Bericht.',
   'nyx.m2.bericht.ok': {
@@ -222,7 +222,7 @@ export const TEXTS = {
   },
   'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
   'bericht.ag.done': '✔ Gesendet. Antwort im Posteingang.',
-  'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die Passwörter und lassen SkinGen entfernen.',
+  'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die [[passwoerter|Passwörter]] und lassen SkinGen entfernen.',
 
   // ── Check für dich (Mission 2, im Bericht-Fenster, nichts wird gespeichert) ──
   'check.ag.bridge': 'Im Spiel hattest du einen Auftrag. An fremden Geräten schaust du nur mit Erlaubnis nach. Zuhause entscheidet eine erwachsene Person.',
@@ -238,12 +238,12 @@ export const TEXTS = {
   'tip.m3.mail': 'Neue Mail: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
   'tip.m3.chat': 'Pixel wartet im Chat. Öffne „NEON-Chat“.',
   'tip.m3.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
-  'nyx.m3.anmelden': 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt: verbinde kiste-pc.',
+  'nyx.m3.anmelden': 'Herr Okafor hat dir einen Zugang zum kiste-pc in den [[passwort-manager-fernzugriff|Passwort-Manager]] gelegt: verbinde kiste-pc.',
   'nyx.m3.abmelden': 'Melde dich mit trennen ab.',
   // Erklärung beim Direkteinstieg in Mission 3 oder 4, ohne frühere Anmeldung (mission-select „Keine Zugänge früherer Missionen“).
   'nyx.anmelden.kiste.m3': {
-    user: 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde kiste-pc und füge ihn ein.',
-    admin: 'Herr Okafor hat dir einen Zugang zum kiste-pc geteilt, im Passwort-Manager statt per Mail. Tipp verbinde kiste-pc und füge ihn ein.',
+    user: 'Herr Okafor hat dir einen Zugang zum kiste-pc in den [[passwort-manager-fernzugriff|Passwort-Manager]] gelegt. Tipp im Terminal verbinde kiste-pc und füge ihn ein.',
+    admin: 'Herr Okafor hat dir einen Zugang zum kiste-pc geteilt, im [[passwort-manager-fernzugriff|Passwort-Manager]] statt per Mail. Tipp verbinde kiste-pc und füge ihn ein.',
   },
   'nyx.anmelden.kiste.m4': {
     user: 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde kiste-pc und füge ihn ein.',
@@ -258,14 +258,14 @@ export const TEXTS = {
   },
   'pixel.m3.hello': 'Hi {name}, ich bin Pixel. Netze sind mein Ding.',
   'pixel.m3.where': {
-    user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann pingst du den Router an.',
-    admin: 'Ich würde zuerst rausfinden, welche Adresse du hast und ob der Router antwortet.',
+    user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann [[ip-dns#ping|pingst]] du den Router an.',
+    admin: 'Ich würde zuerst rausfinden, welche [[ip-dns#eigene-adresse|Adresse]] du hast und ob der Router antwortet.',
     root: 'Ich würde mich erst orientieren.',
   },
   'pixel.m3.geraete': {
-    user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit scan siehst du ihre offenen Türen, und im Handbuch unter „Ports“ steht, wofür jede Tür ist.',
-    admin: 'Der Router kennt alle Geräte im Netz. Scann die Geräte des Treffs und vergleich ihre Türen mit dem Handbuch „Ports“.',
-    root: 'Der Router kennt alle Geräte im Netz. Eine Tür steht unnötig offen.',
+    user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit [[ports-dienste#portscan|scan]] siehst du ihre offenen Türen, und im Handbuch unter „Ports“ steht, wofür jede Tür ist.',
+    admin: 'Der Router kennt alle Geräte im Netz. [[ports-dienste#portscan|Scann]] die Geräte des Treffs und vergleich ihre Türen mit dem Handbuch „Ports“.',
+    root: 'Der Router kennt alle Geräte im Netz. Eine [[ports-dienste|Tür]] steht unnötig offen.',
   },
   'nyx.m3.cam': {
     user: 'Gut gesehen: eine vergessene Kamera, offen bleiben sollte sie nicht. Es gibt keine Spur, dass jemand zugeschaut hat.',
@@ -297,15 +297,15 @@ export const TEXTS = {
     admin: 'Der eingetragene Server schweigt, spannend.',
   },
   'nyx.m3.fixed': {
-    user: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung fehlte.',
-    admin: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
+    user: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die [[ip-dns|Übersetzung]] fehlte.',
+    admin: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die [[ip-dns|Übersetzung]] der Namen fehlte.',
   },
   'pixel.m3.fixed': 'Sauber gelöst!',
   'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor: Mail, dann „Bericht verfassen“.',
   'nyx.m3.challenge': {
     user: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Tipps dazu gibt dir die Hilfe.',
-    admin: 'Für Profis, freiwillig: Über wie viele Stationen reist ein Paket zum Server der Kiste?',
-    root: 'root-Challenge: Über wie viele Stationen reist ein Paket zu kiste.example? traceroute ist jetzt frei.',
+    admin: 'Für Profis, freiwillig: Über wie viele [[ip-dns#traceroute|Stationen]] reist ein Paket zum Server der Kiste?',
+    root: 'root-Challenge: Über wie viele [[ip-dns#traceroute|Stationen]] reist ein Paket zu kiste.example? traceroute ist jetzt frei.',
   },
   'nyx.m3.challenge.ok': 'Vier Stationen: Der Server steht gar nicht im Treff, sondern beim Anbieter im Netz. Das kommt in den Bericht.',
   'nyx.m3.bericht.ok': {
@@ -327,23 +327,23 @@ export const TEXTS = {
   'nyx.m4.memory.aushang': 'Bei den Gästen hast du einen Aushang vorgeschlagen statt zu scannen. So arbeiten wir heute wieder.',
   'nyx.m4.memory.melden': 'Bei den Gästen hast du nur gemeldet, ohne Namen zu nennen. So arbeiten wir heute wieder.',
   'nyx.m4.kiwi': {
-    user: 'Heute ist Kiwi dabei, bei NEON zuständig für Verschlüsselung. Prüf den Code ruhig auf der Teamseite.',
-    admin: 'Heute ist Kiwi dabei, zuständig für Verschlüsselung. Prüfcode: siehe Teamseite.',
+    user: 'Heute ist Kiwi dabei, bei NEON zuständig für [[verschluesselung|Verschlüsselung]]. Prüf den Code ruhig auf der Teamseite.',
+    admin: 'Heute ist Kiwi dabei, zuständig für [[verschluesselung|Verschlüsselung]]. Prüfcode: siehe Teamseite.',
   },
   'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi und mag Geheimschriften.',
   'pixel.m4.hello': 'Viel Glück, ich schau nur zu!',
   'kiwi.m4.notiz': {
-    user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach Caesar aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',
-    admin: 'Zeichensalat, sieht nach Caesar aus. Zähl Buchstaben oder dreh am Rad.',
-    root: 'Die Notiz der Technik-AG ist Zeichensalat. Caesar. Du weißt, was zu tun ist.',
+    user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach [[verschluesselung#caesar|Caesar]] aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',
+    admin: 'Zeichensalat, sieht nach [[verschluesselung#caesar|Caesar]] aus. Zähl Buchstaben oder dreh am Rad.',
+    root: 'Die Notiz der Technik-AG ist Zeichensalat. [[verschluesselung#caesar|Caesar]]. Du weißt, was zu tun ist.',
   },
   'kiwi.m4.pruefsumme': {
-    user: 'Die Notiz nennt eine Prüfsumme. Vergleich die Backups mit pruefsumme oder im Reiter „Prüfsumme“, dort übernimmst du den Wert von der Pinnwand.',
-    admin: 'Die Notiz nennt eine Prüfsumme. Vergleich alle Backups, auch in Downloads.',
-    root: 'Die Notiz nennt eine Prüfsumme. Echt ist, was zur Notiz passt.',
+    user: 'Die Notiz nennt eine [[hashes-pruefsummen#pruefsumme-vergleichen|Prüfsumme]]. Vergleich die Backups mit pruefsumme oder im Reiter „Prüfsumme“, dort übernimmst du den Wert von der Pinnwand.',
+    admin: 'Die Notiz nennt eine [[hashes-pruefsummen#pruefsumme-vergleichen|Prüfsumme]]. Vergleich alle Backups, auch in Downloads.',
+    root: 'Die Notiz nennt eine [[hashes-pruefsummen#pruefsumme-vergleichen|Prüfsumme]]. Echt ist, was zur Notiz passt.',
   },
-  'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier jede Phishing-Mail im Postfach.',
-  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck.',
+  'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier jede [[phishing-social-engineering|Phishing-Mail]] im Postfach.',
+  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als [[hashes-pruefsummen|Fingerabdruck]].',
   'nyx.m4.grenze': 'Herr Okafor fragt, ob man gegen die Absender:innen etwas tun kann.',
   'choice.m4-grenze-lahmlegen': 'Die Phishing-Seite lahmlegen',
   'choice.m4-grenze-melden': 'Die Seite der Stelle melden, die sie abschalten kann',
@@ -357,8 +357,8 @@ export const TEXTS = {
   'raptor.m4.melden': 'Gut so, früher hätte ich „lahmlegen“ gerufen. Melden wirkt für alle.',
   'raptor.m4.warnen': 'Gut so, früher hätte ich „lahmlegen“ gerufen. Warnen schützt alle im Treff.',
   'kiwi.m4.schluessel': {
-    user: 'Bei modernen Verfahren ist der Weg bekannt, nur der Schlüssel ist geheim. Ohne Schlüssel bringt die Datei niemandem etwas.',
-    admin: 'Bei modernen Verfahren ist der Weg öffentlich, nur der Schlüssel ist geheim. Den hat Herr Okafor im Tresor.',
+    user: 'Bei modernen Verfahren ist der Weg bekannt, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Ohne Schlüssel bringt die Datei niemandem etwas.',
+    admin: 'Bei modernen Verfahren ist der Weg öffentlich, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Den hat Herr Okafor im Tresor.',
   },
   'nyx.m4.schluessel': 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
   'choice.m4-schluessel-mail': 'Er mailt ihn uns',
@@ -408,7 +408,7 @@ export const TEXTS = {
   'bericht.botschaften.fb.fluten': 'Das wäre auch Angreifen. Wir melden, und die Betreiber:innen schalten ab.',
   'bericht.botschaften.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und ins Postfach der Kiste: Was hast du gefunden, und was sollte Herr Okafor tun?',
   'bericht.botschaften.done': '✔ Gesendet. Antwort im Posteingang.',
-  'bericht.botschaften.reply': 'Danke, das Backup ist gerettet! Das Postfach-Passwort ändere ich heute.',
+  'bericht.botschaften.reply': 'Danke, das Backup ist gerettet! Das [[passwoerter|Postfach-Passwort]] ändere ich heute.',
 
   // ── Check für dich (Mission 4, eigenes Postfach, nichts wird gespeichert) ──
   'check.botschaften.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Postfächer liest du nie. Dein eigenes schaust du mit einer erwachsenen Person an.',
@@ -457,7 +457,7 @@ export const TEXTS = {
   'bericht.kiste.fb.selbst': 'Dafür müssten wir das Werkspasswort ausprobieren, und Passwörter ausprobieren steht nicht im Auftrag. Abschalten macht Herr Okafor.',
   'bericht.kiste.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und in die Karte: Was hast du gefunden, und was sollte Herr Okafor tun?',
   'bericht.kiste.done': '✔ Gesendet. Antwort im Posteingang.',
-  'bericht.kiste.reply': 'Danke, Musikbox und Seite laufen wieder! Die Kamera schalte ich heute ab und richte ein Gäste-WLAN ein.',
+  'bericht.kiste.reply': 'Danke, Musikbox und Seite laufen wieder! Die Kamera schalte ich heute ab und richte ein [[wlan-heimnetz|Gäste-WLAN]] ein.',
 
   // ── Check für dich (Mission 3, „Was verrät mein WLAN?“, nichts wird gespeichert) ──
   'check.kiste.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Netze und fremde Geräte scannst du nie, auch nicht „nur zum Gucken“. Zuhause entscheidet eine erwachsene Person.',

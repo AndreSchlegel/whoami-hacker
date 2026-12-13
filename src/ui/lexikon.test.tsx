@@ -1,0 +1,130 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { GameProvider } from '../engine/GameContext';
+import type { GameState } from '../engine/types';
+import { afterHack, beforeDesktop, desktopStart, readAllBut } from '../test/states';
+import { Desktop } from './Desktop';
+import { Phone } from './Phone';
+import { GameText, LexikonContext, type LexikonApi } from './lexikon';
+
+function setup(ui: ReactNode, state?: GameState) {
+  const user = userEvent.setup();
+  return { user, ...render(<GameProvider initial={state}>{ui}</GameProvider>) };
+}
+
+describe('5.1 GameText und Verweis-Knopf', () => {
+  const withLex = (open: LexikonApi['open'], text: string, state: GameState) =>
+    setup(
+      <LexikonContext.Provider value={{ open }}>
+        <p>
+          <GameText text={text} />
+        </p>
+      </LexikonContext.Provider>,
+      state,
+    );
+
+  it('aktiver Verweis: Knopf mit Linktext, Name „…, im Lexikon nachschlagen“, 📖 nur zur Zierde', () => {
+    withLex(vi.fn(), 'Lies mehr über [[passwoerter|Passwörter]] nach.', afterHack());
+    const btn = screen.getByRole('button', { name: 'Passwörter, im Lexikon nachschlagen' });
+    expect(btn).toHaveClass('lex-link');
+    expect(btn).toHaveTextContent('Passwörter📖');
+    expect(btn.querySelector('[aria-hidden="true"]')).toHaveTextContent('📖');
+    expect(document.body.textContent).not.toMatch(/\[\[|\]\]/);
+  });
+
+  it('Enter und Leertaste öffnen mit Ziel und Auslöser', async () => {
+    const open = vi.fn();
+    const { user } = withLex(open, '[[passwoerter|Passwörter]]', afterHack());
+    const btn = screen.getByRole('button', { name: /Passwörter/ });
+    btn.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open).toHaveBeenCalledWith('passwoerter', btn);
+  });
+
+  it('gesperrter Verweis ist nur Text, ohne Knopf und ohne Hinweis', () => {
+    withLex(vi.fn(), 'Mit [[ip-dns#ping|Ping]] prüfst du das.', desktopStart());
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Mit Ping prüfst du das.')).toBeInTheDocument();
+  });
+
+  it('ohne Lexikon (z. B. Einzeltest) ist jeder Verweis nur Text; Markup wird nie als HTML gedeutet', () => {
+    setup(<GameText text="[[passwoerter|<b>fett</b>]] und [[kaputt" />, afterHack());
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(document.querySelector('b')).toBeNull();
+    expect(document.body.textContent).toBe('<b>fett</b> und [[kaputt');
+  });
+});
+
+describe('3.3 Verweis im Chat öffnet das Lexikon-Fenster', () => {
+  async function openOsint() {
+    const r = setup(<Desktop />, readAllBut(afterHack()));
+    await r.user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: /^NEON-Chat/ }));
+    const link = await screen.findByRole('button', { name: 'OSINT, im Lexikon nachschlagen' }, { timeout: 6000 });
+    await r.user.click(link);
+    return { ...r, link };
+  }
+
+  it('springt zum Artikel; Escape schließt und gibt den Fokus an den Verweis zurück', async () => {
+    const { user, link } = await openOsint();
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    expect(within(win).getByRole('heading', { level: 3, name: /OSINT/ })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Lexikon' })).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+  });
+
+  it('ein zweiter Verweis holt dasselbe Fenster nach vorn', async () => {
+    const { user, link } = await openOsint();
+    await user.click(link);
+    expect(screen.getAllByRole('region', { name: 'Lexikon' })).toHaveLength(1);
+  });
+
+  it('ist der Verweis verschwunden, geht der Fokus nach der Desktop-Regel an das Symbol', async () => {
+    const { user } = await openOsint();
+    await user.click(screen.getByRole('button', { name: 'NEON-Chat schließen' }));
+    await user.click(screen.getByRole('button', { name: 'Lexikon schließen' }));
+    expect(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' })).toHaveFocus();
+  });
+});
+
+describe('3.4 Smartphone: Verweis im Prolog-Chat öffnet den Lexikon-Dialog', () => {
+  it('Dialog mit Artikel; Escape schließt und gibt den Fokus zurück', async () => {
+    const { user } = setup(<Phone />, readAllBut(beforeDesktop()));
+    await user.click(screen.getByRole('button', { name: /^NEON/ }));
+    await user.click((await screen.findAllByRole('button', { name: /Nyx/ }))[0]);
+    const link = await screen.findByRole('button', { name: 'Hacker-Arbeit, im Lexikon nachschlagen' }, { timeout: 6000 });
+    await user.click(link);
+    const dialog = screen.getByRole('dialog', { name: 'Lexikon' });
+    expect(within(dialog).getByRole('heading', { level: 3 })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+  });
+});
+
+describe('5.2 Keine Auszeichnung sichtbar', () => {
+  it('Smartphone-Benachrichtigung zeigt Klartext', () => {
+    setup(<Phone />, readAllBut(beforeDesktop(), ['nyx']));
+    expect(document.body.textContent).not.toMatch(/\[\[|\]\]/);
+  });
+
+  it('Ende Mission 4: Chat, Mail und Handbuch ohne [[ und ]] im DOM-Text', async () => {
+    const { playAll } = await import('../test/story');
+    const states = playAll();
+    const { user } = setup(<Desktop />, readAllBut(states[states.length - 1]));
+    const apps = within(screen.getByRole('list', { name: 'Apps' }));
+    await user.click(apps.getByRole('button', { name: /^NEON-Chat/ }));
+    await user.click(apps.getByRole('button', { name: /^Mail/ }));
+    await user.click(apps.getByRole('button', { name: /^Handbuch/ }));
+    for (const entry of ['IP-Adresse & Router', 'Caesar-Verschlüsselung']) {
+      const btn = screen.queryByRole('button', { name: new RegExp(`^${entry}`) });
+      if (btn) await user.click(btn);
+    }
+    expect(document.body.textContent).not.toMatch(/\[\[|\]\]/);
+    expect(screen.getAllByRole('button', { name: /, im Lexikon nachschlagen$/ }).length).toBeGreaterThan(0);
+  });
+});

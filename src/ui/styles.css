@@ -306,6 +306,13 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .enc-term-target { border-left-color: var(--c-cyan); background: var(--c-panel2); }
 .enc-term-hit { font-size: 0.85rem; }
 .lexikon-app { min-height: 0; }
+/* Verweis im Spieltext (add-lexikon-verweise D9): wie ein Wort im Satz, cyan mit gepunkteter Unterstreichung.
+   Kontrast cyan auf panel (Fenster, Mail, Dialog) und panel2 (Chat-Blase) ≥ 4,5:1 (theme.test.ts, LEX_LINK_PAIRS). */
+.lex-link { display: inline; background: none; border: none; padding: 0; margin: 0; font: inherit; line-height: inherit; color: var(--c-cyan); text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 0.18em; cursor: pointer; text-align: inherit; }
+.lex-link:hover { text-decoration-style: solid; }
+.lex-link:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 1px; border-radius: 2px; }
+.lex-mark { font-size: 0.8em; margin-left: 0.1em; }
+.lex-btn { min-width: 2rem; }
 .lexikon-modal { max-width: 40rem; }
 /* Externe Links: andere Farbe als spielinterne Verweise (cyan), durchgehend unterstrichen, Text-Symbol „↗ extern“. */
 .ext-link { font: inherit; background: none; border: none; padding: 0.2rem; cursor: pointer; color: var(--c-lime); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-align: left; }
