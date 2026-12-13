@@ -9,12 +9,13 @@ import { HANDBOOK } from './de/handbook';
 import { REPORTS } from './de/reports';
 import { RANK_INFO } from './de/ranks';
 import { CLUES } from './de/clues';
-import { UI, type UiKey } from './de/ui';
+import { UI } from './de/ui';
 import { WORLD_PARAMS } from './de/world';
 import { findNode } from '../logic/fs';
 import { atAbschluss } from '../test/states';
 import { m2Reducer, playM2 } from '../test/m2';
 import { rankOverlayItems } from '../ui/Overlays';
+import { loginTemplateText, managerText, mission1Mandatory } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
@@ -39,10 +40,12 @@ function mandatoryAdmin(): { part: string; text: string }[] {
   const reportLabels = ag.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag || o.flag === 'grenze.kopie').map((o) => o.label)]);
   return [
     // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
-    { part: 'Tipps', text: [say(TEXTS['tip.m2.chat']), say(TEXTS['tip.m2.grenze'])].join(' ') },
+    { part: 'Tipps', text: [say(TEXTS['tip.m2.chat']), say(TEXTS['tip.login.manager']), say(TEXTS['tip.m2.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m2.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: chat.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Dateien', text: [AGPC_PATHS.probleme, AGPC_PATHS.config, AGPC_PATHS.log, AGPC_PATHS.logins].map(fileText).join(' ') },
+    // Anmelden und Abmelden (remote-login): hier neu, deshalb zählen Terminal-Zeilen und Passwort-Manager voll.
+    { part: 'Anmeldung', text: [loginTemplateText(end), managerText('m2-ag-pc')].join(' ') },
     { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')}` },
     { part: 'Handbuch Prozesse', text: [proc.title, proc.core, proc.short].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[ag.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[ag.done]), MAILS[ag.replyMail!].subject, say(MAILS[ag.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.ag, say(TEXTS['bericht.send'])].join(' ') },
@@ -57,15 +60,8 @@ function mandatoryAdmin(): { part: string; text: string }[] {
   ];
 }
 
-/** Zum Vergleich: Pflichttexte von Mission 1 im Stil admin (Mail, Chat, Overlays, Bericht, Check). */
-function mission1Admin(): number {
-  const m1 = BEATS.slice(BEATS.findIndex((b) => b.id === 'm1-desktop'), BEATS.findIndex((b) => b.id === 'm2-post'));
-  const msgs = m1.flatMap((b) => b.enter).flatMap((e) => (e.type === 'message' ? [say(TEXTS[e.textId])] : []));
-  const mail = MAILS.auftrag;
-  const ui1 = (Object.keys(UI) as UiKey[]).filter((k) => /^(check\.|hack\.|end\.(title|pause|back)$|exportOverlay\.)/.test(k) && !k.startsWith('check.ag')).map((k) => UI[k]);
-  const reallife = (Object.keys(TEXTS) as TextKey[]).filter((k) => k.startsWith('reallife.hack') || (k.startsWith('bericht.') && !k.startsWith('bericht.ag'))).map((k) => say(TEXTS[k]));
-  return words([say(mail.body), mail.permission ?? '', ...msgs, ...ui1, ...reallife].join(' '));
-}
+/** Zum Vergleich: Mission 1 nach derselben Zählregel (gemeinsamer Helfer, Task 5.4). */
+const mission1Admin = () => words(mission1Mandatory().map((p) => p.text).join(' '));
 
 describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
   it('höchstens 900 Wörter; Mission 1 zum Vergleich', () => {

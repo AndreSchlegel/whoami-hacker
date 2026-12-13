@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
 import { useT } from '../useT';
@@ -109,6 +110,7 @@ export function NetzkarteApp() {
     [],
   );
 
+  if (!host) return <LoginNeeded />;
   if (!def || !net) return <p className="muted">{ui('map.noNet')}</p>;
   const style = state.settings.style;
   const shown = visibleDevices(def, style, net);

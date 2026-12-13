@@ -89,6 +89,10 @@ export const ASK_TEXTS = {
   'ask.m2-grenze': 'Oben im Chat wartet die Frage, da gibt es nichts zu erraten.',
   'ask.m3-grenze': 'Oben im Chat wartet die Frage, da gibt es nichts zu erraten.',
   'ask.m4-grenze': 'Oben im Chat wartet die Frage, da gibt es nichts zu erraten.',
+  // Anmelde-Schritte (remote-login, design.md D12): Zugänge werden eingefügt, nie getippt.
+  'ask.m2-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
+  'ask.m3-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
+  'ask.m4-anmelden': 'Den Zugang tippst du nicht, du fügst ihn ein.',
 } as const satisfies Record<string, TextDef>;
 
 export type AskKey = keyof typeof ASK_TEXTS;

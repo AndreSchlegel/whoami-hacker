@@ -7,6 +7,7 @@ import { FLAG_CLUE, KISTE, KISTE_NET } from '../content/de/kiste';
 import { SAVE_V7_FRAGEN, SAVE_V7_MELDEN, SAVE_V7_TRICK } from './fixtures/saveV7';
 import { SAVE_VERSION, type Beat, type GameState, type NetState } from './types';
 import { directM3, flag3, M3_STEPS, term3, beat3 } from '../test/m3';
+import { loginWith, logout } from '../test/login';
 
 const T = 1_000;
 const reducer = createReducer(BEATS);
@@ -15,11 +16,11 @@ const fails = (s: GameState) => [s.puzzle?.fails ?? 0, s.puzzle?.totalFails ?? 0
 
 /** Test-Beats: erst ag-pc, dann kiste-pc; ein Rätsel, damit Fehlversuche zählen. */
 const TEST_BEATS: Beat[] = [
-  { id: 't-ag', enter: [{ type: 'connect', host: 'ag-pc' }, { type: 'flag', flag: 'grenze.fragen' }], until: ['go'] },
+  { id: 't-ag', enter: [{ type: 'shareAccess', id: 'm2-ag-pc' }, { type: 'flag', flag: 'grenze.fragen' }], until: ['go'] },
   {
     id: 't-kiste',
     enter: [
-      { type: 'connect', host: 'kiste-pc' },
+      { type: 'shareAccess', id: 'm3-kiste-netz' },
       { type: 'puzzle', id: 'ports' },
       { type: 'flag', flag: 'm3.dns.open' },
       ...['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'].map((cmd) => ({ type: 'unlockCommand', cmd }) as const),
@@ -28,19 +29,22 @@ const TEST_BEATS: Beat[] = [
   },
 ];
 const testReducer = createReducer(TEST_BEATS);
-const atAg = () => testReducer(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+const atAg = () => loginWith(testReducer, testReducer(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), 'm2-ag-pc');
+/** Weiter zum kiste-pc: abmelden vom ag-pc, mit dem neuen Zugang anmelden (remote-login). */
+const toKiste = (s: GameState) => loginWith(testReducer, logout(testReducer, testReducer(s, { type: 'emit', event: 'go', now: T })), 'm3-kiste-netz');
 function atKiste(): GameState {
-  return testReducer(atAg(), { type: 'emit', event: 'go', now: T });
+  return toKiste(atAg());
 }
 const tRun = (s: GameState, raw: string) => testReducer(s, { type: 'terminalRun', raw, now: T });
 
-describe('2.1 connect und Netz', () => {
+describe('2.1 Anmeldung und Netz', () => {
   it('Wechsel ag-pc → kiste-pc setzt den Anfangszustand des Netzes; Flags aus Mission 2 bleiben', () => {
     let s = atAg();
     expect(s.remote?.host).toBe('ag-pc');
     expect(s.net).toBeNull();
     expect(s.flags).toContain('grenze.fragen');
-    s = testReducer(s, { type: 'emit', event: 'go', now: T });
+    s = toKiste(s);
+    expect(s.devices.map((d) => d.host)).toEqual(['ag-pc']);
     expect(s.remote?.host).toBe('kiste-pc');
     expect(s.net).toEqual({ discovered: ['self'], scanned: [], flagged: [], dns: 'alt-dns' });
     expect(s.flags).toContain('grenze.fragen');
@@ -139,11 +143,13 @@ describe('2.5 Spielstand v8', () => {
     ['trick+fragen', SAVE_V7_TRICK],
     ['fragen', SAVE_V7_FRAGEN],
     ['melden', SAVE_V7_MELDEN],
-  ])('v7-Stand (%s) lädt mit net: null, ag-pc verbunden, skingen gestoppt', (_n, raw) => {
+  ])('v7-Stand (%s) lädt mit net: null, abgemeldet (Rang-Beat), skingen gestoppt im Gerätestand', (_n, raw) => {
     const s = restoreState(raw, T);
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.net).toBeNull();
-    expect(s.remote).toMatchObject({ host: 'ag-pc', killed: ['skingen'] });
+    expect(s.remote).toBeNull();
+    expect(s.devices).toEqual([expect.objectContaining({ host: 'ag-pc', killed: ['skingen'] })]);
+    expect(s.access).toEqual([{ id: 'm2-ag-pc', active: false }]);
     expect(s.overlay).toBe('mission-2-end');
     expect(BEATS[s.beat].id).toBe('m2-glow');
   });
@@ -206,7 +212,7 @@ describe('2.6/2.7 Übergang und Abschluss', () => {
 
   it('rank 3 mit final öffnet mission-3-end', () => {
     let s = M3_STEPS.dns(M3_STEPS.grenze(M3_STEPS.ports(M3_STEPS.where(M3_STEPS.accept(directM3()))), 'c'));
-    s = M3_STEPS.check(M3_STEPS.report(s));
+    s = M3_STEPS.logout(M3_STEPS.check(M3_STEPS.report(s)));
     expect(s.rank).toBe(3);
     expect(s.overlay).toBe('mission-3-end');
     expect(beat3(s)).toBe('m3-flare');

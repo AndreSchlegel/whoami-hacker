@@ -9,7 +9,7 @@ const isOverlayBeat = (id: string | undefined) => !!M3.find((b) => b.id === id)?
 
 describe('4.9 Beats von Mission 3', () => {
   it('Reihenfolge der Beats', () => {
-    expect(M3.map((b) => b.id)).toEqual(['m3-post', 'm3-auftrag', 'm3-orientieren', 'm3-geraete', 'm3-grenze', 'm3-dns', 'm3-bericht', 'm3-flare']);
+    expect(M3.map((b) => b.id)).toEqual(['m3-post', 'm3-auftrag', 'm3-anmelden', 'm3-orientieren', 'm3-geraete', 'm3-grenze', 'm3-dns', 'm3-bericht', 'm3-abmelden', 'm3-flare']);
   });
 
   it.each(['a+b', 'a+c', 'b', 'c'] as Grenze3[])('Grenz-Weg %s spielt bis m3-flare, nie zwei Overlay-Beats hintereinander', (way) => {
@@ -140,7 +140,7 @@ describe('4.9 Beats von Mission 3', () => {
   });
 
   it('nach „Auftrag annehmen“ gibt es genau einen Tipp: den Chat (Review M2)', () => {
-    const s = M3_STEPS.accept(directM3());
+    const s = M3_STEPS.acceptOnly(directM3());
     expect(s.tip).toBe('tip.m3.chat');
   });
 });

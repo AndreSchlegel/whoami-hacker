@@ -15,7 +15,9 @@ import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
-import { CRYPTO_EVENTS, isCryptoFailEvent, NET_EVENTS, type AppId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
+import { accessById } from '../content/de/zugaenge';
+import { activeAccessFor } from '../logic/login';
+import { CRYPTO_EVENTS, isCryptoFailEvent, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -55,6 +57,15 @@ export type Action =
   | { type: 'mapFlag'; id: string; now: number }
   /** Postfach der Kiste: Mail als Phishing markieren (Mission 4, design.md A8). */
   | { type: 'mailMark'; id: string; now: number }
+  /**
+   * Zugang aus dem Passwort-Manager einfügen (remote-login, design.md D1): gilt nur, wenn das Terminal auf genau
+   * dieses Gerät wartet und der Zugang aktiv ist. Danach ist die Spieler:in angemeldet.
+   */
+  | { type: 'loginInsert'; access: string; now: number }
+  /** Eingabe in der Zeile „Zugang:“: wird vor dem Dispatch verworfen, hier kommt nur die Tatsache an (design.md D2). */
+  | { type: 'loginTyped' }
+  /** Wartende Anmeldung abbrechen (Escape, Strg+C, „Abbrechen“). */
+  | { type: 'loginAbort' }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -66,10 +77,78 @@ const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list :
 /** Overlay-ID des kombinierten Abschlusses einer Mission (`rank` mit `final`, design.md A8). */
 export const finalOverlayId = (rank: number) => `mission-${rank}-end`;
 
-/** Gelten alle Bedingungen eines Effekts? (design.md A1) */
-export function conditionsMet(flags: readonly string[], cond: Conditional['if']): boolean {
+/** Gilt eine einzelne Bedingung? `session` vergleicht mit dem Gerät der aktiven Sitzung (remote-login, design.md D6). */
+function conditionMet(flags: readonly string[], c: EffectCondition, session: HostId | null): boolean {
+  const hit = 'flag' in c ? flags.includes(c.flag) : c.session === 'own' ? session === null : session === c.session;
+  return hit !== !!c.not;
+}
+
+/** Gelten alle Bedingungen eines Effekts? (design.md A1) `session` ist das Gerät der aktiven Sitzung oder `null`. */
+export function conditionsMet(flags: readonly string[], cond: Conditional['if'], session: HostId | null = null): boolean {
   if (!cond) return true;
-  return (Array.isArray(cond) ? cond : [cond]).every((c) => flags.includes(c.flag) !== !!c.not);
+  return (Array.isArray(cond) ? cond : [cond]).every((c) => conditionMet(flags, c, session));
+}
+
+const appendLines = (s: GameState, lines: GameState['terminal']['lines']): GameState => ({
+  ...s,
+  terminal: { ...s.terminal, lines: [...s.terminal.lines, ...lines].slice(-LIMITS.terminalLines) },
+});
+
+/**
+ * Sitzung beenden (remote-login, design.md D3): Der Stand des Geräts wandert nach `devices`, `net` und `crypto` bleiben.
+ * Ohne Sitzung ändert sich nichts. Das Ereignis `logout:<host>` meldet, wer abmeldet (Terminal), nicht diese Funktion.
+ */
+export function endSession(s: GameState): GameState {
+  if (!s.remote) return s;
+  const devices = [...s.devices.filter((d) => d.host !== s.remote!.host), s.remote];
+  return { ...s, remote: null, devices };
+}
+
+/** Tipp beim ersten Warten auf einen Zugang je Anmelde-Schritt (hint-system, design.md D9): genau ein Ziel, der Passwort-Manager. */
+const LOGIN_TIP = 'tip.login.manager' satisfies TextKey;
+
+/**
+ * Anmeldung abschließen (design.md D3): Stand aus `devices` (gestoppte Prozesse, Zustimmungen), Pfad im Home-Ordner,
+ * Netz nur beim ersten Mal. Danach `login.ok:<host>` und das Flag `login.learned`.
+ */
+function loginInsert(s: GameState, accessId: string, beats: Beat[], now: number): GameState {
+  const def = accessById(accessId);
+  const entry = s.access.find((a) => a.id === accessId);
+  if (!def || !entry?.active || s.login !== def.host || s.remote) return s;
+  const host = HOSTS[def.host];
+  const saved = s.devices.find((d) => d.host === host.id);
+  const greet = host.greeting.map((_, n) => ({ kind: 'out' as const, key: 'login.greet', params: { host: host.id, n: String(n) } }));
+  let next: GameState = appendLines(
+    {
+      ...s,
+      login: null,
+      remote: { host: host.id, cwd: host.home, killed: saved?.killed ?? [], granted: saved?.granted ?? [] },
+      // Ein Rechner mit Netz bringt sein Netz beim ersten Mal mit (Mission 3); ein repariertes Netz bleibt (Mission 4).
+      net: s.net ?? (host.net ? initialNetState(host.net) : null),
+      crypto: s.crypto ?? EMPTY_CRYPTO,
+      tip: s.tip === LOGIN_TIP ? null : s.tip,
+    },
+    [{ kind: 'out', key: 'login.inserted' }, ...greet],
+  );
+  next = addFlag(next, LOGIN_LEARNED_FLAG);
+  return emit(next, LOGIN_EVENTS.ok(host.id), beats, now);
+}
+
+/** Zugang teilen (design.md D4): idempotent; ein zweiter aktiver Zugang für dasselbe Gerät wird abgelehnt. */
+function shareAccess(s: GameState, id: string): GameState {
+  const def = accessById(id);
+  if (!def || s.access.some((a) => a.id === id) || activeAccessFor(s.access, def.host) || s.access.length >= LIMITS.items) return s;
+  return { ...s, access: [...s.access, { id, active: true }] };
+}
+
+/** Freigabe beenden: Eine Sitzung oder wartende Anmeldung auf dem Gerät endet vorher (Sicherheitsnetz, design.md D4). */
+function revokeAccess(s: GameState, id: string): GameState {
+  const def = accessById(id);
+  if (!def || !s.access.some((a) => a.id === id && a.active)) return s;
+  let next: GameState = { ...s, access: s.access.map((a): AccessState => (a.id === id ? { id, active: false } : a)) };
+  if (next.login === def.host) next = { ...next, login: null };
+  if (next.remote?.host === def.host) next = appendLines(endSession(next), [{ kind: 'out', key: 'logout.done', params: { host: def.host } }]);
+  return next;
 }
 
 /** Setzt ein Flag mit denselben Grenzen wie ein Ereignis (Platz für die Stilwechsel-Merker bleibt frei). */
@@ -148,7 +227,7 @@ function mapFlag(s: GameState, id: string, beats: Beat[], now: number): GameStat
 }
 
 function applyEffect(s: GameState, e: Effect, now: number): GameState {
-  if (!conditionsMet(s.flags, e.if)) return s;
+  if (!conditionsMet(s.flags, e.if, s.remote?.host ?? null)) return s;
   switch (e.type) {
     case 'scene':
       return { ...s, scene: e.scene };
@@ -189,22 +268,10 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       return { ...s, blocked: addUnique(s.blocked, e.conv) };
     case 'flag':
       return addFlag(s, e.flag);
-    case 'connect': {
-      const host = HOSTS[e.host];
-      if (!host) return s;
-      const crypto = s.crypto ?? EMPTY_CRYPTO;
-      // Schon verbunden: nichts ändern (Pfad, Prozesse, repariertes Netz bleiben; Mission 4, design.md A2).
-      if (s.remote?.host === e.host) return { ...s, crypto };
-      const lines = [...s.terminal.lines, { kind: 'out' as const, key: 'connected', params: { host: e.host } }].slice(-LIMITS.terminalLines);
-      return {
-        ...s,
-        remote: { host: e.host, cwd: host.home, killed: [], granted: [] },
-        // Ein Rechner mit Netz bringt sein Netz mit (Mission 3); sonst gibt es keins.
-        net: host.net ? initialNetState(host.net) : null,
-        crypto,
-        terminal: { ...s.terminal, lines },
-      };
-    }
+    case 'shareAccess':
+      return shareAccess(s, e.id);
+    case 'revokeAccess':
+      return revokeAccess(s, e.id);
     case 'grant':
       if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
       return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
@@ -367,7 +434,9 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
       }
       case 'terminalRun': {
-        const r = runCommand(a.raw, s.terminal, {
+        // Wartet das Terminal auf einen Zugang, endet das Warten still: Eine Eingabe hier ist nie ein Zugang (design.md D2).
+        const s0: GameState = s.login ? { ...s, login: null } : s;
+        const r = runCommand(a.raw, s0.terminal, {
           commands: s.commands,
           flags: s.flags,
           name: s.name,
@@ -376,8 +445,17 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
           net: s.net,
           crypto: s.crypto,
           clues: s.clues,
+          access: s.access,
         });
-        let next: GameState = { ...s, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net), crypto: applyCrypto(s.crypto, r.crypto) };
+        let next: GameState = { ...s0, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net), crypto: applyCrypto(s.crypto, r.crypto) };
+        if (r.logout) next = endSession(next);
+        if (r.login && !next.remote) {
+          // Erster Wartezustand in einem Anmelde-Schritt: ein Tipp auf den Passwort-Manager (hint-system, design.md D9).
+          const tipFlag = `tip.login:${beats[next.beat]?.id ?? ''}`;
+          const firstWait = next.puzzle?.id.startsWith('login-') && !next.flags.includes(tipFlag);
+          next = { ...next, login: r.login };
+          if (firstWait) next = addFlag({ ...next, tip: LOGIN_TIP }, tipFlag);
+        }
         // Höchstens ein Fehlversuch je Eingabe (unbekannter Befehl oder Pfad, falscher Schlüssel).
         if (r.failed || r.events.some(isCryptoFailEvent)) next = fail(next);
         return r.events.reduce((acc, ev) => emit(acc, ev, beats, a.now), next);
@@ -386,6 +464,13 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return mapFlag(s, a.id, beats, a.now);
       case 'mailMark':
         return mailMark(s, a.id, beats, a.now);
+      case 'loginInsert':
+        return loginInsert(s, a.access, beats, a.now);
+      case 'loginTyped':
+        // Nur die Antwort, nie der Text: Er kam gar nicht erst hier an (design.md D2). Kein Fehlversuch.
+        return s.login ? appendLines(s, [{ kind: 'err', key: 'login.typed' }]) : s;
+      case 'loginAbort':
+        return s.login ? appendLines({ ...s, login: null, tip: s.tip === LOGIN_TIP ? null : s.tip }, [{ kind: 'out', key: 'login.aborted' }]) : s;
       case 'dismissTip':
         return { ...s, tip: null };
       case 'toast':

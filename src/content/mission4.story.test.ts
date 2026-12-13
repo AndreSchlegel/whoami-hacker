@@ -14,7 +14,7 @@ const fromV8 = (raw: unknown) => m4Reducer(restoreState(raw, 1_000), { type: 'cl
 
 describe('4.11 Beats von Mission 4', () => {
   it('Reihenfolge der Beats', () => {
-    expect(M4.map((b) => b.id)).toEqual(['m4-post', 'm4-auftrag', 'm4-notiz', 'm4-pruefsumme', 'm4-postfach', 'm4-grenze', 'm4-schluessel', 'm4-bericht', 'm4-neon']);
+    expect(M4.map((b) => b.id)).toEqual(['m4-post', 'm4-auftrag', 'm4-anmelden', 'm4-notiz', 'm4-pruefsumme', 'm4-postfach', 'm4-grenze', 'm4-schluessel', 'm4-bericht', 'm4-abmelden', 'm4-neon']);
   });
 
   it.each(['a+b', 'a+c', 'b', 'c'] as Grenze4[])('Grenz-Weg %s spielt bis m4-neon, nie zwei Overlay-Beats hintereinander', (way) => {
@@ -69,7 +69,7 @@ describe('4.11 Beats von Mission 4', () => {
   });
 
   it('nach „Auftrag annehmen“ gibt es genau einen Tipp: den Chat', () => {
-    const s = M4_STEPS.accept(directM4());
+    const s = M4_STEPS.acceptOnly(directM4());
     expect(s.tip).toBe('tip.m4.chat');
   });
 

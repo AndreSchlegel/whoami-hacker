@@ -60,7 +60,9 @@ export type AppId =
   | 'terminal'
   | 'dateien'
   | 'netzkarte'
-  | 'kryptolabor';
+  | 'kryptolabor'
+  /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
+  | 'pwmanager';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';
@@ -121,11 +123,11 @@ export interface PuzzleState {
   styleSuggested: boolean;
 }
 
-/** Bedingung eines Effekts: Flag gesetzt (bzw. mit `not` nicht gesetzt). */
-export interface EffectCondition {
-  flag: string;
-  not?: boolean;
-}
+/**
+ * Bedingung eines Effekts: Flag gesetzt (bzw. mit `not` nicht gesetzt) oder Sitzung (remote-login, design.md D6):
+ * `{ session: host }` gilt, wenn die Spieler:in an diesem Gerät angemeldet ist, `{ session: 'own' }` ohne Sitzung.
+ */
+export type EffectCondition = { flag: string; not?: boolean } | { session: HostId | 'own'; not?: boolean };
 
 /** Ein Effekt läuft nur, wenn alle Bedingungen gelten (design.md A1; mehrere Bedingungen nach D7.3 der Missionsauswahl). */
 export interface Conditional {
@@ -150,8 +152,13 @@ export type Effect = Conditional &
     | { type: 'block'; conv: ConvId }
     /** Setzt ein Ereignis als Flag (z. B. `grenze.done`), damit verschiedene Wege ein gemeinsames `until` erfüllen. */
     | { type: 'flag'; flag: string }
-    /** Verbindung zu einem fremden Rechner (Fernwartung); der Pfad beginnt im Home-Ordner. */
-    | { type: 'connect'; host: HostId }
+    /**
+     * Teilt einen Zugang aus `content/de/zugaenge.ts` in den Passwort-Manager (remote-login, design.md D4): idempotent,
+     * höchstens ein aktiver Zugang je Gerät. Verbunden wird damit nicht, anmelden muss sich die Spieler:in selbst.
+     */
+    | { type: 'shareAccess'; id: string }
+    /** Beendet die Freigabe eines Zugangs; eine Sitzung auf seinem Gerät wird vorher abgemeldet (Sicherheitsnetz). */
+    | { type: 'revokeAccess'; id: string }
     /** Zustimmung für einen gesperrten Pfad (z. B. Lenas Kopie-Ordner). */
     | { type: 'grant'; path: string }
     /** Aktiviert eine Bericht-Definition (`content/de/reports.ts`), gespeichert als Flag `report.def:<id>`. */
@@ -183,7 +190,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -248,8 +255,17 @@ export interface GameState {
   /** Kurze Rückmeldung (z. B. „Hinweis gesammelt“). */
   toast: TextKey | null;
   counter: number;
-  /** Verbundener fremder Rechner (Mission 2); null = nur der eigene NEON-Laptop. */
+  /**
+   * Aktive Sitzung auf einem fremden Gerät (remote-login, design.md D3); null = eigener NEON-Laptop. Nur eine
+   * Anmeldung mit einem aktiven Zugang setzt sie, `trennen` beendet sie.
+   */
   remote: RemoteState | null;
+  /** Stand je Gerät ohne laufende Sitzung (Spielstand v11): Pfad, gestoppte Prozesse, Zustimmungen; höchstens ein Eintrag je Gerät. */
+  devices: RemoteState[];
+  /** Geteilte Zugänge im Passwort-Manager (Spielstand v11): nur Kennungen aus `zugaenge.ts` und ihr Status, nie ein Passwort. */
+  access: AccessState[];
+  /** Wartet das Terminal auf einen Zugang für dieses Gerät? Nur zur Laufzeit: wird nie gespeichert (design.md D2). */
+  login: HostId | null;
   /** Zustand im Netz des verbundenen Rechners (Mission 3); null = kein Rechner mit Netz verbunden. */
   net: NetState | null;
   /** Krypto-Zustand (Mission 4): geprüfte, entschlüsselte Dateien und markierte Mails; null = noch nicht begonnen. */
@@ -282,6 +298,28 @@ export interface NetState {
 
 /** Rechner, mit denen sich das Terminal verbinden kann. */
 export type HostId = 'ag-pc' | 'kiste-pc';
+
+/** Ein geteilter Zugang im Passwort-Manager: Kennung aus `content/de/zugaenge.ts` und ob die Freigabe noch gilt. */
+export interface AccessState {
+  id: string;
+  active: boolean;
+}
+
+/**
+ * Inhaltsdaten eines geteilten Zugangs (design.md D4). Es gibt bewusst kein Feld für ein Passwort: Der Passwort-Manager
+ * zeigt nur die feste Maske, eingefügt wird die Kennung.
+ */
+export interface AccessDef {
+  host: HostId;
+  /** Konto auf dem Gerät (Besitzer:in des Home-Ordners), z. B. `ag`. */
+  account: string;
+  /** Wer den Zugang geteilt hat, z. B. „Frau Demir über Nyx“. */
+  sharedBy: string;
+  /** Zweck in einem Satz. */
+  purpose: string;
+  /** Wer die Freigabe beendet (Dativ/Akkusativ passend zu „Freigabe beendet von …“), z. B. „Herrn Okafor“. */
+  endedBy: string;
+}
 
 /** Zustand auf dem verbundenen Rechner: nur Pfade und IDs, keine Eingaben (design.md A2). */
 export interface RemoteState {
@@ -338,9 +376,13 @@ export interface ProcessDef {
 export interface HostDef {
   id: HostId;
   home: string;
+  /** Konto auf dem Gerät, das der Prompt nach der Anmeldung zeigt (`ag@ag-pc`). */
+  account: string;
+  /** Gruß des Geräts nach der Anmeldung: höchstens zwei Zeilen (Schlüssel in `ui.ts`). */
+  greeting: readonly UiKey[];
   root: FsNode;
   processes: ProcessDef[];
-  /** Netz, das man von diesem Rechner aus sieht (Mission 3). `connect` setzt dann `GameState.net`. */
+  /** Netz, das man von diesem Rechner aus sieht (Mission 3). Die erste Anmeldung setzt dann `GameState.net`. */
   net?: NetDef;
 }
 
@@ -472,6 +514,21 @@ export const TERMINAL_EVENTS = {
   grepMatch: (file: string, line: number) => `grep.match:${file}:${line}`,
   pathUnknown: 'path.unknown',
 } as const;
+
+/**
+ * Ereignisse beim An- und Abmelden (remote-login, design.md D6). Sie gelten wie alle Ereignisse als Flags rückwirkend
+ * und stehen deshalb nie direkt in einem `until`: Jeder Anmelde- und Abmelde-Beat setzt in `on` ein eigenes Flag.
+ */
+export const LOGIN_EVENTS = {
+  ok: (host: HostId) => `login.ok:${host}`,
+  logout: (host: HostId) => `logout:${host}`,
+} as const;
+
+/** Flag nach der ersten gelungenen Anmeldung: Nyx erklärt die Anmeldung danach nur noch in einem Satz. */
+export const LOGIN_LEARNED_FLAG = 'login.learned';
+
+/** Flag nach der Einrichtung des Passwort-Managers (Mission 1); die Startprofile ab Mission 2 enthalten es. */
+export const PWMANAGER_SETUP_EVENT = 'pwmanager.setup';
 
 /**
  * Ereignisse aus Netz-Befehlen und Netzwerkkarte (design.md A4). Fehlversuch nur bei `net.unknown`, `dns.kept` und

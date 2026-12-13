@@ -1,4 +1,5 @@
 import { LIMITS } from './limits';
+import { loginWith } from '../test/login';
 import { unreadConvs, unreadCount } from './selectors';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
 import type { Beat, ChoiceId, GameState, MissionDef, MissionId } from './types';
@@ -204,6 +205,10 @@ describe('Echte Story', () => {
     s = go(s, { type: 'closeOverlay', now: T });
     expect(s.overlay).toBe('reallife-hack');
     s = go(s, { type: 'closeOverlay', now: T }, emit('workshop.sorted'), emit('workshop.passphrase'));
+    // Passwort-Manager einrichten (Entscheidung A2): eigener Schritt nach der Werkstatt.
+    expect(s.beat).toBe(BEATS.findIndex((b) => b.id === 'm9-pwmanager'));
+    expect(s.apps).toContain('pwmanager');
+    s = go(s, emit('pwmanager.setup'));
     expect(s.beat).toBe(BEATS.findIndex((b) => b.id === 'm10-report'));
     // E5: die Wahl „Mika direkt anschreiben“ ist kein Fehlversuch, sondern bleibt als Flag gespeichert.
     const failsBefore = s.puzzle!.totalFails;
@@ -339,7 +344,7 @@ const M2_BEATS = [
       { type: 'message', conv: 'nyx', textId: 'ohne', if: { flag: 'report.group', not: true } },
       { type: 'message', conv: 'nyx', textId: 'beide', if: [{ flag: 'report.sent' }, { flag: 'report.group', not: true }] },
       { type: 'message', conv: 'nyx', textId: 'raptor', from: 'raptor' },
-      { type: 'connect', host: 'ag-pc' },
+      { type: 'shareAccess', id: 'm2-ag-pc' },
       { type: 'puzzle', id: 'grenze' },
     ],
     on: {
@@ -356,7 +361,7 @@ const M2_BEATS = [
 
 describe('Mission 2: Effekte', () => {
   const r2 = createReducer(M2_BEATS);
-  const begin = (flags: string[] = []) => r2({ ...initialState(), flags }, { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+  const begin = (flags: string[] = []) => loginWith(r2, r2({ ...initialState(), flags }, { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), 'm2-ag-pc');
   const enterWith = (flags: string[]) => {
     const s0 = { ...initialState(), flags };
     // `newGame` setzt den Anfangszustand neu; deshalb hier direkt den ersten Beat mit vorhandenen Flags betreten.
@@ -373,10 +378,13 @@ describe('Mission 2: Effekte', () => {
     expect(begin().beat).toBe(0);
   });
 
-  it('2.2 connect setzt den Rechner mit Home-Pfad und kündigt ihn im Terminal an', () => {
+  it('2.2 shareAccess legt den Zugang ab; erst die Anmeldung setzt den Rechner mit Home-Pfad und Gruß', () => {
+    const shared = r2(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+    expect(shared.access).toEqual([{ id: 'm2-ag-pc', active: true }]);
+    expect(shared.remote).toBeNull();
     const s = begin();
     expect(s.remote).toEqual({ host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] });
-    expect(s.terminal.lines.at(-1)).toEqual({ kind: 'out', key: 'connected', params: { host: 'ag-pc' } });
+    expect(s.terminal.lines.at(-1)).toEqual({ kind: 'out', key: 'login.greet', params: { host: 'ag-pc', n: '1' } });
   });
 
   it('2.2 grant ergänzt die Zustimmung (einmalig)', () => {
@@ -441,12 +449,12 @@ describe('Mission 2: Effekte', () => {
 
 describe('2.3 Terminal-Ergebnis auf dem fremden Rechner', () => {
   const story = [
-    { id: 't1', enter: [{ type: 'connect', host: 'ag-pc' }, { type: 'puzzle', id: 'process' }], until: ['process.killed:skingen'] },
+    { id: 't1', enter: [{ type: 'shareAccess', id: 'm2-ag-pc' }, { type: 'puzzle', id: 'process' }], until: ['process.killed:skingen'] },
     { id: 't2', enter: [], until: ['nie'] },
   ] as unknown as Beat[];
   const red = createReducer(story);
   const cmds = ['help', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill'];
-  const begin = () => ({ ...red(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), commands: cmds });
+  const begin = () => loginWith(red, { ...red(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), commands: cmds }, 'm2-ag-pc');
   const term = (s: GameState, raw: string) => red(s, { type: 'terminalRun', raw, now: T });
 
   it('cd wechselt den Ordner, Ereignisse landen als Flags', () => {

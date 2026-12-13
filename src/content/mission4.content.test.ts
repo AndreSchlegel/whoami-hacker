@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Style, TextDef } from '../engine/types';
 import { fillParams, resolveText } from '../logic/text';
-import { renderTermLine } from '../logic/terminal';
 import { caesarShift, frequencies, practiceChecksum, visibleInbox } from '../logic/crypto';
 import { findNode } from '../logic/fs';
 import { BEATS } from './de/story';
@@ -30,6 +29,7 @@ import {
 import { MISSIONS } from './de/missions';
 import { directM4, playM4 } from '../test/m4';
 import { rankOverlayItems } from '../ui/Overlays';
+import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
@@ -55,14 +55,16 @@ function mandatoryM4(): { part: string; text: string }[] {
   const frage = MAILS['kiste-frage'];
   const r = REPORTS.botschaften;
   const phishing = HANDBOOK.find((h) => h.id === 'phishing')!;
-  const outputs = end.terminal.lines.filter((l) => l.kind !== 'in' && l.key !== 'welcome' && l.key !== 'connected').map(renderTermLine);
+  // Anmelde-Vorlage zählt hier nicht (bekannt aus Mission 2, höchstens 60 Wörter, `test/budget.ts`).
+  const outputs = terminalOutputs(end, { withLoginTemplate: false });
   const reportLabels = r.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag || end.flags.includes(o.flag)).map((o) => o.label)]);
   return [
     // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
-    { part: 'Tipps', text: [say(TEXTS['tip.m4.chat']), say(TEXTS['tip.m4.postfach']), say(TEXTS['tip.m4.grenze'])].join(' ') },
+    { part: 'Tipps', text: [say(TEXTS['tip.m4.chat']), say(TEXTS['tip.login.manager']), say(TEXTS['tip.m4.postfach']), say(TEXTS['tip.m4.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m4.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },
+    { part: 'Passwort-Manager', text: managerText('m4-kiste-ag', { known: true }) },
     { part: 'Handbuch Phishing', text: [phishing.title, phishing.core, phishing.short].join(' ') },
     { part: 'Postfach', text: visibleInbox('admin').map((m) => `${m.subject} ${m.body}`).join(' ') },
     { part: 'Mail Okafor', text: [frage.subject, say(frage.body)].join(' ') },
@@ -365,9 +367,9 @@ describe('4.10 Missionsauswahl', () => {
     const m4 = MISSIONS.find((m) => m.id === 'm4')!;
     expect(m4.firstBeat).toBe('m4-post');
     expect(m4.start?.rank).toBe(3);
-    expect(m4.start?.apps).toEqual(['mail', 'handbook', 'terminal']);
+    expect(m4.start?.apps).toEqual(['mail', 'handbook', 'terminal', 'pwmanager']);
     expect(m4.start?.commands).not.toEqual(expect.arrayContaining(['ipconfig']));
-    expect(m4.start?.flags).toEqual(['start.direct', 'start.direct:m4']);
+    expect(m4.start?.flags).toEqual(['start.direct', 'start.direct:m4', 'pwmanager.setup']);
     expect(m4.solutionMarkers).toBe(UEBERGABE_SOLUTION_MARKERS);
   });
 

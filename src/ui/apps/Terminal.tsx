@@ -9,7 +9,7 @@ import type { GameState, TermLine } from '../../engine/types';
 import { FileLineView } from './FileText';
 import { Clue } from '../Clue';
 import { SHARED_NET_CLUE } from '../../content/de/kiste';
-import { onTerminalSuggest } from '../bridge';
+import { onTerminalSuggest, requestOpenApp } from '../bridge';
 import { caesarFileLine } from '../../logic/cryptoCommands';
 
 export { COMMAND_HELP };
@@ -151,6 +151,12 @@ export function TerminalApp() {
   // Chips aus dem Hilfe-Panel und Befehle aus „Dateien“ landen in der Eingabezeile.
   useEffect(() => onTerminalSuggest(suggest), []);
 
+  const waiting = state.login;
+  // Beginnt oder endet das Warten auf einen Zugang, bleibt der Fokus in der Eingabezeile (remote-login).
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [waiting]);
+
   const run = (raw: string) => {
     setHistPos(null);
     setInput('');
@@ -217,6 +223,14 @@ export function TerminalApp() {
           {ui('term.tabOptions', { options: options.join('  ') })}
         </p>
       )}
+      {waiting ? (
+        <LoginInput
+          inputRef={inputRef}
+          onTyped={() => act({ type: 'loginTyped' })}
+          onAbort={() => act({ type: 'loginAbort' })}
+          canOpenManager={state.apps.includes('pwmanager')}
+        />
+      ) : (
       <form
         className="terminal-in"
         onSubmit={(e) => {
@@ -239,6 +253,7 @@ export function TerminalApp() {
           autoFocus
         />
       </form>
+      )}
       {showChips && (
         <div className="chips" aria-label={ui('term.chips')}>
           {state.commands.map((c) => (
@@ -248,6 +263,78 @@ export function TerminalApp() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Zeile „Zugang:“ während einer Anmeldung (remote-login, design.md D2): Getippter Text wird verworfen, bevor er
+ * irgendwo ankommt. Das Feld bleibt leer (kein Wert im Zustand, kein Verlauf, keine Tab-Ergänzung); der erste
+ * Tastendruck je Wartezeit bringt den Hinweis, den Zugang einzufügen. Escape, Strg+C oder „Abbrechen“ beenden das Warten.
+ */
+function LoginInput({
+  inputRef,
+  onTyped,
+  onAbort,
+  canOpenManager,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onTyped: () => void;
+  onAbort: () => void;
+  canOpenManager: boolean;
+}) {
+  const told = useRef(false);
+  const typed = () => {
+    if (told.current) return;
+    told.current = true;
+    onTyped();
+  };
+  return (
+    <div className="terminal-in term-login">
+      <label htmlFor="term-login">{ui('term.login.prompt')}</label>
+      <input
+        id="term-login"
+        ref={inputRef}
+        value=""
+        aria-label={ui('term.login.inputLabel')}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        data-1p-ignore
+        data-lpignore="true"
+        onChange={() => typed()}
+        onPaste={(e) => {
+          e.preventDefault();
+          typed();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          typed();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || (e.key === 'c' && e.ctrlKey)) {
+            e.preventDefault();
+            e.stopPropagation();
+            onAbort();
+          } else if (e.key === 'Tab' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            // Kein Verlauf, keine Ergänzung; Tab bleibt beim Fokuswechsel.
+            if (e.key !== 'Tab') e.preventDefault();
+          } else if (e.key === 'Enter' || e.key.length === 1) {
+            e.preventDefault();
+            typed();
+          }
+        }}
+        autoFocus
+      />
+      {canOpenManager && (
+        <button type="button" className="btn small primary" onClick={() => requestOpenApp('pwmanager')}>
+          {ui('term.login.openManager')}
+        </button>
+      )}
+      <button type="button" className="btn small" onClick={onAbort}>
+        {ui('term.login.abort')}
+      </button>
     </div>
   );
 }

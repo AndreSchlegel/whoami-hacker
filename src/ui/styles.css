@@ -680,3 +680,15 @@ a.btn { display: inline-block; text-decoration: none; }
 .look-option.selected { border-color: var(--c-cyan); font-weight: 700; }
 .look-option:focus-within { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; }
+
+/* Passwort-Manager (remote-login): Liste geteilter Zugänge, verdeckt; Einrichtung in drei Karten. */
+.pwmanager { display: flex; flex-direction: column; gap: 0.5rem; }
+.pw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.pw-entry { background: var(--c-panel2); border: 1px solid var(--c-border); border-left: 4px solid var(--c-cyan); border-radius: 0.5rem; padding: 0.5rem 0.7rem; display: grid; gap: 0.35rem; justify-items: start; }
+.pw-entry.ended { border-left-color: var(--c-border); }
+.pw-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.75rem; margin: 0; }
+.pw-fields dt { color: var(--c-muted); }
+.pw-fields dd { margin: 0; overflow-wrap: anywhere; }
+.pw-setup h3 { margin: 0; }
+.login-needed { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.term-login { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }

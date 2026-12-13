@@ -10,13 +10,18 @@ import type { AppId, GameState, HostId } from '../engine/types';
  * (`device.*`) und die Darstellung in `Desktop.tsx`. Solange `own` und `remote` bleiben, stimmt die Anzeige weiter.
  * Kein eigenes Speicherfeld: Nach dem Neuladen und beim Direkteinstieg folgt die Anzeige allein `state.remote`.
  */
-export type Device = { kind: 'own' } | { kind: 'remote'; host: HostId };
+export type Device = { kind: 'own' } | { kind: 'connecting'; host: HostId } | { kind: 'remote'; host: HostId };
 
 /** Apps, die auf dem verbundenen Rechner arbeiten; ihre Fenster tragen dann den Akzent `remote`. */
 export const REMOTE_APPS: readonly AppId[] = ['terminal', 'dateien', 'netzkarte', 'kryptolabor'];
 
-export function currentDevice(state: Pick<GameState, 'remote'>): Device {
-  return state.remote ? { kind: 'remote', host: state.remote.host } : { kind: 'own' };
+/**
+ * Angemeldet (`remote`), Anmeldung läuft (`connecting`, remote-login: das Terminal wartet auf den Zugang) oder eigenes
+ * Notebook. `login` wird nie gespeichert: Nach dem Neuladen gibt es nur `own` oder `remote`.
+ */
+export function currentDevice(state: Pick<GameState, 'remote'> & Partial<Pick<GameState, 'login'>>): Device {
+  if (state.remote) return { kind: 'remote', host: state.remote.host };
+  return state.login ? { kind: 'connecting', host: state.login } : { kind: 'own' };
 }
 
 /** Rechnername, auf dem die App gerade arbeitet, oder `null` (eigenes Notebook bzw. eigene App). */

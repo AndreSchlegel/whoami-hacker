@@ -255,6 +255,9 @@ const KISTE_PROCESSES: ProcessDef[] = [
 export const KISTE_PC: HostDef = {
   id: 'kiste-pc',
   home: '/home/kiste',
+  // Konto und Gruß nach der Anmeldung (remote-login): Gerät, Besitzer:in und wer die Fernwartung erlaubt hat.
+  account: 'kiste',
+  greeting: ['login.greet.kiste-pc.1', 'login.greet.kiste-pc.2'],
   root: KISTE_ROOT,
   processes: KISTE_PROCESSES,
   net: KISTE_NET,

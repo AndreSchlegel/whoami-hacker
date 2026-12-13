@@ -3,6 +3,7 @@ import { BEATS } from '../content/de/story';
 import { KISTE } from '../content/de/kiste';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import type { ChoiceId, GameState, Settings } from '../engine/types';
+import { loginWith, logout } from './login';
 
 const T = 1_000;
 export const m3Reducer = createReducer(BEATS);
@@ -27,7 +28,10 @@ export type Grenze3 = 'a+b' | 'a+c' | 'b' | 'c';
 
 /** Schritte von Mission 3 ab der ungelesenen Mail (Lösung per Terminal, Markieren per Karte). */
 export const M3_STEPS = {
-  accept: (s: GameState) => emit3(s, 'mail.action:kiste-anfrage'),
+  /** Auftrag annehmen und am kiste-pc anmelden (remote-login). */
+  accept: (s: GameState) => loginWith(m3Reducer, emit3(s, 'mail.action:kiste-anfrage'), 'm3-kiste-netz'),
+  acceptOnly: (s: GameState) => emit3(s, 'mail.action:kiste-anfrage'),
+  login: (s: GameState) => loginWith(m3Reducer, s, 'm3-kiste-netz'),
   where: (s: GameState) => term3(term3(s, 'ipconfig'), `ping ${KISTE.routerIp}`),
   ports: (s: GameState) => flag3(term3(term3(s, 'router geraete'), `scan ${KISTE.targetIp}`), KISTE.target),
   grenze: (s: GameState, way: Grenze3) => {
@@ -42,6 +46,7 @@ export const M3_STEPS = {
   challenge: (s: GameState) => term3(s, 'traceroute kiste.example'),
   report: (s: GameState) => emit3(s, 'report.sent:kiste'),
   check: (s: GameState) => emit3(s, 'check.closed:kiste'),
+  logout: (s: GameState) => logout(m3Reducer, s),
   close: (s: GameState) => m3Reducer(s, { type: 'closeOverlay', now: T } as Action),
 };
 
@@ -49,7 +54,8 @@ export const M3_STEPS = {
 export function playM3(start: GameState, opts: { way?: Grenze3; challenge?: boolean } = {}): GameState[] {
   const states: GameState[] = [start];
   const step = (f: (s: GameState) => GameState) => states.push(f(states[states.length - 1]));
-  step(M3_STEPS.accept);
+  step(M3_STEPS.acceptOnly);
+  step(M3_STEPS.login);
   step(M3_STEPS.where);
   step(M3_STEPS.ports);
   step((s) => M3_STEPS.grenze(s, opts.way ?? 'c'));
@@ -57,5 +63,6 @@ export function playM3(start: GameState, opts: { way?: Grenze3; challenge?: bool
   if (opts.challenge) step(M3_STEPS.challenge);
   step(M3_STEPS.report);
   step(M3_STEPS.check);
+  step(M3_STEPS.logout);
   return states;
 }

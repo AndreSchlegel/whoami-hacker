@@ -44,6 +44,9 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     toast: null,
     counter: 0,
     remote: null,
+    devices: [],
+    access: [],
+    login: null,
     net: null,
     crypto: null,
   };

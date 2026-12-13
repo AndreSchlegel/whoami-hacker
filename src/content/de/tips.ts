@@ -18,6 +18,8 @@ export const TIP_TARGET: Partial<Record<TextKey, AppId>> = {
   'tip.m4.chat': 'chat',
   'tip.m4.postfach': 'mail',
   'tip.m4.grenze': 'chat',
+  'tip.pwmanager': 'pwmanager',
+  'tip.login.manager': 'pwmanager',
 };
 
 /** Tipps, die nicht auf ein App-Symbol, sondern auf ein anderes Element zeigen (CSS-Selektor). */

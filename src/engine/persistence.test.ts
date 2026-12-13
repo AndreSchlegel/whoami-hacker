@@ -117,7 +117,7 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(10);
+    expect(SAVE_VERSION).toBe(11);
     expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
@@ -512,7 +512,8 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
 
 describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
   const remote = { host: 'ag-pc', cwd: '/home/ag/Dokumente', killed: ['skingen'], granted: ['/home/lena/privat/skingen-kopie'] } as const;
-  const connected = (): GameState => ({ ...atAbschluss(), remote: { ...remote, killed: [...remote.killed], granted: [...remote.granted] } });
+  // Seit v11 gibt es eine Sitzung nur mit aktivem Zugang (remote-login).
+  const connected = (): GameState => ({ ...atAbschluss(), access: [{ id: 'm2-ag-pc', active: true }], remote: { ...remote, killed: [...remote.killed], granted: [...remote.granted] } });
 
   it('lädt den v6-Stand vom Ende von Mission 1 (Abschluss offen) ohne Verbindung, Einstellungen und Wahl bleiben', () => {
     for (const raw of [SAVE_V6, SAVE_V6_GROUP]) {
@@ -594,7 +595,7 @@ describe('Review: manipulierte Terminalzeilen und Zustimmungen', () => {
 
   it('Zustimmung nur für Pfade, die eine Story-Freigabe (`grant`) kennt', () => {
     const raw = base();
-    const remote = (granted: string[]) => ({ ...raw, remote: { host: 'ag-pc', cwd: '/home/ag', killed: [], granted } });
+    const remote = (granted: string[]) => ({ ...raw, access: [{ id: 'm2-ag-pc', active: true }], remote: { host: 'ag-pc', cwd: '/home/ag', killed: [], granted } });
     expect(restoreState(remote(['/home/lena/privat/skingen-kopie']), NOW).remote?.granted).toEqual(['/home/lena/privat/skingen-kopie']);
     expect(() => restoreState(remote(['/home/jonas']), NOW)).toThrow();
     expect(() => restoreState(remote(['/home/lena/privat']), NOW)).toThrow();

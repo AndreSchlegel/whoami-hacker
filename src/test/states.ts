@@ -54,7 +54,7 @@ export function afterHack(settings: Partial<Settings> = {}): GameState {
 
 /** Terminal freigeschaltet, `whoami` steht aus. */
 export function atTerminal(settings: Partial<Settings> = {}): GameState {
-  let s = go(afterHack(settings), emit('workshop.sorted'), emit('workshop.passphrase'), emit('report.sent'));
+  let s = go(afterHack(settings), emit('workshop.sorted'), emit('workshop.passphrase'), emit('pwmanager.setup'), emit('report.sent'));
   return go(s, close);
 }
 

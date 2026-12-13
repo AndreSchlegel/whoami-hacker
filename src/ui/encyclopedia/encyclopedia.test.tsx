@@ -42,7 +42,7 @@ describe('Lexikon: Übersicht und Suche (ArticleList)', () => {
     renderList('verschluesselung');
     expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Terminal/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/1 von 14 Artikeln/)).toBeInTheDocument();
+    expect(screen.getByText(/1 von 15 Artikeln/)).toBeInTheDocument();
   });
 
   it('ohne Treffer: freundlicher Hinweis und „Suche leeren“', async () => {
@@ -184,7 +184,7 @@ describe('Handbuch-App: Reiter „Handbuch“ | „Lexikon“', () => {
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(['Handbuch', 'Lexikon']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('2 von 16 entdeckt')).toBeInTheDocument();
+    expect(screen.getByText('2 von 17 entdeckt')).toBeInTheDocument();
   });
 
   it('Reiterwechsel per Klick und Pfeiltasten; im Lexikon sind alle Artikel lesbar', async () => {

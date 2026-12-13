@@ -78,7 +78,8 @@ describe('1.4 Migration v9 → v10 (design.md D6)', () => {
     expect(unreadMailCount(s)).toBe(1);
     expect(BEATS[s.beat].id).toBe('m2-post');
     // Einzige Änderung an den Flags: Das Formular von Mission 1 gilt als gesehen (App „Bericht“ war schon geöffnet, D17).
-    expect(s.flags).toEqual([...SAVE_V9.flags, 'report.opened:mika']);
+    // v11 ergänzt danach den eingerichteten Passwort-Manager (Ende von Mission 1, remote-login).
+    expect(s.flags).toEqual([...SAVE_V9.flags, 'report.opened:mika', 'pwmanager.setup']);
     expect(s.apps).not.toContain('bericht' as never);
     expect(s.messages).toEqual(SAVE_V9.messages);
     expect(s.name).toBe(SAVE_V9.name);
@@ -92,9 +93,9 @@ describe('1.4 Migration v9 → v10 (design.md D6)', () => {
     expect(unreadConvs(s)).toEqual([]);
   });
 
-  it('Kette v1 → v10', () => {
+  it('Kette v1 → aktuell', () => {
     const m = migrate(structuredClone(SAVE_V1));
-    expect(m.version).toBe(10);
+    expect(m.version).toBe(SAVE_VERSION);
     expect(m.readUpTo).toBeDefined();
     expect(Array.isArray(m.readMails)).toBe(true);
     expect(() => restoreState(structuredClone(SAVE_V1), T)).not.toThrow();

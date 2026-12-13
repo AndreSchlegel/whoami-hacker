@@ -1,4 +1,5 @@
 import { act as rtlAct, render, screen, within } from '@testing-library/react';
+import { PasswortManagerApp } from './apps/PasswortManager';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameProvider, useGame } from '../engine/GameContext';
@@ -54,7 +55,7 @@ describe('6.1 Durchspiel Mission 4 je Stil ab dem v8-Stand vom Ende von Mission 
     expect(s.crypto?.decrypted).toEqual(['backup']);
     expect(beat4(s)).toBe('m4-bericht');
     expect(kisteReachable(s)).toBe(true);
-    s = M4_STEPS.check(M4_STEPS.report(s));
+    s = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(s)));
     expect(s.rank).toBe(4);
     expect(s.overlay).toBe('mission-4-end');
     expect(beat4(s)).toBe('m4-neon');
@@ -76,11 +77,11 @@ describe('6.2 Direkteinstieg Mission 4', () => {
   it('Stil admin bis m4-neon, ohne Erinnerungszeile und ohne Netz-Befehle', () => {
     let s = directM4({ style: 'admin' });
     expect(s.rank).toBe(3);
-    expect(s.flags).toEqual(['start.direct', 'start.direct:m4']);
+    expect(s.flags).toEqual(['start.direct', 'start.direct:m4', 'pwmanager.setup']);
     s = M4_STEPS.accept(s);
     expect(s.messages.some((m) => m.textId.startsWith('nyx.m4.memory'))).toBe(false);
     s = M4_STEPS.decrypt(M4_STEPS.key(M4_STEPS.grenze(M4_STEPS.phishing(M4_STEPS.hash(M4_STEPS.notiz(s))), 'b')));
-    s = M4_STEPS.check(M4_STEPS.report(s));
+    s = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(s)));
     expect(beat4(s)).toBe('m4-neon');
     expect(s.overlay).toBe('mission-4-end');
     expect(s.commands.filter((c) => NET_COMMANDS.includes(c))).toEqual([]);
@@ -102,6 +103,7 @@ describe('6.3 Spielarten', () => {
       <GameProvider initial={M4_STEPS.accept(directM4({ style: 'user', effects: false }))}>
         <KryptolaborApp />
         <MailApp />
+        <PasswortManagerApp />
         <Ctl />
       </GameProvider>,
     );
@@ -140,14 +142,18 @@ describe('6.3 Spielarten', () => {
       api!.emit('report.sent:botschaften');
       api!.emit('check.closed:botschaften');
     });
+    // Abmelden im Passwort-Manager (remote-login), ohne getippten Befehl.
+    await user.click(screen.getByRole('button', { name: 'Abmelden' }));
     expect(beat4(state())).toBe('m4-neon');
     expect(state().overlay).toBe('mission-4-end');
-    // Alle Befehle kamen aus dem Labor; der Schlüssel steht nur maskiert im Verlauf.
+    // Alle Befehle kamen aus dem Labor bzw. der Anmeldung; der Schlüssel steht nur maskiert im Verlauf.
     expect(state().terminal.history).toEqual([
+      'verbinde kiste-pc',
       'caesar 7 ~/Uebergabe/notiz-technik-ag.txt',
       `pruefsumme ~/Uebergabe/webseite-backup.kiste ${NOTE_CHECKSUM}`,
       `pruefsumme ~/Downloads/webseite-backup-neu.kiste ${NOTE_CHECKSUM}`,
       'entschluessele ~/Uebergabe/webseite-backup.kiste •••',
+      'trennen',
     ]);
   });
 
@@ -163,7 +169,7 @@ describe('6.3 Spielarten', () => {
     expect(beat4(s)).toBe('m4-bericht');
     s = term4(s, 'caesar 11 gruss-von-kiwi.txt');
     expect(s.flags).toContain('challenge.gruss');
-    s = M4_STEPS.check(M4_STEPS.report(s));
+    s = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(s)));
     expect(beat4(s)).toBe('m4-neon');
     expect(s.terminal.history.join('\n')).not.toContain(BACKUP_KEY);
   });
@@ -200,7 +206,7 @@ describe('6.4 Netzwerk- und Speicherprüfung', () => {
     let s = M4_STEPS.accept(directM4({ style: 'root' }));
     s = M4_STEPS.grenze(M4_STEPS.phishing(M4_STEPS.hash(M4_STEPS.notiz(s))), 'c');
     s = term4(M4_STEPS.key(s), `entschluessele Uebergabe/webseite-backup.kiste ${BACKUP_KEY}`);
-    s = M4_STEPS.check(M4_STEPS.report(s));
+    s = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(s)));
     const json = JSON.stringify(await decodeCode(await exportCode(s)));
     expect(json).not.toContain(BACKUP_KEY);
     for (const input of [M4_INPUT.caesar, M4_INPUT.hashReal, 'entschluessele Uebergabe', '•••']) expect(json).not.toContain(input);

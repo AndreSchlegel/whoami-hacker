@@ -62,6 +62,22 @@ export const HANDBOOK: HandbookEntry[] = [
     ],
   },
   {
+    // Passwort-Manager (Entscheidung A2): am Ende von Mission 1 eingerichtet; geteilte Zugänge ab Mission 2.
+    id: 'passwort-manager',
+    encyclopedia: 'passwort-manager-fernzugriff',
+    title: 'Passwort-Manager und geteilte Zugänge',
+    core: 'Zugänge werden eingefügt, nie abgetippt und nie im Chat verschickt.',
+    short:
+      'Ein Passwort-Manager merkt sich für jedes Konto ein eigenes, starkes Passwort. Wer dir einen Zugang erlaubt, teilt ihn dort mit dir, nicht per Mail. Mit verbinde und dem Gerätenamen meldest du dich an, den Zugang fügst du mit „Anmelden“ ein. Mit trennen meldest du dich wieder ab. Ohne geteilten Zugang meldest du dich nirgends an.',
+    deep:
+      'Einen geteilten Zugang kannst du benutzen, aber nicht lesen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Passwörter zu raten oder auszuprobieren ist Eindringen ohne Erlaubnis und verboten (§ 202a StGB).',
+    realLife: [
+      'Richte einen Passwort-Manager zusammen mit einer erwachsenen Person ein.',
+      'Schick Passwörter nie per Mail oder Chat.',
+      'Will jemand am Telefon auf deinen Computer zugreifen? Leg auf und sag einer erwachsenen Person Bescheid.',
+    ],
+  },
+  {
     id: 'osint',
     encyclopedia: 'osint',
     title: 'OSINT – Infos aus offenen Quellen',

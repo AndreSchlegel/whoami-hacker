@@ -48,15 +48,17 @@ describe('6.1 Durchspiel Mission 2 je Stil ab dem v6-Stand vom Ende von Mission 
     s = setStyle(s, OTHER[style]);
     s = term(s, 'kill 3170');
     expect(beatId(s)).toBe('m2-bericht');
-    s = M2_STEPS.check(M2_STEPS.report(s));
+    s = M2_STEPS.logout(M2_STEPS.check(M2_STEPS.report(s)));
     expect(s.rank).toBe(2);
     expect(s.overlay).toBe('mission-2-end');
     expect(beatId(s)).toBe('m2-glow');
     // Danach folgen Mission 3 und 4 (Ende `m4-neon`); Mission 2 endet auf `m2-glow`.
     expect(BEATS.at(-1)!.id).toBe('m4-neon');
     // Nach dem Laden bleibt der Prozess gestoppt (save-system).
+    // Nach dem Abmelden liegt der Stand des ag-pc im Gerätestand (remote-login).
     const again = restoreState(serialize(s), NOW);
-    expect(again.remote?.killed).toEqual(['skingen']);
+    expect(again.remote).toBeNull();
+    expect(again.devices.find((d) => d.host === 'ag-pc')?.killed).toEqual(['skingen']);
     expect(again.overlay).toBe('mission-2-end');
   });
 });
@@ -99,7 +101,7 @@ describe('6.2 Netzwerk und Speicher', () => {
   it('Export-Code enthält keine Dateitexte, keinen Terminal-Verlauf und keine Check-Antworten', async () => {
     let s = M2_STEPS.hidden(M2_STEPS.findFile(M2_STEPS.accept(close(restoreState(SAVE_V6, NOW)))));
     s = M2_STEPS.process(M2_STEPS.grenze(s, 'b'));
-    s = M2_STEPS.check(M2_STEPS.report(s));
+    s = M2_STEPS.logout(M2_STEPS.check(M2_STEPS.report(s)));
     const code = await exportCode(s);
     const raw = JSON.stringify(await decodeCode(code));
     for (const text of allFileTexts()) expect(raw, text).not.toContain(text);
@@ -109,7 +111,8 @@ describe('6.2 Netzwerk und Speicher', () => {
     for (const text of allFileTexts()) expect(local, text).not.toContain(text);
     // Der Code lädt wieder mit gestopptem Prozess und freigegebener Kopie.
     const back = await importCode(code, NOW);
-    expect(back.remote).toEqual({ ...s.remote, cwd: back.remote!.cwd });
+    expect(back.remote).toBeNull();
+    expect(back.devices).toEqual(s.devices);
     expect(back.overlay).toBe('mission-2-end');
   });
 });

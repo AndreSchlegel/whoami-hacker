@@ -131,6 +131,9 @@ export const AGPC_PROCESSES: ProcessDef[] = [
 export const AGPC: HostDef = {
   id: 'ag-pc',
   home: '/home/ag',
+  // Konto und Gruß nach der Anmeldung (remote-login): Gerät, Besitzer:in und wer die Fernwartung erlaubt hat.
+  account: 'ag',
+  greeting: ['login.greet.ag-pc.1', 'login.greet.ag-pc.2'],
   root: AGPC_ROOT,
   processes: AGPC_PROCESSES,
 };

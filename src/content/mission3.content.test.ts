@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FsNode, Style, TextDef } from '../engine/types';
 import { fillParams, resolveText, ui } from '../logic/text';
-import { renderTermLine } from '../logic/terminal';
 import { findNode } from '../logic/fs';
 import { BEATS } from './de/story';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
@@ -17,6 +16,7 @@ import { HOSTS } from './de/agpc';
 import { ALLOWED_HOSTS } from './de/encyclopedia/links';
 import { directM3, playM3 } from '../test/m3';
 import { rankOverlayItems } from '../ui/Overlays';
+import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
@@ -39,14 +39,16 @@ function mandatoryM3(): { part: string; text: string }[] {
   const mail = MAILS['kiste-anfrage'];
   const kiste = REPORTS.kiste;
   const ports = HANDBOOK.find((h) => h.id === 'ports')!;
-  const outputs = end.terminal.lines.filter((l) => l.kind !== 'in' && l.key !== 'welcome' && l.key !== 'connected').map(renderTermLine);
+  // Anmelde-Vorlage zählt hier nicht (bekannt aus Mission 2, höchstens 60 Wörter, `test/budget.ts`).
+  const outputs = terminalOutputs(end, { withLoginTemplate: false });
   const reportLabels = kiste.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag).map((o) => o.label)]);
   return [
     // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
-    { part: 'Tipps', text: [say(TEXTS['tip.m3.chat']), say(TEXTS['tip.m3.grenze'])].join(' ') },
+    { part: 'Tipps', text: [say(TEXTS['tip.m3.chat']), say(TEXTS['tip.login.manager']), say(TEXTS['tip.m3.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m3.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },
+    { part: 'Passwort-Manager', text: managerText('m3-kiste-netz', { known: true }) },
     { part: 'Handbuch Ports', text: [ports.title, ports.core, ports.short].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[kiste.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[kiste.done]), MAILS[kiste.replyMail!].subject, say(MAILS[kiste.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.kiste, say(TEXTS['bericht.send'])].join(' ') },
     { part: 'Check', text: [UI['check.title'], ...kiste.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[kiste.checkDone!]), UI['check.skip']].join(' ') },

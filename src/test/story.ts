@@ -39,6 +39,7 @@ export function playAll(settings: Partial<Settings> = {}): GameState[] {
   close(); // reallife-hack
   emit('workshop.sorted');
   emit('workshop.passphrase');
+  emit('pwmanager.setup');
   emit('report.sent');
   close(); // check
   emit('terminal:whoami');
