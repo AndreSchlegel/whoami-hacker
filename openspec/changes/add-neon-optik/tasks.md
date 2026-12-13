@@ -23,9 +23,9 @@
 
 ## 4. Neon-Stil und Abgrenzung
 
-- [ ] 4.1 CSS-Tests: Regeln für `.app-icon` enthalten kein `outline`, `box-shadow`, `animation` und keine `transition`. Es gibt `.no-effects .app-icon { filter: none }` und `@media (forced-colors: active)` mit `filter: none`. `.app-icon--ui` hat `filter: none`. Ein `.attn`-Selektor ändert `.app-icon` nicht
-- [ ] 4.2 `styles.css`: Gruppenfarben über `--icon-c`, Glow nach D5 (2 px Kachel, 1 px inline), Kachelgrößen, Ausrichtung im Titel und in der Taskleiste, `forced-colors` mit `ButtonBorder` an der Kachel
-- [ ] 4.3 Test für `attention-highlight` „Symbol-Schein ist keine Hervorhebung“: Ohne Neues trägt kein Symbol `attn`. Bei Tipp-Ziel Chat hat nur die Kachel `attn`, und das SVG hat dieselben Klassen wie ohne Hervorhebung
+- [x] 4.1 CSS-Tests: Regeln für `.app-icon` enthalten kein `outline`, `box-shadow`, `animation` und keine `transition`. Es gibt `.no-effects .app-icon { filter: none }` und `@media (forced-colors: active)` mit `filter: none`. `.app-icon--ui` hat `filter: none`. Ein `.attn`-Selektor ändert `.app-icon` nicht
+- [x] 4.2 `styles.css`: Gruppenfarben über `--icon-c`, Glow nach D5 (2 px Kachel, 1 px inline), Kachelgrößen, Ausrichtung im Titel und in der Taskleiste, `forced-colors` mit `ButtonBorder` an der Kachel
+- [x] 4.3 Test für `attention-highlight` „Symbol-Schein ist keine Hervorhebung“: Ohne Neues trägt kein Symbol `attn`. Bei Tipp-Ziel Chat hat nur die Kachel `attn`, und das SVG hat dieselben Klassen wie ohne Hervorhebung
 
 ## 5. Notebook-Rahmen
 

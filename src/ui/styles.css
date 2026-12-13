@@ -165,7 +165,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .phone-home { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1.5rem 1rem; }
 .phone-icon { background: none; border: none; color: var(--c-text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; cursor: pointer; padding: 0.5rem; border-radius: var(--radius); }
 .phone-icon:hover { background: var(--c-panel); }
-.phone-icon .icon { font-size: 2rem; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 1rem; border: 1px solid var(--c-border); color: var(--c-cyan); }
+.phone-icon .icon { width: 3.6rem; height: 3.6rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 1rem; border: 1px solid var(--c-border); }
 .phone-nav { display: flex; justify-content: center; gap: 0.5rem; padding: 0.5rem; border-top: 1px solid var(--c-line); }
 .notification { margin: 0.3rem 0.6rem; text-align: left; background: var(--c-panel2); color: var(--c-text); border: 1px solid var(--c-cyan); border-radius: var(--radius); padding: 0.5rem 0.75rem; font: inherit; cursor: pointer; display: grid; animation: drop 0.4s ease-out; }
 .notification-text { color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -221,10 +221,11 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .desktop-icons { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0.6rem; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 0.3rem; width: fit-content; max-width: var(--dw); max-height: calc(var(--dh) - 3.8rem); overflow: auto; }
 .desktop-icon { width: 6.6rem; background: color-mix(in srgb, var(--c-bg) 82%, transparent); border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
 .desktop-icon:hover { border-color: var(--c-line); background: var(--c-panel); }
-.desktop-icon .icon { font-size: 1.4rem; color: var(--c-cyan); width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 0.7rem; border: 1px solid var(--c-border); }
+.desktop-icon .icon { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 0.7rem; border: 1px solid var(--c-border); }
 .window { --win-w: min(60rem, calc(var(--dw) - 8rem)); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window.active { border-color: var(--c-cyan); box-shadow: var(--glow), 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
-.window-heading { margin: 0; font-size: inherit; font-weight: inherit; }
+.window-heading { margin: 0; font-size: inherit; font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window-title-main { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
 .window-title { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.6rem 0.35rem 0.9rem; background: var(--c-panel2); border-radius: var(--radius) var(--radius) 0 0; cursor: move; user-select: none; font-weight: 600; touch-action: none; }
 .window.active .window-title { color: var(--c-cyan); }
 .window-close { background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
@@ -266,7 +267,6 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar-menu { position: absolute; bottom: 100%; right: 0.6rem; list-style: none; margin: 0 0 0.3rem; padding: 0.3rem; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 50%); z-index: 510; }
 .taskbar-menu-item { display: flex; align-items: center; gap: 0.4rem; width: 100%; min-height: 2rem; padding: 0.2rem 0.6rem; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
 .taskbar-menu-item:hover { border-color: var(--c-cyan); }
-.app-icon { display: inline-block; width: 1.2rem; flex: none; text-align: center; }
 .hint-btn.taskbar-tool { background: none; color: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
 .settings-tool { font-size: 1.1rem; }
 /* Rangübersicht: alle Ränge in voller Textfarbe (nichts ausgegraut oder „gesperrt“), der aktuelle mit Rahmen und Text. */
@@ -435,6 +435,30 @@ a.btn { display: inline-block; text-decoration: none; }
 @keyframes attn-pulse {
   0%, 100% { box-shadow: 0 0 0.7rem 0.15rem color-mix(in srgb, var(--c-attn) 50%, transparent); }
   50% { box-shadow: 0 0 1.6rem 0.45rem color-mix(in srgb, var(--c-attn) 85%, transparent); }
+}
+
+/* ── App-Symbole (Capability `app-icons`, add-neon-optik D4/D5, Entscheidungen N2/N3) ──
+   Linien in der Farbe der Gruppe (`--icon-c`) mit ruhigem Schein nur an den Linien: `drop-shadow` 2 px an der Kachel,
+   1 px inline (Titel, Taskleiste). Der Schein ist Zierde, nie ein Hinweis: keine Umrandung, kein Flächen-Schatten,
+   keine Animation, kein Übergang, und kein `.attn`/`:hover`/`:focus` verändert ihn. „Hier geht es weiter“ zeigt allein
+   der pulsierende 3-px-Rahmen `.attn` um die ganze Kachel (siehe oben). Effekte aus: kein Schein. */
+.app-icon { --icon-c: currentColor; display: inline-block; flex: none; width: 1.6rem; height: 1.6rem; vertical-align: -0.25em; color: var(--icon-c); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--icon-c) 60%, transparent)); }
+.app-icon--inline { width: 1.2rem; height: 1.2rem; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--icon-c) 60%, transparent)); }
+.phone-icon .app-icon--tile { width: 2rem; height: 2rem; }
+.app-icon--komm { --icon-c: var(--c-cyan); }
+.app-icon--web { --icon-c: var(--c-sky); }
+.app-icon--wissen { --icon-c: var(--c-magenta); }
+.app-icon--werkzeug { --icon-c: var(--c-lime); }
+.app-icon--sicherheit { --icon-c: var(--c-violet); }
+/* Bediensymbole (Hilfe, Gerät, fremdes Gerät, Bericht verfassen) und Motive im Text: Textfarbe, nie ein Schein. */
+.app-icon--ui { width: 1.1em; height: 1.1em; color: currentColor; filter: none; }
+.tab .app-icon--ui, .hint-btn:not(.taskbar-item) .app-icon--ui { margin-right: 0.35em; }
+.lex-mark .app-icon--ui { width: 0.95em; height: 0.95em; }
+.no-effects .app-icon { filter: none; }
+/* Kontrastdesign: Systemfarben, ohne Schein; die Kachel bleibt als Fläche erkennbar. */
+@media (forced-colors: active) {
+  .app-icon { filter: none; color: currentColor; }
+  .desktop-icon .icon, .phone-icon .icon { border-color: ButtonBorder; }
 }
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */

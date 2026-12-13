@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider } from '../engine/GameContext';
 import type { AppId, GameState } from '../engine/types';
-import { beforeDesktop, missionStart, readAllBut } from '../test/states';
+import { beforeDesktop, desktopStart, missionStart, readAllBut } from '../test/states';
 import { beatOf, playAll } from '../test/story';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
@@ -14,6 +14,11 @@ import { ICONS } from './icons';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
+
+const css: string = readFileSync('src/ui/styles.css', 'utf8');
+const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+/** Alle Regeln als [Selektor, Deklarationen], @media/@supports-Blöcke aufgelöst. */
+const rules = [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const);
 
 function setup(node: ReactNode, state: GameState) {
   const user = userEvent.setup();
@@ -25,7 +30,7 @@ const ALL = () => (all ??= playAll());
 /** Letzter Stand von Mission 4: alle Apps freigeschaltet, nichts mehr neu. */
 const everything = (): GameState => {
   const s = ALL()[ALL().length - 1];
-  return { ...readAllBut(s), tip: null, overlay: null, newApps: [], newHandbook: [], cluesSeen: s.clues.length };
+  return { ...readAllBut(s), readMails: [...s.mails], tip: null, overlay: null, newApps: [], newHandbook: [], cluesSeen: s.clues.length };
 };
 const iconOf = (el: Element | null) => el?.querySelector<SVGElement>('svg.app-icon')?.dataset.icon;
 
@@ -142,3 +147,77 @@ describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
   });
 });
 
+
+describe('4.1 Neon-Stil: ruhiger Schein, klar getrennt von der Hervorhebung', () => {
+  const iconRules = rules.filter(([sel]) => /\.app-icon/.test(sel));
+
+  it('Regeln für .app-icon ohne outline, box-shadow, animation und transition', () => {
+    expect(iconRules.length).toBeGreaterThan(3);
+    for (const [sel, body] of iconRules) expect(body, sel).not.toMatch(/outline|box-shadow|animation|transition/);
+  });
+
+  it('Glow: 2 px an der Kachel, 1 px inline, nur als drop-shadow an den Linien', () => {
+    const base = rules.find(([sel]) => sel === '.app-icon')![1];
+    expect(base).toMatch(/filter:\s*drop-shadow\(0 0 2px color-mix\(in srgb, var\(--icon-c\) 60%, transparent\)\)/);
+    const inline = rules.find(([sel]) => sel === '.app-icon--inline')![1];
+    expect(inline).toMatch(/filter:\s*drop-shadow\(0 0 1px color-mix\(in srgb, var\(--icon-c\) 60%, transparent\)\)/);
+  });
+
+  it('fünf Gruppen setzen --icon-c aus den Theme-Tokens', () => {
+    for (const [g, c] of [['komm', 'cyan'], ['web', 'sky'], ['wissen', 'magenta'], ['werkzeug', 'lime'], ['sicherheit', 'violet']])
+      expect(plain).toMatch(new RegExp(`\\.app-icon--${g} \\{ --icon-c: var\\(--c-${c}\\); \\}`));
+  });
+
+  it('Effekte aus, forced-colors und Bediensymbole: filter none', () => {
+    expect(rules.find(([sel]) => sel === '.no-effects .app-icon')?.[1]).toMatch(/filter:\s*none/);
+    const forced = /@media \(forced-colors: active\) \{([\s\S]*?)\n\}/.exec(plain)?.[1] ?? '';
+    expect(forced).toMatch(/\.app-icon \{[^}]*filter:\s*none/);
+    expect(forced).toMatch(/\.app-icon \{[^}]*color:\s*currentColor/);
+    expect(forced).toMatch(/\.icon \{[^}]*border-color:\s*ButtonBorder/);
+  });
+
+  it('CSS: Bediensymbole erben die Textfarbe und haben keinen Filter', () => {
+    const ui = rules.filter(([sel]) => sel.split(',').map((x) => x.trim()).includes('.app-icon--ui'));
+    expect(ui.length).toBeGreaterThan(0);
+    expect(ui.some(([, b]) => /filter:\s*none/.test(b))).toBe(true);
+    expect(ui.some(([, b]) => /color:\s*currentColor/.test(b))).toBe(true);
+    for (const [, b] of ui) expect(b).not.toMatch(/--icon-c|drop-shadow/);
+  });
+  it('kein .attn- oder .tip-target-Selektor verändert .app-icon', () => {
+    for (const [sel] of rules) if (/\.app-icon/.test(sel)) expect(sel).not.toMatch(/\.attn|\.tip-target|:hover|:focus/);
+  });
+
+  it('der Hinweis-Rahmen bleibt deutlich stärker: 3-px-Umriss, Schein ≥ 0,7 rem, Puls', () => {
+    const attn = rules.find(([sel]) => sel === '.attn, .tip-target')![1];
+    expect(attn).toMatch(/outline:\s*3px solid var\(--c-attn\)/);
+    expect(attn).toMatch(/box-shadow:\s*0 0 0\.7rem/);
+    expect(attn).toMatch(/animation:\s*attn-pulse/);
+  });
+});
+
+describe('4.3 Symbol-Schein ist keine Hervorhebung (attention-highlight)', () => {
+  it('Desktop ohne Neues: kein Symbol trägt attn', () => {
+    setup(<Desktop />, everything());
+    expect(document.querySelector('.desktop-icons .attn')).toBeNull();
+    expect(document.querySelectorAll('.desktop-icons svg.app-icon').length).toBeGreaterThan(8);
+  });
+
+  it('Tipp-Ziel Chat: nur die Kachel hat attn, das SVG dieselben Klassen wie ohne Hervorhebung', () => {
+    const s = everything();
+    const r = setup(<Desktop />, s);
+    const before = document.querySelector('[data-app-icon="chat"] svg')!.getAttribute('class');
+    r.unmount();
+    setup(<Desktop />, { ...s, tip: 'tip.m4.grenze' });
+    const chat = document.querySelector('[data-app-icon="chat"]')!;
+    expect(chat.classList.contains('attn')).toBe(true);
+    expect(document.querySelectorAll('.desktop-icons .attn')).toHaveLength(1);
+    expect(chat.querySelector('svg')!.getAttribute('class')).toBe(before);
+    expect(chat.querySelector('svg .attn, svg.attn')).toBeNull();
+  });
+
+  it('Mehrere neue Apps: höchstens ein Hervorhebungsrahmen, alle Symbole mit Schein-Klasse', () => {
+    setup(<Desktop />, desktopStart());
+    expect(document.querySelectorAll('.desktop-icons .attn').length).toBeLessThanOrEqual(1);
+    for (const svg of document.querySelectorAll('.desktop-icons svg.app-icon')) expect(svg.getAttribute('class')).toMatch(/app-icon--tile/);
+  });
+});
