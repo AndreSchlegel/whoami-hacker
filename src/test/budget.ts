@@ -48,13 +48,14 @@ export function managerText(accessId: string, opts: { known: boolean } = { known
 
 /**
  * Pflichttexte von Mission 1 im Stil admin, nach derselben Regel wie Mission 2 bis 4 (Task 5.4): Tipps, Mail mit
- * Erlaubnis, Chat ab dem Notebook, Overlays nach dem Hack, Passwort-Manager, Handbuch „Passwörter“, Bericht an Nyx,
+ * Erlaubnis, Chat ab dem Notebook samt Antwort-Knöpfen, Overlays nach dem Hack, Werkstatt, Passwort-Manager (Karten, Hinweis, leer), Handbuch „Passwörter“, Bericht an Nyx,
  * Check, Abschluss-Overlay. Früher zählte der Vergleich auch die Berichtstexte späterer Missionen mit (`bericht.*`).
  */
 export function mission1Mandatory(): { part: string; text: string }[] {
   const m1 = BEATS.slice(BEATS.findIndex((b) => b.id === 'm1-desktop'), BEATS.findIndex((b) => b.id === 'm2-post'));
   const effects = m1.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
-  const msgs = effects.flatMap((e) => (e.type === 'message' && !e.if ? [e.textId] : []));
+  // Wie in Mission 2 bis 4: jede Nachricht mit ihren Antwort-Knöpfen; bedingte Nachrichten zählen vorsichtshalber mit.
+  const msgs = effects.flatMap((e) => (e.type === 'message' ? [[say(TEXTS[e.textId]), ...(e.choices ?? []).map((c) => say(TEXTS[`choice.${c}` as TextKey]))].join(' ')] : []));
   const tips = effects.flatMap((e) => (e.type === 'tip' ? [say(TEXTS[e.textId])] : []));
   const mail = MAILS.auftrag;
   const mika = REPORTS.mika;
@@ -65,9 +66,11 @@ export function mission1Mandatory(): { part: string; text: string }[] {
   return [
     { part: 'Tipps', text: tips.join(' ') },
     { part: 'Mail', text: [mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
-    { part: 'Chat', text: msgs.map((k) => say(TEXTS[k])).join(' ') },
+    { part: 'Chat', text: msgs.join(' ') },
     { part: 'Hack', text: [...uiText(/^hack\./), ...reallife].join(' ') },
-    { part: 'Passwort-Manager', text: uiText(/^pw\.setup\./).join(' ') },
+    // Werkstatt: alle Pflichttexte, ohne die optionale root-Challenge (Review Anmeldung S2).
+    { part: 'Werkstatt', text: uiText(/^werk\.(?!root\.)/).join(' ') },
+    { part: 'Passwort-Manager', text: [...uiText(/^pw\.setup\./), UI['pw.hint'], UI['pw.empty']].join(' ') },
     { part: 'Handbuch Passwörter', text: [pw.title, pw.core, pw.short].join(' ') },
     { part: 'Bericht', text: [...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[mika.done]), say(TEXTS['bericht.send'])].join(' ') },
     { part: 'Check', text: uiText(/^check\.(title|intro|q\d|tipYes|skip)/).join(' ') },
