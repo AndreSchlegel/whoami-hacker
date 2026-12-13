@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameProvider } from '../engine/GameContext';
 import { readAllBut } from '../test/states';
 import { playAll } from '../test/story';
-import { Desktop } from './Desktop';
+import { DESKTOP_APPS, Desktop } from './Desktop';
+import { ICONS } from './icons';
 import { fitTaskbar } from './taskbarFit';
 
 describe('Review S4/B1: Platzregel der Fensterknöpfe (fitTaskbar)', () => {
@@ -61,12 +62,31 @@ describe('Review S4/B1: jedes offene Fenster ist über die Taskleiste erreichbar
     expect(bar).toHaveClass('compact');
     const more = within(bar).getByRole('button', { name: /weitere Fenster$/ });
     const shown = within(bar).getAllByRole('button').filter((b) => b !== more).map((b) => b.getAttribute('aria-label'));
+    // add-neon-optik (Review S3): Im Symbol-Modus trägt jeder Knopf das Linien-Symbol seiner App in Gruppenfarbe,
+    // verborgen für Hilfstechnik; der Name bleibt der App-Name.
+    const appOf = (label: string) => DESKTOP_APPS.find((a) => a.label === label)!.id;
+    const symbolButtons = [...bar.querySelectorAll<HTMLElement>(':scope > .taskbar-win:not(.taskbar-more)')];
+    expect(symbolButtons.length).toBeGreaterThan(0);
+    for (const b of symbolButtons) {
+      const label = b.getAttribute('aria-label')!;
+      const svg = b.querySelector<SVGElement>('svg.app-icon')!;
+      expect(svg.dataset.icon, label).toBe(appOf(label));
+      expect(svg.classList.contains(`app-icon--${ICONS[appOf(label)].group}`), label).toBe(true);
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+      expect(b).toHaveAccessibleName(label);
+    }
     // „+N“ öffnen (Tastatur), Fokus auf dem ersten Eintrag; Escape → Fokus zurück auf „+N“.
     more.focus();
     await user.keyboard('{Enter}');
     const menu = screen.getByRole('list', { name: 'Weitere Fenster' });
     const listed = within(menu).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? '');
     expect(within(menu).getAllByRole('button')[0]).toHaveFocus();
+    // Liste „+N“: Symbol und Name je Eintrag (Review S3).
+    for (const item of within(menu).getAllByRole('button')) {
+      const label = item.getAttribute('aria-label')!;
+      expect(item.querySelector<SVGElement>('svg.app-icon')!.dataset.icon, label).toBe(appOf(label));
+      expect(item.textContent?.trim()).toBe(label);
+    }
     const titles = opened.map((r) => within(r).getByRole('heading', { level: 2 }).textContent ?? '');
     for (const t of titles) expect([...shown, ...listed].some((n) => n === t || (n ?? '').length > 0 && t.startsWith(n ?? '')), t).toBe(true);
     expect(more).toHaveTextContent(`+${listed.length}`);
