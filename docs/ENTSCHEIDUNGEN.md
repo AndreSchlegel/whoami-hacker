@@ -123,3 +123,37 @@ Fragen aus `docs/reviews/2026-12-12-plan-mission-4-fragen.md`, alle nach Empfehl
 | F3 | Moderne Verschlüsselung | Gespielt: Schlüssel auf zweitem Weg, Entschlüsseln als Hack-Moment |
 | F4 | App und Figur | App „Kryptolabor“, Kiwi kommt als NEON-Mitglied dazu |
 | F5 | Abschluss MVP | Ein Overlay mit Rang Neon, einem Satz Rückblick und ruhigem Ausblick (kein Datum, kein „bald“, kein Teaser) |
+
+## Nachtrag: Planungsrunde nach dem Selbsttest (2026-12-13)
+
+Ausgangspunkt ist der Selbsttest der Nutzerin bzw. des Nutzers. Es gibt vier Changes, umgesetzt werden sie in dieser Reihenfolge: Orientierung → Anmeldung → Lexikon-Verweise → Neon-Optik. Die Fragen stehen gesammelt in `docs/reviews/2026-12-13-fragen-gesammelt.md`.
+
+**Orientierung und Hinweise:**
+- F1: Die Aufgabe steht aufklappbar in der Taskleiste.
+- F2: Ohne Tipp leuchtet höchstens ein Symbol, nach fester Reihenfolge.
+- F3: Im Stil root ist der Aufgabentext kürzer.
+- F4: Eine Chat-Nachricht gilt als gelesen, sobald sie im vorderen Fenster sichtbar war.
+- F5: Eine eigene Frage an Nyx erscheint im Verlauf nur als Platzhalter, eingegebener Text wird nie gespeichert.
+- F6: Ein fremdes Gerät erkennt man an der Kennung in der Taskleiste und an markierten Fenstern.
+- **F7 (abweichend von der Empfehlung): Das Bericht-Formular wandert in die Mail-App, die App „Bericht“ entfällt.** Berichte landen in „Gesendet“.
+- F8: Im Chat gibt es Trennzeilen mit Spieltag und Uhrzeit.
+- F9: Avatar und Farbe wählt man bei der Namenswahl, eine Vorauswahl ist gesetzt.
+- F10: Frühere Missionen lassen sich im Chat zuklappen.
+
+**Anmeldung an fremden Geräten:**
+- A1: Die Anmeldung läuft im Terminal über `verbinde`/`trennen`, der Zugang kommt aus dem Passwort-Manager.
+- **A2 (abweichend von der Empfehlung): Der Passwort-Manager wird schon am Ende von Mission 1 in der Passwort-Werkstatt eingeführt.**
+- A3: Mittlerer Umfang. An- und Abmelden sind Pflicht, dazu kommen Handbuch- und Lexikon-Eintrag und der Transfer.
+
+**Lexikon-Verweise:**
+- L1: Links werden von Hand gesetzt.
+- L2: Das Lexikon bekommt ein eigenes Fenster mit Desktop-Symbol. Damit ist die Entscheidung vom 2026-12-12 („kein eigenes Symbol“) aufgehoben.
+- L3: Links werden sparsam gesetzt.
+- L4: Ein Link wird erst aktiv, wenn der passende Handbuch-Eintrag freigeschaltet ist.
+- L5: Neue Terminal-Befehle `lexikon` und `man`.
+
+**Neon-Optik:**
+- N1: Eigene Linien-SVGs.
+- N2: Fünf Farbgruppen.
+- N3: Ruhiger Schein von 2 px.
+- N4: Mittlerer Rahmen-Abstand, der mit dem Bildschirm wächst.
