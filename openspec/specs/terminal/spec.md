@@ -7,10 +7,10 @@ Bietet ein simuliertes, kinderfreundliches Terminal, in dem Spieler:innen schrit
 ## Requirements
 
 ### Requirement: Freigeschaltete Befehle
-Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nach Mission 1 MUST es `help`, `whoami`, `clear` geben, ab dem Auftrag von Mission 2 `pwd`, `ls`, `cd`, `cat`, ab dem Prozess-Beat in allen Stilen `ps`, `kill`, ab dem Bericht-Beat für die root-Challenge `grep` und `|`. Noch nicht freigeschaltete Befehle des Spiels MUST eine freundliche Meldung ohne Fehlversuch erhalten.
+Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nach Mission 1 MUST es `help`, `whoami`, `clear` geben, ab dem Auftrag von Mission 2 `verbinde`, `trennen`, `pwd`, `ls`, `cd`, `cat`, ab dem Prozess-Beat in allen Stilen `ps`, `kill`, ab dem Bericht-Beat für die root-Challenge `grep` und `|`. Noch nicht freigeschaltete Befehle des Spiels MUST eine freundliche Meldung ohne Fehlversuch erhalten.
 
 #### Scenario: whoami
-- **WHEN** die Spieler:in `whoami` eingibt
+- **WHEN** die Spieler:in auf ihrem eigenen Laptop `whoami` eingibt
 - **THEN** gibt das Terminal ihren Hackernamen aus
 
 #### Scenario: help
@@ -20,6 +20,10 @@ Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nac
 #### Scenario: Noch nicht freigeschaltet
 - **WHEN** die Spieler:in vor dem Auftrag von Mission 2 `ls` eingibt
 - **THEN** antwortet das Terminal sinngemäß „Diesen Befehl brauchst du gerade noch nicht. Tipp `help` für deine Befehle.“, führt nichts aus und zählt keinen Fehlversuch
+
+#### Scenario: verbinde vor dem Auftrag
+- **WHEN** die Spieler:in in Mission 2 vor dem Annehmen des Auftrags `verbinde ag-pc` eingibt
+- **THEN** erhält sie dieselbe freundliche Meldung, und es beginnt keine Anmeldung
 
 #### Scenario: kill vor dem Prozess-Beat
 - **WHEN** die Spieler:in in Mission 2 vor dem Prozess-Beat `kill 3170` eingibt
@@ -75,15 +79,19 @@ Im Spielstil user SHALL das Terminal passende Befehle als anklickbare Vorschläg
 - **THEN** steht `cd Dokumente` in der Eingabezeile und wird erst mit Enter ausgeführt
 
 ### Requirement: Rechner und Pfad im Prompt
-Das Terminal SHALL im Prompt den Hackernamen, den verbundenen Rechner und den aktuellen Pfad zeigen, z. B. `name@ag-pc:~/Dokumente$`. Der Wechsel auf einen anderen Rechner MUST im Terminal mit einer Zeile angekündigt werden. Auf einem fremden Rechner MUST der Rechnername im Prompt in der Akzentfarbe für fremde Rechner stehen (Capability `device-context`). Ohne Verbindung lautet der Prompt `name@neon:~$` in der normalen Farbe.
+Das Terminal SHALL im Prompt das Konto, den Rechner und den aktuellen Pfad zeigen. Auf dem eigenen Laptop ist das Konto der Hackername (`name@neon:~$`), auf einem fremden Gerät das Konto aus dem Zugang, z. B. `ag@ag-pc:~/Dokumente$`. An- und Abmelden MUST im Terminal mit eigenen Zeilen angekündigt werden. Auf einem fremden Gerät MUST der Rechnername in der Akzentfarbe für fremde Rechner stehen (Capability `device-context`).
 
 #### Scenario: Verbindung zum ag-pc
-- **WHEN** die Spieler:in den Auftrag von Mission 2 annimmt
-- **THEN** meldet das Terminal „Verbunden mit ag-pc“, und der Prompt lautet `name@ag-pc:~$`, mit „ag-pc“ in der Akzentfarbe für fremde Rechner
+- **WHEN** die Spieler:in sich in Mission 2 am ag-pc anmeldet
+- **THEN** meldet das Terminal die Anmeldung mit dem Gruß des ag-pc, und der Prompt lautet `ag@ag-pc:~$`, mit „ag-pc“ in der Akzentfarbe für fremde Rechner
 
 #### Scenario: Eigenes Notebook
 - **WHEN** die Spieler:in in Mission 1 `whoami` tippt
 - **THEN** lautet der Prompt `name@neon:~$` ohne Akzentfarbe
+
+#### Scenario: Nach dem Abmelden
+- **WHEN** die Spieler:in sich vom kiste-pc abmeldet
+- **THEN** lautet der Prompt wieder `name@neon:~$` ohne Akzentfarbe
 
 ### Requirement: Im Dateibaum bewegen
 Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inhalt eines Ordners auflisten, mit `cd <pfad>` den Ordner wechseln und mit `cat <datei>` eine Datei ausgeben. Es MUST relative Pfade, absolute Pfade, `..` und `~` verstehen; `cd` ohne Argument MUST in den Home-Ordner führen.
@@ -251,11 +259,15 @@ Das Terminal SHALL Adressen nur in der Form vier Zahlen von 0 bis 255 und Namen 
 - **THEN** antwortet das Terminal, dass das keine Adresse ist, und nennt `ping 10.0.0.1` als Beispiel
 
 ### Requirement: Echte Werkzeuge gibt es nicht
-Das Terminal SHALL Namen echter Netzwerk- und Angriffswerkzeuge (z. B. `nmap`, `nc`, `netcat`, `telnet`, `ssh`, `hydra`, `wireshark`) erkennen und erklären, dass es sie im Spiel nicht gibt und dass gescannt wird nur mit `scan` und mit Erlaubnis. Das MUST NOT als Fehlversuch zählen und MUST NOT „Meintest du …?“ anzeigen.
+Das Terminal SHALL Namen echter Netzwerk- und Angriffswerkzeuge (z. B. `nmap`, `nc`, `netcat`, `telnet`, `ssh`, `hydra`, `wireshark`) erkennen und erklären, dass es sie im Spiel nicht gibt und dass gescannt wird nur mit `scan` und mit Erlaubnis. Bei `ssh` und `telnet` MUST die Erklärung stattdessen sagen, dass man sich im Spiel mit `verbinde` anmeldet, und nur mit einem Zugang aus dem Auftrag. Das MUST NOT als Fehlversuch zählen und MUST NOT „Meintest du …?“ anzeigen.
 
 #### Scenario: nmap
 - **WHEN** die Spieler:in `nmap 10.0.0.66` eingibt
 - **THEN** antwortet das Terminal sinngemäß „Echte Werkzeuge gibt es hier nicht. Im Spiel scannst du mit `scan`, und nur mit Erlaubnis.“
+
+#### Scenario: ssh
+- **WHEN** die Spieler:in `ssh ag@ag-pc` eingibt
+- **THEN** antwortet das Terminal sinngemäß „Echte Werkzeuge gibt es hier nicht. Im Spiel meldest du dich mit `verbinde` an, und nur mit einem Zugang aus dem Auftrag.“, und es beginnt keine Anmeldung
 
 ### Requirement: Freischaltung der Krypto-Befehle
 Die Befehle `caesar` und `haeufigkeit` SHALL mit der Annahme des Auftrags von Mission 4 freigeschaltet werden, `pruefsumme` zu Beginn des Prüfsummen-Beats und `entschluessele` zu Beginn des Schlüssel-Beats, gleich in allen Stilen. Vorher MUST das Terminal „Brauchst du gerade noch nicht“ antworten, ohne Fehlversuch.

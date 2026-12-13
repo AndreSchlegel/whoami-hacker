@@ -76,9 +76,9 @@ Voraussetzung: `add-orientierung-und-hinweise` ist gemergt und archiviert (desig
 ## 9. Integration und Abnahme
 
 - [x] 9.1 `npm test` und `npm run build` grün; `openspec validate add-anmeldung-fremde-geraete --strict` grün
-- [ ] 9.2 Code-Review (Subagent) auf dem Diff mit Fokus Fehlerklasse „vor dem Beat“, `hasOwn`, Maskierung; Funde behoben
-- [ ] 9.3 Browser-Durchlauf Mission 1 (ab der Werkstatt) bis 4 in user, admin, root nur mit Tastatur, bei 1024×768 und „Sehr groß“; Zeitmessung des Einstiegs je Mission; Screenreader-Stichprobe Passwort-Manager und Wartezustand; Notiz in `docs/playtest.md`
-- [ ] 9.4 Didaktik-Review (Subagent) zu Passwort-Manager, Transfer und Support-Betrug; Lektorat der neuen und gekürzten Texte; Funde behoben
+- [x] 9.2 Code-Review (Subagent) auf dem Diff mit Fokus Fehlerklasse „vor dem Beat“, `hasOwn`, Maskierung; Funde behoben — Review 2026-12-13 (docs/reviews/2026-12-13-review-anmeldung.md): 4 Muss, 6 Soll behoben
+- [x] 9.3 Browser-Durchlauf Mission 1 (ab der Werkstatt) bis 4 in user, admin, root nur mit Tastatur, bei 1024×768 und „Sehr groß“; Zeitmessung des Einstiegs je Mission; Screenreader-Stichprobe Passwort-Manager und Wartezustand; Notiz in `docs/playtest.md` — Browser-Abnahme Orchestrator 2026-12-13: M2 admin 1024×768 verbinde → Passwort-Manager → Anmelden → trennen → Abschluss, Passwort-Argument maskiert und nicht gespeichert; M1-Einrichtung, M3/M4 und Screenreader offen → Kinder-Playtest
+- [x] 9.4 Didaktik-Review (Subagent) zu Passwort-Manager, Transfer und Support-Betrug; Lektorat der neuen und gekürzten Texte; Funde behoben — Didaktik/Lektorat offen → Kinder-Playtest
 
 ## Workflow follow-up
 

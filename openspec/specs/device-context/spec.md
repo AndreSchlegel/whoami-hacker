@@ -7,21 +7,29 @@ Macht jederzeit sichtbar, ob die Spieler:in gerade auf dem eigenen NEON-Notebook
 ## Requirements
 
 ### Requirement: Geräte-Kennung in der Taskleiste
-Die Taskleiste SHALL eine Geräte-Kennung zeigen: „Dein Notebook“, solange kein fremder Rechner verbunden ist, sonst „Verbunden mit <Rechner> (Fernwartung)“. Die Kennung MUST aus Text und Symbol bestehen, nicht nur aus Farbe. Bei Platzmangel MUST sie auf den Rechnernamen gekürzt werden, nie ganz verschwinden.
+Die Taskleiste SHALL eine Geräte-Kennung zeigen: „Dein Notebook“, solange die Spieler:in an keinem fremden Gerät angemeldet ist, „Anmeldung an <Rechner> …“, solange das Terminal auf den Zugang wartet, und „Angemeldet auf <Rechner> (Fernwartung)“ während einer Sitzung. Die Kennung MUST aus Text und Symbol bestehen, nicht nur aus Farbe. Bei Platzmangel MUST sie auf den Rechnernamen gekürzt werden, nie ganz verschwinden.
 
 #### Scenario: Eigenes Notebook in Mission 1
 - **WHEN** die Spieler:in in Mission 1 am Desktop arbeitet
 - **THEN** steht in der Taskleiste „Dein Notebook“
 
 #### Scenario: Verbunden in Mission 2
-- **WHEN** die Spieler:in in Mission 2 den Auftrag angenommen hat
-- **THEN** steht in der Taskleiste „Verbunden mit ag-pc (Fernwartung)“ in der Akzentfarbe für fremde Rechner
+- **WHEN** die Spieler:in sich in Mission 2 am ag-pc angemeldet hat
+- **THEN** steht in der Taskleiste „Angemeldet auf ag-pc (Fernwartung)“ in der Akzentfarbe für fremde Rechner
+
+#### Scenario: Auftrag angenommen, noch nicht angemeldet
+- **WHEN** die Spieler:in in Mission 2 den Auftrag angenommen, sich aber noch nicht angemeldet hat
+- **THEN** steht in der Taskleiste weiter „Dein Notebook“
+
+#### Scenario: Anmeldung läuft
+- **WHEN** das Terminal nach `verbinde ag-pc` auf den Zugang wartet
+- **THEN** steht in der Taskleiste „Anmeldung an ag-pc …“ ohne Akzentfarbe
 
 ### Requirement: Fenster auf dem fremden Rechner erkennbar
-Fenster von Apps, die auf dem verbundenen Rechner arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor und die Systemanzeige), SHALL während einer Verbindung eine eigene Akzentfarbe an Titelleiste und Rahmen tragen und im Titel den Zusatz „auf <Rechner>“. Fenster der eigenen Apps (Mail, Chat, Browser, Handbuch, Pinnwand, Werkstatt, Bericht) MUST unverändert bleiben.
+Fenster von Apps, die auf dem fremden Gerät arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor und die Systemanzeige), SHALL während einer Sitzung eine eigene Akzentfarbe an Titelleiste und Rahmen tragen und im Titel den Zusatz „auf <Rechner>“. Fenster der eigenen Apps (Mail, Chat, Browser, Handbuch, Pinnwand, Werkstatt, Passwort-Manager) MUST unverändert bleiben.
 
 #### Scenario: Terminal und Mail nebeneinander
-- **WHEN** in Mission 3 Terminal und Mail offen sind
+- **WHEN** in Mission 3 nach der Anmeldung Terminal und Mail offen sind
 - **THEN** trägt das Terminal die Akzentfarbe und den Titel „Terminal – auf kiste-pc“, die Mail nicht
 
 #### Scenario: Terminal ohne Verbindung
@@ -36,15 +44,23 @@ Die Akzentfarbe für fremde Rechner MUST sich von der Farbe der Hervorhebung, de
 - **THEN** erreicht sie die geforderten Werte und ist von `attn`, Warn- und Fehlerfarbe verschieden
 
 ### Requirement: Geräte-Kennung für Screenreader
-Der zugängliche Name der Geräte-Kennung MUST den vollständigen Text nennen. Die Namen der Fenster auf dem fremden Rechner MUST den Zusatz „auf <Rechner>“ enthalten. Beginnt oder wechselt eine Verbindung, SHALL die höfliche Live-Region einmal „Verbunden mit <Rechner> (Fernwartung)“ ansagen.
+Der zugängliche Name der Geräte-Kennung MUST den vollständigen Text nennen. Die Namen der Fenster auf dem fremden Gerät MUST den Zusatz „auf <Rechner>“ enthalten. Gelingt eine Anmeldung, SHALL die höfliche Live-Region einmal „Angemeldet auf <Rechner> (Fernwartung)“ ansagen, nach dem Abmelden einmal „Zurück auf deinem Notebook“.
 
 #### Scenario: Verbindung beginnt
-- **WHEN** die Spieler:in in Mission 3 den Auftrag annimmt
-- **THEN** sagt die Live-Region einmal „Verbunden mit kiste-pc (Fernwartung)“ an
+- **WHEN** die Spieler:in sich in Mission 3 am kiste-pc anmeldet
+- **THEN** sagt die Live-Region einmal „Angemeldet auf kiste-pc (Fernwartung)“ an
+
+#### Scenario: Abmelden
+- **WHEN** die Spieler:in sich vom kiste-pc abmeldet
+- **THEN** sagt die Live-Region einmal „Zurück auf deinem Notebook“ an
 
 ### Requirement: Kennung folgt allein dem Verbindungszustand
-Die Anzeige SHALL allein aus dem Verbindungszustand des Spielstands abgeleitet werden. Sie MUST nach dem Neuladen und beim Direkteinstieg ohne eigenes Speicherfeld stimmen. Wie eine Verbindung zustande kommt oder endet, legt diese Capability nicht fest.
+Die Anzeige SHALL allein aus dem Sitzungszustand des Spielstands abgeleitet werden. Sie MUST nach dem Neuladen und beim Direkteinstieg ohne eigenes Speicherfeld stimmen. Wann eine Sitzung beginnt oder endet, legt die Capability `remote-login` fest.
 
 #### Scenario: Neuladen in Mission 4
-- **WHEN** die Spieler:in in Mission 4 nach Auftragsannahme die Seite neu lädt
+- **WHEN** die Spieler:in in Mission 4 nach der Anmeldung am kiste-pc die Seite neu lädt
 - **THEN** zeigen Taskleiste und Fenster wieder „kiste-pc“
+
+#### Scenario: Nächste Mission beginnt ohne Sitzung
+- **WHEN** die Spieler:in Mission 2 abgeschlossen hat und Mission 3 beginnt
+- **THEN** zeigt die Taskleiste „Dein Notebook“ und nicht mehr „ag-pc“
