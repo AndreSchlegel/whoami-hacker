@@ -236,9 +236,13 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .taskbar-zone { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.4rem; padding: 0 0.5rem; min-width: 0; }
 .taskbar-zone + .taskbar-zone { border-left: 1px solid var(--c-line); }
 .taskbar-identity { flex: 0 1 auto; }
-.taskbar-task { flex: 0 1 auto; min-width: 4.5rem; }
-.taskbar-windows { flex: 1 1 0; min-width: 0; overflow-x: auto; }
-.taskbar-system { flex: none; }
+/* Platzverteilung (D20, Browser-Abnahme B1): Die Aufgabe bekommt nur, was nach den Fensterknöpfen übrig bleibt
+   (Basis 0, wächst bis zu ihrer vollen Länge) und kürzt zuerst per Ellipse. Die Fensterzone hat ihre volle Breite als
+   Basis und schrumpft danach fast allein (flex-shrink 1000, Name und Geräte-Kennung bleiben); die Knöpfe kürzen ihre
+   Beschriftung bis aufs Symbol (min-width 2.6rem). Nie ein Scrollbalken. */
+.taskbar-task { flex: 1 1 0; min-width: 4.5rem; max-width: max-content; }
+.taskbar-windows { flex: 0 1000 auto; min-width: 0; overflow: hidden; }
+.taskbar-system { flex: none; margin-left: auto; }
 .taskbar-help:empty, .taskbar-settings:empty { display: none; }
 /* Gemeinsame Grundform aller Einträge; die Art bestimmt Rahmen und Fläche. */
 .taskbar-item { box-sizing: border-box; min-height: 2rem; padding: 0 0.6rem; border-radius: var(--radius); font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; color: var(--c-text); }

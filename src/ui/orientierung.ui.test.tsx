@@ -416,12 +416,12 @@ describe('6 Taskleiste und Hilfe-Knopf (fake-desktop, hint-system)', () => {
     expect(within(zones[3]).getByRole('button', { name: 'Einstellungen' })).toBeInTheDocument();
   });
 
-  it('6.1 Leere Fensterzone: System bleibt rechts (Fensterzone flex 1 1 0, System flex none)', () => {
+  it('6.1 Leere Fensterzone: System bleibt rechts (System flex none, margin-left auto)', () => {
     setup(<Desktop />, { ...missionStart(), tip: null });
     expect(within(screen.getByRole('navigation', { name: 'Offene Fenster' })).queryAllByRole('button')).toHaveLength(0);
     const rule = (sel: string) => rules.find(([s]) => s === sel)?.[1] ?? '';
-    expect(rule('.taskbar-windows')).toMatch(/flex:\s*1 1 0/);
     expect(rule('.taskbar-system')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-system')).toMatch(/margin-left:\s*auto/);
     expect(rule('.taskbar-zone + .taskbar-zone')).toMatch(/border-left:\s*1px solid var\(--c-line\)/);
   });
 
@@ -502,8 +502,16 @@ describe('6 Taskleiste und Hilfe-Knopf (fake-desktop, hint-system)', () => {
   it('6.5 Platz (Regeln): Aufgabentext mit Ellipse zuerst kürzbar, Fensterbeschriftung danach, Name, Rang und System nie', () => {
     const rule = (sel: string) => rules.find(([s]) => s === sel)?.[1] ?? '';
     expect(rule('.task-text')).toMatch(/text-overflow:\s*ellipsis/);
-    expect(rule('.taskbar-task')).toMatch(/flex:\s*0 1 auto/);
+    // B1: Aufgabe mit Basis 0 (bekommt nur den Rest), höchstens volle Länge; Fenster mit voller Basis, schrumpfen nur
+    // bis auf die Symbole; kein Scrollbalken in der Taskleiste.
+    expect(rule('.taskbar-task')).toMatch(/flex:\s*1 1 0/);
     expect(rule('.taskbar-task')).toMatch(/min-width:\s*4\.5rem/);
+    expect(rule('.taskbar-task')).toMatch(/max-width:\s*max-content/);
+    expect(rule('.taskbar-windows')).toMatch(/flex:\s*0 1000 auto/);
+    expect(rule('.taskbar-windows')).toMatch(/overflow:\s*hidden/);
+    expect(rule('.taskbar-win')).toMatch(/min-width:\s*2\.6rem/);
+    expect(rule('.task-text')).toMatch(/min-width:\s*0/);
+    expect(css).not.toMatch(/\.taskbar[^{]*\{[^}]*overflow(-x)?:\s*(auto|scroll)/);
     expect(rule('.taskbar-win-label')).toMatch(/text-overflow:\s*ellipsis/);
     expect(rule('.app-icon')).toMatch(/flex:\s*none/);
     expect(rule('.taskbar-status')).toMatch(/flex:\s*none/);
