@@ -23,3 +23,10 @@ Ein Spielstand der Version 9 SHALL beim Laden auf Version 10 gehoben werden. Unt
 #### Scenario: Alter Stand
 - **WHEN** ein Spielstand v1 geladen wird
 - **THEN** wird er ohne Fehler auf Version 10 gehoben
+
+### Requirement: Gesendete Berichte bei der Migration
+Bei der Migration auf Version 10 SHALL jeder bereits abgeschickte Bericht als gesendete Mail übernommen werden. Weil die angekreuzten Punkte bisher nicht gespeichert wurden, MUST dafür die Vorbelegung gelten: alle Pflichtpunkte und die vorbelegten Punkte, deren Bedingung im Spielstand erfüllt ist. Die zugehörige Antwort-Mail MUST im Posteingang stehen und als gelesen gelten. Stände aus einem Direkteinstieg bekommen nur Berichte, die in diesem Spielstand selbst abgeschickt wurden.
+
+#### Scenario: Stand nach Mission 2
+- **WHEN** ein Spielstand v9 vom Anfang von Mission 3 geladen wird
+- **THEN** zeigt „Gesendet“ die Berichte aus Mission 1 und 2, der Posteingang die Antwort von Frau Demir ohne Zahl am Mail-Symbol

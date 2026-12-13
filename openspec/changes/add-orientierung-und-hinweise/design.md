@@ -291,6 +291,37 @@ const REMOTE_APPS: readonly AppId[] = ['terminal', 'dateien', 'netzkarte', 'kryp
 - *Warum nicht der ganze Desktop eingefärbt:* Mail, Chat und Bericht laufen weiter auf dem eigenen Notebook. Gerade der Unterschied „Terminal ist fremd, Mail ist meins“ soll sichtbar sein.
 - *Warum das Kryptolabor als Fern-App:* Es arbeitet auf der Übergabe des kiste-pc, nicht auf eigenen Dateien.
 
+### D17 Bericht als Mail (Empfehlung F7)
+
+**Ausgangslage:**
+- `BerichtApp` hält die Auswahl nur im lokalen Zustand.
+- Gespeichert wird allein das Flag `def.sentEvent` (`report.sent`, `report.sent:ag|kiste|botschaften`).
+- Die Antwort steht nach dem Senden als Blase im Bericht-Fenster (`def.reply`, `def.replyFrom`).
+- Vorbelegte Punkte (`kind: 'ok'` mit `flag`) lassen sich abwählen. Der gesendete Inhalt lässt sich also nicht verlässlich aus den Flags ableiten.
+
+**Zustand:** Neues Feld `sentReports: Array<{ id: ReportId; options: string[] }>` in Spielstand v10. Es enthält nur IDs aus `REPORTS`; `normalize` verwirft Unbekanntes und begrenzt die Länge mit `LIMITS.items`. Der Reducer bekommt eine Aktion `reportSent(id, options)`, die die Bericht-App beim erfolgreichen Senden zusammen mit dem bisherigen `emit(def.sentEvent)` auslöst. Die Story hängt weiterhin am Flag, an Beats ändert sich nichts.
+
+**Gesendete Mail:** Eine reine Funktion `sentReportMail(report, options, name)` setzt sie aus Bausteinen in `mails.ts` zusammen:
+- `mail.sent.subject.<id>` (Betreff),
+- `mail.sent.greeting.<id>` (Anrede),
+- je Abschnitt `legend` und die `label` der gewählten Optionen als Liste,
+- `mail.sent.closing` mit `{name}`.
+
+Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gibt keinen Freitext, und Haltungs- und Ablenker-Optionen können nicht enthalten sein, weil Senden mit ihnen nicht gelingt.
+
+**Antwort-Mail:** `def.reply` und `def.replyFrom` wandern als Mails `reply-ag`, `reply-kiste` und `reply-botschaften` nach `MAILS` (Betreff höchstens sechs Wörter, Text unverändert). Sie werden per `addMail` im `on`-Handler `report.sent:<id>` der Bericht-Beats ergänzt, ohne Aktionsknopf. Mission 1 bleibt bei Nyx' Chat-Antwort (`nyx.bericht.ok`). Das Bericht-Fenster zeigt nach dem Senden nur `def.done` und den Check. Die Bestätigungstexte bekommen den Zusatz „Die Antwort kommt per Mail.“ (vier Wörter).
+
+**Mail-App:** Neben den Reitern `own` und `kiste` gibt es einen Reiter `sent` („Gesendet“). Mails dort sind schreibgeschützt, ohne Zahl, „Neu“ und `attn`. `unreadMailCount` (Task 1.2) zählt nur `state.mails`.
+
+**Migration v9 → v10:** Für jeden Bericht mit gesetztem `sentEvent` wird die Vorbelegung übernommen: alle `required` sowie alle `ok`, deren `flag` gesetzt ist. Das entspricht genau dem, was das Formular beim Öffnen vorausgewählt hat. Eine Abweichung entsteht nur, wenn jemand einen vorbelegten Punkt abgewählt hat, und dann fehlt der Punkt nur im Rückblick. Die Antwort-Mail kommt nach `state.mails` und nach `readMails`.
+
+**Direkteinstieg:** Die Startprofile setzen keine `report.sent*`-Flags früherer Missionen, nur `start.direct:mN`. Beim Direkteinstieg ist `sentReports` deshalb leer. Bei der Migration werden Berichte von Missionen vor `start.direct:mN` ausdrücklich ausgelassen. Ein Test prüft für jede Mission der Auswahl, dass „Gesendet“ leer ist und keine Antwort früherer Missionen im Posteingang steht.
+
+**Lesebudget:** Die Antwort-Mails übernehmen den schon gezählten Antworttext. Neu gezählt werden nur die Betreffzeilen. Die gesendete Mail ist Rückblick und kein Pflicht-Lesetext, ihre Beschriftungen wurden im Formular schon gelesen.
+
+- *Warum die Bericht-App bleibt:* Die App ist in Tipps, `focus`, Aufgabentexten, Hilfe-Stufen und drei Missions-Specs als „Bericht“ verankert. Ein Umzug in die Mail-App würde all das ändern, ohne dass die Spieler:in etwas gewinnt. Die App bekommt stattdessen einen Mail-Kopf („An: Frau Demir · Betreff: Bericht …“) und den Knopf „Bericht senden“, wirkt also wie „Neue Mail verfassen“. Alternativen: siehe F7.
+- *Warum nicht aus Flags ableiten:* Vorbelegte Punkte lassen sich abwählen (siehe oben), und das Ziel ist, genau das Gesendete wiederzufinden.
+
 ## Risks / Trade-offs
 
 - [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
@@ -313,17 +344,18 @@ const REMOTE_APPS: readonly AppId[] = ['terminal', 'dateien', 'netzkarte', 'kryp
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
-Die Gruppen 7, 8 und 9 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige) folgen nach Gruppe 1 und vor dem Browser-Check.
+Die Gruppen 7 bis 10 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
 
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
 ## Open Questions
 
-Die sechs Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Die sieben Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
 
 - **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
 - **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
 - **F4 (wann ist eine Nachricht gelesen):** (B) „beim Öffnen“ vereinfacht D13 auf `readConv` beim Öffnen und bei Ankunft im offenen Fenster; die Spec „Gelesen-Zustand von Chat-Nachrichten“ ändert sich. (C) „beim Schließen“ kehrt zur heutigen Logik zurück und behebt Befund 6 nicht.
 - **F5 (eigener Text im Verlauf):** (B) zeigt den eigenen Text bis zum Verlassen der Unterhaltung, nur im React-Zustand. Die Spec „Freitext wird nicht gespeichert“ verliert den Platzhalter, die Tests bleiben. (C) zeigt gar keine eigene Blase, nur Nyx' Antwort.
 - **F6 (wie deutlich ist der fremde Rechner markiert):** (B) streicht „Fenster auf dem fremden Rechner erkennbar“ aus `device-context` und die Task 9.3. (C) ersetzt die Fenster-Markierung durch einen farbigen Rand um das ganze Display.
+- **F7 (wo der Bericht verfasst wird):** (B) verlegt das Formular in die Mail-App als „Bericht verfassen“; dann ändern sich `focus`, Tipps und Aufgabentexte der Bericht-Beats, die App „Bericht“ entfällt, und die Specs `report-mail` und die Missions-Specs brauchen eine Ergänzung. (C) behält die App und ergänzt in der Mail-App nur einen Knopf „Bericht schreiben“, der sie öffnet (eine zusätzliche Task in Gruppe 10).
 - **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.

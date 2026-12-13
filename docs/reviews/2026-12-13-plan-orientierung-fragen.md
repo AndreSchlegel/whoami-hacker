@@ -98,3 +98,23 @@ Bisher merkt man kaum, ob man auf dem eigenen NEON-Notebook oder per Fernwartung
 
 - **(B) Nur Kennung in der Taskleiste und farbiger Prompt.** Ruhiger, aber Dateien, Netzwerkkarte und Kryptolabor sehen weiter aus wie eigene Apps. Damit bleibt das Problem in den Fenstern bestehen.
 - **(C) Der ganze Bildschirm bekommt bei Verbindung einen farbigen Rand** (wie bei Fernwartungsprogrammen). Sehr deutlich, aber dann wirken auch Mail und Chat „fremd“, obwohl sie auf dem eigenen Notebook laufen.
+
+## F7 Wo wird der Bericht verfasst?
+
+Fest steht: Jeder abgeschickte Bericht landet als Mail im neuen Ordner „Gesendet“, und die Antwort kommt als Mail in den Posteingang. Offen ist, wo man ihn schreibt (ankreuzt).
+
+**Empfehlung: (A).**
+
+- **(A) Die App „Bericht“ bleibt, sieht aber aus wie „Neue Mail verfassen“.** Oben stehen „An: Frau Demir“ und „Betreff: Bericht …“, unten „Bericht senden“. Tipps, Aufgabentexte, Hilfe und die Missionen verweisen schon auf „Bericht“, deshalb bleibt alles stimmig. Der kleinste Umbau.
+
+  ```
+  ┌─ Bericht ─────────────────────────────┐      ┌─ Mail ─ [Posteingang] [Gesendet] ─┐
+  │ An: Frau Demir                         │  →   │ An Frau Demir: Bericht SkinGen    │
+  │ Betreff: Bericht zum AG-Laptop         │      │ Funde: getarnter Prozess, …       │
+  │ Was hast du gefunden?  ☑ … ☐ …         │      │ Empfehlungen: Passwörter ändern … │
+  │                    [Bericht senden]    │      └───────────────────────────────────┘
+  └────────────────────────────────────────┘
+  ```
+
+- **(B) Das Formular wandert in die Mail-App** („Bericht verfassen“ als Knopf oder Reiter), und die App „Bericht“ entfällt. Das ist am konsequentesten (alles Schriftliche läuft über Mail), aber ein größerer Umbau. Außerdem wird die Mail-App mit Posteingang, Gesendet, Postfach der Kiste und Formular voll, gerade bei 1024 × 768.
+- **(C) Wie (A), dazu in der Mail-App ein Knopf „Bericht schreiben“,** der die App „Bericht“ öffnet. Zwei Wege zum selben Ziel, etwas mehr zu testen.

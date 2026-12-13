@@ -1,6 +1,6 @@
 # Tasks
 
-Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7, Gruppe 9 die Gruppe 6. Gruppe 10 (Abnahme) kommt zuletzt.
+Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7, Gruppe 9 die Gruppe 6. Gruppe 10 setzt Gruppe 1 voraus. Gruppe 11 (Abnahme) kommt zuletzt.
 
 ## 1. Lesestand und Spielstand v10 (design.md D6)
 
@@ -52,7 +52,7 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 6.2 `HintPanel` rendert den Knopf per Portal in `.taskbar-help` bzw. `.phone-bar`, mit Rückfall auf die feste Position ohne Platz. Panel und Angebote öffnen sich über dem Knopf. Escape und die Fokus-Rückgabe bleiben. Prüfen: bestehende Hilfe-Tests grün, neuer Test „Knopf liegt in der Taskleiste“ und „Szenenwechsel Smartphone → Desktop behält die Hilfe“.
 - [ ] 6.3 Das Hilfe-Panel nennt oben die aktuelle Aufgabe, auch an den Grenzen. Prüfen: UI-Test „Port-Rätsel → Aufgabe steht über den Hinweisstufen“.
 - [ ] 6.4 CSS: gemeinsame Klasse `.taskbar-item` (Höhe, Rahmen, Rundung, Schrift) für Rang, Aufgabe, Fenster und Hilfe; Hilfe mit Rahmen und Text in `--c-warn`, ohne gefüllte Fläche. `padding-right: 9rem` entfernen, Taskleiste `nowrap`, Aufgabentext mit Ellipse. Prüfen: `theme.test.ts` prüft gleiche `min-height` und Rundung der vier Klassen; Kontrast von `--c-warn` auf `--c-panel` ≥ 4,5:1.
-- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 10.2.
+- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 11.2.
 
 ## 7. Gelesen-Zustand im Chat (Spec attention-highlight „Gelesen-Zustand …“, „Im Chat leuchtet nur wirklich Neues“; design.md D13)
 
@@ -78,11 +78,20 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 9.5 Ansage beim Wechsel von `currentDevice` über den `Announcer`, nicht beim Laden. Prüfen: UI-Test „Auftrag M3 annehmen → einmal ‚Verbunden mit kiste-pc (Fernwartung)‘“, „Neuladen → keine Ansage, Anzeige stimmt“.
 - [ ] 9.6 Kurze Notiz zur Schnittstelle (`currentDevice`, `REMOTE_APPS`, Erweiterung um Zwischenzustände) als Kommentar in `device.ts` und Hinweis an die Session von `add-anmeldung-fremde-geraete` über den Orchestrator. Prüfen: Kommentar vorhanden.
 
-## 10. Integration und Abnahme
+## 10. Bericht als Mail (Spec report-mail, save-system; design.md D17)
 
-- [ ] 10.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
-- [ ] 10.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
-- [ ] 10.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
+- [ ] 10.1 Feld `sentReports` (nur Bericht- und Options-IDs) in `types.ts`, Aktion `reportSent`, `normalize` verwirft Unbekanntes und begrenzt die Länge. Prüfen: Engine-Tests „reportSent speichert genau die IDs“, „unbekannte ID wird beim Laden verworfen“, Export/Import enthält sie.
+- [ ] 10.2 Migration v9 → v10 um gesendete Berichte erweitern (Vorbelegung, Antwort-Mail gelesen, Auslassen vor `start.direct:mN`). Dazu eine zweite Fixture `saveV9M3.ts` vom Anfang von Mission 3 (Berichte M1 und M2 gesendet). Prüfen: Tests „saveV9M3 → Gesendet mit M1 und M2, Antwort Demir gelesen“, „Direkteinstieg-Stand → Gesendet leer“.
+- [ ] 10.3 Inhalte: Antworttexte aus `reports.ts` als Mails `reply-ag`, `reply-kiste` und `reply-botschaften` nach `mails.ts` (Betreff ≤ 6 Wörter), `addMail` in den `on`-Handlern `report.sent:<id>` der Bericht-Beats, Bausteine `mail.sent.*`, Zusatz „Die Antwort kommt per Mail.“ in den `done`-Texten. Prüfen: Lesebudget-Tests M2 bis M4 grün mit Betreffzeilen, Story-Test „nach report.sent:kiste steht reply-kiste im Posteingang“.
+- [ ] 10.4 Bericht-App: Mail-Kopf (An, Betreff), Knopf „Bericht senden“, beim Erfolg `reportSent(id, checked)` zusätzlich zum bisherigen `emit`. Die Antwortblase entfällt. Prüfen: UI-Tests „abgewählter vorbelegter Punkt fehlt in Gesendet“, „keine Antwortblase mehr im Bericht-Fenster“, bestehende Bericht-Tests angepasst.
+- [ ] 10.5 Mail-App: Reiter „Gesendet“ (Tastatur wie die übrigen Reiter, Leertext, neueste zuerst, schreibgeschützt), `sentReportMail` als reine Funktion. Gesendetes zählt nicht für Zahl, „Neu“ und `attn`. Prüfen: Unit-Test `sentReportMail` (Abschnitte, Labels, Gruß mit Name, kein Freitext); UI-Tests „Gesendet nach M2 zeigt zwei Berichte“, „Senden erzeugt keine Zahl“, „Antwort erzeugt Zahl 1“.
+- [ ] 10.6 Direkteinstieg: Für jede Mission der Auswahl ist „Gesendet“ leer, und es gibt keine Antwort-Mail früherer Missionen. Prüfen: generischer Test über `MISSIONS`.
+
+## 11. Integration und Abnahme
+
+- [ ] 11.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [ ] 11.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, Bericht in M2 abschicken und unter „Gesendet“ wiederfinden, Antwort-Mail, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
+- [ ] 11.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
 
 ## Workflow follow-up
 
