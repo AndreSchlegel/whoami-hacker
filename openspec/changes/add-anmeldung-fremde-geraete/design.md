@@ -150,7 +150,7 @@ export const ACCESS: Record<string, AccessDef> = {
 
 ### D11 Spielstand und Migration
 
-- Version: die nächste freie nach dem Orientierungs-Change, voraussichtlich **v11** (Regel aus `ENTSCHEIDUNGEN.md`: wer zuerst mergt, nimmt die nächste Nummer). Neue Fixture für den Stand vor diesem Change (`saveV10.ts`).
+- Version: die nächste freie nach dem Orientierungs-Change, **v11** (geprüft in Task 1.3: `SAVE_VERSION` war 10) (Regel aus `ENTSCHEIDUNGEN.md`: wer zuerst mergt, nimmt die nächste Nummer). Neue Fixture für den Stand vor diesem Change (`saveV10.ts`).
 - Migration auf v11:
   1. Ist `remote` gesetzt, wird `devices = [{ host, cwd, killed, granted }]`.
   2. Der Zugang ergibt sich aus der Beat-ID: Mission 2 bis `m2-glow` → `m2-ag-pc`, Mission 3 → `m3-kiste-netz`, Mission 4 → `m4-kiste-ag`.

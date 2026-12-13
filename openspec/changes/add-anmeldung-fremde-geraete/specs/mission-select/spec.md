@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Mission 3 in der Missionsauswahl
-Sobald die Story-Schritte von Mission 3 im Spiel sind, SHALL Mission 3 „Wege durchs Netz“ in der Auswahl nach Mission 2 erscheinen, mit spoilerfreiem Satz. Ihr Startzustand MUST Rang Glow, den Desktop, Mail, Handbuch und Terminal sowie die Befehle aus Mission 1 und 2 enthalten (`help`, `whoami`, `clear`, `verbinde`, `trennen`, `pwd`, `ls`, `cd`, `cat`, `ps`, `kill`, `grep`). Chat, Browser, Pinnwand, Bericht, Dateien, Teamseite und Netzwerkkarte schaltet Mission 3 selbst frei.
+Sobald die Story-Schritte von Mission 3 im Spiel sind, SHALL Mission 3 „Wege durchs Netz“ in der Auswahl nach Mission 2 erscheinen, mit spoilerfreiem Satz. Ihr Startzustand MUST Rang Glow, den Desktop, Mail, Handbuch und Terminal sowie die Befehle aus Mission 1 und 2 enthalten (`help`, `whoami`, `clear`, `verbinde`, `trennen`, `pwd`, `ls`, `cd`, `cat`, `ps`, `kill`, `grep`). Chat, Browser, Pinnwand, Dateien, Teamseite und Netzwerkkarte schaltet Mission 3 selbst frei.
 
 #### Scenario: Start von Mission 3
 - **WHEN** die Spieler:in Mission 3 direkt startet

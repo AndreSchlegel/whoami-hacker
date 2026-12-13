@@ -4,9 +4,9 @@ Voraussetzung: `add-orientierung-und-hinweise` ist gemergt und archiviert (desig
 
 ## 1. Abgleich mit dem Orientierungs-Change
 
-- [ ] 1.1 Alle MODIFIED-Deltas gegen die dann archivierten Fassungen abgleichen: `terminal` („Rechner und Pfad im Prompt“, alle Szenarien beider Fassungen) und `mission-select` (Liste der Apps ohne „Bericht“, falls der Orientierungs-Change die App entfernt hat); prüfen mit `openspec validate add-anmeldung-fremde-geraete --strict`
-- [ ] 1.2 MODIFIED-Delta `specs/device-context/spec.md` ergänzen: Szenario „Verbunden in Mission 2“ auf „angemeldet“ umstellen, Ansage „Angemeldet auf … (Fernwartung)“ bzw. „Zurück auf deinem Notebook“; prüfen mit `openspec validate … --strict`
-- [ ] 1.3 Nächste freie Spielstand-Version in `src/engine/types.ts` nachsehen (voraussichtlich 11) und in design.md D11 eintragen, falls abweichend
+- [x] 1.1 Alle MODIFIED-Deltas gegen die dann archivierten Fassungen abgleichen: `terminal` („Rechner und Pfad im Prompt“, alle Szenarien beider Fassungen) und `mission-select` (Liste der Apps ohne „Bericht“, falls der Orientierungs-Change die App entfernt hat); prüfen mit `openspec validate add-anmeldung-fremde-geraete --strict`
+- [x] 1.2 MODIFIED-Delta `specs/device-context/spec.md` ergänzen: Szenario „Verbunden in Mission 2“ auf „angemeldet“ umstellen, Ansage „Angemeldet auf … (Fernwartung)“ bzw. „Zurück auf deinem Notebook“; prüfen mit `openspec validate … --strict`
+- [x] 1.3 Nächste freie Spielstand-Version in `src/engine/types.ts` nachsehen (voraussichtlich 11) und in design.md D11 eintragen, falls abweichend
 
 ## 2. Engine: Sitzung, Gerätestand, Zugänge
 
