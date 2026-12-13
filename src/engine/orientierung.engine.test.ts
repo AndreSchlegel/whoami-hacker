@@ -7,6 +7,8 @@ import { messageCount, unreadConvs, unreadCount, unreadMailCount } from './selec
 import { SAVE_V1 } from './fixtures/saveV1';
 import { SAVE_V9 } from './fixtures/saveV9';
 import { SAVE_V9_M3 } from './fixtures/saveV9M3';
+import { encodeSave } from '../logic/saveCodec';
+import { playAll } from '../test/story';
 import { SAVE_VERSION, type GameState } from './types';
 import { atNyx, missionStart } from '../test/states';
 
@@ -209,5 +211,62 @@ describe('11.2 cluesSeen (design.md D18)', () => {
     const back = restoreState(serialize(next), T);
     expect(back.cluesSeen).toBe(1);
     expect(restoreState({ ...serialize(next), cluesSeen: 50 }, T).cluesSeen).toBe(2);
+  });
+});
+
+describe('Review S6: Migration mitten im Bericht-Beat und echter v9-Export-Code', () => {
+  /** Macht aus einem v10-Stand den v9-Stand, den das alte Spiel an dieser Stelle gespeichert hätte. */
+  function toV9(s: GameState, extra: { newApps?: string[] } = {}): Record<string, unknown> {
+    const { readUpTo: _r, readMails: _m, sentReports: _s, cluesSeen: _c, ...rest } = serialize(s) as unknown as Record<string, unknown> & GameState;
+    void _r, void _m, void _s, void _c;
+    const { avatar: _a, color: _co, ...settings } = s.settings;
+    void _a, void _co;
+    return {
+      ...rest,
+      version: 9,
+      settings,
+      unread: [],
+      apps: [...s.apps, 'bericht'],
+      newApps: extra.newApps ?? [],
+      mails: s.mails.filter((m) => !m.startsWith('reply-')),
+    };
+  }
+  const all = playAll();
+  const atBeat = (id: string) => all.find((x) => BEATS[x.beat]?.id === id)!;
+
+  it('m2-bericht, Formular noch nie geöffnet → Mail „Neu“, Formular aktiv und ungesehen, nichts gesendet', () => {
+    const v10 = atBeat('m2-bericht');
+    expect(v10.flags).toContain('report.def:ag');
+    expect(v10.flags).not.toContain('report.opened:ag');
+    const s = restoreState(toV9(v10), T);
+    expect(BEATS[s.beat].id).toBe('m2-bericht');
+    expect(s.apps).not.toContain('bericht' as never);
+    expect(s.newApps).toContain('mail');
+    expect(s.flags).not.toContain('report.opened:ag');
+    expect(s.sentReports.map((r) => r.id)).toEqual(['mika']);
+  });
+
+  it('Bericht ag gesendet, Check offen → Gesendet und gelesene Antwort; check.closed:ag beendet den Beat', () => {
+    const i = all.findIndex((x) => x.flags.includes('report.sent:ag'));
+    const v10 = all[i];
+    expect(v10.flags).not.toContain('check.closed:ag');
+    const s = restoreState(toV9({ ...v10, flags: [...v10.flags, 'report.opened:ag'] }), T);
+    expect(s.sentReports.map((r) => r.id)).toContain('ag');
+    expect(s.mails).toContain('reply-ag');
+    expect(s.readMails).toContain('reply-ag');
+    expect(s.newApps).not.toContain('mail');
+    const after = createReducer(BEATS)(s, { type: 'emit', event: 'check.closed:ag', now: T });
+    expect(after.beat > s.beat || after.overlay !== s.overlay).toBe(true);
+    expect(after.flags).toContain('check.closed:ag');
+  });
+
+  it('echter v9-Export-Code (Format 1) → importCode liefert v10 mit Lesestand, Gesendet und Standard-Avatar', async () => {
+    const code = encodeSave(structuredClone(SAVE_V9_M3));
+    const s = await importCode(code);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.sentReports.map((r) => r.id)).toEqual(['mika', 'ag']);
+    expect(s.readMails).toContain('reply-ag');
+    expect(s.settings.avatar).toBe('initial');
+    expect(s.apps).not.toContain('bericht' as never);
   });
 });

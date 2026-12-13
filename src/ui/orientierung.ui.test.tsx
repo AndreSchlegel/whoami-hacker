@@ -677,6 +677,8 @@ describe('7 Gelesen-Zustand im Chat (design.md D13)', () => {
     await user.click(await screen.findByRole('button', { name: /^NEON-Chat/ }));
     expect(chatRegion().querySelectorAll('.bubble.attn')).toHaveLength(0);
     const files = Object.keys(import.meta.glob('/src/**/*.{ts,tsx}'));
+    // Leerer Glob (z. B. nach einer Pfadänderung) darf nicht grün durchlaufen (Review S6).
+    expect(files.length).toBeGreaterThan(50);
     expect(files.some((f) => /useSeen/.test(f))).toBe(false);
   });
 
@@ -808,6 +810,7 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     await waitFor(() => expect(chat().querySelectorAll('.asked .bubble.them:not(.typing)').length).toBeGreaterThan(0));
     expect(chat().querySelector('b')).toBeNull();
     const sources = import.meta.glob<string>('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
     const offenders = Object.entries(sources).filter(([f, src]) => !f.includes('.test.') && src.includes('dangerouslySetInnerHTML'));
     expect(offenders.map(([f]) => f)).toEqual([]);
   });

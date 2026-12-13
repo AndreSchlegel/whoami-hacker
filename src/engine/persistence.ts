@@ -339,6 +339,13 @@ function migrateV9(raw: Raw): Raw {
     const opened = `report.opened:${id}`;
     if (id === 'mika' && !newFlags.includes(opened)) newFlags = [...newFlags, opened];
   }
+  // Ab Mission 2: Formular freigegeben, aber nie geöffnet und nicht gesendet → die Mail ist „Neu“ wie im normalen
+  // Ablauf über den Effekt `report` (Review Kann 2).
+  const lastDef = [...stringFlags].reverse().find((f) => f.startsWith('report.def:'));
+  const lastId = lastDef?.slice('report.def:'.length);
+  if (lastId && Object.hasOwn(REPORTS, lastId) && !newFlags.includes(`report.opened:${lastId}`) && !stringFlags.includes(REPORTS[lastId].sentEvent)) {
+    if (!newApps.includes('mail')) newApps = [...newApps, 'mail'];
+  }
   // Pinnwand (design.md D18): Alle vorhandenen Karten gelten als gesehen, nach dem Laden ist nichts neu.
   const cluesSeen = Array.isArray(raw.clues) ? raw.clues.length : 0;
   // Eigener Avatar und Farbe (D19): Standard, bis die Spieler:in wählt.
