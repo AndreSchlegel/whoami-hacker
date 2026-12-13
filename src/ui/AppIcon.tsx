@@ -15,6 +15,7 @@ const ICONS: Partial<Record<AppId, string>> = {
   dateien: '🗂',
   netzkarte: '🖧',
   kryptolabor: '🔐',
+  pwmanager: '🗝',
   messages: '💬',
   phoneBrowser: '🌐',
   neon: '◆',

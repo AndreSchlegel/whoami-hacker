@@ -14,6 +14,7 @@ import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { Desktop } from './Desktop';
 import { HintPanel } from './HintPanel';
+import { appIconChar } from './AppIcon';
 
 let current: GameState | null = null;
 function Spy() {
@@ -213,5 +214,15 @@ describe('Review M2/S5: echt eingetipptes Testwort wird nirgends gespeichert', (
     expect(JSON.stringify(await decodeCode(await exportCode(current!)))).not.toContain('Testwort');
     expect(current!.terminal.history.filter((h) => h.includes('•••'))).toHaveLength(3);
     expect(current!.puzzle?.totalFails ?? 0).toBe(0);
+  });
+});
+
+describe('Browser B1: Fensterknopf des Passwort-Managers mit Symbol', () => {
+  it('Taskleiste zeigt 🗝 wie das Desktop-Symbol', async () => {
+    const { user } = setup(<Desktop />, accepted());
+    await user.click(screen.getByRole('button', { name: /^Passwort-Manager/ }));
+    const btns = [...document.querySelectorAll('.taskbar .app-icon')].map((e) => e.textContent);
+    expect(btns).toContain('🗝');
+    expect(appIconChar('pwmanager')).toBe('🗝');
   });
 });
