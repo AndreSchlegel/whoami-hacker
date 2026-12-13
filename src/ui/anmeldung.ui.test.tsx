@@ -59,6 +59,8 @@ describe('4.1/5.1 Passwort-Manager: Einrichtung ohne Eingabefeld', () => {
     await user.click(screen.getByRole('button', { name: 'Fertig' }));
     expect(current!.flags).toContain(PWMANAGER_SETUP_EVENT);
     expect(screen.getByText(/Noch keine Zugänge/)).toBeInTheDocument();
+    // Fokus nach „Fertig“ im Fenster, nicht auf body (Review Kann 2).
+    expect(document.activeElement).toHaveClass('pwmanager');
     expect(current!.puzzle?.fails ?? 0).toBe(0);
   });
 });
@@ -69,7 +71,10 @@ describe('4.1–4.3 Passwort-Manager: Liste der Zugänge', () => {
     const list = screen.getByRole('list', { name: 'Geteilte Zugänge' });
     const item = within(list).getByRole('listitem', { name: /^ag-pc, Konto ag, Zugang verdeckt, geteilt von .+, aktiv$/ });
     expect(item).toHaveTextContent(ACCESS_MASK);
-    expect(within(item).getByLabelText('verdeckt')).toHaveTextContent(ACCESS_MASK);
+    // Maske nur sichtbar, für Screenreader „verdeckt“ (Review Kann 3); der Name hängt an einer Überschrift.
+    expect(within(item).getByText(ACCESS_MASK)).toHaveAttribute('aria-hidden', 'true');
+    expect(within(item).getByText('verdeckt')).toHaveClass('sr-only');
+    expect(within(item).getByRole('heading', { level: 3 })).toHaveTextContent(/Zugang verdeckt/);
     expect(item).toHaveTextContent(/Geteilt von/);
     expect(item).toHaveTextContent(/Wofür/);
     expect(within(item).getByRole('button', { name: 'Anmelden' })).toBeInTheDocument();
@@ -258,5 +263,13 @@ describe('Browser B2: Anmelde-Tipp verdeckt die Terminal-Ausgabe nicht', () => {
       waiting(),
     );
     await waitFor(() => expect(document.querySelector('.tip')).toHaveTextContent(/Passwort-Manager/));
+  });
+});
+
+describe('Review Kann 1: Karten, solange der Beat auf die Einrichtung wartet', () => {
+  it('Flag schon da, Rätsel pwsetup offen → Karten statt Liste', () => {
+    const s = directM2();
+    setup(<PasswortManagerApp />, { ...s, puzzle: { ...(s.puzzle ?? { level: 0, fails: 0, totalFails: 0, lastProgressAt: 0 }), id: 'pwsetup' } as GameState['puzzle'] });
+    expect(screen.getByRole('region', { name: 'Passwort-Manager einrichten' })).toBeInTheDocument();
   });
 });

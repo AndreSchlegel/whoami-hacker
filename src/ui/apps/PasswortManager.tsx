@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { ACCESS, ACCESS_MASK, accessById } from '../../content/de/zugaenge';
+import { ACCESS_MASK, accessById } from '../../content/de/zugaenge';
 import { PWMANAGER_SETUP_EVENT, type AccessState } from '../../engine/types';
 import { ui } from '../../logic/text';
 import { requestOpenApp } from '../bridge';
@@ -14,8 +14,23 @@ const SETUP_STEPS = ['pw.setup.1', 'pw.setup.2', 'pw.setup.3'] as const;
  */
 export function PasswortManagerApp() {
   const { state, act, emit } = useGame();
-  const setup = !state.flags.includes(PWMANAGER_SETUP_EVENT);
-  if (setup) return <Setup onDone={() => emit(PWMANAGER_SETUP_EVENT)} />;
+  const [justSetUp, setJustSetUp] = useState(false);
+  const after = useRef<HTMLDivElement>(null);
+  // Nach „Fertig“ landet der Fokus auf dem Inhalt, nicht auf body (Review Kann 2).
+  useEffect(() => {
+    if (justSetUp) after.current?.focus();
+  }, [justSetUp]);
+  // Karten, solange nicht eingerichtet oder solange der Beat noch auf die Einrichtung wartet (Review Kann 1).
+  const setup = !state.flags.includes(PWMANAGER_SETUP_EVENT) || state.puzzle?.id === 'pwsetup';
+  if (setup)
+    return (
+      <Setup
+        onDone={() => {
+          emit(PWMANAGER_SETUP_EVENT);
+          setJustSetUp(true);
+        }}
+      />
+    );
 
   const login = (entry: AccessState) => {
     const def = accessById(entry.id);
@@ -29,29 +44,33 @@ export function PasswortManagerApp() {
   // Neueste Freigabe zuerst, beendete darunter.
   const entries = [...state.access].reverse().sort((a, b) => Number(b.active) - Number(a.active));
   return (
-    <div className="pwmanager">
+    <div className="pwmanager" ref={after} tabIndex={-1}>
       <p className="muted">{ui('pw.hint')}</p>
       {entries.length === 0 ? (
         <p>{ui('pw.empty')}</p>
       ) : (
         <ul className="pw-list" aria-label={ui('pw.listLabel')}>
           {entries.map((e) => {
-            const def = ACCESS[e.id];
+            const def = accessById(e.id);
             if (!def) return null;
             const status = e.active ? ui('pw.active') : ui('pw.ended', { by: def.endedBy });
             const name = ui('pw.entryAria', { host: def.host, account: def.account, by: def.sharedBy, status });
             const busy = state.remote?.host === def.host;
             return (
-              <li key={e.id} className={`pw-entry ${e.active ? '' : 'ended'}`} aria-label={name}>
-                <div className="pw-head">
-                  <strong>{def.host}</strong> <span className="muted">{status}</span>
-                </div>
+              <li key={e.id} className={`pw-entry ${e.active ? '' : 'ended'}`} aria-labelledby={`pw-${e.id}`}>
+                <h3 className="pw-head" id={`pw-${e.id}`}>
+                  <span aria-hidden="true">
+                    <strong>{def.host}</strong> <span className="muted">{status}</span>
+                  </span>
+                  <span className="sr-only">{name}</span>
+                </h3>
                 <dl className="pw-fields">
                   <dt>{ui('pw.account')}</dt>
                   <dd className="mono">{def.account}</dd>
                   <dt>{ui('pw.secret')}</dt>
-                  <dd className="mono" aria-label={ui('pw.secretHidden')}>
-                    {ACCESS_MASK}
+                  <dd className="mono">
+                    <span aria-hidden="true">{ACCESS_MASK}</span>
+                    <span className="sr-only">{ui('pw.secretHidden')}</span>
                   </dd>
                   <dt>{ui('pw.sharedBy')}</dt>
                   <dd>{def.sharedBy}</dd>

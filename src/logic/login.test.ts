@@ -137,3 +137,10 @@ describe('Review M2: maskLogin', () => {
     expect(decideConnect('irgendwas geheim', { access: [], remote: null })).toEqual({ kind: 'typedArg', host: null });
   });
 });
+
+describe('Review Kann 12: Kein Zugang verweist auf den Kodex', () => {
+  it('verbinde kiste-pc ohne Zugang', () => {
+    const r = runCommand('verbinde kiste-pc', initialTerminal(), { commands: ['verbinde'], flags: [], name: 'Nova', remote: null, access: AG_ACTIVE });
+    expect(renderTermLine(r.terminal.lines.at(-1)!)).toMatch(/Eindringen ohne Erlaubnis \(Kodex, Punkt 1\)/);
+  });
+});

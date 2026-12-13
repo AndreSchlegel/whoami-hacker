@@ -496,7 +496,7 @@ export const UI = {
   'term.login.address': 'Melde dich mit dem Gerätenamen aus dem Auftrag an.',
   'term.login.unknown': 'Dieses Gerät kennt die Fernwartung nicht.',
   'term.login.unknownSuggest': 'Dieses Gerät kennt die Fernwartung nicht. Meintest du „{suggestion}“?',
-  'term.login.noAccess': 'Für {host} hast du keinen Zugang. Zugänge gibt es nur mit einem Auftrag. Raten oder Ausprobieren wäre Eindringen ohne Erlaubnis.',
+  'term.login.noAccess': 'Für {host} hast du keinen Zugang. Zugänge gibt es nur mit einem Auftrag. Raten oder Ausprobieren wäre Eindringen ohne Erlaubnis (Kodex, Punkt 1).',
   'term.login.ended': 'Freigabe für {host} beendet von {by}. Ohne neuen Auftrag meldest du dich dort nicht an.',
   'term.login.already': 'Du bist schon auf {host} angemeldet.',
   'term.login.other': 'Du bist gerade auf {host} angemeldet. Melde dich zuerst mit trennen ab.',

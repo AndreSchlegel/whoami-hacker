@@ -15,7 +15,7 @@ import { UI, type UiKey } from '../content/de/ui';
 import { HANDBOOK } from '../content/de/handbook';
 import { REPORTS } from '../content/de/reports';
 import { rankOverlayItems } from '../ui/Overlays';
-import { ACCESS } from '../content/de/zugaenge';
+import { accessById } from '../content/de/zugaenge';
 
 export const say = (def: TextDef, style: Style = 'admin') => fillParams(resolveText(def, style), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
 export const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
@@ -41,7 +41,7 @@ export const loginTemplateText = (end: GameState) => end.terminal.lines.filter(i
  * 4 ist das Fenster bekannt, dort zählen nur die neuen Angaben des Eintrags (wer teilt, wofür).
  */
 export function managerText(accessId: string, opts: { known: boolean } = { known: false }): string {
-  const a = ACCESS[accessId];
+  const a = accessById(accessId)!;
   if (opts.known) return [a.sharedBy, a.purpose].join(' ');
   return [UI['pw.hint'], a.host, UI['pw.active'], UI['pw.account'], a.account, UI['pw.secret'], UI['pw.sharedBy'], a.sharedBy, UI['pw.purpose'], a.purpose, UI['pw.login']].join(' ');
 }
