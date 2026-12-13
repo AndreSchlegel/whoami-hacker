@@ -222,6 +222,22 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
     expect(grab.state.tip).toBeNull();
   });
 
+  it('S1: Mail öffnen an der Grenze von M4 lässt den Chat-Tipp stehen; das Chat-Symbol beendet ihn', async () => {
+    const s = { ...ALL.find((x) => beatOf(x) === 'm4-grenze')!, overlay: null };
+    expect(s.tip).toBe('tip.m4.grenze');
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      s,
+    );
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    expect(grab.state.tip).toBe('tip.m4.grenze');
+    await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+    expect(grab.state.tip).toBeNull();
+  });
+
   it('4.2 Chat offen hinter dem Terminal, Grenze beginnt → Tipp bleibt, bis der Chat vorn ist und gelesen', async () => {
     const s = { ...before('m2-grenze'), tip: null, overlay: null };
     const { user } = setup(

@@ -125,7 +125,8 @@ export function Desktop() {
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
-    if (app === 'mail' || app === tipApp) act({ type: 'dismissTip' });
+    // Ein Tipp endet nur an seinem eigenen Ziel (Review S1): Die Mail beendet keinen Chat-Tipp.
+    if (app === tipApp) act({ type: 'dismissTip' });
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {
