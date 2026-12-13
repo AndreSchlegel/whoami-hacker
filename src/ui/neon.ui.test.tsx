@@ -240,6 +240,14 @@ describe('4.1 Neon-Stil: ruhiger Schein, klar getrennt von der Hervorhebung', ()
     }
   });
 
+  it('Reihenfolge und „Bewegung reduzieren“: Bediensymbole überschreiben den Schein, reduzierte Bewegung lässt ihn stehen (Review K4)', () => {
+    const idx = (sel: string) => rules.findIndex(([s]) => s === sel);
+    expect(idx('.app-icon')).toBeGreaterThanOrEqual(0);
+    expect(idx('.app-icon--ui')).toBeGreaterThan(idx('.app-icon'));
+    expect(idx('.app-icon--inline')).toBeGreaterThan(idx('.app-icon'));
+    for (const m of plain.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/g)) expect(m[1]).not.toMatch(/\.app-icon|filter/);
+  });
+
   it('der Hinweis-Rahmen bleibt deutlich stärker: 3-px-Umriss, Schein ≥ 0,7 rem, Puls', () => {
     const attn = rules.find(([sel]) => sel === '.attn, .tip-target')![1];
     expect(attn).toMatch(/outline:\s*3px solid var\(--c-attn\)/);

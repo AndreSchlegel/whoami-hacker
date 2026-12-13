@@ -31,6 +31,8 @@ function Lines({ paths }: { paths: readonly string[] }) {
  * `plain`: Motiv der App im laufenden Text (Verweis ins Lexikon, gesammelter Hinweis), in Textfarbe und ohne Schein.
  */
 export function AppIcon({ app, size = 'inline', plain = false }: { app: AppId; size?: 'inline' | 'tile'; plain?: boolean }) {
+  // Unbekannte ID (z. B. aus einem fremden Spielstand, den persistence.ts sonst schon filtert): kein Symbol statt Absturz.
+  if (!Object.hasOwn(ICONS, app)) return null;
   const def = ICONS[app];
   return (
     <Svg className={plain ? 'app-icon app-icon--ui' : `app-icon app-icon--${def.group} app-icon--${size}`} data-icon={app}>

@@ -60,6 +60,11 @@ describe('Ein Symbol für jede App', () => {
     expect(svg!.getAttribute('class')).toBe('app-icon app-icon--ui');
   });
 
+  it('unbekannte App-ID: kein Symbol, kein Fehler (Review K3)', () => {
+    const { container } = render(<AppIcon app={'gibtsnicht' as AppId} />);
+    expect(container.innerHTML).toBe('');
+  });
+
   it('Kachelgröße als eigene Klasse', () => {
     const { container } = render(<AppIcon app="mail" size="tile" />);
     expect(container.querySelector('svg')!.classList.contains('app-icon--tile')).toBe(true);

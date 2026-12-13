@@ -226,10 +226,10 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .window { --win-w: min(60rem, calc(var(--dw) - 8rem)); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window.active { border-color: var(--c-cyan); box-shadow: var(--glow), 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window-heading { margin: 0; font-size: inherit; font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.window-title-main { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.window-title-main { flex: 1 1 auto; display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
 .window-title { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.6rem 0.35rem 0.9rem; background: var(--c-panel2); border-radius: var(--radius) var(--radius) 0 0; cursor: move; user-select: none; font-weight: 600; touch-action: none; }
 .window.active .window-title { color: var(--c-cyan); }
-.window-close { background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
+.window-close { flex: none; background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
 .window-close:hover { border-color: var(--c-danger); color: var(--c-danger); }
 .window-body { flex: 1; overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; min-height: 0; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.3rem 0.6rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
@@ -475,6 +475,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .notebook.desktop-mode { height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
 .notebook.desktop-mode .notebook-lid { position: relative; display: flex; flex: 1; min-height: 0; width: 100%; }
 .notebook-screen.contained { position: relative; flex: 1; min-width: 0; min-height: 0; container-type: size; contain: layout paint; overflow: hidden; }
+/* Reserve bei 1024 × 768: Displayhöhe 692,96 px bei geforderten ≥ 692 px, also nur etwa 1 px. Jede Änderung an
+   Abstand, Einfassung oder Unterseite muss notebook.test.tsx („Rahmenmaße aus den Variablen“) grün halten. */
 .notebook.framed { --nb-gap: clamp(8px, 2vmin, 32px); --nb-bezel: 14px; --nb-chin: 22px; --nb-base: 16px; padding: var(--nb-gap) var(--nb-gap) calc(var(--nb-gap) / 2); background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
 .notebook.framed .notebook-lid { padding: var(--nb-bezel) var(--nb-bezel) var(--nb-chin); background: var(--c-panel); border-radius: 14px 14px 4px 4px; box-shadow: 0 0 0 1px var(--c-border), 0 1rem 2rem rgb(0 0 0 / 55%); }
 .notebook.framed .notebook-screen { border-radius: 4px; box-shadow: 0 0 0 1px var(--c-line); }
