@@ -129,9 +129,12 @@ describe('5.3 Tastatur', () => {
     expect(output()).toHaveTextContent('23/telnet');
     expect(live()).toHaveTextContent('Offene Ports gefunden: 2');
     const flag = screen.getByRole('button', { name: 'Als auffällig markieren' });
+    // Befund Selbsttest: Der Hinweis erklärt den Markieren-Knopf (Beschreibung), nicht den Scan.
+    expect(flag).toHaveAccessibleDescription(/Am Gerät selbst ändert sich nichts/);
     flag.focus();
     await user.keyboard('{Enter}');
     expect(current!.flags).toContain(`map.flagged:${KISTE.target}`);
+    expect(screen.queryByText(/Am Gerät selbst ändert sich nichts/)).toBeNull();
     // Escape schließt die Details und gibt den Fokus an den Knoten zurück.
     screen.getByRole('button', { name: 'Details schließen' }).focus();
     await user.keyboard('{Escape}');
@@ -385,5 +388,17 @@ describe('Terminal-Challenges gehören zu ihrem Rechner', () => {
     setup(<TerminalApp />, accepted({ style: 'root' }));
     expect(screen.queryByRole('note', { name: /Challenge|Freiwillig/i })).toBeNull();
     expect(screen.queryByText(/systemhelper/)).toBeNull();
+  });
+});
+
+describe('Befund Selbsttest: Markier-Hinweis', () => {
+  it('auch bei einem Nicht-Ziel-Gerät beschreibt der Hinweis den Knopf, ohne Pinnwand-Versprechen; Gäste ohne Hinweis', async () => {
+    const s = term3(term3(atGeraete({ style: 'admin' }), 'router geraete'), 'scan 10.0.0.31');
+    const { user } = setup(<NetzkarteApp />, s);
+    await user.click(screen.getByRole('button', { name: /^drucker-buero/ }));
+    const flag = screen.getByRole('button', { name: 'Als auffällig markieren' });
+    expect(flag).toHaveAccessibleDescription('Damit hältst du fest: Dieses Gerät ist mir aufgefallen. Am Gerät selbst ändert sich nichts.');
+    await user.click(screen.getByRole('button', { name: /^Handy-von-Mia/ }));
+    expect(screen.queryByText(/Am Gerät selbst ändert sich nichts/)).toBeNull();
   });
 });

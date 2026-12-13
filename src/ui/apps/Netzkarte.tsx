@@ -369,7 +369,7 @@ export function NetzkarteApp() {
                 );
               })}
               {net.scanned.includes(detail.id) && !net.flagged.includes(detail.id) && (
-                <button type="button" className="btn small" onClick={() => flag(detail)}>
+                <button type="button" className="btn small" aria-describedby={`${detailsId}-flagnote`} onClick={() => flag(detail)}>
                   {ui('map.action.flag')}
                 </button>
               )}
@@ -391,7 +391,12 @@ export function NetzkarteApp() {
               <LexButton target={MAP_ACTION_TERMS.dns} label={ui('map.action.dns')} />
             </form>
           )}
-          {net.scanned.includes(detail.id) && <p className="muted small">{ui('map.flagNote')}</p>}
+          {/* Erklärt nur den Markieren-Knopf (Befund Selbsttest: stand nach jedem Scan und wirkte wie eine Scan-Meldung). */}
+          {detail.kind !== 'guest' && net.scanned.includes(detail.id) && !net.flagged.includes(detail.id) && (
+            <p className="muted small" id={`${detailsId}-flagnote`}>
+              {ui('map.flagNote')}
+            </p>
+          )}
           <button type="button" className="btn small" ref={closeRef} onClick={closeDetails}>
             {ui('map.close')}
           </button>
