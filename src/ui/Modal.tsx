@@ -19,16 +19,19 @@ export function Modal({
   children,
   onClose,
   className = '',
+  returnFocus,
 }: {
   title: string;
   children: ReactNode;
   onClose?: () => void;
   className?: string;
+  /** Auslöser, an den der Fokus beim Schließen zurückgeht; Vorrang vor dem beim Öffnen fokussierten Element (Safari fokussiert angeklickte Knöpfe nicht). */
+  returnFocus?: HTMLElement | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   // Auslöser schon beim ersten Rendern merken: Inhalte können im eigenen Effekt den Fokus setzen (Sprung im Lexikon).
-  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+  const [opener] = useState(() => returnFocus ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
   useEffect(() => {
     const el = ref.current;

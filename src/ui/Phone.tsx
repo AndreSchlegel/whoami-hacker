@@ -28,9 +28,10 @@ export function Phone() {
   const [view, setView] = useState<PhoneView>({ app: 'home' });
   // Lexikon auf dem Smartphone: ein Dialog über der App (add-lexikon-verweise D3). Der Dialog gibt den Fokus beim
   // Schließen selbst an den Verweis zurück. Nichts davon wird gespeichert.
-  const [lex, setLex] = useState<LexikonNav | null>(null);
+  const [lex, setLex] = useState<(LexikonNav & { opener: HTMLElement | null }) | null>(null);
   const [lexApi] = useState<LexikonApi>(() => ({
-    open: (target, _opener, query = '') => setLex((n) => ({ target, query, n: (n?.n ?? 0) + 1 })),
+    // Den Auslöser merken: Der Dialog gibt den Fokus dorthin zurück, auch wenn der Klick ihn nicht fokussiert hat (Review S1).
+    open: (target, opener, query = '') => setLex((n) => ({ target, query, n: (n?.n ?? 0) + 1, opener: n?.opener ?? opener ?? null })),
   }));
   const screenRef = useRef<HTMLDivElement>(null);
   useFocusRescue(screenRef);
@@ -159,7 +160,7 @@ export function Phone() {
         <span className="taskbar-help phone-bar-help" />
       </div>
       {lex && (
-        <Modal title={ui('desktop.app.lexikon')} onClose={() => setLex(null)} className="lexikon-modal">
+        <Modal title={ui('desktop.app.lexikon')} onClose={() => setLex(null)} className="lexikon-modal" returnFocus={lex.opener}>
           <LexikonView nav={lex} />
           <div className="row">
             <button type="button" className="btn" onClick={() => setLex(null)}>

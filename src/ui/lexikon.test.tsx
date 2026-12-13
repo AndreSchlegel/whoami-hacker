@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -100,6 +100,22 @@ describe('3.4 Smartphone: Verweis im Prolog-Chat öffnet den Lexikon-Dialog', ()
     await user.click(link);
     const dialog = screen.getByRole('dialog', { name: 'Lexikon' });
     expect(within(dialog).getByRole('heading', { level: 3 })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+  });
+});
+
+describe('Review S1: Smartphone-Dialog gibt den Fokus an den Auslöser, auch ohne Klick-Fokus (Safari)', () => {
+  it('Klick ohne vorherigen Fokus → Escape → Fokus auf dem Verweis', async () => {
+    const { user } = setup(<Phone />, readAllBut(beforeDesktop()));
+    await user.click(screen.getByRole('button', { name: /^NEON/ }));
+    await user.click((await screen.findAllByRole('button', { name: /Nyx/ }))[0]);
+    const link = await screen.findByRole('button', { name: 'Hacker-Arbeit, im Lexikon nachschlagen' }, { timeout: 6000 });
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(link);
+    expect(screen.getByRole('dialog', { name: 'Lexikon' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(link).toHaveFocus();
