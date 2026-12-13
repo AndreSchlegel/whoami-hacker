@@ -10,6 +10,9 @@ import { Phone } from './Phone';
 import { colors, contrastRatio } from './theme';
 import { atNyx, missionStart, phoneStart, readAllBut } from '../test/states';
 import { M4_STEPS, directM4 } from '../test/m4';
+import { playAll, beatOf } from '../test/story';
+import { saveLocal } from '../engine/persistence';
+import { App } from './App';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
@@ -123,5 +126,56 @@ describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
     expect(main).toMatch(/color:\s*var\(--c-text\)/);
     expect(contrastRatio(colors.text, colors.panel2)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.cyan, colors.panel2)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('3 Vorrang-Regel (attention-highlight)', () => {
+  const ALL = playAll();
+
+  it('3.4 Story-Treiber p2-phone bis m4-neon: je Zustand höchstens ein leuchtendes Symbol', () => {
+    for (const st of ALL) {
+      const desktop = !beatOf(st)!.startsWith('p');
+      const r = render(<GameProvider initial={st}>{desktop ? <Desktop /> : <Phone />}</GameProvider>);
+      const lit = r.container.querySelectorAll(desktop ? '.desktop-icons .attn' : '.phone-icon.attn, .notification.attn');
+      expect(lit.length, `${beatOf(st)}`).toBeLessThanOrEqual(1);
+      r.unmount();
+    }
+  });
+
+  it('3.6 Vorrang-Regel nach dem Neuladen: Tipp weg, drei neue Apps, ungelesener Chat → nur der Chat leuchtet, Zahl stimmt', async () => {
+    const base = ALL.find((x) => beatOf(x) === 'm3-profile')!;
+    const s: GameState = {
+      ...readAllBut(base, ['nyx']),
+      readMails: [...base.mails],
+      tip: null,
+      apps: [...new Set([...base.apps, 'pinnwand', 'werkstatt'] as const)],
+      newApps: ['browser', 'pinnwand', 'werkstatt'],
+      newHandbook: [],
+    };
+    saveLocal(s);
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    const list = await screen.findByRole('list', { name: 'Apps' });
+    const lit = list.querySelectorAll('.attn');
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toHaveAttribute('data-app-icon', 'chat');
+    expect(within(list).getByRole('button', { name: /^NEON-Chat/ }).querySelector('.count')?.textContent).toBe('1');
+    expect(within(list).getAllByText('Neu')).toHaveLength(3);
+  });
+
+  it('3.7 Vorrang-Regel: Handbuch-Symbol „Neu“ bei neuen Einträgen, ohne Leuchten', () => {
+    const base = readAllBut(missionStart());
+    setup(<Desktop />, { ...base, readMails: [...base.mails], tip: null, newApps: [], newHandbook: ['prozesse' as never] });
+    const hb = within(icons()).getByRole('button', { name: /^Handbuch/ });
+    expect(hb).toHaveAccessibleName('Handbuch, neue Einträge');
+    expect(within(hb).getByText('Neu')).toBeInTheDocument();
+    expect(hb).not.toHaveClass('attn');
+  });
+
+  it('3.8 CSS: kein „infinite“ an .attn, .tip-target, .glow3, .count und den Hack-Meldungen; .glow entfernt', () => {
+    const watched = /(^|[\s,])\.(attn|tip-target|glow3|count|hack-banner|term-hack|krypto-hack|rank-name)\b/;
+    for (const [sel, body] of rules.filter(([sel]) => watched.test(sel))) expect(body, sel).not.toMatch(/infinite/);
+    expect(rules.some(([sel]) => /(^|[\s,])\.glow\s*$/.test(sel))).toBe(false);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.glow3 \{ animation: none; \} \}/);
   });
 });

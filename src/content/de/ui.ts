@@ -173,6 +173,7 @@ export const UI = {
   'desktop.app.dateien': 'Dateien',
   'desktop.app.netzkarte': 'Netzwerkkarte',
   'desktop.app.kryptolabor': 'Kryptolabor',
+  'desktop.newEntries': 'neue Einträge',
   'desktop.unread.one': '{n} ungelesene Nachricht',
   'desktop.unread.many': '{n} ungelesene Nachrichten',
   'desktop.unreadMail.one': '{n} ungelesene Mail',

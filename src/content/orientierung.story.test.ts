@@ -1,0 +1,105 @@
+/** Orientierung und Hinweise: Fokus-App, Vorrang-Regel und Tipps über die ganze Story (Story-Treiber). */
+import { BEATS } from './de/story';
+import { beatFocus, glowTarget, phoneGlowTarget, stepValue } from '../logic/orientation';
+import { playAll, beatOf } from '../test/story';
+import { readAllBut } from '../test/states';
+import { createReducer } from '../engine/reducer';
+import type { AppId, Beat, GameState, Stepped } from '../engine/types';
+
+const reducer = createReducer(BEATS);
+const ALL = playAll();
+const byBeat = (id: string) => ALL.find((s) => beatOf(s) === id)!;
+const allRead = (s: GameState): GameState => ({ ...readAllBut(s), readMails: [...s.mails] });
+
+describe('3.1 Beat-Feld focus', () => {
+  it('erster passender Eintrag gilt', () => {
+    const v: Stepped<'app', AppId> = [{ app: 'terminal', if: { flag: 'x' } }, { app: 'chat' }];
+    expect(stepValue(v, 'app', [])).toBe('chat');
+    expect(stepValue(v, 'app', ['x'])).toBe('terminal');
+    expect(stepValue<'app', AppId>('mail', 'app', [])).toBe('mail');
+    expect(stepValue<'app', AppId>(undefined, 'app', [])).toBeUndefined();
+    expect(stepValue<'app', AppId>([{ app: 'chat', if: { flag: 'y' } }], 'app', [])).toBeUndefined();
+  });
+
+  it('m2-grenze wechselt nach „fragen“ ins Terminal, m4-schluessel nach „Telefon“ ins Kryptolabor', () => {
+    const grenze = BEATS.find((b) => b.id === 'm2-grenze');
+    expect(beatFocus(grenze, [])).toBe('chat');
+    expect(beatFocus(grenze, ['grenze.fragen'])).toBe('terminal');
+    const key = BEATS.find((b) => b.id === 'm4-schluessel');
+    expect(beatFocus(key, [])).toBe('chat');
+    expect(beatFocus(key, ['choice:m4-schluessel-telefon'])).toBe('kryptolabor');
+  });
+});
+
+describe('3.2 focus für alle Beats', () => {
+  const hasPuzzle = (b: Beat) => b.enter.some((e) => e.type === 'puzzle');
+
+  it('jeder Beat mit Rätsel hat focus', () => {
+    for (const b of BEATS.filter(hasPuzzle)) expect(b.focus, b.id).toBeDefined();
+  });
+
+  it('die Fokus-App ist zu diesem Zeitpunkt freigeschaltet (alle Zwischenstände der Story)', () => {
+    for (const s of ALL) {
+      const focus = beatFocus(BEATS[s.beat], s.flags);
+      if (focus) expect(s.apps, `${beatOf(s)} → ${focus}`).toContain(focus);
+    }
+  });
+});
+
+describe('3.3 Vorrang-Regel glowTarget (design.md D4)', () => {
+  const m3profile = byBeat('m3-profile');
+
+  it('Stufe 1: das Ziel des aktiven Tipps', () => {
+    expect(glowTarget({ ...m3profile, tip: 'tip.m3.chat' })).toBe('chat');
+    expect(glowTarget({ ...allRead(m3profile), tip: 'tip.desktop' })).toBe('mail');
+  });
+
+  it('Stufe 2: Chat mit Ungelesenem vor Mail mit Ungelesenem', () => {
+    const s = { ...readAllBut(m3profile, ['nyx']), readMails: [], tip: null };
+    expect(glowTarget(s)).toBe('chat');
+    expect(glowTarget({ ...s, readUpTo: allRead(s).readUpTo })).toBe('mail');
+  });
+
+  it('Stufe 3: die Fokus-App, nur wenn sie neu ist; sonst keines', () => {
+    const s = { ...allRead(m3profile), tip: null };
+    expect(s.newApps).toContain('browser');
+    expect(glowTarget(s)).toBe('browser');
+    expect(glowTarget({ ...s, newApps: s.newApps.filter((a) => a !== 'browser') })).toBeNull();
+  });
+
+  it('L7 (m3-profile): zuerst der Chat (ungelesen), nach dem Lesen der Browser', () => {
+    const s = { ...m3profile, tip: null, readMails: [...m3profile.mails] };
+    expect(glowTarget(s)).toBe('chat');
+    expect(glowTarget(allRead(s))).toBe('browser');
+  });
+
+  it('L8: erst der Chat, dann die neue App (Pinnwand, Werkstatt, Mail mit Formular, Terminal)', () => {
+    for (const [beat, app] of [['m4-board', 'pinnwand'], ['m8-workshop', 'werkstatt'], ['m10-report', 'mail'], ['m12-whoami', 'terminal']] as const) {
+      const s = { ...byBeat(beat), tip: null, readMails: [...byBeat(beat).mails] };
+      expect(glowTarget(s), beat).toBe('chat');
+      expect(glowTarget(allRead(s)), beat).toBe(app);
+    }
+  });
+
+  it('Smartphone: die Benachrichtigung geht allem vor', () => {
+    const p2 = ALL[0];
+    expect(phoneGlowTarget(p2, null)).toBe('notification');
+    expect(phoneGlowTarget(readAllBut(p2), null)).toBe('messages');
+    expect(phoneGlowTarget(readAllBut(p2), 'ayla')).toBe('messages');
+    expect(phoneGlowTarget(p2, 'ayla')).toBe('messages');
+  });
+
+  it('nur freigeschaltete Apps kommen in Frage', () => {
+    const s = { ...allRead(m3profile), tip: 'tip.m4.chat' as const, apps: m3profile.apps.filter((a) => a !== 'chat') };
+    expect(glowTarget(s)).not.toBe('chat');
+  });
+});
+
+describe('3.7 „Neu“ für Bericht und Handbuch', () => {
+  it('ein neues Formular nimmt die Mail-App wieder in newApps auf, ohne Zahl', () => {
+    const before = byBeat('m2-prozess');
+    const opened = reducer({ ...before, newApps: [] }, { type: 'emit', event: 'process.killed:skingen', now: 1 });
+    expect(beatOf(opened)).toBe('m2-bericht');
+    expect(opened.newApps).toContain('mail');
+  });
+});

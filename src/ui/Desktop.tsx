@@ -3,10 +3,11 @@ import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
+import { glowTarget } from '../logic/orientation';
+import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
-import type { TextKey } from '../content/de/texts';
 import { MailApp } from './apps/Mail';
 import { HandbookApp } from './apps/Handbook';
 import { Browser } from './apps/Browser';
@@ -76,23 +77,14 @@ interface Win {
   z: number;
 }
 
-/**
- * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
- * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
- */
-export const TIP_TARGET: Partial<Record<TextKey, AppId>> = {
-  'tip.desktop': 'mail',
-  'tip.m2.mail': 'mail',
-  'tip.m3.mail': 'mail',
-  'tip.m3.chat': 'chat',
-  'tip.m4.mail': 'mail',
-  'tip.m4.chat': 'chat',
-  'tip.m4.postfach': 'mail',
-};
+/** Ziel-Apps der Tipps liegen in den Inhalten (`content/de/tips.ts`); hier nur weitergereicht. */
+export { TIP_TARGET } from '../content/de/tips';
 
 export function Desktop() {
   const { state, act } = useGame();
-  const tipTarget = state.tip ? TIP_TARGET[state.tip] : undefined;
+  const tipApp = tipTarget(state.tip);
+  // Höchstens ein leuchtendes Symbol nach der Vorrang-Regel (design.md D4); „Neu“ bleibt an allen neuen Apps.
+  const glow = glowTarget(state);
   const [wins, setWins] = useState<Win[]>([]);
   const zTop = useRef(1);
   const iconsRef = useRef<HTMLUListElement>(null);
@@ -110,6 +102,8 @@ export function Desktop() {
     return () => ro.disconnect();
   }, []);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
+  /** „Neu“ am Symbol: noch nie geöffnet (das Handbuch zusätzlich bei neuen Einträgen, ohne Leuchten; L6). */
+  const isNew = (app: AppId) => state.newApps.includes(app);
   /** Zahl am Symbol: ungelesene Nachrichten im NEON-Chat bzw. Mails im eigenen Postfach (design.md D5/D6). */
   const iconCount = (app: AppId) => (app === 'chat' ? unreadCount(state, 'nyx') : app === 'mail' ? unreadMailCount(state) : 0);
 
@@ -127,7 +121,7 @@ export function Desktop() {
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
-    if (app === 'mail' || app === tipTarget) act({ type: 'dismissTip' });
+    if (app === 'mail' || app === tipApp) act({ type: 'dismissTip' });
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {
@@ -170,9 +164,9 @@ export function Desktop() {
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
-              className={`desktop-icon ${(tipTarget ? a.id === tipTarget : state.newApps.includes(a.id)) ? 'attn' : ''}`}
+              className={`desktop-icon ${a.id === glow ? 'attn' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
+              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -181,7 +175,7 @@ export function Desktop() {
                 {a.icon}
               </span>
               <span>{a.label}</span>
-              {state.newApps.includes(a.id) && <span className="badge">{ui('common.newBig')}</span>}
+              {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0)) && <span className="badge">{ui('common.newBig')}</span>}
               <Count n={iconCount(a.id)} />
             </button>
           </li>

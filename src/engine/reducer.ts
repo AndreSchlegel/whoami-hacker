@@ -204,8 +204,11 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
     case 'grant':
       if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
       return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
-    case 'report':
-      return addFlag(s, `report.def:${e.id}`);
+    case 'report': {
+      // Das Formular liegt in der Mail-App (design.md D17): Ein neues Formular macht die Mail-App wieder „Neu“.
+      const next = addFlag(s, `report.def:${e.id}`);
+      return next.apps.includes('mail') ? { ...next, newApps: addUnique(next.newApps, 'mail') } : next;
+    }
     case 'clue':
       // Karte aus den Inhaltsdaten (z. B. der Schlüssel aus dem Telefonat), idempotent; Unbekanntes wird ignoriert.
       if (!Object.hasOwn(CLUES, e.id) || s.clues.includes(e.id) || s.clues.length >= LIMITS.items) return s;

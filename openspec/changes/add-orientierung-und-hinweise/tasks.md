@@ -19,14 +19,14 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 3. Vorrang-Regel und einheitliche Reize (design.md D4, D5, D11)
 
-- [ ] 3.1 Beat-Feld `focus` in `types.ts` (App oder Liste mit `if`) und Auswertung über die vorhandene Bedingungslogik. Prüfen: Unit-Test „erster passender Eintrag gilt“.
-- [ ] 3.2 `focus` für alle Beats in `story.ts` nach der Tabelle in design.md D2 eintragen. Prüfen: Test „jeder Beat mit Rätsel hat `focus`, und die App ist zu diesem Zeitpunkt freigeschaltet“.
-- [ ] 3.3 Reine Funktion `glowTarget` (Tipp → Ungelesenes Chat vor Mail → Fokus-App, falls neu → keines) mit Variante für das Smartphone (Benachrichtigung vor allem). Prüfen: Unit-Tests für jede Stufe und für L7/L8 aus design.md.
-- [ ] 3.4 `Desktop.tsx` und `Phone.tsx` setzen `attn` an Symbolen nur noch über `glowTarget`. Die Markierung „Neu“ bleibt für alle neuen Apps. Prüfen: generischer Test, der jeden Beat von `p2-phone` bis `m4-neon` per Story-Treiber durchläuft und je Zustand höchstens ein `attn` unter `.desktop-icons` bzw. am Smartphone findet.
-- [ ] 3.5 Bestehende Tests anpassen, die „jede neue App leuchtet“ oder „✉“ erwarten (u. a. `ui.test.tsx`, `mission2/3/4.ui.test.tsx`, `notebook.test.tsx`). Prüfen: `npm test` grün, und jede Anpassung verweist im Testnamen auf die Vorrang-Regel.
-- [ ] 3.6 Neuladen: Test „Stand mit Tipp weggeklickt, drei neuen Apps und ungelesenem Chat → nur Chat leuchtet, Zahl stimmt“ (Spec „Hervorhebung nach dem Neuladen“). Prüfen: Test grün.
-- [ ] 3.7 Reducer: Ein `report`-Effekt fügt `mail` wieder zu `newApps` hinzu (Formular in der Mail-App, D17), und neue Handbuch-Einträge markieren das Handbuch-Symbol mit „Neu“, ohne Leuchten (`Desktop.tsx`, Name mit „neue Einträge“). Prüfen: Tests „Formular in M2 → Mail-Symbol Neu ohne Zahl“, „Handbuch-Symbol Neu nach Prozesse, kein attn“.
-- [ ] 3.8 Terminal: `hack` und `net.hack` auf `glow3`, Klasse `glow` mit `infinite` entfernen, falls ungenutzt. Prüfen: CSS-Test „kein `infinite` an `.attn`, `.tip-target`, `.glow3`, `.count`, Hack-Meldungen“ und den Test aus `mission4.ui.test.tsx` erweitern.
+- [x] 3.1 Beat-Feld `focus` in `types.ts` (App oder Liste mit `if`) und Auswertung über die vorhandene Bedingungslogik. Prüfen: Unit-Test „erster passender Eintrag gilt“.
+- [x] 3.2 `focus` für alle Beats in `story.ts` nach der Tabelle in design.md D2 eintragen. Prüfen: Test „jeder Beat mit Rätsel hat `focus`, und die App ist zu diesem Zeitpunkt freigeschaltet“.
+- [x] 3.3 Reine Funktion `glowTarget` (Tipp → Ungelesenes Chat vor Mail → Fokus-App, falls neu → keines) mit Variante für das Smartphone (Benachrichtigung vor allem). Prüfen: Unit-Tests für jede Stufe und für L7/L8 aus design.md.
+- [x] 3.4 `Desktop.tsx` und `Phone.tsx` setzen `attn` an Symbolen nur noch über `glowTarget`. Die Markierung „Neu“ bleibt für alle neuen Apps. Prüfen: generischer Test, der jeden Beat von `p2-phone` bis `m4-neon` per Story-Treiber durchläuft und je Zustand höchstens ein `attn` unter `.desktop-icons` bzw. am Smartphone findet.
+- [x] 3.5 Bestehende Tests anpassen, die „jede neue App leuchtet“ oder „✉“ erwarten (u. a. `ui.test.tsx`, `mission2/3/4.ui.test.tsx`, `notebook.test.tsx`). Prüfen: `npm test` grün, und jede Anpassung verweist im Testnamen auf die Vorrang-Regel.
+- [x] 3.6 Neuladen: Test „Stand mit Tipp weggeklickt, drei neuen Apps und ungelesenem Chat → nur Chat leuchtet, Zahl stimmt“ (Spec „Hervorhebung nach dem Neuladen“). Prüfen: Test grün.
+- [x] 3.7 Reducer: Ein `report`-Effekt fügt `mail` wieder zu `newApps` hinzu (Formular in der Mail-App, D17), und neue Handbuch-Einträge markieren das Handbuch-Symbol mit „Neu“, ohne Leuchten (`Desktop.tsx`, Name mit „neue Einträge“). Prüfen: Tests „Formular in M2 → Mail-Symbol Neu ohne Zahl“, „Handbuch-Symbol Neu nach Prozesse, kein attn“.
+- [x] 3.8 Terminal: `hack` und `net.hack` auf `glow3`, Klasse `glow` mit `infinite` entfernen, falls ungenutzt. Prüfen: CSS-Test „kein `infinite` an `.attn`, `.tip-target`, `.glow3`, `.count`, Hack-Meldungen“ und den Test aus `mission4.ui.test.tsx` erweitern.
 
 ## 4. Tipps an Chat-Wahlen und Grenz-Hilfen (design.md D7, D8)
 

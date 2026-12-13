@@ -349,30 +349,34 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
     expect(note).not.toHaveClass('attn-keep');
   });
 
-  it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
-    const s = missionStart();
-    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: null });
-    const icon = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+  it('Vorrang-Regel: neue Fokus-App trägt Rahmen und „Neu“ bis zum ersten Öffnen, andere neue Apps nur „Neu“', async () => {
+    const s = { ...readAllBut(missionStart()), readMails: ['auftrag'] };
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['browser', 'pinnwand'], tip: null });
+    const icon = screen.getByRole('button', { name: /^Browser, neu/ });
     expect(icon).toHaveClass('attn');
     expect(within(icon).getByText('Neu')).toBeInTheDocument();
+    const pinn = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+    expect(pinn).not.toHaveClass('attn');
+    expect(within(pinn).getByText('Neu')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Mail/ })).not.toHaveClass('attn');
     await user.click(icon);
-    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Pinnwand' });
+    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Browser' });
     expect(after).not.toHaveClass('attn');
     expect(within(after).queryByText('Neu')).toBeNull();
   });
 
-  it('Tipp mit Ziel-App: nur das Ziel leuchtet, neue Apps behalten nur „Neu“', async () => {
-    const s = missionStart();
+  it('Vorrang-Regel: Tipp mit Ziel-App – nur das Ziel leuchtet, neue Apps behalten nur „Neu“', async () => {
+    const s = { ...readAllBut(missionStart()), readMails: ['auftrag'] };
     const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: 'tip.m2.mail' });
     const mail = screen.getByRole('button', { name: /^Mail/ });
     const pinn = screen.getByRole('button', { name: /^Pinnwand, neu/ });
     expect(mail).toHaveClass('attn');
     expect(pinn).not.toHaveClass('attn');
     expect(within(pinn).getByText('Neu')).toBeInTheDocument();
-    // Nach dem Öffnen der Ziel-App ist der Tipp weg, die neuen Apps leuchten wieder.
+    // Nach dem Öffnen der Ziel-App ist der Tipp weg; die Pinnwand ist nicht die Fokus-App (Browser) und leuchtet nicht.
     await user.click(mail);
-    expect(screen.getByRole('button', { name: /^Pinnwand, neu/ })).toHaveClass('attn');
+    expect(screen.getByRole('button', { name: /^Pinnwand, neu/ })).not.toHaveClass('attn');
+    expect(document.querySelectorAll('.desktop-icons .attn')).toHaveLength(0);
   });
 
   it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {

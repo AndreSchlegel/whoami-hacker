@@ -3,6 +3,7 @@ import { focusWithPulse, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { unreadConvs, unreadCount } from '../engine/selectors';
 import { Count, unreadLabel } from './Count';
+import { phoneGlowTarget } from '../logic/orientation';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView } from './apps/Chat';
 import { PROFILES } from '../content/de/world';
@@ -50,6 +51,8 @@ export function Phone() {
   const openConv: ConvId | null =
     view.app === 'messages' ? 'ayla' : view.app === 'neon' && view.conv ? view.conv : null;
   const notifyConv = unreadConvs(state).find((c) => c !== openConv);
+  // Höchstens ein leuchtendes Ziel (design.md D4): die Benachrichtigung vor allem, sonst Tipp-Ziel oder neue Fokus-App.
+  const glow = phoneGlowTarget(state, openConv);
   const lastMsg = notifyConv ? [...state.messages].reverse().find((m) => m.conv === notifyConv) : undefined;
 
   // Erscheint eine Benachrichtigung, ist sie das nächste Tab-Ziel: Der Fokus liegt sonst auf dem Container
@@ -104,7 +107,7 @@ export function Phone() {
                   key={a.id}
                   aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), unreadLabel('message', phoneCount(a.id))].filter(Boolean).join(', ')}
                   // Solange eine Benachrichtigung zu sehen ist, ist sie das einzige auffällige Ziel; „neu“ bleibt im Namen.
-                  className={`phone-icon ${state.newApps.includes(a.id) && !(notifyConv && lastMsg) ? 'attn' : ''}`}
+                  className={`phone-icon ${a.id === glow ? 'attn' : ''}`}
                   onClick={() => open(a.id)}
                 >
                   <span className="icon" aria-hidden="true">

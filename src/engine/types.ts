@@ -153,8 +153,20 @@ export type Effect = Conditional &
     | { type: 'clue'; id: string }
   );
 
+/** Wert, der innerhalb eines Beats nach Flags wechseln kann: einfach oder Liste, es gilt der erste passende Eintrag. */
+export type Stepped<K extends string, V> = V | Array<Conditional & { [P in K]: V }>;
+
 export interface Beat {
   id: string;
+  /**
+   * Aufgabentext (design.md D1): Schlüssel `task.<beatId>[.<schritt>]` oder Liste mit `if`. Fehlt er, gilt `task.overlay`
+   * (Beats, die nur aus einem Overlay bestehen).
+   */
+  task?: Stepped<'text', TextKey>;
+  /** App, in der die Aufgabe spielt (Vorrang-Regel, design.md D4); einfach oder als Liste mit `if`. */
+  focus?: Stepped<'app', AppId>;
+  /** Spielzeit der Nachrichten dieses Beats (design.md D19), z. B. `{ day: 3, at: '16:20' }`. */
+  time?: { day: number; at: string };
   /** Wirkungen beim Betreten des Beats. */
   enter: Effect[];
   /** Reaktionen auf Ereignisse, solange der Beat aktiv ist. */

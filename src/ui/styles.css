@@ -334,7 +334,6 @@ a.btn { display: inline-block; text-decoration: none; }
 @keyframes glow { 0%, 100% { text-shadow: 0 0 0.3rem var(--c-magenta); } 50% { text-shadow: 0 0 1.2rem var(--c-magenta); } }
 .glitch { position: relative; }
 .glitch::after { content: attr(data-text); position: absolute; inset: 0; color: var(--c-magenta); animation: glitch-a 1.6s infinite steps(2); pointer-events: none; }
-.glow { animation: glow 2s infinite; }
 
 .no-effects *, .no-effects *::before, .no-effects *::after { animation: none !important; transition: none !important; }
 .no-effects .glitch::after { display: none; }
@@ -571,6 +570,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-hack { font-weight: 700; color: var(--c-lime); }
 .glow3 { animation: glow 0.8s ease-in-out 3; }
 .no-effects .glow3 { animation: none; }
+@media (prefers-reduced-motion: reduce) { .glow3 { animation: none; } }
 .mail-boxes { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; min-height: 0; }
 .mail-boxes .tab-panel { min-width: 0; }
 .mail-list-wrap { min-width: 0; }

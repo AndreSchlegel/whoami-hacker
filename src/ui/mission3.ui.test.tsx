@@ -189,7 +189,9 @@ describe('5.5 Hack-Effekt', () => {
     expect(s.overlay).toBeNull();
     const t = setup(<TerminalApp />, s);
     const banner = screen.getByText('VERBINDUNG STEHT');
-    expect(banner.classList.contains('glow')).toBe(effects);
+    // Erfolgs-Effekt vereinheitlicht (design.md D11): höchstens drei Pulse wie überall.
+    expect(banner.classList.contains('glow3')).toBe(effects);
+    expect(banner.classList.contains('glow')).toBe(false);
     t.unmount();
     setup(<NetzkarteApp />, term3(s, 'traceroute kiste.example'));
     expect(document.querySelectorAll('.map-line.glow').length > 0).toBe(effects);

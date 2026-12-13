@@ -64,9 +64,9 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
     );
   }
   if (l.key === 'hack' || l.key === 'net.hack' || l.key === 'crypto.hack') {
-    // Mission 4: höchstens drei Pulse (crypto-lab, „Ruhiger Hack-Effekt“); die älteren Banner bleiben wie abgenommen.
+    // Erfolgs-Effekt überall gleich: höchstens drei Pulse (attention-highlight „Erfolgs-Effekt begrenzt“, design.md D11).
     return state.settings.effects ? (
-      <span className={`hack-banner term-hack ${l.key === 'crypto.hack' ? 'glow3' : 'glow'}`}>{renderTermLine(l)}</span>
+      <span className="hack-banner term-hack glow3">{renderTermLine(l)}</span>
     ) : (
       <strong>{renderTermLine(l)}</strong>
     );

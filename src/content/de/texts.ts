@@ -119,6 +119,8 @@ export const TEXTS = {
   // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
   // Raptor spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor (O4).
   'tip.m2.mail': 'Neue Mail von Nyx: Die Schülerzeitungs-AG braucht Hilfe. Öffne „Mail“.',
+  'tip.m2.chat': 'Auftrag angenommen. Im Chat stellt Nyx dir Raptor vor. Öffne „NEON-Chat“.',
+  'tip.m2.grenze': 'Im Chat wartet eine Frage auf dich. Öffne „NEON-Chat“.',
   'nyx.m2.memory.group': 'Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir’s heute wieder.',
   'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln. So machen wir’s heute wieder.',
   'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',
@@ -222,6 +224,7 @@ export const TEXTS = {
   // Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
   'tip.m3.mail': 'Neue Mail von Nyx: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
   'tip.m3.chat': 'Auftrag angenommen. Im Chat wartet Pixel auf dich. Öffne „NEON-Chat“.',
+  'tip.m3.grenze': 'Im Chat wartet eine Frage auf dich. Öffne „NEON-Chat“.',
   'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende den Weg mit Erlaubnis gewählt statt abzukürzen. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
   'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. Genau so arbeiten wir heute wieder.',
   'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. Genau so arbeiten wir heute wieder.',
@@ -293,6 +296,7 @@ export const TEXTS = {
   'tip.m4.mail': 'Neue Mail von Nyx: Die Kiste braucht wieder Hilfe. Öffne „Mail“.',
   'tip.m4.chat': 'Auftrag angenommen. Im Chat stellt Nyx dir Kiwi vor. Öffne „NEON-Chat“.',
   'tip.m4.postfach': 'Das Postfach der Kiste steht jetzt in der Mail-App. Öffne „Mail“.',
+  'tip.m4.grenze': 'Im Chat wartet eine Frage auf dich. Öffne „NEON-Chat“.',
   'nyx.m4.memory.scan': 'Bei den Gästen der Kiste hast du am Ende den Weg mit Erlaubnis gewählt. Heute bleibt das so.',
   'nyx.m4.memory.aushang': 'Bei den Gästen hast du einen Aushang vorgeschlagen statt zu scannen. Genau so arbeiten wir heute wieder.',
   'nyx.m4.memory.melden': 'Bei den Gästen hast du nur gemeldet, ohne Namen zu nennen. Genau so arbeiten wir heute wieder.',

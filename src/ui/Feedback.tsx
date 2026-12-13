@@ -4,7 +4,7 @@ import { useT } from './useT';
 import { ui } from '../logic/text';
 import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
-import { TIP_TARGET } from './Desktop';
+import { TIP_SELECTORS, tipTarget } from '../content/de/tips';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -53,11 +53,6 @@ function Announcer() {
   return text ? <span className="sr-only announce">{text}</span> : null;
 }
 
-/** Zu welchem Element ein Bedienungs-Tipp gehört (S-4/S-7): Es bekommt den Hervorhebungsrahmen (`attn`), der Tipp sitzt darunter. */
-const TIP_TARGETS: Record<string, string> = {
-  'tip.phone': '.notification',
-  'tip.desktop': '[data-app-icon="mail"]',
-};
 
 /** Kurze Rückmeldungen (Toast) und Einblendungen (Tipps zur Bedienung). */
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -89,8 +84,9 @@ export function Feedback() {
   useEffect(() => {
     // Desktop-Tipps auf eine App (`TIP_TARGET`) werden genauso verankert: Sonst steht der Tipp mittig oben und verdeckt
     // Icons der zweiten Spalte (Browser-Befund B3).
-    const app = tip ? TIP_TARGET[tip as keyof typeof TIP_TARGET] : undefined;
-    const sel = tip ? (TIP_TARGETS[tip] ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
+    // Zu welchem Element ein Tipp gehört (S-4/S-7): genau ein Ziel, ein Selektor oder ein App-Symbol (`content/de/tips.ts`).
+    const app = tipTarget(tip);
+    const sel = tip ? ((Object.hasOwn(TIP_SELECTORS, tip) ? TIP_SELECTORS[tip] : undefined) ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
     if (!sel) {
       setAnchor(null);
       return;
