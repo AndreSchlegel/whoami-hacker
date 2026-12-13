@@ -124,6 +124,27 @@ describe('3.4 Bediensymbole: Textfarbe, kein Schein', () => {
 
 });
 
+describe('Fern-Fenster: Symbol behält die Gruppenfarbe (app-icons „Keine Verwechslung mit dem fremden Gerät“)', () => {
+  it('Terminal auf ag-pc: Fenster mit Akzent, Symbol weiter in Gruppe Werkzeuge', async () => {
+    const s = ALL().find((x) => beatOf(x) === 'm2-finden')!;
+    const { user } = setup(<Desktop />, { ...s, tip: null });
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: /^Terminal/ }));
+    const win = document.querySelector('.window.remote')!;
+    expect(win).not.toBeNull();
+    const svg = win.querySelector<SVGElement>('.window-title svg.app-icon')!;
+    expect(svg.dataset.icon).toBe('terminal');
+    expect(svg.getAttribute('class')).toBe('app-icon app-icon--werkzeug app-icon--inline');
+  });
+
+  it('CSS: keine .remote-Regel greift auf Symbole oder setzt --icon-c; Symbole färben über --icon-c, nicht über die Titelfarbe', () => {
+    for (const [sel, body] of rules.filter(([sel]) => /\.remote/.test(sel))) {
+      expect(sel).not.toMatch(/\.app-icon|svg|\.icon\b/);
+      expect(body, sel).not.toMatch(/--icon-c/);
+    }
+    for (const g of ['komm', 'web', 'wissen', 'werkzeug', 'sicherheit']) expect(rules.find(([sel]) => sel === `.app-icon--${g}`)?.[1]).not.toMatch(/currentColor/);
+  });
+});
+
 describe('3.5 Gleich in jedem Spielstil', () => {
   it.each(['user', 'admin', 'root'] as const)('%s: dieselben Symbole auf Desktop und in der Taskleiste', async (style) => {
     const s = everything();
