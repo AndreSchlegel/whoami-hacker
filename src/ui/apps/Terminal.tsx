@@ -178,7 +178,8 @@ export function TerminalApp() {
     const args = lexikonArgs(raw, state.commands);
     if (args && lex) {
       const req = lexikonRequest(args, state);
-      lex.open(req.kind === 'target' ? req.target : null, inputRef.current, req.kind === 'search' ? req.query : '');
+      // Fokus auf den Inhalt des Lexikons, nie ins Suchfeld (Browser-Befund B2); Escape führt zurück in die Eingabezeile.
+      lex.open(req.kind === 'target' ? req.target : null, inputRef.current, req.kind === 'search' ? req.query : '', { focusContent: true });
     }
   };
 

@@ -15,7 +15,10 @@ export interface EncyclopediaProps {
   unlockedHandbook: readonly string[];
   onOpenHandbook?: (id: string) => void;
   level: 2 | 3;
-  /** Beim ersten Anzeigen den Fokus auf den geöffneten Artikel bzw. Begriff setzen (Sprung von außen). */
+  /**
+   * Beim Anzeigen den Fokus auf den Inhalt setzen (Sprung von außen): Artikel- bzw. Begriffs-Überschrift, in der Übersicht
+   * die Trefferzahl, nie das Suchfeld (Browser-Befund B2).
+   */
   focusOnMount?: boolean;
   /** Suchbegriff, falls der Aufrufer ihn hält (z. B. `lexikon <wort>` im Terminal); sonst eigener Zustand. */
   query?: string;
@@ -34,11 +37,11 @@ export function Encyclopedia({ articleId, termId = null, onSelect, style, unlock
     article: !!focusOnMount,
     listId: null,
   });
-  // Ein Sprung von außen fokussiert wieder den Artikel bzw. Begriff.
+  // Ein Sprung von außen fokussiert wieder den Inhalt (Artikel, Begriff oder Trefferzahl), falls `focusOnMount` gilt.
   const [signal, setSignal] = useState(focusSignal);
   if (signal !== focusSignal) {
     setSignal(focusSignal);
-    if (!focus.article) setFocus({ article: true, listId: null });
+    setFocus({ article: !!focusOnMount, listId: null });
   }
   const article = articleId ? findArticle(articleId) : undefined;
 
@@ -66,6 +69,8 @@ export function Encyclopedia({ articleId, termId = null, onSelect, style, unlock
       onQuery={onQuery ?? setOwnQuery}
       level={level}
       focusId={focus.listId}
+      focusResults={focus.article}
+      focusSignal={focusSignal}
       onOpen={(id, term) => {
         setFocus({ article: true, listId: null });
         onSelect(id, term ?? null);

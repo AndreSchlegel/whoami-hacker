@@ -165,9 +165,9 @@ export function Desktop() {
 
   /** Verweis, Knopf oder Terminal: Lexikon-Fenster öffnen oder nach vorn holen und zum Ziel springen (design.md D4). */
   const lexikon: LexikonApi = {
-    open: (target, opener, query = '') => {
+    open: (target, opener, query = '', opts = {}) => {
       lexOpener.current = opener ?? null;
-      setLexNav((n) => ({ target, query, n: n.n + 1 }));
+      setLexNav((n) => ({ target, query, n: n.n + 1, focusContent: !!opts.focusContent }));
       open('lexikon');
     },
   };

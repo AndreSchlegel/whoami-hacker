@@ -162,9 +162,34 @@ describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', ()
     await user.type(input, 'lexikon scan{Enter}');
     const win = screen.getByRole('region', { name: 'Lexikon' });
     expect(within(win).getByRole('heading', { name: 'Portscan' })).toHaveFocus();
-    expect(screen.getByText('Lexikon geöffnet: Portscan')).toBeInTheDocument();
+    expect(screen.getByText('Lexikon geöffnet: Portscan. Esc bringt dich zurück ins Terminal.')).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(input).toHaveFocus();
+  });
+
+  it.each(['lexikon quantencomputer', 'man', 'lexikon __proto__'])('Browser-Befund B2: „%s“ fokussiert nie das Suchfeld; Tippen landet nicht in der Suche, Esc führt zurück', async (cmd) => {
+    const { M3_STEPS, directM3 } = await import('../test/m3');
+    const s = M3_STEPS.where(M3_STEPS.accept(directM3({ effects: false })));
+    const { user } = await desktopWith(s, /^Terminal/);
+    const input = document.getElementById('term-input') as HTMLInputElement;
+    await user.click(input);
+    await user.type(input, `${cmd}{Enter}`);
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    const search = within(win).getByLabelText('Im Lexikon suchen') as HTMLInputElement;
+    expect(search).not.toHaveFocus();
+    expect(document.activeElement).toHaveClass('enc-results');
+    const before = search.value;
+    await user.keyboard('abc');
+    expect(search.value).toBe(before);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Lexikon' })).not.toBeInTheDocument();
+    expect(input).toHaveFocus();
+  });
+
+  it('Klick auf das Symbol öffnet weiter mit Fokus im Suchfeld (gewünscht zum Stöbern)', async () => {
+    const { user } = setup(<Desktop />, desktopStart());
+    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Lexikon' }));
+    expect(screen.getByLabelText('Im Lexikon suchen')).toHaveFocus();
   });
 
   it('Netzwerkkarte: „Scannen nachschlagen“ in Karte und Liste gleichwertig', async () => {

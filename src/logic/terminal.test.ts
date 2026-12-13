@@ -256,7 +256,7 @@ describe('add-lexikon-verweise 6.1/6.2: lexikon und man', () => {
 
   it('„lexikon ping“ öffnet den Begriff, ohne Story-Ereignis und ohne Fehlversuch', () => {
     const r = run('lexikon ping', lex());
-    expect(r.terminal.lines.slice(1).map(renderTermLine)).toEqual(['Lexikon geöffnet: Ping']);
+    expect(r.terminal.lines.slice(1).map(renderTermLine)).toEqual(['Lexikon geöffnet: Ping. Esc bringt dich zurück ins Terminal.']);
     expect(r.terminal.lines[1].params).toEqual({ target: 'ip-dns#ping' });
     expect(r.events).toEqual([]);
     expect(r.event).toBeNull();
@@ -264,13 +264,13 @@ describe('add-lexikon-verweise 6.1/6.2: lexikon und man', () => {
   });
 
   it('„man kill“ öffnet „Prozesse ansehen und beenden“', () => {
-    expect(out('man kill', lex())).toEqual(['Lexikon geöffnet: Prozesse ansehen und beenden']);
+    expect(out('man kill', lex())).toEqual(['Lexikon geöffnet: Prozesse ansehen und beenden. Esc bringt dich zurück ins Terminal.']);
   });
 
   it('unbekannter Begriff und gesperrtes Ziel öffnen die Übersicht mit Suchwort', () => {
-    expect(out('lexikon quantencomputer', lex())).toEqual(['Lexikon geöffnet, Suche: quantencomputer']);
-    expect(out('lexikon scan', lex())).toEqual(['Lexikon geöffnet, Suche: scan']);
-    expect(out('lexikon', lex())).toEqual(['Lexikon geöffnet.']);
+    expect(out('lexikon quantencomputer', lex())).toEqual(['Lexikon geöffnet, Suche: quantencomputer. Esc bringt dich zurück ins Terminal.']);
+    expect(out('lexikon scan', lex())).toEqual(['Lexikon geöffnet, Suche: scan. Esc bringt dich zurück ins Terminal.']);
+    expect(out('lexikon', lex())).toEqual(['Lexikon geöffnet. Esc bringt dich zurück ins Terminal.']);
   });
 
   it('ohne help kein lexikon (abgeleitet, nicht gespeichert)', () => {

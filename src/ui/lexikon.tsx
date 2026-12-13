@@ -10,7 +10,8 @@ import { Encyclopedia } from './encyclopedia/Encyclopedia';
  * Nichts davon wird gespeichert.
  */
 export interface LexikonApi {
-  open: (target: string | null, opener?: HTMLElement | null, query?: string) => void;
+  /** `focusContent`: Fokus auf den Inhalt (Überschrift bzw. Trefferzahl), nie ins Suchfeld; so beim Aufruf aus dem Terminal. */
+  open: (target: string | null, opener?: HTMLElement | null, query?: string, opts?: { focusContent?: boolean }) => void;
 }
 
 export const LexikonContext = createContext<LexikonApi | null>(null);
@@ -25,6 +26,8 @@ export interface LexikonNav {
   target: string | null;
   query: string;
   n: number;
+  /** Fokus auf den Inhalt statt aufs Suchfeld (Terminal, Browser-Befund B2). Mit Ziel gilt das ohnehin. */
+  focusContent?: boolean;
 }
 
 /**
@@ -105,7 +108,7 @@ export function LexikonView({ nav, onOpenHandbook }: { nav: LexikonNav; onOpenHa
         unlockedHandbook={state.handbook}
         onOpenHandbook={onOpenHandbook}
         level={3}
-        focusOnMount={nav.target !== null}
+        focusOnMount={nav.target !== null || !!nav.focusContent}
         focusSignal={nav.n}
         query={query}
         onQuery={setQuery}

@@ -31,7 +31,8 @@ export function Phone() {
   const [lex, setLex] = useState<(LexikonNav & { opener: HTMLElement | null }) | null>(null);
   const [lexApi] = useState<LexikonApi>(() => ({
     // Den Auslöser merken: Der Dialog gibt den Fokus dorthin zurück, auch wenn der Klick ihn nicht fokussiert hat (Review S1).
-    open: (target, opener, query = '') => setLex((n) => ({ target, query, n: (n?.n ?? 0) + 1, opener: n?.opener ?? opener ?? null })),
+    open: (target, opener, query = '', opts = {}) =>
+      setLex((n) => ({ target, query, n: (n?.n ?? 0) + 1, focusContent: !!opts.focusContent, opener: n?.opener ?? opener ?? null })),
   }));
   const screenRef = useRef<HTMLDivElement>(null);
   useFocusRescue(screenRef);
