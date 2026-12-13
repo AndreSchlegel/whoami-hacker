@@ -38,6 +38,8 @@ function mandatoryAdmin(): { part: string; text: string }[] {
   const proc = HANDBOOK.find((h) => h.id === 'prozesse')!;
   const reportLabels = ag.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag || o.flag === 'grenze.kopie').map((o) => o.label)]);
   return [
+    // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
+    { part: 'Tipps', text: [say(TEXTS['tip.m2.chat']), say(TEXTS['tip.m2.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m2.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: chat.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Dateien', text: [AGPC_PATHS.probleme, AGPC_PATHS.config, AGPC_PATHS.log, AGPC_PATHS.logins].map(fileText).join(' ') },

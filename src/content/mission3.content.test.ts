@@ -42,6 +42,8 @@ function mandatoryM3(): { part: string; text: string }[] {
   const outputs = end.terminal.lines.filter((l) => l.kind !== 'in' && l.key !== 'welcome' && l.key !== 'connected').map(renderTermLine);
   const reportLabels = kiste.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag).map((o) => o.label)]);
   return [
+    // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
+    { part: 'Tipps', text: [say(TEXTS['tip.m3.chat']), say(TEXTS['tip.m3.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m3.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },

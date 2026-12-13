@@ -273,7 +273,7 @@ describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent:ag');
-    expect(screen.getByRole('status')).toHaveTextContent('Antwort folgt per Mail.');
+    expect(screen.getByRole('status')).toHaveTextContent('Antwort im Posteingang.');
     expect(screen.queryByText(/läuft wieder flott/)).toBeNull();
     expect(document.querySelector('.bericht .bubble')).toBeNull();
     expect(current!.mails).toContain('reply-ag');

@@ -170,7 +170,7 @@ describe('10 Bericht in der Mail-App: Story und Inhalte (design.md D17)', () => 
     for (const def of Object.values(REPORTS)) {
       if (!def.replyMail) continue;
       expect(MAILS[def.replyMail].subject.split(/\s+/).length, def.id).toBeLessThanOrEqual(6);
-      expect(resolveText(TEXTS[def.done], 'admin'), def.id).toMatch(/per Mail/);
+      expect(resolveText(TEXTS[def.done], 'admin'), def.id).toMatch(/Posteingang/);
     }
   });
 

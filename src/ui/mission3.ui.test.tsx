@@ -283,7 +283,7 @@ describe('Bericht kiste', () => {
     s = m3Reducer(s, { type: 'emit', event: 'report.sent:kiste', now: 1 });
     expect(s.mails).toContain('reply-kiste');
     setup(<MailApp />, s);
-    expect(screen.getByText(/Antwort folgt per Mail/)).toBeInTheDocument();
+    expect(screen.getByText(/Antwort im Posteingang/)).toBeInTheDocument();
     expect(screen.getByText(/Wie heißt dein Gerät/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ich habe nachgesehen und nichts gescannt.' })).toBeInTheDocument();
   });

@@ -93,7 +93,7 @@ export const MAILS: Record<string, MailDef> = {
   'reply-kiste': {
     id: 'reply-kiste',
     from: 'Herr Okafor <okafor@kiste.example>',
-    subject: 'Danke für deinen Bericht',
+    subject: 'Danke!',
     body: TEXTS['bericht.kiste.reply'],
   },
   'reply-botschaften': {
