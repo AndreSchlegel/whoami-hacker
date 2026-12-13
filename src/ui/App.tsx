@@ -121,8 +121,8 @@ export function App() {
         <DirectIntro
           mission={direct.mission}
           onBack={() => setScreen('setup')}
-          onDone={(name) => {
-            act({ type: 'startMission', mission: direct.mission.id, settings: direct.settings!, name });
+          onDone={(name, look) => {
+            act({ type: 'startMission', mission: direct.mission.id, settings: { ...direct.settings!, ...look }, name });
             setDirect(null);
             setScreen('game');
           }}

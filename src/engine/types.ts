@@ -3,6 +3,10 @@ export type FontSize = 'normal' | 'gross' | 'sehrgross';
 
 /** Hintergründe des Notebook-Desktops (Registry: `content/de/backgrounds.ts`). */
 export type BackgroundId = 'raster' | 'horizont' | 'netz' | 'strom';
+/** Eigener Avatar (game-settings, design.md D19): acht Symbole oder die Initiale des Hackernamens. */
+export type PlayerAvatarId = 'initial' | 'blitz' | 'welle' | 'stern' | 'mond' | 'blatt' | 'flamme' | 'berg' | 'wuerfel';
+/** Eigene Farbe (sechs feste Farben, disjunkt zu den Figurenfarben). */
+export type PlayerColorId = 'minze' | 'pink' | 'orchidee' | 'limette' | 'oliv' | 'stein';
 
 export interface Settings {
   style: Style;
@@ -12,6 +16,10 @@ export interface Settings {
   frame: boolean;
   /** Hintergrund des Notebook-Desktops. */
   background: BackgroundId;
+  /** Eigener Avatar im Chat (Standard `initial`). */
+  avatar: PlayerAvatarId;
+  /** Eigene Farbe im Chat (Standard `minze`). */
+  color: PlayerColorId;
 }
 
 /** Beschreibung eines Desktop-Hintergrunds. */

@@ -31,14 +31,21 @@ function useClose() {
 }
 
 export function NameOverlay() {
-  const { act } = useGame();
+  const { state, act } = useGame();
   return (
     <Modal title={ui('name.title')}>
       <p>
         {ui('name.introBefore')}
         <strong>{ui('name.introStrong')}</strong>.
       </p>
-      <NameForm submitLabel={ui('name.submit')} onSubmit={(name) => act({ type: 'setName', name })} />
+      <NameForm
+        submitLabel={ui('name.submit')}
+        initialLook={{ avatar: state.settings.avatar, color: state.settings.color }}
+        onSubmit={(name, look) => {
+          act({ type: 'setSettings', settings: look });
+          act({ type: 'setName', name });
+        }}
+      />
     </Modal>
   );
 }

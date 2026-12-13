@@ -278,7 +278,7 @@ describe('Direkteinstieg (startMission)', () => {
     { id: 'm2', title: 'mission.m1.title', teaser: 'mission.m1.teaser', firstBeat: 'm2-start', start: null, solutionMarkers: ['c'] },
   ];
   const r = createReducer(STORY, MISSIONS_TEST);
-  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' } as const;
+  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz', avatar: 'stern', color: 'pink' } as const;
   const startM = (mission: MissionId, from: GameState = initialState()) =>
     r(from, { type: 'startMission', mission, settings: SETTINGS, name: 'Nova-Fuchs', now: T });
 

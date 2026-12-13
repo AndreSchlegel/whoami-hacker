@@ -466,7 +466,7 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   it('lädt einen Stand der Version 5 mit Rahmen an und Hintergrund „Raster“, Fortschritt und übrige Einstellungen bleiben', () => {
     const state = restoreState(SAVE_V5, NOW);
     expect(state.version).toBe(SAVE_VERSION);
-    expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster' });
+    expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster', avatar: 'initial', color: 'minze' });
     expect(BEATS[state.beat].id).toBe(SAVE_V5.beatId);
     expect(state.name).toBe(SAVE_V5.name);
     expect(state.apps).toEqual(SAVE_V5.apps);
@@ -521,7 +521,7 @@ describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
       expect(state.remote).toBeNull();
       expect(state.overlay).toBe('rank-1');
       expect(BEATS[state.beat].id).toBe('m13-spark');
-      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' });
+      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz', avatar: 'initial', color: 'minze' });
       expect(state.rank).toBe(1);
     }
     expect(restoreState(SAVE_V6_GROUP, NOW).flags).toContain('report.group');

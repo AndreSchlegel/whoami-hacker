@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { NAME_PARTS } from '../content/de/texts';
 import { ui } from '../logic/text';
+import { DEFAULT_SETTINGS } from '../engine/initial';
+import { PlayerLookFields, type PlayerLook } from './PlayerLookFields';
 
 /** Erlaubte Hackernamen: 3–16 Zeichen, Buchstaben, Zahlen, - und _. */
 export const NAME_PATTERN = /^[A-Za-z0-9ÄÖÜäöüß_-]{3,16}$/;
@@ -14,8 +16,20 @@ export function randomName(): string {
  * Namensformular mit Hinweis (kein echter Name), Zufallsvorschlag und Prüfung auf 3–16 Zeichen.
  * Genutzt im Prolog (Overlay `name`) und beim Direkteinstieg in eine Mission.
  */
-export function NameForm({ onSubmit, submitLabel, autoFocus = false }: { onSubmit: (name: string) => void; submitLabel: string; autoFocus?: boolean }) {
+export function NameForm({
+  onSubmit,
+  submitLabel,
+  autoFocus = false,
+  initialLook = { avatar: DEFAULT_SETTINGS.avatar, color: DEFAULT_SETTINGS.color },
+}: {
+  onSubmit: (name: string, look: PlayerLook) => void;
+  submitLabel: string;
+  autoFocus?: boolean;
+  initialLook?: PlayerLook;
+}) {
   const [name, setName] = useState('');
+  // Avatar und Farbe: vorausgewählt Initiale und Standardfarbe (design.md D19), änderbar auch später in den Einstellungen.
+  const [look, setLook] = useState<PlayerLook>(initialLook);
   const [touched, setTouched] = useState(false);
   const valid = NAME_PATTERN.test(name);
   const inputId = useId();
@@ -27,7 +41,7 @@ export function NameForm({ onSubmit, submitLabel, autoFocus = false }: { onSubmi
         onSubmit={(e) => {
           e.preventDefault();
           setTouched(true);
-          if (valid) onSubmit(name);
+          if (valid) onSubmit(name, look);
         }}
       >
         <label htmlFor={inputId}>{ui('name.label')}</label>
@@ -50,6 +64,7 @@ export function NameForm({ onSubmit, submitLabel, autoFocus = false }: { onSubmi
             {ui('name.error')}
           </p>
         )}
+        <PlayerLookFields value={look} name={name} onChange={(l) => setLook((x) => ({ ...x, ...l }))} />
         <button className="btn primary" type="submit">
           {submitLabel}
         </button>

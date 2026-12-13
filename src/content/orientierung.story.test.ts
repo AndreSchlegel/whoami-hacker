@@ -11,6 +11,7 @@ import { resolveText } from '../logic/text';
 import { reportFormActive } from '../logic/report';
 import { reachableTexts } from '../logic/missionStart';
 import { currentMission } from '../logic/orientation';
+import { beatOfMessage, messageMeta, timeLabel } from '../logic/chatTimeline';
 import { MISSIONS } from './de/missions';
 import { CLUES } from './de/clues';
 import { AGPC_ROOT } from './de/agpc';
@@ -217,5 +218,46 @@ describe('11.1 Pinnwand: jede Karte gehört zu genau einer Mission (design.md D1
       expect(ids.length, mission).toBeGreaterThan(0);
       for (const id of ids) expect(CLUES[id]?.mission, id).toBe(mission);
     }
+  });
+});
+
+describe('12.1/12.2 Beat und Spielzeit einer Nachricht (design.md D19)', () => {
+  const effectsOf = (b: Beat) => [...b.enter, ...Object.values(b.on ?? {}).flat()];
+
+  it('jede Nachrichten-textId liegt in genau einem Beat', () => {
+    const seen = new Map<string, Set<string>>();
+    for (const b of BEATS) for (const e of effectsOf(b)) if (e.type === 'message') seen.set(e.textId, (seen.get(e.textId) ?? new Set()).add(b.id));
+    for (const [id, beats] of seen) expect([...beats], id).toHaveLength(1);
+    expect(seen.size).toBeGreaterThan(50);
+  });
+
+  it('jeder Beat mit Nachricht hat time; Zeit steigt innerhalb einer Mission monoton', () => {
+    let last: { mission: string; key: string } | null = null;
+    BEATS.forEach((b, i) => {
+      if (!effectsOf(b).some((e) => e.type === 'message')) return;
+      expect(b.time, b.id).toBeDefined();
+      expect(b.time!.at, b.id).toMatch(/^\d\d:\d\d$/);
+      const mission = currentMission({ beat: i } as GameState).id;
+      const key = `${String(b.time!.day).padStart(2, '0')} ${b.time!.at}`;
+      if (last && last.mission === mission) expect(key > last.key, b.id).toBe(true);
+      last = { mission, key };
+    });
+  });
+
+  it('Mission und Zeit einer Nachricht; unbekannte Nachricht gehört zur aktuellen Mission, ohne Zeit', () => {
+    const m2 = BEATS.findIndex((b) => b.id === 'm2-auftrag');
+    const textId = BEATS[m2].enter.find((e) => e.type === 'message') as { textId: string } | undefined;
+    const id = textId?.textId ?? (Object.values(BEATS[m2].on ?? {}).flat().find((e) => e.type === 'message') as { textId: string }).textId;
+    expect(beatOfMessage(id)).toBe(m2);
+    expect(messageMeta(id, { beat: 0 })).toEqual({ mission: MISSIONS.find((m) => m.id === 'm2'), time: { day: 3, at: '16:20' } });
+    expect(timeLabel({ day: 3, at: '16:20' })).toBe('Tag 3 · 16:20');
+    const unknown = messageMeta('gibt-es-nicht', { beat: m2 });
+    expect(unknown.mission.id).toBe('m2');
+    expect(unknown.time).toBeUndefined();
+  });
+
+  it('Lesebudget: Zeiten stehen nur im Inhalt der Beats, kein Zeitfeld im Spielstand', () => {
+    const end = playAll().at(-1)!;
+    expect(JSON.stringify(end)).not.toMatch(/"time"|"\d\d:\d\d"/);
   });
 });

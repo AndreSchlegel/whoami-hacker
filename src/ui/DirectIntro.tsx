@@ -4,12 +4,13 @@ import { RANKS } from '../engine/reducer';
 import { KODEX } from '../content/de/kodex';
 import { ui } from '../logic/text';
 import { NameForm } from './NameForm';
+import type { PlayerLook } from './PlayerLookFields';
 
 /**
  * Kurzer Einstieg vor einer direkt gewählten Mission (design.md D8): Fiktionshinweis, Kodex mit fünf Punkten zur
  * aktiven Annahme, Grundsatz zum Vertrauen mit Prüfweg (Teamseite, ohne Code), danach der Hackername.
  */
-export function DirectIntro({ mission, onDone, onBack }: { mission: MissionDef; onDone: (name: string) => void; onBack: () => void }) {
+export function DirectIntro({ mission, onDone, onBack }: { mission: MissionDef; onDone: (name: string, look: PlayerLook) => void; onBack: () => void }) {
   const [step, setStep] = useState<'kodex' | 'name'>('kodex');
   const rank = mission.start ? RANKS[mission.start.rank] : null;
   // Zurück aus dem Namensschritt: Fokus an den Anfang des Einstiegs statt auf body.

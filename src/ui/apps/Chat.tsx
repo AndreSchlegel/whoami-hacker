@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { unreadCount } from '../../engine/selectors';
-import type { ConvId, PageId } from '../../engine/types';
+import type { ConvId, MissionDef, PageId, Speaker } from '../../engine/types';
+import type { UiKey } from '../../content/de/ui';
+import { PEOPLE, personOf } from '../../content/de/people';
+import { Avatar } from '../Avatar';
+import { MissionGroup } from '../MissionGroup';
+import { messageMeta, timeLabel } from '../../logic/chatTimeline';
+import { currentMission } from '../../logic/orientation';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
@@ -88,62 +94,170 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   }, [shown, state.chosen, asked]);
 
   const typing = shown < messages.length;
-  // Gemeinsamer NEON-Chat mit mehreren Mitgliedern (Mission 2): Name der Absender:in als Text über jeder Nachricht.
-  const group = messages.some((m) => m.from && m.from !== 'nyx');
-  const members = [...new Set(messages.flatMap((m) => (m.from ? [m.from] : [])))].filter((f) => f !== 'nyx' && SPEAKERS[f].code);
-  const senderName = (from: string | undefined) => (from ? SPEAKERS[from as keyof typeof SPEAKERS].name : profile.name);
+  // Wer schreibt: Absender:in im gemeinsamen Chat, sonst die Person der Unterhaltung (Fake trägt Nyx' Aussehen).
+  const nameOf = (from: Speaker | undefined) => (from ? SPEAKERS[from].name : profile.name);
+  const senderName = (from: string | undefined) => nameOf(from as Speaker | undefined);
+  const me = state.name ?? ui('chat.me');
+  const people = [...new Set(messages.map((m) => (m.from ? m.from : conv)))];
+  const neonFigures = [...new Set(messages.flatMap((m) => (m.from ? [m.from] : [])))].filter((f) => SPEAKERS[f].code);
+
+  // Verlauf in Missionsabschnitte, Zeit-Trennzeilen und Gruppen je Person zerlegen (design.md D19).
+  type Item = { kind: 'time'; label: string } | { kind: 'head'; who: 'them' | 'me'; from?: Speaker } | { kind: 'msg'; i: number };
+  const current = currentMission(state);
+  const sections: Array<{ mission: MissionDef; items: Item[]; count: number; openChoice: boolean }> = [];
+  let lastTime = '';
+  let lastWho = '';
+  messages.slice(0, shown).forEach((m, i) => {
+    const meta = messageMeta(m.textId, state);
+    let sec = sections.at(-1);
+    if (!sec || sec.mission.id !== meta.mission.id) {
+      sec = { mission: meta.mission, items: [], count: 0, openChoice: false };
+      sections.push(sec);
+      lastWho = '';
+      lastTime = '';
+    }
+    if (meta.time && timeLabel(meta.time) !== lastTime) {
+      lastTime = timeLabel(meta.time);
+      sec.items.push({ kind: 'time', label: lastTime });
+      lastWho = '';
+    }
+    const who = `them:${m.from ?? conv}`;
+    if (who !== lastWho) sec.items.push({ kind: 'head', who: 'them', from: m.from });
+    sec.items.push({ kind: 'msg', i });
+    sec.count++;
+    if (m.choices && !state.chosen[m.id] && !blocked) sec.openChoice = true;
+    lastWho = state.chosen[m.id] ? 'me' : who;
+  });
+  const sectionTitle = (m: MissionDef) => (m.id === 'prolog' ? ui('task.short.prolog') : ui(`mission.${m.id}.title` as UiKey).replace(': ', ' · '));
+
+  const head = (from: Speaker | undefined) => {
+    const person = personOf(conv, from);
+    return (
+      <div className="msg-head" aria-hidden="true">
+        <Avatar avatar={PEOPLE[person].avatar} colorVar={`--c-p-${person}`} />
+        <span className={`msg-from from-${from ?? (conv === 'fake' ? 'fake' : person)}`} style={{ color: `var(--c-p-${person})` }}>
+          {nameOf(from)}
+        </span>
+      </div>
+    );
+  };
+  const meHead = (
+    <div className="msg-head me" aria-hidden="true">
+      <Avatar avatar={state.settings.avatar} initial={me} colorVar={`--c-me-${state.settings.color}`} />
+      <span className="msg-from from-me" style={{ color: `var(--c-me-${state.settings.color})` }}>
+        {me}
+      </span>
+    </div>
+  );
+
+  const renderMsg = (i: number) => {
+    const m = messages[i];
+    const chosen = state.chosen[m.id];
+    const fresh = !!flash && i >= flash.from && i < flash.to;
+    return (
+      <div key={m.id} className="msg-group">
+        <p className={`bubble them ${fresh ? 'attn' : ''}`} data-index={i}>
+          <span className="sr-only">
+            {fresh && `${ui('common.newBig')}: `}
+            {nameOf(m.from)}:{' '}
+          </span>
+          {t(m.textId)}
+        </p>
+        {m.link && (
+          <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
+            🔗 {t('link.open')}
+          </button>
+        )}
+        {m.choices && !chosen && !blocked && (
+          <div className="choices">
+            {m.choices.map((c) => (
+              <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
+                {t(`choice.${c}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen && (
+          <>
+            {meHead}
+            <p className="bubble me" style={{ borderColor: `var(--c-me-${state.settings.color})` }}>
+              <span className="sr-only">{me}: </span>
+              {t(`choice.${chosen}`)}
+            </p>
+          </>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="conv">
       <header className="conv-header">
-        <button className="link-btn" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-          {profile.name} <span className="muted">· {ui('chat.profile')} {profileOpen ? '▲' : '▼'}</span>
+        <button className="link-btn people-row" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
+          {people.map((p) => {
+            const person = personOf(conv, p === conv ? undefined : (p as Speaker));
+            return (
+              <span key={p} className="person">
+                <Avatar avatar={PEOPLE[person].avatar} colorVar={`--c-p-${person}`} />
+                {p === conv ? profile.name : nameOf(p as Speaker)}
+              </span>
+            );
+          })}
+          {people.length === 0 && profile.name}
+          <span className="muted"> · {ui('chat.profile')} {profileOpen ? '▲' : '▼'}</span>
         </button>
         {profileOpen && (
           <div className="profile-card">
-            <div>{profile.info}</div>
+            <div>
+              {profile.name}: {profile.info}
+            </div>
             {profile.code && (
-              <div>
-                {ui('chat.code')} <strong className="mono">{profile.code}</strong>
+              <div className="row">
+                <span>
+                  {ui('chat.code')} <strong className="mono">{profile.code}</strong>
+                </span>
+                <button className="btn small" onClick={() => (onLink ?? openBrowserPage)('neon-team')} aria-label={ui('chat.verifyAria', { name: profile.name })}>
+                  {ui('chat.verify')}
+                </button>
               </div>
             )}
-            {members.map((f) => (
-              <div key={f}>
-                {SPEAKERS[f].name} · {ui('chat.code')} <strong className="mono">{SPEAKERS[f].code}</strong>
-              </div>
-            ))}
+            {neonFigures
+              .filter((f) => f !== 'nyx' || conv !== 'nyx')
+              .map((f) => (
+                <div key={f} className="row">
+                  <span>
+                    {SPEAKERS[f].name} · {ui('chat.code')} <strong className="mono">{SPEAKERS[f].code}</strong>
+                  </span>
+                  <button className="btn small" onClick={() => (onLink ?? openBrowserPage)('neon-team')} aria-label={ui('chat.verifyAria', { name: SPEAKERS[f].name })}>
+                    {ui('chat.verify')}
+                  </button>
+                </div>
+              ))}
           </div>
         )}
       </header>
       <div className="conv-body" aria-live="polite" ref={bodyRef}>
-        {messages.slice(0, shown).map((m, i) => {
-          const chosen = state.chosen[m.id];
-          const fresh = !!flash && i >= flash.from && i < flash.to;
-          return (
-            <div key={m.id} className="msg-group">
-              {group && <p className={`msg-from from-${m.from ?? 'nyx'}`}>{senderName(m.from)}</p>}
-              <p className={`bubble them ${fresh ? 'attn' : ''}`} data-index={i}>
-                {fresh && <span className="sr-only">{ui('common.newBig')}: </span>}
-                {t(m.textId)}
-              </p>
-              {m.link && (
-                <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
-                  🔗 {t('link.open')}
-                </button>
-              )}
-              {m.choices && !chosen && !blocked && (
-                <div className="choices">
-                  {m.choices.map((c) => (
-                    <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
-                      {t(`choice.${c}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {chosen && <p className="bubble me">{t(`choice.${chosen}`)}</p>}
-            </div>
-          );
-        })}
+        {sections.map((sec) => (
+          <MissionGroup
+            key={sec.mission.id}
+            title={sectionTitle(sec.mission)}
+            count={sec.count}
+            defaultOpen={sec.mission.id === current.id || sec.openChoice || sec === sections.at(-1)}
+            className="chat-section"
+          >
+            {sec.items.map((it, k) =>
+              it.kind === 'time' ? (
+                <p key={`t${k}`} className="time-sep">
+                  {it.label}
+                </p>
+              ) : it.kind === 'head' ? (
+                <div key={`h${k}`}>{head(it.from)}</div>
+              ) : (
+                renderMsg(it.i)
+              ),
+            )}
+          </MissionGroup>
+        ))}
         {typing && (
           <p className="bubble them typing" role="status">
             <span className="sr-only">{ui('chat.typing', { name: senderName(messages[shown]?.from) })}</span>

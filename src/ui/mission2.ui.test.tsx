@@ -194,13 +194,16 @@ describe('5.6 Hack-Effekt im Terminal', () => {
 });
 
 describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
-  it('Name der Absender:in über jeder Nachricht, Raptor mit Prüfcode im Profil, kein eigener Kanal', async () => {
+  it('Name und Avatar über jeder Folge, jede Nachricht mit sr-Namen, Raptor mit Prüfcode in der Kopfzeile, kein eigener Kanal', async () => {
     const { user } = setup(<ChatApp />, withStyle(accepted(), { effects: false }));
     await screen.findByText(/Ich bin Raptor/, {}, { timeout: 3000 });
     const names = [...document.querySelectorAll('.msg-from')].map((e) => e.textContent);
     expect(names).toContain('Raptor');
     expect(names).toContain('Nyx');
-    expect(document.querySelectorAll('.msg-from').length).toBe(document.querySelectorAll('.bubble.them:not(.typing)').length);
+    // Jede Nachricht nennt die Absender:in für Screenreader (design.md D19), sichtbare Köpfe nur je Folge.
+    const bubbles = [...document.querySelectorAll('.bubble.them:not(.typing)')];
+    expect(bubbles.every((b) => /^(Neu: )?(Nyx|Raptor):/.test(b.querySelector('.sr-only')?.textContent ?? ''))).toBe(true);
+    expect(document.querySelector('.msg-from.from-raptor')!.closest('.msg-head')!.querySelector('svg.avatar')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: /Profil/ }));
     expect(screen.getByText(/Raptor · Prüfcode/)).toHaveTextContent('NX-4-MIO');
     expect(current!.messages.filter((m) => m.from === 'raptor').every((m) => m.conv === 'nyx')).toBe(true);

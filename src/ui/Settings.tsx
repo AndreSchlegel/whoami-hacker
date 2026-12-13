@@ -4,6 +4,7 @@ import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
 import { Modal } from './Modal';
 import { createPortal } from 'react-dom';
+import { PlayerLookFields } from './PlayerLookFields';
 import { useSlot } from './useSlot';
 import { ui } from '../logic/text';
 import { BACKGROUNDS, backgroundDef } from '../content/de/backgrounds';
@@ -183,6 +184,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
       <StyleFields value={state.settings.style} onChange={(style) => update({ style })} />
       <DisplayFields settings={state.settings} onChange={update} />
       <NotebookFields settings={state.settings} onChange={update} />
+      <PlayerLookFields value={{ avatar: state.settings.avatar, color: state.settings.color }} name={state.name ?? ''} onChange={update} />
       <fieldset>
         <legend>{ui('settings.save')}</legend>
         <ExportCodeBox />

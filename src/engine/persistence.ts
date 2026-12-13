@@ -3,6 +3,11 @@ import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
+import { PLAYER_AVATARS, PLAYER_COLORS } from '../content/de/people';
+import { DEFAULT_SETTINGS } from './initial';
+
+const PLAYER_AVATAR_IDS: readonly PlayerAvatarId[] = PLAYER_AVATARS.map((a) => a.id);
+const PLAYER_COLOR_IDS: readonly PlayerColorId[] = PLAYER_COLORS.map((c) => c.id);
 import { TEXTS, type TextKey } from '../content/de/texts';
 import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
@@ -14,7 +19,7 @@ import { HOSTS } from '../content/de/agpc';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -336,6 +341,8 @@ function migrateV9(raw: Raw): Raw {
   }
   // Pinnwand (design.md D18): Alle vorhandenen Karten gelten als gesehen, nach dem Laden ist nichts neu.
   const cluesSeen = Array.isArray(raw.clues) ? raw.clues.length : 0;
+  // Eigener Avatar und Farbe (D19): Standard, bis die Spieler:in wählt.
+  if (isRecord(rest.settings)) rest.settings = { ...rest.settings, avatar: DEFAULT_SETTINGS.avatar, color: DEFAULT_SETTINGS.color };
   return { ...rest, version: 10, readUpTo, readMails, sentReports, cluesSeen, mails: newMails, apps, newApps, flags: newFlags };
 }
 
@@ -407,6 +414,9 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
       effects: bool(st.effects, 'settings'),
       frame: bool(st.frame, 'settings'),
       background: oneOf(st.background, BACKGROUND_IDS, 'settings'),
+      // Darstellung (design.md D19): Unbekannte IDs werden durch den Standard ersetzt, nicht abgelehnt.
+      avatar: PLAYER_AVATAR_IDS.includes(st.avatar as PlayerAvatarId) ? (st.avatar as PlayerAvatarId) : DEFAULT_SETTINGS.avatar,
+      color: PLAYER_COLOR_IDS.includes(st.color as PlayerColorId) ? (st.color as PlayerColorId) : DEFAULT_SETTINGS.color,
     },
     name,
     rank: int(raw.rank, 'rank', -1, RANKS.length - 1),

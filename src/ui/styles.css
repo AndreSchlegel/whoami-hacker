@@ -658,3 +658,22 @@ a.btn { display: inline-block; text-decoration: none; }
 .mission-group[open] > summary::before { content: '▾'; }
 .mission-group-title { display: inline; margin: 0.3rem 0; font-size: 1em; }
 .mission-group > summary:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+
+/* Lesbarer Chat (chat-presentation, design.md D19): Köpfe je Folge, Avatare, Spielzeit, Abschnitte je Mission. */
+.avatar { width: 1.5rem; height: 1.5rem; flex: none; }
+.msg-head { display: flex; align-items: center; gap: 0.4rem; margin: 0.6rem 0 0.15rem; }
+.msg-head.me { justify-content: flex-end; }
+.msg-head .msg-from { margin: 0; font-weight: 700; }
+.time-sep { text-align: center; color: var(--c-muted); font-size: 0.85em; margin: 0.8rem 0 0.2rem; }
+.chat-section > summary { position: sticky; top: 0; background: var(--c-panel); z-index: 1; padding: 0.15rem 0; }
+.people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.people-row .person { display: inline-flex; align-items: center; gap: 0.25rem; }
+.profile-card .row { align-items: center; gap: 0.6rem; }
+
+/* Eigener Avatar und Farbe (game-settings). */
+.look-preview { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.look-options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.look-option { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
+.look-option.selected { border-color: var(--c-cyan); font-weight: 700; }
+.look-option:focus-within { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; }

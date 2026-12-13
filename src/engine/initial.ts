@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS: Settings = {
   effects: true,
   frame: true,
   background: 'raster',
+  avatar: 'initial',
+  color: 'minze',
 };
 
 /** Anfangszustand vor dem ersten Beat. Eigenes Modul, damit `logic/missionStart` ihn ohne Importzyklus nutzen kann. */

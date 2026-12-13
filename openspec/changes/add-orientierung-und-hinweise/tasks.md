@@ -101,12 +101,12 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 12. Lesbarer Chat (Spec chat-presentation, game-settings, missions/prolog, fake-desktop; design.md D19)
 
-- [ ] 12.1 `beatOfMessage(textId)` aus `BEATS`, doppelt genutzte `textId`s eindeutig machen. Prüfen: Inhaltstest „jede Nachrichten-`textId` liegt in genau einem Beat“, Unit-Test für Mission und Zeit einer Nachricht.
-- [ ] 12.2 Beat-Feld `time` für alle Beats mit Nachrichten nach D19. Prüfen: Inhaltstest „jeder Beat mit Nachricht hat `time`, Zeit steigt innerhalb einer Mission monoton“, Lesebudget-Tests unverändert grün.
-- [ ] 12.3 `people.ts` mit Avatar und Farbe je Figur (Fake = Nyx), Inline-SVG-Komponente `Avatar`, Farb-Tokens in `styles.css`. Prüfen: `theme.test.ts` mit Kontrast ≥ 4,5:1, ΔE ≥ 15 paarweise unter drei Farbfehlsichtigkeits-Simulationen, Abstand zu den Reizfarben; Test „keine externen Bild-URLs“.
-- [ ] 12.4 Chat-Verlauf: Gruppierung je Person, `sr-only`-Name je Blase, Zeit-Trennzeilen, Missionsabschnitte über die gemeinsame `MissionGroup`-Komponente (mit 11.3 zusammengeführt). Prüfen: UI-Tests „zwei Nyx-Nachrichten → ein Kopf, zwei sr-Namen“, „Trennzeile Tag/Uhrzeit bei Wechsel“, „Mission 3: frühere zu, M3 offen, Überschriften `h3`“, „offene Wahl nie zugeklappt“.
-- [ ] 12.5 Kopfzeile mit Avatar-Reihe, aufklappbar mit Prüfcodes und „Auf der Teamseite prüfen“. Prüfen: UI-Test „Kiwi prüfen öffnet neon-team“; bestehende Profil-Tests angepasst.
-- [ ] 12.6 Einstellungen `avatar` und `color` (IDs, Standard `initial` und Standardfarbe), `normalize`, Migration, Export. Auswahl als Radiogruppen in `NameForm` (vorausgewählt) und `Settings.tsx`. Texte in `ui.ts`. Prüfen: Tests „Pfeiltasten wählen Avatar“, „Einstellungen ändern Farbe sofort“, „Export/Import behält Wahl“, „unbekannte ID → Standard“, „Direkteinstieg ohne Wahl → Standard“.
+- [x] 12.1 `beatOfMessage(textId)` aus `BEATS`, doppelt genutzte `textId`s eindeutig machen. Prüfen: Inhaltstest „jede Nachrichten-`textId` liegt in genau einem Beat“, Unit-Test für Mission und Zeit einer Nachricht.
+- [x] 12.2 Beat-Feld `time` für alle Beats mit Nachrichten nach D19. Prüfen: Inhaltstest „jeder Beat mit Nachricht hat `time`, Zeit steigt innerhalb einer Mission monoton“, Lesebudget-Tests unverändert grün.
+- [x] 12.3 `people.ts` mit Avatar und Farbe je Figur (Fake = Nyx), Inline-SVG-Komponente `Avatar`, Farb-Tokens in `styles.css`. Prüfen: `theme.test.ts` mit Kontrast ≥ 4,5:1, ΔE ≥ 15 paarweise unter drei Farbfehlsichtigkeits-Simulationen, Abstand zu den Reizfarben; Test „keine externen Bild-URLs“.
+- [x] 12.4 Chat-Verlauf: Gruppierung je Person, `sr-only`-Name je Blase, Zeit-Trennzeilen, Missionsabschnitte über die gemeinsame `MissionGroup`-Komponente (mit 11.3 zusammengeführt). Prüfen: UI-Tests „zwei Nyx-Nachrichten → ein Kopf, zwei sr-Namen“, „Trennzeile Tag/Uhrzeit bei Wechsel“, „Mission 3: frühere zu, M3 offen, Überschriften `h3`“, „offene Wahl nie zugeklappt“.
+- [x] 12.5 Kopfzeile mit Avatar-Reihe, aufklappbar mit Prüfcodes und „Auf der Teamseite prüfen“. Prüfen: UI-Test „Kiwi prüfen öffnet neon-team“; bestehende Profil-Tests angepasst.
+- [x] 12.6 Einstellungen `avatar` und `color` (IDs, Standard `initial` und Standardfarbe), `normalize`, Migration, Export. Auswahl als Radiogruppen in `NameForm` (vorausgewählt) und `Settings.tsx`. Texte in `ui.ts`. Prüfen: Tests „Pfeiltasten wählen Avatar“, „Einstellungen ändern Farbe sofort“, „Export/Import behält Wahl“, „unbekannte ID → Standard“, „Direkteinstieg ohne Wahl → Standard“.
 
 ## 13. Integration und Abnahme
 
