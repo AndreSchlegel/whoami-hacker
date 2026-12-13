@@ -42,7 +42,7 @@ Der Desktop SHALL einen Chat mit Nyx enthalten, der Nachrichten der Reihe nach m
 ## ADDED Requirements
 
 ### Requirement: Aufbau der Taskleiste
-Die Taskleiste SHALL in einer Zeile von links nach rechts zeigen: Hackername mit Rang-Anzeige, Aufgabeneintrag, Knöpfe der offenen Fenster und rechts den Hilfe-Knopf. Rang-Anzeige, Aufgabeneintrag, Fensterknöpfe und Hilfe MUST dieselbe Höhe, dieselbe Eckenrundung und dieselbe Rahmenart haben und vollständig in der Leiste liegen, ohne Überstand nach oben oder unten.
+Die Taskleiste SHALL in einer Zeile von links nach rechts zeigen: Hackername mit Geräte-Kennung (Capability `device-context`) und Rang-Anzeige, Aufgabeneintrag, Knöpfe der offenen Fenster und rechts den Hilfe-Knopf. Rang-Anzeige, Aufgabeneintrag, Fensterknöpfe und Hilfe MUST dieselbe Höhe, dieselbe Eckenrundung und dieselbe Rahmenart haben und vollständig in der Leiste liegen, ohne Überstand nach oben oder unten.
 
 #### Scenario: Einheitliche Höhe
 - **WHEN** der automatische Test die Taskleiste mit offenem Mail-Fenster und aktivem Rätsel rendert

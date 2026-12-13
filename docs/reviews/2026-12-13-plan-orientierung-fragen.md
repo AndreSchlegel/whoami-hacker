@@ -80,3 +80,21 @@ Fest steht: Eingetippter Text wird nie gespeichert (nicht im Spielstand, nicht i
 
 - **(B) Der eigene Text bleibt sichtbar, bis man die Unterhaltung verlässt** (nur im Arbeitsspeicher, nie gespeichert). Fühlt sich wie ein echter Chat an. Nachteil: Eingetippte persönliche Daten stehen sichtbar im Verlauf, als hätte Nyx sie bekommen.
 - **(C) Keine eigene Blase, nur Nyx' Antwort.** Am sparsamsten, aber man sieht nicht, worauf Nyx antwortet, besonders bei mehreren Fragen hintereinander.
+
+## F6 Wie deutlich wird der fremde Rechner markiert?
+
+Bisher merkt man kaum, ob man auf dem eigenen NEON-Notebook oder per Fernwartung auf dem ag-pc bzw. kiste-pc arbeitet. Wie man sich verbindet (Anmeldung), plant ein eigener Change. Hier geht es nur um die Anzeige.
+
+**Empfehlung: (A).**
+
+- **(A) Kennung in der Taskleiste und markierte Fenster.** In der Taskleiste steht „💻 Dein Notebook“ bzw. „⇄ Verbunden mit ag-pc (Fernwartung)“. Fenster, die auf dem fremden Rechner arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor, Systemanzeige), bekommen eine eigene Akzentfarbe, einen doppelten Rahmen und im Titel „– auf ag-pc“. Auch der Rechnername im Prompt erscheint in dieser Farbe. Mail, Chat und Bericht bleiben unverändert. So sieht man genau, was fremd ist und was einem selbst gehört. Nachteil: eine Farbe mehr im Neon-Look.
+
+  ```
+  ╔═ Terminal – auf ag-pc ═══════╗   ┌─ Mail ─────────────────┐
+  ║ nova@ag-pc:~$ ls             ║   │ Frau Demir: Auftrag …  │
+  ╚══════════════════════════════╝   └────────────────────────┘
+  │ nova@neon · ⇄ Verbunden mit ag-pc (Fernwartung) · [Rang: Spark] │ [◎ M2 · …] │ [Terminal] [Mail] │ [💡 Hilfe] │
+  ```
+
+- **(B) Nur Kennung in der Taskleiste und farbiger Prompt.** Ruhiger, aber Dateien, Netzwerkkarte und Kryptolabor sehen weiter aus wie eigene Apps. Damit bleibt das Problem in den Fenstern bestehen.
+- **(C) Der ganze Bildschirm bekommt bei Verbindung einen farbigen Rand** (wie bei Fernwartungsprogrammen). Sehr deutlich, aber dann wirken auch Mail und Chat „fremd“, obwohl sie auf dem eigenen Notebook laufen.

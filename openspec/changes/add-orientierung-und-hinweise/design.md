@@ -154,6 +154,7 @@ Desktop und Smartphone setzen `attn` nur noch auf dieses Ziel. Das Leuchten inne
 | „Neu“ (Text-Badge) | noch nie geöffnet | App-Symbol, Handbuch-Symbol, Bericht bei neuem Formular, Unterhaltung im Chat-Menü | erstes Öffnen |
 | Zahl (`count`) | so viele ungelesene Nachrichten | Chat, Mail, Nachrichten und NEON am Smartphone | Lesen |
 | Erfolgs-Effekt (`glow3`) | Hack gelungen | Hack-Meldung in Terminal und Kryptolabor | nach drei Pulsen |
+| Geräte-Akzent (`remote`) | Hier arbeitest du auf einem fremden Rechner | Geräte-Kennung in der Taskleiste, Fenster der Fern-Apps, Rechnername im Prompt | Verbindung endet; leuchtet und pulsiert nie |
 
 Das „✉“ entfällt. Das „neu“ im Chat-Menü an einer Unterhaltung wird zur Zahl, damit dieselbe Information nicht in zwei Formen auftaucht.
 
@@ -265,6 +266,31 @@ Ein Inhaltstest prüft alle `ask.*`-Texte:
 
 Das Didaktik- und Jugendschutz-Review prüft die Texte vor dem Merge.
 
+### D16 Eigenes vs. fremdes Gerät (Empfehlung F6)
+
+**Schnittstelle zum Change `add-anmeldung-fremde-geraete`:** Die UI fragt den Spielstand nie direkt ab, sondern nur über einen Selektor in `src/logic/device.ts`:
+
+```ts
+type Device = { kind: 'own' } | { kind: 'remote'; host: HostId };
+function currentDevice(state: GameState): Device; // heute: state.remote ? remote(host) : own
+const REMOTE_APPS: readonly AppId[] = ['terminal', 'dateien', 'netzkarte', 'kryptolabor'];
+```
+
+- Heute leitet sich `currentDevice` allein aus `state.remote` ab. `state.net` und `state.crypto` hängen am Rechner in `state.remote` und brauchen keine eigene Prüfung.
+- Der Anmelde-Change darf ändern, *wann* `state.remote` gesetzt oder geleert wird (Login, Abmelden am Missionsende), und darf `Device` um Zwischenzustände erweitern, etwa `{ kind: 'connecting', host }`. Solange es `own` und `remote` gibt, bleibt die Anzeige korrekt. Für neue Zustände ergänzt er Text und Darstellung in `ui.ts`.
+- Bekannte Eigenheit heute: Es gibt keinen Effekt zum Trennen, also bleibt `state.remote` nach dem Ende von Mission 2 auf `ag-pc`, bis Mission 3 `kiste-pc` verbindet. Die Anzeige zeigt das ehrlich an. Ob die Verbindung am Missionsende endet, entscheidet der Anmelde-Change.
+- Kein neues Speicherfeld und keine Auswirkung auf Spielstand v10.
+
+**Darstellung:**
+- **Taskleiste:** eine Geräte-Kennung direkt hinter dem Namen, also „nova@neon · 💻 Dein Notebook“ bzw. „⇄ Verbunden mit ag-pc (Fernwartung)“, gekürzt auf „⇄ ag-pc“. Sie ist reine Anzeige, kein Knopf. Gekürzt wird nach dem Aufgabentext (D10).
+- **Fenster der `REMOTE_APPS` bei Verbindung:** Die Klasse `.window.remote` setzt Titelleiste und Rahmen in `--c-remote`, den Rahmen doppelt statt einfach, und hängt an den Titel „– auf ag-pc“ (auch im zugänglichen Namen). Die Systemanzeige bekommt denselben Akzent.
+- **Terminal:** Der Rechnername im Prompt steht in `--c-remote`. Die Zeile „Verbunden mit …“ beim Wechsel gibt es schon.
+- **Farbe:** neues Token `--c-remote`, zum Beispiel ein Bernstein- bzw. Orangeton, deutlich verschieden von `--c-attn`, `--c-warn` und `--c-danger`. Den genauen Wert legt UX fest, `theme.test.ts` prüft Kontrast und Abstand zu den anderen Akzenten.
+- **Ansage:** Bei jedem Wechsel von `currentDevice` sagt der `Announcer` einmal „Verbunden mit … (Fernwartung)“ bzw. „Zurück auf deinem Notebook“ an, nicht beim Laden.
+- **Hinweissystem:** Der Geräte-Akzent ist ein Zustand und keine Aufforderung. Deshalb leuchtet er nie und zählt nicht für die Vorrang-Regel (D4). In D5 ist er als eigene Zeile eingetragen.
+- *Warum nicht der ganze Desktop eingefärbt:* Mail, Chat und Bericht laufen weiter auf dem eigenen Notebook. Gerade der Unterschied „Terminal ist fremd, Mail ist meins“ soll sichtbar sein.
+- *Warum das Kryptolabor als Fern-App:* Es arbeitet auf der Übergabe des kiste-pc, nicht auf eigenen Dateien.
+
 ## Risks / Trade-offs
 
 - [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
@@ -287,16 +313,17 @@ Das Didaktik- und Jugendschutz-Review prüft die Texte vor dem Merge.
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
-Die Gruppen 7 und 8 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx) folgen nach Gruppe 1 und vor dem Browser-Check.
+Die Gruppen 7, 8 und 9 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige) folgen nach Gruppe 1 und vor dem Browser-Check.
 
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
 ## Open Questions
 
-Die fünf Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Die sechs Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
 
 - **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
 - **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
 - **F4 (wann ist eine Nachricht gelesen):** (B) „beim Öffnen“ vereinfacht D13 auf `readConv` beim Öffnen und bei Ankunft im offenen Fenster; die Spec „Gelesen-Zustand von Chat-Nachrichten“ ändert sich. (C) „beim Schließen“ kehrt zur heutigen Logik zurück und behebt Befund 6 nicht.
 - **F5 (eigener Text im Verlauf):** (B) zeigt den eigenen Text bis zum Verlassen der Unterhaltung, nur im React-Zustand. Die Spec „Freitext wird nicht gespeichert“ verliert den Platzhalter, die Tests bleiben. (C) zeigt gar keine eigene Blase, nur Nyx' Antwort.
+- **F6 (wie deutlich ist der fremde Rechner markiert):** (B) streicht „Fenster auf dem fremden Rechner erkennbar“ aus `device-context` und die Task 9.3. (C) ersetzt die Fenster-Markierung durch einen farbigen Rand um das ganze Display.
 - **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.

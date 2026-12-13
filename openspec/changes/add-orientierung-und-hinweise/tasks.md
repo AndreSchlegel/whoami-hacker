@@ -1,6 +1,6 @@
 # Tasks
 
-Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7.
+Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7, Gruppe 9 die Gruppe 6. Gruppe 10 (Abnahme) kommt zuletzt.
 
 ## 1. Lesestand und Spielstand v10 (design.md D6)
 
@@ -52,7 +52,7 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 6.2 `HintPanel` rendert den Knopf per Portal in `.taskbar-help` bzw. `.phone-bar`, mit Rückfall auf die feste Position ohne Platz. Panel und Angebote öffnen sich über dem Knopf. Escape und die Fokus-Rückgabe bleiben. Prüfen: bestehende Hilfe-Tests grün, neuer Test „Knopf liegt in der Taskleiste“ und „Szenenwechsel Smartphone → Desktop behält die Hilfe“.
 - [ ] 6.3 Das Hilfe-Panel nennt oben die aktuelle Aufgabe, auch an den Grenzen. Prüfen: UI-Test „Port-Rätsel → Aufgabe steht über den Hinweisstufen“.
 - [ ] 6.4 CSS: gemeinsame Klasse `.taskbar-item` (Höhe, Rahmen, Rundung, Schrift) für Rang, Aufgabe, Fenster und Hilfe; Hilfe mit Rahmen und Text in `--c-warn`, ohne gefüllte Fläche. `padding-right: 9rem` entfernen, Taskleiste `nowrap`, Aufgabentext mit Ellipse. Prüfen: `theme.test.ts` prüft gleiche `min-height` und Rundung der vier Klassen; Kontrast von `--c-warn` auf `--c-panel` ≥ 4,5:1.
-- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 9.2.
+- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 10.2.
 
 ## 7. Gelesen-Zustand im Chat (Spec attention-highlight „Gelesen-Zustand …“, „Im Chat leuchtet nur wirklich Neues“; design.md D13)
 
@@ -69,11 +69,20 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 8.4 Datenschutz-Tests: „Zebra123Test“ senden, dann Spielstand (serialisiert), Export-Code und alle `localStorage`-Schlüssel durchsuchen → nicht enthalten. Spielstand vor/nach zehn Fragen gleich (ohne Zeitstempel). `grep dangerouslySetInnerHTML src` leer, `<b>` wird als Text gezeigt. Prüfen: Tests grün.
 - [ ] 8.5 Stand-Antwort nutzt `currentTask` und verrät nicht mehr als die Aufgabe. Prüfen: Test über alle Beats in allen Stilen: Antwort enthält den Aufgabentext und kein Wort der Spoiler-Liste, im Stil user den Verweis auf „Hilfe“.
 
-## 9. Integration und Abnahme
+## 9. Eigenes vs. fremdes Gerät (Spec device-context, terminal; design.md D16)
 
-- [ ] 9.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
-- [ ] 9.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
-- [ ] 9.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
+- [ ] 9.1 `src/logic/device.ts` mit `currentDevice(state)` und `REMOTE_APPS`. Die UI liest den Verbindungszustand nur noch darüber. Prüfen: Unit-Tests „ohne remote → own“, „ag-pc → remote“. `grep -rn "state.remote" src/ui` findet nur noch Apps, die Rechnerdaten brauchen (Dateien, Terminal, Systemanzeige), nicht die Anzeige-Logik.
+- [ ] 9.2 Geräte-Kennung in der Taskleiste (Text, Symbol, Kürzung nach dem Aufgabentext) mit Texten in `ui.ts`. Prüfen: UI-Tests M1 „Dein Notebook“, M2 „Verbunden mit ag-pc (Fernwartung)“, gekürzt bei 1024 × 768 „Sehr groß“ auf „ag-pc“, nie leer.
+- [ ] 9.3 `.window.remote` für `REMOTE_APPS` bei Verbindung: Akzent an Titelleiste und doppelter Rahmen, Titel und zugänglicher Name „– auf <Rechner>“. Die Systemanzeige bekommt denselben Akzent. Prüfen: UI-Test „Terminal und Mail in M3: nur Terminal hat `remote` und den Zusatz“, „Terminal in M1 ohne `remote`“.
+- [ ] 9.4 Token `--c-remote` festlegen (UX) und den Rechnernamen im Prompt darin einfärben. Prüfen: `theme.test.ts` mit Kontrast ≥ 3:1 als Rahmen und ≥ 4,5:1 als Text gegen Taskleiste, Titelleiste, Terminal und alle Hintergründe, Farbabstand zu `--c-attn`, `--c-warn` und `--c-danger`, keine Animation an `.remote`.
+- [ ] 9.5 Ansage beim Wechsel von `currentDevice` über den `Announcer`, nicht beim Laden. Prüfen: UI-Test „Auftrag M3 annehmen → einmal ‚Verbunden mit kiste-pc (Fernwartung)‘“, „Neuladen → keine Ansage, Anzeige stimmt“.
+- [ ] 9.6 Kurze Notiz zur Schnittstelle (`currentDevice`, `REMOTE_APPS`, Erweiterung um Zwischenzustände) als Kommentar in `device.ts` und Hinweis an die Session von `add-anmeldung-fremde-geraete` über den Orchestrator. Prüfen: Kommentar vorhanden.
+
+## 10. Integration und Abnahme
+
+- [ ] 10.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [ ] 10.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
+- [ ] 10.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
 
 ## Workflow follow-up
 

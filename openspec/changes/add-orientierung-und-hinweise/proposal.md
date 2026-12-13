@@ -15,6 +15,7 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 - **Hilfe-Knopf in der Taskleiste (geändert):** Auf dem Desktop sitzt „Hilfe“ als Element der Taskleiste, in derselben Form, Höhe und Art wie die Rang-Anzeige und ohne Überstand. Das Hilfe-Panel nennt oben die aktuelle Aufgabe.
 - **Gelesen-Zustand im Chat (geändert):** Eine Nachricht gilt als gelesen, sobald sie im sichtbaren Bereich des vorderen Chat-Fensters stand. Nur dieser Übergang lässt eine Nachricht kurz leuchten, danach verschwindet der Rahmen. Zahl, Leuchten und „neu“ folgen demselben gespeicherten Zustand. Die Laufzeit-Marke `useSeen` entfällt.
 - **Fragen an Nyx (neu):** Im Chat mit Nyx gibt es ein Eingabefeld. Nyx antwortet mit festen Texten aus dem Inhalt zu Stand und nächstem Schritt, je nach Stil ausführlicher oder knapper, und verweist für Tipps auf die Hilfe. Es gibt kein Sprachmodell und kein Netz, und die Eingabe wirkt nicht auf das Spiel. Eingetippter Text wird nie gespeichert, im Verlauf steht nur ein Platzhalter. Ein Hinweis am Feld warnt vor persönlichen Daten. Sieht eine Eingabe danach aus, antwortet Nyx freundlich mit dem Kodex. Nyx fragt nie nach persönlichen Daten.
+- **Eigenes vs. fremdes Gerät (neu):** Die Taskleiste zeigt „Dein Notebook“ bzw. „Verbunden mit ag-pc (Fernwartung)“. Fenster, die auf dem fremden Rechner arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor, Systemanzeige), tragen eine eigene Akzentfarbe mit doppeltem Rahmen und „auf <Rechner>“ im Titel. Der Rechnername im Prompt steht in derselben Farbe. Den Ablauf des Verbindens ändert dieser Change nicht, dafür gibt es den eigenen Change `add-anmeldung-fremde-geraete`.
 - **Spielstand v10 (geändert):** Gelesene Nachrichten je Unterhaltung und gelesene Mails werden gespeichert, mit Migration von v9 und einer Fixture.
 
 ## Capabilities
@@ -22,6 +23,7 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 ### New Capabilities
 
 - `task-display`: Anzeige von aktiver Mission und aktueller Aufgabe je Beat und Stil, auf Desktop und Smartphone, ohne Spoiler und ohne Druck.
+- `device-context`: Anzeige, ob auf dem eigenen Notebook oder einem fremden Rechner gearbeitet wird, abgeleitet allein aus dem Verbindungszustand.
 - `chat-free-text`: eigene Fragen an Nyx mit festen Antworten aus dem Inhalt, ohne Speicherung des Freitexts, mit Schutz vor dem Teilen persönlicher Daten.
 
 ### Modified Capabilities
@@ -29,11 +31,12 @@ Im eigenen Test ist die Spieler:in in Mission 2 an der Grenze stecken geblieben.
 - `attention-highlight`: Gelesen-Zustand von Chat-Nachrichten und Leuchten nur für wirklich Neues, ein leuchtendes Ziel nach festem Vorrang, Bedeutung jedes Reizes, Zahl ungelesener Nachrichten, Verhalten nach dem Neuladen, Tipps an jeder Wahl im Chat, Erfolgs-Effekt höchstens drei Pulse.
 - `fake-desktop`: NEON-Chat mit Eingabefeld neben den Auswahlknöpfen; neue Apps leuchten nur noch nach der Vorrang-Regel; Taskleiste mit Aufgabenanzeige und Hilfe; „Neu“ für Bericht und Handbuch bei neuem Inhalt; Zähler an Chat und Mail.
 - `hint-system`: Hilfe-Knopf als Element der Taskleiste; das Hilfe-Panel nennt die aktuelle Aufgabe; Hilfe an allen Grenzen nennt den Chat.
+- `terminal`: Rechnername im Prompt in der Akzentfarbe für fremde Rechner.
 - `save-system`: Spielstand v10 speichert den Lesestand von Chat und Mail, mit Migration von v9.
 
 ## Impact
 
-- **Code:** `src/ui/Desktop.tsx` (Taskleiste, Vorrang-Regel, Zähler), `src/ui/Phone.tsx` (Aufgabenleiste, Zähler, Vorrang), `src/ui/Feedback.tsx` (`TIP_TARGET`, Tipp-Ende beim Lesen des Chats), `src/ui/HintPanel.tsx` (Knopf in der Taskleiste, Aufgabe im Panel, „Chat öffnen“), neue Komponente für die Aufgabenanzeige, `src/ui/apps/{Chat,Mail,Terminal}.tsx` (Gelesen-Zustand per Sichtbarkeit, Eingabefeld), `src/ui/useSeen.tsx` (entfällt), neue reine Logik `src/logic/ask.ts` (Schlüsselwörter, Erkennung persönlicher Daten), `src/ui/styles.css`.
+- **Code:** `src/ui/Desktop.tsx` (Taskleiste, Vorrang-Regel, Zähler), `src/ui/Phone.tsx` (Aufgabenleiste, Zähler, Vorrang), `src/ui/Feedback.tsx` (`TIP_TARGET`, Tipp-Ende beim Lesen des Chats), `src/ui/HintPanel.tsx` (Knopf in der Taskleiste, Aufgabe im Panel, „Chat öffnen“), neue Komponente für die Aufgabenanzeige, `src/ui/apps/{Chat,Mail,Terminal}.tsx` (Gelesen-Zustand per Sichtbarkeit, Eingabefeld), `src/ui/useSeen.tsx` (entfällt), neue reine Logik `src/logic/ask.ts` und `src/logic/device.ts`, `src/ui/SystemMonitor.tsx` (Schlüsselwörter, Erkennung persönlicher Daten), `src/ui/styles.css`.
 - **Engine:** `src/engine/types.ts` (Beat-Felder `task` und `focus`, Lesestand, `SAVE_VERSION` 10), `reducer.ts` (Lesestand, „Neu“ für Bericht und Handbuch), `persistence.ts` (Migration v9 → v10), neue Fixture `saveV9.ts`.
 - **Inhalte:** `src/content/de/story.ts` (Aufgabe und Fokus-App je Beat, neue Tipps), `texts.ts` (Aufgabentexte, neue Tipps, geänderte `hint.grenze*`), `ui.ts` (Beschriftungen der Taskleiste, Zähler, Ansagen, Eingabefeld); neue Datei `src/content/de/ask.ts` (Antworten von Nyx und Schlüsselwörter).
 - **Tests:** neue Tests für die Aufgabenanzeige, die Vorrang-Regel, Zähler und Migration; angepasste Tests, die bisher „jede neue App leuchtet“ oder das „✉“ prüfen.
