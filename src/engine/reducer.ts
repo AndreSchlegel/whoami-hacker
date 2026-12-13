@@ -16,7 +16,7 @@ import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
 import { accessById } from '../content/de/zugaenge';
-import { activeAccessFor } from '../logic/login';
+import { activeAccessFor, activeHost } from '../logic/login';
 import { CRYPTO_EVENTS, isCryptoFailEvent, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
@@ -132,6 +132,24 @@ function loginInsert(s: GameState, accessId: string, beats: Beat[], now: number)
   );
   next = addFlag(next, LOGIN_LEARNED_FLAG);
   return emit(next, LOGIN_EVENTS.ok(host.id), beats, now);
+}
+
+/**
+ * Zustimmung für einen Pfad (Review Anmeldung M1): Gilt für das Gerät des laufenden Auftrags, auch wenn gerade niemand
+ * angemeldet ist. Ohne Sitzung landet sie im Gerätestand und kommt mit der nächsten Anmeldung zurück.
+ */
+function grant(s: GameState, path: string): GameState {
+  if (path.length > LIMITS.string) return s;
+  const add = (r: RemoteState): RemoteState | null => (r.granted.includes(path) || r.granted.length >= LIMITS.items ? null : { ...r, granted: [...r.granted, path] });
+  if (s.remote) {
+    const r = add(s.remote);
+    return r ? { ...s, remote: r } : s;
+  }
+  const host = activeHost(s.access);
+  if (!host) return s;
+  const saved = s.devices.find((d) => d.host === host) ?? { host, cwd: HOSTS[host].home, killed: [], granted: [] };
+  const r = add(saved);
+  return r ? { ...s, devices: [...s.devices.filter((d) => d.host !== host), r] } : s;
 }
 
 /** Zugang teilen (design.md D4): idempotent; ein zweiter aktiver Zugang für dasselbe Gerät wird abgelehnt. */
@@ -273,8 +291,7 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
     case 'revokeAccess':
       return revokeAccess(s, e.id);
     case 'grant':
-      if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
-      return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
+      return grant(s, e.path);
     case 'report': {
       // Das Formular liegt in der Mail-App (design.md D17): Ein neues Formular macht die Mail-App wieder „Neu“.
       const next = addFlag(s, `report.def:${e.id}`);

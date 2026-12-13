@@ -3,7 +3,9 @@ import { BEATS } from './de/story';
 import { createReducer, conditionsMet, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
 import type { Beat, GameState, Style } from '../engine/types';
 import { afterHack } from '../test/states';
-import { beatId, directM2, M2_STEPS, m2Reducer, term } from '../test/m2';
+import { beatId, chooseOpen, directM2, M2_STEPS, m2Reducer, term } from '../test/m2';
+import { AGPC_PATHS } from './de/agpc';
+import { restoreState, serialize } from '../engine/persistence';
 import { beat3, directM3, M3_STEPS, playM3, term3 } from '../test/m3';
 import { beat4, directM4, M4_STEPS, term4 } from '../test/m4';
 import { HINT_CHIPS } from './de/texts';
@@ -159,5 +161,55 @@ describe('8.5 Anmelde-Rückmeldungen zählen nie als Fehlversuch', () => {
     expect(s.puzzle?.styleSuggested ?? false).toBe(false);
     expect(s.overlay).toBeNull();
     expect(beatId(s)).toBe('m2-anmelden');
+  });
+});
+
+describe('Review M1: trennen mitten im Beat verliert keine Zustimmung', () => {
+  const toGrenze = () => M2_STEPS.hidden(M2_STEPS.findFile(M2_STEPS.accept(directM2())));
+
+  it.each([false, true])('abgemeldet „Lena fragen“, wieder anmelden, logins.txt lesbar (Neuladen dazwischen: %s)', (reload) => {
+    let s = M2_STEPS.logout(toGrenze());
+    expect(beatId(s)).toBe('m2-grenze');
+    expect(s.remote).toBeNull();
+    s = chooseOpen(s, 'grenze-fragen');
+    expect(s.devices.find((d) => d.host === 'ag-pc')?.granted).toEqual([AGPC_PATHS.kopie]);
+    if (reload) s = restoreState(serialize(s), T);
+    s = M2_STEPS.login(s);
+    expect(s.remote?.granted).toEqual([AGPC_PATHS.kopie]);
+    s = term(s, `cat ${AGPC_PATHS.logins}`);
+    expect(beatId(s)).toBe('m2-prozess');
+    expect(fails(s)).toBe(0);
+  });
+
+  it('jeder Schritt von Mission 2 bleibt nach trennen und erneutem Anmelden lösbar', () => {
+    const relog = (s: GameState) => M2_STEPS.login(M2_STEPS.logout(s));
+    let s = relog(M2_STEPS.accept(directM2()));
+    s = relog(M2_STEPS.findFile(s));
+    s = relog(M2_STEPS.hidden(s));
+    s = relog(M2_STEPS.grenze(s, 'a+b'));
+    s = relog(M2_STEPS.process(s));
+    s = M2_STEPS.logout(M2_STEPS.check(M2_STEPS.report(s)));
+    expect(beatId(s)).toBe('m2-glow');
+  });
+
+  it('Mission 3 und 4: trennen und erneut anmelden in jedem Schritt', () => {
+    const relog3 = (s: GameState) => M3_STEPS.login(M3_STEPS.logout(s));
+    let s = relog3(M3_STEPS.accept(directM3()));
+    s = relog3(M3_STEPS.where(s));
+    s = relog3(M3_STEPS.ports(s));
+    s = relog3(M3_STEPS.grenze(s, 'a+b'));
+    s = relog3(M3_STEPS.dns(s));
+    s = M3_STEPS.logout(M3_STEPS.check(M3_STEPS.report(s)));
+    expect(beat3(s)).toBe('m3-flare');
+    const relog4 = (x: GameState) => M4_STEPS.login(M4_STEPS.logout(x));
+    let m = relog4(M4_STEPS.accept(directM4()));
+    m = relog4(M4_STEPS.notiz(m));
+    m = relog4(M4_STEPS.hash(m));
+    m = relog4(M4_STEPS.phishing(m));
+    m = relog4(M4_STEPS.grenze(m, 'a+b'));
+    m = relog4(M4_STEPS.key(m));
+    m = relog4(M4_STEPS.decrypt(m));
+    m = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(m)));
+    expect(beat4(m)).toBe('m4-neon');
   });
 });
