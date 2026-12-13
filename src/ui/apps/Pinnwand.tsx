@@ -97,7 +97,8 @@ export function PinnwandApp() {
             level={4}
           >
             {items.length === 0 ? (
-              <p className="muted">{ui('pinn.groupEmpty')}</p>
+              // Ohne jede Karte steht der allgemeine Hinweis schon oben; nicht doppelt (Browser-Abnahme B3).
+              state.clues.length > 0 && <p className="muted">{ui('pinn.groupEmpty')}</p>
             ) : (
               <ul className="cards">
                 {items.map(({ id, index, c }) => {
