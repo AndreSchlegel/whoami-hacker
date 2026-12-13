@@ -167,7 +167,6 @@ describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
     'src/ui/Feedback.tsx': ['💡'], // Marke vor Tipp-Texten, keine App
     'src/content/de/ui.ts': ['💡'], // check.tipYes/tipNo: Tipp im Selbstcheck, keine App
     'src/ui/apps/mail/ReportCompose.tsx': ['💬'], // Rückmeldung von Nyx im Bericht, keine App
-    'src/ui/apps/pages.tsx': ['◆'], // NEON-Website-Logo (Entscheidung in Review S6)
   };
   const files = (dir: string): string[] =>
     (readdirSync(dir, { withFileTypes: true }) as Array<{ name: string; isDirectory: () => boolean }>).flatMap((e) =>
@@ -183,6 +182,11 @@ describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
       expect(hits, f).toEqual([]);
       expect(src, f).not.toMatch(/\bicon: '/);
     }
+  });
+
+  it('NEON-Website-Logo zeigt das Raute-Symbol der App NEON (Review S6)', () => {
+    const src: string = readFileSync('src/ui/apps/pages.tsx', 'utf8');
+    expect(src.match(/<AppIcon app="neon" plain \/> NEON/g)).toHaveLength(2);
   });
 
   it('jede Ausnahme wird noch gebraucht (Liste veraltet nicht)', () => {

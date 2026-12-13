@@ -147,7 +147,12 @@ Der Orientierungs-Change legt die Schnittstelle fest: `AppIcon({ app: AppId })` 
 ### D6a Übrige Zeichen nach der Suche (Task 3.6)
 
 - **Durch Symbole ersetzt:** Verweis-Marke 📖 im Spieltext und der Lexikon-Knopf in Kryptolabor/Netzwerkkarte zeigen das Lexikon-Symbol (im Text als `plain`: Textfarbe, ohne Schein; der Knopf mit Gruppenfarbe). Die Marke 📌 an gesammelten Hinweisen zeigt das Pinnwand-Symbol (`plain`).
-- **Bewusst Text geblieben**, weil sie für keine App stehen: „💡“ vor Tipp-Texten (`Feedback.tsx`, `check.tip*` in `ui.ts`), 💻 in Nyx' Nachricht `nyx.laptop` (Story-Text), 📶 🔋 in der Smartphone-Statuszeile, ⚙ (Einstellungen), ◎/▾/▴ (Aufgabe), ✕, ✔, ✦, ⚠ und „…“ beim Verbinden.
+- **NEON-Website-Logo** (`pages.tsx`, Startseite und Team-Seite): zeigt das Raute-Symbol der App NEON (`plain`) statt „◆“, weil es für NEON steht und je nach System anders aussah (Review S6).
+- **Bewusst Text geblieben**, weil sie für keine App stehen (Inhalts- oder Bedienzeichen):
+  - „💡“ vor Tipp-Texten (`Feedback.tsx`, `check.tipYes`/`check.tipNo` in `ui.ts`), „💬“ vor der Rückmeldung von Nyx im Bericht (`mail/ReportCompose.tsx`), 💻 in Nyx' Nachricht `nyx.laptop` (Story-Text).
+  - Inhaltszeichen in den Apps: „▣ Die Kiste“ (Logo der fiktiven Website, keine App), 🔗 (Link im Chat), 📎 und 🔒 (Anhang, verschlüsselte Mail), 📄/📁/🔒 in der Dateien-App, 🔒 in Netzwerkkarte und Browser-Adresszeile.
+  - Bedienzeichen: 📶 🔋 (Smartphone-Statuszeile), ⚙ (Einstellungen), ◎/▾/▴ (Aufgabe), ✕, ✔, ✦ (Rang-Overlay), ⚠ und „…“ beim Verbinden.
+  - Der Test `neon.ui.test.tsx` „3.6“ scannt `src/ui/**/*.tsx` und `ui.ts` auf frühere App-Zeichen und führt die Ausnahmen als Liste.
 
 ### D7 Notebook-Rahmen mit Außenabstand (Empfehlung Frage N4)
 
