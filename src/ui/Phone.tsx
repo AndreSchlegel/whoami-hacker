@@ -4,6 +4,7 @@ import { useGame } from '../engine/GameContext';
 import { unreadConvs, unreadCount } from '../engine/selectors';
 import { Count, unreadLabel } from './Count';
 import { phoneGlowTarget } from '../logic/orientation';
+import { TaskButton } from './TaskButton';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView } from './apps/Chat';
 import { PROFILES } from '../content/de/world';
@@ -143,6 +144,11 @@ export function Phone() {
           </button>
         </nav>
       </section>
+      {/* Leiste außerhalb des Smartphone-Bildschirms (task-display „Aufgabe im Prolog“): Aufgabe und Platz für die Hilfe. */}
+      <div className="phone-bar" role="group" aria-label={ui('task.bar')}>
+        <TaskButton />
+        <span className="phone-bar-help" />
+      </div>
     </div>
   );
 }

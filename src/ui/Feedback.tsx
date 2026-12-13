@@ -5,6 +5,7 @@ import { ui } from '../logic/text';
 import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
 import { TIP_SELECTORS, tipTarget } from '../content/de/tips';
+import { currentTask, taskText } from '../logic/orientation';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -37,6 +38,23 @@ function Announcer() {
   const { state } = useGame();
   const previous = useRef(state.newApps);
   const [text, setText] = useState('');
+  const [taskNote, setTaskNote] = useState('');
+  // Neue Aufgabe (design.md D12): nicht beim ersten Rendern bzw. nach dem Laden, und erst, wenn kein Overlay offen ist.
+  // Verglichen wird der Schlüssel, nicht der Text: Ein Stilwechsel ist keine neue Aufgabe.
+  const task = currentTask(state);
+  const taskId = `${task.kind}:${task.key}`;
+  const lastTask = useRef(taskId);
+  const taskLine = taskText(state);
+  useEffect(() => {
+    if (taskId === lastTask.current || state.overlay) return;
+    lastTask.current = taskId;
+    setTaskNote(ui('task.announce', { task: taskLine }));
+  }, [taskId, taskLine, state.overlay]);
+  useEffect(() => {
+    if (!taskNote) return;
+    const id = setTimeout(() => setTaskNote(''), 5000);
+    return () => clearTimeout(id);
+  }, [taskNote]);
 
   useEffect(() => {
     const added = state.newApps.filter((a) => !previous.current.includes(a));
@@ -50,7 +68,8 @@ function Announcer() {
     return () => clearTimeout(id);
   }, [text]);
 
-  return text ? <span className="sr-only announce">{text}</span> : null;
+  const line = [text, taskNote].filter(Boolean).join(' ');
+  return line ? <span className="sr-only announce">{line}</span> : null;
 }
 
 

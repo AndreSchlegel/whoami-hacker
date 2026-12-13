@@ -4,6 +4,7 @@ import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
+import { TaskButton } from './TaskButton';
 import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
@@ -212,6 +213,7 @@ export function Desktop() {
             {ui('desktop.rank')} <strong>{rankName}</strong>
           </button>
         </span>
+        <TaskButton />
         <nav className="taskbar-windows" aria-label={ui('desktop.windows')}>
           {wins.map((w) => (
             <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>

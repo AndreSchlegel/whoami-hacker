@@ -15,6 +15,8 @@ import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
 import { playAll, beatOf } from '../test/story';
 import { saveLocal } from '../engine/persistence';
 import { App } from './App';
+import { Feedback } from './Feedback';
+import { Overlays } from './Overlays';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
@@ -254,5 +256,106 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
     expect(screen.getByRole('dialog', { name: 'Tipps' })).toHaveTextContent(
       'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',
     );
+  });
+});
+
+describe('5 Aufgabenanzeige (task-display)', () => {
+  const ALL = playAll();
+  const at = (id: string) => ALL.find((x) => beatOf(x) === id)!;
+  const taskBtn = () => screen.getByRole('button', { name: /^Aufgabe:/ });
+
+  it('5.4 Taskleiste zeigt „M2“ und die Wahl im NEON-Chat; Enter klappt auf, Escape zu, Fokus zurück', async () => {
+    const { user } = setup(<Desktop />, { ...at('m2-grenze'), tip: null });
+    const btn = taskBtn();
+    expect(btn).toHaveTextContent('M2');
+    expect(btn).toHaveAccessibleName('Aufgabe: Mission 2: Unter der Oberfläche · Antworte im NEON-Chat: Was passiert mit Lenas Ordner?');
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    btn.focus();
+    await user.keyboard('{Enter}');
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+    const pop = screen.getByRole('region', { name: 'Aufgabe' });
+    expect(pop).toHaveTextContent('Mission 2: Unter der Oberfläche');
+    expect(pop).toHaveTextContent('Antworte im NEON-Chat: Was passiert mit Lenas Ordner?');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Aufgabe' })).toBeNull();
+    expect(btn).toHaveFocus();
+  });
+
+  it('5.4 Klick außerhalb schließt; Anzeige ohne Zähler, Balken oder Animation', async () => {
+    const { user } = setup(<Desktop />, { ...at('m4-board'), tip: null });
+    await user.click(taskBtn());
+    expect(screen.getByRole('region', { name: 'Aufgabe' })).toBeInTheDocument();
+    await user.click(document.body);
+    expect(screen.queryByRole('region', { name: 'Aufgabe' })).toBeNull();
+    expect(taskBtn().textContent).not.toMatch(/\d+ ?\/ ?\d+|%/);
+    expect(document.querySelector('.task-wrap progress, .task-wrap [role="progressbar"]')).toBeNull();
+    for (const [sel, body] of rules.filter(([sel]) => /\.task-|\.phone-bar/.test(sel))) expect(body, sel).not.toMatch(/animation|transition/);
+  });
+
+  it('5.4 Stil root: Text ohne App-Name, Schritt-Wechsel nach „fragen“', () => {
+    const s = at('m2-grenze');
+    const r = setup(<Desktop />, { ...s, tip: null, flags: [...s.flags, 'grenze.fragen'], settings: { ...s.settings, style: 'root' } });
+    expect(taskBtn()).toHaveAccessibleName(/Lies, was Lena freigegeben hat\.$/);
+    r.unmount();
+  });
+
+  it('5.5 Ansage „Neue Aufgabe: …“ beim Beat-Wechsel, nicht beim ersten Rendern, verzögert bis zum Schließen des Overlays', async () => {
+    let grab!: ReturnType<typeof useGame>;
+    function Grab() {
+      grab = useGame();
+      return null;
+    }
+    const s = { ...at('m4-board'), tip: null };
+    render(
+      <GameProvider initial={s}>
+        <Feedback />
+        <Grab />
+      </GameProvider>,
+    );
+    const announce = () => document.querySelector('.announce')?.textContent ?? '';
+    expect(announce()).not.toMatch(/Neue Aufgabe/);
+    // Passwort richtig → Hack-Overlay: keine Ansage, solange es offen ist.
+    rtlAct(() => {
+      grab.act({ type: 'attemptPassword', candidate: 'Krümel2014' });
+    });
+    expect(grab.state.overlay).toBe('hack');
+    expect(announce()).not.toMatch(/Neue Aufgabe/);
+    rtlAct(() => grab.act({ type: 'closeOverlay' }));
+    rtlAct(() => grab.act({ type: 'closeOverlay' }));
+    expect(beatOf(grab.state)).toBe('m8-workshop');
+    expect(announce()).toContain('Neue Aufgabe: Bau in der Werkstatt ein starkes Passwort.');
+    expect(announce().match(/Neue Aufgabe/g)).toHaveLength(1);
+  });
+
+  it('5.6 Prolog: Leiste unter dem Smartphone zeigt „Prolog“ und die Aufgabe zur Nachricht, außerhalb von .phone', () => {
+    setup(<Phone />, phoneStart());
+    const bar = screen.getByRole('group', { name: 'Aufgabe' });
+    expect(bar.closest('.phone')).toBeNull();
+    expect(within(bar).getByRole('button', { name: /^Aufgabe:/ })).toHaveTextContent('Prolog');
+    expect(within(bar).getByRole('button', { name: /^Aufgabe:/ })).toHaveAccessibleName(/Nachricht oben/);
+  });
+
+  it('5.7 Abschluss-Overlay offen → Anzeige liegt im inerten Hintergrund; nach dem Schließen von M4 gilt task.end', async () => {
+    const root = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }));
+    const end = at('m4-neon');
+    const user = userEvent.setup();
+    const r = render(
+      <GameProvider initial={end}>
+        <Desktop />
+        <Overlays />
+      </GameProvider>,
+      { container: root },
+    );
+    expect(end.overlay).toBe('mission-4-end');
+    expect(taskBtn().closest('[inert]')).not.toBeNull();
+    const dialog = screen.getByRole('dialog');
+    const closeBtn = within(dialog).getAllByRole('button').pop()!;
+    await user.click(closeBtn);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(taskBtn().closest('[inert]')).toBeNull();
+    expect(taskBtn()).toHaveAccessibleName(/Geschichte bis hierhin geschafft/);
+    expect(taskBtn().textContent).not.toMatch(/bald|demnächst/);
+    r.unmount();
+    root.remove();
   });
 });
