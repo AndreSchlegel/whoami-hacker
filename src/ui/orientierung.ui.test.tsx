@@ -19,7 +19,9 @@ import { colors, contrastRatio } from './theme';
 import { atNyx, missionStart, phoneStart, readAllBut } from '../test/states';
 import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
 import { playAll, beatOf } from '../test/story';
-import { saveLocal } from '../engine/persistence';
+import { restoreState, saveLocal } from '../engine/persistence';
+import { SAVE_V9_M3 } from '../engine/fixtures/saveV9M3';
+import { MAILS } from '../content/de/mails';
 import { App } from './App';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { Feedback } from './Feedback';
@@ -1088,5 +1090,26 @@ describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
       expect(titles, m.id).toEqual([`${ui(`mission.${m.id}.title` as UiKey).split(':')[0]} (0)`]);
       unmount();
     }
+  });
+});
+
+describe('Review S2/S3: Mail-App nach Migration und bei neuem Formular', () => {
+  let grab!: ReturnType<typeof useGame>;
+  function Grab() {
+    grab = useGame();
+    return null;
+  }
+  it('S2: migrierter Stand vom Anfang von Mission 3 → vorgewählt ist der neue Auftrag, nicht die gelesene Antwort', () => {
+    const s = restoreState(structuredClone(SAVE_V9_M3), 1);
+    expect(s.mails.at(-1)).toBe('reply-ag');
+    setup(
+      <>
+        <MailApp />
+        <Grab />
+      </>,
+      s,
+    );
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(MAILS['kiste-anfrage'].subject);
+    expect(unreadMailCount(grab.state)).toBe(0);
   });
 });

@@ -17,7 +17,11 @@ const BOX_LABEL = { own: 'mail.box.own', kiste: 'mail.box.kiste', sent: 'mail.bo
 function OwnInbox() {
   const { state, act, emit } = useGame();
   const t = useT();
-  const [openId, setOpenId] = useState<string | null>(state.mails[state.mails.length - 1] ?? null);
+  // Vorgewählt: die neueste ungelesene Mail, sonst die neueste (Review S2: nach der Migration steht die gelesene
+  // Antwort-Mail hinter dem neuen Auftrag).
+  const [openId, setOpenId] = useState<string | null>(
+    () => [...state.mails].reverse().find((id) => !state.readMails.includes(id)) ?? state.mails[state.mails.length - 1] ?? null,
+  );
   const mail = openId ? MAILS[openId] : null;
   const done = mail ? state.flags.includes(`mail.action:${mail.id}`) : false;
   // Angezeigt heißt gelesen, auch die beim Öffnen vorgewählte neueste Mail (design.md D6).
