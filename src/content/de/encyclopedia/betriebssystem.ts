@@ -50,4 +50,12 @@ export const betriebssystem: EncyclopediaArticle = {
       checkedAt: '2026-12-12',
     },
   ],
+  terms: [
+    {
+      id: 'autostart',
+      title: 'Autostart',
+      keywords: ['Autostart', 'Hochfahren', 'Neustart', 'Systemstart'],
+      text: 'Manche Programme sollen gleich beim Hochfahren starten, etwa der Virenschutz oder ein Messenger. Dafür führt das Betriebssystem eine Liste, den Autostart. Was dort steht, startet bei jedem Einschalten von selbst, ohne dass jemand klickt. Genau das nutzen auch Schadprogramme: Sie tragen sich ein und kommen nach jedem Neustart wieder. Deshalb reicht es nicht, ein verdächtiges Programm nur zu beenden. Mit einer erwachsenen Person schaut man auch im Autostart nach. Unter Windows zeigt der Task-Manager diese Liste.',
+    },
+  ],
 };

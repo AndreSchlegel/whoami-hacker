@@ -10,7 +10,7 @@ export const wlanHeimnetz: EncyclopediaArticle = {
   short:
     'Ein WLAN verbindet Geräte per Funk mit dem Router. Alle Geräte im selben WLAN bilden ein gemeinsames Netz. Sie können sich gegenseitig sehen und miteinander sprechen. Das ist praktisch, zum Beispiel für Drucker oder Lautsprecher. Es bedeutet aber auch: Jedes Gerät im Netz sieht die Namen der anderen. Heißt ein Handy wie seine Besitzerin, wissen alle im WLAN, wer gerade da ist. Viele Router bieten deshalb ein Gastnetz an. Gäste kommen damit ins Internet, sehen aber die eigenen Geräte nicht. Auch der Name eines WLANs ist für alle in der Nähe sichtbar. Er sollte deshalb nichts Persönliches verraten.',
   deep:
-    'Ein WLAN wird mit einem Passwort geschützt und verschlüsselt, heute meist mit WPA2 oder WPA3. Ohne Verschlüsselung könnte jede Person in Funkreichweite mitlesen.\n\nIn Cafés, Zügen oder Hotels teilt man das Netz mit vielen Fremden. Dort ist es klug, nur verschlüsselte Webseiten zu nutzen und die Freigaben des eigenen Geräts abzuschalten.\n\nDer Router merkt sich, welche Geräte verbunden sind. Wer ihn verwaltet, kann diese Liste sehen und Geräte trennen. Darum gehört das Passwort für die Router-Einstellungen nur der Person, die sich um das Netz kümmert. Fremde Netze und Geräte anderer Leute untersucht man nicht, auch nicht aus Neugier. Das ist ohne Erlaubnis tabu.',
+    'Ein WLAN wird mit einem Passwort geschützt und verschlüsselt, heute meist mit WPA2 oder WPA3. Ohne Verschlüsselung könnte jede Person in Funkreichweite mitlesen.\n\nIn Cafés, Zügen oder Hotels teilt man das Netz mit vielen Fremden. Dort ist es klug, nur verschlüsselte Webseiten zu nutzen und die Freigaben des eigenen Geräts abzuschalten.\n\nFremde Netze und Geräte anderer Leute untersucht man nicht, auch nicht aus Neugier. Das ist ohne Erlaubnis tabu.',
   realLife: [
     'Schau in den Einstellungen nach, wie dein Gerät heißt. Steht dort dein voller Name, ändere ihn mit einer erwachsenen Person.',
     'Verbinde dich nicht mit fremden offenen WLANs, nur weil sie kein Passwort haben.',
@@ -30,6 +30,14 @@ export const wlanHeimnetz: EncyclopediaArticle = {
       source: 'Wikipedia',
       audience: 'jugendliche',
       checkedAt: '2026-12-12',
+    },
+  ],
+  terms: [
+    {
+      id: 'router-verwaltung',
+      title: 'Router-Verwaltung',
+      keywords: ['Router', 'Router-Einstellungen', 'Geräteliste', 'Verwaltungsseite'],
+      text: 'Jeder Router hat eine Verwaltungsseite, die man im Browser öffnet. Dort stehen die Einstellungen: der Name des WLANs, das WLAN-Passwort, das Gastnetz und der DNS-Server. Außerdem zeigt die Seite eine Liste aller Geräte, die gerade verbunden sind. Geschützt ist sie mit einem eigenen Passwort. Ändern darf dort nur, wer sich um das Netz kümmert, zu Hause meist eine erwachsene Person. Fachleute öffnen nur eigene Router oder solche, für die sie einen Auftrag haben. Fremde Router zu öffnen oder ihr Passwort zu raten ist verboten (§ 202a StGB).',
     },
   ],
 };

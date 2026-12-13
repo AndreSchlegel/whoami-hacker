@@ -48,4 +48,18 @@ export const dateienOrdner: EncyclopediaArticle = {
       checkedAt: '2026-12-12',
     },
   ],
+  terms: [
+    {
+      id: 'ordner-ansehen',
+      title: 'Ordner ansehen und Dateien lesen',
+      keywords: ['pwd', 'ls', 'cd', 'cat', 'dir', 'Ordner ansehen', 'Datei lesen'],
+      text: 'Im Terminal gibt es für jeden Schritt einen kurzen Befehl. pwd zeigt, in welchem Ordner du gerade bist. ls listet auf, was in einem Ordner liegt. cd wechselt in einen anderen Ordner, cd .. geht eine Ebene hoch. cat gibt den Inhalt einer Textdatei aus. Diese Befehle ändern nichts, sie schauen nur. Unter Windows heißen einige anders, etwa dir statt ls und type statt cat. Ein Dateimanager wie der Explorer oder der Finder zeigt dasselbe mit Bildern.',
+    },
+    {
+      id: 'versteckte-dateien',
+      title: 'Versteckte Dateien',
+      keywords: ['versteckt', 'versteckte Dateien', 'Punkt-Dateien', 'unsichtbare Dateien'],
+      text: 'Manche Dateien zeigt der Computer nicht von selbst an. Unter Linux und macOS sind das Dateien, deren Name mit einem Punkt beginnt. Windows merkt es sich stattdessen als Eigenschaft der Datei. Meist stecken darin harmlose Einstellungen von Programmen. So ändert niemand aus Versehen etwas daran. Versteckt heißt aber nicht geschützt: Wer die Anzeige umstellt, sieht sie sofort. Auch Schadprogramme legen sich manchmal so ab, weil kaum jemand hinschaut.',
+    },
+  ],
 };

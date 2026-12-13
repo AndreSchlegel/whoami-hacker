@@ -9,10 +9,10 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 ## 2. Logik und Datenmodell
 
-- [ ] 2.1 `EncyclopediaTerm` und `terms?` in `encyclopedia/types.ts` ergänzen; `findTerm(articleId, termId)` in `encyclopedia/index.ts`. Test: Begriff-IDs eindeutig je Artikel, kebab-case.
-- [ ] 2.2 `src/logic/lexikon.ts` mit `parseLexLinks`, `plainText`, `resolveTarget`, `isTargetUnlocked` (design.md D1, D5) zuerst als Tests schreiben: unvollständiges Markup bleibt Text, Platzhalter im Linktext verboten, Prototyp-Namen (`__proto__`, `constructor`) lösen nicht auf, Freischaltung über `state.handbook`. Prüfen: `npm test -- lexikon` grün.
-- [ ] 2.3 `src/content/de/lexikon-verweise.ts` mit `LEX_GATES` und `COMMAND_TERMS` für alle Befehle aus `GAME_COMMANDS` (plus `ip`, `ifconfig`, `verbinde`, `trennen` nach 1.2) anlegen. Test: jedes Ziel löst auf, jeder Befehl ist zugeordnet (Spec „Jeder Spielbefehl hat ein Ziel“), jedes `gate` ist eine Handbuch-ID.
-- [ ] 2.4 `searchArticles` um Begriffe erweitern (Treffer mit `termId`), Umlaut-Normalisierung wie bisher. Test: „ping“ → `ip-dns#ping`, „haeufigkeit“ → `verschluesselung#haeufigkeitsanalyse`, leere Suche unverändert.
+- [x] 2.1 `EncyclopediaTerm` und `terms?` in `encyclopedia/types.ts` ergänzen; `findTerm(articleId, termId)` in `encyclopedia/index.ts`. Test: Begriff-IDs eindeutig je Artikel, kebab-case.
+- [x] 2.2 `src/logic/lexikon.ts` mit `parseLexLinks`, `plainText`, `resolveTarget`, `isTargetUnlocked` (design.md D1, D5) zuerst als Tests schreiben: unvollständiges Markup bleibt Text, Platzhalter im Linktext verboten, Prototyp-Namen (`__proto__`, `constructor`) lösen nicht auf, Freischaltung über `state.handbook`. Prüfen: `npm test -- lexikon` grün.
+- [x] 2.3 `src/content/de/lexikon-verweise.ts` mit `LEX_GATES` und `COMMAND_TERMS` für alle Befehle aus `GAME_COMMANDS` (plus `ip`, `ifconfig`, `verbinde`, `trennen` nach 1.2) anlegen. Test: jedes Ziel löst auf, jeder Befehl ist zugeordnet (Spec „Jeder Spielbefehl hat ein Ziel“), jedes `gate` ist eine Handbuch-ID.
+- [x] 2.4 `searchArticles` um Begriffe erweitern (Treffer mit `termId`), Umlaut-Normalisierung wie bisher. Test: „ping“ → `ip-dns#ping`, „haeufigkeit“ → `verschluesselung#haeufigkeitsanalyse`, leere Suche unverändert.
 
 ## 3. Lexikon-UI: Fenster, Begriffe, Sprung
 
