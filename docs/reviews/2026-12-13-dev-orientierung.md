@@ -68,7 +68,7 @@ Datum: 2026-12-13 · Branch `worktree-agent-a3f9b25ce39c2a0b8` · 12 Gruppen-Com
   - M4: 900 Wörter
 - **Bausteine der gesendeten Mail:** Stehen als Objekt `SENT_MAIL` in `mails.ts` (An, Betreff, Anrede, Gruß), nicht als `mail.sent.*`-Schlüssel in `ui.ts`. Das sind Inhaltsdaten je Bericht, keine UI-Texte.
 - **Formular-Kopf Mission 1:** Zeigt keinen Empfänger, weil die Empfänger:in dort eine Haltungsfrage im Formular ist.
-- **„Enter klappt auf“ (11.3):** jsdom und user-event bilden die Tastatur auf `<summary>` nicht nach. Der Test aktiviert per Klick und prüft natives `<details>`/`<summary>`; die Tastatur selbst gehört zu 13.2.
+- **„Enter klappt auf“ (11.3):** Ursprünglich mit `<details>`/`<summary>` umgesetzt. Seit Review S5 ist es eine Überschrift mit einem Knopf darin; der Test drückt Enter auf dem Knopf (siehe „Review-Fixes“).
 - **Farbsimulation:** Nach Machado et al. 2009 (Schweregrad 1) für alle drei Formen, nicht nach Brettel/Viénot. Abstand nach CIE76. Die Farben sind per Suche unter genau diesen Bedingungen gefunden, also UX-Abnahme in 13.2 nötig.
 - **Farb-Tokens:** `--c-p-*` und `--c-me-*` liegen in `ui/theme.ts` und werden über `applyTheme` gesetzt, wie alle anderen Farben. In `styles.css` steht keine zweite Quelle.
 - **Chat-Abschnitte:** Gibt es in allen Unterhaltungen (auch Ayla und Fake, dort nur „Prolog“). Der jeweils letzte Abschnitt und Abschnitte mit offener Wahl sind immer offen.
@@ -96,3 +96,73 @@ Datum: 2026-12-13 · Branch `worktree-agent-a3f9b25ce39c2a0b8` · 12 Gruppen-Com
 - **Pinnwand (M3):** Gruppen „Mission 1 (n)“ … und „Neu“ an neuen Karten und am Symbol.
 - **Einstellungen:** Abschnitt „Dein Avatar und deine Farbe“. Die Farbe wirkt sofort auf die eigenen Chat-Antworten.
 - **Neuladen mitten in M2:** Zahlen und Leuchten müssen gleich bleiben.
+
+## Review-Fixes
+
+Grundlage: das Review vom 2026-12-13 und die Browser-Abnahme des Orchestrators (1024 × 768, admin). Je Punkt ein Commit, 5b89c6c … 92f1551. Tests danach: 1379.
+
+- **M1, Chat-Tipp endet zu früh (5b89c6c):**
+  - Der Tipp endet erst, wenn alle Nachrichten getippt sind, das Chat-Fenster vorn ist und `readUpTo` alles abdeckt.
+  - Test 4.2 läuft jetzt im Desktop: Chat geöffnet, Terminal vorn, Grenze beginnt. Nach 3,5 s steht der Tipp noch. Erst „NEON-Chat“ in der Taskleiste beendet ihn, und die Zahl geht auf 0.
+- **S1, Mail beendet nur Mail-Tipps:** Ein Tipp endet nur an seinem eigenen Ziel. Test: Mail öffnen in `m4-grenze` lässt `tip.m4.grenze` stehen.
+- **S2, Vorauswahl in der Mail:** Die Mail-App wählt beim Öffnen die neueste *ungelesene* Mail vor, sonst die neueste. Nach der Migration von `saveV9M3` ist das der neue Auftrag `kiste-anfrage`, nicht die gelesene Antwort `reply-ag`.
+- **S3, Formular bei offener Mail:** Kommt ein neues Formular, während die Mail offen ist, wechselt die Mail auf „Bericht verfassen“ und setzt `report.opened:<id>`. Test: Mail offen, Stand springt in `m2-bericht`.
+- **S4, Lesebudget mit gleicher Zählregel:**
+  - Alle Tipps auf dem Pflichtweg zählen jetzt wie der Mail-Tipp: Chat-Tipp, Grenz-Tipp und in M4 der Postfach-Tipp.
+  - Gekürzt wurden:
+    - die Tipps, z. B. „Eine Frage wartet. Öffne „NEON-Chat“.“;
+    - die Antwort-Mails M3 und M4 und der Betreff „Danke!“;
+    - die Bestätigung „✔ Gesendet. Antwort im Posteingang.“ (zugleich Kann 8, ohne das falsche „folgt“);
+    - `nyx.m3.bericht`;
+    - einzelne M4-Chat-Sätze: `nyx.m4.decrypt`, `kiwi.m4.decrypt`, `pixel.m4.hello`, `nyx.m4.telefon`, `kiwi.m4.postfach`, `nyx.m4.bericht.ok`, Erinnerungssätze.
+  - `nyx.m4.bericht` nennt jetzt Herrn Okafor (Kann 9).
+  - Ergebnis im Stil admin:
+
+    | Mission | Wörter |
+    |---|---|
+    | M2 | 865 |
+    | M3 | 894 |
+    | M4 | 900 |
+- **S5, Überschriften für Screenreader:**
+  - `MissionGroup` folgt jetzt dem Accordion-Muster der WAI-ARIA APG: echte `<h3>` bzw. `<h4>` mit einem `<button aria-expanded aria-controls>` darin, Inhalt mit `hidden`.
+  - Grund: Kinder von `<summary>` sind präsentational, deshalb lesen VoiceOver und Teile von JAWS die Überschrift dort nicht als Überschrift. Mit dem Muster ist die Überschriften-Navigation verlässlich, und Enter/Leertaste kommen vom nativen Knopf (in jsdom testbar).
+  - Ein Element mit `role="heading"` neben dem `summary` hätte die Überschrift vom Bedienelement getrennt.
+  - Dazu Kann 3: Die Pinnwand leitet „offen“ aus eigener Wahl oder aktueller Mission ab, ein Missionswechsel bei offenem Fenster klappt die neue Gruppe auf.
+- **S6, Testlücken:**
+  - Alle Glob-Tests über Quelldateien verlangen jetzt mehr als 50 Treffer: `useSeen`, `dangerouslySetInnerHTML` und `world.test.ts`.
+  - Neue Migrationstests:
+    - v9 in `m2-bericht` mit nie geöffnetem Formular: Die Mail ist „Neu“. Dafür ergänzt die Migration `mail` in `newApps`, wenn das Formular freigegeben, aber weder geöffnet noch gesendet ist (Kann 2).
+    - v9 mit gesendetem Bericht `ag` und offenem Check: „Gesendet“ ist gefüllt, die Antwort gelesen, `check.closed:ag` geht weiter.
+    - Echter v9-Export-Code (Format 1) über `importCode`.
+- **B1, Taskleiste (Werte):**
+  - Aufgabe: `.taskbar-task { flex: 1 1 0; min-width: 4.5rem; max-width: max-content }`. Sie bekommt nur, was übrig bleibt, und kürzt per Ellipse.
+  - Fenster: `.taskbar-windows { flex: 0 1000 auto; min-width: 0; overflow: hidden }`. Sie haben ihre volle Breite als Basis und schrumpfen danach fast allein; Name und Geräte-Kennung bleiben.
+  - Fensterknöpfe kürzen ihre Beschriftung bis auf `min-width: 2.6rem` (Symbol).
+  - `.taskbar-system { margin-left: auto }` hält das System rechts.
+  - In keiner `.taskbar*`-Regel steht `overflow: auto` oder `scroll`.
+  - Im echten Browser (Chromium, 1024 px, 22 px Schrift) nachgemessen:
+
+    | Fall | Aufgabe | Fenster-Zone | Fensterknöpfe |
+    |---|---|---|---|
+    | 2 Fenster | 413 px, Ellipse | 253 px, volle Breite | volle Breite |
+    | 7 Fenster | 72 px (Minimum) | 595 px | gekürzt |
+
+    In beiden Fällen gibt es keinen Scrollbalken.
+  - Der CSS-Regeltest steht in 6.5.
+- **B2, Tipp verdeckt das Fenster:** Ein Tipp endet, sobald sein Ziel-Fenster vorn ist; der Chat endet erst nach dem Lesen, siehe M1. So liegt keine Tipp-Karte über dem Fenster, zu dem sie führt.
+- **B3, Pinnwand:** „Noch keine Hinweise“ steht nur einmal, als allgemeiner Hinweis, solange es gar keine Karte gibt.
+- **Übernommene Kann-Punkte:**
+  - 2, 3, 8 und 9 (siehe oben);
+  - 4: Der Name der Aufgabe enthält den sichtbaren Text „M2 · …“, der volle Missionstitel ist Beschreibung;
+  - 6: Erkannt werden zusätzlich Alter, Datum, „ich heiß“, „meine Mail“, „geboren“;
+  - 11: `reportSent` nur bei freigegebenem Formular;
+  - 13: „Gast“;
+  - 14: Der Pfeil im Chat-Kopf ist `aria-hidden`.
+
+### Bewusst nicht umgesetzt (Kann)
+
+- **1, Durchlauf-Beats `mN-auftrag` mit totem `task`/`focus`:** Eine Story-Änderung mit Folgen für Lesebudget und Tipps. Besser in einem eigenen kleinen Change: `task` als Liste mit `if` im Folge-Beat.
+- **5, „Neu:“-Präfix in der Live-Region:** Unklar, ob es wirklich doppelt angesagt wird. Gehört in die Screenreader-Prüfung 13.2; ein Umbau ohne Messung wäre riskant.
+- **7, leerer Hilfe-Platz springt:** Das Verhalten „System springt“ ist sichtbar akzeptabel. Eine feste Breite würde bei „Sehr groß“ Platz kosten (B1).
+- **10, Zahl am Reiter „Posteingang“:** Die Zahl steht am Mail-Symbol; eine zweite Zahl im offenen Fenster bringt wenig.
+- **12, `useSlot` mit MutationObserver:** Laut Review billig. Eine Umstellung auf `state.scene` braucht Tests am Portal und lohnt sich derzeit nicht.
