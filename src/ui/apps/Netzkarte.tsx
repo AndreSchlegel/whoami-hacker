@@ -441,7 +441,7 @@ function blockLines(state: GameState, from: number): TermLine[] {
   return end < 0 ? rest : rest.slice(0, end);
 }
 
-/** Kurzfassung für die Live-Region: Zahl der Geräte bzw. Türen, sonst die erste Ausgabezeile. */
+/** Kurzfassung für die Live-Region: Zahl der Geräte bzw. offenen Ports, sonst die erste Ausgabezeile. */
 function summary(state: GameState, from: number): string {
   const block = blockLines(state, from);
   const devices = block.filter((l) => l.key === 'router.dev').length;

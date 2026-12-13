@@ -1,0 +1,55 @@
+/**
+ * Ports heißen in Oberfläche und Spieltexten „Port“, nicht „Tür“ (Selbsttest-Befund). Erklärungen in Handbuch und
+ * Lexikon dürfen die Tür als markierten Vergleich nutzen („wie nummerierte Türen“) und werden hier nicht gescannt.
+ * Erlaubt bleibt „Tür“ außerdem, wo der Router die Tür nach draußen ist (kein Port), und für die echte Tür des Treffs.
+ */
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { HANDBOOK } from './de/handbook';
+import { portsDienste } from './de/encyclopedia/ports-dienste';
+
+/** Erklärungen: dort ist die Tür als Vergleich erlaubt. */
+const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/');
+
+/** Zulässige Stellen mit „Tür“ in Spieltexten, jeweils als eindeutiger Textausschnitt. */
+const ALLOWED = [
+  'Der Router ist die Tür zum Internet.', // texts.ts, Tipp zu ipconfig/ping
+  'Komm vorbei, die Tür ist offen.', // ui.ts, Webseite der Kiste: echte Tür im Jugendtreff
+];
+
+function files(dir: string): string[] {
+  return (readdirSync(dir) as string[]).flatMap((name: string) => {
+    const p = `${dir}/${name}`;
+    if (statSync(p).isDirectory()) return files(p);
+    return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [p] : [];
+  });
+}
+
+const read = (f: string): string => readFileSync(f, 'utf8');
+const GAME_FILES = ['src/content', 'src/ui', 'src/engine', 'src/logic'].flatMap(files).filter((f) => !EXPLANATIONS(f));
+
+describe('Ports heißen Port, nicht Tür', () => {
+  it('kein „Tür“ in Oberfläche und Spieltexten außerhalb der Ausnahmeliste', () => {
+    const hits = GAME_FILES.flatMap((f) =>
+      read(f)
+        .split('\n')
+        .flatMap((line, i) => (/Tür/.test(ALLOWED.reduce((s, a) => s.replaceAll(a, ''), line)) ? [`${f}:${i + 1}`] : [])),
+    );
+    expect(hits).toEqual([]);
+  });
+
+  it('jede Ausnahme kommt noch vor (sonst Liste kürzen)', () => {
+    const all = GAME_FILES.map(read).join('\n');
+    for (const a of ALLOWED) expect(all, a).toContain(a);
+  });
+
+  it('Handbuch und Lexikon markieren die Tür als Vergleich und erklären die Portnummer', () => {
+    const ports = HANDBOOK.find((h) => h.id === 'ports')!;
+    for (const core of [ports.core, portsDienste.core]) expect(core).toMatch(/^Ports sind wie nummerierte Türen eines Geräts: Unter jeder Nummer ist ein Dienst erreichbar\./);
+    for (const short of [ports.short, portsDienste.short]) {
+      expect(short).toContain('Daten kommen mit Adresse und Portnummer an und landen so beim richtigen Dienst.');
+      expect(short).not.toMatch(/Tür/);
+    }
+  });
+});

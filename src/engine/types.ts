@@ -396,7 +396,7 @@ export interface HostDef {
 /** Art eines Geräts: bestimmt Scope (anpingbar, scanbar) und Darstellung in der Netzwerkkarte. */
 export type DeviceKind = 'self' | 'router' | 'treff' | 'guest' | 'ghost' | 'internet';
 
-/** Eine offene Tür (Port) mit Dienst und kurzer Bedeutung je Stil. */
+/** Ein offener Port mit Dienst und kurzer Bedeutung je Stil. */
 export interface PortDef {
   port: number;
   service: string;
@@ -416,7 +416,7 @@ export interface DeviceDef {
   /** Ab welchem Stil das Gerät in Listen und Karte erscheint (user ⊂ admin ⊂ root). */
   minStyle: Style;
   ports: PortDef[];
-  /** Das Gerät mit der unnötig offenen Tür (Ziel des Port-Rätsels). */
+  /** Das Gerät mit dem unnötig offenen Port (Ziel des Port-Rätsels). */
   target?: boolean;
   /** Ein Satz, warum ein anderes gescanntes Gerät nicht auffällig ist (Rückmeldung beim Markieren). */
   flagReason?: TextKey;

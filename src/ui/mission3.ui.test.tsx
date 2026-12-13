@@ -127,7 +127,7 @@ describe('5.3 Tastatur', () => {
     await user.keyboard('{Enter}');
     expect(current!.net!.scanned).toContain('cam');
     expect(output()).toHaveTextContent('23/telnet');
-    expect(live()).toHaveTextContent('2 offene Türen gefunden');
+    expect(live()).toHaveTextContent('Offene Ports gefunden: 2');
     const flag = screen.getByRole('button', { name: 'Als auffällig markieren' });
     flag.focus();
     await user.keyboard('{Enter}');
@@ -166,7 +166,7 @@ describe('5.4 Detailfeld und Aktionen', () => {
     expect(screen.queryByRole('button', { name: 'Als auffällig markieren' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Scannen' }));
     await user.click(screen.getByRole('button', { name: 'Als auffällig markieren' }));
-    expect(live()).toHaveTextContent('631 ist die Tür zum Drucken');
+    expect(live()).toHaveTextContent('631 ist der Port zum Drucken');
     expect(current!.flags).toContain('map.kept:drucker');
   });
 
