@@ -91,3 +91,8 @@ export function suggestTerminalIfOpened(text: string): boolean {
   suggestToTerminal(text);
   return true;
 }
+
+const handbookEntry = channel<string>();
+/** Handbuch-Eintrag zeigen (Verweis aus dem Lexikon-Fenster, add-lexikon-verweise D3); die Handbuch-App hört zu. */
+export const showHandbookEntry = handbookEntry.send;
+export const onHandbookEntry = handbookEntry.listen;

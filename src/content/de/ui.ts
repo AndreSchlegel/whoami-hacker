@@ -180,6 +180,7 @@ export const UI = {
   'desktop.app.netzkarte': 'Netzwerkkarte',
   'desktop.app.kryptolabor': 'Kryptolabor',
   'desktop.app.pwmanager': 'Passwort-Manager',
+  'desktop.app.lexikon': 'Lexikon',
   // ── Passwort-Manager (remote-login, design.md D1/D14): kein Eingabefeld, Zugänge nur verdeckt ──
   'pw.hint': 'Geteilt zum Einfügen. Das Passwort selbst siehst du nicht, und das ist gut so.',
   'pw.empty': 'Noch keine Zugänge. Wer dir für einen Auftrag Zugang gibt, teilt ihn hier.',
@@ -301,9 +302,6 @@ export const UI = {
   'handbook.realLife': '🌍 Im echten Leben',
   'handbook.empty': 'Noch keine Einträge.',
   'handbook.toEncyclopedia': 'Mehr dazu im Lexikon',
-  'handbook.tabs': 'Handbuch und Lexikon',
-  'handbook.tab.handbook': 'Handbuch',
-  'handbook.tab.encyclopedia': 'Lexikon',
 
   // ── Lexikon (Capability `encyclopedia`) ──
   'enc.start': 'Lexikon',
@@ -324,6 +322,11 @@ export const UI = {
   'enc.realLife': '🌍 Im echten Leben',
   'enc.readMore': 'Weiterlesen',
   'enc.handbookRef': 'Passt zu deinem Handbuch-Eintrag:',
+  // Begriffe und Verweise (add-lexikon-verweise, design.md D6/D9)
+  'enc.terms': 'Begriffe',
+  'enc.termHit': 'Begriff: {title}',
+  'lex.linkAria': '{label}, im Lexikon nachschlagen',
+  'lex.buttonAria': '{label} im Lexikon nachschlagen',
   'enc.audience.kinder': 'für Kinder',
   'enc.audience.jugendliche': 'für Jugendliche',
   'enc.audience.erwachsene': 'für Erwachsene',

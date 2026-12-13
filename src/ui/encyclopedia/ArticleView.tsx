@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { EncyclopediaArticle } from '../../content/de/encyclopedia';
 import { HANDBOOK } from '../../content/de/handbook';
 import type { Style } from '../../engine/types';
 import { ui } from '../../logic/text';
+import { useReducedMotion } from '../backgroundStatus';
 import { ExternalLink } from './ExternalLink';
 
 export interface ArticleViewProps {
@@ -16,20 +17,40 @@ export interface ArticleViewProps {
   onBack: () => void;
   /** Überschriftenebene des Artikeltitels (2 im Vollbild, 3 im Fenster). */
   level: 2 | 3;
-  /** Fokus beim Anzeigen auf den Titel setzen. */
+  /** Fokus beim Anzeigen auf den Titel setzen, bzw. auf den Begriff, wenn `termId` gesetzt ist. */
   autoFocus?: boolean;
+  /** Sprungziel im Abschnitt „Begriffe“ (add-lexikon-verweise, design.md D4); markiert bis zur nächsten Navigation. */
+  termId?: string | null;
+  /** Zählt bei jedem Sprung von außen hoch, damit derselbe Begriff erneut angesprungen wird. */
+  focusSignal?: number;
 }
 
-/** Ein Lexikon-Artikel (design.md, D4): Kernsatz, Kurzfassung, Vertiefung (root offen), „Im echten Leben“, „Weiterlesen“. */
-export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, onBack, level, autoFocus }: ArticleViewProps) {
+type Heading = 'h2' | 'h3' | 'h4' | 'h5';
+
+/**
+ * Ein Lexikon-Artikel (design.md, D4): Kernsatz, Kurzfassung, Vertiefung (root offen), „Begriffe“ (immer offen),
+ * „Im echten Leben“, „Weiterlesen“.
+ */
+export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, onBack, level, autoFocus, termId, focusSignal }: ArticleViewProps) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const termRefs = useRef(new Map<string, HTMLElement>());
+  const reduced = useReducedMotion();
+  const termsId = useId();
   useEffect(() => {
-    if (autoFocus) heading.current?.focus();
-  }, [autoFocus, article.id]);
+    if (!autoFocus) return;
+    const section = termId ? termRefs.current.get(termId) : undefined;
+    if (section) {
+      // Sprung zum Begriff: sichtbar machen (ohne weiches Scrollen bei „Bewegung reduzieren“) und Überschrift fokussieren.
+      section.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      section.querySelector<HTMLElement>('[data-term-heading]')?.focus({ preventScroll: true });
+    } else heading.current?.focus();
+    // Bewusst ohne `reduced`: Ein Wechsel der Systemeinstellung löst keinen neuen Sprung aus.
+  }, [autoFocus, article.id, termId, focusSignal]);
 
   const root = style === 'root';
-  const H = level === 2 ? 'h2' : 'h3';
-  const Sub = level === 2 ? 'h3' : 'h4';
+  const H: Heading = level === 2 ? 'h2' : 'h3';
+  const Sub: Heading = level === 2 ? 'h3' : 'h4';
+  const TermH: Heading = level === 2 ? 'h4' : 'h5';
   const refs = onOpenHandbook
     ? (article.handbook ?? []).filter((id) => unlockedHandbook.includes(id)).flatMap((id) => HANDBOOK.filter((e) => e.id === id))
     : [];
@@ -48,6 +69,28 @@ export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, 
         <summary>{ui('enc.more')}</summary>
         <p className="pre">{article.deep}</p>
       </details>
+      {article.terms && article.terms.length > 0 && (
+        <section className="enc-terms" aria-labelledby={termsId}>
+          <Sub id={termsId}>{ui('enc.terms')}</Sub>
+          {article.terms.map((t) => (
+            <section
+              key={t.id}
+              id={`enc-${article.id}-${t.id}`}
+              ref={(el) => {
+                if (el) termRefs.current.set(t.id, el);
+                else termRefs.current.delete(t.id);
+              }}
+              className={`enc-term ${t.id === termId ? 'enc-term-target' : ''}`}
+              aria-labelledby={`enc-${article.id}-${t.id}-h`}
+            >
+              <TermH id={`enc-${article.id}-${t.id}-h`} tabIndex={-1} data-term-heading>
+                {t.title}
+              </TermH>
+              <p>{t.text}</p>
+            </section>
+          ))}
+        </section>
+      )}
       <section className="real-life">
         <Sub>{ui('enc.realLife')}</Sub>
         <ul>

@@ -62,7 +62,12 @@ export type AppId =
   | 'netzkarte'
   | 'kryptolabor'
   /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
-  | 'pwmanager';
+  | 'pwmanager'
+  /**
+   * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
+   * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
+   */
+  | 'lexikon';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';

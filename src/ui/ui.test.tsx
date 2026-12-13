@@ -538,6 +538,8 @@ describe('Desktop und Fenster', () => {
     expect(within(apps).getAllByRole('button').map((b) => b.textContent)).toEqual([
       expect.stringContaining('Mail'),
       expect.stringContaining('Handbuch'),
+      // Lexikon (add-lexikon-verweise D3): abgeleitet aus dem Handbuch, nie „neu“.
+      '📚Lexikon',
     ]);
     expect(screen.getByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Mail/ }));

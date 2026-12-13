@@ -11,6 +11,8 @@ import { PROFILES } from '../content/de/world';
 import { ui } from '../logic/text';
 import { Browser } from './apps/Browser';
 import { useT } from './useT';
+import { Modal } from './Modal';
+import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 
 type PhoneView = { app: 'home' } | { app: 'messages' } | { app: 'phoneBrowser'; page: PageId } | { app: 'neon'; conv?: ConvId };
 
@@ -24,6 +26,12 @@ export function Phone() {
   const { state, act } = useGame();
   const t = useT();
   const [view, setView] = useState<PhoneView>({ app: 'home' });
+  // Lexikon auf dem Smartphone: ein Dialog über der App (add-lexikon-verweise D3). Der Dialog gibt den Fokus beim
+  // Schließen selbst an den Verweis zurück. Nichts davon wird gespeichert.
+  const [lex, setLex] = useState<LexikonNav | null>(null);
+  const [lexApi] = useState<LexikonApi>(() => ({
+    open: (target, _opener, query = '') => setLex((n) => ({ target, query, n: (n?.n ?? 0) + 1 })),
+  }));
   const screenRef = useRef<HTMLDivElement>(null);
   useFocusRescue(screenRef);
   const viewKey = JSON.stringify(view);
@@ -79,6 +87,7 @@ export function Phone() {
   };
 
   return (
+    <LexikonContext.Provider value={lexApi}>
     <div className="phone-wrap">
       <section className="phone" aria-label={ui('phone.label')}>
         <h1 className="sr-only">{ui('phone.heading')}</h1>
@@ -149,6 +158,17 @@ export function Phone() {
         <TaskButton />
         <span className="taskbar-help phone-bar-help" />
       </div>
+      {lex && (
+        <Modal title={ui('desktop.app.lexikon')} onClose={() => setLex(null)} className="lexikon-modal">
+          <LexikonView nav={lex} />
+          <div className="row">
+            <button type="button" className="btn" onClick={() => setLex(null)}>
+              {ui('common.close')}
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
+    </LexikonContext.Provider>
   );
 }

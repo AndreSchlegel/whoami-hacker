@@ -16,12 +16,12 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 ## 3. Lexikon-UI: Fenster, Begriffe, Sprung
 
-- [ ] 3.1 `ArticleView`: Abschnitt „Begriffe“ nach der Vertiefung, je Begriff `<section id>` mit fokussierbarer Überschrift; Sprung zu `termId` mit `scrollIntoView` (ohne `smooth` bei „Bewegung reduzieren“) und statischer Markierung `.enc-term-target`. Test: Fokus liegt nach Sprung auf der Begriffs-Überschrift, Markierung verschwindet bei nächster Navigation.
-- [ ] 3.2 `AppId` `lexikon`, `DESKTOP_APPS`-Eintrag „Lexikon“ (📚), sichtbar sobald `handbook` in `state.apps`, nie in `state.apps` gespeichert, nie `attn`/„Neu“, kein Tipp-Ziel. Test: erster Desktop zeigt Symbol ohne „Neu“; `persistence` unverändert (Fixture-Test v1 → aktuell grün).
+- [x] 3.1 `ArticleView`: Abschnitt „Begriffe“ nach der Vertiefung, je Begriff `<section id>` mit fokussierbarer Überschrift; Sprung zu `termId` mit `scrollIntoView` (ohne `smooth` bei „Bewegung reduzieren“) und statischer Markierung `.enc-term-target`. Test: Fokus liegt nach Sprung auf der Begriffs-Überschrift, Markierung verschwindet bei nächster Navigation.
+- [x] 3.2 `AppId` `lexikon`, `DESKTOP_APPS`-Eintrag „Lexikon“ (📚), sichtbar sobald `handbook` in `state.apps`, nie in `state.apps` gespeichert, nie `attn`/„Neu“, kein Tipp-Ziel. Test: erster Desktop zeigt Symbol ohne „Neu“; `persistence` unverändert (Fixture-Test v1 → aktuell grün).
 - [ ] 3.3 `LexikonContext` mit `openLexikon(target, opener)` im Desktop: öffnet oder holt das einzige Lexikon-Fenster nach vorn, navigiert, merkt `opener`; beim Schließen Fokus an `opener`, sonst bisherige Desktop-Fokusregel. Test: zweiter Aufruf erzeugt kein zweites Fenster; Escape → Fokus auf Verweis; entfernter `opener` → Fokus nach Desktop-Regel.
 - [ ] 3.4 `Phone.tsx` stellt `LexikonContext` mit `Modal` bereit (Fokusfalle, Escape, Rückgabe). Test: Verweis im Prolog-Chat öffnet Dialog, Escape gibt Fokus zurück.
-- [ ] 3.5 Handbuch-App ohne Reiter; „Mehr dazu im Lexikon“ ruft `openLexikon` mit `artikel` oder `artikel#begriff` (`HandbookEntry.encyclopedia`, `scannen` → `ports-dienste#portscan`). Handbuch-Verweise im Artikel fokussieren das Handbuch-Fenster. Tests in `ui.test.tsx`/`encyclopedia.test.tsx` anpassen; Szenarien aus Spec `handbook` „Brücke zum Lexikon“ grün.
-- [ ] 3.6 Lexikon-Fenster gehört zum eigenen Laptop (keine Fremdgerät-Markierung aus `device-context`), auch während einer Sitzung am fremden Gerät. Test mit angemeldetem Zustand aus der Anmelde-Fixture.
+- [x] 3.5 Handbuch-App ohne Reiter; „Mehr dazu im Lexikon“ ruft `openLexikon` mit `artikel` oder `artikel#begriff` (`HandbookEntry.encyclopedia`, `scannen` → `ports-dienste#portscan`). Handbuch-Verweise im Artikel fokussieren das Handbuch-Fenster. Tests in `ui.test.tsx`/`encyclopedia.test.tsx` anpassen; Szenarien aus Spec `handbook` „Brücke zum Lexikon“ grün.
+- [x] 3.6 Lexikon-Fenster gehört zum eigenen Laptop (keine Fremdgerät-Markierung aus `device-context`), auch während einer Sitzung am fremden Gerät. Test mit angemeldetem Zustand aus der Anmelde-Fixture.
 
 ## 4. Lexikon-Inhalte: 16 Begriffe
 
