@@ -313,6 +313,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .lex-link:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 1px; border-radius: 2px; }
 .lex-mark { font-size: 0.8em; margin-left: 0.1em; }
 .lex-btn { min-width: 2rem; }
+.lex-btn-row { display: flex; justify-content: flex-end; }
+.lex-btn-row:empty { display: none; }
 .lexikon-modal { max-width: 40rem; }
 /* Externe Links: andere Farbe als spielinterne Verweise (cyan), durchgehend unterstrichen, Text-Symbol „↗ extern“. */
 .ext-link { font: inherit; background: none; border: none; padding: 0.2rem; cursor: pointer; color: var(--c-lime); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-align: left; }

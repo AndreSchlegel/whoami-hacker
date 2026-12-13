@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { COMMAND_HELP, completeInput, hostById, promptText, renderTermLine } from '../../logic/terminal';
+import { COMMAND_HELP, completeInput, hostById, lexikonArgs, promptText, renderTermLine } from '../../logic/terminal';
+import { lexikonRequest } from '../../logic/lexikon';
+import { useLexikon } from '../lexikon';
 import { currentDevice } from '../../logic/device';
 import { ui } from '../../logic/text';
 import { displayPath, findNode } from '../../logic/fs';
@@ -82,6 +84,15 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       </button>
     );
   }
+  if (clickable && l.key === 'help.lexikon' && p.cmd) {
+    // „Mehr im Lexikon: lexikon <befehl>“ als Vorschlag (add-lexikon-verweise D7), nie direkt ausführen.
+    const cmd = `lexikon ${p.cmd}`;
+    return (
+      <button type="button" className="term-link" aria-label={ui('term.linkAria', { cmd })} onClick={() => suggest(cmd)}>
+        {renderTermLine(l)}
+      </button>
+    );
+  }
   if (clickable && l.key === 'ps.row' && p.pid) {
     const cmd = `kill ${p.pid}`;
     return (
@@ -157,11 +168,18 @@ export function TerminalApp() {
     inputRef.current?.focus();
   }, [waiting]);
 
+  const lex = useLexikon();
   const run = (raw: string) => {
     setHistPos(null);
     setInput('');
     setOptions(null);
     act({ type: 'terminalRun', raw });
+    // `lexikon <wort>`/`man <wort>`: Lexikon öffnen; beim Schließen kehrt der Fokus in die Eingabezeile zurück.
+    const args = lexikonArgs(raw, state.commands);
+    if (args && lex) {
+      const req = lexikonRequest(args, state);
+      lex.open(req.kind === 'target' ? req.target : null, inputRef.current, req.kind === 'search' ? req.query : '');
+    }
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {

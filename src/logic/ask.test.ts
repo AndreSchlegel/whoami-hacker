@@ -6,13 +6,15 @@ import { AGPC_PATHS } from '../content/de/agpc';
 import { taskText } from './orientation';
 import { playAll, beatOf } from '../test/story';
 import { resolveText } from './text';
+import { plainText } from './lexikon';
 import type { GameState, Style } from '../engine/types';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const ALL = playAll();
 const at = (id: string) => ALL.find((s) => beatOf(s) === id)!;
 const withStyle = (s: GameState, style: Style): GameState => ({ ...s, settings: { ...s.settings, style } });
-const allTexts = () => (Object.keys(ASK_TEXTS) as AskKey[]).flatMap((k) => STYLES.map((st) => [k, st, resolveText(ASK_TEXTS[k], st)] as const));
+// Sichtbarer Text: Verweise als Linktext (add-lexikon-verweise); Ziel-IDs sind nicht zu sehen.
+const allTexts = () => (Object.keys(ASK_TEXTS) as AskKey[]).flatMap((k) => STYLES.map((st) => [k, st, plainText(resolveText(ASK_TEXTS[k], st))] as const));
 
 describe('8.1 Logik', () => {
   it('Normalisierung: klein, Umlaute, Satzzeichen', () => {
@@ -144,5 +146,35 @@ describe('Review Kann 6: weitere persönliche Angaben', () => {
   });
   it('kein Fehlalarm bei „heute ist es heiß“', () => {
     expect(looksPersonal('heute ist es heiß')).toBe(false);
+  });
+});
+
+describe('add-lexikon-verweise 6.5: Begriffsfragen an Nyx', () => {
+  const states = playAll();
+  const m3 = states.find((s) => s.handbook.includes('ip-router') && !s.handbook.includes('scannen'))!;
+  const m1 = states.find((s) => beatOf(s) === 'm1-desktop')!;
+
+  it('„Was macht ping?“ nach „IP-Adressen und Router“: ein Satz mit Verweis „Ping“', () => {
+    const parts = answerFor('Was macht ping?', m3);
+    expect(parts).toEqual([{ key: 'ask.term.ping' }]);
+    expect(askText(parts[0], 'admin')).toContain('[[ip-dns#ping|Ping]]');
+  });
+
+  it('noch nicht freigeschaltet (Mission 1, Portscan): freundlich, ohne Verweis, ohne Vorgriff', () => {
+    const parts = answerFor('Was ist ein Portscan?', m1);
+    expect(parts).toEqual([{ key: 'ask.term.later' }]);
+    expect(askText(parts[0], 'admin')).toBe('Dazu kommen wir noch. Im Lexikon kannst du jederzeit stöbern.');
+  });
+
+  it('Schutz geht vor: Telefonnummer und Kontakt schlagen die Begriffsantwort', () => {
+    expect(answerFor('Was ist ping? Meine Nummer ist 0151 2345678', m3)[0].key).toBe('ask.personal');
+    expect(answerFor('Können wir uns treffen und über ping reden?', m3)[0].key).toBe('ask.contact');
+    expect(categorize('hallo, was ist ping')).toBe('term');
+  });
+
+  it('der Spielstand bleibt unverändert (Antwort ist rein)', () => {
+    const before = JSON.stringify(m3);
+    answerFor('was ist caesar', m3);
+    expect(JSON.stringify(m3)).toBe(before);
   });
 });

@@ -47,7 +47,8 @@ function mandatoryAdmin(): { part: string; text: string }[] {
     { part: 'Dateien', text: [AGPC_PATHS.probleme, AGPC_PATHS.config, AGPC_PATHS.log, AGPC_PATHS.logins].map(fileText).join(' ') },
     // Anmelden und Abmelden (remote-login): hier neu, deshalb zählen Terminal-Zeilen und Passwort-Manager voll.
     { part: 'Anmeldung', text: [loginTemplateText(end), managerText('m2-ag-pc')].join(' ') },
-    { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')}` },
+    // add-lexikon-verweise D7: Die Zeile „Mehr im Lexikon: lexikon ls“ zählt mit; dafür ist term.example.ls kürzer.
+    { part: 'help ls', text: `${ui('term.detail.ls')} ${ui('term.example.ls')} ${ui('term.lexikon.more', { cmd: 'ls' })}` },
     { part: 'Handbuch Prozesse', text: [proc.title, proc.core, proc.short].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[ag.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[ag.done]), MAILS[ag.replyMail!].subject, say(MAILS[ag.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.ag, say(TEXTS['bericht.send'])].join(' ') },
     {

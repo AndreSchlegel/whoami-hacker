@@ -1,3 +1,5 @@
+import { LexButton } from '../lexikon';
+import { CRYPTO_TAB_TERMS } from '../../content/de/lexikon-verweise';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
@@ -195,8 +197,9 @@ export function KryptolaborApp() {
   const valueOk = /^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/.test(expected);
   const user = state.settings.style === 'user';
 
+  const current: Tab = tabs.includes(tab) ? tab : tabs[0];
   const panel = (): ReactNode => {
-    switch (tabs.includes(tab) ? tab : tabs[0]) {
+    switch (current) {
       case 'caesar':
         return (
           <div className="krypto-panel">
@@ -339,6 +342,10 @@ export function KryptolaborApp() {
   return (
     <div className="krypto">
       <Tabs tabs={tabs} active={tab} onSelect={setTab} label={ui('krypto.tabs')} tabLabel={(t) => ui(TAB_LABEL[t])}>
+        {/* Lexikon zum Werkzeug des Reiters (add-lexikon-verweise D8), nur bei freigeschaltetem Ziel. */}
+        <div className="lex-btn-row">
+          <LexButton target={CRYPTO_TAB_TERMS[current]} label={ui(TAB_LABEL[current])} />
+        </div>
         {panel()}
       </Tabs>
       {shown && (

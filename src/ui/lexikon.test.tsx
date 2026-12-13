@@ -128,3 +128,51 @@ describe('5.2 Keine Auszeichnung sichtbar', () => {
     expect(screen.getAllByRole('button', { name: /, im Lexikon nachschlagen$/ }).length).toBeGreaterThan(0);
   });
 });
+
+describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', () => {
+  const desktopWith = async (state: GameState, app: RegExp) => {
+    const r = setup(<Desktop />, readAllBut(state));
+    await r.user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: app }));
+    return r;
+  };
+
+  it('„lexikon scan“ im Terminal springt zum Portscan; Escape gibt den Fokus an die Eingabezeile', async () => {
+    const { M3_STEPS } = await import('../test/m3');
+    const { directM3 } = await import('../test/m3');
+    const s = M3_STEPS.where(M3_STEPS.accept(directM3({ effects: false })));
+    const { user } = await desktopWith(s, /^Terminal/);
+    const input = document.getElementById('term-input') as HTMLInputElement;
+    await user.click(input);
+    await user.type(input, 'lexikon scan{Enter}');
+    const win = screen.getByRole('region', { name: 'Lexikon' });
+    expect(within(win).getByRole('heading', { name: 'Portscan' })).toHaveFocus();
+    expect(screen.getByText('Lexikon geöffnet: Portscan')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(input).toHaveFocus();
+  });
+
+  it('Netzwerkkarte: „Scannen nachschlagen“ in Karte und Liste gleichwertig', async () => {
+    const { M3_STEPS, directM3, term3 } = await import('../test/m3');
+    const s = term3(M3_STEPS.where(M3_STEPS.accept(directM3({ effects: false }))), 'router geraete');
+    const { user } = await desktopWith(s, /^Netzwerkkarte/);
+    await user.click(screen.getByRole('button', { name: /^cam-werkstatt/ }));
+    const btn = screen.getByRole('button', { name: 'Scannen im Lexikon nachschlagen' });
+    await user.click(btn);
+    expect(within(screen.getByRole('region', { name: 'Lexikon' })).getByRole('heading', { name: 'Portscan' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(btn).toHaveFocus();
+    await user.click(screen.getByRole('tab', { name: 'Liste' }));
+    expect(screen.getByRole('button', { name: 'Scannen im Lexikon nachschlagen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Anpingen im Lexikon nachschlagen' })).toBeInTheDocument();
+  });
+
+  it('Kryptolabor: „Häufigkeit nachschlagen“ springt zur Häufigkeitsanalyse; gesperrte Ziele ohne Knopf', async () => {
+    const { M4_STEPS, directM4 } = await import('../test/m4');
+    const s = M4_STEPS.accept(directM4({ effects: false }));
+    const { user } = await desktopWith(s, /^Kryptolabor/);
+    await user.click(screen.getByRole('tab', { name: 'Häufigkeit' }));
+    await user.click(screen.getByRole('button', { name: 'Häufigkeit im Lexikon nachschlagen' }));
+    expect(within(screen.getByRole('region', { name: 'Lexikon' })).getByRole('heading', { name: 'Häufigkeitsanalyse' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Schlüssel im Lexikon nachschlagen' })).toBeNull();
+  });
+});

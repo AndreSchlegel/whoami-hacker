@@ -1,4 +1,5 @@
-import { ASK_KEYWORDS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import { ASK_KEYWORDS, ASK_TERMS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import { isTargetUnlocked } from './lexikon';
 import type { Beat, GameState, Style } from '../engine/types';
 import { BEATS } from '../content/de/story';
 import { fillParams, resolveText } from './text';
@@ -37,11 +38,22 @@ export function looksPersonal(input: string): boolean {
   return ASK_KEYWORDS.personal.some((kw) => hasWord(norm, kw));
 }
 
-/** Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Gruß, Dank, „Wer bist du?“, sonst Stand. */
+/** Begriff aus der Eingabe (erstes passendes Stichwort in der Reihenfolge von `ASK_TERMS`). */
+function termOf(input: string) {
+  const norm = normalize(input);
+  return ASK_TERMS.find((t) => t.keywords.some((kw) => hasWord(norm, kw)));
+}
+
+/**
+ * Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
+ * „Wer bist du?“, sonst Stand. Die Schutzantworten gehen immer vor.
+ */
 export function categorize(input: string): AskCategory | 'stand' {
   if (looksPersonal(input)) return 'personal';
   const norm = normalize(input);
-  for (const cat of ['contact', 'greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
+  if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw))) return 'contact';
+  if (termOf(input)) return 'term';
+  for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
 }
 
@@ -61,6 +73,10 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   const cat = categorize(input);
   if (cat === 'stand') return standParts(state, beats);
   if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats)];
+  if (cat === 'term') {
+    const term = termOf(input);
+    return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];
+  }
   return [{ key: `ask.${cat}` }];
 }
 

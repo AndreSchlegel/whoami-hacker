@@ -43,11 +43,11 @@ Voraussetzung: `add-orientierung-und-hinweise` und `add-anmeldung-fremde-geraete
 
 ## 6. Terminal, Kryptolabor, Netzwerkkarte, Nyx
 
-- [ ] 6.1 `lexikon`/`man` in `terminal.ts`: verfügbar wenn `help` verfügbar (abgeleitet, nicht gespeichert), Auflösung `COMMAND_TERMS` → Suche (eindeutig) → Übersicht mit Suchwort, gesperrtes Ziel → Übersicht; Zeile `lexikon.open`; kein Fehlversuch, keine Story-Ereignisse. `Terminal.tsx` ruft `openLexikon` mit dem Eingabefeld als `opener`. Tests: Spec-Szenarien „lexikon ping“, „man kill“, „Unbekannter Begriff“; Tab-Vervollständigung kennt `lexikon`.
-- [ ] 6.2 `help <befehl>` hängt „Mehr im Lexikon: lexikon <befehl>“ an, wenn `COMMAND_TERMS` einen Eintrag hat (im Stil user als anklickbarer Vorschlag); `help` listet `lexikon`. Test: „help ping“; Lesebudget unverändert (5.6).
-- [ ] 6.3 Kryptolabor: Knopf 📖 je Reiter (Caesar-Rad, Häufigkeit, Prüfsumme, Schlüssel) mit zugänglichem Namen, nur bei freigeschaltetem Ziel, Fokus-Rückgabe. Test: Spec-Szenario „Häufigkeit nachschlagen“.
-- [ ] 6.4 Netzwerkkarte: Knopf 📖 bei „Anpingen“, „Scannen“, „Einstellungen“, „DNS ändern“, auch in der Listenansicht. Test: Spec-Szenario „Scannen nachschlagen“, Listenansicht gleichwertig.
-- [ ] 6.5 Kategorie „Begriff“ in `answerFor` (`ask.ts`) nach den Schutzkategorien und vor „Grüße“; Antworten je Stil mit Markup; gesperrt → Antwort ohne Verweis. Tests: drei Spec-Szenarien aus `chat-free-text`, Spielstand vor/nach unverändert.
+- [x] 6.1 `lexikon`/`man` in `terminal.ts`: verfügbar wenn `help` verfügbar (abgeleitet, nicht gespeichert), Auflösung `COMMAND_TERMS` → Suche (eindeutig) → Übersicht mit Suchwort, gesperrtes Ziel → Übersicht; Zeile `lexikon.open`; kein Fehlversuch, keine Story-Ereignisse. `Terminal.tsx` ruft `openLexikon` mit dem Eingabefeld als `opener`. Tests: Spec-Szenarien „lexikon ping“, „man kill“, „Unbekannter Begriff“; Tab-Vervollständigung kennt `lexikon`.
+- [x] 6.2 `help <befehl>` hängt „Mehr im Lexikon: lexikon <befehl>“ an, wenn `COMMAND_TERMS` einen Eintrag hat (im Stil user als anklickbarer Vorschlag); `help` listet `lexikon`. Test: „help ping“; Lesebudget unverändert (5.6).
+- [x] 6.3 Kryptolabor: Knopf 📖 je Reiter (Caesar-Rad, Häufigkeit, Prüfsumme, Schlüssel) mit zugänglichem Namen, nur bei freigeschaltetem Ziel, Fokus-Rückgabe. Test: Spec-Szenario „Häufigkeit nachschlagen“.
+- [x] 6.4 Netzwerkkarte: Knopf 📖 bei „Anpingen“, „Scannen“, „Einstellungen“, „DNS ändern“, auch in der Listenansicht. Test: Spec-Szenario „Scannen nachschlagen“, Listenansicht gleichwertig.
+- [x] 6.5 Kategorie „Begriff“ in `answerFor` (`ask.ts`) nach den Schutzkategorien und vor „Grüße“; Antworten je Stil mit Markup; gesperrt → Antwort ohne Verweis. Tests: drei Spec-Szenarien aus `chat-free-text`, Spielstand vor/nach unverändert.
 
 ## 7. Abschluss
 
