@@ -12,11 +12,15 @@ Nach dem Wechsel vom Smartphone SHALL das Spiel den Desktop in einem Notebook-Ra
 - **THEN** füllt der Desktop sofort die ganze Fläche ohne Außenabstand, und offene Fenster bleiben offen
 
 ### Requirement: Platz bei kleinen Bildschirmen und großer Schrift
-Bei einem Fenster von 1024 × 768 CSS-Pixeln SHALL das Display mit Rahmen einschließlich Außenabstand mindestens 94 % der Breite und 90 % der Höhe einnehmen. Bei knapperem Platz oder der Schriftgröße „Sehr groß“ SHALL der Rahmen automatisch schmal werden: Außenabstand und Rand je höchstens 4 px, ohne Unterseite. Automatisch ausgeblendet MUST er nie werden. Auch dann MUST ein Fenster vollständig sichtbar sein und die Taskleiste alle Einträge zeigen.
+Bei einem Fenster von 1024 × 768 CSS-Pixeln SHALL das Display mit Rahmen einschließlich Außenabstand mindestens 94 % der Breite und 90 % der Höhe einnehmen. Bei knapperem Platz oder „Sehr groß“ SHALL der Rahmen schmal werden (je höchstens 4 px, ohne Unterseite), aber nie ausgeblendet. Auch dann MUST ein Fenster vollständig sichtbar sein, Rang und Hilfe MUST sichtbar bleiben, und jedes offene Fenster MUST über die Taskleiste erreichbar sein, notfalls über „+N“.
 
 #### Scenario: 1024 × 768 mit „Sehr groß“
 - **WHEN** das Spiel bei 1024 × 768 CSS-Pixeln mit Schriftgröße „Sehr groß“ und Rahmen läuft und die Spieler:in Mail öffnet
 - **THEN** sind Fenster, Schließen-Knopf, alle Desktop-Symbole (notfalls per Scrollen) und die Taskleiste mit Rang vollständig sichtbar
+
+#### Scenario: Viele Fenster in der engen Taskleiste
+- **WHEN** bei 1024 × 768 mit „Sehr groß“ mehr Fenster offen sind, als Knöpfe in die Taskleiste passen
+- **THEN** zeigt die Taskleiste Symbol-Knöpfe und einen Knopf „+N“, über dessen Liste jedes übrige Fenster erreichbar ist, und Rang und Hilfe bleiben sichtbar
 
 #### Scenario: 1024 × 768 mit normaler Schrift
 - **WHEN** das Spiel bei 1024 × 768 CSS-Pixeln mit normaler Schrift und Rahmen läuft
