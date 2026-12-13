@@ -147,7 +147,7 @@ export function Phone() {
       {/* Leiste außerhalb des Smartphone-Bildschirms (task-display „Aufgabe im Prolog“): Aufgabe und Platz für die Hilfe. */}
       <div className="phone-bar" role="group" aria-label={ui('task.bar')}>
         <TaskButton />
-        <span className="phone-bar-help" />
+        <span className="taskbar-help phone-bar-help" />
       </div>
     </div>
   );

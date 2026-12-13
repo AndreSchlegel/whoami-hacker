@@ -43,7 +43,7 @@ export function TaskButton() {
       <button
         ref={btn}
         type="button"
-        className="taskbar-item taskbar-status task-btn"
+        className="taskbar-item taskbar-tool task-btn"
         aria-expanded={open}
         aria-controls={open ? popId : undefined}
         aria-label={ui('task.label', { mission: title, task: text })}

@@ -565,7 +565,7 @@ describe('Desktop und Fenster', () => {
     expect(screen.getByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Mail/ }));
     expect(within(apps).getByRole('button', { name: 'Mail' })).toBeInTheDocument();
-    expect(screen.getByText(/Rang/)).toHaveTextContent('Signal');
+    expect(screen.getByRole('button', { name: /^Rang:/ })).toHaveTextContent('Signal');
   });
 
   it('holt Fenster per Fokus nach vorn und schließt sie per Tastatur', async () => {

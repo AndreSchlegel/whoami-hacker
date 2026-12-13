@@ -230,11 +230,32 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .window-close { background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
 .window-close:hover { border-color: var(--c-danger); color: var(--c-danger); }
 .window-body { flex: 1; overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; min-height: 0; }
-.taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; gap: 1rem; align-items: center; padding: 0.4rem 1rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
+.taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.3rem 0.6rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
+/* Zonen (design.md D20): Trenner als Rand an der Zone, 1 px in --c-line mit 0,5 rem Abstand. Gekürzt wird zuerst der
+   Aufgabentext, dann die Geräte-Kennung, dann die Fensterbeschriftungen; Name, Rang und System nie (D10). */
+.taskbar-zone { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.4rem; padding: 0 0.5rem; min-width: 0; }
+.taskbar-zone + .taskbar-zone { border-left: 1px solid var(--c-line); }
+.taskbar-identity { flex: 0 1 auto; }
+.taskbar-task { flex: 0 1 auto; min-width: 4.5rem; }
+.taskbar-windows { flex: 1 1 0; min-width: 0; overflow-x: auto; }
+.taskbar-system { flex: none; }
+.taskbar-help:empty, .taskbar-settings:empty { display: none; }
+/* Gemeinsame Grundform aller Einträge; die Art bestimmt Rahmen und Fläche. */
+.taskbar-item { box-sizing: border-box; min-height: 2rem; padding: 0 0.6rem; border-radius: var(--radius); font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; color: var(--c-text); }
+.taskbar-status { background: none; border: none; flex: none; }
 .taskbar-user { color: var(--c-muted); }
-.taskbar-user strong { color: var(--c-magenta); }
-.rank-btn { background: none; color: inherit; font: inherit; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.1rem 0.5rem; cursor: pointer; }
-.rank-btn:hover { border-color: var(--c-cyan); }
+.taskbar-label { color: var(--c-muted); }
+.rank-btn { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; }
+.rank-btn strong { color: var(--c-magenta); }
+.taskbar-tool { background: none; border: 1px solid var(--c-line); cursor: pointer; flex: none; }
+.taskbar-tool:hover { border-color: var(--c-cyan); }
+.taskbar-win { background: var(--c-panel2); border: 1px solid var(--c-border); cursor: pointer; flex: 0 1 auto; min-width: 2.6rem; }
+.taskbar-win:hover { border-color: var(--c-cyan); }
+.taskbar-win[aria-current="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--c-cyan); }
+.taskbar-win-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.app-icon { display: inline-block; width: 1.2rem; flex: none; text-align: center; }
+.hint-btn.taskbar-tool { background: none; color: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
+.settings-tool { font-size: 1.1rem; }
 /* Rangübersicht: alle Ränge in voller Textfarbe (nichts ausgegraut oder „gesperrt“), der aktuelle mit Rahmen und Text. */
 .rank-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.5rem; }
 .rank-list > li { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.4rem 0.75rem; }
@@ -242,7 +263,6 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .rank-list-name { margin: 0; }
 .rank-list-name strong { font-family: var(--mono); color: var(--c-magenta); font-size: 1.1rem; }
 .rank-list ul { margin: 0.2rem 0; padding-left: 1.2rem; }
-.taskbar-windows { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
 /* ── Apps ── */
 .mail, .handbook { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; min-height: 0; }
@@ -387,8 +407,7 @@ a.btn { display: inline-block; text-decoration: none; }
 }
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
-.scene-desktop .hint-area { bottom: 0.4rem; }
-.scene-desktop .taskbar { padding-right: 9rem; }
+.scene-desktop .hint-area { bottom: 3.2rem; }
 
 /* ── Notebook-Rahmen (Capability `fake-desktop`, design.md D1/D2) ──
    Reines CSS, Maße in px (die Schriftgröße vergrößert nur den Inhalt). Bei 1024 × 768: Display 1004 × 726 px.
@@ -582,9 +601,8 @@ a.btn { display: inline-block; text-decoration: none; }
 @media (max-width: 64rem) { .mail-boxes .mail { grid-template-columns: minmax(9rem, 35%) minmax(0, 1fr); } }
 
 /* ── Aufgabenanzeige (task-display, design.md D3/D10): ruhig, ohne Animation, ohne Zähler ── */
-.task-wrap { position: relative; flex: 1 1 auto; min-width: 4.5rem; display: flex; }
-.task-btn { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; min-width: 0; min-height: 2rem; padding: 0 0.6rem; border-radius: var(--radius); font: inherit; font-size: 0.9rem; background: transparent; color: var(--c-text); border: 1px dashed var(--c-line); cursor: pointer; text-align: left; }
-.task-btn:hover { border-color: var(--c-cyan); }
+.task-wrap { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.task-btn { max-width: 100%; min-width: 0; flex: 0 1 auto; text-align: left; }
 .task-icon { color: var(--c-cyan); flex: none; }
 .task-short { font-weight: 700; flex: none; }
 .task-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -593,3 +611,4 @@ a.btn { display: inline-block; text-decoration: none; }
 .task-pop p { margin: 0.3rem 0 0; }
 .phone-bar { width: 24rem; max-width: 100%; display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
 .phone-bar-help:empty { display: none; }
+.hint-task { color: var(--c-muted); margin: 0.3rem 0 0.5rem; font-size: 0.9rem; }

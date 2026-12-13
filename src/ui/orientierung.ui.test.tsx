@@ -359,3 +359,153 @@ describe('5 Aufgabenanzeige (task-display)', () => {
     root.remove();
   });
 });
+
+describe('6 Taskleiste und Hilfe-Knopf (fake-desktop, hint-system)', () => {
+  const ALL = playAll();
+  const at = (id: string) => ALL.find((x) => beatOf(x) === id)!;
+  const bar = () => document.querySelector('footer.taskbar') as HTMLElement;
+  async function playApp(state: GameState) {
+    const r = setup(<App />, state);
+    await r.user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    return r;
+  }
+
+  it('6.1 vier Zonen in fester Reihenfolge mit Namen; Fensterzone ist „Offene Fenster“', async () => {
+    const { user } = await playApp({ ...at('m3-geraete'), tip: null });
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    const zones = [...bar().children] as HTMLElement[];
+    expect(zones.map((z) => z.getAttribute('aria-label'))).toEqual(['Du und dein Gerät', 'Aufgabe', 'Offene Fenster', 'System']);
+    expect(zones[2].tagName).toBe('NAV');
+    for (const z of zones) expect(z).toHaveClass('taskbar-zone');
+    // System-Zone enthält Hilfe (aktives Rätsel) und Einstellungen.
+    expect(within(zones[3]).getByRole('button', { name: /Hilfe$/ })).toBeInTheDocument();
+    expect(within(zones[3]).getByRole('button', { name: 'Einstellungen' })).toBeInTheDocument();
+  });
+
+  it('6.1 Leere Fensterzone: System bleibt rechts (Fensterzone flex 1 1 0, System flex none)', () => {
+    setup(<Desktop />, { ...missionStart(), tip: null });
+    expect(within(screen.getByRole('navigation', { name: 'Offene Fenster' })).queryAllByRole('button')).toHaveLength(0);
+    const rule = (sel: string) => rules.find(([s]) => s === sel)?.[1] ?? '';
+    expect(rule('.taskbar-windows')).toMatch(/flex:\s*1 1 0/);
+    expect(rule('.taskbar-system')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-zone + .taskbar-zone')).toMatch(/border-left:\s*1px solid var\(--c-line\)/);
+  });
+
+  it('6.2 Hilfe-Knopf liegt in der Taskleiste; Escape schließt das Panel und gibt den Fokus zurück', async () => {
+    const { user } = await playApp({ ...at('m3-geraete'), tip: null });
+    const help = within(bar()).getByRole('button', { name: /Hilfe$/ });
+    expect(help).toHaveClass('taskbar-item', 'taskbar-tool');
+    await user.click(help);
+    expect(screen.getByRole('dialog', { name: 'Tipps' }).closest('.hint-area')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Tipps' })).toBeNull();
+    expect(help).toHaveFocus();
+  });
+
+  it('6.2 Szenenwechsel Smartphone → Desktop behält die Hilfe (Leiste unter dem Smartphone, dann Taskleiste)', async () => {
+    let grab!: ReturnType<typeof useGame>;
+    function Grab() {
+      grab = useGame();
+      return null;
+    }
+    saveLocal({ ...ALL.find((x) => beatOf(x) === 'p3-hidden')!, tip: null });
+    const user = userEvent.setup();
+    render(
+      <GameProvider>
+        <App />
+        <Grab />
+      </GameProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Weiterspielen' }));
+    expect(within(document.querySelector('.phone-bar') as HTMLElement).getByRole('button', { name: /Hilfe$/ })).toBeInTheDocument();
+    rtlAct(() => grab.act({ type: 'load', state: { ...at('m3-geraete'), tip: null } }));
+    await waitFor(() => expect(within(bar()).getByRole('button', { name: /Hilfe$/ })).toBeInTheDocument());
+    expect(screen.getAllByRole('button', { name: /Hilfe$/ })).toHaveLength(1);
+  });
+
+  it('6.2 Hilfe ohne Platz (kein Desktop) bleibt an der festen Stelle', () => {
+    setup(<HintPanel />, { ...at('m3-geraete'), tip: null });
+    const help = screen.getByRole('button', { name: /Hilfe$/ });
+    expect(help.closest('.hint-area')).not.toBeNull();
+    expect(help).not.toHaveClass('taskbar-tool');
+  });
+
+  it('6.3 Port-Rätsel → die Aufgabe steht über den Hinweisstufen; auch an der Grenze', async () => {
+    const r = setup(<HintPanel />, { ...at('m3-geraete'), tip: null });
+    await r.user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    const panel = screen.getByRole('dialog', { name: 'Tipps' });
+    const task = within(panel).getByText(/^Deine Aufgabe:/);
+    expect(task).toHaveTextContent('Finde das auffällige Gerät und markiere es in der Karte.');
+    const btn = within(panel).getAllByRole('button', { name: /Tipp/ }).pop()!;
+    expect(task.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    r.unmount();
+    const g = setup(<HintPanel />, { ...at('m4-grenze'), tip: null });
+    await g.user.click(screen.getByRole('button', { name: /Hilfe$/ }));
+    expect(screen.getByRole('dialog', { name: 'Tipps' })).toHaveTextContent('Deine Aufgabe: Antworte im NEON-Chat auf Herrn Okafors Frage.');
+  });
+
+  it('6.4 CSS: gleiche Grundform, Rang ohne Rahmen und Fläche, Fensterknopf mit beidem, Kontraste', () => {
+    const rule = (sel: string) => rules.find(([s]) => s === sel)?.[1] ?? '';
+    expect(rule('.taskbar-item')).toMatch(/min-height:\s*2rem/);
+    for (const sel of ['.taskbar-status', '.taskbar-tool', '.taskbar-win', '.task-btn']) expect(rule(sel), sel).not.toMatch(/min-height/);
+    expect(rule('.taskbar-status')).toMatch(/background:\s*none/);
+    expect(rule('.taskbar-status')).toMatch(/border:\s*none/);
+    expect(rule('.rank-btn')).not.toMatch(/border|background/);
+    expect(rule('.taskbar-win')).toMatch(/background:\s*var\(--c-panel2\)/);
+    expect(rule('.taskbar-win')).toMatch(/border:\s*1px solid/);
+    expect(rule('.taskbar-tool')).toMatch(/background:\s*none/);
+    expect(rule('.taskbar-tool')).toMatch(/border:\s*1px solid/);
+    expect(rule('.taskbar-win[aria-current="true"]')).toMatch(/inset 0 -3px 0 var\(--c-cyan\)/);
+    expect(rule('.taskbar-win[aria-current="true"]')).toMatch(/font-weight:\s*700/);
+    for (const [sel, body] of rules.filter(([s]) => /taskbar/.test(s))) expect(body, sel).not.toMatch(/transition|animation/);
+    expect(rule('.hint-btn.taskbar-tool')).toMatch(/color:\s*var\(--c-warn\)/);
+    expect(rule('.taskbar')).toMatch(/flex-wrap:\s*nowrap/);
+    expect(css).not.toMatch(/padding-right:\s*9rem/);
+    expect(contrastRatio(colors.warn, colors.panel)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.cyan, colors.panel2)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('6.5 Platz (Regeln): Aufgabentext mit Ellipse zuerst kürzbar, Fensterbeschriftung danach, Name, Rang und System nie', () => {
+    const rule = (sel: string) => rules.find(([s]) => s === sel)?.[1] ?? '';
+    expect(rule('.task-text')).toMatch(/text-overflow:\s*ellipsis/);
+    expect(rule('.taskbar-task')).toMatch(/flex:\s*0 1 auto/);
+    expect(rule('.taskbar-task')).toMatch(/min-width:\s*4\.5rem/);
+    expect(rule('.taskbar-win-label')).toMatch(/text-overflow:\s*ellipsis/);
+    expect(rule('.app-icon')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-status')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-tool')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-system')).toMatch(/flex:\s*none/);
+    expect(rule('.taskbar-item')).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it('6.6 Fensterknöpfe: „Mail“ mit aria-hidden-Symbol; nach vorn geholter Chat trägt als einziger aria-current', async () => {
+    const s = { ...readAllBut(missionStart()), tip: null };
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'chat'] });
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+    const nav = screen.getByRole('navigation', { name: 'Offene Fenster' });
+    const mail = within(nav).getByRole('button', { name: 'Mail' });
+    expect(mail.querySelector('.app-icon')).toHaveAttribute('aria-hidden', 'true');
+    await user.click(mail);
+    await user.click(within(nav).getByRole('button', { name: 'NEON-Chat' }));
+    expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1);
+    expect(within(nav).getByRole('button', { name: 'NEON-Chat' })).toHaveAttribute('aria-current', 'true');
+    expect(mail).not.toHaveAttribute('aria-current');
+  });
+
+  it('6.7 Desktop: Einstellungen-Knopf in der Taskleiste, öffnet den Dialog, Fokus kehrt zurück', async () => {
+    const { user } = await playApp({ ...missionStart(), tip: null });
+    const btn = within(bar()).getByRole('button', { name: 'Einstellungen' });
+    expect(document.querySelector('.settings-btn')).toBeNull();
+    await user.click(btn);
+    expect(screen.getByRole('dialog', { name: 'Einstellungen' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Einstellungen' })).toBeNull();
+    expect(btn).toHaveFocus();
+  });
+
+  it('6.7 Smartphone: Einstellungen bleiben oben rechts', async () => {
+    await playApp(phoneStart());
+    expect(document.querySelector('.settings-btn')).toBeInTheDocument();
+  });
+});

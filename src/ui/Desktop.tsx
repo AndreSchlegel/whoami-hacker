@@ -5,6 +5,7 @@ import { RANKS } from '../engine/reducer';
 import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
+import { AppIcon } from './AppIcon';
 import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
@@ -200,27 +201,43 @@ export function Desktop() {
         </Window>
       ))}
 
+      {/* Vier Zonen (design.md D20): Identität (Anzeigen), Aufgabe (Werkzeug), Fenster (Knöpfe), System (Werkzeuge). */}
       <footer className="taskbar">
-        <span className="taskbar-user mono">
-          {state.name}@neon ·{' '}
+        <div className="taskbar-zone taskbar-identity" role="group" aria-label={ui('desktop.zone.identity')}>
+          <span className="taskbar-item taskbar-status taskbar-user mono">{state.name}@neon</span>
           <button
             type="button"
-            className="rank-btn"
+            className="taskbar-item taskbar-status rank-btn"
             aria-label={ui('desktop.rankOpen', { rank: rankName })}
             aria-haspopup="dialog"
             onClick={() => setRanksOpen(true)}
           >
-            {ui('desktop.rank')} <strong>{rankName}</strong>
+            <span className="taskbar-label">{ui('desktop.rank')}</span> <strong>{rankName}</strong>
           </button>
-        </span>
-        <TaskButton />
-        <nav className="taskbar-windows" aria-label={ui('desktop.windows')}>
+        </div>
+        <div className="taskbar-zone taskbar-task" role="group" aria-label={ui('task.bar')}>
+          <TaskButton />
+        </div>
+        <nav className="taskbar-zone taskbar-windows" aria-label={ui('desktop.windows')}>
           {wins.map((w) => (
-            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>
-              {label(w.app)}
+            <button
+              key={w.app}
+              type="button"
+              className="taskbar-item taskbar-win"
+              aria-current={w.app === topApp ? 'true' : undefined}
+              aria-label={label(w.app)}
+              title={label(w.app)}
+              onClick={() => activate(w.app)}
+            >
+              <AppIcon app={w.app} />
+              <span className="taskbar-win-label">{label(w.app)}</span>
             </button>
           ))}
         </nav>
+        <div className="taskbar-zone taskbar-system" role="group" aria-label={ui('desktop.zone.system')}>
+          <span className="taskbar-help" />
+          <span className="taskbar-settings" />
+        </div>
       </footer>
       {ranksOpen && <RankOverview current={state.rank} onClose={() => setRanksOpen(false)} />}
     </div>

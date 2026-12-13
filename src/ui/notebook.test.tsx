@@ -181,7 +181,8 @@ describe('Notebook-Rahmen', () => {
     expect(notebook).toHaveClass('framed', 'desktop-mode');
     expect(document.querySelector('.notebook-base')).toBeInTheDocument();
     const display = document.querySelector('.notebook-screen')!;
-    for (const sel of ['.desktop', '.taskbar', '.tip', '.toast-area', '.settings-btn']) {
+    // Einstellungen liegen auf dem Desktop in der System-Zone der Taskleiste (design.md D20).
+    for (const sel of ['.desktop', '.taskbar', '.tip', '.toast-area', '.taskbar-system .settings-tool']) {
       expect(display.querySelector(sel), sel).toBeInTheDocument();
     }
     // Der Skip-Link bleibt außerhalb (erstes Tab-Ziel, am Viewport).

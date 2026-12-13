@@ -188,6 +188,8 @@ export const UI = {
   'desktop.rank': 'Rang:',
   'desktop.rankOpen': 'Rang: {rank} – alle Ränge ansehen',
   'desktop.windows': 'Offene Fenster',
+  'desktop.zone.identity': 'Du und dein Gerät',
+  'desktop.zone.system': 'System',
   'desktop.closeWindow': '{title} schließen',
 
   // ── Overlays ──
@@ -473,6 +475,7 @@ export const UI = {
   'term.linkAria': '{cmd} in die Eingabezeile schreiben',
   'hint.openMission': 'Auftrag öffnen',
   'hint.openChat': 'Chat öffnen',
+  'hint.task': 'Deine Aufgabe: {task}',
 
   // ── Apps: Dateien und Systemanzeige (Mission 2) ──
   'dateien.where': 'Du bist hier:',
