@@ -20,6 +20,7 @@ export const colors = {
   onAccent: '#0b0d1a',
   attn: '#3ef2ff', // Hervorhebungsrahmen für Neues (Neon-Cyan), ≥ 3:1 auf allen Hintergründen
   term: '#05060d', // Terminal und Dateiinhalte
+  remote: '#ff8a3d', // Akzent für fremde Rechner (device-context): Bernstein, verschieden von attn, warn und danger
 } as const;
 
 export type ColorName = keyof typeof colors;
@@ -58,6 +59,11 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['muted', 'panel2'],
   ['warn', 'panel2'],
   ['lime', 'panel'],
+  // Fremder Rechner (device-context): Geräte-Kennung in der Taskleiste, Fenstertitel, Rechnername im Prompt.
+  ['remote', 'panel'],
+  ['remote', 'panel2'],
+  ['remote', 'term'],
+  ['remote', 'bg'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
@@ -75,6 +81,9 @@ export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
   ['warn', 'bg'],
   ['lime', 'bg'],
   ['cyan', 'panel2'],
+  ['remote', 'bg'],
+  ['remote', 'panel'],
+  ['remote', 'panel2'],
 ];
 
 /** Hintergründe, auf denen der Hervorhebungsrahmen erscheint (Fläche → Theme-Farbe). */

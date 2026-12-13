@@ -47,10 +47,13 @@ const log = () => screen.getByRole('log');
 describe('5.1 Terminal-Fenster', () => {
   it('Prompt mit Host und Pfad, Ankündigung der Verbindung', async () => {
     const { user } = setup(<TerminalApp />, withStyle(accepted(), { style: 'admin' }));
-    expect(screen.getByText(/@ag-pc:~\$$/)).toBeInTheDocument();
+    // Der Rechnername steht im Prompt in eigenem Element (Akzent für fremde Rechner, device-context).
+    const prompt = () => document.querySelector('label[for="term-input"]')!;
+    expect(prompt().textContent).toMatch(/@ag-pc:~\$$/);
+    expect(prompt().querySelector('.prompt-host')).toHaveTextContent('ag-pc');
     expect(log()).toHaveTextContent('ag-pc');
     await user.type(termInput(), 'cd Dokumente{Enter}');
-    expect(screen.getByText(/@ag-pc:~\/Dokumente\$$/)).toBeInTheDocument();
+    expect(prompt().textContent).toMatch(/@ag-pc:~\/Dokumente\$$/);
   });
 
   it('Tab vervollständigt Pfade und listet bei mehreren Treffern die Möglichkeiten', async () => {

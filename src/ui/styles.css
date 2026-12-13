@@ -620,3 +620,19 @@ a.btn { display: inline-block; text-decoration: none; }
 .ask-form input { flex: 1; min-width: 0; font: inherit; background: var(--c-bg); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.3rem 0.5rem; }
 .ask-hint { margin: 0; font-size: 0.8rem; color: var(--c-muted); }
 .bubble.placeholder { font-style: italic; }
+
+/* ── Fremder Rechner (device-context, design.md D16): Zustand, keine Aufforderung – kein Leuchten, keine Animation ── */
+.taskbar { container-type: inline-size; container-name: taskbar; }
+.taskbar-device { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.taskbar-device .device-long { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.taskbar-device .device-short { display: none; }
+.taskbar-device.remote { color: var(--c-remote); }
+@container taskbar (max-width: 64em) {
+  .taskbar-device .device-long { display: none; }
+  .taskbar-device .device-short { display: inline; }
+}
+.window.remote { border: 3px double var(--c-remote); }
+.window.remote .window-title { color: var(--c-remote); border-bottom: 2px solid var(--c-remote); }
+.sysmon.remote { border-color: var(--c-remote); }
+.sysmon.remote > strong { color: var(--c-remote); }
+.prompt-host { color: var(--c-remote); }

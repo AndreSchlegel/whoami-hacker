@@ -6,6 +6,7 @@ import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
 import { TIP_SELECTORS, tipTarget } from '../content/de/tips';
 import { currentTask, taskText } from '../logic/orientation';
+import { currentDevice } from '../logic/device';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -55,6 +56,21 @@ function Announcer() {
     const id = setTimeout(() => setTaskNote(''), 5000);
     return () => clearTimeout(id);
   }, [taskNote]);
+  // Gerätewechsel (device-context): einmal ansagen, nicht beim ersten Rendern bzw. nach dem Laden.
+  const device = currentDevice(state);
+  const deviceId = device.kind === 'remote' ? device.host : 'own';
+  const lastDevice = useRef(deviceId);
+  const [deviceNote, setDeviceNote] = useState('');
+  useEffect(() => {
+    if (deviceId === lastDevice.current) return;
+    lastDevice.current = deviceId;
+    setDeviceNote(`${deviceId === 'own' ? ui('device.back') : ui('device.remote', { host: deviceId })}.`);
+  }, [deviceId]);
+  useEffect(() => {
+    if (!deviceNote) return;
+    const id = setTimeout(() => setDeviceNote(''), 5000);
+    return () => clearTimeout(id);
+  }, [deviceNote]);
 
   useEffect(() => {
     const added = state.newApps.filter((a) => !previous.current.includes(a));
@@ -68,7 +84,7 @@ function Announcer() {
     return () => clearTimeout(id);
   }, [text]);
 
-  const line = [text, taskNote].filter(Boolean).join(' ');
+  const line = [deviceNote, text, taskNote].filter(Boolean).join(' ');
   return line ? <span className="sr-only announce">{line}</span> : null;
 }
 

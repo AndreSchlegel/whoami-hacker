@@ -73,12 +73,12 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 9. Eigenes vs. fremdes Gerät (Spec device-context, terminal; design.md D16)
 
-- [ ] 9.1 `src/logic/device.ts` mit `currentDevice(state)` und `REMOTE_APPS`. Die UI liest den Verbindungszustand nur noch darüber. Prüfen: Unit-Tests „ohne remote → own“, „ag-pc → remote“. `grep -rn "state.remote" src/ui` findet nur noch Apps, die Rechnerdaten brauchen (Dateien, Terminal, Systemanzeige), nicht die Anzeige-Logik.
-- [ ] 9.2 Geräte-Kennung in der Taskleiste (Text, Symbol, Kürzung nach dem Aufgabentext) mit Texten in `ui.ts`. Prüfen: UI-Tests M1 „Dein Notebook“, M2 „Verbunden mit ag-pc (Fernwartung)“, gekürzt bei 1024 × 768 „Sehr groß“ auf „ag-pc“, nie leer.
-- [ ] 9.3 `.window.remote` für `REMOTE_APPS` bei Verbindung: Akzent an Titelleiste und doppelter Rahmen, Titel und zugänglicher Name „– auf <Rechner>“. Die Systemanzeige bekommt denselben Akzent. Prüfen: UI-Test „Terminal und Mail in M3: nur Terminal hat `remote` und den Zusatz“, „Terminal in M1 ohne `remote`“.
-- [ ] 9.4 Token `--c-remote` festlegen (UX) und den Rechnernamen im Prompt darin einfärben. Prüfen: `theme.test.ts` mit Kontrast ≥ 3:1 als Rahmen und ≥ 4,5:1 als Text gegen Taskleiste, Titelleiste, Terminal und alle Hintergründe, Farbabstand zu `--c-attn`, `--c-warn` und `--c-danger`, keine Animation an `.remote`.
-- [ ] 9.5 Ansage beim Wechsel von `currentDevice` über den `Announcer`, nicht beim Laden. Prüfen: UI-Test „Auftrag M3 annehmen → einmal ‚Verbunden mit kiste-pc (Fernwartung)‘“, „Neuladen → keine Ansage, Anzeige stimmt“.
-- [ ] 9.6 Kurze Notiz zur Schnittstelle (`currentDevice`, `REMOTE_APPS`, Erweiterung um Zwischenzustände) als Kommentar in `device.ts` und Hinweis an die Session von `add-anmeldung-fremde-geraete` über den Orchestrator. Prüfen: Kommentar vorhanden.
+- [x] 9.1 `src/logic/device.ts` mit `currentDevice(state)` und `REMOTE_APPS`. Die UI liest den Verbindungszustand nur noch darüber. Prüfen: Unit-Tests „ohne remote → own“, „ag-pc → remote“. `grep -rn "state.remote" src/ui` findet nur noch Apps, die Rechnerdaten brauchen (Dateien, Terminal, Systemanzeige), nicht die Anzeige-Logik.
+- [x] 9.2 Geräte-Kennung in der Taskleiste (Text, Symbol, Kürzung nach dem Aufgabentext) mit Texten in `ui.ts`. Prüfen: UI-Tests M1 „Dein Notebook“, M2 „Verbunden mit ag-pc (Fernwartung)“, gekürzt bei 1024 × 768 „Sehr groß“ auf „ag-pc“, nie leer.
+- [x] 9.3 `.window.remote` für `REMOTE_APPS` bei Verbindung: Akzent an Titelleiste und doppelter Rahmen, Titel und zugänglicher Name „– auf <Rechner>“. Die Systemanzeige bekommt denselben Akzent. Prüfen: UI-Test „Terminal und Mail in M3: nur Terminal hat `remote` und den Zusatz“, „Terminal in M1 ohne `remote`“.
+- [x] 9.4 Token `--c-remote` festlegen (UX) und den Rechnernamen im Prompt darin einfärben. Prüfen: `theme.test.ts` mit Kontrast ≥ 3:1 als Rahmen und ≥ 4,5:1 als Text gegen Taskleiste, Titelleiste, Terminal und alle Hintergründe, Farbabstand zu `--c-attn`, `--c-warn` und `--c-danger`, keine Animation an `.remote`.
+- [x] 9.5 Ansage beim Wechsel von `currentDevice` über den `Announcer`, nicht beim Laden. Prüfen: UI-Test „Auftrag M3 annehmen → einmal ‚Verbunden mit kiste-pc (Fernwartung)‘“, „Neuladen → keine Ansage, Anzeige stimmt“.
+- [x] 9.6 Kurze Notiz zur Schnittstelle (`currentDevice`, `REMOTE_APPS`, Erweiterung um Zwischenzustände) als Kommentar in `device.ts` und Hinweis an die Session von `add-anmeldung-fremde-geraete` über den Orchestrator. Prüfen: Kommentar vorhanden.
 
 ## 10. Bericht in der Mail-App (Spec report-mail, fake-desktop „Neuer Bericht wird markiert“, save-system „Migration ohne App „Bericht““; design.md D17, F7 = B)
 

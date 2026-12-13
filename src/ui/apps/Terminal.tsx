@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { COMMAND_HELP, completeInput, hostById, promptText, renderTermLine } from '../../logic/terminal';
+import { currentDevice } from '../../logic/device';
 import { ui } from '../../logic/text';
 import { displayPath, findNode } from '../../logic/fs';
 import { HOSTS } from '../../content/de/agpc';
@@ -223,7 +224,7 @@ export function TerminalApp() {
           run(input);
         }}
       >
-        <label htmlFor="term-input">{prompt}</label>
+        <label htmlFor="term-input">{promptLabel(prompt, currentDevice(state).kind === 'remote')}</label>
         <input
           id="term-input"
           ref={inputRef}
@@ -248,5 +249,19 @@ export function TerminalApp() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Prompt mit dem Rechnernamen in der Akzentfarbe für fremde Rechner (terminal „Rechner und Pfad im Prompt“). */
+function promptLabel(prompt: string, remote: boolean) {
+  const at = prompt.indexOf('@');
+  const colon = prompt.indexOf(':', at);
+  if (!remote || at < 0 || colon < 0) return prompt;
+  return (
+    <>
+      {prompt.slice(0, at + 1)}
+      <span className="prompt-host">{prompt.slice(at + 1, colon)}</span>
+      {prompt.slice(colon)}
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
 import { AppIcon } from './AppIcon';
 import { WindowActive } from './windowActive';
+import { currentDevice, remoteHostFor } from '../logic/device';
 import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
@@ -191,6 +192,7 @@ export function Desktop() {
         <Window
           key={w.app}
           title={label(w.app)}
+          remoteHost={remoteHostFor(state, w.app)}
           win={w}
           active={w.app === topApp}
           focusSignal={focusReq?.app === w.app ? focusReq.n : 0}
@@ -206,6 +208,7 @@ export function Desktop() {
       <footer className="taskbar">
         <div className="taskbar-zone taskbar-identity" role="group" aria-label={ui('desktop.zone.identity')}>
           <span className="taskbar-item taskbar-status taskbar-user mono">{state.name}@neon</span>
+          <DeviceLabel />
           <button
             type="button"
             className="taskbar-item taskbar-status rank-btn"
@@ -245,8 +248,31 @@ export function Desktop() {
   );
 }
 
+/**
+ * Geräte-Kennung (device-context): Text und Symbol, nie nur Farbe. Bei Platzmangel zeigt CSS nur den Rechnernamen;
+ * der zugängliche Text bleibt vollständig.
+ */
+function DeviceLabel() {
+  const { state } = useGame();
+  const d = currentDevice(state);
+  const full = d.kind === 'remote' ? ui('device.remote', { host: d.host }) : ui('device.own');
+  return (
+    <span className={`taskbar-item taskbar-status taskbar-device ${d.kind === 'remote' ? 'remote' : ''}`}>
+      <span aria-hidden="true">{d.kind === 'remote' ? '⇄' : '💻'}</span>
+      <span className="device-long" aria-hidden="true">
+        {full}
+      </span>
+      <span className="device-short" aria-hidden="true">
+        {d.kind === 'remote' ? d.host : ui('device.ownShort')}
+      </span>
+      <span className="sr-only">{full}</span>
+    </span>
+  );
+}
+
 function Window({
   title,
+  remoteHost,
   win,
   active,
   focusSignal,
@@ -256,6 +282,8 @@ function Window({
   onMove,
 }: {
   title: string;
+  /** Fenster einer App auf dem verbundenen Rechner: Akzent `remote` und Titelzusatz „– auf <Rechner>“. */
+  remoteHost?: string | null;
   win: Win;
   active: boolean;
   focusSignal: number;
@@ -282,7 +310,7 @@ function Window({
     <section
       ref={ref}
       tabIndex={-1}
-      className={`window ${active ? 'active' : ''}`}
+      className={`window ${active ? 'active' : ''} ${remoteHost ? 'remote' : ''}`}
       style={{ '--x': `${win.x}px`, '--y': `${win.y}px`, zIndex: 10 + win.z } as CSSProperties}
       aria-labelledby={titleId}
       onMouseDownCapture={onFocus}
@@ -316,7 +344,9 @@ function Window({
           drag.current = null;
         }}
       >
-        <h2 id={titleId} className="window-heading">{title}</h2>
+        <h2 id={titleId} className="window-heading">
+          {remoteHost ? `${title}${ui('device.windowSuffix', { host: remoteHost })}` : title}
+        </h2>
         <button className="window-close" aria-label={ui('desktop.closeWindow', { title })} onClick={onClose}>
           ✕
         </button>

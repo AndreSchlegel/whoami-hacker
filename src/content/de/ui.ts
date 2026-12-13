@@ -189,6 +189,11 @@ export const UI = {
   'desktop.rankOpen': 'Rang: {rank} – alle Ränge ansehen',
   'desktop.windows': 'Offene Fenster',
   'desktop.zone.identity': 'Du und dein Gerät',
+  'device.own': 'Dein Notebook',
+  'device.ownShort': 'Notebook',
+  'device.remote': 'Verbunden mit {host} (Fernwartung)',
+  'device.windowSuffix': ' – auf {host}',
+  'device.back': 'Zurück auf deinem Notebook',
   'desktop.zone.system': 'System',
   'desktop.closeWindow': '{title} schließen',
 

@@ -790,3 +790,78 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     expect(within(icons()).getByRole('button', { name: /^NEON-Chat/ }).querySelector('.count')).toBeNull();
   });
 });
+
+describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
+  const at = (id: string) => ALL_STATES().find((x) => beatOf(x) === id)!;
+  const device = () => document.querySelector('.taskbar-device') as HTMLElement;
+
+  it('9.2 M1: „Dein Notebook“; M2 nach Annahme: „Verbunden mit ag-pc (Fernwartung)“, Kurzform „ag-pc“, nie leer', () => {
+    const r = setup(<Desktop />, { ...at('m4-board'), tip: null });
+    expect(within(device()).getByText('Dein Notebook', { selector: '.sr-only' })).toBeInTheDocument();
+    expect(device()).not.toHaveClass('remote');
+    expect(device().textContent).toMatch(/💻/);
+    r.unmount();
+    setup(<Desktop />, { ...at('m2-finden'), tip: null });
+    expect(device()).toHaveClass('remote');
+    expect(device().querySelector('.sr-only')).toHaveTextContent('Verbunden mit ag-pc (Fernwartung)');
+    expect(device().querySelector('.device-short')).toHaveTextContent('ag-pc');
+    expect(device().textContent).toMatch(/⇄/);
+    const cq = css.match(/@container taskbar \(max-width: [\d.]+em\) \{([\s\S]*?)\n\}/);
+    expect(cq?.[1]).toMatch(/\.device-long \{ display: none; \}/);
+    expect(cq?.[1]).toMatch(/\.device-short \{ display: inline; \}/);
+  });
+
+  it('9.3 M3: Terminal und Mail offen → nur das Terminal hat remote und „– auf kiste-pc“', async () => {
+    const { user } = setup(<Desktop />, { ...readAllBut(at('m3-orientieren')), tip: null });
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    await user.click(within(icons()).getByRole('button', { name: /^Terminal/ }));
+    const term = screen.getByRole('region', { name: 'Terminal – auf kiste-pc' });
+    expect(term).toHaveClass('remote');
+    const mail = screen.getByRole('region', { name: 'Mail' });
+    expect(mail).not.toHaveClass('remote');
+    expect(term.querySelector('label[for="term-input"] .prompt-host')).toHaveTextContent('kiste-pc');
+  });
+
+  it('9.3 M1: Terminal ohne remote, Prompt ohne Akzent', async () => {
+    const { user } = setup(<Desktop />, { ...at('m12-whoami'), tip: null });
+    await user.click(within(icons()).getByRole('button', { name: /^Terminal/ }));
+    const term = screen.getByRole('region', { name: 'Terminal' });
+    expect(term).not.toHaveClass('remote');
+    expect(term.querySelector('.prompt-host')).toBeNull();
+  });
+
+  it('9.4 --c-remote: Kontrast als Text ≥ 4,5:1 und als Rahmen ≥ 3:1, Abstand zu attn, warn, danger, keine Animation', () => {
+    for (const bg of ['panel', 'panel2', 'term', 'bg'] as const) expect(contrastRatio(colors.remote, colors[bg]), bg).toBeGreaterThanOrEqual(4.5);
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const dist = (a: string, b: string) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+    for (const other of [colors.attn, colors.warn, colors.danger]) expect(dist(colors.remote, other)).toBeGreaterThan(70);
+    for (const [sel, body] of rules.filter(([s]) => /\.remote|prompt-host|taskbar-device/.test(s))) expect(body, sel).not.toMatch(/animation|transition|box-shadow/);
+    expect(rules.find(([s]) => s === '.window.remote')?.[1]).toMatch(/double/);
+  });
+
+  it('9.5 Auftrag M3 annehmen → einmal „Verbunden mit kiste-pc (Fernwartung)“; Neuladen → keine Ansage', () => {
+    let grab!: ReturnType<typeof useGame>;
+    function Grab() {
+      grab = useGame();
+      return null;
+    }
+    const post = { ...at('m3-post'), tip: null };
+    const r = render(
+      <GameProvider initial={post}>
+        <Feedback />
+        <Grab />
+      </GameProvider>,
+    );
+    const announce = () => document.querySelector('.announce')?.textContent ?? '';
+    expect(announce()).not.toMatch(/Verbunden/);
+    rtlAct(() => grab.act({ type: 'emit', event: 'mail.action:kiste-anfrage' }));
+    expect(announce().match(/Verbunden mit kiste-pc \(Fernwartung\)/g)).toHaveLength(1);
+    r.unmount();
+    render(
+      <GameProvider initial={grab.state}>
+        <Feedback />
+      </GameProvider>,
+    );
+    expect(announce()).not.toMatch(/Verbunden/);
+  });
+});
