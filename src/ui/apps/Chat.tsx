@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { unreadCount } from '../../engine/selectors';
 import type { ConvId, PageId } from '../../engine/types';
@@ -10,8 +10,12 @@ import { useReducedMotion } from '../backgroundStatus';
 import { openBrowserPage } from '../bridge';
 import { Count, unreadLabel } from '../Count';
 import { tipTarget } from '../../content/de/tips';
+import { answerFor, askText, type AskPart } from '../../logic/ask';
 
 const TYPING_MS = { on: 900, off: 250 };
+/** Höchstlänge einer Frage an Nyx und Zahl der sichtbaren Fragen (ältere fallen weg). */
+const ASK_MAX = 200;
+const ASK_KEEP = 10;
 /** Dauer der drei Pulse von `.attn` (3 × 1,4 s). */
 const FLASH_MS = 4200;
 
@@ -32,6 +36,18 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const [visibleUpTo, setVisibleUpTo] = useState(() => (typeof IntersectionObserver === 'undefined' ? Infinity : 0));
   // Blasen, die bei diesem Lesen von ungelesen auf gelesen wechselten: Sie leuchten (drei Pulse bzw. statisch).
   const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
+  // Fragen an Nyx: nur Antwortschlüssel und Aufgabe, nie der eingetippte Text; nur lokal, verworfen beim Verlassen.
+  const [asked, setAsked] = useState<Array<{ id: number; parts: AskPart[]; ready: boolean }>>([]);
+  const askId = useRef(0);
+  const askTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => askTimers.current.forEach(clearTimeout), []);
+  const ask = (input: string) => {
+    const id = ++askId.current;
+    setAsked((list) => [...list.slice(-(ASK_KEEP - 1)), { id, parts: answerFor(input, state), ready: false }]);
+    askTimers.current.push(
+      setTimeout(() => setAsked((list) => list.map((q) => (q.id === id ? { ...q, ready: true } : q))), state.settings.effects ? TYPING_MS.on : TYPING_MS.off),
+    );
+  };
 
   // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
   useEffect(() => {
@@ -86,7 +102,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [shown, state.chosen]);
+  }, [shown, state.chosen, asked]);
 
   const typing = shown < messages.length;
   // Gemeinsamer NEON-Chat mit mehreren Mitgliedern (Mission 2): Name der Absender:in als Text über jeder Nachricht.
@@ -153,10 +169,71 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             <span aria-hidden="true">●</span>
           </p>
         )}
+        {conv === 'nyx' &&
+          asked.map((q) => (
+            <div key={q.id} className="msg-group asked">
+              <p className="bubble me placeholder">{ui('ask.placeholder')}</p>
+              {q.ready ? (
+                q.parts.map((p, i) => (
+                  <p key={i} className="bubble them">
+                    {askText(p, state.settings.style)}
+                  </p>
+                ))
+              ) : (
+                <p className="bubble them typing" role="status">
+                  <span className="sr-only">{ui('chat.typing', { name: profile.name })}</span>
+                  <span aria-hidden="true">●</span>
+                  <span aria-hidden="true">●</span>
+                  <span aria-hidden="true">●</span>
+                </p>
+              )}
+            </div>
+          ))}
         {blocked && <p className="system-note">{ui('chat.blockedNote')}</p>}
         <div ref={endRef} />
       </div>
+      {conv === 'nyx' && <AskForm onAsk={ask} />}
     </div>
+  );
+}
+
+/**
+ * Eingabefeld „Frag Nyx“ (chat-free-text). Der Text lebt nur in diesem Feld, bis er gesendet wird; danach wird er
+ * geleert und nirgends aufbewahrt. Der Hinweis zu persönlichen Daten steht dauerhaft am Feld.
+ */
+function AskForm({ onAsk }: { onAsk: (text: string) => void }) {
+  const [text, setText] = useState('');
+  const inputId = useId();
+  const hintId = useId();
+  return (
+    <form
+      className="ask-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onAsk(text);
+        setText('');
+      }}
+    >
+      <label htmlFor={inputId}>{ui('ask.label')}</label>
+      <div className="row">
+        <input
+          id={inputId}
+          type="text"
+          value={text}
+          maxLength={ASK_MAX}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby={hintId}
+          onChange={(e) => setText(e.target.value.slice(0, ASK_MAX))}
+        />
+        <button type="submit" className="btn small">
+          {ui('ask.send')}
+        </button>
+      </div>
+      <p id={hintId} className="ask-hint">
+        {ui('ask.hint')}
+      </p>
+    </form>
   );
 }
 

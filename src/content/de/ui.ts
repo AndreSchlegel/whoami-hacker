@@ -475,6 +475,10 @@ export const UI = {
   'term.linkAria': '{cmd} in die Eingabezeile schreiben',
   'hint.openMission': 'Auftrag öffnen',
   'hint.openChat': 'Chat öffnen',
+  'ask.label': 'Frag Nyx',
+  'ask.hint': 'Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.',
+  'ask.placeholder': 'Du hast Nyx etwas gefragt.',
+  'ask.send': 'Senden',
   'hint.task': 'Deine Aufgabe: {task}',
 
   // ── Apps: Dateien und Systemanzeige (Mission 2) ──

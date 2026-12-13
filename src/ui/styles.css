@@ -612,3 +612,11 @@ a.btn { display: inline-block; text-decoration: none; }
 .phone-bar { width: 24rem; max-width: 100%; display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
 .phone-bar-help:empty { display: none; }
 .hint-task { color: var(--c-muted); margin: 0.3rem 0 0.5rem; font-size: 0.9rem; }
+
+/* ── Fragen an Nyx (chat-free-text) ── */
+.ask-form { border-top: 1px solid var(--c-line); padding: 0.5rem 0.75rem; display: grid; gap: 0.25rem; }
+.ask-form label { font-size: 0.9rem; color: var(--c-muted); }
+.ask-form .row { display: flex; gap: 0.4rem; }
+.ask-form input { flex: 1; min-width: 0; font: inherit; background: var(--c-bg); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.3rem 0.5rem; }
+.ask-hint { margin: 0; font-size: 0.8rem; color: var(--c-muted); }
+.bubble.placeholder { font-style: italic; }

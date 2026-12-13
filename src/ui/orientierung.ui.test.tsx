@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { GameProvider, useGame } from '../engine/GameContext';
 import { HintPanel } from './HintPanel';
 import { ChatApp } from './apps/Chat';
-import { loadLocal } from '../engine/persistence';
+import { exportCode, importCode, loadLocal, serialize } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
@@ -38,6 +38,8 @@ function withNyxMessages(s: GameState, n: number): GameState {
   return { ...readAllBut(s), messages: [...s.messages, ...extra] };
 }
 const icons = () => screen.getByRole('list', { name: 'Apps' });
+let allStates: GameState[] | null = null;
+const ALL_STATES = () => (allStates ??= playAll());
 
 describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
   it('2.1 Mail öffnen → Zahl verschwindet (die vorgewählte neueste Mail gilt als gelesen)', async () => {
@@ -663,5 +665,128 @@ describe('7 Gelesen-Zustand im Chat (design.md D13)', () => {
       expect(chatRegion().querySelectorAll('.bubble.attn').length, beatOf(st)).toBe(unreadCount(s, 'nyx'));
       r.unmount();
     }
+  });
+});
+
+describe('8 Fragen an Nyx (chat-free-text)', () => {
+  let grab!: ReturnType<typeof useGame>;
+  function Grab() {
+    grab = useGame();
+    return null;
+  }
+  const field = () => screen.getByRole('textbox', { name: 'Frag Nyx' });
+  async function openChat(state: GameState) {
+    const user = userEvent.setup();
+    render(
+      <GameProvider initial={{ ...state, tip: null }}>
+        <Desktop />
+        <Grab />
+      </GameProvider>,
+    );
+    await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+    return user;
+  }
+  const chat = () => screen.getByRole('region', { name: 'NEON-Chat' });
+
+  it('8.3 Frage per Tastatur: Tab ins Feld, „was jetzt?“, Enter → Platzhalter, Antwort, Feld leer und fokussiert', async () => {
+    const s = { ...readAllBut(ALL_STATES().find((x) => beatOf(x) === 'm3-geraete')!), settings: { ...missionStart().settings, effects: false } };
+    const user = await openChat(s);
+    expect(field()).toHaveAttribute('maxLength', '200');
+    expect(field()).toHaveAccessibleDescription('Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.');
+    field().focus();
+    await user.keyboard('was jetzt?{Enter}');
+    expect(field()).toHaveValue('');
+    expect(field()).toHaveFocus();
+    expect(within(chat()).getByText('Du hast Nyx etwas gefragt.')).toBeInTheDocument();
+    const body = chat().querySelector('.conv-body')!;
+    expect(body).toHaveAttribute('aria-live', 'polite');
+    await waitFor(() => expect(within(chat()).getByText(/Gerade dran: Finde das auffällige Gerät/)).toBeInTheDocument());
+    expect(body.contains(within(chat()).getByText(/Gerade dran:/))).toBe(true);
+    expect(chat()).not.toHaveTextContent('was jetzt?');
+  });
+
+  it('8.3 leere Eingabe wird ignoriert; maxLength 200', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    field().focus();
+    await user.keyboard('   {Enter}');
+    expect(within(chat()).queryByText('Du hast Nyx etwas gefragt.')).toBeNull();
+    await user.type(field(), 'x'.repeat(250));
+    expect((field() as HTMLInputElement).value.length).toBe(200);
+  });
+
+  it('8.3 kein Feld bei Ayla und beim Fake-Konto', async () => {
+    const s = { ...atNyx(), newApps: [] };
+    const { user } = setup(<Phone />, s);
+    await user.click(screen.getByRole('button', { name: /^Nachrichten/ }));
+    expect(screen.queryByRole('textbox', { name: 'Frag Nyx' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Home|Start/ }));
+    await user.click(screen.getByRole('button', { name: /^NEON/ }));
+    await user.click(screen.getByRole('button', { name: /^Nyx_offiziell/ }));
+    expect(screen.queryByRole('textbox', { name: 'Frag Nyx' })).toBeNull();
+  });
+
+  it('8.3 nach Schließen und Öffnen sind Platzhalter und Antwort weg, Story-Nachrichten unverändert', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    const before = chat().querySelectorAll('.bubble.them:not(.typing)').length;
+    field().focus();
+    await user.keyboard('hallo{Enter}');
+    await waitFor(() => expect(within(chat()).getByText('Hallo! Schön, dass du da bist.')).toBeInTheDocument());
+    await user.click(within(chat()).getByRole('button', { name: 'NEON-Chat schließen' }));
+    await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+    expect(within(chat()).queryByText('Du hast Nyx etwas gefragt.')).toBeNull();
+    expect(within(chat()).queryByText('Hallo! Schön, dass du da bist.')).toBeNull();
+    expect(chat().querySelectorAll('.bubble.them:not(.typing)')).toHaveLength(before);
+  });
+
+  it('8.4 Datenschutz: „Zebra123Test“ steht weder im Spielstand noch im Export-Code noch im localStorage', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    field().focus();
+    await user.keyboard('Zebra123Test{Enter}');
+    await waitFor(() => expect(chat().querySelectorAll('.asked .bubble.them:not(.typing)').length).toBeGreaterThan(0));
+    // Noch eine Story-Aktion, damit sicher neu gespeichert wurde.
+    rtlAct(() => grab.act({ type: 'openedApp', app: 'handbook' }));
+    expect(JSON.stringify(grab.state)).not.toContain('Zebra123Test');
+    expect(JSON.stringify(serialize(grab.state))).not.toContain('Zebra123Test');
+    const code = await exportCode(grab.state);
+    expect(code).not.toContain('Zebra123Test');
+    expect(JSON.stringify(await importCode(code))).not.toContain('Zebra123Test');
+    expect(localStorage.length).toBeGreaterThan(0);
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      expect(k).not.toContain('Zebra123Test');
+      expect(localStorage.getItem(k) ?? '').not.toContain('Zebra123Test');
+    }
+    expect(document.body.textContent).not.toContain('Zebra123Test');
+  });
+
+  it('8.4 zehn Fragen ändern den Spielstand nicht (bis auf Zeitangaben)', async () => {
+    const s = readAllBut(missionStart({ effects: false }));
+    const user = await openChat(s);
+    const strip = (x: GameState) => JSON.stringify({ ...x, puzzle: x.puzzle ? { ...x.puzzle, startedAt: 0, lastProgressAt: 0 } : null });
+    const before = strip(grab.state);
+    field().focus();
+    for (const q of ['hallo', 'was jetzt', 'danke', 'wer bist du', 'treffen?', '0171 2345678', 'passwort', 'hilfe', '<b>x</b>', 'ok']) await user.keyboard(`${q}{Enter}`);
+    await waitFor(() => expect(chat().querySelectorAll('.asked .typing')).toHaveLength(0));
+    expect(strip(grab.state)).toBe(before);
+  });
+
+  it('8.4 HTML wird nie ausgewertet: kein <b>, kein dangerouslySetInnerHTML im Code', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    field().focus();
+    await user.keyboard('<b>hallo</b>{Enter}');
+    await waitFor(() => expect(chat().querySelectorAll('.asked .bubble.them:not(.typing)').length).toBeGreaterThan(0));
+    expect(chat().querySelector('b')).toBeNull();
+    const sources = import.meta.glob<string>('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+    const offenders = Object.entries(sources).filter(([f, src]) => !f.includes('.test.') && src.includes('dangerouslySetInnerHTML'));
+    expect(offenders.map(([f]) => f)).toEqual([]);
+  });
+
+  it('8.4 Antworten auf Fragen zählen nicht als ungelesen', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    field().focus();
+    await user.keyboard('hallo{Enter}');
+    await user.click(within(icons()).getByRole('button', { name: /^Handbuch/ }));
+    await waitFor(() => expect(chat().querySelectorAll('.asked .typing')).toHaveLength(0));
+    expect(within(icons()).getByRole('button', { name: /^NEON-Chat/ }).querySelector('.count')).toBeNull();
   });
 });
