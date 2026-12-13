@@ -109,6 +109,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
    ragt so weit hinaus, dass sie das Linien-Symbol nicht anschneidet. Sie folgt im DOM auf das SVG und wird
    deshalb darüber gemalt (das SVG hat wegen `filter` einen eigenen Stapelkontext; neon.ui.test.tsx prüft die Reihenfolge). */
 .icon > .count { position: absolute; top: -0.5rem; right: -0.8rem; margin: 0; padding: 0 0.25rem; pointer-events: none; }
+/* „Neu“ am App-Symbol: oben links außen an der Kachel, gegenüber der Zahl; ändert die Größe des Knopfs nicht. */
+.icon > .badge { position: absolute; top: -0.5rem; right: calc(100% - 0.35rem); margin: 0; line-height: 1.3; pointer-events: none; }
 
 /* ── Startbildschirm & Setup ── */
 .app { min-height: 100%; }
