@@ -50,7 +50,7 @@ Etwa 20 Symbole, jedes ein `viewBox="0 0 24 24"` mit 1–4 Pfaden. Darstellung: 
 
 ### D2 Symbolsatz und Namen
 
-`type IconName = AppId | 'pwmanager' | 'lexikon'` und `type UiIconName = 'help' | 'device' | 'remote'`. Steht `pwmanager` nach dem Anmelde-Change schon in `AppId`, fällt der Doppelname in der Union weg. `ICONS: Record<IconName, IconDef>` und `UI_ICONS: Record<UiIconName, IconDef>`: Fehlt ein Name, bricht der TypeScript-Build ab.
+`type IconName = AppId | 'pwmanager' | 'lexikon'` und `type UiIconName = 'help' | 'device' | 'remote' | 'report'`. Steht `pwmanager` nach dem Anmelde-Change schon in `AppId`, fällt der Doppelname in der Union weg. `ICONS: Record<IconName, IconDef>` und `UI_ICONS: Record<UiIconName, IconDef>`: Fehlt ein Name, bricht der TypeScript-Build ab.
 
 | Name | Motiv | Gruppe |
 |---|---|---|
@@ -61,7 +61,6 @@ Etwa 20 Symbole, jedes ein `viewBox="0 0 24 24"` mit 1–4 Pfaden. Darstellung: 
 | `browser`, `phoneBrowser` | Globus | Web |
 | `handbook` | offenes Buch | Wissen |
 | `pinnwand` | Zettel mit Nadel | Wissen |
-| `bericht` | Blatt mit Haken | Wissen |
 | `lexikon` (vorbereitet) | Buch mit Lupe | Wissen |
 | `terminal` | Rahmen mit `>_` | Werkzeuge |
 | `dateien` | Ordner | Werkzeuge |
@@ -72,6 +71,7 @@ Etwa 20 Symbole, jedes ein `viewBox="0 0 24 24"` mit 1–4 Pfaden. Darstellung: 
 | `help` | Glühbirne (statt 💡) | UI (`UiIcon`), ohne Gruppe |
 | `device` | Notebook (statt 💻) | UI, ohne Gruppe |
 | `remote` | zwei Pfeile ⇄ | UI, ohne Gruppe |
+| `report` | Blatt mit Haken (früher App „Bericht“) | UI, ohne Gruppe: Knopf „Bericht verfassen“ in der Mail-App |
 
 UI-Symbole übernehmen die Textfarbe ihres Knopfs (`currentColor`), etwa `--c-warn` bei der Hilfe und `--c-remote` an der Geräte-Kennung. Sie haben **keinen** Glow, damit warn und remote nicht leuchten (D5 und D16 im Orientierungs-Change).
 
@@ -100,7 +100,7 @@ Der Orientierungs-Change legt die Schnittstelle fest: `AppIcon({ app: AppId })` 
 |---|---|---|---|
 | Kommunikation | `--c-cyan` | #3ef2ff | 14,1 / 12,6 / 11,1 |
 | Web | `--c-sky` (neu) | #6cc4ff | 10,1 / 9,0 / 7,9 |
-| Wissen | `--c-magenta` | #ff7ad9 | 8,3 / 7,4 / 6,5 |
+| Wissen (Handbuch, Pinnwand, Lexikon) | `--c-magenta` | #ff7ad9 | 8,3 / 7,4 / 6,5 |
 | Werkzeuge | `--c-lime` | #9dff7a | 15,7 / 14,0 / 12,3 |
 | Sicherheit | `--c-violet` (neu) | #b49bff | 8,4 / 7,4 / 6,5 |
 
@@ -108,7 +108,7 @@ Der Orientierungs-Change legt die Schnittstelle fest: `AppIcon({ app: AppId })` 
 - **Bewusst nicht verwendet:** `--c-warn` (Hilfe und Tipps), `--c-danger` und `--c-remote` (fremdes Gerät). So bleibt jede dieser Farben eindeutig. Der Test prüft, dass keine Gruppenfarbe einem dieser Tokens gleicht, und zu `--c-remote` einen Abstand ΔE ≥ 15, wie der Orientierungs-Change ihn für Figurenfarben vorsieht.
 - Die genauen Werte von `sky` und `violet` darf UX noch fein abstimmen, solange der Test grün bleibt.
 - Farbe ist hier reine Zierde und trägt keine Information, die nicht auch als Text dasteht.
-- *Alternativen:* einheitlich Cyan (B) oder je App eine eigene Farbe (C). Bei 15 Apps gibt es nicht genug unterscheidbare Neon-Töne, die nicht mit warn, danger, remote oder den Figurenfarben kollidieren. Siehe Frage N2.
+- *Alternativen:* einheitlich Cyan (B) oder je App eine eigene Farbe (C). Bei 14 Apps gibt es nicht genug unterscheidbare Neon-Töne, die nicht mit warn, danger, remote oder den Figurenfarben kollidieren. Siehe Frage N2.
 
 ### D5 Ruhiger Glow und Abgrenzung zum Hinweissystem (Empfehlung Frage N3)
 
@@ -192,7 +192,7 @@ Die Umsetzung kommt **nach** `add-orientierung-und-hinweise`. Berührungspunkte:
 | Thema | Orientierung legt fest | Neon-Optik ergänzt |
 |---|---|---|
 | Taskleiste | Zonen, `.taskbar-item`, Scrollbereich der Fensterknöpfe (D3, D9, D10) | Symbol im Fensterknopf, keine eigene Leiste |
-| Hilfe-Knopf | „💡 Hilfe“ in `--c-warn`, ohne Füllung | 💡 wird `AppIcon name="help"` (UI-Symbol, ohne Glow) |
+| Hilfe-Knopf | „💡 Hilfe“ in `--c-warn`, ohne Füllung | 💡 wird `UiIcon name="help"` (ohne Glow) |
 | Geräte-Kennung | „💻 Dein Notebook“, „⇄ ag-pc“, `--c-remote` | 💻/⇄ werden `device`/`remote`, Farbe vom Text |
 | Zahl-Pille | ruhige Pille statt ✉ (D5) | bleibt, überdeckt das Symbol nicht |
 | Vorrang-Regel, `attn` | höchstens ein leuchtendes Symbol (D4) | Symbol-Glow ändert sich am Ziel nicht (D5) |
@@ -200,6 +200,7 @@ Die Umsetzung kommt **nach** `add-orientierung-und-hinweise`. Berührungspunkte:
 | `AppIcon`-Schnittstelle | `AppIcon({ app })`, 1,2 rem, Übergang mit Emoji (Spec „Platz für ein App-Symbol“) | füllt sie mit SVG, ergänzt `size` und `UiIcon`, streicht den Übergangssatz (Task 1.2) |
 | Avatare | Inline-SVG, 1,5 rem (D19) | gemeinsamer Baustein `Svg` |
 | Farben | `--c-p-*`, `--c-remote` | `--c-sky`, `--c-violet`. Ein gemeinsamer Abstandstest in `theme.test.ts` |
+| Bericht als Mail (D17) | App „Bericht“ entfällt, Formular als „Bericht verfassen“ in der Mail-App | kein App-Symbol `bericht` mehr; `UiIcon name="report"` am Knopf „Bericht verfassen“ |
 | Spielstand | v10 | keine Änderung |
 
 `add-anmeldung-fremde-geraete`: Das Symbol `pwmanager` (Schlüssel, Gruppe Sicherheit) ist vorbereitet. Kommt der Anmelde-Change zuerst, erzwingt `Record<IconName, …>` das Symbol ohnehin. Kommt er danach, steht es schon bereit, und die App braucht nur ihren Eintrag in `DESKTOP_APPS`.
@@ -229,9 +230,11 @@ Kein Spielstand, keine Migration. Zurückrollen heißt, den Merge-Commit zurück
 
 ## Open Questions
 
-Die Fragen N1–N4 stehen in `docs/reviews/2026-12-13-plan-neon-optik-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+Keine. Die Fragen N1–N4 sind entschieden, jeweils nach Empfehlung (`docs/reviews/2026-12-13-plan-neon-optik-fragen.md`, Abschnitt „Entscheidungen“):
 
-- **N1 (Quelle):** B oder C ergänzt die Tasks 2.x um `THIRD_PARTY_NOTICES.md` und eine Zeile in `adults.ts`, die Spec „Lizenz der Symbole“ nennt dann die Namensnennung. Bei C kommt zusätzlich eine Anforderung „Namensnennung sichtbar“ hinzu.
-- **N2 (Farben):** B (einheitlich Cyan) streicht `--c-sky`/`--c-violet` und die Gruppenspalte. C (eine Farbe je App) ist nicht empfohlen und bräuchte etwa acht weitere Tokens.
-- **N3 (Glow):** Die Werte in D5 ändern sich. Bei „kein Glow“ entfällt die Anforderung „Ruhiger Linien-Glow“.
-- **N4 (Rahmen):** „kräftig“ (`clamp(12px, 3vmin, 48px)`) senkt die Zusage bei 1024 × 768 auf 92 % × 88 % und ändert die MODIFIED-Anforderung „Platz bei kleinen Bildschirmen und großer Schrift“. „Dezent“ (fest 8 px) lässt die Zahlen in D7 kleiner werden.
+- **N1:** eigene Linien-SVGs (D1 A). Keine Lizenzdatei und kein Hinweis in „Für Erwachsene“ nötig.
+- **N2:** fünf Farbgruppen (D4).
+- **N3:** ruhiger Schein mit 2 px, inline 1 px (D5).
+- **N4:** mittlerer Abstand `clamp(8px, 2vmin, 32px)` (D7). Die Zusage 94 % × 90 % bei 1024 × 768 bleibt.
+
+Folge aus `add-orientierung-und-hinweise` (D17 dort, F7 entschieden): Die App „Bericht“ entfällt. Das Formular steht als „Bericht verfassen“ in der Mail-App. Das frühere App-Symbol bleibt nur als UI-Symbol `report` am Knopf „Bericht verfassen“. Es hat die Textfarbe und keinen Glow, wie Hilfe und Gerät. So gilt weiter die Regel: leuchtende Gruppenfarben nur für Apps.

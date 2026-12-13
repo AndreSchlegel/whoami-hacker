@@ -49,7 +49,7 @@ Jedes App-Symbol SHALL in der Neon-Farbe seiner Gruppe erscheinen: Kommunikation
 - **THEN** behält das Terminal-Symbol seine Gruppenfarbe, und keine Gruppenfarbe gleicht der Akzentfarbe für fremde Geräte
 
 ### Requirement: Ruhiger Linien-Glow
-App-Symbole SHALL einen schwachen Neon-Schein nur an ihren Linien tragen. Der Schein MUST NOT animiert sein, pulsieren oder sich bei Hervorhebung, Mauszeiger oder Fokus verändern. Sind Effekte abgeschaltet, MUST das Symbol ohne Schein in seiner Farbe erscheinen. Bei „Bewegung reduzieren“ SHALL der ruhende Schein bleiben, denn er ist keine Bewegung. Symbole der Bedienleiste (Hilfe, Gerät) MUST NOT leuchten.
+App-Symbole SHALL einen schwachen Neon-Schein nur an ihren Linien tragen. Der Schein MUST NOT animiert sein, pulsieren oder sich bei Hervorhebung, Mauszeiger oder Fokus verändern. Sind Effekte abgeschaltet, MUST das Symbol ohne Schein in seiner Farbe erscheinen. Bei „Bewegung reduzieren“ SHALL der ruhende Schein bleiben, denn er ist keine Bewegung. Bediensymbole ohne eigene App (Hilfe, Gerät, Bericht verfassen) MUST NOT leuchten.
 
 #### Scenario: Effekte aus
 - **WHEN** die Spieler:in die Effekte in den Einstellungen abschaltet

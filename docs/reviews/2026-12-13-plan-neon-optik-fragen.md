@@ -16,7 +16,7 @@ Eine statische Vorschau mit allen Varianten nebeneinander liegt außerhalb des R
 
 **Empfehlung: (A).**
 
-- **(A) Fünf Farbgruppen.** Kommunikation in Cyan (Mail, Chat, NEON), Web in Himmelblau (Browser), Wissen in Magenta (Handbuch, Pinnwand, Bericht), Werkzeuge in Lime (Terminal, Dateien, Netzwerkkarte) und Sicherheit in Violett (Passwort-Werkstatt, Kryptolabor, Passwort-Manager). Das ist bunt und neon und ordnet zugleich ein. Die Farben bleiben klar getrennt von Gelb (Hilfe), Rot (Fehler) und Orange (fremdes Gerät).
+- **(A) Fünf Farbgruppen.** Kommunikation in Cyan (Mail, Chat, NEON), Web in Himmelblau (Browser), Wissen in Magenta (Handbuch, Pinnwand, Lexikon), Werkzeuge in Lime (Terminal, Dateien, Netzwerkkarte) und Sicherheit in Violett (Passwort-Werkstatt, Kryptolabor, Passwort-Manager). Das ist bunt und neon und ordnet zugleich ein. Die Farben bleiben klar getrennt von Gelb (Hilfe), Rot (Fehler) und Orange (fremdes Gerät).
 - **(B) Alle in Cyan.** Am ruhigsten und einheitlichsten, aber weniger „eingefärbt“ als gewünscht. Fenster lassen sich in der Taskleiste nur an der Form unterscheiden.
 - **(C) Jede App eine eigene Farbe.** Am buntesten. Bei 15 Apps gibt es aber nicht genug klar unterscheidbare Neon-Töne, die nicht mit Hilfe, Fehler, fremdem Gerät oder den Chat-Farben der Figuren verwechselt werden. Manche Farben lägen sehr nah beieinander.
 
@@ -37,3 +37,16 @@ Eine statische Vorschau mit allen Varianten nebeneinander liegt außerhalb des R
 - **(C) Kräftig** (etwa 23 px bei 1024 × 768, 32 px bei Full HD, höchstens 48 px). Am deutlichsten als Gerät zu erkennen, kostet bei 1024 × 768 aber mehr Fläche (etwa 92 % × 88 %). Dafür müsste die Zusage gesenkt werden, und bei „Sehr groß“ wird es auf kleinen Schulrechnern enger.
 
 Für alle Varianten gilt: Bei „Sehr groß“ auf niedrigen Bildschirmen und unter 1024 px Breite wird der Rahmen automatisch schmal (4 px), aber nie ausgeblendet.
+
+## Entscheidungen (2026-12-13)
+
+Die Projektverantwortliche bzw. der Projektverantwortliche hat die Vorschau angesehen und jeweils die Empfehlung gewählt:
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| N1 | Quelle der Symbole | (A) eigene Linien-SVGs im Repo, keine Lizenzpflicht |
+| N2 | Farben | (A) fünf Farbgruppen: Kommunikation, Web, Wissen, Werkzeuge, Sicherheit |
+| N3 | Glow | (B) ruhiger Schein mit 2 px (inline 1 px), aus bei „Effekte aus“ |
+| N4 | Rahmen-Abstand | (B) mittel, `clamp(8px, 2vmin, 32px)`, Zusage 94 % × 90 % bei 1024 × 768 bleibt |
+
+Folge aus `add-orientierung-und-hinweise`: Die App „Bericht“ entfällt, das Formular steht als „Bericht verfassen“ in der Mail-App. Die Gruppe Wissen besteht damit aus Handbuch, Pinnwand und Lexikon. Das frühere Bericht-Symbol bleibt als UI-Symbol am Knopf „Bericht verfassen“, in Textfarbe und ohne Glow.
