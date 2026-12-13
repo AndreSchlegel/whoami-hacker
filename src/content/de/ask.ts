@@ -65,6 +65,45 @@ export type AskCategory = keyof typeof ASK_KEYWORDS | 'term';
  * Begriffsfragen (add-lexikon-verweise D11): Stichwort (normalisiert, ganze Wörter) → Antwort und Lexikon-Ziel. Die
  * Antwort trägt einen Verweis; ist das Ziel noch gesperrt, antwortet Nyx mit `ask.term.later` (ohne Verweis, ohne Vorgriff).
  */
+/** Fragemuster für Begriffsfragen (normalisiert, ohne Umlaute; `erklaer` deckt „erklär“, „erkläre“, „erklärst“ ab). */
+export const ASK_QUESTION_PATTERNS: readonly string[] = [
+  'was ist',
+  'was sind',
+  'was heisst',
+  'was bedeutet',
+  'was macht',
+  'was tut',
+  'wie funktioniert',
+  'wie funktionieren',
+  'wofuer',
+  'wozu',
+  'erklaer',
+  'erklaere',
+  'erklaerst',
+  'was versteht man unter',
+];
+
+/** Hilfe-Bitten: Sie gehen vor jeder Begriffsfrage an die Aufgabe (Stand-Antwort, Review M1). */
+export const ASK_HELP_SIGNALS: readonly string[] = [
+  'weiter',
+  'haenge',
+  'haeng',
+  'fest',
+  'feststecken',
+  'stecke',
+  'hilfe',
+  'hilf',
+  'geht nicht',
+  'klappt nicht',
+  'funktioniert nicht',
+  'finde',
+  'wo',
+  'wie komme',
+  'wie mache',
+  'was soll ich',
+  'was muss ich',
+];
+
 export const ASK_TERMS: ReadonlyArray<{ keywords: readonly string[]; key: AskKey; target: string }> = [
   { keywords: ['ping', 'pingen', 'anpingen'], key: 'ask.term.ping', target: 'ip-dns#ping' },
   { keywords: ['traceroute'], key: 'ask.term.traceroute', target: 'ip-dns#traceroute' },

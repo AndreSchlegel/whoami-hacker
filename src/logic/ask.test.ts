@@ -1,5 +1,5 @@
 /** Fragen an Nyx: reine Logik und Inhaltsregeln (chat-free-text, design.md D14/D15). */
-import { answerFor, askText, categorize, looksPersonal, normalize } from './ask';
+import { answerFor, askText, categorize, isTermQuestion, looksPersonal, normalize } from './ask';
 import { ASK_TEXTS, type AskKey } from '../content/de/ask';
 import { MISSIONS } from '../content/de/missions';
 import { AGPC_PATHS } from '../content/de/agpc';
@@ -176,5 +176,41 @@ describe('add-lexikon-verweise 6.5: Begriffsfragen an Nyx', () => {
     const before = JSON.stringify(m3);
     answerFor('was ist caesar', m3);
     expect(JSON.stringify(m3)).toBe(before);
+  });
+});
+
+describe('Review M1: Begriffsantwort nur bei einer Begriffsfrage, Hilfe-Bitten bekommen die Aufgabe', () => {
+  const states = playAll();
+  const m3 = states.find((s) => s.handbook.includes('ip-router') && !s.handbook.includes('scannen'))!;
+  const m4 = states.find((s) => s.handbook.includes('schluessel'))!;
+
+  it.each([
+    ['Was ist ein Router?', 'ask.term.router'],
+    ['Was macht ping?', 'ask.term.ping'],
+    ['was bedeutet traceroute', 'ask.term.traceroute'],
+    ['Wie funktioniert ipconfig?', 'ask.term.ip'],
+    ['Erklär mir ping', 'ask.term.ping'],
+    ['Ping?', 'ask.term.ping'],
+    ['ein Router?', 'ask.term.router'],
+  ])('Begriffsfrage „%s“ → %s', (q, key) => {
+    expect(isTermQuestion(q)).toBe(true);
+    expect(answerFor(q, m3)[0].key).toBe(key);
+  });
+
+  it.each([
+    ['Ich komme beim Router nicht weiter', m3],
+    ['Wo finde ich den Schlüssel?', m4],
+    ['scan geht nicht', m3],
+    ['Hilfe, der Router!', m3],
+    ['Der Router klappt nicht?', m3],
+    ['Ich hänge beim ping', m3],
+    ['Was soll ich mit dem Router machen?', m3],
+  ] as const)('Hilfe-Bitte „%s“ → Aufgabe (ask.stand)', (q, s) => {
+    expect(isTermQuestion(q)).toBe(false);
+    expect(answerFor(q, s)[0].key).toBe('ask.stand');
+  });
+
+  it('Begriff ohne Frage („router geraete“) bleibt bei der Aufgabe', () => {
+    expect(answerFor('router geraete zeigt nichts an', m3)[0].key).toBe('ask.stand');
   });
 });

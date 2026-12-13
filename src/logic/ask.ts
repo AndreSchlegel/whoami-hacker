@@ -1,4 +1,4 @@
-import { ASK_KEYWORDS, ASK_TERMS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import { ASK_HELP_SIGNALS, ASK_KEYWORDS, ASK_QUESTION_PATTERNS, ASK_TERMS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
 import { isTargetUnlocked } from './lexikon';
 import type { Beat, GameState, Style } from '../engine/types';
 import { BEATS } from '../content/de/story';
@@ -45,6 +45,19 @@ function termOf(input: string) {
 }
 
 /**
+ * Ist die Eingabe eine Begriffsfrage (design.md D11)? „Was ist/sind/heißt/bedeutet/macht …“, „Wie funktioniert …“,
+ * „Wofür/Wozu …“, „Erklär …“ oder eine kurze Frage mit dem Begriff als Hauptwort („Ping?“, „Was ist ein Router?“).
+ * Hilfe-Bitten („komme nicht weiter“, „wo finde ich …“, „geht nicht“) sind keine Begriffsfragen: Sie bekommen die Aufgabe.
+ */
+export function isTermQuestion(input: string): boolean {
+  const norm = normalize(input);
+  if (ASK_HELP_SIGNALS.some((kw) => norm.includes(` ${kw} `))) return false;
+  if (ASK_QUESTION_PATTERNS.some((kw) => norm.includes(` ${kw} `) || norm.startsWith(` ${kw}`))) return true;
+  // Kurze Frage: höchstens drei Wörter und ein Fragezeichen, etwa „Ping?“ oder „ein Portscan?“.
+  return input.trim().endsWith('?') && norm.trim().split(' ').length <= 3;
+}
+
+/**
  * Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
  * „Wer bist du?“, sonst Stand. Die Schutzantworten gehen immer vor.
  */
@@ -52,7 +65,7 @@ export function categorize(input: string): AskCategory | 'stand' {
   if (looksPersonal(input)) return 'personal';
   const norm = normalize(input);
   if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw))) return 'contact';
-  if (termOf(input)) return 'term';
+  if (termOf(input) && isTermQuestion(input)) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
 }
