@@ -7,47 +7,65 @@ import { BACKUP_KEY, CLUE_KEY, UEBERGABE_PATHS } from '../content/de/uebergabe';
 import { KISTE_INBOX } from '../content/de/postfach';
 import { SAVE_V8_AUSHANG, SAVE_V8_MELDEN, SAVE_V8_SCAN } from './fixtures/saveV8';
 import { SAVE_VERSION, type Beat, type CryptoState, type GameState } from './types';
+import { loginWith, logout } from '../test/login';
 import { beat4, choose4, directM4, emit4, fails4, M4_INPUT, M4_STEPS, mark4, term4 } from '../test/m4';
 
 const T = 1_000;
 const reducer = createReducer(BEATS);
 
-/** Test-Beats: ag-pc, dann kiste-pc, dann noch einmal kiste-pc (idempotent); ein Rätsel, damit Fehlversuche zählen. */
+/**
+ * Test-Beats: ag-pc, dann kiste-pc (Zugang Mission 3), dann neuer Zugang für kiste-pc (Mission 4): Die Freigabe aus
+ * Mission 3 endet vorher, ein Rätsel zählt Fehlversuche.
+ */
 const TEST_BEATS: Beat[] = [
-  { id: 't-ag', enter: [{ type: 'connect', host: 'ag-pc' }], until: ['go'] },
-  { id: 't-kiste', enter: [{ type: 'connect', host: 'kiste-pc' }, { type: 'puzzle', id: 'caesar' }], until: ['again'] },
-  { id: 't-again', enter: [{ type: 'connect', host: 'kiste-pc' }, { type: 'clue', id: CLUE_KEY }, { type: 'clue', id: CLUE_KEY }, { type: 'clue', id: '__proto__' }], until: ['never'] },
+  { id: 't-ag', enter: [{ type: 'shareAccess', id: 'm2-ag-pc' }], until: ['go'] },
+  { id: 't-kiste', enter: [{ type: 'revokeAccess', id: 'm2-ag-pc' }, { type: 'shareAccess', id: 'm3-kiste-netz' }, { type: 'puzzle', id: 'caesar' }], until: ['again'] },
+  {
+    id: 't-again',
+    enter: [
+      { type: 'revokeAccess', id: 'm3-kiste-netz' },
+      { type: 'shareAccess', id: 'm4-kiste-ag' },
+      { type: 'clue', id: CLUE_KEY },
+      { type: 'clue', id: CLUE_KEY },
+      { type: 'clue', id: '__proto__' },
+    ],
+    until: ['never'],
+  },
 ];
 const testReducer = createReducer(TEST_BEATS);
 const tEmit = (s: GameState, event: string) => testReducer(s, { type: 'emit', event, now: T });
-const start = () => testReducer(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+const start = () => loginWith(testReducer, testReducer(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T }), 'm2-ag-pc');
 
 /** Mission 4 bis zum Postfach (Direkteinstieg). */
 const atPostfach = (style: 'user' | 'admin' | 'root' = 'admin') => M4_STEPS.hash(M4_STEPS.notiz(M4_STEPS.accept(directM4({ style }))));
 /** Mission 4 bis zur Schlüssel-Wahl. */
 const atSchluessel = (style: 'user' | 'admin' | 'root' = 'admin') => M4_STEPS.grenze(M4_STEPS.phishing(atPostfach(style)), 'b');
 
-describe('2.1 connect idempotent, crypto beim Verbinden', () => {
-  it('ag-pc → kiste-pc wie bisher: neuer Pfad, neues Netz, crypto leer', () => {
+describe('2.1 Anmeldung je Auftrag, crypto beim Anmelden', () => {
+  it('ag-pc → kiste-pc: Freigabe-Ende meldet ab; neue Anmeldung mit neuem Pfad, neuem Netz, crypto leer', () => {
     const ag = start();
     expect(ag.remote?.host).toBe('ag-pc');
     expect(ag.crypto).toEqual({ verified: [], decrypted: [], marked: [] });
-    const k = tEmit(ag, 'go');
+    const out = tEmit(ag, 'go');
+    expect(out.remote).toBeNull();
+    expect(out.access).toEqual([{ id: 'm2-ag-pc', active: false }, { id: 'm3-kiste-netz', active: true }]);
+    const k = loginWith(testReducer, out, 'm3-kiste-netz');
     expect(k.remote).toEqual({ host: 'kiste-pc', cwd: '/home/kiste', killed: [], granted: [] });
     expect(k.net?.dns).toBe('alt-dns');
   });
 
-  it('kiste-pc → kiste-pc ändert nichts: repariertes DNS, Pfad und Terminal bleiben', () => {
-    let s = tEmit(start(), 'go');
+  it('neuer Zugang für kiste-pc: repariertes DNS und Gerätestand bleiben, Pfad beginnt im Home-Ordner', () => {
+    let s = loginWith(testReducer, tEmit(start(), 'go'), 'm3-kiste-netz');
     s = { ...s, net: { ...s.net!, dns: 'isp-dns', discovered: ['self', 'router'] }, remote: { ...s.remote!, cwd: '/home/kiste/Notizen' } };
-    const lines = s.terminal.lines.length;
+    s = logout(testReducer, s);
     const again = tEmit(s, 'again');
-    expect(again.net).toEqual(s.net);
-    expect(again.remote).toEqual(s.remote);
-    expect(again.terminal.lines).toHaveLength(lines);
+    expect(again.access.filter((a) => a.active)).toEqual([{ id: 'm4-kiste-ag', active: true }]);
+    const back = loginWith(testReducer, again, 'm4-kiste-ag');
+    expect(back.net).toEqual(s.net);
+    expect(back.remote).toEqual({ host: 'kiste-pc', cwd: '/home/kiste', killed: [], granted: [] });
   });
 
-  it('Direkteinstieg: connect baut den Anfangszustand auf, crypto wird leer', () => {
+  it('Direkteinstieg: Anmeldung baut den Anfangszustand auf, crypto wird leer', () => {
     const s = M4_STEPS.accept(directM4());
     expect(s.remote?.host).toBe('kiste-pc');
     expect(s.net?.dns).toBe('alt-dns');
@@ -205,11 +223,12 @@ describe('2.6 Spielstand v9', () => {
     ['scan+aushang', SAVE_V8_SCAN],
     ['aushang', SAVE_V8_AUSHANG],
     ['melden', SAVE_V8_MELDEN],
-  ])('v8-Stand (%s) lädt mit crypto: null, kiste-pc verbunden, DNS repariert', (_n, raw) => {
+  ])('v8-Stand (%s) lädt mit crypto: null, abgemeldet (Rang-Beat), DNS repariert', (_n, raw) => {
     const s = restoreState(raw, T);
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.crypto).toBeNull();
-    expect(s.remote?.host).toBe('kiste-pc');
+    expect(s.remote).toBeNull();
+    expect(s.devices.map((d) => d.host)).toEqual(['kiste-pc']);
     expect(s.net?.dns).toBe('isp-dns');
     expect(s.overlay).toBe('mission-3-end');
     expect(beat4(s)).toBe('m3-flare');
@@ -283,19 +302,20 @@ describe('2.6 Spielstand v9', () => {
 });
 
 describe('2.7/2.8 Übergang und Abschluss', () => {
-  it('nach overlay.closed:mission-3-end rückt der v8-Stand in m4-post; net und remote bleiben', () => {
+  it('nach overlay.closed:mission-3-end rückt der v8-Stand in m4-post; net und Gerätestand bleiben, keine Sitzung', () => {
     const loaded = restoreState(SAVE_V8_SCAN, T);
     const s = reducer(loaded, { type: 'closeOverlay', now: T });
     expect(beat4(s)).toBe('m4-post');
     expect(s.mails).toContain('kiste-uebergabe');
     expect(s.net).toEqual(loaded.net);
-    expect(s.remote).toEqual(loaded.remote);
+    expect(s.remote).toBeNull();
+    expect(s.devices).toEqual(loaded.devices);
     expect(s.tip).toBe('tip.m4.mail');
   });
 
   it('rank 4 mit final öffnet mission-4-end', () => {
     let s = M4_STEPS.decrypt(M4_STEPS.key(atSchluessel()));
-    s = M4_STEPS.check(M4_STEPS.report(s));
+    s = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(s)));
     expect(s.rank).toBe(4);
     expect(s.overlay).toBe('mission-4-end');
     expect(beat4(s)).toBe('m4-neon');

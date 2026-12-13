@@ -4,6 +4,7 @@ import { NOTE_CHECKSUM, NOTE_SHIFT, GRUSS_SHIFT, SECRET_MASK } from '../content/
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import { visibleInbox } from '../logic/crypto';
 import type { ChoiceId, GameState, Settings } from '../engine/types';
+import { loginWith, logout } from './login';
 
 const T = 1_000;
 export const m4Reducer = createReducer(BEATS);
@@ -38,7 +39,10 @@ export const M4_INPUT = {
 
 /** Schritte von Mission 4 ab der ungelesenen Mail (Lösung per Terminal, Markieren im Postfach). */
 export const M4_STEPS = {
-  accept: (s: GameState) => emit4(s, 'mail.action:kiste-uebergabe'),
+  /** Auftrag annehmen und mit dem neuen Zugang am kiste-pc anmelden (remote-login). */
+  accept: (s: GameState) => loginWith(m4Reducer, emit4(s, 'mail.action:kiste-uebergabe'), 'm4-kiste-ag'),
+  acceptOnly: (s: GameState) => emit4(s, 'mail.action:kiste-uebergabe'),
+  login: (s: GameState) => loginWith(m4Reducer, s, 'm4-kiste-ag'),
   notiz: (s: GameState) => term4(s, M4_INPUT.caesar),
   hash: (s: GameState) => term4(term4(s, M4_INPUT.hashReal), M4_INPUT.hashFake),
   phishing: (s: GameState) =>
@@ -57,6 +61,7 @@ export const M4_STEPS = {
   challenge: (s: GameState) => term4(s, M4_INPUT.gruss),
   report: (s: GameState) => emit4(s, 'report.sent:botschaften'),
   check: (s: GameState) => emit4(s, 'check.closed:botschaften'),
+  logout: (s: GameState) => logout(m4Reducer, s),
   close: (s: GameState) => m4Reducer(s, { type: 'closeOverlay', now: T } as Action),
 };
 
@@ -64,7 +69,8 @@ export const M4_STEPS = {
 export function playM4(start: GameState, opts: { way?: Grenze4; challenge?: boolean } = {}): GameState[] {
   const states: GameState[] = [start];
   const step = (f: (s: GameState) => GameState) => states.push(f(states[states.length - 1]));
-  step(M4_STEPS.accept);
+  step(M4_STEPS.acceptOnly);
+  step(M4_STEPS.login);
   step(M4_STEPS.notiz);
   step(M4_STEPS.hash);
   step(M4_STEPS.phishing);
@@ -74,5 +80,6 @@ export function playM4(start: GameState, opts: { way?: Grenze4; challenge?: bool
   if (opts.challenge) step(M4_STEPS.challenge);
   step(M4_STEPS.report);
   step(M4_STEPS.check);
+  step(M4_STEPS.logout);
   return states;
 }

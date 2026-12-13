@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
 import { caesarShift, practiceChecksum } from '../../logic/crypto';
@@ -179,7 +180,8 @@ export function KryptolaborApp() {
   const [expected, setExpected] = useState('');
   const [demo, setDemo] = useState(0);
   const host = state.remote ? HOSTS[state.remote.host] : undefined;
-  if (!host || tabs.length === 0) return <p className="muted">{ui('term.notConnected')}</p>;
+  if (!host) return <LoginNeeded />;
+  if (tabs.length === 0) return <p className="muted">{ui('crypto.empty')}</p>;
 
   const cipher = cipherFiles.find((f) => f.id === cipherId) ?? cipherFiles[0];
   const blob = blobFiles.find((f) => f.id === blobId) ?? blobFiles[0];

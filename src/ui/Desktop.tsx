@@ -22,6 +22,7 @@ import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
 import { KryptolaborApp } from './apps/Kryptolabor';
+import { PasswortManagerApp } from './apps/PasswortManager';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest } from './bridge';
 import { RankOverview } from './RankOverview';
@@ -38,6 +39,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
   { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
   { id: 'kryptolabor', label: ui('desktop.app.kryptolabor'), icon: '🔐' },
+  { id: 'pwmanager', label: ui('desktop.app.pwmanager'), icon: '🗝' },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
@@ -65,6 +67,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <NetzkarteApp />;
     case 'kryptolabor':
       return <KryptolaborApp />;
+    case 'pwmanager':
+      return <PasswortManagerApp />;
     default:
       return null;
   }
@@ -261,15 +265,15 @@ export function Desktop() {
 function DeviceLabel() {
   const { state } = useGame();
   const d = currentDevice(state);
-  const full = d.kind === 'remote' ? ui('device.remote', { host: d.host }) : ui('device.own');
+  const full = d.kind === 'remote' ? ui('device.remote', { host: d.host }) : d.kind === 'connecting' ? ui('device.connecting', { host: d.host }) : ui('device.own');
   return (
     <span className={`taskbar-item taskbar-status taskbar-device ${d.kind === 'remote' ? 'remote' : ''}`}>
-      <span aria-hidden="true">{d.kind === 'remote' ? '⇄' : '💻'}</span>
+      <span aria-hidden="true">{d.kind === 'remote' ? '⇄' : d.kind === 'connecting' ? '…' : '💻'}</span>
       <span className="device-long" aria-hidden="true">
         {full}
       </span>
       <span className="device-short" aria-hidden="true">
-        {d.kind === 'remote' ? d.host : ui('device.ownShort')}
+        {d.kind === 'own' ? ui('device.ownShort') : d.host}
       </span>
       <span className="sr-only">{full}</span>
     </span>

@@ -122,6 +122,7 @@ describe('Review: Autostart-Challenge als optionales Rätsel in Beat 6 (D5)', ()
     s = M2_STEPS.challenge(s);
     expect(s.flags).not.toContain('challenge.autostart');
     expect(s.messages.filter((m) => m.textId === 'nyx.m2.challenge.ok')).toHaveLength(0);
-    expect(beatId(M2_STEPS.check(s))).toBe('m2-glow');
+    expect(beatId(M2_STEPS.check(s))).toBe('m2-abmelden');
+    expect(beatId(M2_STEPS.logout(M2_STEPS.check(s)))).toBe('m2-glow');
   });
 });

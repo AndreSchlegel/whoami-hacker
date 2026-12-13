@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
 import { displayPath, findNode, listDir, readFile } from '../../logic/fs';
@@ -18,7 +19,7 @@ export function DateienApp() {
   const [lockedMsg, setLockedMsg] = useState<string | null>(null);
   const remote = state.remote;
   const host = remote ? HOSTS[remote.host] : undefined;
-  if (!remote || !host) return <p className="muted">{ui('term.notConnected')}</p>;
+  if (!remote || !host) return <LoginNeeded />;
 
   const canHidden = state.flags.includes('terminal:ls-a');
   const entries = listDir(host.root, remote.cwd, remote.granted, canHidden && showHidden, state.flags);

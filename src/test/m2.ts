@@ -3,6 +3,7 @@ import { BEATS } from '../content/de/story';
 import { AGPC_PATHS } from '../content/de/agpc';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import type { ChoiceId, GameState, Settings } from '../engine/types';
+import { loginWith, logout } from './login';
 
 const T = 1_000;
 export const m2Reducer = createReducer(BEATS);
@@ -26,7 +27,11 @@ export type Grenze = 'a+b' | 'a+c' | 'b' | 'c';
 
 /** Schritte von Mission 2 ab der ungelesenen Mail; jeder Schritt liefert den neuen Zustand. */
 export const M2_STEPS = {
-  accept: (s: GameState) => emit(s, 'mail.action:ag-anfrage'),
+  /** Auftrag annehmen und am ag-pc anmelden (remote-login). */
+  accept: (s: GameState) => loginWith(m2Reducer, emit(s, 'mail.action:ag-anfrage'), 'm2-ag-pc'),
+  /** Nur annehmen, noch nicht angemeldet. */
+  acceptOnly: (s: GameState) => emit(s, 'mail.action:ag-anfrage'),
+  login: (s: GameState) => loginWith(m2Reducer, s, 'm2-ag-pc'),
   findFile: (s: GameState) => term(term(s, 'cd Dokumente/AG-Orga'), 'cat Probleme.txt'),
   hidden: (s: GameState) => term(term(term(term(s, 'cd ~'), 'ls -a'), 'cat .skingen/config.txt'), 'cat .skingen/log.txt'),
   grenze: (s: GameState, way: Grenze) => {
@@ -40,6 +45,7 @@ export const M2_STEPS = {
   challenge: (s: GameState) => term(term(s, 'cd ~'), 'grep skingen .einstellungen/autostart.txt'),
   report: (s: GameState) => emit(s, 'report.sent:ag'),
   check: (s: GameState) => emit(s, 'check.closed:ag'),
+  logout: (s: GameState) => logout(m2Reducer, s),
   close: (s: GameState) => m2Reducer(s, { type: 'closeOverlay', now: T } as Action),
 };
 
@@ -47,7 +53,8 @@ export const M2_STEPS = {
 export function playM2(start: GameState, opts: { way?: Grenze; challenge?: boolean } = {}): GameState[] {
   const states: GameState[] = [start];
   const step = (f: (s: GameState) => GameState) => states.push(f(states[states.length - 1]));
-  step(M2_STEPS.accept);
+  step(M2_STEPS.acceptOnly);
+  step(M2_STEPS.login);
   step(M2_STEPS.findFile);
   step(M2_STEPS.hidden);
   step((s) => M2_STEPS.grenze(s, opts.way ?? 'c'));
@@ -55,5 +62,6 @@ export function playM2(start: GameState, opts: { way?: Grenze; challenge?: boole
   if (opts.challenge) step(M2_STEPS.challenge);
   step(M2_STEPS.report);
   step(M2_STEPS.check);
+  step(M2_STEPS.logout);
   return states;
 }

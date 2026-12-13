@@ -36,6 +36,7 @@ Im eigenen Test fiel auf, dass man gar nicht merkt, wann man auf dem ag-pc (Miss
 - `handbook`: Eintrag „Passwort-Manager und geteilte Zugänge“.
 - `encyclopedia`: Artikel „Passwort-Manager und Fernzugriff“.
 - `hint-system`: Hinweisstufen für Einrichtung, Anmelden und Abmelden, kein Fehlversuch.
+- `device-context`: Kennung „Angemeldet auf …“ statt „Verbunden mit …“, Zwischenzustand „Anmeldung an …“, Ansage beim Abmelden (Abgleich nach dem Archivieren des Orientierungs-Changes, Task 1.2).
 
 ## Impact
 

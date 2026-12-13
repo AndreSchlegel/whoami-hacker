@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
-import { HINTS, HINT_CHIPS, HINT_MAP_DEVICE, HINT_SHOW_MAIL, NO_HINT_PUZZLES } from '../content/de/texts';
+import { HINTS, HINT_CHIPS, HINT_MAP_DEVICE, HINT_OPEN_MANAGER, HINT_SHOW_MAIL, NO_HINT_PUZZLES } from '../content/de/texts';
 import { requestOpenApp, showKisteInbox, showOnMap, suggestTerminalIfOpened } from './bridge';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
@@ -183,6 +183,12 @@ export function HintPanel() {
                     {style === 'user' && i === MAX_HINT_LEVEL - 1 && HINT_SHOW_MAIL.includes(puzzle.id) && (
                       <button type="button" className="btn small" onClick={() => showKisteInbox()}>
                         {t('hint.phishing.show')}
+                      </button>
+                    )}
+                    {style === 'user' && i === MAX_HINT_LEVEL - 1 && HINT_OPEN_MANAGER.includes(puzzle.id) && state.apps.includes('pwmanager') && (
+                      // Einrichten und Anmelden gehen ohne Tippen (remote-login): der Weg führt in den Passwort-Manager.
+                      <button type="button" className="btn small" onClick={() => requestOpenApp('pwmanager')}>
+                        {ui('term.login.openManager')}
                       </button>
                     )}
                     {mapDevice && i === MAX_HINT_LEVEL - 1 && state.apps.includes('netzkarte') && (

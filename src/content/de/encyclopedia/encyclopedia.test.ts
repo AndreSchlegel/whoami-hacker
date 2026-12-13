@@ -30,7 +30,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3 und den aus Mission 4', () => {
+  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4 und den zur Anmeldung', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -47,6 +47,7 @@ describe('Lexikon: Typ und Liste', () => {
         'ports-dienste',
         'wlan-heimnetz',
         'hashes-pruefsummen',
+        'passwort-manager-fernzugriff',
       ].sort(),
     );
   });

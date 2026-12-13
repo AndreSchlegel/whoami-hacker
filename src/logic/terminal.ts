@@ -11,7 +11,9 @@ import { ui } from './text';
 import { levenshtein } from './levenshtein';
 import { completePath, displayPath, isDir, listDir, readFile, resolvePath, type Resolved } from './fs';
 import { decideKill, visibleProcesses } from './processes';
-import { TERMINAL_EVENTS as EV, type DeviceDef, type HostDef, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
+import { LOGIN_EVENTS, TERMINAL_EVENTS as EV, type AccessState, type DeviceDef, type HostDef, type HostId, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
+import { activeHost, decideConnect, maskLogin } from './login';
+import { ACCESS } from '../content/de/zugaenge';
 import { TEXTS } from '../content/de/texts';
 import { resolveText } from './text';
 import { deviceById, IPV4 } from './net';
@@ -23,7 +25,7 @@ export { levenshtein };
 
 /** Alle Befehle, die das Spiel kennt (in der Reihenfolge von `help`). Freigeschaltet werden sie von der Story. */
 export const GAME_COMMANDS = [
-  'help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute',
+  'help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute',
   'caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele',
 ] as const;
 
@@ -31,6 +33,14 @@ export const GAME_COMMANDS = [
 const ALIASES = new Map<string, (typeof GAME_COMMANDS)[number]>([
   ['ip', 'ipconfig'],
   ['ifconfig', 'ipconfig'],
+  // Abmelden (remote-login): Kinder kennen diese Wörter aus Spielen und Filmen.
+  ['exit', 'trennen'],
+  ['logout', 'trennen'],
+  ['abmelden', 'trennen'],
+  // Anmelden unter anderem Namen: derselbe Weg, getippte Zugänge werden maskiert (Review M2).
+  ['login', 'verbinde'],
+  ['anmelden', 'verbinde'],
+  ['connect', 'verbinde'],
 ]);
 
 /**
@@ -40,7 +50,11 @@ const ALIASES = new Map<string, (typeof GAME_COMMANDS)[number]>([
 const BLOCKED = new Map<string, UiKey>([
   ['rm', 'term.blocked.rm'],
   ['rmdir', 'term.blocked.rm'],
-  ...['nmap', 'nc', 'netcat', 'telnet', 'ssh', 'hydra', 'wireshark'].map((t): [string, UiKey] => [t, 'term.blocked.tool']),
+  ...['nmap', 'nc', 'netcat', 'hydra', 'wireshark'].map((t): [string, UiKey] => [t, 'term.blocked.tool']),
+  // Fernzugang gibt es im Spiel nur mit `verbinde` und einem Zugang aus dem Auftrag (remote-login).
+  ...['ssh', 'telnet', 'rlogin'].map((t): [string, UiKey] => [t, 'term.blocked.remote']),
+  // Fremde Konten und Adminrechte gibt es nicht; ein Passwort dahinter wird nie gespeichert (Review M2).
+  ...['su', 'sudo', 'passwd'].map((t): [string, UiKey] => [t, 'term.blocked.admin']),
   // Mission 4: Hashes knackt man nicht, und das Spiel hat dafür kein Werkzeug (design.md D11).
   ...['hashcat', 'john'].map((t): [string, UiKey] => [t, 'term.blocked.hash']),
 ]);
@@ -76,8 +90,27 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'help.unknown': ['cmd'],
   'whoami.name': ['name'],
   'whoami.welcome': [],
-  connected: ['host'],
-  notConnected: [],
+  'whoami.account': ['host'],
+  'whoami.remote': ['name'],
+  // ── An- und Abmelden (remote-login): nie eine Eingabe aus der Zeile „Zugang:“ ──
+  'login.connecting': ['host'],
+  'login.account': ['host'],
+  'login.inserted': [],
+  'login.greet': ['host', 'n'],
+  'login.typed': [],
+  'login.aborted': [],
+  'login.needed': ['host'],
+  'login.usage': ['host'],
+  'login.typedArg': ['host'],
+  'login.outside': [],
+  'login.address': [],
+  'login.unknown': ['suggestion'],
+  'login.noAccess': ['host'],
+  'login.ended': ['host', 'by'],
+  'login.already': ['host'],
+  'login.other': ['host'],
+  'logout.done': ['host'],
+  'logout.already': [],
   notYet: [],
   blocked: ['cmd'],
   'pipe.onlyGrep': [],
@@ -161,6 +194,8 @@ const VALUE_CHECKS: Record<string, (v: string) => boolean> = {
   n: (v) => /^[1-9]?\d$/.test(v),
   port: (v) => /^\d{1,5}$/.test(v),
   cmd: () => true,
+  suggestion: () => true,
+  by: (v) => Object.values(ACCESS).some((a) => a.endedBy === v),
 };
 
 /** Gerät einer gespeicherten Zeile im Netz ihres Rechners (null, wenn es das nicht gibt). */
@@ -190,6 +225,8 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   for (const [k, v] of Object.entries(params)) if (Object.hasOwn(VALUE_CHECKS, k) && !VALUE_CHECKS[k](v)) return null;
   if (['help.row', 'help.detail', 'help.example'].includes(l.key) && !isGameCommand(params.cmd)) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
+  if (l.key === 'login.unknown' && params.suggestion !== undefined && !hostById(params.suggestion)) return null;
+  if (l.key === 'login.greet' && !(Number(params.n) < (hostById(params.host)?.greeting.length ?? 0))) return null;
   if (!netRefsValid(l.key, params)) return null;
   if (!cryptoLineValid(l.key, params)) return null;
   return Object.keys(params).length ? { kind: l.kind, key: l.key, params } : { kind: l.kind, key: l.key };
@@ -203,8 +240,8 @@ export const COMMAND_HELP: Readonly<Record<string, string>> = Object.fromEntries
 );
 
 /**
- * Datenschutz: Künftige login-artige Befehle (Passwörter, Zugangsdaten) dürfen die Eingabe NICHT in `history` oder
- * `lines` speichern – analog zu `attempts.key`, das nie persistiert wird.
+ * Datenschutz: Eingaben in der Zeile „Zugang:“ (remote-login) erreichen diese Logik nie. Das Terminal verwirft sie vor
+ * jedem Dispatch, es entsteht nur die Zeile `login.typed` (Reducer `loginTyped`), nichts in `history` oder `lines`.
  */
 export const WELCOME_LINE: TermLine = { kind: 'out', key: 'welcome' };
 
@@ -212,12 +249,15 @@ export function initialTerminal(): TerminalState {
   return { lines: [WELCOME_LINE], history: [] };
 }
 
-/** Prompt mit Hackername, Rechner und Pfad, z. B. `Nova@ag-pc:~/Dokumente$`. */
+/**
+ * Prompt mit Konto, Rechner und Pfad: auf dem eigenen Laptop der Hackername (`Nova@neon:~$`), auf einem fremden Gerät
+ * das Konto des Geräts (`ag@ag-pc:~/Dokumente$`, remote-login).
+ */
 export function promptText(name: string | null, remote: RemoteState | null | undefined): string {
   const who = name ?? ui('common.default');
   if (!remote) return `${who}@neon:~$`;
-  const host = HOSTS[remote.host];
-  return `${who}@${remote.host}:${displayPath(remote.cwd, host?.home ?? '')}$`;
+  const host = hostById(remote.host);
+  return `${host?.account ?? who}@${remote.host}:${displayPath(remote.cwd, host?.home ?? '')}$`;
 }
 
 /** Text einer Dateizeile aus dem Inhalt (null, wenn es sie nicht gibt). Der Zugriff wurde beim Ausführen geprüft. */
@@ -271,10 +311,10 @@ export function renderTermLine(l: TermLine): string {
       return p.name ?? ui('common.default');
     case 'whoami.welcome':
       return ui('term.whoamiWelcome');
-    case 'connected':
-      return ui(p.host === 'kiste-pc' ? 'term.connected.kiste' : 'term.connected', { host: p.host ?? '' });
-    case 'notConnected':
-      return ui('term.notConnected');
+    case 'whoami.account':
+      return hostById(p.host)?.account ?? '';
+    case 'whoami.remote':
+      return ui('term.whoamiRemote', { name: p.name ?? ui('common.default') });
     case 'notYet':
       return ui('term.notYet');
     case 'blocked':
@@ -330,7 +370,55 @@ export function renderTermLine(l: TermLine): string {
     case 'grep.none':
       return ui('term.grepNone', { pattern: p.pattern ?? '' });
     default:
-      return renderNetLine(l) ?? renderCryptoLine(l) ?? l.key;
+      return renderLoginLine(l) ?? renderNetLine(l) ?? renderCryptoLine(l) ?? l.key;
+  }
+}
+
+/** Text der Anmelde-Zeilen (remote-login); null bei fremden Schlüsseln. Gerät, Konto und Gruß kommen aus den Inhalten. */
+function renderLoginLine(l: TermLine): string | null {
+  const p = l.params ?? {};
+  const host = p.host ?? '';
+  switch (l.key) {
+    case 'login.connecting':
+      return ui('term.login.connecting', { host });
+    case 'login.account':
+      return ui('term.login.account', { account: hostById(p.host)?.account ?? '' });
+    case 'login.inserted':
+      return ui('term.login.inserted');
+    case 'login.greet': {
+      const key = hostById(p.host)?.greeting[Number(p.n)];
+      return key ? ui(key) : '';
+    }
+    case 'login.typed':
+      return ui('term.login.typed');
+    case 'login.aborted':
+      return ui('term.login.aborted');
+    case 'login.needed':
+      return p.host ? ui('term.login.needed', { host }) : ui('term.login.noTask');
+    case 'login.typedArg':
+      return p.host ? ui('term.login.typedArgHost', { host }) : ui('term.login.typed');
+    case 'login.usage':
+      return p.host ? ui('term.login.usage', { host }) : ui('term.login.usageNone');
+    case 'login.outside':
+      return ui('term.login.outside');
+    case 'login.address':
+      return ui('term.login.address');
+    case 'login.unknown':
+      return p.suggestion ? ui('term.login.unknownSuggest', { suggestion: p.suggestion }) : ui('term.login.unknown');
+    case 'login.noAccess':
+      return ui('term.login.noAccess', { host });
+    case 'login.ended':
+      return ui('term.login.ended', { host, by: p.by ?? '' });
+    case 'login.already':
+      return ui('term.login.already', { host });
+    case 'login.other':
+      return ui('term.login.other', { host });
+    case 'logout.done':
+      return ui('term.logout.done', { host });
+    case 'logout.already':
+      return ui('term.logout.already');
+    default:
+      return null;
   }
 }
 
@@ -476,6 +564,10 @@ export interface RunResult {
   net?: NetState;
   /** Neuer Krypto-Zustand (Mission 4), falls sich etwas geändert hat (geprüft, entschlüsselt). */
   crypto?: CryptoState;
+  /** `verbinde`: Das Terminal wartet ab jetzt auf den Zugang für dieses Gerät (remote-login). */
+  login?: HostId;
+  /** `trennen`: Die Sitzung endet (der Reducer schreibt den Stand des Geräts nach `devices`). */
+  logout?: boolean;
 }
 
 export interface RunContext {
@@ -490,6 +582,8 @@ export interface RunContext {
   crypto?: CryptoState | null;
   /** Gesammelte Hinweis-Karten (Schlüssel von der Pinnwand, Mission 4). */
   clues?: string[];
+  /** Geteilte Zugänge im Passwort-Manager (remote-login). */
+  access?: AccessState[];
 }
 
 /** Ergebnis eines einzelnen Befehls, ohne Echo und Kürzung. */
@@ -500,6 +594,8 @@ interface Output {
   remote?: RemoteState;
   net?: NetState;
   crypto?: CryptoState;
+  login?: HostId;
+  logout?: boolean;
 }
 
 const outLine = (key: string, params?: Record<string, string>): TermLine => (params ? { kind: 'out', key, params } : { kind: 'out', key });
@@ -540,17 +636,27 @@ function fileLines(env: Env, path: string, matches?: (text: string) => boolean):
 
 type Handler = (args: string[], env: Env | null, ctx: RunContext) => Output;
 
+/**
+ * Gemeinsamer Wächter für Fern-Befehle (design.md D7): Ohne Sitzung sagt das Terminal, dass man auf dem eigenen Laptop
+ * ist, und nennt `verbinde` mit dem Gerät des laufenden Auftrags. Kein Fehlversuch.
+ */
+export function loginNeeded(ctx: Pick<RunContext, 'access'>): Output {
+  const host = activeHost(ctx.access ?? []);
+  return { lines: [errLine('login.needed', host ? { host } : undefined)], events: [] };
+}
+
 const needsRemote =
   (fn: (args: string[], env: Env) => Output): Handler =>
-  (args, env) =>
-    env ? fn(args, env) : { lines: [errLine('notConnected')], events: [] };
+  (args, env, ctx) =>
+    env ? fn(args, env) : loginNeeded(ctx);
 
 /** Netz-Befehle laufen nur auf einem verbundenen Rechner mit Netz (Mission 3). */
 const needsNet =
   (fn: (env: NetEnv, args: string[]) => NetOutput): Handler =>
   (args, env, ctx) => {
     const net = env?.host.net;
-    if (!env || !net || !ctx.net) return { lines: [errLine('net.none')], events: [] };
+    if (!env) return loginNeeded(ctx);
+    if (!net || !ctx.net) return { lines: [errLine('net.none')], events: [] };
     return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin', flags: ctx.flags }, args);
   };
 
@@ -558,7 +664,7 @@ const needsNet =
 const crypto =
   (cmd: CryptoCommand): Handler =>
   (args, env, ctx) => {
-    if (!env) return { lines: [errLine('notConnected')], events: [] };
+    if (!env) return loginNeeded(ctx);
     return runCrypto(cmd, args, {
       host: env.host,
       remote: env.remote,
@@ -570,6 +676,34 @@ const crypto =
     });
   };
 
+/** `verbinde <gerät>` (design.md D1/D8): beginnt eine Anmeldung oder erklärt, warum nicht. Nie ein Fehlversuch. */
+function connect(args: string[], ctx: RunContext): Output {
+  const d = decideConnect(args.join(' '), { access: ctx.access ?? [], remote: ctx.remote });
+  const line = (key: string, params?: Record<string, string>) => ({ lines: [errLine(key, params)], events: [] });
+  switch (d.kind) {
+    case 'start':
+      return { lines: [outLine('login.connecting', { host: d.host }), outLine('login.account', { host: d.host })], events: [], login: d.host };
+    case 'usage':
+      return line('login.usage', d.host ? { host: d.host } : undefined);
+    case 'typedArg':
+      return line('login.typedArg', d.host ? { host: d.host } : undefined);
+    case 'outside':
+      return line('login.outside');
+    case 'address':
+      return line('login.address');
+    case 'unknown':
+      return line('login.unknown', d.suggestion ? { suggestion: d.suggestion } : undefined);
+    case 'noAccess':
+      return line('login.noAccess', { host: d.host });
+    case 'ended':
+      return line('login.ended', { host: d.host, by: d.endedBy });
+    case 'already':
+      return { lines: [outLine('login.already', { host: d.host })], events: [] };
+    case 'other':
+      return line('login.other', { host: d.host });
+  }
+}
+
 /** Befehlstabelle: Name → Handler mit Argumenten und Kontext (design.md A5). */
 const HANDLERS: Record<string, Handler> = {
   clear: () => ({ lines: [], events: [] }),
@@ -579,11 +713,19 @@ const HANDLERS: Record<string, Handler> = {
     if (!ctx.commands.includes(cmd)) return { lines: [errLine('help.unknown', { cmd: args[0] })], events: [] };
     return { lines: [outLine('help.detail', { cmd }), outLine('help.example', { cmd })], events: [] };
   },
-  whoami: (_args, _env, ctx) => {
-    const out: TermLine[] = [outLine('whoami.name', { name: ctx.name ?? ui('common.default') })];
+  whoami: (_args, env, ctx) => {
+    // Auf einem fremden Gerät: das Konto des Geräts und ein Satz zum eigenen Namen (remote-login).
+    const out: TermLine[] = env
+      ? [outLine('whoami.account', { host: env.host.id }), outLine('whoami.remote', { name: ctx.name ?? ui('common.default') })]
+      : [outLine('whoami.name', { name: ctx.name ?? ui('common.default') })];
     if (!ctx.flags.includes('terminal:whoami')) out.push(outLine('whoami.welcome'));
     return { lines: out, events: [] };
   },
+  verbinde: (args, _env, ctx) => connect(args, ctx),
+  trennen: (_args, env) =>
+    env
+      ? { lines: [outLine('logout.done', { host: env.host.id })], events: [LOGIN_EVENTS.logout(env.host.id)], logout: true }
+      : { lines: [outLine('logout.already')], events: [] },
   pwd: needsRemote((_args, env) => ({ lines: [outLine('pwd', { path: env.remote.cwd })], events: [] })),
   ls: needsRemote((args, env) => {
     const opts = args.filter((a) => a.startsWith('-'));
@@ -670,8 +812,8 @@ function pipeToGrep(left: Output, pattern: string): Output {
   const kept = left.lines.filter((l) => HEAD_KEYS.includes(l.key) || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
   const lines = kept.map((l) => (l.key === 'file.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
-  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto };
-  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, failed: left.failed };
+  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout };
+  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout, failed: left.failed };
 }
 
 /** Kopfzeilen, die `| grep` stehen lässt. */
@@ -682,6 +824,8 @@ type Step = { kind: 'run'; cmd: string; args: string[] } | { kind: 'stop'; out: 
 /** Prüft einen Befehlsnamen: gesperrt, noch nicht freigeschaltet, unbekannt oder ausführbar. */
 function check(word: string, args: string[], ctx: RunContext): Step {
   const lower = word.toLowerCase();
+  // `ssh ag@ag-pc <zugang>`: Der Zugang wird nicht getippt (Review M2); das Echo ist schon maskiert.
+  if ((lower === 'ssh' || lower === 'telnet' || lower === 'rlogin') && args.length > 1) return { kind: 'stop', out: { lines: [errLine('login.typedArg')], events: [EV.blocked(lower)] } };
   if (BLOCKED.has(lower)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd: lower })], events: [EV.blocked(lower)] } };
   const cmd = ALIASES.get(lower) ?? lower;
   if (ctx.commands.includes(cmd) && Object.hasOwn(HANDLERS, cmd)) return { kind: 'run', cmd, args };
@@ -733,7 +877,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
   // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
   const text = hideKey(raw.slice(0, LIMITS.string));
-  const shown = maskSecret(text);
+  const shown = maskLogin(maskSecret(text));
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
@@ -748,6 +892,8 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
     ...(out.remote ? { remote: out.remote } : {}),
     ...(out.net ? { net: out.net } : {}),
     ...(out.crypto ? { crypto: out.crypto } : {}),
+    ...(out.login ? { login: out.login } : {}),
+    ...(out.logout ? { logout: true } : {}),
   };
 }
 

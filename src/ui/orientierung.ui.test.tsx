@@ -852,7 +852,7 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
   const at = (id: string) => ALL_STATES().find((x) => beatOf(x) === id)!;
   const device = () => document.querySelector('.taskbar-device') as HTMLElement;
 
-  it('9.2 M1: „Dein Notebook“; M2 nach Annahme: „Verbunden mit ag-pc (Fernwartung)“, Kurzform „ag-pc“, nie leer', () => {
+  it('9.2 M1: „Dein Notebook“; M2 angemeldet: „Angemeldet auf ag-pc (Fernwartung)“, Kurzform „ag-pc“, nie leer', () => {
     const r = setup(<Desktop />, { ...at('m4-board'), tip: null });
     expect(within(device()).getByText('Dein Notebook', { selector: '.sr-only' })).toBeInTheDocument();
     expect(device()).not.toHaveClass('remote');
@@ -860,7 +860,7 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
     r.unmount();
     setup(<Desktop />, { ...at('m2-finden'), tip: null });
     expect(device()).toHaveClass('remote');
-    expect(device().querySelector('.sr-only')).toHaveTextContent('Verbunden mit ag-pc (Fernwartung)');
+    expect(device().querySelector('.sr-only')).toHaveTextContent('Angemeldet auf ag-pc (Fernwartung)');
     expect(device().querySelector('.device-short')).toHaveTextContent('ag-pc');
     expect(device().textContent).toMatch(/⇄/);
     const cq = css.match(/@container taskbar \(max-width: [\d.]+em\) \{([\s\S]*?)\n\}/);
@@ -896,7 +896,7 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
     expect(rules.find(([s]) => s === '.window.remote')?.[1]).toMatch(/double/);
   });
 
-  it('9.5 Auftrag M3 annehmen → einmal „Verbunden mit kiste-pc (Fernwartung)“; Neuladen → keine Ansage', () => {
+  it('9.5 Anmeldung M3 → einmal „Angemeldet auf kiste-pc (Fernwartung)“; Neuladen → keine Ansage; Abmelden → „Zurück“', () => {
     let grab!: ReturnType<typeof useGame>;
     function Grab() {
       grab = useGame();
@@ -910,16 +910,25 @@ describe('9 Eigenes vs. fremdes Gerät (device-context)', () => {
       </GameProvider>,
     );
     const announce = () => document.querySelector('.announce')?.textContent ?? '';
-    expect(announce()).not.toMatch(/Verbunden/);
+    expect(announce()).not.toMatch(/Angemeldet/);
     rtlAct(() => grab.act({ type: 'emit', event: 'mail.action:kiste-anfrage' }));
-    expect(announce().match(/Verbunden mit kiste-pc \(Fernwartung\)/g)).toHaveLength(1);
+    // Annehmen allein meldet nicht an; die Anmeldung läuft, die Kennung zeigt das, angesagt wird erst das Ergebnis.
+    expect(announce()).not.toMatch(/Angemeldet/);
+    rtlAct(() => grab.act({ type: 'terminalRun', raw: 'verbinde kiste-pc' }));
+    expect(announce()).not.toMatch(/Angemeldet/);
+    rtlAct(() => grab.act({ type: 'loginInsert', access: 'm3-kiste-netz' }));
+    expect(announce().match(/Angemeldet auf kiste-pc \(Fernwartung\)/g)).toHaveLength(1);
     r.unmount();
-    render(
+    const r2 = render(
       <GameProvider initial={grab.state}>
         <Feedback />
+        <Grab />
       </GameProvider>,
     );
-    expect(announce()).not.toMatch(/Verbunden/);
+    expect(announce()).not.toMatch(/Angemeldet/);
+    rtlAct(() => grab.act({ type: 'terminalRun', raw: 'trennen' }));
+    expect(announce().match(/Zurück auf deinem Notebook/g)).toHaveLength(1);
+    r2.unmount();
   });
 });
 

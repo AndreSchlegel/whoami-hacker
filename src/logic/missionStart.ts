@@ -12,6 +12,7 @@ import { fillParams, resolveText } from './text';
 import { listDir, readFile } from './fs';
 import { HOSTS } from '../content/de/agpc';
 import { reportFormActive } from './report';
+import { accessById } from '../content/de/zugaenge';
 
 /**
  * Legt ein Startprofil über den Anfangszustand (design.md D6/D7): Rang, Szene, Apps, Befehle, Handbuch-Einträge,
@@ -102,6 +103,9 @@ function appTexts(app: AppId, name: string, state: GameState): string[] {
       return uiWithPrefix('pinn.');
     case 'terminal':
       return terminalTexts(state);
+    case 'pwmanager':
+      // Einrichtungskarten und Liste; Zugänge stehen im Spielstand selbst (Gerät, Konto, wer geteilt hat).
+      return [...uiWithPrefix('pw.'), ...state.access.map((a) => JSON.stringify(accessById(a.id) ?? ''))];
     case 'browser':
     case 'phoneBrowser':
       return BOOKMARKS.map(([, label]) => label);

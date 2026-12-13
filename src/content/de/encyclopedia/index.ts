@@ -8,6 +8,7 @@ import { ipDns } from './ip-dns';
 import { netzwerkInternet } from './netzwerk-internet';
 import { osint } from './osint';
 import { passwoerter } from './passwoerter';
+import { passwortManagerFernzugriff } from './passwort-manager-fernzugriff';
 import { phishingSocialEngineering } from './phishing-social-engineering';
 import { portsDienste } from './ports-dienste';
 import { wlanHeimnetz } from './wlan-heimnetz';
@@ -36,6 +37,7 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   portsDienste,
   wlanHeimnetz,
   passwoerter,
+  passwortManagerFernzugriff,
   verschluesselung,
   hashesPruefsummen,
   phishingSocialEngineering,

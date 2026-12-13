@@ -1,3 +1,4 @@
+import { BEATS } from '../content/de/story';
 import { act as rtlAct, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -225,7 +226,7 @@ describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
 describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
   it('Mission 1 unverändert: Pizza ist ein Fehlversuch, „Mika direkt anschreiben“ eine Ethik-Wahl', async () => {
     const ev = (x: GameState, event: string) => m2Reducer(x, { type: 'emit', event, now: 1 });
-    const s = ev(ev(afterHack(), 'workshop.sorted'), 'workshop.passphrase');
+    const s = ev(ev(ev(afterHack(), 'workshop.sorted'), 'workshop.passphrase'), 'pwmanager.setup');
     const { user } = setup(<MailApp />, s);
     await user.click(screen.getByRole('checkbox', { name: /Schwaches Passwort/ }));
     await user.click(screen.getByRole('radio', { name: /Mika direkt anschreiben/ }));
@@ -243,7 +244,7 @@ describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
   });
 
   it('Bericht ag: Empfängerin, flag-abhängige Einträge vorbelegt, „SkinGen selbst löschen“ ohne Fehlversuch', async () => {
-    const s = playM2(fromM1(), { way: 'b' })[5];
+    const s = playM2(fromM1(), { way: 'b' })[6];
     expect(s.flags).toContain('grenze.kopie');
     const { user } = setup(<MailApp />, s);
     // Kopf der Mail im Reiter „Bericht verfassen“ (design.md D17).
@@ -282,7 +283,9 @@ describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
     expect(screen.getByText(/Nur ansehen, nichts beenden/)).toBeInTheDocument();
     const before = JSON.stringify(serialize(current!));
     await user.click(screen.getByRole('button', { name: /nichts beendet/ }));
-    expect(current!.overlay).toBe('mission-2-end');
+    // Danach meldet sich die Spieler:in ab (remote-login), erst dann folgt der Abschluss.
+    expect(current!.overlay).toBeNull();
+    expect(BEATS[current!.beat].id).toBe('m2-abmelden');
     const after = serialize(current!);
     expect(JSON.stringify(after)).not.toMatch(/Task-Manager|nichts beendet/);
     expect(before).not.toMatch(/Task-Manager/);

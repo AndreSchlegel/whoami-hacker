@@ -34,14 +34,14 @@ export const MAILS: Record<string, MailDef> = {
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Hilfe für die Schülerzeitungs-AG',
     body: {
-      user: 'Hi {name}! Frau Demir leitet die Schülerzeitungs-AG. Ihr Laptop ist langsam, der Lüfter laut, und dauernd gehen „Gratis-Skins!“-Fenster auf. Ihre Notizen liegen unter Dokumente → AG-Orga. Die Erlaubnis steht unten.',
+      user: 'Hi {name}! Frau Demir leitet die Schülerzeitungs-AG. Ihr Laptop ist langsam, der Lüfter laut, und dauernd gehen „Gratis-Skins!“-Fenster auf. Ihre Notizen liegen unter Dokumente → AG-Orga. Die Erlaubnis steht unten. Lies sie genau.',
       admin:
-        'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen unter Dokumente → AG-Orga.“\n\nDie Erlaubnis steht unten. Lies sie genau, sie legt fest, was wir dürfen.',
+        'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen unter Dokumente → AG-Orga.“\n\nDie Erlaubnis steht unten. Lies sie genau.',
       root:
         'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen irgendwo bei unseren Orga-Sachen.“\n\nDie Erlaubnis steht unten. Profis nennen das Scope: Was nicht drinsteht, machen wir nicht.',
     },
     permission:
-      'ERLAUBNIS von Frau Demir (Leitung der Schülerzeitungs-AG)\nErlaubt: den AG-Laptop „ag-pc“ untersuchen, Dateien und Programme ansehen, verdächtige Programme anhalten.\nNicht erlaubt: Dateien löschen ohne Rücksprache. Private Ordner einzelner Mitglieder ohne deren Zustimmung öffnen.',
+      'ERLAUBNIS von Frau Demir (Leitung der Schülerzeitungs-AG)\nErlaubt: dich mit dem geteilten Zugang am AG-Laptop „ag-pc“ anmelden, ihn untersuchen, Dateien und Programme ansehen, verdächtige Programme anhalten.\nNicht erlaubt: den Zugang weitergeben. Dateien löschen ohne Rücksprache. Private Ordner einzelner Mitglieder ohne deren Zustimmung öffnen.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // Mission 3: Herr Okafor (erwachsen, leitet den Jugendtreff) bittet NEON um Hilfe; Nyx leitet weiter (design.md D1).
@@ -51,14 +51,14 @@ export const MAILS: Record<string, MailDef> = {
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Hilfe für den Jugendtreff „Die Kiste“',
     body: {
-      user: 'Hi {name}! Herr Okafor leitet den Jugendtreff „Die Kiste“. Die Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Du arbeitest vom Büro-Laptop kiste-pc aus, die Netzwerkkarte zeigt dir das Netz. Die Erlaubnis steht unten.',
+      user: 'Hi {name}! Herr Okafor leitet den Jugendtreff „Die Kiste“. Die Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Du arbeitest vom Büro-Laptop kiste-pc aus, die Netzwerkkarte zeigt dir das Netz. Die Erlaubnis steht unten. Lies sie genau.',
       admin:
         'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDie Erlaubnis steht unten. Lies sie genau.',
       root:
         'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDer Scope steht unten. Was nicht drinsteht, machen wir nicht.',
     },
     permission:
-      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: das Netz der Kiste vom Büro-Laptop „kiste-pc“ aus ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.',
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: dich mit dem geteilten Zugang am Büro-Laptop „kiste-pc“ anmelden und das Netz der Kiste ansehen. Die Geräte des Treffs anpingen und scannen. Die Router-Einstellungen ansehen und die DNS-Einstellung korrigieren, falls sie falsch ist.\nNicht erlaubt: den Zugang weitergeben. Geräte von Gästen anpingen, scannen oder öffnen. Andere Router-Einstellungen ändern (WLAN, Passwörter, Gastnetz). Passwörter ausprobieren.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // ── Mission 4 „Geheimbotschaften“ ──
@@ -69,12 +69,12 @@ export const MAILS: Record<string, MailDef> = {
     body: {
       user: 'Hi {name}! Herr Okafor aus der Kiste braucht wieder Hilfe. Die Technik-AG hat ihm verschlüsselte Dateien hinterlassen, und seltsame Mails kommen an. Die Erlaubnis steht unten.',
       admin:
-        'Hi {name}!\n\nHerr Okafor schreibt wieder: „Die Technik-AG hat sich aufgelöst und mir eine verschlüsselte Notiz und das Backup unserer Webseite hinterlassen. Dazu kommen seltsame Mails.“\n\nDie Erlaubnis steht unten.',
+        'Hi {name}!\n\nHerr Okafor schreibt wieder: „Die Technik-AG hat sich aufgelöst und mir eine verschlüsselte Notiz und das Backup unserer Webseite hinterlassen.“\n\nDie Erlaubnis steht unten.',
       root:
         'Hi {name}!\n\nHerr Okafor aus der Kiste schreibt wieder:\n\n„Die Technik-AG hat sich aufgelöst und mir einen Ordner hinterlassen, mit einer verschlüsselten Notiz und dem Backup unserer Webseite. Außerdem kommen seltsame Mails, eine brachte eine angeblich neue Backup-Datei mit.“\n\nDer Scope steht unten.',
     },
     permission:
-      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: den Ordner „Uebergabe“ auf dem kiste-pc öffnen und die Notiz der Technik-AG entschlüsseln. Prüfsummen der Dateien prüfen. Das Postfach info@kiste.example lesen und verdächtige Mails markieren. Das Backup mit dem Schlüssel aus meinem Tresor entschlüsseln.\nNicht erlaubt: Links oder Anhänge in verdächtigen Mails öffnen. Passwörter eingeben, ausprobieren oder knacken. Gegen fremde Seiten oder Server vorgehen. Mails beantworten oder löschen.',
+      'ERLAUBNIS von Herrn Okafor (Leitung des Jugendtreffs „Die Kiste“)\nErlaubt: mit dem geteilten Zugang auf dem kiste-pc den Ordner „Uebergabe“ öffnen und die Notiz der Technik-AG entschlüsseln. Prüfsummen der Dateien prüfen. Das Postfach info@kiste.example lesen und verdächtige Mails markieren. Das Backup mit dem Schlüssel aus meinem Tresor entschlüsseln.\nNicht erlaubt: den Zugang weitergeben. Links oder Anhänge in verdächtigen Mails öffnen. Passwörter eingeben, ausprobieren oder knacken. Gegen fremde Seiten oder Server vorgehen. Mails beantworten oder löschen.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   'kiste-frage': {

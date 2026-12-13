@@ -171,6 +171,23 @@ export const BEATS: Beat[] = [
     until: ['workshop.sorted', 'workshop.passphrase'],
   },
   {
+    // Passwort-Manager einrichten (Entscheidung A2, design.md D14): erst nach der Werkstatt. Das eigene Flag entsteht
+    // nur in `on`, ein früheres Ereignis `pwmanager.setup` erledigt den Schritt nicht (design.md D6).
+    id: 'm9-pwmanager',
+    time: { day: 2, at: '16:20' },
+    task: 'task.m9-pwmanager',
+    focus: 'pwmanager',
+    enter: [
+      { type: 'unlockApp', app: 'pwmanager' },
+      { type: 'unlockHandbook', id: 'passwort-manager' },
+      { type: 'message', conv: 'nyx', textId: 'nyx.pwmanager' },
+      { type: 'puzzle', id: 'pwsetup' },
+      { type: 'tip', textId: 'tip.pwmanager' },
+    ],
+    on: { 'pwmanager.setup': [{ type: 'flag', flag: 'm1.pwmanager' }] },
+    until: ['m1.pwmanager'],
+  },
+  {
     id: 'm10-report',
     time: { day: 2, at: '16:25' },
     task: 'task.bericht',
@@ -238,15 +255,18 @@ export const BEATS: Beat[] = [
     until: ['mail.action:ag-anfrage'],
   },
   {
-    // „Auftrag annehmen“: Verbindung zum ag-pc, Dateien-App, erste Befehle. Geht direkt in Beat 2 über.
+    // „Auftrag annehmen“: Zugang in den Passwort-Manager, Dateien-App, erste Befehle. Verbunden wird nicht (remote-login).
+    // Geht direkt in den Anmelde-Beat über.
     id: 'm2-auftrag',
     time: { day: 3, at: '16:20' },
     task: 'task.m2-auftrag',
     focus: 'chat',
     enter: [
-      { type: 'connect', host: 'ag-pc' },
+      { type: 'shareAccess', id: 'm2-ag-pc' },
       { type: 'unlockApp', app: 'dateien' },
       { type: 'unlockApp', app: 'terminal' },
+      { type: 'unlockCommand', cmd: 'verbinde' },
+      { type: 'unlockCommand', cmd: 'trennen' },
       { type: 'unlockCommand', cmd: 'pwd' },
       { type: 'unlockCommand', cmd: 'ls' },
       { type: 'unlockCommand', cmd: 'cd' },
@@ -264,6 +284,20 @@ export const BEATS: Beat[] = [
       { type: 'tip', textId: 'tip.m2.chat' },
     ],
     until: ['mail.action:ag-anfrage'],
+  },
+  {
+    // Erste Fernanmeldung (design.md D5/D6): erledigt nur durch eine Anmeldung in diesem Beat oder eine schon bestehende.
+    id: 'm2-anmelden',
+    time: { day: 3, at: '16:24' },
+    task: 'task.m2-anmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m2.anmelden' },
+      { type: 'puzzle', id: 'login-ag' },
+      { type: 'flag', flag: 'm2.angemeldet', if: { session: 'ag-pc' } },
+    ],
+    on: { 'login.ok:ag-pc': [{ type: 'flag', flag: 'm2.angemeldet' }] },
+    until: ['m2.angemeldet'],
   },
   {
     id: 'm2-finden',
@@ -391,10 +425,25 @@ export const BEATS: Beat[] = [
     until: ['report.sent:ag', 'check.closed:ag'],
   },
   {
-    // Ein einziges Overlay am Ende: Rang Glow, Werkzeuge, Export-Code, Pause.
+    // Abmelden als eigener Schritt nach Bericht und Check (design.md D5). Schon abgemeldet: sofort erledigt.
+    id: 'm2-abmelden',
+    time: { day: 3, at: '17:06' },
+    task: 'task.m2-abmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m2.abmelden', if: { session: 'ag-pc' } },
+      { type: 'puzzle', id: 'logout' },
+      { type: 'flag', flag: 'm2.abgemeldet', if: { session: 'own' } },
+    ],
+    on: { 'logout:ag-pc': [{ type: 'flag', flag: 'm2.abgemeldet' }] },
+    until: ['m2.abgemeldet'],
+  },
+  {
+    // Ein einziges Overlay am Ende: Rang Glow, Werkzeuge, Export-Code, Pause. Frau Demir beendet die Freigabe.
     id: 'm2-glow',
     time: { day: 3, at: '17:08' },
     enter: [
+      { type: 'revokeAccess', id: 'm2-ag-pc' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.ende' },
       { type: 'rank', rank: 2, final: true },
     ],
@@ -418,13 +467,16 @@ export const BEATS: Beat[] = [
     until: ['mail.action:kiste-anfrage'],
   },
   {
-    // „Auftrag annehmen“: Fernwartung zum kiste-pc, Netzwerkkarte, erste Netz-Befehle. Geht direkt in Beat 2 über.
+    // „Auftrag annehmen“: Zugang zum kiste-pc, Netzwerkkarte, erste Netz-Befehle. Geht direkt in den Anmelde-Beat über.
     id: 'm3-auftrag',
     time: { day: 5, at: '15:30' },
     task: 'task.m3-auftrag',
     focus: 'chat',
     enter: [
-      { type: 'connect', host: 'kiste-pc' },
+      { type: 'shareAccess', id: 'm3-kiste-netz' },
+      // Idempotent; beim Direkteinstieg in Mission 3 sind sie schon im Startprofil.
+      { type: 'unlockCommand', cmd: 'verbinde' },
+      { type: 'unlockCommand', cmd: 'trennen' },
       { type: 'unlockApp', app: 'netzkarte' },
       { type: 'unlockApp', app: 'terminal' },
       { type: 'unlockApp', app: 'dateien' },
@@ -443,6 +495,21 @@ export const BEATS: Beat[] = [
       { type: 'tip', textId: 'tip.m3.chat' },
     ],
     until: ['mail.action:kiste-anfrage'],
+  },
+  {
+    // Anmelden am kiste-pc: Wer es aus Mission 2 kennt, bekommt einen Satz, sonst die Erklärung (design.md D5).
+    id: 'm3-anmelden',
+    time: { day: 5, at: '15:34' },
+    task: 'task.m3-anmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.anmelden', if: { flag: 'login.learned' } },
+      { type: 'message', conv: 'nyx', textId: 'nyx.anmelden.kiste.m3', if: { flag: 'login.learned', not: true } },
+      { type: 'puzzle', id: 'login-kiste' },
+      { type: 'flag', flag: 'm3.angemeldet', if: { session: 'kiste-pc' } },
+    ],
+    on: { 'login.ok:kiste-pc': [{ type: 'flag', flag: 'm3.angemeldet' }] },
+    until: ['m3.angemeldet'],
   },
   {
     id: 'm3-orientieren',
@@ -569,10 +636,24 @@ export const BEATS: Beat[] = [
     until: ['report.sent:kiste', 'check.closed:kiste'],
   },
   {
-    // Ein einziges Overlay am Ende: Rang Flare, Werkzeuge, Export-Code, Pause.
+    id: 'm3-abmelden',
+    time: { day: 5, at: '16:20' },
+    task: 'task.m3-abmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m3.abmelden', if: { session: 'kiste-pc' } },
+      { type: 'puzzle', id: 'logout' },
+      { type: 'flag', flag: 'm3.abgemeldet', if: { session: 'own' } },
+    ],
+    on: { 'logout:kiste-pc': [{ type: 'flag', flag: 'm3.abgemeldet' }] },
+    until: ['m3.abgemeldet'],
+  },
+  {
+    // Ein einziges Overlay am Ende: Rang Flare, Werkzeuge, Export-Code, Pause. Herr Okafor beendet die Freigabe.
     id: 'm3-flare',
     time: { day: 5, at: '16:22' },
     enter: [
+      { type: 'revokeAccess', id: 'm3-kiste-netz' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.ende' },
       { type: 'rank', rank: 3, final: true },
     ],
@@ -596,13 +677,15 @@ export const BEATS: Beat[] = [
     until: ['mail.action:kiste-uebergabe'],
   },
   {
-    // „Auftrag annehmen“: kiste-pc (idempotent, das reparierte Netz bleibt), Übergabe sichtbar, Kryptolabor mit Caesar.
+    // „Auftrag annehmen“: neuer Zugang zum kiste-pc (das reparierte Netz bleibt), Übergabe sichtbar, Kryptolabor mit Caesar.
     id: 'm4-auftrag',
     time: { day: 7, at: '15:10' },
     task: 'task.m4-auftrag',
     focus: 'chat',
     enter: [
-      { type: 'connect', host: 'kiste-pc' },
+      { type: 'shareAccess', id: 'm4-kiste-ag' },
+      { type: 'unlockCommand', cmd: 'verbinde' },
+      { type: 'unlockCommand', cmd: 'trennen' },
       { type: 'flag', flag: UEBERGABE_FLAG },
       { type: 'unlockApp', app: 'terminal' },
       { type: 'unlockApp', app: 'kryptolabor' },
@@ -622,6 +705,21 @@ export const BEATS: Beat[] = [
       { type: 'tip', textId: 'tip.m4.chat' },
     ],
     until: ['mail.action:kiste-uebergabe'],
+  },
+  {
+    // Anmelden mit dem neuen Zugang: Die Anmeldung aus Mission 3 zählt nicht (eigenes Flag, design.md D6).
+    id: 'm4-anmelden',
+    time: { day: 7, at: '15:14' },
+    task: 'task.m4-anmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m4.anmelden', if: { flag: 'login.learned' } },
+      { type: 'message', conv: 'nyx', textId: 'nyx.anmelden.kiste.m4', if: { flag: 'login.learned', not: true } },
+      { type: 'puzzle', id: 'login-kiste' },
+      { type: 'flag', flag: 'm4.angemeldet', if: { session: 'kiste-pc' } },
+    ],
+    on: { 'login.ok:kiste-pc': [{ type: 'flag', flag: 'm4.angemeldet' }] },
+    until: ['m4.angemeldet'],
   },
   {
     id: 'm4-notiz',
@@ -768,10 +866,25 @@ export const BEATS: Beat[] = [
     until: ['report.sent:botschaften', 'check.closed:botschaften'],
   },
   {
+    id: 'm4-abmelden',
+    time: { day: 7, at: '16:10' },
+    task: 'task.m4-abmelden',
+    focus: 'terminal',
+    enter: [
+      { type: 'message', conv: 'nyx', textId: 'nyx.m4.abmelden', if: { session: 'kiste-pc' } },
+      { type: 'puzzle', id: 'logout' },
+      { type: 'flag', flag: 'm4.abgemeldet', if: { session: 'own' } },
+    ],
+    on: { 'logout:kiste-pc': [{ type: 'flag', flag: 'm4.abgemeldet' }] },
+    until: ['m4.abgemeldet'],
+  },
+  {
     // Ein einziges Overlay am Ende: Rang Neon, Werkzeuge, Rückblick, Export-Code, Pause, Ausblick ohne Druck (D12).
+    // Herr Okafor beendet die Freigabe.
     id: 'm4-neon',
     time: { day: 7, at: '16:12' },
     enter: [
+      { type: 'revokeAccess', id: 'm4-kiste-ag' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.ende' },
       { type: 'rank', rank: 4, final: true },
     ],

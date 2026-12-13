@@ -20,11 +20,11 @@ const earlierMarkers = (missions: readonly MissionDef[], index: number) => missi
 const M2_TEMPLATE: StartProfile = {
   rank: 1,
   scene: 'desktop',
-  apps: ['mail', 'handbook', 'terminal'],
+  apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
   commands: ['help', 'whoami', 'clear'],
-  handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint'],
+  handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager'],
   pages: [],
-  flags: ['start.direct', 'start.direct:m2'],
+  flags: ['start.direct', 'start.direct:m2', 'pwmanager.setup'],
 };
 
 function expectCleanStart(s: GameState, markers: string[], label: string) {
@@ -35,7 +35,11 @@ function expectCleanStart(s: GameState, markers: string[], label: string) {
   expect(s.attempts, `${label}: Versuche`).toEqual([]);
   expect(s.chosen, `${label}: Antworten`).toEqual({});
   expect(s.terminal, `${label}: Terminal-Verlauf`).toEqual(initialTerminal());
-  expect(s.flags.filter((f) => !f.startsWith('start.direct')), `${label}: Flags`).toEqual([]);
+  // Einzige weitere Marke: Der Passwort-Manager aus Mission 1 ist eingerichtet (ohne Zugänge, remote-login).
+  expect(s.flags.filter((f) => !f.startsWith('start.direct')), `${label}: Flags`).toEqual(s.apps.includes('pwmanager') ? ['pwmanager.setup'] : []);
+  expect(s.access, `${label}: Zugänge`).toEqual([]);
+  expect(s.devices, `${label}: Gerätestand`).toEqual([]);
+  expect(s.remote, `${label}: Sitzung`).toBeNull();
 }
 
 describe('6.1 Lösungsdaten-Test über alle Missionen mit Startprofil', () => {
@@ -213,7 +217,10 @@ describe('2.8 Mission 2 in der Missionsauswahl', () => {
     let s = reducer(initialState(), { type: 'startMission', mission: 'm2', settings: DEFAULT_SETTINGS, name: 'Nova', now: T });
     s = reducer(s, { type: 'emit', event: 'mail.action:ag-anfrage', now: T });
     expect(s.pages).toContain('neon-team');
-    expect(s.remote?.host).toBe('ag-pc');
+    // Annehmen teilt den Zugang; angemeldet wird erst im nächsten Schritt (remote-login).
+    expect(s.remote).toBeNull();
+    expect(s.access).toEqual([{ id: 'm2-ag-pc', active: true }]);
+    expect(BEATS[s.beat].id).toBe('m2-anmelden');
   });
 
   it('Erinnerung an die Bericht-Wahl: Gruppe, sauber gemeldet, neutral beim Direkteinstieg', () => {

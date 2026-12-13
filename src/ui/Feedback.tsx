@@ -22,6 +22,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   dateien: 'desktop.app.dateien',
   netzkarte: 'desktop.app.netzkarte',
   kryptolabor: 'desktop.app.kryptolabor',
+  pwmanager: 'desktop.app.pwmanager',
 };
 
 /** Satz für neu freigeschaltete Apps: eine App „Neue App: X“, mehrere in einem Satz „Neue Apps: X, Y“. */
@@ -102,10 +103,18 @@ export function tipPlacement(target: Box, icons: Box | null, width: number): { t
   return { top: target.bottom + 10, left: Math.max(8, Math.min(target.left, width - TIP_WIDTH)), side: false };
 }
 
+/**
+ * Tipps, deren Karte entfällt, solange ein sichtbarer Knopf dasselbe anbietet (Browser-Befund B2): Wartet das Terminal
+ * auf den Zugang, steht dort „Passwort-Manager öffnen“. Die Karte läge sonst über der Terminal-Ausgabe, weil das
+ * Fenster das Ziel-Symbol verdeckt. Der Rahmen am Symbol bleibt.
+ */
+const TIP_SUPERSEDED_BY: Record<string, string> = { 'tip.login.manager': '.term-login' };
+
 export function Feedback() {
   const { state, act } = useGame();
   const t = useT();
   const [anchor, setAnchor] = useState<{ top: number; left: number; side: boolean } | null>(null);
+  const [superseded, setSuperseded] = useState(false);
   const tip = state.tip && !state.overlay ? state.tip : null;
 
   useEffect(() => {
@@ -123,6 +132,7 @@ export function Feedback() {
     const sel = tip ? ((Object.hasOwn(TIP_SELECTORS, tip) ? TIP_SELECTORS[tip] : undefined) ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
     if (!sel) {
       setAnchor(null);
+      setSuperseded(false);
       return;
     }
     // Das Ziel bekommt `tip-target` und `attn` (ein gemeinsamer Rahmen, nie zwei). Entfernt wird nur, was hier
@@ -135,6 +145,8 @@ export function Feedback() {
       addedAttn = false;
     };
     const place = () => {
+      const by = tip && Object.hasOwn(TIP_SUPERSEDED_BY, tip) ? TIP_SUPERSEDED_BY[tip] : null;
+      setSuperseded(!!by && !!document.querySelector(by));
       const el = document.querySelector(sel);
       if (el !== ring) {
         release();
@@ -173,7 +185,7 @@ export function Feedback() {
   return (
     <>
       <div role="status">
-        {tip && (
+        {tip && !superseded && (
           <div className={`tip ${anchor ? 'anchored' : ''} ${anchor?.side ? 'side' : ''}`} style={anchor ? { top: anchor.top, left: anchor.left, transform: 'none' } : undefined}>
             <span>💡 {t(tip)}</span>
             <button className="btn small" onClick={() => act({ type: 'dismissTip' })}>

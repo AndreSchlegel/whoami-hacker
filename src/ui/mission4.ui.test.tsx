@@ -354,9 +354,17 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
 describe('5.7 Dateien-App mit Flags', () => {
   it('Uebergabe erscheint bei offenem Fenster, sobald der Auftrag angenommen ist', async () => {
     function Accept() {
-      const { emit } = useGame();
+      const { emit, act } = useGame();
       return (
-        <button type="button" onClick={() => emit('mail.action:kiste-uebergabe')}>
+        <button
+          type="button"
+          onClick={() => {
+            emit('mail.action:kiste-uebergabe');
+            // Anmelden mit dem neuen Zugang (remote-login), wie über den Passwort-Manager.
+            act({ type: 'terminalRun', raw: 'verbinde kiste-pc' });
+            act({ type: 'loginInsert', access: 'm4-kiste-ag' });
+          }}
+        >
           annehmen
         </button>
       );
@@ -368,8 +376,13 @@ describe('5.7 Dateien-App mit Flags', () => {
       </>,
       m4Reducer(restoreState(SAVE_V8_SCAN, 1), { type: 'closeOverlay', now: 1 }),
     );
-    const list = () => within(screen.getByRole('list', { name: 'Ordnerinhalt' })).queryAllByRole('button').map((b) => b.textContent);
-    expect(list().some((t) => t?.includes('Uebergabe'))).toBe(false);
+    const list = () => {
+      const l = screen.queryByRole('list', { name: 'Ordnerinhalt' });
+      return l ? within(l).queryAllByRole('button').map((b) => b.textContent) : [];
+    };
+    // Vor der Anmeldung (remote-login): Hinweis statt Ordner.
+    expect(list()).toEqual([]);
+    expect(screen.getByText(/Du bist auf deinem Laptop/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'annehmen' }));
     expect(list().some((t) => t?.includes('Uebergabe'))).toBe(true);
     expect(list().some((t) => t?.includes('Downloads'))).toBe(true);
@@ -439,7 +452,7 @@ describe('5.9 Hilfe-Panel', () => {
 
 describe('5.10 Abschluss und Rangübersicht', () => {
   it('Overlay mission-4-end: Rang Neon, Freischaltungen, Rückblick, Ausblick ohne „bald“; Fokus im Overlay', async () => {
-    const end = M4_STEPS.check(M4_STEPS.report(atBericht()));
+    const end = M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(atBericht())));
     expect(end.overlay).toBe('mission-4-end');
     setup(<Overlays />, end);
     const dialog = screen.getByRole('dialog');
@@ -453,7 +466,7 @@ describe('5.10 Abschluss und Rangübersicht', () => {
   });
 
   it('Rangübersicht: Neon als „Dein Rang“, ohne Hinweis auf weitere Ränge', () => {
-    const end = M4_STEPS.close(M4_STEPS.check(M4_STEPS.report(atBericht())));
+    const end = M4_STEPS.close(M4_STEPS.logout(M4_STEPS.check(M4_STEPS.report(atBericht()))));
     setup(<RankOverview current={end.rank} onClose={() => undefined} />, end);
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/Neon/);
@@ -588,7 +601,7 @@ describe('Review Kann 4–7: Labor und Postfach', () => {
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
     expect(spin).toHaveAttribute('aria-valuetext', '3, A wird zu D');
     await user.keyboard('{Enter}');
-    expect(current!.terminal.history).toEqual(['caesar 3 ~/Uebergabe/notiz-technik-ag.txt']);
+    expect(current!.terminal.history).toEqual(['verbinde kiste-pc', 'caesar 3 ~/Uebergabe/notiz-technik-ag.txt']);
   });
 
   it('Häufigkeit: Tabelle bleibt beim ausgeführten Befehl, auch nach einem Dateiwechsel', async () => {

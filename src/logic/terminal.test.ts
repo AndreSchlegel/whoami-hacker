@@ -192,13 +192,13 @@ describe('3.10 lange Ausgaben und gespeicherte Zeilen', () => {
 });
 
 describe('3.11 Prompt', () => {
-  it('Name, Host und Pfad; ohne Verbindung neon', () => {
-    expect(promptText('Nova', HOME)).toBe('Nova@ag-pc:~$');
-    expect(promptText('Nova', { ...HOME, cwd: '/home/ag/Dokumente' })).toBe('Nova@ag-pc:~/Dokumente$');
-    expect(promptText('Nova', { ...HOME, cwd: '/home/lena' })).toBe('Nova@ag-pc:/home/lena$');
+  it('Konto des Geräts, Host und Pfad; ohne Sitzung Name und neon', () => {
+    expect(promptText('Nova', HOME)).toBe('ag@ag-pc:~$');
+    expect(promptText('Nova', { ...HOME, cwd: '/home/ag/Dokumente' })).toBe('ag@ag-pc:~/Dokumente$');
+    expect(promptText('Nova', { ...HOME, cwd: '/home/lena' })).toBe('ag@ag-pc:/home/lena$');
     expect(promptText('Nova', null)).toBe('Nova@neon:~$');
     expect(promptText(null, null)).toBe('gast@neon:~$');
-    expect(renderTermLine(run('pwd').terminal.lines[0])).toBe('Nova@ag-pc:~$ pwd');
+    expect(renderTermLine(run('pwd').terminal.lines[0])).toBe('ag@ag-pc:~$ pwd');
   });
 
   it('Vervollständigung: Befehl, Pfad eindeutig, Pfad mehrdeutig', () => {

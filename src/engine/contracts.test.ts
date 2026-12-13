@@ -37,14 +37,16 @@ describe('Verträge Mission 2', () => {
       { type: 'message', conv: 'nyx', textId: 'nyx.ende', from: 'raptor', if: { flag: 'report.group' } },
       { type: 'message', conv: 'nyx', textId: 'nyx.ende', if: [{ flag: 'report.sent' }, { flag: 'report.group', not: true }] },
       { type: 'flag', flag: 'grenze.done' },
-      { type: 'connect', host: 'ag-pc' },
+      { type: 'shareAccess', id: 'm2-ag-pc' },
+      { type: 'revokeAccess', id: 'm2-ag-pc' },
+      { type: 'flag', flag: 'm2.angemeldet', if: { session: 'ag-pc' } },
       { type: 'grant', path: '/home/lena/privat/skingen-kopie' },
       { type: 'report', id: 'ag' },
       { type: 'rank', rank: 2, final: true },
     ];
-    expect(effects).toHaveLength(7);
+    expect(effects).toHaveLength(9);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(10);
+    expect(SAVE_VERSION).toBe(11);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {
@@ -139,7 +141,7 @@ describe('Verträge Mission 4', () => {
     expect(node.blob?.encrypted?.contents).toHaveLength(1);
     const e: Effect = { type: 'clue', id: 'schluessel' };
     expect(e.type).toBe('clue');
-    expect(SAVE_VERSION).toBe(10);
+    expect(SAVE_VERSION).toBe(11);
   });
 
   it('Inhaltsschemata: Postfach und Mail', () => {

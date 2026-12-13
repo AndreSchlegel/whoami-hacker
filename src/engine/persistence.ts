@@ -19,7 +19,8 @@ import { HOSTS } from '../content/de/agpc';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { accessById } from '../content/de/zugaenge';
+import { SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -33,7 +34,7 @@ const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
-  'kryptolabor',
+  'kryptolabor', 'pwmanager',
 ];
 const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
@@ -132,13 +133,14 @@ function grantablePaths(beats: Beat[]): string[] {
 }
 
 /**
- * Verbundener Rechner (v7). Nur bekannte Rechner, existierende Ordner und bekannte Prozesse. Zustimmungen nur für
- * Pfade, die eine `grant`-Freigabe der Story kennt: Ein manipulierter Code kann keine Wege um Sperren herum einschleusen.
+ * Verbundener Rechner (v7) bzw. Stand eines Geräts (v11). Nur bekannte Rechner (`Object.hasOwn`), existierende Ordner
+ * und bekannte Prozesse. Zustimmungen nur für Pfade, die eine `grant`-Freigabe der Story kennt: Ein manipulierter Code
+ * kann keine Wege um Sperren herum einschleusen.
  */
-function remoteState(x: unknown, beats: Beat[], flags: readonly string[]): RemoteState | null {
+function remoteState(x: unknown, beats: Beat[], flags: readonly string[], what = 'remote'): RemoteState | null {
   if (x === null) return null;
-  if (!isRecord(x)) return bad('remote');
-  const host = HOSTS[oneOf(x.host, Object.keys(HOSTS) as Array<keyof typeof HOSTS>, 'remote')];
+  if (!isRecord(x) || typeof x.host !== 'string' || !Object.hasOwn(HOSTS, x.host)) return bad(what);
+  const host = HOSTS[x.host as keyof typeof HOSTS];
   let cwd = str(x.cwd, 'remote');
   if (!findNode(host.root, cwd)?.children) bad('remote');
   // Ordner, deren Flag fehlt, gibt es noch nicht (Mission 4): zurück in den Home-Ordner statt Hänger.
@@ -151,13 +153,15 @@ function remoteState(x: unknown, beats: Beat[], flags: readonly string[]): Remot
 }
 
 /**
- * Netzwerkzustand (v8). Nur mit einem verbundenen Rechner, der ein Netz hat; nur IDs aus dessen `NetDef` (über `Map`
- * bzw. `Object.hasOwn`), ein bekannter DNS-Server. Fremdes (z. B. `__proto__` oder ein unbekanntes Gerät) wird abgelehnt.
+ * Netzwerkzustand (v8). Nur mit einem Rechner mit Netz in der Sitzung oder im Gerätestand (v11, design.md D3); nur IDs
+ * aus dessen `NetDef` (über `Map` bzw. `Object.hasOwn`), ein bekannter DNS-Server. Fremdes wird abgelehnt.
  */
-function netState(x: unknown, remote: RemoteState | null): NetState | null {
-  const def = remote ? HOSTS[remote.host].net : undefined;
-  // Verbunden mit einem Rechner mit Netz, aber ohne Netzwerkzustand (manipuliert): Anfangszustand statt Hänger.
-  if (x === null) return def ? initialNetState(def) : null;
+function netState(x: unknown, remote: RemoteState | null, devices: readonly RemoteState[] = []): NetState | null {
+  const withNet = [remote, ...devices].find((d): d is RemoteState => !!d && !!HOSTS[d.host].net);
+  const def = withNet ? HOSTS[withNet.host].net : undefined;
+  // Angemeldet an einem Rechner mit Netz, aber ohne Netzwerkzustand (manipuliert): Anfangszustand statt Hänger.
+  // Abgemeldet bleibt er leer; die nächste Anmeldung legt ihn an.
+  if (x === null) return def && remote && HOSTS[remote.host].net ? initialNetState(def) : null;
   if (!isRecord(x)) return bad('net');
   if (!def) return bad('net');
   const ids = (v: unknown) => list(v, 'net').map((id) => str(id, 'net', 40));
@@ -288,7 +292,61 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   8: (raw) => ({ ...raw, version: 9, crypto: null }),
   // v9 → v10: Orientierung (design.md D6). Lesestand statt Menge `unread`.
   9: (raw) => migrateV9(raw),
+  // v10 → v11: Anmeldung an fremden Geräten (design.md D11). Zugänge, Gerätestand, Passwort-Manager.
+  10: (raw, beats) => migrateV10(raw, beats),
 };
+
+/** Zugang je Mission (design.md D11): Jede Mission mit Fernanmeldung hat genau ein Gerät und einen Zugang. */
+const MISSION_ACCESS = [
+  { first: 'm2-post', auftrag: 'm2-auftrag', end: 'm2-glow', access: 'm2-ag-pc' },
+  { first: 'm3-post', auftrag: 'm3-auftrag', end: 'm3-flare', access: 'm3-kiste-netz' },
+  { first: 'm4-post', auftrag: 'm4-auftrag', end: 'm4-neon', access: 'm4-kiste-ag' },
+] as const;
+
+/**
+ * v10 → v11 (design.md D11). Der Zugang ergibt sich aus der Beat-ID: Mitten in einer Mission bleibt die Sitzung mit
+ * aktivem Zugang; im Rang-Beat und im `*-post` der nächsten Mission ist abgemeldet und der Zugang der vorigen Mission
+ * beendet. Ein Stand nach der Werkstatt von Mission 1 bekommt den eingerichteten Passwort-Manager. `net` und `crypto`
+ * bleiben. Was nicht passt, prüft `normalize`.
+ */
+function migrateV10(raw: Raw, beats: Beat[]): Raw {
+  const index = (id: string) => beats.findIndex((b) => b.id === id);
+  const at = typeof raw.beatId === 'string' ? index(raw.beatId) : -1;
+  const flags = Array.isArray(raw.flags) ? raw.flags.filter((f): f is string => typeof f === 'string') : [];
+  let apps = Array.isArray(raw.apps) ? [...raw.apps] : raw.apps;
+  let handbook = Array.isArray(raw.handbook) ? [...raw.handbook] : raw.handbook;
+  const newFlags = [...flags];
+  const addFlag = (f: string) => {
+    if (!newFlags.includes(f)) newFlags.push(f);
+  };
+  // Mission 1: nach der Werkstatt (ab `m10-report`) ist der Passwort-Manager eingerichtet, ohne „Neu“.
+  if (at >= 0 && at >= index('m10-report')) {
+    if (Array.isArray(apps) && !apps.includes('pwmanager')) apps = [...apps, 'pwmanager'];
+    if (Array.isArray(handbook) && !handbook.includes('passwort-manager')) handbook = [...handbook, 'passwort-manager'];
+    addFlag('pwmanager.setup');
+  }
+  const access: AccessState[] = [];
+  let remote = raw.remote;
+  // `devices` bekommt den letzten Stand der Sitzung (v10 kannte nur einen Rechner zur Zeit).
+  const devices: unknown[] = [];
+  for (const [i, m] of MISSION_ACCESS.entries()) {
+    const auftrag = index(m.auftrag);
+    const end = index(m.end);
+    if (at < 0 || auftrag < 0 || at < auftrag) continue;
+    // Stände eines Direkteinstiegs kennen frühere Missionen nicht.
+    const direct = MISSION_ACCESS.findIndex((x) => flags.includes(`start.direct:${x.first.slice(0, 2)}`));
+    if (direct > i) continue;
+    access.push({ id: m.access, active: at < end });
+  }
+  // Mitten in einer Mission bleibt die Sitzung; im Rang-Beat oder danach ist abgemeldet.
+  const midMission = access.some((a) => a.active);
+  if (isRecord(remote)) {
+    devices.push(remote);
+    if (!midMission) remote = null;
+  }
+  if (access.length > 0) addFlag('login.learned');
+  return { ...raw, version: 11, apps, handbook, flags: newFlags, access, devices, remote };
+}
 
 /**
  * v9 → v10 (design.md D6): `unread` (Menge ohne Zahl) wird zum Lesestand `readUpTo`. Eine Unterhaltung ohne
@@ -453,14 +511,49 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     toast: null,
     counter: int(raw.counter, 'counter', 0, 1_000_000),
     remote: null,
+    devices: [],
+    access: accessList(raw.access),
+    login: null,
     net: null,
     crypto: cryptoState(raw.crypto),
   };
   const remote = remoteState(raw.remote, beats, state.flags);
+  const devices = deviceList(raw.devices, beats, state.flags);
+  // Eine Sitzung gibt es nur mit einem aktiven Zugang für ihr Gerät (design.md D11).
+  if (remote && !state.access.some((a) => a.active && accessById(a.id)?.host === remote.host)) bad('remote');
   const readMails = [...new Set(strings(raw.readMails, 'readMails'))].filter((id) => state.mails.includes(id));
   // Gesehene Karten: ganze Zahl, höchstens alle vorhandenen (manipulierte Werte werden gekappt, nicht abgelehnt).
   const cluesSeen = Math.min(int(raw.cluesSeen, 'cluesSeen', 0, LIMITS.items), state.clues.length);
-  return { ...state, remote, net: netState(raw.net, remote), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails, cluesSeen };
+  return { ...state, remote, devices, net: netState(raw.net, remote, devices), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails, cluesSeen };
+}
+
+/**
+ * Geteilte Zugänge (v11): nur bekannte Kennungen (`Object.hasOwn`), keine Doppelten, höchstens ein aktiver je Gerät,
+ * nur die Felder `id` und `active`. Fremdes wie `__proto__` oder ein Passwortfeld wird abgelehnt.
+ */
+function accessList(x: unknown): AccessState[] {
+  const out: AccessState[] = [];
+  for (const a of list(x, 'access')) {
+    if (!isRecord(a) || Object.keys(a).some((k) => k !== 'id' && k !== 'active')) return bad('access');
+    const id = str(a.id, 'access', 40);
+    const def = accessById(id);
+    if (!def || out.some((o) => o.id === id)) return bad('access');
+    const active = bool(a.active, 'access');
+    if (active && out.some((o) => o.active && accessById(o.id)?.host === def.host)) return bad('access');
+    out.push({ id, active });
+  }
+  return out;
+}
+
+/** Stand je Gerät (v11): höchstens ein Eintrag je Gerät, Prüfung wie bei der Sitzung. */
+function deviceList(x: unknown, beats: Beat[], flags: readonly string[]): RemoteState[] {
+  const out: RemoteState[] = [];
+  for (const d of list(x, 'devices')) {
+    const r = remoteState(d, beats, flags, 'devices');
+    if (!r || out.some((o) => o.host === r.host)) return bad('devices');
+    out.push(r);
+  }
+  return out;
 }
 
 function attemptList(x: unknown): Attempt[] {
@@ -513,7 +606,8 @@ export function restoreState(raw: unknown, now: number = Date.now(), beats: Beat
 
 /** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
 export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
-  const { beat, version: _version, attempts, ...rest } = state;
+  // Der Anmelde-Wartezustand (`login`) wird nie gespeichert (design.md D2).
+  const { beat, version: _version, attempts, login: _login, ...rest } = state;
   return {
     ...rest,
     // Klartext der Eingaben (`key`) bleibt im Arbeitsspeicher.

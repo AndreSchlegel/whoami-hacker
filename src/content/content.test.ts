@@ -137,7 +137,7 @@ describe('Rangdaten (RANK_INFO)', () => {
   });
 
   it('das Abschluss-Overlay rank-1 zeigt die Freischaltungen, ohne „Mission 2 kommt bald“ (Mission 2 ist da)', () => {
-    expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear']);
+    expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear', 'Der Passwort-Manager']);
     expect(RANK_INFO[1].next).toBeUndefined();
     expect(rankOverlayItems(0)).toEqual(['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex']);
   });
