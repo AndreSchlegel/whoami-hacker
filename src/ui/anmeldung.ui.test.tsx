@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { GameProvider, useGame } from '../engine/GameContext';
-import { serialize } from '../engine/persistence';
+import { exportCode, saveLocal, serialize } from '../engine/persistence';
+import { decodeCode } from '../logic/saveCodec';
 import { PWMANAGER_SETUP_EVENT, type GameState } from '../engine/types';
 import { ACCESS_MASK } from '../content/de/zugaenge';
 import { glowTarget } from '../logic/orientation';
@@ -187,5 +188,30 @@ describe('5.5/8.3 Hinweisstufen login-ag: „Passwort-Manager öffnen“ nur im 
       expect(screen.getByRole('region', { name: 'Passwort-Manager' })).toBeInTheDocument();
     }
     expect(current!.puzzle?.fails ?? 0).toBe(0);
+  });
+});
+
+describe('Review M2/S5: echt eingetipptes Testwort wird nirgends gespeichert', () => {
+  it('über Befehlszeile und Zugang-Feld: weder Spielstand, localStorage, Export noch DOM', async () => {
+    localStorage.clear();
+    const { user } = setup(<TerminalApp />, accepted());
+    const cmd = () => screen.getByRole('textbox');
+    await user.type(cmd(), 'verbinde ag-pc Testwort42{Enter}');
+    await user.type(cmd(), 'ssh ag@ag-pc Testwort42{Enter}');
+    await user.type(cmd(), 'login ag Testwort42{Enter}');
+    await user.type(cmd(), 'verbinde ag-pc{Enter}');
+    const field = screen.getByLabelText(/^Zugang \(wird nicht gespeichert/);
+    await user.type(field, 'Testwort42{Enter}');
+    await user.keyboard('{Escape}');
+    // Pfeil nach oben holt nur die maskierte Fassung zurück.
+    await user.type(cmd(), '{ArrowUp}{ArrowUp}');
+    expect(cmd()).not.toHaveValue(expect.stringContaining('Testwort'));
+    expect(document.body.innerHTML).not.toContain('Testwort');
+    expect(JSON.stringify(current)).not.toContain('Testwort');
+    saveLocal(current!);
+    expect(Object.values({ ...localStorage }).join('\n')).not.toContain('Testwort');
+    expect(JSON.stringify(await decodeCode(await exportCode(current!)))).not.toContain('Testwort');
+    expect(current!.terminal.history.filter((h) => h.includes('•••'))).toHaveLength(3);
+    expect(current!.puzzle?.totalFails ?? 0).toBe(0);
   });
 });

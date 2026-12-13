@@ -24,6 +24,8 @@ export type ConnectDecision =
   /** Anmeldung beginnt: Das Terminal wartet auf den Zugang `access`. */
   | { kind: 'start'; host: HostId; access: string }
   | { kind: 'usage'; host: HostId | null }
+  /** Mehr als ein Wort: Wer einen Zugang dahinter tippt, bekommt den Weg über den Passwort-Manager erklärt (Review M2). */
+  | { kind: 'typedArg'; host: HostId | null }
   /** Echte Adresse oder Name außerhalb von `.example`/`.test`: Übungs-Hinweis. */
   | { kind: 'outside' }
   /** Adresse im Übungsnetz: Anmelden geht nur mit dem Gerätenamen aus dem Auftrag. */
@@ -65,6 +67,7 @@ export interface ConnectContext {
 export function decideConnect(arg: string | undefined, ctx: ConnectContext): ConnectDecision {
   const raw = (arg ?? '').slice(0, MAX_CONNECT_ARG).trim();
   if (!raw) return { kind: 'usage', host: activeHost(ctx.access) };
+  if (/\s/.test(raw)) return { kind: 'typedArg', host: hostDef(raw.split(/\s+/)[0].toLowerCase())?.id ?? activeHost(ctx.access) };
   const target = parseTarget(raw);
   if (target.kind === 'ip') return PRACTICE_NETS.some((c) => inCidr(target.ip, c)) ? { kind: 'address' } : { kind: 'outside' };
   if (target.kind === 'name' && target.dotted) return /\.(example|test)$/.test(target.name) ? { kind: 'unknown', suggestion: null } : { kind: 'outside' };
@@ -82,4 +85,23 @@ export function decideConnect(arg: string | undefined, ctx: ConnectContext): Con
   const ended = endedAccessFor(ctx.access, host.id);
   if (ended) return { kind: 'ended', host: host.id, endedBy: accessById(ended.id)!.endedBy };
   return { kind: 'noAccess', host: host.id };
+}
+
+/** Befehle, hinter deren erstem Argument ein Zugang stehen könnte (`verbinde ag-pc <zugang>`, `ssh ag@ag-pc <zugang>`). */
+const KEEP_FIRST = new Set(['verbinde', 'ssh', 'telnet', 'rlogin', 'login', 'anmelden', 'connect']);
+/** Befehle, deren Argumente überhaupt nie gebraucht werden und ein Passwort sein könnten. */
+const MASK_ALL = new Set(['trennen', 'exit', 'logout', 'abmelden', 'su', 'sudo', 'passwd']);
+const LOGIN_MASK = '•••';
+
+/**
+ * Maskiert in einer Eingabe alles, was ein getippter Zugang sein könnte (Review Anmeldung M2), bevor Echo oder Verlauf
+ * entstehen: Bei Anmelde-Befehlen bleibt nur das erste Argument (Gerät bzw. Ziel), der Rest samt Pipe wird „•••“.
+ */
+export function maskLogin(text: string): string {
+  const lead = /^\s*/.exec(text)?.[0] ?? '';
+  const tokens = text.trim().split(/\s+/);
+  const word = (tokens[0] ?? '').toLowerCase();
+  const keep = KEEP_FIRST.has(word) ? 2 : MASK_ALL.has(word) ? 1 : -1;
+  if (keep < 0 || tokens.length <= keep) return text;
+  return `${lead}${tokens.slice(0, keep).join(' ')} ${LOGIN_MASK}`;
 }

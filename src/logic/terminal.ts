@@ -12,7 +12,7 @@ import { levenshtein } from './levenshtein';
 import { completePath, displayPath, isDir, listDir, readFile, resolvePath, type Resolved } from './fs';
 import { decideKill, visibleProcesses } from './processes';
 import { LOGIN_EVENTS, TERMINAL_EVENTS as EV, type AccessState, type DeviceDef, type HostDef, type HostId, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
-import { activeHost, decideConnect } from './login';
+import { activeHost, decideConnect, maskLogin } from './login';
 import { ACCESS } from '../content/de/zugaenge';
 import { TEXTS } from '../content/de/texts';
 import { resolveText } from './text';
@@ -37,6 +37,10 @@ const ALIASES = new Map<string, (typeof GAME_COMMANDS)[number]>([
   ['exit', 'trennen'],
   ['logout', 'trennen'],
   ['abmelden', 'trennen'],
+  // Anmelden unter anderem Namen: derselbe Weg, getippte Zugänge werden maskiert (Review M2).
+  ['login', 'verbinde'],
+  ['anmelden', 'verbinde'],
+  ['connect', 'verbinde'],
 ]);
 
 /**
@@ -48,7 +52,9 @@ const BLOCKED = new Map<string, UiKey>([
   ['rmdir', 'term.blocked.rm'],
   ...['nmap', 'nc', 'netcat', 'hydra', 'wireshark'].map((t): [string, UiKey] => [t, 'term.blocked.tool']),
   // Fernzugang gibt es im Spiel nur mit `verbinde` und einem Zugang aus dem Auftrag (remote-login).
-  ...['ssh', 'telnet'].map((t): [string, UiKey] => [t, 'term.blocked.remote']),
+  ...['ssh', 'telnet', 'rlogin'].map((t): [string, UiKey] => [t, 'term.blocked.remote']),
+  // Fremde Konten und Adminrechte gibt es nicht; ein Passwort dahinter wird nie gespeichert (Review M2).
+  ...['su', 'sudo', 'passwd'].map((t): [string, UiKey] => [t, 'term.blocked.admin']),
   // Mission 4: Hashes knackt man nicht, und das Spiel hat dafür kein Werkzeug (design.md D11).
   ...['hashcat', 'john'].map((t): [string, UiKey] => [t, 'term.blocked.hash']),
 ]);
@@ -95,6 +101,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'login.aborted': [],
   'login.needed': ['host'],
   'login.usage': ['host'],
+  'login.typedArg': ['host'],
   'login.outside': [],
   'login.address': [],
   'login.unknown': ['suggestion'],
@@ -388,6 +395,8 @@ function renderLoginLine(l: TermLine): string | null {
       return ui('term.login.aborted');
     case 'login.needed':
       return p.host ? ui('term.login.needed', { host }) : ui('term.login.noTask');
+    case 'login.typedArg':
+      return p.host ? ui('term.login.typedArgHost', { host }) : ui('term.login.typed');
     case 'login.usage':
       return p.host ? ui('term.login.usage', { host }) : ui('term.login.usageNone');
     case 'login.outside':
@@ -676,6 +685,8 @@ function connect(args: string[], ctx: RunContext): Output {
       return { lines: [outLine('login.connecting', { host: d.host }), outLine('login.account', { host: d.host })], events: [], login: d.host };
     case 'usage':
       return line('login.usage', d.host ? { host: d.host } : undefined);
+    case 'typedArg':
+      return line('login.typedArg', d.host ? { host: d.host } : undefined);
     case 'outside':
       return line('login.outside');
     case 'address':
@@ -813,6 +824,8 @@ type Step = { kind: 'run'; cmd: string; args: string[] } | { kind: 'stop'; out: 
 /** Prüft einen Befehlsnamen: gesperrt, noch nicht freigeschaltet, unbekannt oder ausführbar. */
 function check(word: string, args: string[], ctx: RunContext): Step {
   const lower = word.toLowerCase();
+  // `ssh ag@ag-pc <zugang>`: Der Zugang wird nicht getippt (Review M2); das Echo ist schon maskiert.
+  if ((lower === 'ssh' || lower === 'telnet' || lower === 'rlogin') && args.length > 1) return { kind: 'stop', out: { lines: [errLine('login.typedArg')], events: [EV.blocked(lower)] } };
   if (BLOCKED.has(lower)) return { kind: 'stop', out: { lines: [errLine('blocked', { cmd: lower })], events: [EV.blocked(lower)] } };
   const cmd = ALIASES.get(lower) ?? lower;
   if (ctx.commands.includes(cmd) && Object.hasOwn(HANDLERS, cmd)) return { kind: 'run', cmd, args };
@@ -864,7 +877,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
   // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
   const text = hideKey(raw.slice(0, LIMITS.string));
-  const shown = maskSecret(text);
+  const shown = maskLogin(maskSecret(text));
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };

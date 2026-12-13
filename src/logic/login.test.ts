@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AccessState, RemoteState, Style } from '../engine/types';
-import { decideConnect, MAX_CONNECT_ARG, type ConnectDecision } from './login';
+import { decideConnect, maskLogin, MAX_CONNECT_ARG, type ConnectDecision } from './login';
 import { currentDevice } from './device';
 import { initialTerminal, promptText, renderTermLine, runCommand, type RunContext } from './terminal';
 
@@ -114,5 +114,26 @@ describe('3.2–3.6 Terminal: verbinde, trennen, Prompt, Wächter', () => {
       expect(r.login, arg).toBeUndefined();
       expect(r.failed).toBeFalsy();
     }
+  });
+});
+
+describe('Review M2: maskLogin', () => {
+  it.each([
+    ['verbinde ag-pc geheim', 'verbinde ag-pc •••'],
+    ['  verbinde ag-pc geheim | grep x', '  verbinde ag-pc •••'],
+    ['ssh ag@ag-pc geheim', 'ssh ag@ag-pc •••'],
+    ['trennen geheim', 'trennen •••'],
+    ['sudo kill 1', 'sudo •••'],
+    ['verbinde ag-pc', 'verbinde ag-pc'],
+    ['trennen', 'trennen'],
+    ['cat notiz.txt', 'cat notiz.txt'],
+    ['grep geheim datei.txt', 'grep geheim datei.txt'],
+  ])('%s → %s', (input, out) => {
+    expect(maskLogin(input)).toBe(out);
+  });
+
+  it('decideConnect: mehr als ein Wort → typedArg mit Gerät', () => {
+    expect(decideConnect('ag-pc geheim', { access: AG_ACTIVE, remote: null })).toEqual({ kind: 'typedArg', host: 'ag-pc' });
+    expect(decideConnect('irgendwas geheim', { access: [], remote: null })).toEqual({ kind: 'typedArg', host: null });
   });
 });

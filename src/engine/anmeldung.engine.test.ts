@@ -236,22 +236,49 @@ describe('2.6/2.7 Spielstand v11: Validierung und Migration', () => {
 describe('2.8 Kein Passwort wird gespeichert', () => {
   beforeEach(() => localStorage.clear());
 
-  it('getippter Text in der Zeile „Zugang:“ steht nie im Spielstand, localStorage oder Export', async () => {
-    // Die Oberfläche verwirft den Text vor dem Dispatch; hier wird geprüft, dass auch kein Weg ihn speichert.
+  const SECRET = 'geheim123';
+  const expectNowhere = async (s: GameState) => {
+    expect(JSON.stringify(s)).not.toContain(SECRET);
+    saveLocal(s);
+    expect(Object.values({ ...localStorage }).join('\n')).not.toContain(SECRET);
+    const decoded = JSON.stringify(await decodeCode(await exportCode(s)));
+    expect(decoded).not.toContain(SECRET);
+    expect(decoded).not.toMatch(/passwor(t|d)"\s*:/i);
+    expect(s.terminal.lines.map(renderTermLine).join('\n')).not.toContain(SECRET);
+  };
+
+  it.each([
+    `verbinde ag-pc ${SECRET}`,
+    `VERBINDE ag-pc  ${SECRET} | grep x`,
+    `ssh ag@ag-pc ${SECRET}`,
+    `telnet ag-pc ${SECRET}`,
+    `login ag ${SECRET}`,
+    `su ${SECRET}`,
+    `trennen ${SECRET}`,
+    `exit ${SECRET}`,
+  ])('„%s“: Zugang nie in Verlauf, Zeilen, Spielstand, localStorage oder Export; kein Fehlversuch', async (cmd) => {
+    const s = run(M2_STEPS.acceptOnly(directM2()), cmd);
+    expect(s.terminal.history.at(-1)).toMatch(/•••$/);
+    expect(s.puzzle?.totalFails ?? 0).toBe(0);
+    await expectNowhere(s);
+  });
+
+  it('verbinde mit Zugang dahinter: freundliche Erklärung statt „unbekannt“, keine Anmeldung', () => {
+    const s = run(M2_STEPS.acceptOnly(directM2()), `verbinde ag-pc ${SECRET}`);
+    expect(s.login).toBeNull();
+    expect(renderTermLine(s.terminal.lines.at(-1)!)).toBe(
+      'Zugänge tippst du nicht ein. Gib nur das Gerät an (verbinde ag-pc) und füge den Zugang aus dem Passwort-Manager ein.',
+    );
+    const ssh = run(M2_STEPS.acceptOnly(directM2()), `ssh ag@ag-pc ${SECRET}`);
+    expect(renderTermLine(ssh.terminal.lines.at(-1)!)).toBe('Zugänge tippst du nicht ein. Füge ihn aus dem Passwort-Manager ein.');
+  });
+
+  it('nach dem Wartezustand angemeldet: nur Kennung und active gespeichert', async () => {
     let s = run(M2_STEPS.acceptOnly(directM2()), 'verbinde ag-pc');
     s = act(s, { type: 'loginTyped' });
     s = act(s, { type: 'loginInsert', access: 'm2-ag-pc', now: T });
-    // Ein „Passwort“ als Befehl getippt: landet als normaler Befehl, nie als Zugang.
-    s = run(s, 'pwd');
-    expect(JSON.stringify(s)).not.toContain('geheim123');
-    saveLocal(s);
-    const stored = Object.values({ ...localStorage }).join('\n');
-    expect(stored).not.toContain('geheim123');
-    const decoded = JSON.stringify(await decodeCode(await exportCode(s)));
-    expect(decoded).not.toContain('geheim123');
-    // Nur die Kennung des Zugangs und `active` sind gespeichert.
+    await expectNowhere(s);
     expect(loadLocal(localStorage, T)!.access).toEqual([{ id: 'm2-ag-pc', active: true }]);
-    expect(decoded).not.toMatch(/passwor(t|d)"\s*:/i);
   });
 });
 
