@@ -205,7 +205,10 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             );
           })}
           {people.length === 0 && profile.name}
-          <span className="muted"> · {ui('chat.profile')} {profileOpen ? '▲' : '▼'}</span>
+          <span className="muted">
+            {' · '}
+            {ui('chat.profile')} <span aria-hidden="true">{profileOpen ? '▲' : '▼'}</span>
+          </span>
         </button>
         {profileOpen && (
           <div className="profile-card">

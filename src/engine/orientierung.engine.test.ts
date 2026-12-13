@@ -125,6 +125,9 @@ describe('10 Bericht in der Mail-App: Spielstand (design.md D17)', () => {
 
   it('10.1 reportSent speichert genau die bekannten IDs, jeden Bericht einmal', () => {
     let s: GameState = initialState();
+    // Kann 11: ohne freigegebenes Formular kein Eintrag.
+    expect(reducer(s, { type: 'reportSent', id: 'ag', options: ['prozess'] })).toBe(s);
+    s = { ...s, flags: ['report.def:ag'] };
     s = reducer(s, { type: 'reportSent', id: 'ag', options: ['prozess', 'ordner', 'prozess', 'gibtsnicht'] });
     expect(s.sentReports).toEqual([{ id: 'ag', options: ['prozess', 'ordner'] }]);
     expect(reducer(s, { type: 'reportSent', id: 'ag', options: ['logins'] })).toBe(s);

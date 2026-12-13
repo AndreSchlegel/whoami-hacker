@@ -41,6 +41,6 @@ export function sentReportMail(report: ReportDef, options: readonly string[], na
     subject: SENT_MAIL.subject[id],
     greeting: SENT_MAIL.greeting[id],
     sections,
-    closing: fillParams(SENT_MAIL.closing, { name: name || 'gast' }),
+    closing: fillParams(SENT_MAIL.closing, { name: name || 'Gast' }),
   };
 }

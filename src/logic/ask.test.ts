@@ -137,3 +137,12 @@ describe('8.5 Stand-Antwort über alle Beats und Stile', () => {
       }
   });
 });
+
+describe('Review Kann 6: weitere persönliche Angaben', () => {
+  it.each(['ich bin 11 jahre alt', 'ich bin 12', 'geboren am 12.05.2014', 'ich heiß Max', 'meine mail ist max at gmx'])('„%s“ → Schutzantwort', (q) => {
+    expect(looksPersonal(q)).toBe(true);
+  });
+  it('kein Fehlalarm bei „heute ist es heiß“', () => {
+    expect(looksPersonal('heute ist es heiß')).toBe(false);
+  });
+});

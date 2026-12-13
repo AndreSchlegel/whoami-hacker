@@ -27,6 +27,10 @@ export const ASK_KEYWORDS = {
     'mein name',
     'nachname',
     'geburtstag',
+    'geboren',
+    'ich heiss',
+    'jahre alt',
+    'meine mail',
   ],
   /** Treffen, Telefon, Fotos, Alter von Nyx. */
   contact: [

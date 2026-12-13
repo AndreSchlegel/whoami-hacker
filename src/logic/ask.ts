@@ -30,6 +30,9 @@ export function looksPersonal(input: string): boolean {
   if (input.includes('@')) return true;
   const runs = input.match(/\d[\d\s/-]{3,}\d/g) ?? [];
   if (runs.some((r) => r.replace(/\D/g, '').length >= 5)) return true;
+  // Datum wie 12.05.2014 und „ich bin 11“ (Alter) – Review Kann 6.
+  if (/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/.test(input)) return true;
+  if (/ ich bin \d+ /.test(` ${normalize(input)} `)) return true;
   const norm = normalize(input);
   return ASK_KEYWORDS.personal.some((kw) => hasWord(norm, kw));
 }

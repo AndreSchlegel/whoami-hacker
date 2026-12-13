@@ -14,6 +14,7 @@ export function TaskButton() {
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const popId = useId();
+  const descId = useId();
   const mission = currentMission(state);
   const short = missionShort(mission);
   const text = taskText(state);
@@ -46,9 +47,14 @@ export function TaskButton() {
         className="taskbar-item taskbar-tool task-btn"
         aria-expanded={open}
         aria-controls={open ? popId : undefined}
-        aria-label={ui('task.label', { mission: title, task: text })}
+        // Sichtbarer Text („M2 · …“) steht im Namen (WCAG 2.5.3, Review Kann 4); der volle Missionstitel als Beschreibung.
+        aria-label={ui('task.label', { mission: short, task: text })}
+        aria-describedby={descId}
         onClick={() => setOpen((o) => !o)}
       >
+        <span id={descId} className="sr-only">
+          {title}
+        </span>
         <span className="task-icon" aria-hidden="true">
           ◎
         </span>

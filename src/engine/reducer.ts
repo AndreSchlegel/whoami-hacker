@@ -346,6 +346,8 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         // Nur bekannte Berichte und Optionen, jeder Bericht höchstens einmal (design.md D17).
         const def = Object.hasOwn(REPORTS, a.id) ? REPORTS[a.id] : undefined;
         if (!def || s.sentReports.some((r) => r.id === a.id) || s.sentReports.length >= LIMITS.items) return s;
+        // Nur ein freigegebenes Formular (Review Kann 11); Mission 1 kennt kein `report.def:mika` aus alten Ständen.
+        if (a.id !== 'mika' && !s.flags.includes(`report.def:${a.id}`)) return s;
         const known = new Set(def.sections.flatMap((sec) => sec.options.map((o) => o.id)));
         const options = [...new Set(a.options)].filter((o) => known.has(o));
         return { ...s, sentReports: [...s.sentReports, { id: a.id, options }] };

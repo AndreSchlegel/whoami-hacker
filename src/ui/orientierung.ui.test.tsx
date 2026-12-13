@@ -316,7 +316,8 @@ describe('5 Aufgabenanzeige (task-display)', () => {
     const { user } = setup(<Desktop />, { ...at('m2-grenze'), tip: null });
     const btn = taskBtn();
     expect(btn).toHaveTextContent('M2');
-    expect(btn).toHaveAccessibleName('Aufgabe: Mission 2: Unter der Oberfläche · Antworte im NEON-Chat: Was passiert mit Lenas Ordner?');
+    expect(btn).toHaveAccessibleName('Aufgabe: M2 · Antworte im NEON-Chat: Was passiert mit Lenas Ordner?');
+    expect(btn).toHaveAccessibleDescription('Mission 2: Unter der Oberfläche');
     expect(btn).toHaveAttribute('aria-expanded', 'false');
     btn.focus();
     await user.keyboard('{Enter}');
