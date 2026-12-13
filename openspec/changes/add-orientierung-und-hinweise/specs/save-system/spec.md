@@ -30,3 +30,10 @@ Bei der Migration auf Version 10 SHALL jeder bereits abgeschickte Bericht als ge
 #### Scenario: Stand nach Mission 2
 - **WHEN** ein Spielstand v9 vom Anfang von Mission 3 geladen wird
 - **THEN** zeigt „Gesendet“ die Berichte aus Mission 1 und 2, der Posteingang die Antwort von Frau Demir ohne Zahl am Mail-Symbol
+
+### Requirement: Gesehene Notizen speichern
+Der Spielstand SHALL speichern, wie viele Hinweiskarten der Pinnwand schon gesehen wurden, als eine Zahl ohne Texte. Bei der Migration auf Version 10 MUST jede vorhandene Karte als gesehen gelten.
+
+#### Scenario: Migration
+- **WHEN** ein Spielstand v9 mit fünf Karten geladen wird
+- **THEN** trägt keine Karte und nicht das Pinnwand-Symbol die Markierung „Neu“

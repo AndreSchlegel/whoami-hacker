@@ -1,6 +1,6 @@
 # Tasks
 
-Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7, Gruppe 9 die Gruppe 6. Gruppe 10 setzt Gruppe 1 voraus. Gruppe 11 (Abnahme) kommt zuletzt.
+Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 folgt nach 5, weil beide `styles.css` und die Taskleiste teilen. Gruppe 7 setzt Gruppe 1 voraus, Gruppe 8 die Gruppen 5 und 7, Gruppe 9 die Gruppe 6. Gruppe 10 setzt Gruppe 1 voraus, Gruppe 11 die Gruppen 1, 5 und 7. Gruppe 12 (Abnahme) kommt zuletzt.
 
 ## 1. Lesestand und Spielstand v10 (design.md D6)
 
@@ -52,7 +52,7 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 6.2 `HintPanel` rendert den Knopf per Portal in `.taskbar-help` bzw. `.phone-bar`, mit Rückfall auf die feste Position ohne Platz. Panel und Angebote öffnen sich über dem Knopf. Escape und die Fokus-Rückgabe bleiben. Prüfen: bestehende Hilfe-Tests grün, neuer Test „Knopf liegt in der Taskleiste“ und „Szenenwechsel Smartphone → Desktop behält die Hilfe“.
 - [ ] 6.3 Das Hilfe-Panel nennt oben die aktuelle Aufgabe, auch an den Grenzen. Prüfen: UI-Test „Port-Rätsel → Aufgabe steht über den Hinweisstufen“.
 - [ ] 6.4 CSS: gemeinsame Klasse `.taskbar-item` (Höhe, Rahmen, Rundung, Schrift) für Rang, Aufgabe, Fenster und Hilfe; Hilfe mit Rahmen und Text in `--c-warn`, ohne gefüllte Fläche. `padding-right: 9rem` entfernen, Taskleiste `nowrap`, Aufgabentext mit Ellipse. Prüfen: `theme.test.ts` prüft gleiche `min-height` und Rundung der vier Klassen; Kontrast von `--c-warn` auf `--c-panel` ≥ 4,5:1.
-- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 11.2.
+- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 12.2.
 
 ## 7. Gelesen-Zustand im Chat (Spec attention-highlight „Gelesen-Zustand …“, „Im Chat leuchtet nur wirklich Neues“; design.md D13)
 
@@ -87,11 +87,19 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 - [ ] 10.5 Mail-App: Reiter „Gesendet“ (Tastatur wie die übrigen Reiter, Leertext, neueste zuerst, schreibgeschützt), `sentReportMail` als reine Funktion. Gesendetes zählt nicht für Zahl, „Neu“ und `attn`. Prüfen: Unit-Test `sentReportMail` (Abschnitte, Labels, Gruß mit Name, kein Freitext); UI-Tests „Gesendet nach M2 zeigt zwei Berichte“, „Senden erzeugt keine Zahl“, „Antwort erzeugt Zahl 1“.
 - [ ] 10.6 Direkteinstieg: Für jede Mission der Auswahl ist „Gesendet“ leer, und es gibt keine Antwort-Mail früherer Missionen. Prüfen: generischer Test über `MISSIONS`.
 
-## 11. Integration und Abnahme
+## 11. Pinnwand nach Missionen (Spec clue-board, save-system; design.md D18)
 
-- [ ] 11.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
-- [ ] 11.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, Bericht in M2 abschicken und unter „Gesendet“ wiederfinden, Antwort-Mail, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
-- [ ] 11.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
+- [ ] 11.1 Pflichtfeld `mission` an jeder `ClueDef` in `clues.ts`. Prüfen: Inhaltstest „jede Karte hat eine Mission“ und „jeder `clue`-Effekt bzw. jede sammelbare Stelle einer Mission legt nur Karten dieser Mission an“.
+- [ ] 11.2 `cluesSeen` in `types.ts`, Spielstand v10, Aktion `seeClues(n)` (nur Maximum), `normalize` und Migration (`cluesSeen = clues.length`). Prüfen: Engine-Tests, Migrationstest „v9 mit fünf Karten → nichts neu“, Neuladen-Test „neue Karte bleibt neu“.
+- [ ] 11.3 Gruppen in `Pinnwand.tsx` mit `<details>`/`<summary>`, Überschrift mit Zahl und ggf. „Neu“, leere Gruppen ausgeblendet außer der aktuellen („Noch keine Hinweise“), beim Öffnen nur die aktuelle Mission auf, Zustand nicht gespeichert. Texte in `ui.ts`. Prüfen: UI-Tests „M3 zeigt M1 bis M3, nur M3 offen“, „Enter klappt auf“, „nach Schließen und Öffnen wieder Standard“, `localStorage` enthält keinen Zuklapp-Zustand.
+- [ ] 11.4 Neu-Markierung: Karten ab `cluesSeen` tragen „Neu“, gesehen per Sichtbarkeit (gemeinsame Logik mit 7.1), Leuchten nur beim Übergang, „Neu“ am Pinnwand-Symbol ohne `attn`. Prüfen: UI-Tests „Krümel gesammelt → Symbol Neu, kein attn“, „Pinnwand öffnen → Karte pulsiert, danach nicht neu“, „neue Karte in zugeklappter Gruppe → Überschrift Neu“.
+- [ ] 11.5 Direkteinstieg: Für jede Mission der Auswahl zeigt die Pinnwand nur die Gruppe der gewählten Mission. Prüfen: generischer Test über `MISSIONS`.
+
+## 12. Integration und Abnahme
+
+- [ ] 12.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [ ] 12.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, Chat lange offen lassen (nur Neues leuchtet), Fragen an Nyx inkl. Telefonnummer und „treffen“, Geräte-Kennung und Fern-Fenster in M1 bis M4, Bericht in M2 abschicken und unter „Gesendet“ wiederfinden, Antwort-Mail, Pinnwand-Gruppen in M3 (auf- und zuklappen, neue Karte in zugeklappter Gruppe), M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
+- [ ] 12.3 Code-Review, Lektorat-, Didaktik/Jugendschutz- und Security-Review (Freitext, Speicherung) auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
 
 ## Workflow follow-up
 

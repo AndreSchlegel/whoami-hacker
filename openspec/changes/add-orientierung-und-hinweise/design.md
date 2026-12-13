@@ -151,7 +151,7 @@ Desktop und Smartphone setzen `attn` nur noch auf dieses Ziel. Das Leuchten inne
 |---|---|---|---|
 | Glow-Rahmen (`attn`) | Hier geht es weiter | ein App-Symbol nach D4; Benachrichtigung; neue Nachrichten, Handbuch-Einträge in der Liste | Ziel wechselt bzw. angesehen |
 | Tipp-Karte (`tip`, `tip-target`) | So bedienst du das (ein Ziel) | neben dem Ziel verankert | Ziel geöffnet, nach vorn geholt, gelesen (Chat) oder „OK“ |
-| „Neu“ (Text-Badge) | noch nie geöffnet | App-Symbol, Handbuch-Symbol, Bericht bei neuem Formular, Unterhaltung im Chat-Menü | erstes Öffnen |
+| „Neu“ (Text-Badge) | noch nie geöffnet bzw. gesehen | App-Symbol, Handbuch-Symbol, Pinnwand-Symbol und -Gruppe bei neuen Karten, Bericht bei neuem Formular | erstes Öffnen bzw. Sehen |
 | Zahl (`count`) | so viele ungelesene Nachrichten | Chat, Mail, Nachrichten und NEON am Smartphone | Lesen |
 | Erfolgs-Effekt (`glow3`) | Hack gelungen | Hack-Meldung in Terminal und Kryptolabor | nach drei Pulsen |
 | Geräte-Akzent (`remote`) | Hier arbeitest du auf einem fremden Rechner | Geräte-Kennung in der Taskleiste, Fenster der Fern-Apps, Rechnername im Prompt | Verbindung endet; leuchtet und pulsiert nie |
@@ -322,6 +322,33 @@ Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gib
 - *Warum die Bericht-App bleibt:* Die App ist in Tipps, `focus`, Aufgabentexten, Hilfe-Stufen und drei Missions-Specs als „Bericht“ verankert. Ein Umzug in die Mail-App würde all das ändern, ohne dass die Spieler:in etwas gewinnt. Die App bekommt stattdessen einen Mail-Kopf („An: Frau Demir · Betreff: Bericht …“) und den Knopf „Bericht senden“, wirkt also wie „Neue Mail verfassen“. Alternativen: siehe F7.
 - *Warum nicht aus Flags ableiten:* Vorbelegte Punkte lassen sich abwählen (siehe oben), und das Ziel ist, genau das Gesendete wiederzufinden.
 
+### D18 Pinnwand nach Missionen gruppiert
+
+**Ausgangslage:** `state.clues` ist eine geordnete Liste von IDs, ohne Zeitpunkt und ohne Beat. `ClueDef` in `clues.ts` kennt keine Mission. Jede Karte ist aber inhaltlich an genau eine Mission gebunden: Mikas Profil gehört zu M1, ag-pc zu M2, Netz der Kiste zu M3, Übergabe und Telefonat zu M4. Der Prolog hat keine Karten. Die Startprofile der Missionsauswahl enthalten keine Karten.
+
+**Zuordnung:** Fest im Inhalt, über ein neues Pflichtfeld `mission: MissionId` an jeder `ClueDef`. Ein Inhaltstest prüft, dass jede Karte eine Mission hat und dass jeder `clue`-Effekt in `story.ts` nur Karten seiner eigenen Mission anlegt.
+- *Warum nicht aus dem Beat beim Anheften:* Dafür müsste der Spielstand je Karte den Beat speichern (Migration ohne Daten für alte Stände). Das Ergebnis wäre dasselbe, weil eine Karte nur in ihrer Mission sammelbar ist.
+
+**Darstellung:**
+- Je Gruppe ein natives `<details>`/`<summary>`. Tastatur, Zustand für Screenreader und Enter/Leertaste gibt es damit ohne eigene Logik.
+- Die Überschrift lautet „Mission 2 (4)“, mit neuen Karten „Mission 2 (4) · Neu“; der zugängliche Name ist entsprechend.
+- Die Missionstitel kommen aus `mission.mN.title` (Kurzform ohne Untertitel).
+- Gruppen ohne Karten entfallen, außer der aktuellen Mission (`currentMission` aus D1). Der Baukasten und das Versuchsprotokoll bleiben unter den Gruppen, unverändert.
+
+**Zuklapp-Zustand: nur im Komponenten-Zustand, nicht gespeichert.**
+- Beim Öffnen gilt immer: aktuelle Mission auf, alle anderen zu.
+- Diese Regel ist fast immer, was man braucht. Neue Karten entstehen nur in der aktuellen Mission, und frühere Gruppen schaut man nur gelegentlich an.
+- Speichern in den Einstellungen würde ein Feld je Mission und Spielstand-Logik für reine Ansichtssache bedeuten. Nach einem Missionswechsel wäre der gespeicherte Zustand außerdem eher falsch (alte Mission offen, neue zu).
+
+**Neu-Zustand:**
+- Gespeichert wird `cluesSeen: number` (Spielstand v10), die Zahl der gesehenen Karten. `state.clues` wächst nur hinten, deshalb reicht der Index wie bei `readUpTo` (D6).
+- Gesehen heißt: Die Pinnwand ist vorn, und die Karte liegt in einer aufgeklappten Gruppe. Dieselbe Sichtbarkeitslogik wie im Chat (D13); ohne Observer gilt „Pinnwand vorn und Gruppe auf“.
+- Leuchten nur beim Übergang, höchstens drei Pulse.
+- Das Pinnwand-Symbol trägt „Neu“, solange `cluesSeen < clues.length`, ohne Leuchten und ohne Zahl. Das ist dieselbe Regel wie beim Handbuch (L6), und eine Zahl bleibt Nachrichten vorbehalten (D5).
+- Die Migration setzt `cluesSeen = clues.length`.
+
+**Direkteinstieg:** Die Startprofile haben keine Karten, also gibt es nur die Gruppe der gewählten Mission. Ein Test über `MISSIONS` sichert das ab, auch für künftige Startprofile.
+
 ## Risks / Trade-offs
 
 - [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
@@ -344,7 +371,7 @@ Empfänger:in ist `def.recipient`, bei Mission 1 (`recipient: null`) Nyx. Es gib
 5. Taskleiste und Hilfe-Knopf, CSS.
 6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
 
-Die Gruppen 7 bis 10 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
+Die Gruppen 7 bis 11 der Tasks (Gelesen-Zustand im Chat, Fragen an Nyx, Geräte-Anzeige, Bericht als Mail) folgen nach Gruppe 1 und vor dem Browser-Check.
 
 Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
 
