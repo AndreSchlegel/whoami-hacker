@@ -84,10 +84,11 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   // Ein Tipp zum NEON-Chat endet, sobald die Unterhaltung mit Nyx bis zur letzten (wartenden) Nachricht zu sehen ist
   // (design.md D7), auch wenn der Chat schon offen war.
   const chatTip = conv === 'nyx' && tipTarget(state.tip) === 'chat';
-  const allShown = shown >= messages.length;
+  // Gesehen heißt: fertig getippt, Fenster vorn und gelesen (Review M1) – ein Chat hinter dem Terminal beendet nichts.
+  const allRead = shown >= messages.length && active && readUpTo >= messages.length;
   useEffect(() => {
-    if (chatTip && allShown) act({ type: 'dismissTip' });
-  }, [chatTip, allShown, act]);
+    if (chatTip && allRead) act({ type: 'dismissTip' });
+  }, [chatTip, allRead, act]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });

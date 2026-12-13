@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, useGame } from '../engine/GameContext';
 import { HintPanel } from './HintPanel';
-import { ChatApp } from './apps/Chat';
 import { MailApp } from './apps/Mail';
 import { PinnwandApp } from './apps/Pinnwand';
 import { MISSIONS } from '../content/de/missions';
@@ -223,23 +222,30 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
     expect(grab.state.tip).toBeNull();
   });
 
-  it('4.2 Chat offen, Grenze beginnt → Tipp endet, sobald die wartende Nachricht zu sehen ist', async () => {
+  it('4.2 Chat offen hinter dem Terminal, Grenze beginnt → Tipp bleibt, bis der Chat vorn ist und gelesen', async () => {
     const s = { ...before('m2-grenze'), tip: null, overlay: null };
-    setup(
+    const { user } = setup(
       <>
-        <ChatApp />
+        <Desktop />
         <Grab />
       </>,
       s,
     );
+    await user.click(within(icons()).getByRole('button', { name: /^NEON-Chat/ }));
+    await user.click(within(icons()).getByRole('button', { name: /^Terminal/ }));
     rtlAct(() => {
       for (const raw of ['cd ~', 'ls -a', 'cat .skingen/config.txt', 'cat .skingen/log.txt']) grab.act({ type: 'terminalRun', raw });
     });
     expect(beatOf(grab.state)).toBe('m2-grenze');
     expect(grab.state.tip).toBe('tip.m2.grenze');
+    // Länger als die Tipp-Animation aller wartenden Nachrichten: Der Chat ist hinten, der Tipp bleibt.
+    await rtlAct(() => new Promise((r) => setTimeout(r, 3500)));
+    expect(grab.state.tip).toBe('tip.m2.grenze');
+    expect(unreadCount(grab.state, 'nyx')).toBeGreaterThan(0);
+    await user.click(within(screen.getByRole('navigation', { name: /Fenster/ })).getByRole('button', { name: /NEON-Chat/ }));
     await waitFor(() => expect(grab.state.tip).toBeNull(), { timeout: 4000 });
-    expect(screen.getAllByRole('button', { name: /fragen|Lena/i }).length).toBeGreaterThan(0);
-  });
+    await waitFor(() => expect(unreadCount(grab.state, 'nyx')).toBe(0), { timeout: 4000 });
+  }, 15000);
 
   it.each(['m2-grenze', 'm3-grenze', 'm4-grenze'])('4.4 %s: Hilfe nennt den NEON-Chat, „Chat öffnen“ öffnet den Chat, keine Hinweisstufe', async (id) => {
     const s = { ...ALL.find((x) => beatOf(x) === id)!, tip: null };
