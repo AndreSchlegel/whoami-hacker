@@ -36,7 +36,7 @@
 
 ## 6. Eigene Mittel und Abschluss
 
-- [ ] 6.1 Tests: `CSP` aus `vite.config.ts` gleicht dem bisherigen Wortlaut. `styles.css` enthält kein `@import`, kein `@font-face` und kein `url(` mit Schema. `package.json` hat als Laufzeitabhängigkeiten genau `react` und `react-dom`
-- [ ] 6.2 `npm test` und `npm run build` grün. In `dist/` keine Font-Dateien und keine Treffer für `fonts.googleapis`, `fontawesome`, `unpkg`, `jsdelivr` und `cdn` (Lexikon-Links ausgenommen). Bündelgröße vorher und nachher notieren (Ziel: + ≤ 5 KB)
+- [x] 6.1 Tests: `CSP` aus `vite.config.ts` gleicht dem bisherigen Wortlaut. `styles.css` enthält kein `@import`, kein `@font-face` und kein `url(` mit Schema. `package.json` hat als Laufzeitabhängigkeiten genau `react` und `react-dom`
+- [x] 6.2 `npm test` und `npm run build` grün. In `dist/` keine Font-Dateien und keine Treffer für `fonts.googleapis`, `fontawesome`, `unpkg`, `jsdelivr` und `cdn` (Lexikon-Links ausgenommen). Bündelgröße vorher und nachher notieren (Ziel: + ≤ 5 KB)
 - [ ] 6.3 Browser-Check im gebauten Spiel (`vite preview`): Prolog-Smartphone, Desktop mit allen Apps (Direkteinstieg Mission 4), je ein Fenster pro Gruppe, Fern-Fenster, Hilfe-Knopf. Bei 1024 × 768 in allen drei Schriftgrößen, bei 1920 × 1080, bei 900 px Breite, mit Rahmen an und aus, mit allen vier Hintergründen, mit Effekte aus und mit `forced-colors` (DevTools-Emulation). Konsole ohne CSP-Meldung, Netzwerk ohne Anfragen. Screenshots für den Review
 - [ ] 6.4 UX-Blick auf die Symbole (Erkennbarkeit bei 1,2 rem, Unterscheidbarkeit Hervorhebung vs. Schein) und Code-Review. Befunde in `docs/reviews/` ablegen
