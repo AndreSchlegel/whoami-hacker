@@ -56,6 +56,8 @@ describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
     const mail = within(icons()).getByRole('button', { name: /^Mail/ });
     expect(mail).toHaveAccessibleName('Mail, 1 ungelesene Mail');
     expect(within(mail).getByText('1')).toHaveClass('count');
+    // Befund Selbsttest: Die Zahl sitzt auf dem Symbol (oben rechts), nicht als eigene Zeile im Knopf.
+    expect(within(mail).getByText('1').parentElement).toHaveClass('icon');
     await user.click(mail);
     const after = within(icons()).getByRole('button', { name: /^Mail/ });
     expect(after).toHaveAccessibleName('Mail');
@@ -136,6 +138,10 @@ describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
       expect(body, sel).not.toMatch(/animation|transition/);
       expect(body, sel).not.toMatch(/--c-(danger|warn|magenta)/);
     }
+    const onIcon = count.find(([sel]) => sel === '.icon > .count')![1];
+    expect(onIcon).toMatch(/position:\s*absolute/);
+    expect(css).toMatch(/\.desktop-icon \.icon \{ position: relative;/);
+    expect(css).toMatch(/\.phone-icon \.icon \{ position: relative;/);
     const main = count.find(([sel]) => sel === '.count')![1];
     expect(main).toMatch(/background:\s*var\(--c-panel2\)/);
     expect(main).toMatch(/color:\s*var\(--c-text\)/);

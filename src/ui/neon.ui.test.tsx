@@ -81,7 +81,10 @@ describe('3.1 Symbole an Desktop, Fenstertitel und Taskleiste', () => {
     const chat = document.querySelector<HTMLElement>('[data-app-icon="chat"]')!;
     expect(chat).toHaveAccessibleName(/, 1 ungelesene Nachricht$/);
     expect(chat.querySelector('.count')).not.toBeNull();
-    expect(chat.querySelector('.icon .count, svg .count')).toBeNull();
+    // Befund Selbsttest: Die Zahl sitzt oben rechts auf dem Symbol, nach dem SVG (wird darüber gezeichnet), nie im SVG.
+    expect(chat.querySelector('svg .count')).toBeNull();
+    const count = chat.querySelector('.icon > .count')!;
+    expect(count.previousElementSibling?.tagName.toLowerCase()).toBe('svg');
     const mail = screen.getByRole('button', { name: /^Mail, neu/ });
     expect(mail.querySelector('.badge')).toBeVisible();
     expect(mail.querySelector('.icon .badge')).toBeNull();
