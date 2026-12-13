@@ -649,3 +649,12 @@ a.btn { display: inline-block; text-decoration: none; }
 .mail-head dt { color: var(--c-muted); }
 .mail-head dd { margin: 0; }
 .mail-view h4 { margin: 0.8rem 0 0.2rem; font-size: 1em; }
+
+/* Gruppen je Mission (Pinnwand D18, Chat D19): natives details/summary mit sichtbarem Pfeil. */
+.mission-group { margin: 0.4rem 0; }
+.mission-group > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.4rem; }
+.mission-group > summary::-webkit-details-marker { display: none; }
+.mission-group > summary::before { content: '▸'; color: var(--c-muted); }
+.mission-group[open] > summary::before { content: '▾'; }
+.mission-group-title { display: inline; margin: 0.3rem 0; font-size: 1em; }
+.mission-group > summary:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }

@@ -6,6 +6,12 @@ import { GameProvider, useGame } from '../engine/GameContext';
 import { HintPanel } from './HintPanel';
 import { ChatApp } from './apps/Chat';
 import { MailApp } from './apps/Mail';
+import { PinnwandApp } from './apps/Pinnwand';
+import { MISSIONS } from '../content/de/missions';
+import { BEATS } from '../content/de/story';
+import { createReducer, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
+import { ui } from '../logic/text';
+import type { UiKey } from '../content/de/ui';
 import { exportCode, importCode, loadLocal, serialize } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { Desktop } from './Desktop';
@@ -962,5 +968,103 @@ describe('10 Bericht in der Mail-App (report-mail, design.md D17)', () => {
     const { user: u2 } = setup(<MailApp />, { ...at('m3-post'), sentReports: [] });
     await u2.click(screen.getByRole('tab', { name: 'Gesendet' }));
     expect(screen.getByText('Noch nichts gesendet.')).toBeInTheDocument();
+  });
+});
+
+describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
+  const all = playAll();
+  const m3 = all.find((s) => beatOf(s) === 'm3-orientieren') ?? all.find((s) => beatOf(s)?.startsWith('m3-') && beatOf(s) !== 'm3-post')!;
+  const mixed = (seen = 3): GameState => ({ ...m3, clues: ['kruemel', 'skingen-pro', 'gemeinsam'], cluesSeen: seen });
+  const group = (name: RegExp) => screen.getByText(name, { selector: '.mission-group-title' }).closest('details')!;
+
+  it('M3 zeigt M1 bis M3, nur M3 offen; Überschrift mit Zahl', () => {
+    setup(<PinnwandApp />, mixed());
+    const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
+    expect(titles).toEqual(['Mission 1 (1)', 'Mission 2 (1)', 'Mission 3 (1)']);
+    expect(group(/^Mission 1/).open).toBe(false);
+    expect(group(/^Mission 2/).open).toBe(false);
+    expect(group(/^Mission 3/).open).toBe(true);
+  });
+
+  // Enter/Leertaste auf <summary> sind Browser-Verhalten, das jsdom nicht nachbildet: hier per Aktivierung (Klick),
+  // dazu der Nachweis, dass die Überschrift ein fokussierbares natives <summary> ist; Tastatur selbst in 13.2.
+  it('Überschrift (natives summary) klappt auf; nach Schließen und Öffnen wieder Standard; nichts davon gespeichert', async () => {
+    const { user, unmount } = setup(<PinnwandApp />, mixed());
+    const summary = group(/^Mission 1/).querySelector('summary')!;
+    expect(summary.parentElement!.tagName).toBe('DETAILS');
+    await user.click(summary);
+    await waitFor(() => expect(group(/^Mission 1/).open).toBe(true));
+    const stored = JSON.stringify({ ...localStorage });
+    expect(stored).not.toMatch(/openGroups|mission-group|"open"/);
+    unmount();
+    setup(<PinnwandApp />, mixed());
+    expect(group(/^Mission 1/).open).toBe(false);
+    expect(group(/^Mission 3/).open).toBe(true);
+  });
+
+  it('aktuelle Mission ohne Karten: „Noch keine Hinweise“; leere frühere Gruppen fehlen', () => {
+    setup(<PinnwandApp />, { ...m3, clues: ['kruemel'], cluesSeen: 1 });
+    const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
+    expect(titles).toEqual(['Mission 1 (1)', 'Mission 3 (0)']);
+    expect(within(group(/^Mission 3/)).getByText('Noch keine Hinweise')).toBeInTheDocument();
+  });
+
+  it('Krümel gesammelt → Pinnwand-Symbol „Neu“, kein attn', () => {
+    const s = all.find((x) => x.clues.includes('kruemel'))!;
+    const fresh: GameState = { ...readAllBut(s), cluesSeen: s.clues.length - 1, tip: null };
+    setup(<Desktop />, fresh);
+    const icon = within(icons()).getByRole('button', { name: /^Pinnwand/ });
+    expect(icon).toHaveAccessibleName(expect.stringMatching(/neue Hinweise/));
+    expect(icon).toHaveTextContent('Neu');
+    expect(icon).not.toHaveClass('attn');
+  });
+
+  it('Pinnwand öffnen → neue Karte leuchtet einmal, danach nicht mehr neu', () => {
+    let live: GameState | null = null;
+    function Probe() {
+      live = useGame().state;
+      return null;
+    }
+    const s = mixed(2);
+    setup(
+      <>
+        <PinnwandApp />
+        <Probe />
+      </>,
+      s,
+    );
+    expect(live!.cluesSeen).toBe(3);
+    const card = screen.getByText(/Büro und Gäste/).closest('li')!;
+    expect(card).toHaveClass('attn');
+  });
+
+  it('neue Karte in zugeklappter Gruppe → Überschrift „Neu“, bleibt neu', () => {
+    let live: GameState | null = null;
+    function Probe() {
+      live = useGame().state;
+      return null;
+    }
+    // Karte von Mission 2 ungesehen, während Mission 3 läuft (z. B. migrierter Sonderfall): Gruppe zu.
+    setup(
+      <>
+        <PinnwandApp />
+        <Probe />
+      </>,
+      { ...m3, clues: ['kruemel', 'skingen-pro'], cluesSeen: 1 },
+    );
+    expect(group(/^Mission 2/).open).toBe(false);
+    expect(screen.getByText(/^Mission 2 \(1\)/, { selector: '.mission-group-title' })).toHaveTextContent('Mission 2 (1) · Neu');
+    expect(live!.cluesSeen).toBe(1);
+  });
+
+  it('11.5 Direkteinstieg: nur die Gruppe der gewählten Mission', () => {
+    for (const m of MISSIONS.filter((x) => x.id !== 'prolog')) {
+      const s = createReducer(BEATS)(initialState(), { type: 'startMission', mission: m.id, settings: DEFAULT_SETTINGS, name: 'Nova', now: 1 });
+      expect(s.clues, m.id).toEqual([]);
+      const { unmount } = setup(<PinnwandApp />, s);
+      const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
+      expect(titles, m.id).toEqual([`${ui(`mission.${m.id}.title` as UiKey).split(':')[0]} (0)`]);
+      unmount();
+    }
   });
 });

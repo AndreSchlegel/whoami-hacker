@@ -6,6 +6,7 @@ import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import { useWindowActive } from '../windowActive';
+import { useVisibleUpTo } from '../useVisibleUpTo';
 import { useReducedMotion } from '../backgroundStatus';
 import { openBrowserPage } from '../bridge';
 import { Count, unreadLabel } from '../Count';
@@ -33,7 +34,6 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const bodyRef = useRef<HTMLDivElement>(null);
   const readUpTo = Object.hasOwn(state.readUpTo, conv) ? (state.readUpTo[conv] ?? 0) : 0;
   // Höchster Index + 1 der fertig getippten Blasen, die mindestens zur Hälfte sichtbar sind (design.md D13).
-  const [visibleUpTo, setVisibleUpTo] = useState(() => (typeof IntersectionObserver === 'undefined' ? Infinity : 0));
   // Blasen, die bei diesem Lesen von ungelesen auf gelesen wechselten: Sie leuchten (drei Pulse bzw. statisch).
   const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
   // Fragen an Nyx: nur Antwortschlüssel und Aufgabe, nie der eingetippte Text; nur lokal, verworfen beim Verlassen.
@@ -56,25 +56,8 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     return () => clearTimeout(id);
   }, [shown, messages.length, state.settings.effects]);
 
-  // Sichtbarkeit der Blasen: IntersectionObserver mit Schwelle 0.5; ohne Observer gilt „fertig getippt“ als sichtbar.
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body || typeof IntersectionObserver === 'undefined') return;
-    const seen = new Set<number>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const i = Number((e.target as HTMLElement).dataset.index);
-          if (e.isIntersecting && e.intersectionRatio >= 0.5) seen.add(i);
-          else seen.delete(i);
-        }
-        setVisibleUpTo(seen.size ? Math.max(...seen) + 1 : 0);
-      },
-      { root: body, threshold: 0.5 },
-    );
-    body.querySelectorAll('.bubble[data-index]').forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [shown]);
+  // Sichtbarkeit der Blasen: Schwelle 0.5; ohne Observer gilt „fertig getippt“ als sichtbar (useVisibleUpTo).
+  const visibleUpTo = useVisibleUpTo(bodyRef, '.bubble[data-index]', [shown]);
 
   // Gelesen = fertig getippt, sichtbar und im vorderen Fenster (bzw. offene Unterhaltung am Smartphone).
   const seenNow = active ? Math.min(shown, visibleUpTo) : 0;

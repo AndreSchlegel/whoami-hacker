@@ -334,7 +334,9 @@ function migrateV9(raw: Raw): Raw {
     const opened = `report.opened:${id}`;
     if (id === 'mika' && !newFlags.includes(opened)) newFlags = [...newFlags, opened];
   }
-  return { ...rest, version: 10, readUpTo, readMails, sentReports, mails: newMails, apps, newApps, flags: newFlags };
+  // Pinnwand (design.md D18): Alle vorhandenen Karten gelten als gesehen, nach dem Laden ist nichts neu.
+  const cluesSeen = Array.isArray(raw.clues) ? raw.clues.length : 0;
+  return { ...rest, version: 10, readUpTo, readMails, sentReports, cluesSeen, mails: newMails, apps, newApps, flags: newFlags };
 }
 
 /** Lesestand je Unterhaltung (v10): nur bekannte Unterhaltungen, Werte auf 0 bis Zahl der Nachrichten begrenzt. */
@@ -422,6 +424,7 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     // Unbekannte oder nicht (mehr) vorhandene Mail-IDs entfallen still (design.md D6).
     readMails: [],
     sentReports: sentReportList(raw.sentReports),
+    cluesSeen: 0,
     blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
     clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
     attempts: attemptList(raw.attempts),
@@ -438,7 +441,9 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
   };
   const remote = remoteState(raw.remote, beats, state.flags);
   const readMails = [...new Set(strings(raw.readMails, 'readMails'))].filter((id) => state.mails.includes(id));
-  return { ...state, remote, net: netState(raw.net, remote), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails };
+  // Gesehene Karten: ganze Zahl, höchstens alle vorhandenen (manipulierte Werte werden gekappt, nicht abgelehnt).
+  const cluesSeen = Math.min(int(raw.cluesSeen, 'cluesSeen', 0, LIMITS.items), state.clues.length);
+  return { ...state, remote, net: netState(raw.net, remote), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails, cluesSeen };
 }
 
 function attemptList(x: unknown): Attempt[] {

@@ -93,11 +93,11 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 11. Pinnwand nach Missionen (Spec clue-board, save-system; design.md D18)
 
-- [ ] 11.1 Pflichtfeld `mission` an jeder `ClueDef` in `clues.ts`. Prüfen: Inhaltstest „jede Karte hat eine Mission“ und „jeder `clue`-Effekt bzw. jede sammelbare Stelle einer Mission legt nur Karten dieser Mission an“.
-- [ ] 11.2 `cluesSeen` in `types.ts`, Spielstand v10, Aktion `seeClues(n)` (nur Maximum), `normalize` und Migration (`cluesSeen = clues.length`). Prüfen: Engine-Tests, Migrationstest „v9 mit fünf Karten → nichts neu“, Neuladen-Test „neue Karte bleibt neu“.
-- [ ] 11.3 Gruppen in `Pinnwand.tsx` über eine gemeinsame Komponente `MissionGroup` (`<details>`/`<summary>`, auch für den Chat in 12.4), Überschrift mit Zahl und ggf. „Neu“, leere Gruppen ausgeblendet außer der aktuellen („Noch keine Hinweise“), beim Öffnen nur die aktuelle Mission auf, Zustand nicht gespeichert. Texte in `ui.ts`. Prüfen: UI-Tests „M3 zeigt M1 bis M3, nur M3 offen“, „Enter klappt auf“, „nach Schließen und Öffnen wieder Standard“, `localStorage` enthält keinen Zuklapp-Zustand.
-- [ ] 11.4 Neu-Markierung: Karten ab `cluesSeen` tragen „Neu“, gesehen per Sichtbarkeit (gemeinsame Logik mit 7.1), Leuchten nur beim Übergang, „Neu“ am Pinnwand-Symbol ohne `attn`. Prüfen: UI-Tests „Krümel gesammelt → Symbol Neu, kein attn“, „Pinnwand öffnen → Karte pulsiert, danach nicht neu“, „neue Karte in zugeklappter Gruppe → Überschrift Neu“.
-- [ ] 11.5 Direkteinstieg: Für jede Mission der Auswahl zeigt die Pinnwand nur die Gruppe der gewählten Mission. Prüfen: generischer Test über `MISSIONS`.
+- [x] 11.1 Pflichtfeld `mission` an jeder `ClueDef` in `clues.ts`. Prüfen: Inhaltstest „jede Karte hat eine Mission“ und „jeder `clue`-Effekt bzw. jede sammelbare Stelle einer Mission legt nur Karten dieser Mission an“.
+- [x] 11.2 `cluesSeen` in `types.ts`, Spielstand v10, Aktion `seeClues(n)` (nur Maximum), `normalize` und Migration (`cluesSeen = clues.length`). Prüfen: Engine-Tests, Migrationstest „v9 mit fünf Karten → nichts neu“, Neuladen-Test „neue Karte bleibt neu“.
+- [x] 11.3 Gruppen in `Pinnwand.tsx` über eine gemeinsame Komponente `MissionGroup` (`<details>`/`<summary>`, auch für den Chat in 12.4), Überschrift mit Zahl und ggf. „Neu“, leere Gruppen ausgeblendet außer der aktuellen („Noch keine Hinweise“), beim Öffnen nur die aktuelle Mission auf, Zustand nicht gespeichert. Texte in `ui.ts`. Prüfen: UI-Tests „M3 zeigt M1 bis M3, nur M3 offen“, „Enter klappt auf“, „nach Schließen und Öffnen wieder Standard“, `localStorage` enthält keinen Zuklapp-Zustand.
+- [x] 11.4 Neu-Markierung: Karten ab `cluesSeen` tragen „Neu“, gesehen per Sichtbarkeit (gemeinsame Logik mit 7.1), Leuchten nur beim Übergang, „Neu“ am Pinnwand-Symbol ohne `attn`. Prüfen: UI-Tests „Krümel gesammelt → Symbol Neu, kein attn“, „Pinnwand öffnen → Karte pulsiert, danach nicht neu“, „neue Karte in zugeklappter Gruppe → Überschrift Neu“.
+- [x] 11.5 Direkteinstieg: Für jede Mission der Auswahl zeigt die Pinnwand nur die Gruppe der gewählten Mission. Prüfen: generischer Test über `MISSIONS`.
 
 ## 12. Lesbarer Chat (Spec chat-presentation, game-settings, missions/prolog, fake-desktop; design.md D19)
 

@@ -182,3 +182,32 @@ describe('10 Bericht in der Mail-App: Spielstand (design.md D17)', () => {
     }
   });
 });
+
+describe('11.2 cluesSeen (design.md D18)', () => {
+  const reducer = createReducer(BEATS);
+  const withClues = (ids: string[], seen = 0): GameState => ({ ...initialState(), clues: ids, cluesSeen: seen });
+
+  it('seeClues setzt nur das Maximum und höchstens alle Karten', () => {
+    let s = withClues(['kruemel', 'einzug', 'pizza']);
+    s = reducer(s, { type: 'seeClues', n: 2 });
+    expect(s.cluesSeen).toBe(2);
+    expect(reducer(s, { type: 'seeClues', n: 1 })).toBe(s);
+    expect(reducer(s, { type: 'seeClues', n: 99 }).cluesSeen).toBe(3);
+  });
+
+  it('Migration: v9 mit fünf Karten → nichts neu', () => {
+    const raw = structuredClone(SAVE_V9) as Record<string, unknown>;
+    raw.clues = ['kruemel', 'einzug', 'verein', 'schule', 'pizza'];
+    const s = restoreState(raw, T);
+    expect(s.cluesSeen).toBe(5);
+  });
+
+  it('Neuladen: neue Karte bleibt neu; manipulierte Zahl wird gekappt', () => {
+    const s = restoreState(structuredClone(SAVE_V9), T);
+    const next = reducer(s, { type: 'collectClue', id: 'einzug', now: T });
+    expect(next.clues).toEqual(['kruemel', 'einzug']);
+    const back = restoreState(serialize(next), T);
+    expect(back.cluesSeen).toBe(1);
+    expect(restoreState({ ...serialize(next), cluesSeen: 50 }, T).cluesSeen).toBe(2);
+  });
+});

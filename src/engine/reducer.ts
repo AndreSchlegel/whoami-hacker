@@ -45,6 +45,8 @@ export type Action =
   | { type: 'readConv'; conv: ConvId; n: number }
   /** Eine Mail im eigenen Postfach wurde angezeigt (design.md D6). */
   | { type: 'readMail'; id: string }
+  /** Pinnwand: die ersten n Karten sind gesehen (nur Maximum, höchstens alle). */
+  | { type: 'seeClues'; n: number }
   | { type: 'reportSent'; id: string; options: string[] }
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
@@ -351,6 +353,10 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'readMail':
         if (!s.mails.includes(a.id) || s.readMails.includes(a.id) || s.readMails.length >= LIMITS.items) return s;
         return { ...s, readMails: [...s.readMails, a.id] };
+      case 'seeClues': {
+        const n = Math.min(Math.floor(a.n), s.clues.length);
+        return Number.isFinite(n) && n > s.cluesSeen ? { ...s, cluesSeen: n } : s;
+      }
       case 'block':
         return { ...s, blocked: addUnique(s.blocked, a.conv) };
       case 'closeOverlay': {

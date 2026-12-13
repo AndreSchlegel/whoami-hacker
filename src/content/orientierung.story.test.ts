@@ -10,6 +10,17 @@ import { TEXTS } from './de/texts';
 import { resolveText } from '../logic/text';
 import { reportFormActive } from '../logic/report';
 import { reachableTexts } from '../logic/missionStart';
+import { currentMission } from '../logic/orientation';
+import { MISSIONS } from './de/missions';
+import { CLUES } from './de/clues';
+import { AGPC_ROOT } from './de/agpc';
+import { FLAG_CLUE, KISTE_ROOT, SHARED_NET_CLUE } from './de/kiste';
+import { CRYPTO_FILES } from './de/uebergabe';
+import type { FsNode } from '../engine/types';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readFileSync } from 'node:fs';
+
+const PAGES_SOURCE: string = readFileSync('src/ui/apps/pages.tsx', 'utf8');
 import { TIP_SELECTORS, TIP_TARGET, tipTarget } from './de/tips';
 import type { AppId, Beat, GameState, Stepped } from '../engine/types';
 
@@ -177,6 +188,34 @@ describe('10 Bericht in der Mail-App: Story und Inhalte (design.md D17)', () => 
       expect(reportFormActive(s), m).toBeNull();
       const texts = reachableTexts(s).join('\n');
       expect(texts, m).not.toContain(resolveText(TEXTS['bericht.send'], 'admin'));
+    }
+  });
+});
+
+describe('11.1 Pinnwand: jede Karte gehört zu genau einer Mission (design.md D18)', () => {
+  const missionAt = (beatIndex: number) => currentMission({ beat: beatIndex } as GameState).id;
+  const marksOf = (n: FsNode): string[] => [...(n.lines ?? []).flatMap((l) => (l.marks ?? []).map((m) => m.clue)), ...(n.children ?? []).flatMap(marksOf)];
+
+  it('jede Karte hat eine bekannte Mission', () => {
+    const ids = new Set(MISSIONS.map((m) => m.id));
+    for (const c of Object.values(CLUES)) expect(ids.has(c.mission), c.id).toBe(true);
+  });
+
+  it('clue-Effekte und sammelbare Stellen legen nur Karten ihrer Mission an', () => {
+    BEATS.forEach((b, i) => {
+      for (const e of [...b.enter, ...Object.values(b.on ?? {}).flat()]) {
+        if (e.type === 'clue') expect(CLUES[e.id].mission, `${b.id}: ${e.id}`).toBe(missionAt(i));
+      }
+    });
+    const sources: Array<[string, string[]]> = [
+      ['m1', [...PAGES_SOURCE.matchAll(/<Clue id="([^"]+)"/g)].map((m) => m[1])],
+      ['m2', marksOf(AGPC_ROOT)],
+      ['m3', [...marksOf(KISTE_ROOT), FLAG_CLUE, SHARED_NET_CLUE]],
+      ['m4', CRYPTO_FILES.flatMap((f) => Object.values(f.marks ?? {}).flat().map((m) => m.clue))],
+    ];
+    for (const [mission, ids] of sources) {
+      expect(ids.length, mission).toBeGreaterThan(0);
+      for (const id of ids) expect(CLUES[id]?.mission, id).toBe(mission);
     }
   });
 });

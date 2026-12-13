@@ -105,6 +105,8 @@ export function Desktop() {
   /** „Neu“ am Symbol: noch nie geöffnet (das Handbuch zusätzlich bei neuen Einträgen, ohne Leuchten; L6). */
   const isNew = (app: AppId) => state.newApps.includes(app);
   /** Zahl am Symbol: ungelesene Nachrichten im NEON-Chat bzw. Mails im eigenen Postfach (design.md D5/D6). */
+  // Neue Pinnwand-Karten: „Neu“ am Symbol, ohne Zahl und ohne Leuchten (design.md D18, wie beim Handbuch).
+  const newClues = state.cluesSeen < state.clues.length;
   const iconCount = (app: AppId) => (app === 'chat' ? unreadCount(state, 'nyx') : app === 'mail' ? unreadMailCount(state) : 0);
 
   const focus = useCallback((app: AppId) => {
@@ -168,7 +170,7 @@ export function Desktop() {
             <button
               className={`desktop-icon ${a.id === glow ? 'attn' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
+              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -177,7 +179,9 @@ export function Desktop() {
                 {a.icon}
               </span>
               <span>{a.label}</span>
-              {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0)) && <span className="badge">{ui('common.newBig')}</span>}
+              {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0) || (a.id === 'pinnwand' && newClues)) && (
+                <span className="badge">{ui('common.newBig')}</span>
+              )}
               <Count n={iconCount(a.id)} />
             </button>
           </li>

@@ -219,6 +219,11 @@ export interface GameState {
   /** Angezeigte Mails im eigenen Postfach (IDs aus `MAILS`, Spielstand v10). */
   readMails: string[];
   /**
+   * Gesehene Pinnwand-Karten (clue-board, design.md D18, Spielstand v10): Zahl der Karten von vorn. `clues` wächst nur
+   * hinten; Karten ab diesem Index tragen „Neu“.
+   */
+  cluesSeen: number;
+  /**
    * Gesendete Berichte (report-mail, design.md D17): nur Bericht- und Options-IDs aus `REPORTS`, nie Freitext.
    * Neueste zuletzt; die Mail-App zeigt sie im Reiter „Gesendet“.
    */
