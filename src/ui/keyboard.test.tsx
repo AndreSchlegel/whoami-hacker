@@ -69,7 +69,7 @@ describe('Tastatur-Hilfen', () => {
       await user.click(screen.getByRole('button', { name: /Weiterspielen/ }));
       return user;
     };
-    const unreadNyx = (s: GameState) => ({ ...s, unread: ['ayla', 'nyx'] as GameState['unread'] });
+    const unreadNyx = (s: GameState) => ({ ...s, readUpTo: {} });
 
     it('eine neue Nachricht aus einem anderen Chat zieht den Fokus nicht aus dem gelesenen Chat', async () => {
       const user = await setup(phoneStart());
@@ -78,7 +78,7 @@ describe('Tastatur-Hilfen', () => {
       expect(document.activeElement).toBe(screenEl);
       act({
         type: 'load',
-        state: { ...current, unread: [...current.unread, 'nyx'], messages: [...current.messages, { id: 'n1', conv: 'nyx', textId: 'nyx.hello' }] },
+        state: { ...current, messages: [...current.messages, { id: 'n1', conv: 'nyx', textId: 'nyx.hello' }] },
       });
       await screen.findByRole('button', { name: /Nachricht von Nyx öffnen/ });
       expect(document.activeElement).toBe(screenEl);

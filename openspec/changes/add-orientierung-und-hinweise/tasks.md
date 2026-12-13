@@ -4,11 +4,11 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 1. Lesestand und Spielstand v10 (design.md D6)
 
-- [ ] 1.1 Fixture `src/engine/fixtures/saveV9.ts` aus einem v9-Stand mitten in Mission 2 anlegen: NEON-Chat ungelesen, eine Mail mit ausgeführter Aktion, eine ohne. Prüfen: Die Datei lädt im bestehenden Persistenz-Test mit v9 ohne Fehler.
-- [ ] 1.2 In `types.ts` `unread` durch `readUpTo: Partial<Record<ConvId, number>>` ersetzen, `readMails: string[]` ergänzen und `SAVE_VERSION` auf 10 setzen. Dazu Selektoren `unreadCount(state, conv)` und `unreadConvs(state)`, die blockierte Unterhaltungen auslassen, sowie `unreadMailCount(state)` nur für das eigene Postfach. Prüfen: `tsc` grün, Unit-Tests der Selektoren (0, 1, mehrere, blockiert).
-- [ ] 1.3 Im Reducer: `message` verändert den Lesestand nicht. `readConv(conv, n)` setzt `readUpTo[conv]` auf das Maximum aus altem Wert und n, begrenzt auf die Zahl der Nachrichten. Neue Aktion `readMail`. Prüfen: Engine-Tests „zwei Nachrichten → 2, readConv(…, 1) → 1, kleinerer Wert ändert nichts“ und „readMail → Mail zählt nicht mehr“.
-- [ ] 1.4 Migration v9 → v10 in `persistence.ts` nach D6, `normalize` für die neuen Felder (unbekannte Konversationen und Mail-IDs verwerfen, Zahlen begrenzen). Prüfen: Tests „saveV9 → Chat zeigt 1, Mail-Zählung nach D6, sonst unverändert“, Kette v1 → v10 grün, Export/Import enthält den Lesestand (Spec save-system).
-- [ ] 1.5 Alle Lesestellen von `state.unread` umstellen (`Phone.tsx`, `Chat.tsx`, `Desktop.tsx`, Tests). Prüfen: `grep -rn "\.unread\b" src` findet nur noch die Migration, und `npm test` ist grün.
+- [x] 1.1 Fixture `src/engine/fixtures/saveV9.ts` aus einem v9-Stand mitten in Mission 2 anlegen: NEON-Chat ungelesen, eine Mail mit ausgeführter Aktion, eine ohne. Prüfen: Die Datei lädt im bestehenden Persistenz-Test mit v9 ohne Fehler.
+- [x] 1.2 In `types.ts` `unread` durch `readUpTo: Partial<Record<ConvId, number>>` ersetzen, `readMails: string[]` ergänzen und `SAVE_VERSION` auf 10 setzen. Dazu Selektoren `unreadCount(state, conv)` und `unreadConvs(state)`, die blockierte Unterhaltungen auslassen, sowie `unreadMailCount(state)` nur für das eigene Postfach. Prüfen: `tsc` grün, Unit-Tests der Selektoren (0, 1, mehrere, blockiert).
+- [x] 1.3 Im Reducer: `message` verändert den Lesestand nicht. `readConv(conv, n)` setzt `readUpTo[conv]` auf das Maximum aus altem Wert und n, begrenzt auf die Zahl der Nachrichten. Neue Aktion `readMail`. Prüfen: Engine-Tests „zwei Nachrichten → 2, readConv(…, 1) → 1, kleinerer Wert ändert nichts“ und „readMail → Mail zählt nicht mehr“.
+- [x] 1.4 Migration v9 → v10 in `persistence.ts` nach D6, `normalize` für die neuen Felder (unbekannte Konversationen und Mail-IDs verwerfen, Zahlen begrenzen). Prüfen: Tests „saveV9 → Chat zeigt 1, Mail-Zählung nach D6, sonst unverändert“, Kette v1 → v10 grün, Export/Import enthält den Lesestand (Spec save-system).
+- [x] 1.5 Alle Lesestellen von `state.unread` umstellen (`Phone.tsx`, `Chat.tsx`, `Desktop.tsx`, Tests). Prüfen: `grep -rn "\.unread\b" src` findet nur noch die Migration, und `npm test` ist grün.
 
 ## 2. Zahl ungelesener Nachrichten (Spec attention-highlight „Zahl …“)
 

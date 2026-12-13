@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
+import { unreadCount } from '../engine/selectors';
 import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
 import type { TextKey } from '../content/de/texts';
@@ -168,7 +169,7 @@ export function Desktop() {
             <button
               className={`desktop-icon ${(tipTarget ? a.id === tipTarget : state.newApps.includes(a.id)) ? 'attn' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
+              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && unreadCount(state, 'nyx') > 0 && ui('desktop.unread')]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -178,7 +179,7 @@ export function Desktop() {
               </span>
               <span>{a.label}</span>
               {state.newApps.includes(a.id) && <span className="badge">{ui('common.newBig')}</span>}
-              {a.id === 'chat' && state.unread.includes('nyx') && <span className="badge">✉</span>}
+              {a.id === 'chat' && unreadCount(state, 'nyx') > 0 && <span className="badge">✉</span>}
             </button>
           </li>
         ))}

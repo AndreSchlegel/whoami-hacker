@@ -1,0 +1,116 @@
+/** Orientierung und Hinweise (Change `add-orientierung-und-hinweise`): Lesestand, Spielstand v10, Migration. */
+import { BEATS } from '../content/de/story';
+import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from './reducer';
+import { exportCode, importCode, migrate, restoreState, serialize } from './persistence';
+import { messageCount, unreadConvs, unreadCount, unreadMailCount } from './selectors';
+import { SAVE_V1 } from './fixtures/saveV1';
+import { SAVE_V9 } from './fixtures/saveV9';
+import { SAVE_V9_M3 } from './fixtures/saveV9M3';
+import { SAVE_VERSION, type GameState } from './types';
+import { atNyx, missionStart } from '../test/states';
+
+const T = 1_000;
+const reducer = createReducer(BEATS);
+const run = (s: GameState, ...a: Action[]) => a.reduce(reducer, s);
+const withMessages = (n: number, conv: 'nyx' | 'ayla' | 'fake' = 'nyx'): GameState => ({
+  ...initialState(DEFAULT_SETTINGS),
+  messages: Array.from({ length: n }, (_, i) => ({ id: `x${i}`, conv, textId: 'nyx.hello' as const })),
+});
+
+describe('1.2 Selektoren für den Lesestand', () => {
+  it('0, 1 und mehrere ungelesene Nachrichten', () => {
+    expect(unreadCount(withMessages(0), 'nyx')).toBe(0);
+    expect(unreadCount(withMessages(1), 'nyx')).toBe(1);
+    expect(unreadCount(withMessages(3), 'nyx')).toBe(3);
+    expect(unreadCount({ ...withMessages(3), readUpTo: { nyx: 2 } }, 'nyx')).toBe(1);
+    expect(unreadConvs({ ...withMessages(3), readUpTo: { nyx: 3 } })).toEqual([]);
+  });
+
+  it('blockierte Unterhaltungen zählen nicht', () => {
+    const s = { ...withMessages(2, 'fake'), blocked: ['fake' as const] };
+    expect(unreadCount(s, 'fake')).toBe(0);
+    expect(unreadConvs(s)).toEqual([]);
+  });
+
+  it('Mails: nur das eigene Postfach, gelesen ist, was angezeigt wurde', () => {
+    const s = { ...initialState(DEFAULT_SETTINGS), mails: ['auftrag', 'ag-anfrage'] };
+    expect(unreadMailCount(s)).toBe(2);
+    expect(unreadMailCount({ ...s, readMails: ['auftrag'] })).toBe(1);
+  });
+});
+
+describe('1.3 Reducer: Lesestand', () => {
+  it('message verändert den Lesestand nicht; readConv nimmt nur das Maximum, begrenzt auf die Nachrichten', () => {
+    const s = atNyx();
+    const n = messageCount(s, 'nyx');
+    expect(n).toBe(2);
+    expect(unreadCount(s, 'nyx')).toBe(2);
+    const one = run(s, { type: 'readConv', conv: 'nyx', n: 1, now: T } as Action);
+    expect(unreadCount(one, 'nyx')).toBe(1);
+    expect(run(one, { type: 'readConv', conv: 'nyx', n: 0 }).readUpTo.nyx).toBe(1);
+    expect(run(one, { type: 'readConv', conv: 'nyx', n: 99 }).readUpTo.nyx).toBe(n);
+    expect(run(one, { type: 'readConv', conv: 'nyx', n: Number.NaN }).readUpTo.nyx).toBe(1);
+  });
+
+  it('readMail: die Mail zählt nicht mehr; unbekannte Mails ändern nichts', () => {
+    const s = missionStart();
+    expect(unreadMailCount(s)).toBe(1);
+    const read = run(s, { type: 'readMail', id: 'auftrag' });
+    expect(unreadMailCount(read)).toBe(0);
+    expect(run(read, { type: 'readMail', id: 'auftrag' })).toBe(read);
+    expect(run(s, { type: 'readMail', id: '__proto__' })).toBe(s);
+    expect(run(s, { type: 'readMail', id: 'kiste-frage' })).toBe(s);
+  });
+});
+
+describe('1.4 Migration v9 → v10 (design.md D6)', () => {
+  it('saveV9: Chat zeigt 1, Mail-Zählung nach D6, sonst unverändert', () => {
+    const s = restoreState(structuredClone(SAVE_V9), T);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(unreadCount(s, 'nyx')).toBe(1);
+    expect(unreadCount(s, 'ayla')).toBe(0);
+    expect(unreadConvs(s)).toEqual(['nyx']);
+    // auftrag: Aktion ausgeführt; ag-anfrage: zuletzt angekommen, ohne Aktion.
+    expect(s.readMails).toEqual(['auftrag']);
+    expect(unreadMailCount(s)).toBe(1);
+    expect(BEATS[s.beat].id).toBe('m2-post');
+    expect(s.flags).toEqual(SAVE_V9.flags);
+    expect(s.messages).toEqual(SAVE_V9.messages);
+    expect(s.name).toBe(SAVE_V9.name);
+    expect('unread' in s).toBe(false);
+  });
+
+  it('saveV9M3: Mails mit Aktion gelten als gelesen, die letzte ohne Aktion nicht', () => {
+    const s = restoreState(structuredClone(SAVE_V9_M3), T);
+    expect(s.readMails).toEqual(expect.arrayContaining(['auftrag', 'ag-anfrage']));
+    expect(s.readMails).not.toContain('kiste-anfrage');
+    expect(unreadConvs(s)).toEqual([]);
+  });
+
+  it('Kette v1 → v10', () => {
+    const m = migrate(structuredClone(SAVE_V1));
+    expect(m.version).toBe(10);
+    expect(m.readUpTo).toBeDefined();
+    expect(Array.isArray(m.readMails)).toBe(true);
+    expect(() => restoreState(structuredClone(SAVE_V1), T)).not.toThrow();
+  });
+
+  it('normalize verwirft unbekannte Unterhaltungen und Mail-IDs und begrenzt Zahlen', () => {
+    const s = atNyx();
+    const raw = { ...serialize(s), readUpTo: { nyx: 99, mallory: 3, __proto__: 1 }, readMails: ['auftrag', 'gibtsnicht'] };
+    const back = restoreState(raw, T);
+    expect(back.readUpTo).toEqual({ nyx: 2 });
+    expect(back.readMails).toEqual([]);
+    expect(() => restoreState({ ...serialize(s), readUpTo: { nyx: 'viel' } }, T)).toThrow();
+    expect(() => restoreState({ ...serialize(s), readUpTo: [] }, T)).toThrow();
+  });
+
+  it('Export/Import enthält den Lesestand (Spec save-system)', async () => {
+    let s = missionStart();
+    s = run(s, { type: 'readConv', conv: 'nyx', n: 3 });
+    const back = await importCode(await exportCode(s), T);
+    expect(back.readUpTo).toEqual(s.readUpTo);
+    expect(back.readMails).toEqual(s.readMails);
+    expect(unreadMailCount(back)).toBe(1);
+  });
+});

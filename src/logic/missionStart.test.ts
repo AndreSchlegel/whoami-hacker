@@ -45,7 +45,8 @@ describe('buildStartState', () => {
     expect(s.clues).toEqual([]);
     expect(s.attempts).toEqual([]);
     expect(s.messages).toEqual([]);
-    expect(s.unread).toEqual([]);
+    expect(s.readUpTo).toEqual({});
+    expect(s.readMails).toEqual([]);
     expect(s.blocked).toEqual([]);
     expect(s.mails).toEqual([]);
     expect(s.chosen).toEqual({});

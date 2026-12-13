@@ -164,7 +164,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -200,7 +200,13 @@ export interface GameState {
   pages: PageId[];
   messages: ChatMessage[];
   chosen: Record<string, ChoiceId>;
-  unread: ConvId[];
+  /**
+   * Lesestand je Unterhaltung (Spielstand v10, design.md D6): Zahl der gelesenen Nachrichten. Ungelesen und Zahl werden
+   * daraus abgeleitet (`engine/selectors.ts`); Nachrichten werden nur hinten angehängt, deshalb reicht der Index.
+   */
+  readUpTo: Partial<Record<ConvId, number>>;
+  /** Angezeigte Mails im eigenen Postfach (IDs aus `MAILS`, Spielstand v10). */
+  readMails: string[];
   blocked: ConvId[];
   clues: string[];
   attempts: Attempt[];

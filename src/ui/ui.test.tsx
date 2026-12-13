@@ -21,7 +21,7 @@ import { PinnwandApp } from './apps/Pinnwand';
 import { TerminalApp } from './apps/Terminal';
 import { WerkstattApp } from './apps/Werkstatt';
 import { PageView } from './apps/pages';
-import { afterHack, atAbschluss, atNyx, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
+import { afterHack, atAbschluss, atNyx, atTerminal, desktopStart, missionStart, phoneStart, readAllBut } from '../test/states';
 
 function setup(ui: ReactNode, state?: GameState) {
   const user = userEvent.setup();
@@ -303,7 +303,7 @@ describe('Smartphone', () => {
   });
 
   it('bietet Antwortknöpfe an und merkt sich die Wahl', async () => {
-    const { user } = setup(<Phone />, { ...atNyx(), unread: ['nyx', 'fake'] });
+    const { user } = setup(<Phone />, readAllBut(atNyx(), ['nyx', 'fake']));
     await user.click(screen.getByRole('button', { name: /Nachricht von Nyx/ }));
     const btn = await screen.findByRole('button', { name: /Codes stimmen überein/ }, { timeout: 6000 });
     await user.click(btn);
@@ -332,7 +332,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
   });
 
   it('ohne Benachrichtigung tragen neue Icons am Smartphone wieder den Rahmen', () => {
-    setup(<Phone />, { ...phoneStart(), unread: [] });
+    setup(<Phone />, readAllBut(phoneStart()));
     expect(screen.getByRole('button', { name: /^Nachrichten/ })).toHaveClass('attn');
   });
 
@@ -377,7 +377,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
 
   it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {
     const s = atNyx();
-    const { user } = setup(<Phone />, { ...s, unread: [], newApps: ['neon'] });
+    const { user } = setup(<Phone />, { ...readAllBut(s), newApps: ['neon'] });
     const neon = screen.getByRole('button', { name: /^NEON/ });
     expect(neon).toHaveClass('attn');
     expect(neon).toHaveAccessibleName(/neu/);

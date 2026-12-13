@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { focusWithPulse, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
+import { unreadConvs } from '../engine/selectors';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView } from './apps/Chat';
 import { PROFILES } from '../content/de/world';
@@ -45,7 +46,7 @@ export function Phone() {
   // Benachrichtigung für die neueste ungelesene Unterhaltung, die gerade nicht offen ist.
   const openConv: ConvId | null =
     view.app === 'messages' ? 'ayla' : view.app === 'neon' && view.conv ? view.conv : null;
-  const notifyConv = state.unread.find((c) => c !== openConv && !state.blocked.includes(c));
+  const notifyConv = unreadConvs(state).find((c) => c !== openConv);
   const lastMsg = notifyConv ? [...state.messages].reverse().find((m) => m.conv === notifyConv) : undefined;
 
   // Erscheint eine Benachrichtigung, ist sie das nächste Tab-Ziel: Der Fokus liegt sonst auf dem Container

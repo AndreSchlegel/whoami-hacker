@@ -13,6 +13,7 @@ import { EMPTY_CRYPTO, isPhishingDone, validCryptoState, visibleInbox } from '..
 import { inboxMailById, KISTE_INBOX } from '../content/de/postfach';
 import { CLUES } from '../content/de/clues';
 import { LIMITS } from './limits';
+import { messageCount } from './selectors';
 import { CRYPTO_EVENTS, isCryptoFailEvent, NET_EVENTS, type AppId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
@@ -39,7 +40,10 @@ export type Action =
   | { type: 'setName'; name: string; now: number }
   | { type: 'openedApp'; app: AppId }
   | { type: 'readHandbook'; id: string }
-  | { type: 'readConv'; conv: ConvId }
+  /** Lesestand: `n` Nachrichten der Unterhaltung wurden gesehen (design.md D13); nur das Maximum zählt. */
+  | { type: 'readConv'; conv: ConvId; n: number }
+  /** Eine Mail im eigenen Postfach wurde angezeigt (design.md D6). */
+  | { type: 'readMail'; id: string }
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
   | { type: 'terminalRun'; raw: string; now: number }
@@ -165,7 +169,6 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
           ...s.messages,
           { id, conv: e.conv, textId: e.textId, choices: e.choices, link: e.link, ...(e.from ? { from: e.from } : {}) },
         ],
-        unread: addUnique(s.unread, e.conv),
       };
     }
     case 'rank':
@@ -326,8 +329,15 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return { ...s, newApps: s.newApps.filter((x) => x !== a.app) };
       case 'readHandbook':
         return { ...s, newHandbook: s.newHandbook.filter((x) => x !== a.id) };
-      case 'readConv':
-        return s.unread.includes(a.conv) ? { ...s, unread: s.unread.filter((c) => c !== a.conv) } : s;
+      case 'readConv': {
+        // Nie zurück und nie über die Zahl der Nachrichten hinaus (design.md D6/D13).
+        const old = Object.hasOwn(s.readUpTo, a.conv) ? (s.readUpTo[a.conv] ?? 0) : 0;
+        const n = Math.min(Math.max(old, Math.floor(Number.isFinite(a.n) ? a.n : 0)), messageCount(s, a.conv));
+        return n === old ? s : { ...s, readUpTo: { ...s.readUpTo, [a.conv]: n } };
+      }
+      case 'readMail':
+        if (!s.mails.includes(a.id) || s.readMails.includes(a.id) || s.readMails.length >= LIMITS.items) return s;
+        return { ...s, readMails: [...s.readMails, a.id] };
       case 'block':
         return { ...s, blocked: addUnique(s.blocked, a.conv) };
       case 'closeOverlay': {

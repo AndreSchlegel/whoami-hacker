@@ -280,7 +280,43 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   7: (raw) => ({ ...raw, version: 8, net: null }),
   // v8 → v9: Mission 4 bringt den Krypto-Zustand (`crypto`). Ältere Stände haben noch nichts geprüft.
   8: (raw) => ({ ...raw, version: 9, crypto: null }),
+  // v9 → v10: Orientierung (design.md D6). Lesestand statt Menge `unread`.
+  9: (raw) => migrateV9(raw),
 };
+
+/**
+ * v9 → v10 (design.md D6): `unread` (Menge ohne Zahl) wird zum Lesestand `readUpTo`. Eine Unterhaltung ohne
+ * Ungelesenes gilt als ganz gelesen, sonst genau ihre letzte Nachricht als ungelesen (ehrliche Untergrenze). Mails mit
+ * ausgeführter Aktion gelten als gelesen, ebenso alle außer der zuletzt angekommenen. Was nicht passt, prüft `normalize`.
+ */
+function migrateV9(raw: Raw): Raw {
+  const { unread, ...rest } = raw;
+  const messages = Array.isArray(raw.messages) ? raw.messages : [];
+  const unreadList = Array.isArray(unread) ? unread : [];
+  const readUpTo: Record<string, number> = {};
+  for (const c of CONVS) {
+    const n = messages.filter((m) => isRecord(m) && m.conv === c).length;
+    if (n > 0) readUpTo[c] = unreadList.includes(c) ? n - 1 : n;
+  }
+  const mails = Array.isArray(raw.mails) ? raw.mails.filter((m): m is string => typeof m === 'string') : [];
+  const flags = Array.isArray(raw.flags) ? raw.flags : [];
+  const readMails = mails.filter((id, i) => flags.includes(`mail.action:${id}`) || i < mails.length - 1);
+  return { ...rest, version: 10, readUpTo, readMails };
+}
+
+/** Lesestand je Unterhaltung (v10): nur bekannte Unterhaltungen, Werte auf 0 bis Zahl der Nachrichten begrenzt. */
+function readUpToState(x: unknown, messages: readonly ChatMessage[]): Partial<Record<ConvId, number>> {
+  if (!isRecord(x)) return bad('readUpTo');
+  const out: Partial<Record<ConvId, number>> = {};
+  for (const c of CONVS) {
+    if (!Object.hasOwn(x, c)) continue;
+    const v = x[c];
+    if (typeof v !== 'number' || !Number.isFinite(v)) bad('readUpTo');
+    const n = messages.filter((m) => m.conv === c).length;
+    out[c] = Math.min(Math.max(0, Math.floor(v as number)), n);
+  }
+  return out;
+}
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
 export function migrate(raw: unknown, beats: Beat[] = BEATS): Raw {
@@ -348,7 +384,9 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     pages: oneOfList(raw.pages, PAGES, 'pages'),
     messages: list(raw.messages, 'messages').map(message),
     chosen,
-    unread: oneOfList(raw.unread, CONVS, 'unread'),
+    readUpTo: {},
+    // Unbekannte oder nicht (mehr) vorhandene Mail-IDs entfallen still (design.md D6).
+    readMails: [],
     blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
     clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
     attempts: attemptList(raw.attempts),
@@ -364,7 +402,8 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     crypto: cryptoState(raw.crypto),
   };
   const remote = remoteState(raw.remote, beats, state.flags);
-  return { ...state, remote, net: netState(raw.net, remote) };
+  const readMails = [...new Set(strings(raw.readMails, 'readMails'))].filter((id) => state.mails.includes(id));
+  return { ...state, remote, net: netState(raw.net, remote), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails };
 }
 
 function attemptList(x: unknown): Attempt[] {

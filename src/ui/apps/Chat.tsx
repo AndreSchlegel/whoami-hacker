@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
+import { unreadCount } from '../../engine/selectors';
 import type { ConvId, PageId } from '../../engine/types';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
@@ -29,8 +30,8 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   }, [shown, messages.length, state.settings.effects]);
 
   useEffect(() => {
-    act({ type: 'readConv', conv });
-  }, [conv, messages.length, act]);
+    act({ type: 'readConv', conv, n: shown });
+  }, [conv, shown, act]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -117,7 +118,7 @@ export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvI
         <li key={c}>
           <button className="conv-item" onClick={() => onOpen(c)}>
             <strong>{PROFILES[c].name}</strong>
-            {state.unread.includes(c) && <span className="badge">{ui('common.new')}</span>}
+            {unreadCount(state, c) > 0 && <span className="badge">{ui('common.new')}</span>}
             {state.blocked.includes(c) && <span className="muted">{ui('chat.blockedTag')}</span>}
           </button>
         </li>

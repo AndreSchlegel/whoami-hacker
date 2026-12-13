@@ -117,7 +117,7 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
     expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
@@ -235,7 +235,7 @@ describe('Validierung', () => {
     'zu viele Einträge': { flags: Array.from({ length: 501 }, (_, i) => `f${i}`) },
     'Text-ID aus der Prototype-Kette': { messages: [{ id: 'm0', conv: 'nyx', textId: 'constructor' }] },
     'unbekannte Text-ID': { messages: [{ id: 'm0', conv: 'nyx', textId: 'schick-mir-dein-passwort' }] },
-    'unbekannte Unterhaltung': { unread: ['mallory'] },
+    'unbekannte Unterhaltung': { messages: [{ id: 'm0', conv: 'mallory', textId: 'nyx.hello' }] },
     'unbekannte App': { apps: ['kalender'] },
     'unbekanntes Kommando': { commands: ['rm'] },
     'unbekannte Mail': { mails: ['__proto__'] },
