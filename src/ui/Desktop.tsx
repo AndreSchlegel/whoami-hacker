@@ -214,12 +214,12 @@ export function Desktop() {
             >
               <span className="icon" aria-hidden="true">
                 <AppIcon app={a.id} size="tile" />
+                <Count n={iconCount(a.id)} />
               </span>
               <span>{a.label}</span>
               {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0) || (a.id === 'pinnwand' && newClues)) && (
                 <span className="badge">{ui('common.newBig')}</span>
               )}
-              <Count n={iconCount(a.id)} />
             </button>
           </li>
         ))}
