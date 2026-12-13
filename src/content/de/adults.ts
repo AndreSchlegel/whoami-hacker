@@ -56,7 +56,7 @@ export const ADULTS: AdultsContent = {
     text: 'Nummer gegen Kummer 116 111 (für Kinder und Jugendliche) und 0800 111 0 550 (für Eltern), juuuport.de, jugendschutz.net.',
   },
   legal: {
-    title: 'Impressum und Datenschutzerklärung',
-    text: '[Platzhalter: Impressum (Anbieterkennzeichnung) und vollständige Datenschutzerklärung müssen vor der Veröffentlichung eingefügt werden. Dieser Abschnitt ist noch nicht rechtsverbindlich ausgefüllt.]',
+    title: 'Über dieses Projekt',
+    text: 'whoami: Hacker ist ein privates Hobbyprojekt ohne Gewinnabsicht. Es gibt keine Werbung, keine Käufe und keine Firma dahinter.',
   },
 };

@@ -62,7 +62,8 @@ describe('Startbildschirm', () => {
     expect(dialog).toHaveTextContent('Ab 10 Jahren');
     expect(dialog).toHaveTextContent('NEON und Nyx gibt es nur in diesem Spiel');
     expect(dialog).toHaveTextContent('Das Spiel selbst sendet keine Daten');
-    expect(dialog).toHaveTextContent('Platzhalter');
+    expect(dialog).toHaveTextContent('privates Hobbyprojekt');
+    expect(dialog).not.toHaveTextContent('Platzhalter');
   });
 
   it('nennt Altersempfehlung auf der Startseite', () => {

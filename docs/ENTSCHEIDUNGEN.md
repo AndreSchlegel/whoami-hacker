@@ -158,3 +158,6 @@ Ausgangspunkt ist der Selbsttest der Nutzerin bzw. des Nutzers. Es gibt vier Cha
 - N2: Fünf Farbgruppen.
 - N3: Ruhiger Schein von 2 px.
 - N4: Mittlerer Rahmen-Abstand, der mit dem Bildschirm wächst.
+
+**Veröffentlichung (2026-12-13):**
+- V1: Kein Impressum und keine Datenschutzerklärung. Das Spiel ist ein rein privates Hobbyprojekt ohne Gewinnabsicht. Die Seite „Für Eltern und Lehrkräfte“ sagt das im Abschnitt „Über dieses Projekt“; der Abschnitt „Datenschutz“ bleibt als Erklärung für Eltern.
