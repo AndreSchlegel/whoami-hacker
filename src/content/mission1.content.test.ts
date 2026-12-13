@@ -24,3 +24,19 @@ describe('Anmelde-Vorlage im Terminal', () => {
     expect(words(text)).toBeLessThanOrEqual(LOGIN_TEMPLATE_MAX_WORDS);
   });
 });
+
+describe('Review M3: Lernziel Passwort-Manager (Hauptpasswort, Zwei-Faktor, Teilen statt Schicken)', () => {
+  it('Einrichtungskarten und Handbuch nennen Hauptpasswort, Zwei-Faktor und das Teilen', async () => {
+    const { UI } = await import('./de/ui');
+    const { HANDBOOK } = await import('./de/handbook');
+    const cards = (Object.keys(UI) as (keyof typeof UI)[]).filter((k) => k.startsWith('pw.setup.')).map((k) => UI[k]).join(' ');
+    expect(cards).toMatch(/langes Hauptpasswort nur dafür/);
+    expect(cards).toMatch(/entsperrt ihn dein Laptop/);
+    expect(cards).toMatch(/Zwei-Faktor/);
+    expect(cards).toMatch(/nie per Mail oder Chat/);
+    const entry = HANDBOOK.find((h) => h.id === 'passwort-manager')!;
+    const real = (entry.realLife ?? []).join(' ');
+    expect(real).toMatch(/Hauptpasswort/);
+    expect(real).toMatch(/Zwei-Faktor/);
+  });
+});

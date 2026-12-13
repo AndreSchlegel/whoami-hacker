@@ -72,7 +72,7 @@ export const HANDBOOK: HandbookEntry[] = [
     deep:
       'Einen geteilten Zugang kannst du benutzen, aber nicht lesen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Passwörter zu raten oder auszuprobieren ist Eindringen ohne Erlaubnis und verboten (§ 202a StGB).',
     realLife: [
-      'Richte einen Passwort-Manager zusammen mit einer erwachsenen Person ein.',
+      'Richte einen Passwort-Manager zusammen mit einer erwachsenen Person ein: ein langes Hauptpasswort nur dafür, und schalte Zwei-Faktor ein.',
       'Schick Passwörter nie per Mail oder Chat.',
       'Will jemand am Telefon auf deinen Computer zugreifen? Leg auf und sag einer erwachsenen Person Bescheid.',
     ],

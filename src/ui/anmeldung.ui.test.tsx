@@ -48,7 +48,7 @@ describe('4.1/5.1 Passwort-Manager: Einrichtung ohne Eingabefeld', () => {
     expect(screen.getByRole('button', { name: 'Weiter' })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(region).toHaveTextContent('Schritt 2 von 3');
-    expect(screen.getByRole('heading', { name: 'Geteilt statt verschickt' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Zwei-Faktor ist an' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Zurück' }));
     expect(region).toHaveTextContent('Schritt 1 von 3');
     await user.click(screen.getByRole('button', { name: 'Weiter' }));
