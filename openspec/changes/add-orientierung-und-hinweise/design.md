@@ -1,0 +1,243 @@
+# Design: Orientierung und einheitliche Hinweise
+
+## Context
+
+Zur Motivation siehe `proposal.md`, Abschnitt „Why“. Der Stand auf `main` (Spielstand v9):
+
+- **Hervorhebung:** `Desktop.tsx` setzt `attn` auf das Ziel des Tipps (`TIP_TARGET`), sonst auf **jede** App in `state.newApps`. `Feedback.tsx` hängt `tip-target` und `attn` per DOM an das Ziel und verankert die Tipp-Karte daneben. `Phone.tsx` lässt neue Apps leuchten, solange keine Benachrichtigung steht. Im Chat leuchten neue Nachrichten über `useSeen`. Das ist eine Laufzeit-Marke, die nicht gespeichert wird.
+- **Ungelesen:** `state.unread` ist eine Menge von Unterhaltungen ohne Zahl. Am Chat-Symbol steht ein Badge „✉“, im Chat-Menü ein „neu“. Mails haben keinen Lesestand.
+- **Hilfe:** `HintPanel.tsx` liegt mit `position: fixed` unten rechts (`.hint-area`) als gefüllter, orangefarbener Knopf. Die Taskleiste hält rechts 9 rem frei. Knopf und Taskleiste haben unterschiedliche Höhen, und der Knopf ragt über die Leiste.
+- **Erfolgs-Effekt:** `glow3` (drei Pulse) gibt es nur für `crypto.hack`. `hack` und `net.hack` im Terminal nutzen noch `glow` mit `infinite`.
+- **Story:** 42 Beats in `story.ts`. Tipps gibt es nur bei `p2-phone`, `m1-desktop`, `m2-post`, `m3-post`, `m3-auftrag`, `m4-post`, `m4-auftrag` und `m4-postfach`.
+
+## Prüfung aller Beats: Wo zeigt nichts auf die nächste Handlung?
+
+Geprüft ist jeder Beat von `p2-phone` bis `m4-neon`, jeweils im normalen Durchlauf. Die Frage war: Wo findet die nächste Handlung statt, und was lenkt heute dorthin (Tipp, Leuchten, „Neu“, Chat-Nachricht)? Die Grenzen sind die gemeldeten Fälle, L4 bis L9 sind zusätzliche Funde.
+
+| # | Beat | Nächste Handlung | Heute | Lücke | Abhilfe in diesem Change |
+|---|---|---|---|---|---|
+| L1 | `m2-grenze` | Wahl im NEON-Chat | nur ✉ am Chat, Hilfe verweist auf den Auftrag | **ja** (gemeldet) | Tipp `tip.m2.grenze` → Chat, Hilfe nennt den Chat, Knopf „Chat öffnen“, Aufgabe |
+| L2 | `m3-grenze` | Wahl im NEON-Chat | wie L1 | **ja** | `tip.m3.grenze` → Chat, `hint.grenze.m3` nennt den Chat |
+| L3 | `m4-grenze` | Wahl im NEON-Chat | Okafors Frage kommt als **Mail**, die Wahl steht im **Chat**, die Hilfe zeigt auf den **Auftrag**: drei Orte | **ja** | `tip.m4.grenze` → Chat, Mail-Zahl „1“ informiert, Hilfe nennt Chat und Auftrag |
+| L4 | `m2-auftrag` → `m2-finden` | Raptor kennenlernen, dann Dateien | Kein Tipp auf den Chat (anders als M3/M4); Dateien leuchtet, die Anweisung steht im Chat | **ja** | `tip.m2.chat` → Chat (wie `tip.m3.chat`) |
+| L5 | `m2-bericht`, `m3-bericht`, `m4-bericht` | Formular in „Bericht“ | `unlockApp` ist idempotent, daher kein „Neu“ ab M2; nur eine Chat-Nachricht zeigt hin, danach markiert nichts den Bericht | **ja** | „Neu“ bei neuem Formular; Bericht wird Fokus-App des Beats und leuchtet nach der Vorrang-Regel |
+| L6 | `m2-prozess` (auch `m3-geraete`, `m4-pruefsumme`, `m4-postfach`, `m4-schluessel`) | Nyx verweist auf einen neuen Handbuch-Eintrag | Nur die kurze Meldung „Neu im Handbuch“, das Symbol bleibt unmarkiert | **ja** (klein) | „Neu“ am Handbuch-Symbol, ohne Leuchten |
+| L7 | `m3-profile` | Browser (Mikas Profil) | Browser und Chat sind beide neu und leuchten **beide**, die Anweisung steht im Chat | **ja** (zwei Ziele) | Vorrang-Regel: zuerst Chat (ungelesen), danach Browser (Fokus, neu) |
+| L8 | `m4-board`, `m8-workshop`, `m10-report`, `m12-whoami` | neue App (Pinnwand, Werkstatt, Bericht, Terminal) | Die neue App leuchtet, die Anweisung dazu steht ungelesen im Chat (nur ✉) | Reihenfolge unklar | Vorrang-Regel: erst Chat, dann die neue App |
+| L9 | jeder Beat nach dem Neuladen | wie vor dem Neuladen | Ein mit „OK“ weggeklickter Tipp ist weg, und alle ungeöffneten neuen Apps leuchten zugleich (Beobachtung des Orchestrators) | **ja** | Vorrang-Regel mit gespeichertem Lesestand: höchstens ein Ziel; Aufgabenanzeige |
+| – | `m2-grenze` nach „fragen“ | Kopie im Terminal lesen | Nyx nennt den Befehl im Chat | nein | Aufgabe wechselt zum Schritt „Kopie lesen“ |
+| – | `m4-schluessel` nach „Telefon“ | Backup entschlüsseln | Chat-Nachricht, Kryptolabor ist schon bekannt | nein | Aufgabe wechselt zum Schritt „entschlüsseln“ |
+| – | `p5-nyx` | Nyx prüfen und Fake blockieren (zwei Unterhaltungen) | Benachrichtigung zeigt jeweils eine | nein | Aufgabe nennt erst das Prüfen, dann die andere Nachricht |
+| – | Overlays (`p4`, `p7`, `p9`, `m7-*`, `m11`, `m13`, `m*-glow/-flare/-neon`) | Fenster lesen und schließen | modal mit Fokus | nein | gemeinsamer Aufgabentext |
+
+Die übrigen Beats sind ohne Befund: `p2-phone`, `p3-hidden`, `p8-kodex`, `m1-desktop`, `m2-post`, `m2-finden`, `m2-versteckt`, `m3-post`, `m3-auftrag`, `m3-orientieren`, `m3-geraete`, `m3-dns`, `m4-post`, `m4-auftrag`, `m4-notiz`, `m4-pruefsumme` und `m4-postfach`. Bei ihnen leitet ein Tipp oder eine Chat-Nachricht zusammen mit einer neuen App eindeutig weiter, sobald die Vorrang-Regel gilt.
+
+Nicht Teil dieses Changes ist Review M4, Kann 8: „Mail zeigen“ in H3 öffnet den falschen Reiter. Das bleibt ein eigener kleiner Fix.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Ein Kind findet an jeder Stelle von Prolog bis Mission 4 ohne Hilfe heraus, *wo* es weitergeht, und mit der Aufgabenanzeige auch *was* zu tun ist.
+- Ein einziges, festgelegtes Hinweissystem, das sich in Tests prüfen lässt.
+- Die Taskleiste wirkt einheitlich, und die Hilfe gehört sichtbar dazu.
+
+**Non-Goals:**
+- Keine Missionsliste oder Checkliste mit erledigten Schritten (Druck, Spoiler).
+- Kein Pfeil, der Klick für Klick führt. Tipps erklären weiterhin nur die Bedienung.
+- Keine neuen Story-Texte außer den Tipps an Chat-Wahlen und den geänderten Grenz-Hilfen.
+- Kein Umbau des Postfachs der Kiste. Es bekommt keine Zahl (D6).
+
+## Decisions
+
+### D1 Aufgabentext je Beat, in der Story verankert
+
+Beats bekommen zwei optionale Felder:
+
+- `task`: entweder ein Textschlüssel oder eine Liste `{ text, if }` mit derselben Bedingungsform wie bei Effekten. Es gilt der erste passende Eintrag.
+- `focus`: die App, in der die Aufgabe spielt, ebenfalls einfach oder als Liste mit `if`.
+
+Die Texte stehen in `texts.ts` unter `task.<beatId>[.<schritt>]` mit den Varianten `user`, `admin` und `root`. Dafür gilt die vorhandene Rückfallregel `root` → `admin`. Beats mit Overlay ohne eigenen Text nutzen `task.overlay`. Nach dem letzten Beat gilt `task.end`.
+
+- *Warum in der Story:* Aufgabe und Fokus gehören zum Beat wie Tipps und Rätsel. So prüft ein generischer Test „jeder Beat hat eine Aufgabe“, und neue Missionen vergessen sie nicht.
+- *Alternative:* eine eigene Tabelle `TASKS` nach Beat-ID. Verworfen, weil sie bei neuen Beats leicht vergessen wird.
+- *Alternative:* den Text aus dem Rätsel ableiten (`puzzle.id`). Verworfen, weil Grenzen, Overlays und Schritte nach einer Wahl kein eigenes Rätsel haben.
+
+Die Missionsnummer kommt aus `MISSIONS` (`missions.ts`): Es gilt die letzte Mission, deren `firstBeat` vor oder auf dem aktuellen Beat liegt. Der Titel kommt aus `mission.mN.title`, für den Prolog aus einem neuen Schlüssel.
+
+### D2 Stilunterschiede und Länge der Aufgabentexte
+
+- **user:** konkret und mit App-Name („… in der App „Dateien“ oder im Terminal“).
+- **admin:** mit App-Name, knapper.
+- **root:** nur das Ziel, ohne App-Name. Ausnahme sind Wahlen im Chat, dort steht der Chat immer dabei (Orientierung vor Anspruch).
+
+Alle Texte haben höchstens 70 Zeichen, im Stil root höchstens 50.
+
+Das Lesebudget bleibt unberührt. Aufgabentexte zählen nicht zu den 900 Wörtern, weil sie (a) keine neue Information bringen, sondern nur zusammenfassen, was Mail oder Chat gerade gesagt haben, (b) zugeklappt nur gekürzt in der Taskleiste stehen und (c) freiwillig sind, also nicht gelesen werden müssen, um weiterzukommen. Die harte Zeichengrenze verhindert, dass auf diesem Weg doch neuer Lesestoff entsteht. Ein Test misst sie.
+
+**Entwurf der Texte im Stil admin.** Beim Umsetzen prüft das Lektorat die Texte und ergänzt `user` und `root`:
+
+| Beat | Text (admin) | Fokus |
+|---|---|---|
+| `p2-phone` | Öffne die neue Nachricht oben auf dem Handy. | messages |
+| `p3-hidden` | Löse das Rätsel auf der NEON-Seite. | phoneBrowser |
+| `p4-name` | Such dir einen Hackernamen aus. | – |
+| `p5-nyx` | Prüf in der NEON-App, ob Nyx echt ist. · *danach:* Schau dir die andere neue Nachricht an. | neon / messages |
+| `p8-kodex` | Lies den Kodex von NEON in der NEON-App. | neon |
+| `m1-desktop` | Öffne deine Mail und lies den Auftrag. | mail |
+| `m3-profile` | Sammle im Browser Hinweise aus Mikas Profil. | browser |
+| `m4-board` | Finde Mikas Passwort mit Hinweisen von der Pinnwand. | pinnwand |
+| `m8-workshop` | Bau in der Werkstatt ein starkes Passwort. | werkstatt |
+| `m10-report` | Schreib deinen Bericht in der App „Bericht“. | bericht |
+| `m11-check` | Beantworte die Fragen im Check. | – |
+| `m12-whoami` | Tipp deinen ersten Befehl im Terminal. | terminal |
+| `m2-post`, `m3-post`, `m4-post` | Lies die neue Mail und entscheide über den Auftrag. | mail |
+| `m2-auftrag` | Lies im NEON-Chat, wer heute dabei ist. | chat |
+| `m2-finden` | Finde Frau Demirs Notizen in „Dateien“ oder im Terminal. | dateien |
+| `m2-versteckt` | Such auf dem ag-pc nach dem, was man nicht gleich sieht. | terminal |
+| `m2-grenze` | Antworte im NEON-Chat: Was passiert mit Lenas Ordner? · *nach „fragen“:* Lies die Datei, die Lena freigegeben hat. | chat / terminal |
+| `m2-prozess` | Halte im Terminal das Programm an, das den Laptop bremst. | terminal |
+| `m2-bericht`, `m3-bericht`, `m4-bericht` | Schreib den Bericht in der App „Bericht“. | bericht |
+| `m3-auftrag` | Lies im NEON-Chat, wer dir heute hilft. | chat |
+| `m3-orientieren` | Finde im Terminal heraus, wie der kiste-pc ins Netz kommt. | terminal |
+| `m3-geraete` | Finde das auffällige Gerät und markiere es in der Karte. | netzkarte |
+| `m3-grenze` | Antworte im NEON-Chat: Was passiert mit den Gäste-Geräten? | chat |
+| `m3-dns` | Finde heraus, warum keine Webseite lädt, und behebe es. | terminal |
+| `m4-auftrag` | Lies im NEON-Chat, wen Nyx dir vorstellt. | chat |
+| `m4-notiz` | Entschlüssle die Notiz der Technik-AG im Kryptolabor. | kryptolabor |
+| `m4-pruefsumme` | Prüf im Kryptolabor, welches Backup echt ist. | kryptolabor |
+| `m4-postfach` | Finde im Postfach der Kiste die Phishing-Mails. | mail |
+| `m4-grenze` | Antworte im NEON-Chat auf Herrn Okafors Frage. | chat |
+| `m4-schluessel` | Entscheide im NEON-Chat, wie der Schlüssel kommt. · *nach „Telefon“:* Entschlüssle das echte Backup. | chat / kryptolabor |
+| Overlay-Beats | Lies das Fenster und schließ es, wenn du fertig bist. | – |
+| Ende | Geschichte bis hierhin geschafft. Neu spielen: „Mission wählen“. | – |
+
+Keiner der Texte nennt ein Passwort, einen Pfad, eine Verschiebung, ein Gerät oder den Ausgang einer Wahl (Spec „Was statt wie“). „Das Programm, das den Laptop bremst“ und „das auffällige Gerät“ übernehmen nur, was Nyx bzw. Pixel schon gesagt haben.
+
+### D3 Ort und Form: Eintrag in der Taskleiste, aufklappbar (Empfehlung F1)
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│ nova@neon · [Rang: Glow] │ [◎ M2 · Finde Frau Demirs Notizen in „Dat… ▴] │ [Terminal] [Dateien] │ [💡 Hilfe] │
+└────────────────────────────────────────────────────────────────────────────────────┘
+                              ┌─────────────────────────────────────┐
+             aufgeklappt  →   │ Mission 2: Unter der Oberfläche      │
+                              │ Finde Frau Demirs Notizen in         │
+                              │ „Dateien“ oder im Terminal.          │
+                              └─────────────────────────────────────┘
+```
+
+Der Eintrag ist ein Knopf mit `aria-expanded`. Das Feld öffnet sich nach oben, wie das Hilfe-Panel. Escape und ein Klick außerhalb schließen es. Im Prolog liegt dieselbe Komponente in einer Leiste unter dem Smartphone (`.phone-bar`), zusammen mit der Hilfe. So sieht die Hilfe auf beiden Geräten gleich aus.
+
+- *Alternativen:* siehe `docs/reviews/2026-12-13-plan-orientierung-fragen.md`, F1.
+
+### D4 Vorrang-Regel: höchstens ein leuchtendes Symbol (Empfehlung F2)
+
+Eine reine Funktion `glowTarget(state, openApps)` im Logik-Bereich liefert das eine Ziel oder `null`:
+
+1. Aktiver Tipp mit App-Ziel (`TIP_TARGET`). Am Smartphone geht die Benachrichtigung vor, wie bisher.
+2. NEON-Chat bzw. die Nachrichten-App des Smartphones mit Ungelesenem, danach Mail mit Ungelesenem.
+3. `focus` des aktuellen Beats, wenn diese App in `newApps` steht.
+4. Sonst keines.
+
+Desktop und Smartphone setzen `attn` nur noch auf dieses Ziel. Das Leuchten innerhalb von Apps bleibt wie bisher: neue Nachrichten in der Unterhaltung, neue Handbuch-Einträge in der Liste, Benachrichtigung am Smartphone. Diese Reize stehen in einem geöffneten Fenster und konkurrieren nicht mit den Symbolen. Chat geht vor Mail, weil die Story fast immer über Nyx im Chat weitergeht. Ab M4 kommen Mails dazu, aber dort, wo beides zugleich ungelesen ist (`m4-grenze`), zeigt ohnehin ein Tipp auf den Chat.
+
+- *Warum Stufe 2 vor 3:* In L7 und L8 steht die Anweisung zur neuen App im Chat. Erst lesen, dann handeln.
+- *Alternativen:* F2 in der Fragen-Datei.
+
+### D5 Bedeutung der Reize (Tabelle für Spec und Tests)
+
+| Reiz | Bedeutung | Wo | Endet |
+|---|---|---|---|
+| Glow-Rahmen (`attn`) | Hier geht es weiter | ein App-Symbol nach D4; Benachrichtigung; neue Nachrichten, Handbuch-Einträge in der Liste | Ziel wechselt bzw. angesehen |
+| Tipp-Karte (`tip`, `tip-target`) | So bedienst du das (ein Ziel) | neben dem Ziel verankert | Ziel geöffnet, nach vorn geholt, gelesen (Chat) oder „OK“ |
+| „Neu“ (Text-Badge) | noch nie geöffnet | App-Symbol, Handbuch-Symbol, Bericht bei neuem Formular, Unterhaltung im Chat-Menü | erstes Öffnen |
+| Zahl (`count`) | so viele ungelesene Nachrichten | Chat, Mail, Nachrichten und NEON am Smartphone | Lesen |
+| Erfolgs-Effekt (`glow3`) | Hack gelungen | Hack-Meldung in Terminal und Kryptolabor | nach drei Pulsen |
+
+Das „✉“ entfällt. Das „neu“ im Chat-Menü an einer Unterhaltung wird zur Zahl, damit dieselbe Information nicht in zwei Formen auftaucht.
+
+Die Zahl ist eine ruhige Pille: Fläche `--c-panel2`, Rahmen `--c-cyan`, Text `--c-text`, ohne Animation und mit Kontrast von mindestens 4,5:1 (Test in `theme.test.ts`). Rot oder die Warnfarbe kommen bewusst nicht vor, denn die Zahl soll informieren und nicht drängen. Ab 10 steht „9+“, was in der Story praktisch nie vorkommt.
+
+### D6 Lesestand: gespeichert, mit Spielstand v10
+
+`unread: ConvId[]` wird durch `readUpTo: Partial<Record<ConvId, number>>` ersetzt, also die Zahl gelesener Nachrichten je Unterhaltung. Neu dazu kommt `readMails: string[]`. Ungelesen und Zahl werden daraus abgeleitet (`unreadCount(state, conv)`, `unreadConvs(state)`). So gibt es nur eine Quelle, und „ungelesen“ und Zahl können nicht auseinanderlaufen.
+
+- `readConv` setzt `readUpTo[conv]` auf die Zahl der Nachrichten. Das geschieht wie bisher beim Öffnen und bei jeder neuen Nachricht im offenen Chat.
+- Neue Aktion `readMail`, sobald eine Mail im eigenen Postfach angezeigt wird. Beim Öffnen der App ist das die neueste.
+- Das **Postfach der Kiste zählt nicht.** Es ist Arbeitsmaterial des Auftrags und keine Post an die Spieler:in. Eine „6“ am Symbol würde drängen. Es ist schon durch Tipp und Aufgabe erschlossen.
+- Blockierte Unterhaltungen (Fake) zählen nicht.
+- *Alternative:* die Zahl aus der Laufzeit-Marke `useSeen` ableiten. Verworfen, weil nach dem Neuladen alles als gelesen gälte und die Zahl verschwände (Spec „Hervorhebung nach dem Neuladen“).
+- *Alternative:* `unread` behalten und `readUpTo` daneben führen. Verworfen, weil das zwei Quellen für denselben Zustand wären.
+
+**Migration v9 → v10:**
+- `readUpTo[c]` = Zahl der Nachrichten, außer `c` steht in `unread`; dann ist es diese Zahl − 1 (genau eine ungelesen). Die alte Menge kennt keine Zahl, und „1“ ist die ehrliche Untergrenze.
+- `readMails` = alle Mails mit gesetztem Flag `mail.action:<id>` sowie alle außer der zuletzt angekommenen.
+- Neue Fixture `saveV9.ts`, Kette v1 → v10 im bestehenden Test.
+
+Der Export-Code enthält beides. Das sind nur Zahlen und IDs, die Größe wächst kaum.
+
+### D7 Tipps an Chat-Wahlen und ihr Ende
+
+Neue Tipps `tip.m2.chat` (Beat `m2-auftrag`), `tip.m2.grenze`, `tip.m3.grenze` und `tip.m4.grenze`, alle in `TIP_TARGET` → `chat`. Text sinngemäß: „Im Chat wartet eine Frage auf dich. Öffne „NEON-Chat“.“ Ein Tipp endet:
+
+- beim Öffnen des Ziels (wie bisher),
+- beim Nach-vorn-Holen über die Taskleiste (`activate`) – neu,
+- wenn der Chat die Unterhaltung mit der wartenden Nachricht anzeigt, auch wenn das Fenster schon offen war. Die Chat-App löst dann `dismissTip` aus, sofern `TIP_TARGET[tip] === 'chat'`.
+
+Damit „ein Ziel pro Tipp“ getestet wird, prüft ein generischer Test für alle Tipps in `story.ts`, dass jeder Desktop-Tipp genau ein Ziel in `TIP_TARGET` hat. Er löst den M4-spezifischen Test ab.
+
+### D8 Grenz-Hilfen nennen den Chat
+
+`hint.grenze`, `hint.grenze.m3` und `hint.grenze.m4` bekommen den Satz „Die Frage wartet im NEON-Chat.“. Das Panel zeigt für `NO_HINT_PUZZLES` die Knöpfe „Chat öffnen“ (`requestOpenApp('chat')`) und „Auftrag öffnen“. Text-Entwurf für M2: „Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was ist erlaubt?“
+
+### D9 Hilfe-Knopf als Element der Taskleiste
+
+Die Taskleiste bekommt einen Platz rechts (`.taskbar-help`). Dorthin rendert `HintPanel` den Knopf per Portal. Panel und Angebote bleiben in `.hint-area`, die jetzt absolut über dem rechten Ende der Taskleiste sitzt. Am Smartphone ist der Platz in `.phone-bar`. Gibt es keinen Platz (Startbildschirm, Tests ohne Desktop), bleibt es beim bisherigen festen Platz.
+
+Gemeinsame Klasse `.taskbar-item` für Rang-Anzeige, Aufgabeneintrag, Fensterknöpfe und Hilfe: `min-height: 2rem`, `padding: 0 0.6rem`, Rahmen 1 px `--c-border`, `border-radius: var(--radius)`, Schrift 0.9 rem. Die Hilfe hebt sich nur durch Rahmen- und Textfarbe `--c-warn` und das 💡 ab, ohne gefüllte Fläche. Das `padding-right: 9rem` der Taskleiste entfällt.
+
+- *Warum Portal statt Umzug:* `HintPanel` behält seinen Zustand und seine Logik (Angebote, Escape, Fokus-Rückgabe). Desktop und Smartphone stellen nur den Platz.
+- *Warum nicht gefüllt orange:* Der Wunsch lautet „gleiche Form und gleicher Stil“. Die Warnfarbe am Rahmen hält den Knopf trotzdem auffindbar, und die Angebote von Nyx sitzen als Sprechblase direkt darüber.
+
+Ist kein Rätsel aktiv, ist der Knopf ausgeblendet. Der Platz rechts bleibt leer, damit die übrigen Einträge nicht springen.
+
+### D10 Platz bei 1024 × 768 und „Sehr groß“
+
+Die Taskleiste wird `flex-wrap: nowrap`. Der Aufgabeneintrag bekommt `flex: 1 1 auto; min-width: 4.5rem` und für den Text `text-overflow: ellipsis`. Alle anderen Einträge sind `flex: none`. Die Fensterknöpfe stehen in einem eigenen Bereich, der bei sehr vielen Fenstern horizontal scrollt. Der zugängliche Name des Aufgabeneintrags enthält immer den vollständigen Text.
+
+### D11 Erfolgs-Effekt vereinheitlicht
+
+`hack` und `net.hack` im Terminal bekommen ebenfalls `glow3`. Die Klasse `glow` mit `infinite` fällt weg, sofern sie sonst nirgends gebraucht wird. Der Test prüft, dass `styles.css` kein `infinite` an Hervorhebungs- oder Erfolgsklassen hat. Ausnahmen sind `.typing`, `.glitch` des Startbildschirms und die Hintergründe, die in eigenen Specs geregelt sind.
+
+### D12 Ansagen
+
+Die Aufgabe wechselt mit einer Ansage „Neue Aufgabe: …“ in der bestehenden Live-Region (`Announcer`), aber nicht beim ersten Rendern und nicht nach dem Laden. Während ein Overlay offen ist, wartet die Ansage. Die Zahlen werden nicht angesagt, sie stehen im Namen des Symbols. Neue Nachrichten meldet schon die bisherige Ansage, sonst gäbe es eine doppelte Meldung.
+
+## Risks / Trade-offs
+
+- [Tests prüfen bisher „jede neue App leuchtet“ und „✉“] → Diese Tests werden bewusst auf die Vorrang-Regel umgestellt (Tasks 3.x). Ein generischer Test prüft für jeden Beat „höchstens ein `attn` unter `.desktop-icons`“.
+- [Aufgabentexte könnten spoilern] → Zeichengrenze, eine Spoiler-Liste im Test (verbotene Wörter je Beat, z. B. Passwort, Pfade, `kamera`, Verschiebung, Schlüssel) und Lektorat-Durchsicht.
+- [Die Migration rät die Zahl (1)] → Die Zahl ist höchstens zu niedrig, nie zu hoch, und nach dem ersten Öffnen stimmt sie.
+- [Die Taskleiste wird bei „Sehr groß“ eng] → D10, Test bei 1024 × 768 im Notebook-Rahmen und ein Browser-Check vor dem Merge.
+- [Ein Tipp an der Grenze nimmt Spannung] → Der Tipp nennt nur den Ort („im Chat wartet eine Frage“), nicht den Inhalt der Wahl.
+- [Kein Leuchten, wenn Fokus-App schon offen ist] → Gewollt: Das offene Fenster ist der Ort, und die Aufgabenanzeige sagt, was zu tun ist.
+- [Portal-Platz fehlt bei schnellem Szenenwechsel] → Rückfall auf die feste Position (D9). Ein Test für den Szenenwechsel Smartphone → Desktop.
+
+## Migration Plan
+
+1. Engine: Lesestand, v10, Migration, Fixture, zuerst die Tests.
+2. Vorrang-Regel und Zähler.
+3. Aufgabenanzeige und Inhalte.
+4. Tipps an Chat-Wahlen, Grenz-Hilfen.
+5. Taskleiste und Hilfe-Knopf, CSS.
+6. Browser-Check (Prolog, M2-Grenze, M4-Grenze, 1024 × 768 „Sehr groß“, Neuladen).
+
+Zurückrollen: Ein v10-Stand lässt sich in einer älteren Version nicht laden. Das gilt wie bei jeder Erhöhung der Spielstand-Version, und es gibt bislang keine veröffentlichte Version.
+
+## Open Questions
+
+Die drei Fragen an die Projektverantwortlichen stehen in `docs/reviews/2026-12-13-plan-orientierung-fragen.md`. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort ändert sich Folgendes:
+
+- **F1 (Ort der Aufgabenanzeige):** (B) ersetzt die Specs „Aufgabe in der Taskleiste“, „Platz in der Taskleiste“ und die Tasks 5.x durch eine Karte oben rechts. (C) streicht die Anzeige in der Taskleiste, und nur „Aufgabe im Hilfe-Panel“ bleibt.
+- **F2 (Leuchten ohne Tipp):** (B) streicht Stufe 3 und ändert die Spec „Höchstens ein leuchtendes App-Symbol“. (C) streicht die Stufen 2 und 3.
+- **F3 (Stil root):** (B) gibt root die admin-Texte, und die 50-Zeichen-Grenze entfällt. (C) zeigt in root nur die Missionsnummer, und das Feld klappt erst auf Klick auf.

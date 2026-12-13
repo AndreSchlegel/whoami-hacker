@@ -1,0 +1,66 @@
+# Tasks
+
+Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`src/ui/*`, `styles.css`). Die Gruppen 1 bis 3 bauen aufeinander auf. Gruppe 4 und die Inhalte aus 5 sind danach parallel möglich, Gruppe 6 kommt zuletzt, weil sie `styles.css` und die Taskleiste mit 5 teilt.
+
+## 1. Lesestand und Spielstand v10 (design.md D6)
+
+- [ ] 1.1 Fixture `src/engine/fixtures/saveV9.ts` aus einem v9-Stand mitten in Mission 2 anlegen: NEON-Chat ungelesen, eine Mail mit ausgeführter Aktion, eine ohne. Prüfen: Die Datei lädt im bestehenden Persistenz-Test mit v9 ohne Fehler.
+- [ ] 1.2 In `types.ts` `unread` durch `readUpTo: Partial<Record<ConvId, number>>` ersetzen, `readMails: string[]` ergänzen und `SAVE_VERSION` auf 10 setzen. Dazu Selektoren `unreadCount(state, conv)` und `unreadConvs(state)`, die blockierte Unterhaltungen auslassen, sowie `unreadMailCount(state)` nur für das eigene Postfach. Prüfen: `tsc` grün, Unit-Tests der Selektoren (0, 1, mehrere, blockiert).
+- [ ] 1.3 Im Reducer: `message` verändert den Lesestand nicht, `readConv` setzt `readUpTo[conv]` auf die Zahl der Nachrichten, neue Aktion `readMail`. Prüfen: Engine-Tests „zwei Nachrichten → 2, readConv → 0“ und „readMail → Mail zählt nicht mehr“.
+- [ ] 1.4 Migration v9 → v10 in `persistence.ts` nach D6, `normalize` für die neuen Felder (unbekannte Konversationen und Mail-IDs verwerfen, Zahlen begrenzen). Prüfen: Tests „saveV9 → Chat zeigt 1, Mail-Zählung nach D6, sonst unverändert“, Kette v1 → v10 grün, Export/Import enthält den Lesestand (Spec save-system).
+- [ ] 1.5 Alle Lesestellen von `state.unread` umstellen (`Phone.tsx`, `Chat.tsx`, `Desktop.tsx`, Tests). Prüfen: `grep -rn "\.unread\b" src` findet nur noch die Migration, und `npm test` ist grün.
+
+## 2. Zahl ungelesener Nachrichten (Spec attention-highlight „Zahl …“)
+
+- [ ] 2.1 `Mail.tsx` (eigenes Postfach) löst `readMail` aus, sobald eine Mail angezeigt wird, auch die beim Öffnen vorgewählte neueste. Das Postfach der Kiste zählt nicht. Prüfen: UI-Test „Mail öffnen → Zahl verschwindet“, „Kiste-Postfach erzeugt keine Zahl“.
+- [ ] 2.2 Komponente für die Zahl (`count`) mit Anzeige ab 10 als „9+“, ohne „0“. Sie kommt an die Symbole NEON-Chat und Mail sowie am Smartphone an Nachrichten und NEON. Das „✉“-Badge entfällt, ebenso im Chat-Menü das „neu“ je Unterhaltung, das durch die Zahl ersetzt wird. Prüfen: UI-Tests für 0, 2 und 12 an Chat, Mail und Smartphone.
+- [ ] 2.3 Zugängliche Namen mit Zahl in Worten über `ui.ts` (`desktop.unread.one` / `.many`, analog für Mails). Prüfen: Test „NEON-Chat, 3 ungelesene Nachrichten“ und „Mail, 1 ungelesene Mail“.
+- [ ] 2.4 CSS `.count` nach D5 (ohne Rot, ohne Warnfarbe, ohne Animation). Prüfen: `theme.test.ts` misst Kontrast ≥ 4,5:1 und findet keine `animation` an `.count`.
+
+## 3. Vorrang-Regel und einheitliche Reize (design.md D4, D5, D11)
+
+- [ ] 3.1 Beat-Feld `focus` in `types.ts` (App oder Liste mit `if`) und Auswertung über die vorhandene Bedingungslogik. Prüfen: Unit-Test „erster passender Eintrag gilt“.
+- [ ] 3.2 `focus` für alle Beats in `story.ts` nach der Tabelle in design.md D2 eintragen. Prüfen: Test „jeder Beat mit Rätsel hat `focus`, und die App ist zu diesem Zeitpunkt freigeschaltet“.
+- [ ] 3.3 Reine Funktion `glowTarget` (Tipp → Ungelesenes Chat vor Mail → Fokus-App, falls neu → keines) mit Variante für das Smartphone (Benachrichtigung vor allem). Prüfen: Unit-Tests für jede Stufe und für L7/L8 aus design.md.
+- [ ] 3.4 `Desktop.tsx` und `Phone.tsx` setzen `attn` an Symbolen nur noch über `glowTarget`. Die Markierung „Neu“ bleibt für alle neuen Apps. Prüfen: generischer Test, der jeden Beat von `p2-phone` bis `m4-neon` per Story-Treiber durchläuft und je Zustand höchstens ein `attn` unter `.desktop-icons` bzw. am Smartphone findet.
+- [ ] 3.5 Bestehende Tests anpassen, die „jede neue App leuchtet“ oder „✉“ erwarten (u. a. `ui.test.tsx`, `mission2/3/4.ui.test.tsx`, `notebook.test.tsx`). Prüfen: `npm test` grün, und jede Anpassung verweist im Testnamen auf die Vorrang-Regel.
+- [ ] 3.6 Neuladen: Test „Stand mit Tipp weggeklickt, drei neuen Apps und ungelesenem Chat → nur Chat leuchtet, Zahl stimmt“ (Spec „Hervorhebung nach dem Neuladen“). Prüfen: Test grün.
+- [ ] 3.7 Reducer: Ein `report`-Effekt fügt `bericht` wieder zu `newApps` hinzu, und neue Handbuch-Einträge markieren das Handbuch-Symbol mit „Neu“, ohne Leuchten (`Desktop.tsx`, Name mit „neue Einträge“). Prüfen: Tests „Bericht in M2 trägt Neu“, „Handbuch-Symbol Neu nach Prozesse, kein attn“.
+- [ ] 3.8 Terminal: `hack` und `net.hack` auf `glow3`, Klasse `glow` mit `infinite` entfernen, falls ungenutzt. Prüfen: CSS-Test „kein `infinite` an `.attn`, `.tip-target`, `.glow3`, `.count`, Hack-Meldungen“ und den Test aus `mission4.ui.test.tsx` erweitern.
+
+## 4. Tipps an Chat-Wahlen und Grenz-Hilfen (design.md D7, D8)
+
+- [ ] 4.1 Texte `tip.m2.chat`, `tip.m2.grenze`, `tip.m3.grenze` und `tip.m4.grenze` in `texts.ts` schreiben (ein Satz, nennt nur den Ort) und als `tip`-Effekt in `m2-auftrag`, `m2-grenze`, `m3-grenze` und `m4-grenze` eintragen. Alle kommen in `TIP_TARGET` → `chat`. Prüfen: Story-Test „an jeder Grenze ist ein Tipp mit Ziel Chat aktiv“.
+- [ ] 4.2 Ende des Tipps auch beim Nach-vorn-Holen über die Taskleiste und wenn die Chat-App die Unterhaltung mit der wartenden Nachricht zeigt. Prüfen: UI-Tests „Chat schon offen, nach vorn holen → Tipp weg“ und „Chat offen, Grenze beginnt → Tipp endet nach Anzeige“.
+- [ ] 4.3 Generischen Test „jeder Desktop-Tipp in `story.ts` hat genau ein Ziel in `TIP_TARGET` oder `TIP_TARGETS`“ schreiben. Er ersetzt den M4-spezifischen. Prüfen: Test grün und schlägt fehl, wenn man ein Ziel entfernt.
+- [ ] 4.4 `hint.grenze`, `hint.grenze.m3` und `hint.grenze.m4` nach D8 umformulieren (M4 wörtlich wie in der Spec). `HintPanel` zeigt bei `NO_HINT_PUZZLES` „Chat öffnen“ und „Auftrag öffnen“. Prüfen: UI-Test je Grenze: Text nennt „NEON-Chat“, „Chat öffnen“ öffnet bzw. holt den Chat nach vorn, keine Hinweisstufe.
+- [ ] 4.5 Lesebudget-Tests der Missionen 2 bis 4 laufen unverändert grün, da Tipps und Hilfen nicht zum Pflicht-Lesetext zählen. Prüfen: `npm test -- content`.
+
+## 5. Aufgabenanzeige (Spec task-display, design.md D1–D3, D10, D12)
+
+- [ ] 5.1 Beat-Feld `task` (Schlüssel oder Liste mit `if`) in `types.ts`, Funktion `currentTask(state)` mit `task.overlay` für Overlay-Beats und `task.end` nach dem letzten Beat, sowie `currentMission(state)` über `MISSIONS`. Prüfen: Unit-Tests für Schritt-Wechsel (`m2-grenze` nach „fragen“, `m4-schluessel` nach „Telefon“), Overlay und Ende.
+- [ ] 5.2 Aufgabentexte `task.*` in `texts.ts` für alle Beats in user, admin und root nach design.md D2. Dazu `task.overlay`, `task.end` und der Prolog-Titel in `ui.ts`. Danach die Durchsicht durch das Lektorat (Gendern, Lesbarkeit für 10-Jährige). Prüfen: Inhaltstest „jeder Beat liefert in jedem Stil einen nicht leeren Text“.
+- [ ] 5.3 Inhaltstests für Länge und Spoiler: höchstens 70 Zeichen, root höchstens 50, keine Wörter aus einer Spoiler-Liste je Mission (Passwortteile, Pfade, Shift-Wert, Schlüssel, Gerätenamen, Ausgang von Wahlen). `task.end` ohne „bald“ und „demnächst“. Prüfen: Tests grün und rot bei einem eingebauten Spoiler.
+- [ ] 5.4 Komponente `TaskButton` mit Kurzform der Mission, gekürztem Text, `aria-expanded`, aufklappendem Feld (Missionstitel und vollständiger Text), Escape und Klick außerhalb zum Schließen und Fokus-Rückgabe. Ohne Animation beim Wechsel. Prüfen: UI-Tests per Tastatur, zugänglicher Name enthält den vollständigen Text.
+- [ ] 5.5 Ansage „Neue Aufgabe: …“ über den `Announcer`, nicht beim ersten Rendern und nicht nach dem Laden, verzögert bis ein Overlay geschlossen ist. Prüfen: UI-Test mit Beat-Wechsel und mit Overlay.
+- [ ] 5.6 Im Prolog die Leiste `.phone-bar` unter dem Smartphone mit `TaskButton` und dem Platz für die Hilfe, außerhalb von `.phone`. Prüfen: UI-Test „Prolog beginnt → Leiste zeigt ‚Prolog‘ und die Aufgabe zur Nachricht“.
+- [ ] 5.7 Während eines Overlays ist die Anzeige nicht bedienbar (`inert` bzw. hinter dem Modal). Prüfen: Test „Abschluss-Overlay offen → Tab erreicht den Eintrag nicht“; nach dem Schließen des M4-Abschlusses zeigt die Anzeige `task.end`.
+
+## 6. Taskleiste und Hilfe-Knopf (Spec fake-desktop „Aufbau der Taskleiste“, hint-system; design.md D9, D10)
+
+- [ ] 6.1 Taskleiste in `Desktop.tsx` neu ordnen: Name mit Rang, `TaskButton`, Fensterknöpfe (eigener, bei Bedarf horizontal scrollender Bereich), Platz `.taskbar-help`. Prüfen: UI-Test auf die Reihenfolge der Einträge.
+- [ ] 6.2 `HintPanel` rendert den Knopf per Portal in `.taskbar-help` bzw. `.phone-bar`, mit Rückfall auf die feste Position ohne Platz. Panel und Angebote öffnen sich über dem Knopf. Escape und die Fokus-Rückgabe bleiben. Prüfen: bestehende Hilfe-Tests grün, neuer Test „Knopf liegt in der Taskleiste“ und „Szenenwechsel Smartphone → Desktop behält die Hilfe“.
+- [ ] 6.3 Das Hilfe-Panel nennt oben die aktuelle Aufgabe, auch an den Grenzen. Prüfen: UI-Test „Port-Rätsel → Aufgabe steht über den Hinweisstufen“.
+- [ ] 6.4 CSS: gemeinsame Klasse `.taskbar-item` (Höhe, Rahmen, Rundung, Schrift) für Rang, Aufgabe, Fenster und Hilfe; Hilfe mit Rahmen und Text in `--c-warn`, ohne gefüllte Fläche. `padding-right: 9rem` entfernen, Taskleiste `nowrap`, Aufgabentext mit Ellipse. Prüfen: `theme.test.ts` prüft gleiche `min-height` und Rundung der vier Klassen; Kontrast von `--c-warn` auf `--c-panel` ≥ 4,5:1.
+- [ ] 6.5 Platz-Test bei 1024 × 768, „Sehr groß“, Notebook-Rahmen und drei offenen Fenstern: Taskleiste einzeilig, Hilfe innerhalb der Leiste, alle Einträge außer dem Aufgabentext ungekürzt. Prüfen: Test in `notebook.test.tsx` (Layout-Maße über gemockte Rechtecke) und Browser-Check in 7.2.
+
+## 7. Integration und Abnahme
+
+- [ ] 7.1 `npm test` und `npm run build` grün, `openspec validate add-orientierung-und-hinweise --strict` ohne Befund.
+- [ ] 7.2 Browser-Check in den Stilen user und admin, nur mit Tastatur: Prolog-Start, M2 bis zur Grenze (Tipp, Chat-Zahl, Hilfe mit „Chat öffnen“), M3-Grenze, M4-Grenze (Mail-Zahl 1 und Tipp auf den Chat), Neuladen mitten in M2 (ein leuchtendes Symbol, gleiche Zahlen), 1024 × 768 „Sehr groß“, Effekte aus und „Bewegung reduzieren“. Notiz in `docs/playtest.md`, Screenshots der Taskleiste in den Review-Bericht.
+- [ ] 7.3 Code-Review und Lektorat-Review auf dem Diff, die Befunde nach Muss/Soll/Kann behoben. Prüfen: Bericht `docs/reviews/<datum>-review-orientierung.md` liegt vor.
+
+## Workflow follow-up
+
+- Nach dem Merge den Change archivieren (`openspec archive add-orientierung-und-hinweise`) und `docs/ARBEITSWEISE.md` (Zwischenstand, Spielstand v10) aktualisieren.
+- Der Kinder-Playtest prüft zusätzlich, ob die Aufgabenanzeige ohne Erklärung gefunden wird.
