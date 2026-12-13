@@ -6,7 +6,7 @@ import { caesarShift, frequencies, practiceChecksum, visibleInbox } from '../log
 import { findNode } from '../logic/fs';
 import { BEATS } from './de/story';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
-import { MAILS } from './de/mails';
+import { MAILS, SENT_MAIL } from './de/mails';
 import { HANDBOOK } from './de/handbook';
 import { REPORTS } from './de/reports';
 import { RANK_INFO } from './de/ranks';
@@ -58,13 +58,28 @@ function mandatoryM4(): { part: string; text: string }[] {
   const outputs = end.terminal.lines.filter((l) => l.kind !== 'in' && l.key !== 'welcome' && l.key !== 'connected').map(renderTermLine);
   const reportLabels = r.sections.flatMap((s) => [s.legend, ...s.options.filter((o) => !o.flag || end.flags.includes(o.flag)).map((o) => o.label)]);
   return [
+    // Alle Tipps auf dem Pflichtweg zählen, nach derselben Regel wie der Mail-Tipp (Review S4).
+    { part: 'Tipps', text: [say(TEXTS['tip.m4.chat']), say(TEXTS['tip.m4.postfach']), say(TEXTS['tip.m4.grenze'])].join(' ') },
     { part: 'Mail', text: [say(TEXTS['tip.m4.mail']), mail.subject, say(mail.body), mail.permission ?? '', mail.action?.label ?? ''].join(' ') },
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },
     { part: 'Handbuch Phishing', text: [phishing.title, phishing.core, phishing.short].join(' ') },
     { part: 'Postfach', text: visibleInbox('admin').map((m) => `${m.subject} ${m.body}`).join(' ') },
     { part: 'Mail Okafor', text: [frage.subject, say(frage.body)].join(' ') },
-    { part: 'Bericht', text: [say(TEXTS[r.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[r.done]), say(TEXTS[r.reply!]), say(TEXTS['bericht.send'])].join(' ') },
+    // Bericht in der Mail-App (design.md D17): Kopf mit Betreff, Formular, Bestätigung, Antwort-Mail mit Betreff.
+    {
+      part: 'Bericht',
+      text: [
+        say(TEXTS[r.recipient!]),
+        UI['mail.compose.subject'],
+        SENT_MAIL.subject.botschaften,
+        ...reportLabels.map((k) => say(TEXTS[k])),
+        say(TEXTS[r.done]),
+        MAILS[r.replyMail!].subject,
+        say(MAILS[r.replyMail!].body),
+        say(TEXTS['bericht.send']),
+      ].join(' '),
+    },
     { part: 'Check', text: [UI['check.title'], ...r.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[r.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',

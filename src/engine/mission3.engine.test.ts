@@ -5,7 +5,7 @@ import { decodeCode, encodeCode } from '../logic/saveCodec';
 import { BEATS } from '../content/de/story';
 import { FLAG_CLUE, KISTE, KISTE_NET } from '../content/de/kiste';
 import { SAVE_V7_FRAGEN, SAVE_V7_MELDEN, SAVE_V7_TRICK } from './fixtures/saveV7';
-import type { Beat, GameState, NetState } from './types';
+import { SAVE_VERSION, type Beat, type GameState, type NetState } from './types';
 import { directM3, flag3, M3_STEPS, term3, beat3 } from '../test/m3';
 
 const T = 1_000;
@@ -141,7 +141,7 @@ describe('2.5 Spielstand v8', () => {
     ['melden', SAVE_V7_MELDEN],
   ])('v7-Stand (%s) lädt mit net: null, ag-pc verbunden, skingen gestoppt', (_n, raw) => {
     const s = restoreState(raw, T);
-    expect(s.version).toBe(9);
+    expect(s.version).toBe(SAVE_VERSION);
     expect(s.net).toBeNull();
     expect(s.remote).toMatchObject({ host: 'ag-pc', killed: ['skingen'] });
     expect(s.overlay).toBe('mission-2-end');
@@ -150,7 +150,7 @@ describe('2.5 Spielstand v8', () => {
 
   it('Migration v7 → aktuell ergänzt net: null', () => {
     const m = migrate(structuredClone(SAVE_V7_MELDEN));
-    expect(m.version).toBe(9);
+    expect(m.version).toBe(SAVE_VERSION);
     expect(m.net).toBeNull();
   });
 

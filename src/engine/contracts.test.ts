@@ -44,7 +44,7 @@ describe('Verträge Mission 2', () => {
     ];
     expect(effects).toHaveLength(7);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {
@@ -61,6 +61,7 @@ describe('Verträge Mission 2', () => {
     const proc: ProcessDef = { id: 'skingen', pid: 3170, name: 'systemhelper', cpu: 87, path: '/home/ag/.skingen', minStyle: 'user', kind: 'target' };
     const report: ReportDef = {
       id: 'ag',
+      mission: 'm2',
       recipient: null,
       sections: [{ id: 'f', legend: 'bericht.legend.findings', multiple: true, options: [{ id: 'a', label: 'bericht.finding.weak', kind: 'required' }] }],
       sentEvent: 'report.sent:ag',
@@ -138,7 +139,7 @@ describe('Verträge Mission 4', () => {
     expect(node.blob?.encrypted?.contents).toHaveLength(1);
     const e: Effect = { type: 'clue', id: 'schluessel' };
     expect(e.type).toBe('clue');
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
   });
 
   it('Inhaltsschemata: Postfach und Mail', () => {

@@ -11,15 +11,13 @@ import { TerminalApp } from './apps/Terminal';
 import { MailApp } from './apps/Mail';
 import { DateienApp } from './apps/Dateien';
 import { ChatApp } from './apps/Chat';
-import { BerichtApp } from './apps/Bericht';
 import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
-import { Desktop, TIP_TARGET } from './Desktop';
+import { Desktop } from './Desktop';
 import { Overlays } from './Overlays';
 import { tipPlacement } from './Feedback';
 import { RankOverview } from './RankOverview';
 import { BACKUP_KEY, NOTE_CHECKSUM, SECRET_MASK } from '../content/de/uebergabe';
-import { TEXTS, type TextKey } from '../content/de/texts';
 import { practiceChecksum } from '../logic/crypto';
 import { restoreState } from '../engine/persistence';
 import { SAVE_V8_SCAN } from '../engine/fixtures/saveV8';
@@ -277,10 +275,11 @@ describe('5.5 Live-Region und Ausgabe', () => {
 describe('5.6 Mail-App: Postfach der Kiste', () => {
   it('Reiter erst mit m4.postfach', () => {
     const a = setup(<MailApp />, atHash());
-    expect(screen.queryAllByRole('tab')).toEqual([]);
+    // „Gesendet“ gibt es immer (report-mail); das Postfach der Kiste erst mit m4.postfach.
+    expect(tabs()).toEqual(['Mein Postfach', 'Gesendet']);
     a.unmount();
     setup(<MailApp />, atPostfach());
-    expect(tabs()).toEqual(['Mein Postfach', 'Postfach der Kiste']);
+    expect(tabs()).toEqual(['Mein Postfach', 'Postfach der Kiste', 'Gesendet']);
   });
 
   it('volle Adresse, Linkziel als Text, gesperrter Link und Anhang, kein Antworten oder Löschen', async () => {
@@ -398,14 +397,8 @@ describe('5.8 Chat, Teamseite und Tipp-Ziele', () => {
     expect(document.body.textContent).not.toContain('✖');
   });
 
-  it('TIP_TARGET: jeder Tipp von Mission 4 hat genau ein Ziel', () => {
-    const m4Tips = (Object.keys(TEXTS) as TextKey[]).filter((k) => k.startsWith('tip.m4.'));
-    expect(m4Tips.sort()).toEqual(['tip.m4.chat', 'tip.m4.mail', 'tip.m4.postfach']);
-    for (const k of m4Tips) expect(typeof TIP_TARGET[k], k).toBe('string');
-    expect(TIP_TARGET['tip.m4.mail']).toBe('mail');
-    expect(TIP_TARGET['tip.m4.chat']).toBe('chat');
-    expect(TIP_TARGET['tip.m4.postfach']).toBe('mail');
-  });
+  // „TIP_TARGET: jeder Tipp von Mission 4 hat genau ein Ziel“ ist durch den generischen Test über alle Tipps ersetzt
+  // (orientierung.story.test.ts, Task 4.3).
 
   it('nach „Auftrag annehmen“ leuchtet nur der Chat; das Kryptolabor trägt nur „Neu“', () => {
     setup(<Desktop />, accepted());
@@ -471,9 +464,9 @@ describe('5.10 Abschluss und Rangübersicht', () => {
 
 describe('Bericht botschaften', () => {
   it('Haltungsfrage „fluten“: Rückmeldung von Raptor, kein Fehlversuch', async () => {
-    const { user } = setup(<BerichtApp />, atBericht());
+    const { user } = setup(<MailApp />, atBericht());
     await user.click(screen.getByRole('checkbox', { name: /fluten|lahmlegen|überlasten/i }));
-    await user.click(screen.getByRole('button', { name: /Senden|Abschicken/ }));
+    await user.click(screen.getByRole('button', { name: /senden/i }));
     expect(screen.getByText(/Raptor:/)).toBeInTheDocument();
     expect(current!.puzzle?.fails ?? 0).toBe(0);
   });

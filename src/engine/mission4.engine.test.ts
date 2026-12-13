@@ -6,7 +6,7 @@ import { BEATS } from '../content/de/story';
 import { BACKUP_KEY, CLUE_KEY, UEBERGABE_PATHS } from '../content/de/uebergabe';
 import { KISTE_INBOX } from '../content/de/postfach';
 import { SAVE_V8_AUSHANG, SAVE_V8_MELDEN, SAVE_V8_SCAN } from './fixtures/saveV8';
-import type { Beat, CryptoState, GameState } from './types';
+import { SAVE_VERSION, type Beat, type CryptoState, type GameState } from './types';
 import { beat4, choose4, directM4, emit4, fails4, M4_INPUT, M4_STEPS, mark4, term4 } from '../test/m4';
 
 const T = 1_000;
@@ -207,7 +207,7 @@ describe('2.6 Spielstand v9', () => {
     ['melden', SAVE_V8_MELDEN],
   ])('v8-Stand (%s) lädt mit crypto: null, kiste-pc verbunden, DNS repariert', (_n, raw) => {
     const s = restoreState(raw, T);
-    expect(s.version).toBe(9);
+    expect(s.version).toBe(SAVE_VERSION);
     expect(s.crypto).toBeNull();
     expect(s.remote?.host).toBe('kiste-pc');
     expect(s.net?.dns).toBe('isp-dns');
@@ -217,7 +217,7 @@ describe('2.6 Spielstand v9', () => {
 
   it('Migration v8 → v9 ergänzt crypto: null', () => {
     const m = migrate(structuredClone(SAVE_V8_MELDEN));
-    expect(m.version).toBe(9);
+    expect(m.version).toBe(SAVE_VERSION);
     expect(m.crypto).toBeNull();
   });
 

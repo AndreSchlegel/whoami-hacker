@@ -3,6 +3,9 @@ import { useGame } from '../engine/GameContext';
 import { clearLocal, exportCode } from '../engine/persistence';
 import type { FontSize, Settings, Style } from '../engine/types';
 import { Modal } from './Modal';
+import { createPortal } from 'react-dom';
+import { PlayerLookFields } from './PlayerLookFields';
+import { useSlot } from './useSlot';
 import { ui } from '../logic/text';
 import { BACKGROUNDS, backgroundDef } from '../content/de/backgrounds';
 import { useReducedMotion, useSaverLevel } from './backgroundStatus';
@@ -146,13 +149,26 @@ export function ExportCodeBox() {
   );
 }
 
+/**
+ * Zahnrad-Knopf: auf dem Desktop per Portal in der System-Zone der Taskleiste (design.md D20), sonst fest oben rechts.
+ */
 export function SettingsButton() {
   const [open, setOpen] = useState(false);
+  const slot = useSlot('.taskbar-settings');
+  const btn = (
+    <button
+      className={slot ? 'taskbar-item taskbar-tool settings-tool' : 'settings-btn'}
+      aria-label={ui('settings.open')}
+      title={ui('settings.open')}
+      aria-haspopup="dialog"
+      onClick={() => setOpen(true)}
+    >
+      ⚙
+    </button>
+  );
   return (
     <>
-      <button className="settings-btn" aria-label={ui('settings.open')} title={ui('settings.open')} onClick={() => setOpen(true)}>
-        ⚙
-      </button>
+      {slot ? createPortal(btn, slot) : btn}
       {open && <SettingsDialog onClose={() => setOpen(false)} />}
     </>
   );
@@ -168,6 +184,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
       <StyleFields value={state.settings.style} onChange={(style) => update({ style })} />
       <DisplayFields settings={state.settings} onChange={update} />
       <NotebookFields settings={state.settings} onChange={update} />
+      <PlayerLookFields value={{ avatar: state.settings.avatar, color: state.settings.color }} name={state.name ?? ''} onChange={update} />
       <fieldset>
         <legend>{ui('settings.save')}</legend>
         <ExportCodeBox />

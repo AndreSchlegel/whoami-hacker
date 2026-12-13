@@ -9,7 +9,7 @@ import { HintPanel } from './HintPanel';
 import { Overlays } from './Overlays';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
-import { BerichtApp } from './apps/Bericht';
+import { MailApp } from './apps/Mail';
 import { ChatApp } from './apps/Chat';
 import { PageView } from './apps/pages';
 import { SystemMonitor } from './SystemMonitor';
@@ -47,10 +47,13 @@ const log = () => screen.getByRole('log');
 describe('5.1 Terminal-Fenster', () => {
   it('Prompt mit Host und Pfad, Ankündigung der Verbindung', async () => {
     const { user } = setup(<TerminalApp />, withStyle(accepted(), { style: 'admin' }));
-    expect(screen.getByText(/@ag-pc:~\$$/)).toBeInTheDocument();
+    // Der Rechnername steht im Prompt in eigenem Element (Akzent für fremde Rechner, device-context).
+    const prompt = () => document.querySelector('label[for="term-input"]')!;
+    expect(prompt().textContent).toMatch(/@ag-pc:~\$$/);
+    expect(prompt().querySelector('.prompt-host')).toHaveTextContent('ag-pc');
     expect(log()).toHaveTextContent('ag-pc');
     await user.type(termInput(), 'cd Dokumente{Enter}');
-    expect(screen.getByText(/@ag-pc:~\/Dokumente\$$/)).toBeInTheDocument();
+    expect(prompt().textContent).toMatch(/@ag-pc:~\/Dokumente\$$/);
   });
 
   it('Tab vervollständigt Pfade und listet bei mehreren Treffern die Möglichkeiten', async () => {
@@ -191,13 +194,16 @@ describe('5.6 Hack-Effekt im Terminal', () => {
 });
 
 describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
-  it('Name der Absender:in über jeder Nachricht, Raptor mit Prüfcode im Profil, kein eigener Kanal', async () => {
+  it('Name und Avatar über jeder Folge, jede Nachricht mit sr-Namen, Raptor mit Prüfcode in der Kopfzeile, kein eigener Kanal', async () => {
     const { user } = setup(<ChatApp />, withStyle(accepted(), { effects: false }));
     await screen.findByText(/Ich bin Raptor/, {}, { timeout: 3000 });
     const names = [...document.querySelectorAll('.msg-from')].map((e) => e.textContent);
     expect(names).toContain('Raptor');
     expect(names).toContain('Nyx');
-    expect(document.querySelectorAll('.msg-from').length).toBe(document.querySelectorAll('.bubble.them:not(.typing)').length);
+    // Jede Nachricht nennt die Absender:in für Screenreader (design.md D19), sichtbare Köpfe nur je Folge.
+    const bubbles = [...document.querySelectorAll('.bubble.them:not(.typing)')];
+    expect(bubbles.every((b) => /^(Neu: )?(Nyx|Raptor):/.test(b.querySelector('.sr-only')?.textContent ?? ''))).toBe(true);
+    expect(document.querySelector('.msg-from.from-raptor')!.closest('.msg-head')!.querySelector('svg.avatar')).not.toBeNull();
     await user.click(screen.getByRole('button', { name: /Profil/ }));
     expect(screen.getByText(/Raptor · Prüfcode/)).toHaveTextContent('NX-4-MIO');
     expect(current!.messages.filter((m) => m.from === 'raptor').every((m) => m.conv === 'nyx')).toBe(true);
@@ -216,56 +222,62 @@ describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
   });
 });
 
-describe('5.8 Bericht-App aus ReportDef', () => {
+describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
   it('Mission 1 unverändert: Pizza ist ein Fehlversuch, „Mika direkt anschreiben“ eine Ethik-Wahl', async () => {
     const ev = (x: GameState, event: string) => m2Reducer(x, { type: 'emit', event, now: 1 });
     const s = ev(ev(afterHack(), 'workshop.sorted'), 'workshop.passphrase');
-    const { user } = setup(<BerichtApp />, s);
+    const { user } = setup(<MailApp />, s);
     await user.click(screen.getByRole('checkbox', { name: /Schwaches Passwort/ }));
     await user.click(screen.getByRole('radio', { name: /Mika direkt anschreiben/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent('Nyx:');
     expect(current!.flags).toContain('report.group');
     await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
     await user.click(screen.getByRole('radio', { name: /An Nyx/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/Pizza/);
     await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
     await user.click(screen.getByRole('checkbox', { name: /Profil verrät/ }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent');
   });
 
   it('Bericht ag: Empfängerin, flag-abhängige Einträge vorbelegt, „SkinGen selbst löschen“ ohne Fehlversuch', async () => {
     const s = playM2(fromM1(), { way: 'b' })[5];
     expect(s.flags).toContain('grenze.kopie');
-    const { user } = setup(<BerichtApp />, s);
-    expect(screen.getByText(/An: Frau Demir/)).toBeInTheDocument();
+    const { user } = setup(<MailApp />, s);
+    // Kopf der Mail im Reiter „Bericht verfassen“ (design.md D17).
+    expect(screen.getByRole('tab', { name: 'Bericht verfassen', selected: true })).toBeInTheDocument();
+    expect(screen.getByText(/^Frau Demir \(Leitung/)).toBeInTheDocument();
+    expect(screen.getByText('Bericht zum AG-Laptop')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Kopie in Lenas Ordner bestätigt' })).toBeChecked();
     expect(screen.queryByRole('checkbox', { name: /Lena prüft/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /Autostart/ })).not.toBeInTheDocument();
     const fails = s.puzzle!.totalFails;
     await user.click(screen.getByRole('checkbox', { name: 'SkinGen selbst löschen' }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent(/das Löschen übernimmt die AG/);
     expect(document.querySelector('.bericht .error')).toBeNull();
     expect(current!.puzzle!.totalFails).toBe(fails);
     await user.click(screen.getByRole('checkbox', { name: 'Neuen Laptop kaufen' }));
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/neuer Laptop/i);
     expect(current!.puzzle!.totalFails).toBe(fails + 1);
   });
 
-  it('nach dem Senden: Antwort von Frau Demir und „Check für dich“ im selben Fenster, Antworten nicht im Spielstand', async () => {
+  it('nach dem Senden: Bestätigung, Antwort als Mail (keine Antwortblase), „Check für dich“; Antworten nicht im Spielstand', async () => {
     const s = atBericht();
-    const { user } = setup(<BerichtApp />, s);
+    const { user } = setup(<MailApp />, s);
     for (const name of [/Getarnter Prozess/, /Versteckter Ordner/, /Drei gemerkte/, /Passwörter der drei/, /entfernen lassen/, /Generatoren/]) {
       await user.click(screen.getByRole('checkbox', { name }));
     }
-    await user.click(screen.getByRole('button', { name: 'Senden' }));
+    await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent:ag');
-    expect(screen.getByText('Frau Demir')).toBeInTheDocument();
-    expect(screen.getByText(/läuft wieder flott/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Antwort im Posteingang.');
+    expect(screen.queryByText(/läuft wieder flott/)).toBeNull();
+    expect(document.querySelector('.bericht .bubble')).toBeNull();
+    expect(current!.mails).toContain('reply-ag');
+    expect(current!.sentReports.map((r) => r.id)).toEqual(['ag']);
     expect(screen.getByRole('heading', { name: /Check für dich/ })).toBeInTheDocument();
     expect(screen.getByText(/Nur ansehen, nichts beenden/)).toBeInTheDocument();
     const before = JSON.stringify(serialize(current!));
@@ -308,8 +320,10 @@ describe('5.10 Hilfe-Panel', () => {
     );
     await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
     const panel = screen.getByRole('dialog', { name: 'Tipps' });
-    expect(panel).toHaveTextContent(/Schau in den Auftrag/);
-    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['✕', 'Auftrag öffnen']);
+    // Grenz-Hilfe nennt den Chat (design.md D8) und bietet zusätzlich „Chat öffnen“.
+    expect(panel).toHaveTextContent(/Schau vorher in den Auftrag/);
+    expect(panel).toHaveTextContent(/Die Frage wartet im NEON-Chat/);
+    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['✕', 'Chat öffnen', 'Auftrag öffnen']);
     expect(within(panel).queryByRole('list')).not.toBeInTheDocument();
     await user.click(within(panel).getByRole('button', { name: 'Auftrag öffnen' }));
     expect(screen.getByRole('region', { name: 'Mail' })).toBeInTheDocument();
@@ -374,7 +388,7 @@ describe('Review: Autostart-Challenge in der Oberfläche', () => {
   });
 
   it('Bericht öffnen meldet report.opened:ag einmal und wechselt zu den Bericht-Hinweisen', () => {
-    setup(<BerichtApp />, atBericht());
+    setup(<MailApp />, atBericht());
     expect(current!.flags.filter((f) => f === 'report.opened:ag')).toHaveLength(1);
     expect(current!.puzzle?.id).toBe('report-ag');
   });

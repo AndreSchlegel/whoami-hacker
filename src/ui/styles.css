@@ -88,6 +88,23 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
   width: fit-content;
 }
 .badge.warn { background: var(--c-warn); }
+/* Zahl ungelesener Nachrichten (design.md D5): ruhige Pille, kein Rot, keine Warnfarbe, keine Animation.
+   Text --c-text auf --c-panel2 ≥ 4,5:1, Rahmen --c-cyan auf --c-panel2 ≥ 3:1 (theme.test.ts). */
+.count {
+  display: inline-block;
+  min-width: 1.4em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  background: var(--c-panel2);
+  color: var(--c-text);
+  border: 1px solid var(--c-cyan);
+  border-radius: 1rem;
+  padding: 0 0.4rem;
+  margin-left: 0.35rem;
+  width: fit-content;
+}
 
 /* ── Startbildschirm & Setup ── */
 .app { min-height: 100%; }
@@ -140,8 +157,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .toast { background: var(--c-panel2); border: 1px solid var(--c-lime); color: var(--c-lime); border-radius: var(--radius); padding: 0.5rem 1rem; }
 
 /* ── Smartphone ── */
-.phone-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
-.phone { width: 24rem; height: min(46rem, 92vh); border: 3px solid var(--c-border); border-radius: 2.2rem; background: var(--c-bg); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--glow); position: relative; }
+.phone-wrap { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 0.5rem; padding: 1rem; background: radial-gradient(circle at 50% 30%, var(--c-panel2), var(--c-bg) 70%); }
+.phone { width: 24rem; height: min(46rem, calc(92vh - 3rem)); border: 3px solid var(--c-border); border-radius: 2.2rem; background: var(--c-bg); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--glow); position: relative; }
 .phone-status { display: flex; justify-content: space-between; padding: 0.5rem 1.2rem; font-size: 0.8rem; color: var(--c-muted); }
 .phone-screen { flex: 1; overflow: auto; display: flex; flex-direction: column; }
 .phone-screen:focus:not(:focus-visible) { outline: none; }
@@ -213,11 +230,36 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .window-close { background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
 .window-close:hover { border-color: var(--c-danger); color: var(--c-danger); }
 .window-body { flex: 1; overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; min-height: 0; }
-.taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; gap: 1rem; align-items: center; padding: 0.4rem 1rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
+.taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.3rem 0.6rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
+/* Zonen (design.md D20): Trenner als Rand an der Zone, 1 px in --c-line mit 0,5 rem Abstand. Gekürzt wird zuerst der
+   Aufgabentext, dann die Geräte-Kennung, dann die Fensterbeschriftungen; Name, Rang und System nie (D10). */
+.taskbar-zone { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.4rem; padding: 0 0.5rem; min-width: 0; }
+.taskbar-zone + .taskbar-zone { border-left: 1px solid var(--c-line); }
+.taskbar-identity { flex: 0 1 auto; }
+/* Platzverteilung (D20, Browser-Abnahme B1): Die Aufgabe bekommt nur, was nach den Fensterknöpfen übrig bleibt
+   (Basis 0, wächst bis zu ihrer vollen Länge) und kürzt zuerst per Ellipse. Die Fensterzone hat ihre volle Breite als
+   Basis und schrumpft danach fast allein (flex-shrink 1000, Name und Geräte-Kennung bleiben); die Knöpfe kürzen ihre
+   Beschriftung bis aufs Symbol (min-width 2.6rem). Nie ein Scrollbalken. */
+.taskbar-task { flex: 1 1 0; min-width: 4.5rem; max-width: max-content; }
+.taskbar-windows { flex: 0 1000 auto; min-width: 0; overflow: hidden; }
+.taskbar-system { flex: none; margin-left: auto; }
+.taskbar-help:empty, .taskbar-settings:empty { display: none; }
+/* Gemeinsame Grundform aller Einträge; die Art bestimmt Rahmen und Fläche. */
+.taskbar-item { box-sizing: border-box; min-height: 2rem; padding: 0 0.6rem; border-radius: var(--radius); font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; color: var(--c-text); }
+.taskbar-status { background: none; border: none; flex: none; }
 .taskbar-user { color: var(--c-muted); }
-.taskbar-user strong { color: var(--c-magenta); }
-.rank-btn { background: none; color: inherit; font: inherit; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.1rem 0.5rem; cursor: pointer; }
-.rank-btn:hover { border-color: var(--c-cyan); }
+.taskbar-label { color: var(--c-muted); }
+.rank-btn { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; }
+.rank-btn strong { color: var(--c-magenta); }
+.taskbar-tool { background: none; border: 1px solid var(--c-line); cursor: pointer; flex: none; }
+.taskbar-tool:hover { border-color: var(--c-cyan); }
+.taskbar-win { background: var(--c-panel2); border: 1px solid var(--c-border); cursor: pointer; flex: 0 1 auto; min-width: 2.6rem; }
+.taskbar-win:hover { border-color: var(--c-cyan); }
+.taskbar-win[aria-current="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--c-cyan); }
+.taskbar-win-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.app-icon { display: inline-block; width: 1.2rem; flex: none; text-align: center; }
+.hint-btn.taskbar-tool { background: none; color: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
+.settings-tool { font-size: 1.1rem; }
 /* Rangübersicht: alle Ränge in voller Textfarbe (nichts ausgegraut oder „gesperrt“), der aktuelle mit Rahmen und Text. */
 .rank-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.5rem; }
 .rank-list > li { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.4rem 0.75rem; }
@@ -225,7 +267,6 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .rank-list-name { margin: 0; }
 .rank-list-name strong { font-family: var(--mono); color: var(--c-magenta); font-size: 1.1rem; }
 .rank-list ul { margin: 0.2rem 0; padding-left: 1.2rem; }
-.taskbar-windows { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
 /* ── Apps ── */
 .mail, .handbook { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; min-height: 0; }
@@ -317,7 +358,6 @@ a.btn { display: inline-block; text-decoration: none; }
 @keyframes glow { 0%, 100% { text-shadow: 0 0 0.3rem var(--c-magenta); } 50% { text-shadow: 0 0 1.2rem var(--c-magenta); } }
 .glitch { position: relative; }
 .glitch::after { content: attr(data-text); position: absolute; inset: 0; color: var(--c-magenta); animation: glitch-a 1.6s infinite steps(2); pointer-events: none; }
-.glow { animation: glow 2s infinite; }
 
 .no-effects *, .no-effects *::before, .no-effects *::after { animation: none !important; transition: none !important; }
 .no-effects .glitch::after { display: none; }
@@ -371,8 +411,7 @@ a.btn { display: inline-block; text-decoration: none; }
 }
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */
-.scene-desktop .hint-area { bottom: 0.4rem; }
-.scene-desktop .taskbar { padding-right: 9rem; }
+.scene-desktop .hint-area { bottom: 3.2rem; }
 
 /* ── Notebook-Rahmen (Capability `fake-desktop`, design.md D1/D2) ──
    Reines CSS, Maße in px (die Schriftgröße vergrößert nur den Inhalt). Bei 1024 × 768: Display 1004 × 726 px.
@@ -554,6 +593,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-hack { font-weight: 700; color: var(--c-lime); }
 .glow3 { animation: glow 0.8s ease-in-out 3; }
 .no-effects .glow3 { animation: none; }
+@media (prefers-reduced-motion: reduce) { .glow3 { animation: none; } }
 .mail-boxes { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; min-height: 0; }
 .mail-boxes .tab-panel { min-width: 0; }
 .mail-list-wrap { min-width: 0; }
@@ -563,3 +603,80 @@ a.btn { display: inline-block; text-decoration: none; }
 .mail-link p, .mail-attachment { margin: 0; }
 .mail-view { min-width: 0; }
 @media (max-width: 64rem) { .mail-boxes .mail { grid-template-columns: minmax(9rem, 35%) minmax(0, 1fr); } }
+
+/* ── Aufgabenanzeige (task-display, design.md D3/D10): ruhig, ohne Animation, ohne Zähler ── */
+.task-wrap { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.task-btn { max-width: 100%; min-width: 0; flex: 0 1 auto; text-align: left; }
+.task-icon { color: var(--c-cyan); flex: none; }
+.task-short { font-weight: 700; flex: none; }
+.task-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.task-caret { color: var(--c-muted); flex: none; }
+.task-pop { position: absolute; bottom: calc(100% + 0.4rem); left: 0; z-index: 600; width: min(24rem, 90vw); background: var(--c-panel); color: var(--c-text); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.6rem 0.8rem; box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.4); }
+.task-pop p { margin: 0.3rem 0 0; }
+.phone-bar { width: 24rem; max-width: 100%; display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.phone-bar-help:empty { display: none; }
+.hint-task { color: var(--c-muted); margin: 0.3rem 0 0.5rem; font-size: 0.9rem; }
+
+/* ── Fragen an Nyx (chat-free-text) ── */
+.ask-form { border-top: 1px solid var(--c-line); padding: 0.5rem 0.75rem; display: grid; gap: 0.25rem; }
+.ask-form label { font-size: 0.9rem; color: var(--c-muted); }
+.ask-form .row { display: flex; gap: 0.4rem; }
+.ask-form input { flex: 1; min-width: 0; font: inherit; background: var(--c-bg); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.3rem 0.5rem; }
+.ask-hint { margin: 0; font-size: 0.8rem; color: var(--c-muted); }
+.bubble.placeholder { font-style: italic; }
+
+/* ── Fremder Rechner (device-context, design.md D16): Zustand, keine Aufforderung – kein Leuchten, keine Animation ── */
+.taskbar { container-type: inline-size; container-name: taskbar; }
+.taskbar-device { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.taskbar-device .device-long { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.taskbar-device .device-short { display: none; }
+.taskbar-device.remote { color: var(--c-remote); }
+@container taskbar (max-width: 64em) {
+  .taskbar-device .device-long { display: none; }
+  .taskbar-device .device-short { display: inline; }
+}
+.window.remote { border: 3px double var(--c-remote); }
+.window.remote .window-title { color: var(--c-remote); border-bottom: 2px solid var(--c-remote); }
+.sysmon.remote { border-color: var(--c-remote); }
+.sysmon.remote > strong { color: var(--c-remote); }
+.prompt-host { color: var(--c-remote); }
+
+/* Bericht in der Mail-App (report-mail, design.md D17): Mail-Kopf mit An und Betreff. */
+.mail-head {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--c-border);
+}
+.mail-head dt { color: var(--c-muted); }
+.mail-head dd { margin: 0; }
+.mail-view h4 { margin: 0.8rem 0 0.2rem; font-size: 1em; }
+
+/* Gruppen je Mission (Pinnwand D18, Chat D19): Überschrift mit Knopf (Accordion-Muster), sichtbarer Pfeil. */
+.mission-group { margin: 0.4rem 0; }
+.mission-group-title { margin: 0.3rem 0; font-size: 1em; }
+.mission-group-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--c-text); }
+.mission-group-toggle::before { content: '▸'; color: var(--c-muted); }
+.mission-group-toggle[aria-expanded='true']::before { content: '▾'; }
+.mission-group-toggle:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+
+/* Lesbarer Chat (chat-presentation, design.md D19): Köpfe je Folge, Avatare, Spielzeit, Abschnitte je Mission. */
+.avatar { width: 1.5rem; height: 1.5rem; flex: none; }
+.msg-head { display: flex; align-items: center; gap: 0.4rem; margin: 0.6rem 0 0.15rem; }
+.msg-head.me { justify-content: flex-end; }
+.msg-head .msg-from { margin: 0; font-weight: 700; }
+.time-sep { text-align: center; color: var(--c-muted); font-size: 0.85em; margin: 0.8rem 0 0.2rem; }
+.chat-section > .mission-group-title { position: sticky; top: 0; background: var(--c-panel); z-index: 1; padding: 0.15rem 0; }
+.people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.people-row .person { display: inline-flex; align-items: center; gap: 0.25rem; }
+.profile-card .row { align-items: center; gap: 0.6rem; }
+
+/* Eigener Avatar und Farbe (game-settings). */
+.look-preview { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.look-options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.look-option { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
+.look-option.selected { border-color: var(--c-cyan); font-weight: 700; }
+.look-option:focus-within { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; }

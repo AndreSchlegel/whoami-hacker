@@ -2,6 +2,12 @@ import { BEATS } from '../content/de/story';
 import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
+import { REPORTS } from '../content/de/reports';
+import { PLAYER_AVATARS, PLAYER_COLORS } from '../content/de/people';
+import { DEFAULT_SETTINGS } from './initial';
+
+const PLAYER_AVATAR_IDS: readonly PlayerAvatarId[] = PLAYER_AVATARS.map((a) => a.id);
+const PLAYER_COLOR_IDS: readonly PlayerColorId[] = PLAYER_COLORS.map((c) => c.id);
 import { TEXTS, type TextKey } from '../content/de/texts';
 import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
@@ -13,7 +19,7 @@ import { HOSTS } from '../content/de/agpc';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
-import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { SAVE_VERSION, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -26,7 +32,7 @@ const MAX_ITEMS: number = LIMITS.items;
 const MAX_STRING: number = LIMITS.string;
 
 const APPS: readonly AppId[] = [
-  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'bericht', 'terminal', 'dateien', 'netzkarte',
+  'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
   'kryptolabor',
 ];
 const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
@@ -280,7 +286,86 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   7: (raw) => ({ ...raw, version: 8, net: null }),
   // v8 → v9: Mission 4 bringt den Krypto-Zustand (`crypto`). Ältere Stände haben noch nichts geprüft.
   8: (raw) => ({ ...raw, version: 9, crypto: null }),
+  // v9 → v10: Orientierung (design.md D6). Lesestand statt Menge `unread`.
+  9: (raw) => migrateV9(raw),
 };
+
+/**
+ * v9 → v10 (design.md D6): `unread` (Menge ohne Zahl) wird zum Lesestand `readUpTo`. Eine Unterhaltung ohne
+ * Ungelesenes gilt als ganz gelesen, sonst genau ihre letzte Nachricht als ungelesen (ehrliche Untergrenze). Mails mit
+ * ausgeführter Aktion gelten als gelesen, ebenso alle außer der zuletzt angekommenen. Was nicht passt, prüft `normalize`.
+ */
+function migrateV9(raw: Raw): Raw {
+  const { unread, ...rest } = raw;
+  const messages = Array.isArray(raw.messages) ? raw.messages : [];
+  const unreadList = Array.isArray(unread) ? unread : [];
+  const readUpTo: Record<string, number> = {};
+  for (const c of CONVS) {
+    const n = messages.filter((m) => isRecord(m) && m.conv === c).length;
+    if (n > 0) readUpTo[c] = unreadList.includes(c) ? n - 1 : n;
+  }
+  const mails = Array.isArray(raw.mails) ? raw.mails.filter((m): m is string => typeof m === 'string') : [];
+  const flags = Array.isArray(raw.flags) ? raw.flags : [];
+  let readMails = mails.filter((id, i) => flags.includes(`mail.action:${id}`) || i < mails.length - 1);
+  const stringFlags = flags.filter((f): f is string => typeof f === 'string');
+  // Gesendete Berichte (design.md D17): Vorbelegung des Formulars übernehmen, Antwort-Mail gelesen nachtragen.
+  // Berichte von Missionen vor einem Direkteinstieg (`start.direct:mN`) bleiben ausdrücklich außen vor.
+  const order: readonly string[] = ['prolog', 'm1', 'm2', 'm3', 'm4'];
+  const directAt = order.findIndex((m) => stringFlags.includes(`start.direct:${m}`));
+  const sentReports: GameState['sentReports'] = [];
+  const newMails = [...mails];
+  for (const def of Object.values(REPORTS)) {
+    if (!stringFlags.includes(def.sentEvent)) continue;
+    if (directAt >= 0 && order.indexOf(def.mission) < directAt) continue;
+    const options = def.sections.flatMap((s) =>
+      s.options.filter((o) => (o.flag ? stringFlags.includes(o.flag) : o.kind === 'required') && (o.kind === 'required' || o.kind === 'ok')).map((o) => o.id),
+    );
+    sentReports.push({ id: def.id, options });
+    if (def.replyMail && !newMails.includes(def.replyMail)) newMails.push(def.replyMail);
+    if (def.replyMail && !readMails.includes(def.replyMail)) readMails = [...readMails, def.replyMail];
+  }
+  // App „Bericht“ entfällt: Stand sie in `newApps`, wird die Mail neu; sonst gilt das aktive Formular als gesehen.
+  // Ab Mission 2 setzte v9 `report.opened:<id>` schon selbst beim Öffnen; nur Mission 1 (mika) kannte das Flag nicht.
+  const apps = Array.isArray(raw.apps) ? raw.apps.filter((a) => a !== 'bericht') : raw.apps;
+  let newApps = Array.isArray(raw.newApps) ? raw.newApps : [];
+  let newFlags = [...flags];
+  const hadApp = Array.isArray(raw.apps) && raw.apps.includes('bericht');
+  if (newApps.includes('bericht')) {
+    newApps = newApps.filter((a) => a !== 'bericht');
+    if (!newApps.includes('mail')) newApps = [...newApps, 'mail'];
+  } else if (hadApp) {
+    const last = [...stringFlags].reverse().find((f) => f.startsWith('report.def:'));
+    const id = last ? last.slice('report.def:'.length) : 'mika';
+    const opened = `report.opened:${id}`;
+    if (id === 'mika' && !newFlags.includes(opened)) newFlags = [...newFlags, opened];
+  }
+  // Ab Mission 2: Formular freigegeben, aber nie geöffnet und nicht gesendet → die Mail ist „Neu“ wie im normalen
+  // Ablauf über den Effekt `report` (Review Kann 2).
+  const lastDef = [...stringFlags].reverse().find((f) => f.startsWith('report.def:'));
+  const lastId = lastDef?.slice('report.def:'.length);
+  if (lastId && Object.hasOwn(REPORTS, lastId) && !newFlags.includes(`report.opened:${lastId}`) && !stringFlags.includes(REPORTS[lastId].sentEvent)) {
+    if (!newApps.includes('mail')) newApps = [...newApps, 'mail'];
+  }
+  // Pinnwand (design.md D18): Alle vorhandenen Karten gelten als gesehen, nach dem Laden ist nichts neu.
+  const cluesSeen = Array.isArray(raw.clues) ? raw.clues.length : 0;
+  // Eigener Avatar und Farbe (D19): Standard, bis die Spieler:in wählt.
+  if (isRecord(rest.settings)) rest.settings = { ...rest.settings, avatar: DEFAULT_SETTINGS.avatar, color: DEFAULT_SETTINGS.color };
+  return { ...rest, version: 10, readUpTo, readMails, sentReports, cluesSeen, mails: newMails, apps, newApps, flags: newFlags };
+}
+
+/** Lesestand je Unterhaltung (v10): nur bekannte Unterhaltungen, Werte auf 0 bis Zahl der Nachrichten begrenzt. */
+function readUpToState(x: unknown, messages: readonly ChatMessage[]): Partial<Record<ConvId, number>> {
+  if (!isRecord(x)) return bad('readUpTo');
+  const out: Partial<Record<ConvId, number>> = {};
+  for (const c of CONVS) {
+    if (!Object.hasOwn(x, c)) continue;
+    const v = x[c];
+    if (typeof v !== 'number' || !Number.isFinite(v)) bad('readUpTo');
+    const n = messages.filter((m) => m.conv === c).length;
+    out[c] = Math.min(Math.max(0, Math.floor(v as number)), n);
+  }
+  return out;
+}
 
 /** Hebt einen gespeicherten Stand schrittweise auf `SAVE_VERSION`. */
 export function migrate(raw: unknown, beats: Beat[] = BEATS): Raw {
@@ -336,11 +421,15 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
       effects: bool(st.effects, 'settings'),
       frame: bool(st.frame, 'settings'),
       background: oneOf(st.background, BACKGROUND_IDS, 'settings'),
+      // Darstellung (design.md D19): Unbekannte IDs werden durch den Standard ersetzt, nicht abgelehnt.
+      avatar: PLAYER_AVATAR_IDS.includes(st.avatar as PlayerAvatarId) ? (st.avatar as PlayerAvatarId) : DEFAULT_SETTINGS.avatar,
+      color: PLAYER_COLOR_IDS.includes(st.color as PlayerColorId) ? (st.color as PlayerColorId) : DEFAULT_SETTINGS.color,
     },
     name,
     rank: int(raw.rank, 'rank', -1, RANKS.length - 1),
-    apps: oneOfList(raw.apps, APPS, 'apps'),
-    newApps: oneOfList(raw.newApps, APPS, 'newApps'),
+    // Unbekannte App-IDs (z. B. die frühere App „Bericht“) entfallen still (save-system, design.md D17).
+    apps: appList(raw.apps, 'apps'),
+    newApps: appList(raw.newApps, 'newApps'),
     commands: known(raw.commands, 'commands', (c) => commands.has(c)),
     handbook: known(raw.handbook, 'handbook', (id) => HANDBOOK.some((h) => h.id === id)),
     newHandbook: known(raw.newHandbook, 'newHandbook', (id) => HANDBOOK.some((h) => h.id === id)),
@@ -348,7 +437,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     pages: oneOfList(raw.pages, PAGES, 'pages'),
     messages: list(raw.messages, 'messages').map(message),
     chosen,
-    unread: oneOfList(raw.unread, CONVS, 'unread'),
+    readUpTo: {},
+    // Unbekannte oder nicht (mehr) vorhandene Mail-IDs entfallen still (design.md D6).
+    readMails: [],
+    sentReports: sentReportList(raw.sentReports),
+    cluesSeen: 0,
     blocked: oneOfList(raw.blocked, CONVS, 'blocked'),
     clues: known(raw.clues, 'clues', (id) => has(CLUES, id)),
     attempts: attemptList(raw.attempts),
@@ -364,12 +457,31 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     crypto: cryptoState(raw.crypto),
   };
   const remote = remoteState(raw.remote, beats, state.flags);
-  return { ...state, remote, net: netState(raw.net, remote) };
+  const readMails = [...new Set(strings(raw.readMails, 'readMails'))].filter((id) => state.mails.includes(id));
+  // Gesehene Karten: ganze Zahl, höchstens alle vorhandenen (manipulierte Werte werden gekappt, nicht abgelehnt).
+  const cluesSeen = Math.min(int(raw.cluesSeen, 'cluesSeen', 0, LIMITS.items), state.clues.length);
+  return { ...state, remote, net: netState(raw.net, remote), readUpTo: readUpToState(raw.readUpTo, state.messages), readMails, cluesSeen };
 }
 
 function attemptList(x: unknown): Attempt[] {
   if (!Array.isArray(x)) return bad('attempts');
   return x.slice(-LIMITS.attempts).map(attempt);
+}
+
+function appList(x: unknown, what: string): AppId[] {
+  return [...new Set(strings(x, what))].filter((a): a is AppId => (APPS as readonly string[]).includes(a));
+}
+
+/** Gesendete Berichte (v10): nur bekannte Berichte und Optionen, jeder höchstens einmal, Länge begrenzt. */
+function sentReportList(x: unknown): GameState['sentReports'] {
+  if (!Array.isArray(x)) return bad('sentReports');
+  const out: GameState['sentReports'] = [];
+  for (const r of x.slice(0, LIMITS.items)) {
+    if (!isRecord(r) || typeof r.id !== 'string' || !Object.hasOwn(REPORTS, r.id) || out.some((o) => o.id === r.id)) continue;
+    const known = new Set(REPORTS[r.id].sections.flatMap((s) => s.options.map((o) => o.id)));
+    out.push({ id: r.id, options: [...new Set(strings(r.options, 'sentReports'))].filter((o) => known.has(o)) });
+  }
+  return out;
 }
 
 function oneOfList<T extends string>(x: unknown, allowed: readonly T[], what: string): T[] {

@@ -3,6 +3,10 @@ export type FontSize = 'normal' | 'gross' | 'sehrgross';
 
 /** Hintergründe des Notebook-Desktops (Registry: `content/de/backgrounds.ts`). */
 export type BackgroundId = 'raster' | 'horizont' | 'netz' | 'strom';
+/** Eigener Avatar (game-settings, design.md D19): acht Symbole oder die Initiale des Hackernamens. */
+export type PlayerAvatarId = 'initial' | 'blitz' | 'welle' | 'stern' | 'mond' | 'blatt' | 'flamme' | 'berg' | 'wuerfel';
+/** Eigene Farbe (sechs feste Farben, disjunkt zu den Figurenfarben). */
+export type PlayerColorId = 'minze' | 'pink' | 'orchidee' | 'limette' | 'oliv' | 'stein';
 
 export interface Settings {
   style: Style;
@@ -12,6 +16,10 @@ export interface Settings {
   frame: boolean;
   /** Hintergrund des Notebook-Desktops. */
   background: BackgroundId;
+  /** Eigener Avatar im Chat (Standard `initial`). */
+  avatar: PlayerAvatarId;
+  /** Eigene Farbe im Chat (Standard `minze`). */
+  color: PlayerColorId;
 }
 
 /** Beschreibung eines Desktop-Hintergrunds. */
@@ -49,7 +57,6 @@ export type AppId =
   | 'chat'
   | 'pinnwand'
   | 'werkstatt'
-  | 'bericht'
   | 'terminal'
   | 'dateien'
   | 'netzkarte'
@@ -153,8 +160,20 @@ export type Effect = Conditional &
     | { type: 'clue'; id: string }
   );
 
+/** Wert, der innerhalb eines Beats nach Flags wechseln kann: einfach oder Liste, es gilt der erste passende Eintrag. */
+export type Stepped<K extends string, V> = V | Array<Conditional & { [P in K]: V }>;
+
 export interface Beat {
   id: string;
+  /**
+   * Aufgabentext (design.md D1): Schlüssel `task.<beatId>[.<schritt>]` oder Liste mit `if`. Fehlt er, gilt `task.overlay`
+   * (Beats, die nur aus einem Overlay bestehen).
+   */
+  task?: Stepped<'text', TextKey>;
+  /** App, in der die Aufgabe spielt (Vorrang-Regel, design.md D4); einfach oder als Liste mit `if`. */
+  focus?: Stepped<'app', AppId>;
+  /** Spielzeit der Nachrichten dieses Beats (design.md D19), z. B. `{ day: 3, at: '16:20' }`. */
+  time?: { day: number; at: string };
   /** Wirkungen beim Betreten des Beats. */
   enter: Effect[];
   /** Reaktionen auf Ereignisse, solange der Beat aktiv ist. */
@@ -164,7 +183,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -200,7 +219,23 @@ export interface GameState {
   pages: PageId[];
   messages: ChatMessage[];
   chosen: Record<string, ChoiceId>;
-  unread: ConvId[];
+  /**
+   * Lesestand je Unterhaltung (Spielstand v10, design.md D6): Zahl der gelesenen Nachrichten. Ungelesen und Zahl werden
+   * daraus abgeleitet (`engine/selectors.ts`); Nachrichten werden nur hinten angehängt, deshalb reicht der Index.
+   */
+  readUpTo: Partial<Record<ConvId, number>>;
+  /** Angezeigte Mails im eigenen Postfach (IDs aus `MAILS`, Spielstand v10). */
+  readMails: string[];
+  /**
+   * Gesehene Pinnwand-Karten (clue-board, design.md D18, Spielstand v10): Zahl der Karten von vorn. `clues` wächst nur
+   * hinten; Karten ab diesem Index tragen „Neu“.
+   */
+  cluesSeen: number;
+  /**
+   * Gesendete Berichte (report-mail, design.md D17): nur Bericht- und Options-IDs aus `REPORTS`, nie Freitext.
+   * Neueste zuletzt; die Mail-App zeigt sie im Reiter „Gesendet“.
+   */
+  sentReports: Array<{ id: string; options: string[] }>;
   blocked: ConvId[];
   clues: string[];
   attempts: Attempt[];
@@ -402,6 +437,10 @@ export interface ReportSection {
 
 export interface ReportDef {
   id: string;
+  /** Mission, in der der Bericht geschrieben wird (Reiter „Bericht verfassen“ nur in dieser Mission). */
+  mission: MissionId;
+  /** Antwort-Mail nach dem Senden (`MAILS`), ab Mission 2. */
+  replyMail?: string;
   /** Empfänger:in, wie sie im Bericht steht (leer = Wahl im Bericht selbst). */
   recipient: TextKey | null;
   sections: ReportSection[];

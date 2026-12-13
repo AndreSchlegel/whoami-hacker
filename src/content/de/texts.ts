@@ -86,8 +86,8 @@ export const TEXTS = {
     admin: 'Jetzt drehen wir’s um: Wie sieht ein starkes Passwort aus? Öffne die Passwort-Werkstatt.',
   },
   'nyx.bericht': {
-    user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“.',
-    admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne „Bericht“ und halte fest, was du gefunden hast.',
+    user: 'Letzter Teil: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne die Mail und dort „Bericht verfassen“.',
+    admin: 'Letzter Teil des Tests: Ein Hack ist erst fertig, wenn er gemeldet ist. Öffne die Mail und dort „Bericht verfassen“. Halte fest, was du gefunden hast.',
   },
   'nyx.bericht.group': {
     user: 'Ich versteh, dass du Mika gleich warnen willst. Aber Mika kennt dich nicht, und eine Nachricht von Fremden macht Angst. Besser: Schick den Bericht an mich. Ich habe Mikas Testkonto angelegt und kümmere mich darum.',
@@ -105,7 +105,7 @@ export const TEXTS = {
   'bericht.to.group': 'Mika direkt anschreiben: „Dein Passwort ist schwach!“',
   'bericht.legend.findings': 'Was hast du gefunden?',
   'bericht.legend.to': 'Wohin geht der Bericht?',
-  'bericht.send': 'Senden',
+  'bericht.send': 'Bericht senden',
   'bericht.fail.pizza': 'Pizza mögen ist kein Sicherheitsproblem – das gehört nicht in den Bericht.',
   'bericht.fail.missing': 'Fehlt noch etwas Wichtiges? Denk daran, wie du das Passwort gefunden hast.',
   'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
@@ -119,6 +119,8 @@ export const TEXTS = {
   // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
   // Raptor spricht nur in der Ich-Form; niemand spricht in der dritten Person über Raptor (O4).
   'tip.m2.mail': 'Neue Mail von Nyx: Die Schülerzeitungs-AG braucht Hilfe. Öffne „Mail“.',
+  'tip.m2.chat': 'Nyx stellt dir Raptor vor. Öffne „NEON-Chat“.',
+  'tip.m2.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m2.memory.group': 'Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir’s heute wieder.',
   'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln. So machen wir’s heute wieder.',
   'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',
@@ -166,7 +168,7 @@ export const TEXTS = {
   },
   'nyx.m2.gestoppt': 'Geschafft: Der Lüfter ist leise, die Fenster sind weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
   'raptor.m2.jubel': 'Stark, das ging ja fix!',
-  'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir. Öffne die Mail, dort „Bericht verfassen“, und kreuz an, was du gefunden hast.',
   'nyx.m2.challenge': {
     user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Kommt der systemhelper nach einem Neustart wieder? Die Antwort steckt in .einstellungen, grep hilft dir.',
@@ -206,7 +208,7 @@ export const TEXTS = {
     admin: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
   },
   'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
-  'bericht.ag.done': '✔ Bericht an Frau Demir gesendet.',
+  'bericht.ag.done': '✔ Gesendet. Antwort im Posteingang.',
   'bericht.ag.reply': 'Danke, der Laptop läuft wieder flott! Wir ändern heute noch die Passwörter und lassen SkinGen entfernen.',
 
   // ── Check für dich (Mission 2, im Bericht-Fenster, nichts wird gespeichert) ──
@@ -216,15 +218,16 @@ export const TEXTS = {
   'check.ag.normal': 'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
   'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5). Schaut gemeinsam nach dem Gerät und ändert die Passwörter.',
   'check.ag.seen': 'Ich habe nachgesehen und nichts beendet.',
-  'hint.grenze': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was ist erlaubt?',
+  'hint.grenze': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was ist erlaubt?',
 
   // ── Mission 3 „Wege durchs Netz“ (Lesebudget admin ≤ 900 Wörter, Test in `mission3.content.test.ts`) ──
   // Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
-  'tip.m3.mail': 'Neue Mail von Nyx: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
-  'tip.m3.chat': 'Auftrag angenommen. Im Chat wartet Pixel auf dich. Öffne „NEON-Chat“.',
+  'tip.m3.mail': 'Neue Mail: Ein Jugendtreff braucht Hilfe. Öffne „Mail“.',
+  'tip.m3.chat': 'Pixel wartet im Chat. Öffne „NEON-Chat“.',
+  'tip.m3.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende den Weg mit Erlaubnis gewählt statt abzukürzen. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
-  'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. Genau so arbeiten wir heute wieder.',
-  'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. Genau so arbeiten wir heute wieder.',
+  'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. So arbeiten wir heute wieder.',
+  'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. So arbeiten wir heute wieder.',
   'nyx.m3.pixel': {
     user: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Prüf den Code ruhig auf der Teamseite.',
     admin: 'Heute ist Pixel dabei, bei NEON zuständig für Netze. Den Prüfcode findest du auf der Teamseite.',
@@ -274,7 +277,7 @@ export const TEXTS = {
     admin: 'Verbindung steht: Die Musikbox spielt, und kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
   },
   'pixel.m3.fixed': 'Ich freu mich, das war sauber gelöst!',
-  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“ und kreuz an, was du gefunden hast.',
+  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne die Mail, dort „Bericht verfassen“.',
   'nyx.m3.challenge': {
     user: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Über wie viele Stationen reist ein Paket dorthin?',
@@ -286,22 +289,23 @@ export const TEXTS = {
     admin: 'Sauber gemeldet. Du hast nur angefasst, was im Auftrag stand. Im Bericht wartet noch ein kurzer Check für dich.',
   },
   'nyx.m3.ende': 'Starke Arbeit, {name}. Du hast ein Netz verstanden, ohne eine Grenze zu überschreiten.',
-  'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Wessen Geräte sind erlaubt?',
+  'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Wessen Geräte sind erlaubt?',
 
   // ── Mission 4 „Geheimbotschaften“ (Lesebudget admin ≤ 900 Wörter, Test in `mission4.content.test.ts`) ──
   // Kiwi, Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
-  'tip.m4.mail': 'Neue Mail von Nyx: Die Kiste braucht wieder Hilfe. Öffne „Mail“.',
-  'tip.m4.chat': 'Auftrag angenommen. Im Chat stellt Nyx dir Kiwi vor. Öffne „NEON-Chat“.',
-  'tip.m4.postfach': 'Das Postfach der Kiste steht jetzt in der Mail-App. Öffne „Mail“.',
+  'tip.m4.mail': 'Neue Mail: Die Kiste braucht wieder Hilfe. Öffne „Mail“.',
+  'tip.m4.chat': 'Nyx stellt dir Kiwi vor. Öffne „NEON-Chat“.',
+  'tip.m4.postfach': 'Neu in „Mail“: das Postfach der Kiste.',
+  'tip.m4.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m4.memory.scan': 'Bei den Gästen der Kiste hast du am Ende den Weg mit Erlaubnis gewählt. Heute bleibt das so.',
-  'nyx.m4.memory.aushang': 'Bei den Gästen hast du einen Aushang vorgeschlagen statt zu scannen. Genau so arbeiten wir heute wieder.',
-  'nyx.m4.memory.melden': 'Bei den Gästen hast du nur gemeldet, ohne Namen zu nennen. Genau so arbeiten wir heute wieder.',
+  'nyx.m4.memory.aushang': 'Bei den Gästen hast du einen Aushang vorgeschlagen statt zu scannen. So arbeiten wir heute wieder.',
+  'nyx.m4.memory.melden': 'Bei den Gästen hast du nur gemeldet, ohne Namen zu nennen. So arbeiten wir heute wieder.',
   'nyx.m4.kiwi': {
     user: 'Heute ist Kiwi dabei, bei NEON zuständig für Verschlüsselung. Prüf den Code ruhig auf der Teamseite.',
     admin: 'Heute ist Kiwi dabei, zuständig für Verschlüsselung. Prüfcode: siehe Teamseite.',
   },
   'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi und mag Geheimschriften.',
-  'pixel.m4.hello': 'Ich schau heute nur zu und drück die Daumen!',
+  'pixel.m4.hello': 'Ich schau heute nur zu. Viel Glück!',
   'kiwi.m4.notiz': {
     user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach Caesar aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',
     admin: 'Die Notiz ist Zeichensalat, sieht nach Caesar aus. Zähl die Buchstaben oder dreh am Rad.',
@@ -309,10 +313,10 @@ export const TEXTS = {
   },
   'kiwi.m4.pruefsumme': {
     user: 'Die Notiz nennt eine Prüfsumme. Vergleich die Backups mit pruefsumme oder im Reiter „Prüfsumme“, dort übernimmst du den Wert von der Pinnwand.',
-    admin: 'Die Notiz nennt eine Prüfsumme. Vergleich die Backups damit, auch das in Downloads.',
+    admin: 'Die Notiz nennt eine Prüfsumme. Vergleich alle Backups damit, auch in Downloads.',
     root: 'Die Notiz nennt eine Prüfsumme. Echt ist, was zur Notiz passt.',
   },
-  'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier im Postfach der Kiste alles, was Phishing ist.',
+  'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier im Postfach der Kiste jede Phishing-Mail.',
   'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck. Ein echter Dienst braucht deins nie per Mail.',
   'nyx.m4.grenze': 'Herr Okafor fragt, ob man gegen die Absender:innen etwas tun kann. Was schlagen wir vor?',
   'choice.m4-grenze-lahmlegen': 'Die Phishing-Seite lahmlegen',
@@ -339,11 +343,11 @@ export const TEXTS = {
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
     user: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
-    admin: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
+    admin: 'Herr Okafor hat mir den Schlüssel am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
   },
-  'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war die ganze Zeit sicher, weil der Schlüssel getrennt lag.',
-  'kiwi.m4.decrypt': 'Ich freu mich, genau so soll es sein!',
-  'nyx.m4.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne „Bericht“.',
+  'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war sicher, weil der Schlüssel getrennt lag.',
+  'kiwi.m4.decrypt': 'Genau so soll es sein!',
+  'nyx.m4.bericht': 'Fehlt noch der Bericht an Herrn Okafor: Mail, dann „Bericht verfassen“.',
   'nyx.m4.challenge': {
     user: 'Für Profis, freiwillig: Kiwi hat dir etwas geschrieben, ohne Schlüssel. Es liegt im Ordner Uebergabe.',
     admin: 'Für Profis, freiwillig: Kiwi hat dir in Uebergabe etwas ohne Schlüssel geschrieben.',
@@ -352,10 +356,10 @@ export const TEXTS = {
   'kiwi.m4.gruss': 'Gelesen, ohne Schlüssel! Genau deshalb verschlüsselt heute niemand mehr mit Caesar.',
   'nyx.m4.bericht.ok': {
     user: 'Sauber gemeldet, das Backup ist gerettet. Im Bericht wartet noch ein kurzer Check für dich.',
-    admin: 'Sauber gemeldet, ohne anzugreifen. Im Bericht wartet noch ein kurzer Check für dich.',
+    admin: 'Sauber gemeldet, ohne anzugreifen. Dazu noch ein kurzer Check für dich.',
   },
   'nyx.m4.ende': 'Starke Arbeit, {name}. Grenze geachtet, Geheimnis gelüftet.',
-  'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Schau in den Auftrag: Was steht unter „Nicht erlaubt“?',
+  'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',
   'hint.phishing.show': 'Mail zeigen',
 
   // ── Bericht an Herrn Okafor (ReportDef `botschaften`) ──
@@ -377,8 +381,8 @@ export const TEXTS = {
   'bericht.botschaften.fb.adresse': 'Phishing kommt auch an eine neue Adresse.',
   'bericht.botschaften.fb.fluten': 'Das wäre auch Angreifen. Wir melden, und die Betreiber:innen schalten ab.',
   'bericht.botschaften.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und ins Postfach der Kiste: Was hast du gefunden, und was sollte Herr Okafor tun?',
-  'bericht.botschaften.done': '✔ Bericht an Herrn Okafor gesendet.',
-  'bericht.botschaften.reply': 'Danke, das Backup ist gerettet! Das Passwort des Postfachs ändere ich heute noch.',
+  'bericht.botschaften.done': '✔ Gesendet. Antwort im Posteingang.',
+  'bericht.botschaften.reply': 'Danke, das Backup ist gerettet! Das Postfach-Passwort ändere ich heute.',
 
   // ── Check für dich (Mission 4, eigenes Postfach, nichts wird gespeichert) ──
   'check.botschaften.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Postfächer liest du nie. Dein eigenes schaust du mit einer erwachsenen Person an.',
@@ -426,8 +430,8 @@ export const TEXTS = {
   'bericht.kiste.fb.router': 'Ein neuer Router hilft nicht: Es lag am DNS-Eintrag, und der ist repariert.',
   'bericht.kiste.fb.selbst': 'Dafür müssten wir das Werkspasswort ausprobieren, und Passwörter ausprobieren steht nicht im Auftrag. Abschalten macht Herr Okafor.',
   'bericht.kiste.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand und in die Karte: Was hast du gefunden, und was sollte Herr Okafor tun?',
-  'bericht.kiste.done': '✔ Bericht an Herrn Okafor gesendet.',
-  'bericht.kiste.reply': 'Danke, die Musikbox läuft und die Seite lädt! Die Kamera schalte ich heute ab, und um ein Gäste-WLAN kümmere ich mich.',
+  'bericht.kiste.done': '✔ Gesendet. Antwort im Posteingang.',
+  'bericht.kiste.reply': 'Danke, Musikbox und Seite laufen wieder! Die Kamera schalte ich heute ab und richte ein Gäste-WLAN ein.',
 
   // ── Check für dich (Mission 3, „Was verrät mein WLAN?“, nichts wird gespeichert) ──
   'check.kiste.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Netze und fremde Geräte scannst du nie, auch nicht „nur zum Gucken“. Zuhause entscheidet eine erwachsene Person.',
@@ -492,6 +496,39 @@ export const TEXTS = {
     'Das ist gerade knifflig. Wenn du magst, kannst du auf den Spielstil „user“ wechseln: kürzere Texte und mehr Tipps. Der Stil ist nur eine Vorliebe, keine Prüfung – du kannst jederzeit zurückwechseln und dein Fortschritt bleibt.',
   'hint.style.yes.admin': 'Ja, zu „user“ wechseln',
   'hint.style.no': 'Nein, ich bleib dran',
+  // ── Aufgaben (task-display, design.md D1/D2): was zu tun ist, nie wie; user/admin mit App-Name, root nur das Ziel. ──
+  'task.p2-phone': { user: 'Öffne die neue Nachricht oben auf dem Handy.', admin: 'Öffne die neue Nachricht oben auf dem Handy.', root: 'Lies die neue Nachricht.' },
+  'task.p3-hidden': { user: 'Löse das Rätsel auf der NEON-Seite im Browser.', admin: 'Löse das Rätsel auf der NEON-Seite.', root: 'Löse das Rätsel von NEON.' },
+  'task.p4-name': { user: 'Such dir einen Hackernamen aus und bestätige ihn.', admin: 'Such dir einen Hackernamen aus.', root: 'Wähle deinen Hackernamen.' },
+  'task.p5-nyx': { user: 'Prüf in der NEON-App, ob Nyx wirklich zu NEON gehört.', admin: 'Prüf in der NEON-App, ob Nyx echt ist.', root: 'Prüf, ob Nyx echt ist.' },
+  'task.p5-nyx.andere': { user: 'Schau dir in der NEON-App die andere neue Nachricht an.', admin: 'Schau dir die andere neue Nachricht an.', root: 'Schau dir die andere Nachricht an.' },
+  'task.p8-kodex': { user: 'Lies den Kodex von NEON in der NEON-App.', admin: 'Lies den Kodex von NEON in der NEON-App.', root: 'Lies den Kodex von NEON.' },
+  'task.m1-desktop': { user: 'Öffne deine Mail und lies den Auftrag.', admin: 'Öffne deine Mail und lies den Auftrag.', root: 'Lies den Auftrag.' },
+  'task.m3-profile': { user: 'Sammle im Browser Hinweise aus Mikas Profil.', admin: 'Sammle im Browser Hinweise aus Mikas Profil.', root: 'Sammle Hinweise aus Mikas Profil.' },
+  'task.m4-board': { user: 'Finde Mikas Passwort mit Hinweisen von der Pinnwand.', admin: 'Finde Mikas Passwort mit Hinweisen von der Pinnwand.', root: 'Finde Mikas Passwort.' },
+  'task.m8-workshop': { user: 'Bau in der Passwort-Werkstatt ein starkes Passwort.', admin: 'Bau in der Werkstatt ein starkes Passwort.', root: 'Bau ein starkes Passwort.' },
+  'task.bericht': { user: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', admin: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', root: 'Schreib deinen Bericht.' },
+  'task.m11-check': { user: 'Beantworte die Fragen im Check.', admin: 'Beantworte die Fragen im Check.', root: 'Beantworte die Fragen im Check.' },
+  'task.m12-whoami': { user: 'Tipp deinen ersten Befehl ins Terminal.', admin: 'Tipp deinen ersten Befehl im Terminal.', root: 'Tipp deinen ersten Befehl.' },
+  'task.post': { user: 'Lies die neue Mail und entscheide über den Auftrag.', admin: 'Lies die neue Mail und entscheide über den Auftrag.', root: 'Entscheide über den neuen Auftrag.' },
+  'task.m2-auftrag': { user: 'Lies im NEON-Chat, wer heute dabei ist.', admin: 'Lies im NEON-Chat, wer heute dabei ist.', root: 'Lies, wer heute dabei ist.' },
+  'task.m2-finden': { user: 'Finde Frau Demirs Notizen in „Dateien“ oder im Terminal.', admin: 'Finde Frau Demirs Notizen in „Dateien“.', root: 'Finde Frau Demirs Notizen.' },
+  'task.m2-versteckt': { user: 'Such im Terminal nach dem, was man nicht gleich sieht.', admin: 'Such auf dem ag-pc nach dem, was man nicht gleich sieht.', root: 'Such, was man nicht gleich sieht.' },
+  'task.m2-grenze': { user: 'Antworte im NEON-Chat: Was passiert mit Lenas Ordner?', admin: 'Antworte im NEON-Chat: Was passiert mit Lenas Ordner?', root: 'Antworte im NEON-Chat zu Lenas Ordner.' },
+  'task.m2-grenze.lesen': { user: 'Lies im Terminal die Datei, die Lena freigegeben hat.', admin: 'Lies im Terminal die Datei, die Lena freigegeben hat.', root: 'Lies, was Lena freigegeben hat.' },
+  'task.m2-prozess': { user: 'Halte im Terminal das Programm an, das den Laptop bremst.', admin: 'Halte im Terminal das Programm an, das den Laptop bremst.', root: 'Halte das Programm an, das bremst.' },
+  'task.m3-auftrag': { user: 'Lies im NEON-Chat, wer dir heute hilft.', admin: 'Lies im NEON-Chat, wer dir heute hilft.', root: 'Lies, wer dir heute hilft.' },
+  'task.m3-orientieren': { user: 'Finde im Terminal heraus, wie der kiste-pc ins Netz kommt.', admin: 'Finde im Terminal heraus, wie der kiste-pc ins Netz kommt.', root: 'Finde heraus, wie der kiste-pc ins Netz kommt.' },
+  'task.m3-geraete': { user: 'Finde das auffällige Gerät und markiere es in der Netzwerkkarte.', admin: 'Finde das auffällige Gerät und markiere es in der Karte.', root: 'Finde und markiere das auffällige Gerät.' },
+  'task.m3-grenze': { user: 'Antworte im NEON-Chat: Was passiert mit den Gäste-Geräten?', admin: 'Antworte im NEON-Chat: Was passiert mit den Gäste-Geräten?', root: 'Antworte im NEON-Chat zu den Gäste-Geräten.' },
+  'task.m3-dns': { user: 'Finde im Terminal heraus, warum keine Webseite lädt, und behebe es.', admin: 'Behebe im Terminal, warum keine Webseite lädt.', root: 'Bring die Webseiten wieder zum Laufen.' },
+  'task.m4-auftrag': { user: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', admin: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', root: 'Lies, wen Nyx dir vorstellt.' },
+  'task.m4-notiz': { user: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', admin: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', root: 'Entschlüssle die Notiz der Technik-AG.' },
+  'task.m4-pruefsumme': { user: 'Prüf im Kryptolabor, welches Backup echt ist.', admin: 'Prüf im Kryptolabor, welches Backup echt ist.', root: 'Prüf, welches Backup echt ist.' },
+  'task.m4-postfach': { user: 'Finde in der Mail im Postfach der Kiste die Phishing-Mails.', admin: 'Finde im Postfach der Kiste die Phishing-Mails.', root: 'Finde die Phishing-Mails.' },
+  'task.m4-grenze': { user: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', admin: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', root: 'Antworte im NEON-Chat auf Herrn Okafors Frage.' },
+  'task.m4-schluessel': { user: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', admin: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', root: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.' },
+  'task.m4-schluessel.backup': { user: 'Entschlüssle im Kryptolabor das echte Backup.', admin: 'Entschlüssle im Kryptolabor das echte Backup.', root: 'Entschlüssle das echte Backup.' },
 } as const satisfies Record<string, TextDef>;
 
 /** Gültige Textschlüssel: ein Tippfehler oder ein fehlender Schlüssel ist ein Typfehler. */

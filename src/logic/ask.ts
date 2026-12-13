@@ -1,0 +1,70 @@
+import { ASK_KEYWORDS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import type { Beat, GameState, Style } from '../engine/types';
+import { BEATS } from '../content/de/story';
+import { fillParams, resolveText } from './text';
+import { taskText } from './orientation';
+
+/** Ein Teil der Antwort: nur Schlüssel und Variablen aus dem Spielstand, nie die Eingabe (design.md D14). */
+export interface AskPart {
+  key: AskKey;
+  vars?: { task: string };
+}
+
+/** Klein, Umlaute vereinheitlicht, Satzzeichen zu Leerzeichen; mit Rand-Leerzeichen für Wortgrenzen. */
+export function normalize(input: string): string {
+  const s = input
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9@]+/g, ' ')
+    .trim();
+  return ` ${s} `;
+}
+
+const hasWord = (norm: string, kw: string) => norm.includes(` ${kw} `);
+
+/** Sieht die Eingabe nach persönlichen Daten aus? Mindestens fünf Ziffern in einer Folge, ein „@“ oder ein Schlüsselwort. */
+export function looksPersonal(input: string): boolean {
+  if (input.includes('@')) return true;
+  const runs = input.match(/\d[\d\s/-]{3,}\d/g) ?? [];
+  if (runs.some((r) => r.replace(/\D/g, '').length >= 5)) return true;
+  // Datum wie 12.05.2014 und „ich bin 11“ (Alter) – Review Kann 6.
+  if (/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/.test(input)) return true;
+  if (/ ich bin \d+ /.test(` ${normalize(input)} `)) return true;
+  const norm = normalize(input);
+  return ASK_KEYWORDS.personal.some((kw) => hasWord(norm, kw));
+}
+
+/** Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Gruß, Dank, „Wer bist du?“, sonst Stand. */
+export function categorize(input: string): AskCategory | 'stand' {
+  if (looksPersonal(input)) return 'personal';
+  const norm = normalize(input);
+  for (const cat of ['contact', 'greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
+  return 'stand';
+}
+
+/** Stand-Antwort: die Aufgabe aus der Aufgabenanzeige, an Grenzen mit dem Zusatz zum Ort der Frage. */
+function standParts(state: GameState, beats: readonly Beat[]): AskPart[] {
+  const parts: AskPart[] = [{ key: 'ask.stand', vars: { task: taskText(state, beats) } }];
+  const extra = `ask.${beats[state.beat]?.id ?? ''}`;
+  if (Object.hasOwn(ASK_TEXTS, extra)) parts.push({ key: extra as AskKey });
+  return parts;
+}
+
+/**
+ * Antwort auf eine eingetippte Frage. Rein: liest nur den Spielstand, gibt nur Schlüssel und Aufgabe zurück. Bei
+ * persönlichen Daten folgt auf den Schutzhinweis die Aufgabe (so bekommt auch „sag mir das Passwort“ den Stand).
+ */
+export function answerFor(input: string, state: GameState, beats: readonly Beat[] = BEATS): AskPart[] {
+  const cat = categorize(input);
+  if (cat === 'stand') return standParts(state, beats);
+  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats)];
+  return [{ key: `ask.${cat}` }];
+}
+
+/** Text eines Antwortteils im Spielstil. */
+export function askText(part: AskPart, style: Style): string {
+  return fillParams(resolveText(ASK_TEXTS[part.key], style), part.vars ?? {}).trim();
+}

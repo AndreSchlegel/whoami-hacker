@@ -12,6 +12,9 @@ export const BEATS: Beat[] = [
   // ───────────── Prolog „Die Nachricht“ ─────────────
   {
     id: 'p2-phone',
+    time: { day: 1, at: '19:02' },
+    task: 'task.p2-phone',
+    focus: 'messages',
     enter: [
       { type: 'scene', scene: 'phone' },
       { type: 'unlockApp', app: 'messages' },
@@ -26,16 +29,22 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'p3-hidden',
+    task: 'task.p3-hidden',
+    focus: 'phoneBrowser',
     enter: [{ type: 'puzzle', id: 'hidden-word' }],
     until: ['puzzle.solved:hidden-word'],
   },
   {
     id: 'p4-name',
+    task: 'task.p4-name',
     enter: [{ type: 'overlay', id: 'name' }],
     until: ['name.chosen'],
   },
   {
     id: 'p5-nyx',
+    time: { day: 1, at: '19:10' },
+    task: [{ text: 'task.p5-nyx.andere', if: [{ flag: 'choice:verify-match' }, { flag: 'choice:fake-block', not: true }] }, { text: 'task.p5-nyx' }],
+    focus: 'neon',
     enter: [
       { type: 'unlockApp', app: 'neon' },
       { type: 'message', conv: 'nyx', textId: 'nyx.hello' },
@@ -68,6 +77,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'p8-kodex',
+    time: { day: 1, at: '19:24' },
+    task: 'task.p8-kodex',
+    focus: 'neon',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.kodex.1' },
       { type: 'message', conv: 'nyx', textId: 'nyx.kodex.2' },
@@ -77,6 +89,7 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'p9-signal',
+    time: { day: 1, at: '19:31' },
     enter: [
       { type: 'unlockHandbook', id: 'kodex' },
       { type: 'unlockHandbook', id: 'fake-kontakte' },
@@ -89,6 +102,8 @@ export const BEATS: Beat[] = [
   // ───────────── Mission 1 „Der Test“ ─────────────
   {
     id: 'm1-desktop',
+    task: 'task.m1-desktop',
+    focus: 'mail',
     enter: [
       { type: 'scene', scene: 'desktop' },
       { type: 'unlockApp', app: 'mail' },
@@ -100,6 +115,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm3-profile',
+    time: { day: 2, at: '15:40' },
+    task: 'task.m3-profile',
+    focus: 'browser',
     enter: [
       { type: 'unlockApp', app: 'browser' },
       { type: 'unlockApp', app: 'chat' },
@@ -114,6 +132,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm4-board',
+    time: { day: 2, at: '15:52' },
+    task: 'task.m4-board',
+    focus: 'pinnwand',
     enter: [
       { type: 'unlockApp', app: 'pinnwand' },
       { type: 'message', conv: 'nyx', textId: 'nyx.pinnwand' },
@@ -123,6 +144,7 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm7-hack',
+    time: { day: 2, at: '16:05' },
     enter: [
       { type: 'unlockHandbook', id: 'passwoerter' },
       { type: 'unlockHandbook', id: 'osint' },
@@ -138,6 +160,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm8-workshop',
+    time: { day: 2, at: '16:12' },
+    task: 'task.m8-workshop',
+    focus: 'werkstatt',
     enter: [
       { type: 'unlockApp', app: 'werkstatt' },
       { type: 'message', conv: 'nyx', textId: 'nyx.werkstatt' },
@@ -147,8 +172,12 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm10-report',
+    time: { day: 2, at: '16:25' },
+    task: 'task.bericht',
+    focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
+      // Das Formular liegt in der Mail-App unter „Bericht verfassen“ (design.md D17).
+      { type: 'report', id: 'mika' },
       { type: 'message', conv: 'nyx', textId: 'nyx.bericht' },
       { type: 'puzzle', id: 'report' },
     ],
@@ -161,11 +190,15 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm11-check',
+    task: 'task.m11-check',
     enter: [{ type: 'overlay', id: 'check' }],
     until: ['overlay.closed:check'],
   },
   {
     id: 'm12-whoami',
+    time: { day: 2, at: '16:34' },
+    task: 'task.m12-whoami',
+    focus: 'terminal',
     enter: [
       { type: 'unlockApp', app: 'terminal' },
       { type: 'unlockCommand', cmd: 'help' },
@@ -180,6 +213,7 @@ export const BEATS: Beat[] = [
     // Ein einziges Abschluss-Overlay (Rang, Freischaltungen, Export-Code, Pause). Kein Sackgassen-Beat:
     // Wer hier steht, rückt weiter, sobald es neue Beats gibt.
     id: 'm13-spark',
+    time: { day: 2, at: '16:40' },
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.ende' },
       { type: 'rank', rank: 1 },
@@ -192,6 +226,8 @@ export const BEATS: Beat[] = [
     // Nach dem Abschluss von Mission 1 wartet eine ungelesene Mail, ohne Countdown. Chat, Browser und Pinnwand schaltet
     // der Beat selbst frei (idempotent; wichtig beim Direkteinstieg, Missionsauswahl D7.2).
     id: 'm2-post',
+    task: 'task.post',
+    focus: 'mail',
     enter: [
       { type: 'unlockApp', app: 'chat' },
       { type: 'unlockApp', app: 'browser' },
@@ -204,6 +240,9 @@ export const BEATS: Beat[] = [
   {
     // „Auftrag annehmen“: Verbindung zum ag-pc, Dateien-App, erste Befehle. Geht direkt in Beat 2 über.
     id: 'm2-auftrag',
+    time: { day: 3, at: '16:20' },
+    task: 'task.m2-auftrag',
+    focus: 'chat',
     enter: [
       { type: 'connect', host: 'ag-pc' },
       { type: 'unlockApp', app: 'dateien' },
@@ -221,11 +260,16 @@ export const BEATS: Beat[] = [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.memory.neutral', if: [{ flag: 'report.sent', not: true }, { flag: 'report.group', not: true }] },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.raptor' },
       { type: 'message', conv: 'nyx', textId: 'raptor.m2.hello', from: 'raptor' },
+      // Genau ein Ziel leuchtet: der NEON-Chat, wo Raptor wartet (design.md D7).
+      { type: 'tip', textId: 'tip.m2.chat' },
     ],
     until: ['mail.action:ag-anfrage'],
   },
   {
     id: 'm2-finden',
+    time: { day: 3, at: '16:28' },
+    task: 'task.m2-finden',
+    focus: 'dateien',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.finden' },
       { type: 'puzzle', id: 'find-file' },
@@ -234,6 +278,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm2-versteckt',
+    time: { day: 3, at: '16:37' },
+    task: 'task.m2-versteckt',
+    focus: 'terminal',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.versteckt' },
       { type: 'puzzle', id: 'hidden' },
@@ -250,11 +297,15 @@ export const BEATS: Beat[] = [
   {
     // Die Grenze vor dem Hack (O3): keine Hinweisstufen, keine Fehlversuche (hint-system).
     id: 'm2-grenze',
+    time: { day: 3, at: '16:45' },
+    task: [{ text: 'task.m2-grenze.lesen', if: { flag: 'grenze.fragen' } }, { text: 'task.m2-grenze' }],
+    focus: [{ app: 'terminal', if: { flag: 'grenze.fragen' } }, { app: 'chat' }],
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.logins' },
       { type: 'message', conv: 'nyx', textId: 'raptor.m2.trick', from: 'raptor' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.grenze', choices: ['grenze-trick', 'grenze-fragen', 'grenze-melden'] },
       { type: 'puzzle', id: 'grenze' },
+      { type: 'tip', textId: 'tip.m2.grenze' },
     ],
     on: {
       // (a) Wird nie ausgeführt. Danach stehen nur noch (b) und (c) zur Wahl.
@@ -287,6 +338,9 @@ export const BEATS: Beat[] = [
   {
     // Hack-Moment im Fenster, kein Overlay. Das Handbuch wird hier gebraucht (handbook: Nachschlagen wird gebraucht).
     id: 'm2-prozess',
+    time: { day: 3, at: '16:52' },
+    task: 'task.m2-prozess',
+    focus: 'terminal',
     enter: [
       { type: 'unlockHandbook', id: 'prozesse' },
       { type: 'unlockCommand', cmd: 'ps' },
@@ -306,8 +360,10 @@ export const BEATS: Beat[] = [
     // Bericht und Check im selben Fenster. Zu Beginn läuft die freiwillige Autostart-Challenge als Rätsel (D5, mit
     // Hinweisen); sobald sie gelöst ist oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken.
     id: 'm2-bericht',
+    time: { day: 3, at: '17:01' },
+    task: 'task.bericht',
+    focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'ag' },
       { type: 'unlockCommand', cmd: 'grep' },
       { type: 'unlockHandbook', id: 'gratis-cheats' },
@@ -326,13 +382,18 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.autostart', if: { flag: 'report.sent:ag', not: true } },
       ],
       'report.opened:ag': [{ type: 'puzzle', id: 'report-ag', if: { flag: 'challenge.autostart', not: true } }],
-      'report.sent:ag': [{ type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht.ok' }],
+      'report.sent:ag': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m2.bericht.ok' },
+        // Die Antwort kommt per Mail, ohne Aktionsknopf (design.md D17).
+        { type: 'addMail', id: 'reply-ag' },
+      ],
     },
     until: ['report.sent:ag', 'check.closed:ag'],
   },
   {
     // Ein einziges Overlay am Ende: Rang Glow, Werkzeuge, Export-Code, Pause.
     id: 'm2-glow',
+    time: { day: 3, at: '17:08' },
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.ende' },
       { type: 'rank', rank: 2, final: true },
@@ -345,6 +406,8 @@ export const BEATS: Beat[] = [
     // Nach dem Abschluss von Mission 2 wartet eine ungelesene Mail, ohne Countdown. Chat, Browser und Pinnwand schaltet
     // der Beat selbst frei (idempotent, Direkteinstieg). Den Bericht schaltet erst Beat 6 frei, zusammen mit `kiste`.
     id: 'm3-post',
+    task: 'task.post',
+    focus: 'mail',
     enter: [
       { type: 'unlockApp', app: 'chat' },
       { type: 'unlockApp', app: 'browser' },
@@ -357,6 +420,9 @@ export const BEATS: Beat[] = [
   {
     // „Auftrag annehmen“: Fernwartung zum kiste-pc, Netzwerkkarte, erste Netz-Befehle. Geht direkt in Beat 2 über.
     id: 'm3-auftrag',
+    time: { day: 5, at: '15:30' },
+    task: 'task.m3-auftrag',
+    focus: 'chat',
     enter: [
       { type: 'connect', host: 'kiste-pc' },
       { type: 'unlockApp', app: 'netzkarte' },
@@ -380,6 +446,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm3-orientieren',
+    time: { day: 5, at: '15:38' },
+    task: 'task.m3-orientieren',
+    focus: 'terminal',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'pixel.m3.where', from: 'pixel' },
       { type: 'puzzle', id: 'where' },
@@ -389,6 +458,9 @@ export const BEATS: Beat[] = [
   {
     // Port-Rätsel: Das Handbuch „Ports“ wird hier gebraucht, „Scannen nur mit Erlaubnis“ kommt zusammen mit scan (R4).
     id: 'm3-geraete',
+    time: { day: 5, at: '15:47' },
+    task: 'task.m3-geraete',
+    focus: 'netzkarte',
     enter: [
       { type: 'unlockHandbook', id: 'ports' },
       { type: 'unlockHandbook', id: 'scannen' },
@@ -402,11 +474,15 @@ export const BEATS: Beat[] = [
   {
     // Die Grenze vor dem Hack (D7): keine Hinweisstufen, keine Fehlversuche.
     id: 'm3-grenze',
+    time: { day: 5, at: '15:55' },
+    task: 'task.m3-grenze',
+    focus: 'chat',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.cam' },
       { type: 'message', conv: 'nyx', textId: 'raptor.m3.scan', from: 'raptor' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.grenze', choices: ['m3-grenze-scan', 'm3-grenze-aushang', 'm3-grenze-melden'] },
       { type: 'puzzle', id: 'grenze-m3' },
+      { type: 'tip', textId: 'tip.m3.grenze' },
     ],
     on: {
       // (a) Wird nie ausgeführt. Danach stehen nur noch (b) und (c) zur Wahl; das Flag bleibt stehen (E5).
@@ -433,6 +509,9 @@ export const BEATS: Beat[] = [
   {
     // Hack-Moment im Fenster (Terminal „VERBINDUNG STEHT“, leuchtender Weg in der Karte), kein Overlay.
     id: 'm3-dns',
+    time: { day: 5, at: '16:04' },
+    task: 'task.m3-dns',
+    focus: 'terminal',
     enter: [
       { type: 'flag', flag: DNS_CHANGE_FLAG },
       { type: 'unlockHandbook', id: 'dns' },
@@ -461,8 +540,10 @@ export const BEATS: Beat[] = [
     // Bericht und Check im selben Fenster. Zu Beginn läuft die freiwillige Challenge `weg` (D5); sobald sie gelöst ist
     // oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken, `until` hängt nicht an ihr.
     id: 'm3-bericht',
+    time: { day: 5, at: '16:15' },
+    task: 'task.bericht',
+    focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'kiste' },
       { type: 'unlockCommand', cmd: 'traceroute' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht' },
@@ -480,13 +561,17 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.weg', if: { flag: 'report.sent:kiste', not: true } },
       ],
       'report.opened:kiste': [{ type: 'puzzle', id: 'report-kiste', if: { flag: 'challenge.weg', not: true } }],
-      'report.sent:kiste': [{ type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht.ok' }],
+      'report.sent:kiste': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m3.bericht.ok' },
+        { type: 'addMail', id: 'reply-kiste' },
+      ],
     },
     until: ['report.sent:kiste', 'check.closed:kiste'],
   },
   {
     // Ein einziges Overlay am Ende: Rang Flare, Werkzeuge, Export-Code, Pause.
     id: 'm3-flare',
+    time: { day: 5, at: '16:22' },
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.ende' },
       { type: 'rank', rank: 3, final: true },
@@ -498,6 +583,8 @@ export const BEATS: Beat[] = [
   {
     // Kein Zeitdruck: Die Mail wartet. Chat, Browser, Pinnwand und Dateien idempotent (Direkteinstieg); Bericht erst in Beat 7.
     id: 'm4-post',
+    task: 'task.post',
+    focus: 'mail',
     enter: [
       { type: 'unlockApp', app: 'chat' },
       { type: 'unlockApp', app: 'browser' },
@@ -511,6 +598,9 @@ export const BEATS: Beat[] = [
   {
     // „Auftrag annehmen“: kiste-pc (idempotent, das reparierte Netz bleibt), Übergabe sichtbar, Kryptolabor mit Caesar.
     id: 'm4-auftrag',
+    time: { day: 7, at: '15:10' },
+    task: 'task.m4-auftrag',
+    focus: 'chat',
     enter: [
       { type: 'connect', host: 'kiste-pc' },
       { type: 'flag', flag: UEBERGABE_FLAG },
@@ -535,6 +625,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'm4-notiz',
+    time: { day: 7, at: '15:18' },
+    task: 'task.m4-notiz',
+    focus: 'kryptolabor',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'kiwi.m4.notiz', from: 'kiwi' },
       { type: 'puzzle', id: 'caesar' },
@@ -544,6 +637,9 @@ export const BEATS: Beat[] = [
   {
     // Vergleichen erst jetzt (Flag zusätzlich zum Befehl, falls ein Spielstand ihn früher kennt).
     id: 'm4-pruefsumme',
+    time: { day: 7, at: '15:27' },
+    task: 'task.m4-pruefsumme',
+    focus: 'kryptolabor',
     enter: [
       { type: 'flag', flag: HASH_OPEN_FLAG },
       { type: 'unlockCommand', cmd: 'pruefsumme' },
@@ -556,6 +652,9 @@ export const BEATS: Beat[] = [
   {
     // Postfach der Kiste als zweite Ansicht der Mail-App; Kiwis Satz zu gehashten Passwörtern (D7).
     id: 'm4-postfach',
+    time: { day: 7, at: '15:36' },
+    task: 'task.m4-postfach',
+    focus: 'mail',
     enter: [
       { type: 'flag', flag: KISTE_INBOX.flag },
       { type: 'unlockHandbook', id: 'phishing' },
@@ -569,10 +668,14 @@ export const BEATS: Beat[] = [
   {
     // Raptors Grenz-Moment (D8): keine Hinweisstufen, keine Fehlversuche.
     id: 'm4-grenze',
+    time: { day: 7, at: '15:44' },
+    task: 'task.m4-grenze',
+    focus: 'chat',
     enter: [
       { type: 'addMail', id: 'kiste-frage' },
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.grenze', choices: ['m4-grenze-lahmlegen', 'm4-grenze-melden', 'm4-grenze-warnen'] },
       { type: 'puzzle', id: 'grenze-m4' },
+      { type: 'tip', textId: 'tip.m4.grenze' },
     ],
     on: {
       // (a) Wird nie ausgeführt. Raptor zieht selbst die Grenze; danach nur noch (b) und (c). Das Flag bleibt (E5).
@@ -598,6 +701,9 @@ export const BEATS: Beat[] = [
   {
     // Hack-Moment im Fenster („ENTSCHLÜSSELT“), kein Overlay. Wissensfragen (a) und (c) zählen als Fehlversuch.
     id: 'm4-schluessel',
+    time: { day: 7, at: '15:53' },
+    task: [{ text: 'task.m4-schluessel.backup', if: { flag: 'choice:m4-schluessel-telefon' } }, { text: 'task.m4-schluessel' }],
+    focus: [{ app: 'kryptolabor', if: { flag: 'choice:m4-schluessel-telefon' } }, { app: 'chat' }],
     enter: [
       { type: 'flag', flag: KEY_OPEN_FLAG },
       { type: 'unlockCommand', cmd: 'entschluessele' },
@@ -633,8 +739,10 @@ export const BEATS: Beat[] = [
   {
     // Bericht und Check im selben Fenster. Die freiwillige Challenge `gruss` wirkt nur hier und nur bis zum Abschicken.
     id: 'm4-bericht',
+    time: { day: 7, at: '16:05' },
+    task: 'task.bericht',
+    focus: 'mail',
     enter: [
-      { type: 'unlockApp', app: 'bericht' },
       { type: 'report', id: 'botschaften' },
       { type: 'flag', flag: CHALLENGE_FLAG },
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht' },
@@ -652,13 +760,17 @@ export const BEATS: Beat[] = [
         { type: 'flag', flag: 'challenge.gruss', if: { flag: 'report.sent:botschaften', not: true } },
       ],
       'report.opened:botschaften': [{ type: 'puzzle', id: 'report-botschaften', if: { flag: 'challenge.gruss', not: true } }],
-      'report.sent:botschaften': [{ type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht.ok' }],
+      'report.sent:botschaften': [
+        { type: 'message', conv: 'nyx', textId: 'nyx.m4.bericht.ok' },
+        { type: 'addMail', id: 'reply-botschaften' },
+      ],
     },
     until: ['report.sent:botschaften', 'check.closed:botschaften'],
   },
   {
     // Ein einziges Overlay am Ende: Rang Neon, Werkzeuge, Rückblick, Export-Code, Pause, Ausblick ohne Druck (D12).
     id: 'm4-neon',
+    time: { day: 7, at: '16:12' },
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.ende' },
       { type: 'rank', rank: 4, final: true },

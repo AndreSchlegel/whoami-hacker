@@ -20,9 +20,35 @@ export const colors = {
   onAccent: '#0b0d1a',
   attn: '#3ef2ff', // Hervorhebungsrahmen für Neues (Neon-Cyan), ≥ 3:1 auf allen Hintergründen
   term: '#05060d', // Terminal und Dateiinhalte
+  remote: '#ff8a3d', // Akzent für fremde Rechner (device-context): Bernstein, verschieden von attn, warn und danger
 } as const;
 
 export type ColorName = keyof typeof colors;
+
+/**
+ * Akzentfarben der Figuren (chat-presentation, design.md D19) als Token `--c-p-<id>`. `theme.test.ts` prüft Kontrast
+ * ≥ 4,5:1 auf panel/panel2, paarweise ΔE ≥ 15 auch unter simulierter Protanopie, Deuteranopie und Tritanopie und
+ * Abstand zu attn, warn, danger und remote. Gefunden per Suche unter genau diesen Bedingungen.
+ */
+export const personColors = {
+  nyx: '#1d9ce8',
+  raptor: '#e29cbd',
+  pixel: '#dcb9fc',
+  kiwi: '#77ce75',
+  ayla: '#ec9c22',
+  demir: '#eae126',
+  okafor: '#1ee3a4',
+} as const;
+
+/** Eigene Farben (game-settings): dieselben Regeln, dazu Abstand zu allen Figurenfarben. Token `--c-me-<id>`. */
+export const playerColors = {
+  minze: '#c4fcdc',
+  pink: '#f43cd7',
+  orchidee: '#cd71b1',
+  limette: '#d8f979',
+  oliv: '#779e37',
+  stein: '#99926e',
+} as const;
 
 /** Text-/Hintergrund-Paare, die im Spiel vorkommen. */
 export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
@@ -58,6 +84,11 @@ export const CONTRAST_PAIRS: Array<[ColorName, ColorName]> = [
   ['muted', 'panel2'],
   ['warn', 'panel2'],
   ['lime', 'panel'],
+  // Fremder Rechner (device-context): Geräte-Kennung in der Taskleiste, Fenstertitel, Rechnername im Prompt.
+  ['remote', 'panel'],
+  ['remote', 'panel2'],
+  ['remote', 'term'],
+  ['remote', 'bg'],
 ];
 
 /** Rahmen von Bedienelementen: mindestens 3:1 (WCAG 1.4.11). */
@@ -75,6 +106,9 @@ export const UI_BORDER_PAIRS: Array<[ColorName, ColorName]> = [
   ['warn', 'bg'],
   ['lime', 'bg'],
   ['cyan', 'panel2'],
+  ['remote', 'bg'],
+  ['remote', 'panel'],
+  ['remote', 'panel2'],
 ];
 
 /** Hintergründe, auf denen der Hervorhebungsrahmen erscheint (Fläche → Theme-Farbe). */
@@ -121,4 +155,6 @@ export function applyTheme(root: HTMLElement = document.documentElement): void {
   for (const [name, value] of Object.entries(colors)) {
     root.style.setProperty(`--c-${name}`, value);
   }
+  for (const [name, value] of Object.entries(personColors)) root.style.setProperty(`--c-p-${name}`, value);
+  for (const [name, value] of Object.entries(playerColors)) root.style.setProperty(`--c-me-${name}`, value);
 }

@@ -117,7 +117,7 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
     expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
@@ -235,8 +235,7 @@ describe('Validierung', () => {
     'zu viele Einträge': { flags: Array.from({ length: 501 }, (_, i) => `f${i}`) },
     'Text-ID aus der Prototype-Kette': { messages: [{ id: 'm0', conv: 'nyx', textId: 'constructor' }] },
     'unbekannte Text-ID': { messages: [{ id: 'm0', conv: 'nyx', textId: 'schick-mir-dein-passwort' }] },
-    'unbekannte Unterhaltung': { unread: ['mallory'] },
-    'unbekannte App': { apps: ['kalender'] },
+    'unbekannte Unterhaltung': { messages: [{ id: 'm0', conv: 'mallory', textId: 'nyx.hello' }] },
     'unbekanntes Kommando': { commands: ['rm'] },
     'unbekannte Mail': { mails: ['__proto__'] },
     'unbekannter Hinweis': { clues: ['gibtsnicht'] },
@@ -253,6 +252,12 @@ describe('Validierung', () => {
       await expect(importCode(code)).rejects.toThrow(InvalidCodeError);
     });
   }
+
+  it('verwirft unbekannte App-IDs still (z. B. die frühere App „Bericht“, design.md D17)', async () => {
+    const s = await importCode(encodeSave(tamper(base, { apps: ['mail', 'kalender', 'bericht'], newApps: ['bericht'] })));
+    expect(s.apps).toEqual(['mail']);
+    expect(s.newApps).toEqual([]);
+  });
 
   it('lehnt zu lange Codes ab, bevor sie gelesen werden', async () => {
     await expect(importCode('a'.repeat(MAX_CODE_LENGTH + 1))).rejects.toThrow(/zu lang/);
@@ -461,7 +466,7 @@ describe('Notebook-Einstellungen (Speicherversion 6)', () => {
   it('lädt einen Stand der Version 5 mit Rahmen an und Hintergrund „Raster“, Fortschritt und übrige Einstellungen bleiben', () => {
     const state = restoreState(SAVE_V5, NOW);
     expect(state.version).toBe(SAVE_VERSION);
-    expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster' });
+    expect(state.settings).toEqual({ style: 'root', fontSize: 'gross', effects: false, frame: true, background: 'raster', avatar: 'initial', color: 'minze' });
     expect(BEATS[state.beat].id).toBe(SAVE_V5.beatId);
     expect(state.name).toBe(SAVE_V5.name);
     expect(state.apps).toEqual(SAVE_V5.apps);
@@ -516,7 +521,7 @@ describe('Spielstand v7: verbundener Rechner (Mission 2)', () => {
       expect(state.remote).toBeNull();
       expect(state.overlay).toBe('rank-1');
       expect(BEATS[state.beat].id).toBe('m13-spark');
-      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' });
+      expect(state.settings).toEqual({ style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz', avatar: 'initial', color: 'minze' });
       expect(state.rank).toBe(1);
     }
     expect(restoreState(SAVE_V6_GROUP, NOW).flags).toContain('report.group');

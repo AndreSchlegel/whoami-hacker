@@ -10,6 +10,10 @@ const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test
 });
 
 describe('Weltdaten', () => {
+  it('der Quelltext-Glob findet Dateien (sonst liefen die Prüfungen leer durch)', () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+  });
+
   it('Prüfcodes und Passwort stehen nur in content/de/world.ts', () => {
     const facts = [TEAM[0].code, FAKE_NYX_CODE, MIKA_PASSWORD];
     for (const [file, text] of Object.entries(sources)) {

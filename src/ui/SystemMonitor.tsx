@@ -20,7 +20,7 @@ export function SystemMonitor() {
   const anim = state.settings.effects && loud;
   return (
     <>
-      <section className={`sysmon ${loud ? 'loud' : 'quiet'} ${anim ? 'anim' : ''}`} aria-label={ui('sysmon.title', { host: host.id })}>
+      <section className={`sysmon remote ${loud ? 'loud' : 'quiet'} ${anim ? 'anim' : ''}`} aria-label={ui('sysmon.title', { host: host.id })}>
         <strong className="mono">{host.id}</strong>
         <span>{ui('sysmon.cpu', { load: String(load) })}</span>
         <span className="sysmon-bar" aria-hidden="true">

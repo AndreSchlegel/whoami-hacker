@@ -1,8 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { CLUES } from '../../content/de/clues';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
+import type { UiKey } from '../../content/de/ui';
+import { MISSIONS } from '../../content/de/missions';
+import { currentMission } from '../../logic/orientation';
+import { MissionGroup, missionGroupTitle } from '../MissionGroup';
+import { useVisibleUpTo } from '../useVisibleUpTo';
+import { useWindowActive } from '../windowActive';
+import { useReducedMotion } from '../backgroundStatus';
+
+/** Dauer der drei Pulse (wie im Chat). */
+const FLASH_MS = 4200;
 
 interface Token {
   key: number;
@@ -20,6 +30,44 @@ export function PinnwandApp() {
   const attempts = state.attempts;
   const last = attempts[attempts.length - 1];
 
+  // Gruppen je Mission (design.md D18): Karten mit ihrem Index in `state.clues`; leere Gruppen nur für die aktuelle Mission.
+  const current = currentMission(state);
+  const groups = MISSIONS.map((mission) => ({
+    mission,
+    items: state.clues.flatMap((id, index) => (Object.hasOwn(CLUES, id) && CLUES[id].mission === mission.id ? [{ id, index, c: CLUES[id] }] : [])),
+  })).filter((g) => g.items.length > 0 || g.mission.id === current.id);
+  const [openGroups, setOpenGroups] = useState<Partial<Record<string, boolean>>>({});
+  // Offen: eigene Wahl, sonst Standard (aktuelle Mission). So gilt auch nach einem Missionswechsel bei offenem
+  // Fenster die neue Mission als offen (Review Kann 3).
+  const isOpen = (mission: string) => openGroups[mission] ?? mission === current.id;
+
+  // Gesehen = Pinnwand vorn, Gruppe offen, Karte zur Hälfte sichtbar (gleiche Logik wie im Chat, D13).
+  const active = useWindowActive();
+  const reduced = useReducedMotion();
+  const cardsRef = useRef<HTMLElement>(null);
+  const visibleUpTo = useVisibleUpTo(cardsRef, '.card[data-index]', [state.clues.length, openGroups, current.id], false);
+  let seenNow = state.cluesSeen;
+  if (active) {
+    while (seenNow < state.clues.length && seenNow < visibleUpTo) {
+      const c = Object.hasOwn(CLUES, state.clues[seenNow]) ? CLUES[state.clues[seenNow]] : null;
+      if (c && !isOpen(c.mission)) break;
+      seenNow++;
+    }
+  }
+  const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
+  useEffect(() => {
+    if (seenNow <= state.cluesSeen) return;
+    setFlash({ from: state.cluesSeen, to: seenNow });
+    act({ type: 'seeClues', n: seenNow });
+  }, [seenNow, state.cluesSeen, act]);
+  // Leuchten nur beim Übergang: drei Pulse, danach aus; ohne Effekte ein statischer Rahmen bis zum Verlassen.
+  const pulsing = state.settings.effects && !reduced;
+  useEffect(() => {
+    if (!flash || !pulsing) return;
+    const id = setTimeout(() => setFlash(null), FLASH_MS);
+    return () => clearTimeout(id);
+  }, [flash, pulsing]);
+
   const builderRef = useRef<HTMLDivElement>(null);
   const removeToken = (key: number) => {
     setTokens((ts) => ts.filter((x) => x.key !== key));
@@ -35,29 +83,50 @@ export function PinnwandApp() {
 
   return (
     <div className="pinnwand">
-      <section aria-label={ui('pinn.cluesAria')}>
+      <section aria-label={ui('pinn.cluesAria')} ref={cardsRef}>
         <h3>{ui('pinn.clues')}</h3>
         {state.clues.length === 0 && <p className="muted">{ui('pinn.noClues')}</p>}
-        <ul className="cards">
-          {state.clues.map((id) => {
-            const c = CLUES[id];
-            if (!c) return null;
-            return (
-              <li
-                key={id}
-                className="card"
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('text/plain', c.token)}
-              >
-                <strong>{c.label}</strong>
-                <span className="muted small">{ui('pinn.source', { source: c.source })}</span>
-                <button className="btn small" disabled={solved} onClick={() => add(c.token)} aria-label={ui('pinn.addAria', { label: c.label })}>
-                  {ui('pinn.add')}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {groups.map(({ mission, items }) => (
+          <MissionGroup
+            key={mission.id}
+            title={missionGroupTitle(ui(`mission.${mission.id}.title` as UiKey))}
+            count={items.length}
+            isNew={items.some(({ index }) => index >= state.cluesSeen)}
+            defaultOpen={isOpen(mission.id)}
+            onToggle={(o) => setOpenGroups((g) => ({ ...g, [mission.id]: o }))}
+            level={4}
+          >
+            {items.length === 0 ? (
+              // Ohne jede Karte steht der allgemeine Hinweis schon oben; nicht doppelt (Browser-Abnahme B3).
+              state.clues.length > 0 && <p className="muted">{ui('pinn.groupEmpty')}</p>
+            ) : (
+              <ul className="cards">
+                {items.map(({ id, index, c }) => {
+                  const isNew = index >= state.cluesSeen;
+                  const fresh = !!flash && index >= flash.from && index < flash.to;
+                  return (
+                    <li
+                      key={id}
+                      data-index={index}
+                      className={`card ${isNew ? 'card-new' : ''} ${fresh ? 'attn' : ''}`}
+                      draggable
+                      onDragStart={(e) => e.dataTransfer.setData('text/plain', c.token)}
+                    >
+                      <strong>
+                        {c.label}
+                        {isNew && <span className="badge">{ui('common.newBig')}</span>}
+                      </strong>
+                      <span className="muted small">{ui('pinn.source', { source: c.source })}</span>
+                      <button className="btn small" disabled={solved} onClick={() => add(c.token)} aria-label={ui('pinn.addAria', { label: c.label })}>
+                        {ui('pinn.add')}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </MissionGroup>
+        ))}
       </section>
 
       <section aria-label={ui('pinn.builder')}>

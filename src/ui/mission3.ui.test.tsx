@@ -8,7 +8,7 @@ import { NetzkarteApp } from './apps/Netzkarte';
 import { TerminalApp } from './apps/Terminal';
 import { Browser } from './apps/Browser';
 import { ChatApp } from './apps/Chat';
-import { BerichtApp } from './apps/Bericht';
+import { MailApp } from './apps/Mail';
 import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
 import { Desktop } from './Desktop';
@@ -189,7 +189,9 @@ describe('5.5 Hack-Effekt', () => {
     expect(s.overlay).toBeNull();
     const t = setup(<TerminalApp />, s);
     const banner = screen.getByText('VERBINDUNG STEHT');
-    expect(banner.classList.contains('glow')).toBe(effects);
+    // Erfolgs-Effekt vereinheitlicht (design.md D11): höchstens drei Pulse wie überall.
+    expect(banner.classList.contains('glow3')).toBe(effects);
+    expect(banner.classList.contains('glow')).toBe(false);
     t.unmount();
     setup(<NetzkarteApp />, term3(s, 'traceroute kiste.example'));
     expect(document.querySelectorAll('.map-line.glow').length > 0).toBe(effects);
@@ -276,17 +278,18 @@ describe('5.9 Layout', () => {
 });
 
 describe('Bericht kiste', () => {
-  it('Absender Herr Okafor und Check aus der ReportDef', async () => {
+  it('Antwort von Herrn Okafor als Mail und Check aus der ReportDef', async () => {
     let s = atBericht();
     s = m3Reducer(s, { type: 'emit', event: 'report.sent:kiste', now: 1 });
-    setup(<BerichtApp />, s);
-    expect(screen.getByText('Herr Okafor')).toBeInTheDocument();
+    expect(s.mails).toContain('reply-kiste');
+    setup(<MailApp />, s);
+    expect(screen.getByText(/Antwort im Posteingang/)).toBeInTheDocument();
     expect(screen.getByText(/Wie heißt dein Gerät/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ich habe nachgesehen und nichts gescannt.' })).toBeInTheDocument();
   });
 
   it('Pflichtfunde ankreuzen und senden; Haltungsfrage ohne Fehlversuch', async () => {
-    const { user } = setup(<BerichtApp />, atBericht());
+    const { user } = setup(<MailApp />, atBericht());
     expect(current!.puzzle?.id).toBe('report-kiste');
     // Grenz-Wahl (c) ist vorbelegt.
     expect(screen.getByRole('checkbox', { name: /Gäste-Geräte bewusst nicht einzeln/ })).toBeChecked();

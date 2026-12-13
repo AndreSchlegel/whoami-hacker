@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS: Settings = {
   effects: true,
   frame: true,
   background: 'raster',
+  avatar: 'initial',
+  color: 'minze',
 };
 
 /** Anfangszustand vor dem ersten Beat. Eigenes Modul, damit `logic/missionStart` ihn ohne Importzyklus nutzen kann. */
@@ -27,7 +29,10 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     pages: [],
     messages: [],
     chosen: {},
-    unread: [],
+    readUpTo: {},
+    readMails: [],
+    sentReports: [],
+    cluesSeen: 0,
     blocked: [],
     clues: [],
     attempts: [],

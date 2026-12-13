@@ -2,7 +2,6 @@ import { act as rtlAct, render, screen, waitFor, within } from '@testing-library
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
-import { SeenProvider, createSeenStore } from './useSeen';
 import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
@@ -21,7 +20,7 @@ import { PinnwandApp } from './apps/Pinnwand';
 import { TerminalApp } from './apps/Terminal';
 import { WerkstattApp } from './apps/Werkstatt';
 import { PageView } from './apps/pages';
-import { afterHack, atAbschluss, atNyx, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
+import { afterHack, atAbschluss, atNyx, atTerminal, desktopStart, missionStart, phoneStart, readAllBut } from '../test/states';
 
 function setup(ui: ReactNode, state?: GameState) {
   const user = userEvent.setup();
@@ -303,7 +302,7 @@ describe('Smartphone', () => {
   });
 
   it('bietet Antwortknöpfe an und merkt sich die Wahl', async () => {
-    const { user } = setup(<Phone />, { ...atNyx(), unread: ['nyx', 'fake'] });
+    const { user } = setup(<Phone />, readAllBut(atNyx(), ['nyx', 'fake']));
     await user.click(screen.getByRole('button', { name: /Nachricht von Nyx/ }));
     const btn = await screen.findByRole('button', { name: /Codes stimmen überein/ }, { timeout: 6000 });
     await user.click(btn);
@@ -332,7 +331,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
   });
 
   it('ohne Benachrichtigung tragen neue Icons am Smartphone wieder den Rahmen', () => {
-    setup(<Phone />, { ...phoneStart(), unread: [] });
+    setup(<Phone />, readAllBut(phoneStart()));
     expect(screen.getByRole('button', { name: /^Nachrichten/ })).toHaveClass('attn');
   });
 
@@ -349,35 +348,39 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
     expect(note).not.toHaveClass('attn-keep');
   });
 
-  it('neue App auf dem Desktop: Rahmen und „Neu“ bis zum ersten Öffnen', async () => {
-    const s = missionStart();
-    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: null });
-    const icon = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+  it('Vorrang-Regel: neue Fokus-App trägt Rahmen und „Neu“ bis zum ersten Öffnen, andere neue Apps nur „Neu“', async () => {
+    const s = { ...readAllBut(missionStart()), readMails: ['auftrag'] };
+    const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['browser', 'pinnwand'], tip: null });
+    const icon = screen.getByRole('button', { name: /^Browser, neu/ });
     expect(icon).toHaveClass('attn');
     expect(within(icon).getByText('Neu')).toBeInTheDocument();
+    const pinn = screen.getByRole('button', { name: /^Pinnwand, neu/ });
+    expect(pinn).not.toHaveClass('attn');
+    expect(within(pinn).getByText('Neu')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Mail/ })).not.toHaveClass('attn');
     await user.click(icon);
-    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Pinnwand' });
+    const after = within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: 'Browser' });
     expect(after).not.toHaveClass('attn');
     expect(within(after).queryByText('Neu')).toBeNull();
   });
 
-  it('Tipp mit Ziel-App: nur das Ziel leuchtet, neue Apps behalten nur „Neu“', async () => {
-    const s = missionStart();
+  it('Vorrang-Regel: Tipp mit Ziel-App – nur das Ziel leuchtet, neue Apps behalten nur „Neu“', async () => {
+    const s = { ...readAllBut(missionStart()), readMails: ['auftrag'] };
     const { user } = setup(<Desktop />, { ...s, apps: [...s.apps, 'pinnwand'], newApps: ['pinnwand'], tip: 'tip.m2.mail' });
     const mail = screen.getByRole('button', { name: /^Mail/ });
     const pinn = screen.getByRole('button', { name: /^Pinnwand, neu/ });
     expect(mail).toHaveClass('attn');
     expect(pinn).not.toHaveClass('attn');
     expect(within(pinn).getByText('Neu')).toBeInTheDocument();
-    // Nach dem Öffnen der Ziel-App ist der Tipp weg, die neuen Apps leuchten wieder.
+    // Nach dem Öffnen der Ziel-App ist der Tipp weg; die Pinnwand ist nicht die Fokus-App (Browser) und leuchtet nicht.
     await user.click(mail);
-    expect(screen.getByRole('button', { name: /^Pinnwand, neu/ })).toHaveClass('attn');
+    expect(screen.getByRole('button', { name: /^Pinnwand, neu/ })).not.toHaveClass('attn');
+    expect(document.querySelectorAll('.desktop-icons .attn')).toHaveLength(0);
   });
 
   it('neue App am Smartphone: Rahmen bis zum Öffnen', async () => {
     const s = atNyx();
-    const { user } = setup(<Phone />, { ...s, unread: [], newApps: ['neon'] });
+    const { user } = setup(<Phone />, { ...readAllBut(s), newApps: ['neon'] });
     const neon = screen.getByRole('button', { name: /^NEON/ });
     expect(neon).toHaveClass('attn');
     expect(neon).toHaveAccessibleName(/neu/);
@@ -398,7 +401,7 @@ describe('Hervorhebung neuer Elemente (attention-highlight)', () => {
   });
 });
 
-describe('Neue Chat-Nachrichten (useSeen)', () => {
+describe('Neue Chat-Nachrichten (Gelesen-Zustand readUpTo, design.md D13)', () => {
   function Probe() {
     const { act } = useGame();
     return (
@@ -414,12 +417,12 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
   }
 
   it('markiert zwei neue Nyx-Nachrichten, nach Schließen und erneutem Öffnen nicht mehr', async () => {
-    const s = missionStart({ effects: false });
+    const s = readAllBut(missionStart({ effects: false }));
     const { user } = setup(
-      <SeenProvider>
+      <>
         <Desktop />
         <Probe />
-      </SeenProvider>,
+      </>,
       s,
     );
     const before = s.messages.filter((m) => m.conv === 'nyx').length;
@@ -438,19 +441,14 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     expect(again.querySelectorAll('.bubble.attn')).toHaveLength(0);
   });
 
-  it('nach dem Neuladen gilt alles Geladene als gesehen', async () => {
-    const { user } = setup(
-      <SeenProvider>
-        <Desktop />
-      </SeenProvider>,
-      missionStart({ effects: false }),
-    );
+  it('nach dem Neuladen leuchtet schon Gelesenes nicht erneut', async () => {
+    const { user } = setup(<Desktop />, readAllBut(missionStart({ effects: false })));
     await user.click(screen.getByRole('button', { name: /^NEON-Chat/ }));
     expect(screen.getByRole('region', { name: 'NEON-Chat' }).querySelectorAll('.bubble.attn')).toHaveLength(0);
   });
 
-  it('nach „Code laden“ gilt alles Importierte als gesehen', async () => {
-    const code = await exportCode(missionStart({ effects: false }));
+  it('nach „Code laden“ leuchtet schon Gelesenes nicht erneut', async () => {
+    const code = await exportCode(readAllBut(missionStart({ effects: false })));
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Code laden' }));
     await user.click(screen.getByLabelText(/Export-Code/));
@@ -460,23 +458,6 @@ describe('Neue Chat-Nachrichten (useSeen)', () => {
     const chat = screen.getByRole('region', { name: 'NEON-Chat' });
     expect(chat.querySelectorAll('.bubble.them').length).toBeGreaterThan(0);
     expect(chat.querySelectorAll('.bubble.attn')).toHaveLength(0);
-  });
-
-  it('restore übernimmt die Zählung aus Nachrichten', () => {
-    const store = createSeenStore();
-    store.restore(atNyx().messages);
-    expect(store.get('nyx')).toBe(atNyx().messages.filter((m) => m.conv === 'nyx').length);
-    store.restore([]);
-    expect(store.get('nyx')).toBe(0);
-  });
-
-  it('createSeenStore zählt je Unterhaltung, reset beginnt bei null', () => {
-    const store = createSeenStore(atNyx().messages);
-    expect(store.get('nyx')).toBeGreaterThan(0);
-    store.set('nyx', 1);
-    expect(store.get('nyx')).toBeGreaterThan(1); // nie rückwärts
-    store.reset();
-    expect(store.get('nyx')).toBe(0);
   });
 });
 
@@ -561,7 +542,7 @@ describe('Desktop und Fenster', () => {
     expect(screen.getByRole('button', { name: /^Mail, neu/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Mail/ }));
     expect(within(apps).getByRole('button', { name: 'Mail' })).toBeInTheDocument();
-    expect(screen.getByText(/Rang/)).toHaveTextContent('Signal');
+    expect(screen.getByRole('button', { name: /^Rang:/ })).toHaveTextContent('Signal');
   });
 
   it('holt Fenster per Fokus nach vorn und schließt sie per Tastatur', async () => {

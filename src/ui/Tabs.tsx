@@ -10,6 +10,7 @@ export function Tabs<T extends string>({
   onSelect,
   label,
   tabLabel,
+  tabBadge,
   children,
   className = '',
 }: {
@@ -18,6 +19,8 @@ export function Tabs<T extends string>({
   onSelect: (t: T) => void;
   label: string;
   tabLabel: (t: T) => string;
+  /** Zusatz am Reiter, z. B. „Neu“ (Teil des zugänglichen Namens). */
+  tabBadge?: (t: T) => ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -65,6 +68,7 @@ export function Tabs<T extends string>({
             onClick={() => select(t, false)}
           >
             {tabLabel(t)}
+            {tabBadge?.(t)}
           </button>
         ))}
       </div>

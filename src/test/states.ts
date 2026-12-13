@@ -64,3 +64,13 @@ export function atAbschluss(settings: Partial<Settings> = {}): GameState {
   if (s.overlay !== 'rank-1') throw new Error(`Erwartet Abschluss-Overlay, war ${s.overlay}`);
   return s;
 }
+
+/** Lesestand für Tests (Spielstand v10): alle Unterhaltungen gelesen, außer den genannten (dort je die letzte Nachricht ungelesen). */
+export function readAllBut(s: GameState, unread: readonly GameState['messages'][number]['conv'][] = []): GameState {
+  const readUpTo: GameState['readUpTo'] = {};
+  for (const c of ['ayla', 'nyx', 'fake'] as const) {
+    const n = s.messages.filter((m) => m.conv === c).length;
+    readUpTo[c] = unread.includes(c) ? Math.max(0, n - 1) : n;
+  }
+  return { ...s, readUpTo };
+}

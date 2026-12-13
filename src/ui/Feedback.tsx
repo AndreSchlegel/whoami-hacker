@@ -4,7 +4,9 @@ import { useT } from './useT';
 import { ui } from '../logic/text';
 import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
-import { TIP_TARGET } from './Desktop';
+import { TIP_SELECTORS, tipTarget } from '../content/de/tips';
+import { currentTask, taskText } from '../logic/orientation';
+import { currentDevice } from '../logic/device';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -16,7 +18,6 @@ const APP_LABELS: Record<AppId, UiKey> = {
   chat: 'desktop.app.chat',
   pinnwand: 'desktop.app.pinnwand',
   werkstatt: 'desktop.app.werkstatt',
-  bericht: 'desktop.app.bericht',
   terminal: 'desktop.app.terminal',
   dateien: 'desktop.app.dateien',
   netzkarte: 'desktop.app.netzkarte',
@@ -37,6 +38,38 @@ function Announcer() {
   const { state } = useGame();
   const previous = useRef(state.newApps);
   const [text, setText] = useState('');
+  const [taskNote, setTaskNote] = useState('');
+  // Neue Aufgabe (design.md D12): nicht beim ersten Rendern bzw. nach dem Laden, und erst, wenn kein Overlay offen ist.
+  // Verglichen wird der Schlüssel, nicht der Text: Ein Stilwechsel ist keine neue Aufgabe.
+  const task = currentTask(state);
+  const taskId = `${task.kind}:${task.key}`;
+  const lastTask = useRef(taskId);
+  const taskLine = taskText(state);
+  useEffect(() => {
+    if (taskId === lastTask.current || state.overlay) return;
+    lastTask.current = taskId;
+    setTaskNote(ui('task.announce', { task: taskLine }));
+  }, [taskId, taskLine, state.overlay]);
+  useEffect(() => {
+    if (!taskNote) return;
+    const id = setTimeout(() => setTaskNote(''), 5000);
+    return () => clearTimeout(id);
+  }, [taskNote]);
+  // Gerätewechsel (device-context): einmal ansagen, nicht beim ersten Rendern bzw. nach dem Laden.
+  const device = currentDevice(state);
+  const deviceId = device.kind === 'remote' ? device.host : 'own';
+  const lastDevice = useRef(deviceId);
+  const [deviceNote, setDeviceNote] = useState('');
+  useEffect(() => {
+    if (deviceId === lastDevice.current) return;
+    lastDevice.current = deviceId;
+    setDeviceNote(`${deviceId === 'own' ? ui('device.back') : ui('device.remote', { host: deviceId })}.`);
+  }, [deviceId]);
+  useEffect(() => {
+    if (!deviceNote) return;
+    const id = setTimeout(() => setDeviceNote(''), 5000);
+    return () => clearTimeout(id);
+  }, [deviceNote]);
 
   useEffect(() => {
     const added = state.newApps.filter((a) => !previous.current.includes(a));
@@ -50,14 +83,10 @@ function Announcer() {
     return () => clearTimeout(id);
   }, [text]);
 
-  return text ? <span className="sr-only announce">{text}</span> : null;
+  const line = [deviceNote, text, taskNote].filter(Boolean).join(' ');
+  return line ? <span className="sr-only announce">{line}</span> : null;
 }
 
-/** Zu welchem Element ein Bedienungs-Tipp gehört (S-4/S-7): Es bekommt den Hervorhebungsrahmen (`attn`), der Tipp sitzt darunter. */
-const TIP_TARGETS: Record<string, string> = {
-  'tip.phone': '.notification',
-  'tip.desktop': '[data-app-icon="mail"]',
-};
 
 /** Kurze Rückmeldungen (Toast) und Einblendungen (Tipps zur Bedienung). */
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -89,8 +118,9 @@ export function Feedback() {
   useEffect(() => {
     // Desktop-Tipps auf eine App (`TIP_TARGET`) werden genauso verankert: Sonst steht der Tipp mittig oben und verdeckt
     // Icons der zweiten Spalte (Browser-Befund B3).
-    const app = tip ? TIP_TARGET[tip as keyof typeof TIP_TARGET] : undefined;
-    const sel = tip ? (TIP_TARGETS[tip] ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
+    // Zu welchem Element ein Tipp gehört (S-4/S-7): genau ein Ziel, ein Selektor oder ein App-Symbol (`content/de/tips.ts`).
+    const app = tipTarget(tip);
+    const sel = tip ? ((Object.hasOwn(TIP_SELECTORS, tip) ? TIP_SELECTORS[tip] : undefined) ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
     if (!sel) {
       setAnchor(null);
       return;

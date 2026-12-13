@@ -12,7 +12,9 @@ import { deviceById, initialNetState, validNetState } from '../logic/net';
 import { EMPTY_CRYPTO, isPhishingDone, validCryptoState, visibleInbox } from '../logic/crypto';
 import { inboxMailById, KISTE_INBOX } from '../content/de/postfach';
 import { CLUES } from '../content/de/clues';
+import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
+import { messageCount } from './selectors';
 import { CRYPTO_EVENTS, isCryptoFailEvent, NET_EVENTS, type AppId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
@@ -39,7 +41,13 @@ export type Action =
   | { type: 'setName'; name: string; now: number }
   | { type: 'openedApp'; app: AppId }
   | { type: 'readHandbook'; id: string }
-  | { type: 'readConv'; conv: ConvId }
+  /** Lesestand: `n` Nachrichten der Unterhaltung wurden gesehen (design.md D13); nur das Maximum zählt. */
+  | { type: 'readConv'; conv: ConvId; n: number }
+  /** Eine Mail im eigenen Postfach wurde angezeigt (design.md D6). */
+  | { type: 'readMail'; id: string }
+  /** Pinnwand: die ersten n Karten sind gesehen (nur Maximum, höchstens alle). */
+  | { type: 'seeClues'; n: number }
+  | { type: 'reportSent'; id: string; options: string[] }
   | { type: 'block'; conv: ConvId }
   | { type: 'closeOverlay'; now: number }
   | { type: 'terminalRun'; raw: string; now: number }
@@ -165,7 +173,6 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
           ...s.messages,
           { id, conv: e.conv, textId: e.textId, choices: e.choices, link: e.link, ...(e.from ? { from: e.from } : {}) },
         ],
-        unread: addUnique(s.unread, e.conv),
       };
     }
     case 'rank':
@@ -201,8 +208,11 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
     case 'grant':
       if (!s.remote || s.remote.granted.includes(e.path) || s.remote.granted.length >= LIMITS.items || e.path.length > LIMITS.string) return s;
       return { ...s, remote: { ...s.remote, granted: [...s.remote.granted, e.path] } };
-    case 'report':
-      return addFlag(s, `report.def:${e.id}`);
+    case 'report': {
+      // Das Formular liegt in der Mail-App (design.md D17): Ein neues Formular macht die Mail-App wieder „Neu“.
+      const next = addFlag(s, `report.def:${e.id}`);
+      return next.apps.includes('mail') ? { ...next, newApps: addUnique(next.newApps, 'mail') } : next;
+    }
     case 'clue':
       // Karte aus den Inhaltsdaten (z. B. der Schlüssel aus dem Telefonat), idempotent; Unbekanntes wird ignoriert.
       if (!Object.hasOwn(CLUES, e.id) || s.clues.includes(e.id) || s.clues.length >= LIMITS.items) return s;
@@ -326,8 +336,29 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return { ...s, newApps: s.newApps.filter((x) => x !== a.app) };
       case 'readHandbook':
         return { ...s, newHandbook: s.newHandbook.filter((x) => x !== a.id) };
-      case 'readConv':
-        return s.unread.includes(a.conv) ? { ...s, unread: s.unread.filter((c) => c !== a.conv) } : s;
+      case 'readConv': {
+        // Nie zurück und nie über die Zahl der Nachrichten hinaus (design.md D6/D13).
+        const old = Object.hasOwn(s.readUpTo, a.conv) ? (s.readUpTo[a.conv] ?? 0) : 0;
+        const n = Math.min(Math.max(old, Math.floor(Number.isFinite(a.n) ? a.n : 0)), messageCount(s, a.conv));
+        return n === old ? s : { ...s, readUpTo: { ...s.readUpTo, [a.conv]: n } };
+      }
+      case 'reportSent': {
+        // Nur bekannte Berichte und Optionen, jeder Bericht höchstens einmal (design.md D17).
+        const def = Object.hasOwn(REPORTS, a.id) ? REPORTS[a.id] : undefined;
+        if (!def || s.sentReports.some((r) => r.id === a.id) || s.sentReports.length >= LIMITS.items) return s;
+        // Nur ein freigegebenes Formular (Review Kann 11); Mission 1 kennt kein `report.def:mika` aus alten Ständen.
+        if (a.id !== 'mika' && !s.flags.includes(`report.def:${a.id}`)) return s;
+        const known = new Set(def.sections.flatMap((sec) => sec.options.map((o) => o.id)));
+        const options = [...new Set(a.options)].filter((o) => known.has(o));
+        return { ...s, sentReports: [...s.sentReports, { id: a.id, options }] };
+      }
+      case 'readMail':
+        if (!s.mails.includes(a.id) || s.readMails.includes(a.id) || s.readMails.length >= LIMITS.items) return s;
+        return { ...s, readMails: [...s.readMails, a.id] };
+      case 'seeClues': {
+        const n = Math.min(Math.floor(a.n), s.clues.length);
+        return Number.isFinite(n) && n > s.cluesSeen ? { ...s, cluesSeen: n } : s;
+      }
       case 'block':
         return { ...s, blocked: addUnique(s.blocked, a.conv) };
       case 'closeOverlay': {

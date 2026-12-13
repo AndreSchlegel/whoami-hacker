@@ -14,7 +14,6 @@ import { SmallScreenNotice } from './SmallScreenNotice';
 import { Feedback } from './Feedback';
 import { NotebookFrame } from './NotebookFrame';
 import { ui } from '../logic/text';
-import { SeenProvider, createSeenStore } from './useSeen';
 import { focusWithPulse } from './focus';
 
 /** Ablauf: start → setup → game; Direkteinstieg: start → select → setup → intro (Kodex, Name) → game. */
@@ -45,8 +44,6 @@ export function App() {
   // Direkteinstieg: gewählte Mission (null = Prolog bzw. „Neues Spiel“) und die im Setup gewählten Einstellungen.
   const [direct, setDirect] = useState<{ mission: MissionDef; settings: Settings | null } | null>(null);
   const [fromSelect, setFromSelect] = useState(false);
-  // „Gesehen“-Marke für Chat-Nachrichten: Geladenes gilt als gesehen, ein neues Spiel beginnt bei null.
-  const [seen] = useState(() => createSeenStore(state.messages));
   const { fontSize, effects } = state.settings;
 
   useEffect(() => {
@@ -90,7 +87,6 @@ export function App() {
           }}
           onContinue={() => setScreen('game')}
           onSelect={() => setScreen('select')}
-          onLoaded={(loaded) => seen.restore(loaded.messages)}
         />
       )}
       {screen === 'select' && (
@@ -108,7 +104,6 @@ export function App() {
         <SetupScreen
           initial={direct?.settings ?? undefined}
           onDone={() => {
-            seen.reset();
             setScreen('game');
           }}
           onBack={() => setScreen(fromSelect ? 'select' : 'start')}
@@ -126,26 +121,23 @@ export function App() {
         <DirectIntro
           mission={direct.mission}
           onBack={() => setScreen('setup')}
-          onDone={(name) => {
-            act({ type: 'startMission', mission: direct.mission.id, settings: direct.settings!, name });
-            seen.reset();
+          onDone={(name, look) => {
+            act({ type: 'startMission', mission: direct.mission.id, settings: { ...direct.settings!, ...look }, name });
             setDirect(null);
             setScreen('game');
           }}
         />
       )}
       {screen === 'game' && state.beat >= 0 && (
-        <SeenProvider store={seen}>
-          <main id="spiel" className={`game scene-${state.scene}`}>
-            <NotebookFrame active={state.scene === 'desktop'}>
-              {state.scene === 'phone' ? <Phone /> : <Desktop />}
-              <SettingsButton />
-              <HintPanel />
-              <Feedback />
-              <Overlays />
-            </NotebookFrame>
-          </main>
-        </SeenProvider>
+        <main id="spiel" className={`game scene-${state.scene}`}>
+          <NotebookFrame active={state.scene === 'desktop'}>
+            {state.scene === 'phone' ? <Phone /> : <Desktop />}
+            <SettingsButton />
+            <HintPanel />
+            <Feedback />
+            <Overlays />
+          </NotebookFrame>
+        </main>
       )}
     </div>
   );

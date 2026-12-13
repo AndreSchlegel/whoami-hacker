@@ -6,6 +6,9 @@ import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_T
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
 import { ui } from '../logic/text';
+import { createPortal } from 'react-dom';
+import { useSlot } from './useSlot';
+import { taskText } from '../logic/orientation';
 
 /** Hilfe-Knopf und gestaffelte Hinweise; Nyx bietet je nach Spielstil von sich aus Hilfe an. */
 export function HintPanel() {
@@ -19,6 +22,7 @@ export function HintPanel() {
   offerRef.current = offer;
   const puzzle = state.puzzle;
   const style = state.settings.style;
+  const slot = useSlot('.taskbar-help');
   const speaker = state.name && state.flags.includes('name.chosen') ? PROFILES.nyx.name : t('hint.title');
 
   // Zuerst zurücksetzen, dann prüfen: Ein Angebot beim Laden darf nicht gleich wieder gelöscht werden.
@@ -53,6 +57,22 @@ export function HintPanel() {
   }, [level]);
 
   if (!puzzle || state.overlay) return null;
+  // Der Knopf sitzt per Portal in der Taskleiste bzw. der Leiste unter dem Smartphone (design.md D9); Panel und
+  // Angebote bleiben in `.hint-area` über dem Knopf. Ohne Platz bleibt alles an der festen Stelle.
+  const helpButton = (
+    <button
+      ref={helpBtn}
+      className={`btn hint-btn ${slot ? 'taskbar-item taskbar-tool' : ''}`}
+      aria-expanded={open}
+      onClick={() => {
+        setOpen((o) => !o);
+        // Ein Hilfe-Angebot erledigt sich damit, ein Stilwechsel-Angebot bleibt bis zur Antwort stehen.
+        setOffer((o) => (o === 'style' ? o : null));
+      }}
+    >
+      {ui('hint.button')}
+    </button>
+  );
   const hints = HINTS[puzzle.id] ?? [];
   const shown = hints.slice(0, puzzle.level);
   const noHint = NO_HINT_PUZZLES[puzzle.id];
@@ -125,10 +145,15 @@ export function HintPanel() {
               ✕
             </button>
           </header>
+          {/* Die aktuelle Aufgabe steht über den Hinweisen, auch an den Grenzen (design.md D9, Task 6.3). */}
+          <p className="hint-task">{ui('hint.task', { task: taskText(state) })}</p>
           {noHint ? (
-            // Grenze: nichts zu erraten, nur der Verweis auf den Auftrag (hint-system).
+            // Grenze: nichts zu erraten; sagt, wo die Frage wartet, und verweist auf den Auftrag (hint-system, design.md D8).
             <>
               <p>{t(noHint)}</p>
+              <button className="btn small" onClick={() => requestOpenApp('chat')}>
+                {ui('hint.openChat')}
+              </button>{' '}
               <button className="btn small" onClick={() => requestOpenApp('mail')}>
                 {ui('hint.openMission')}
               </button>
@@ -177,18 +202,7 @@ export function HintPanel() {
           )}
         </div>
       )}
-      <button
-        ref={helpBtn}
-        className="btn hint-btn"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen((o) => !o);
-          // Ein Hilfe-Angebot erledigt sich damit, ein Stilwechsel-Angebot bleibt bis zur Antwort stehen.
-          setOffer((o) => (o === 'style' ? o : null));
-        }}
-      >
-        {ui('hint.button')}
-      </button>
+      {slot ? createPortal(helpButton, slot) : helpButton}
     </aside>
   );
 }

@@ -1,4 +1,5 @@
 import { LIMITS } from './limits';
+import { unreadConvs, unreadCount } from './selectors';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
 import type { Beat, ChoiceId, GameState, MissionDef, MissionId } from './types';
 import { BEATS } from '../content/de/story';
@@ -43,7 +44,8 @@ describe('Story-Engine', () => {
     expect(s.apps).toEqual(['mail']);
     expect(s.newApps).toEqual(['mail']);
     expect(s.messages).toHaveLength(1);
-    expect(s.unread).toEqual(['nyx']);
+    expect(unreadConvs(s)).toEqual(['nyx']);
+    expect(unreadCount(s, 'nyx')).toBe(1);
     expect(s.puzzle?.id).toBe('p');
   });
 
@@ -137,9 +139,9 @@ describe('Story-Engine', () => {
 
   it('verwaltet App-, Handbuch-, Chat- und Blockier-Status', () => {
     let s = start();
-    s = run(s, { type: 'openedApp', app: 'mail' }, { type: 'readConv', conv: 'nyx' }, { type: 'block', conv: 'fake' });
+    s = run(s, { type: 'openedApp', app: 'mail' }, { type: 'readConv', conv: 'nyx', n: 1 }, { type: 'block', conv: 'fake' });
     expect(s.newApps).toEqual([]);
-    expect(s.unread).toEqual([]);
+    expect(unreadConvs(s)).toEqual([]);
     expect(s.blocked).toEqual(['fake']);
   });
 
@@ -276,7 +278,7 @@ describe('Direkteinstieg (startMission)', () => {
     { id: 'm2', title: 'mission.m1.title', teaser: 'mission.m1.teaser', firstBeat: 'm2-start', start: null, solutionMarkers: ['c'] },
   ];
   const r = createReducer(STORY, MISSIONS_TEST);
-  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz' } as const;
+  const SETTINGS = { style: 'user', fontSize: 'gross', effects: false, frame: false, background: 'netz', avatar: 'stern', color: 'pink' } as const;
   const startM = (mission: MissionId, from: GameState = initialState()) =>
     r(from, { type: 'startMission', mission, settings: SETTINGS, name: 'Nova-Fuchs', now: T });
 

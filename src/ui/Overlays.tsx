@@ -31,14 +31,21 @@ function useClose() {
 }
 
 export function NameOverlay() {
-  const { act } = useGame();
+  const { state, act } = useGame();
   return (
     <Modal title={ui('name.title')}>
       <p>
         {ui('name.introBefore')}
         <strong>{ui('name.introStrong')}</strong>.
       </p>
-      <NameForm submitLabel={ui('name.submit')} onSubmit={(name) => act({ type: 'setName', name })} />
+      <NameForm
+        submitLabel={ui('name.submit')}
+        initialLook={{ avatar: state.settings.avatar, color: state.settings.color }}
+        onSubmit={(name, look) => {
+          act({ type: 'setSettings', settings: look });
+          act({ type: 'setName', name });
+        }}
+      />
     </Modal>
   );
 }
@@ -104,7 +111,7 @@ function RankOverlay({ rank, final = false }: { rank: number; final?: boolean })
   const note = END_NOTE[rank];
   return (
     <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal">
-      <p className={`rank-name ${state.settings.effects ? 'glow' : ''}`}>{RANKS[rank]}</p>
+      <p className={`rank-name ${state.settings.effects ? 'glow3' : ''}`}>{RANKS[rank]}</p>
       <p>{ui(RANK_TEXT[rank] ?? 'rank.text.1')}</p>
       <h3>{ui('rank.new')}</h3>
       <ul>

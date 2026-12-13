@@ -1,7 +1,7 @@
 import type { ReportDef } from '../../engine/types';
 
 /**
- * Berichte als Inhaltsdaten (design.md A7). Die Bericht-App liest die aktive Definition (Effekt `report`,
+ * Berichte als Inhaltsdaten (design.md A7). Der Reiter „Bericht verfassen“ der Mail-App liest die aktive Definition (Effekt `report`,
  * Flag `report.def:<id>`; ohne Flag gilt der Bericht von Mission 1).
  *
  * Prüfreihenfolge beim Senden: Haltungsfragen (`stance`, kein Fehlversuch) vor Wissensfragen (`distractor`,
@@ -11,6 +11,7 @@ export const REPORTS: Record<string, ReportDef> = {
   // Mission 1: unverändertes Verhalten (Empfänger:in wird im Bericht gewählt, „Mika direkt anschreiben“ ist eine Ethik-Wahl, E5).
   mika: {
     id: 'mika',
+    mission: 'm1',
     recipient: null,
     sections: [
       {
@@ -41,6 +42,8 @@ export const REPORTS: Record<string, ReportDef> = {
   // Mission 2: Bericht an Frau Demir (design.md D8). Die Ethik liegt in Beat 4; Folgen der Wahl stehen vorbelegt drin.
   ag: {
     id: 'ag',
+    mission: 'm2',
+    replyMail: 'reply-ag',
     recipient: 'bericht.to.demir',
     sections: [
       {
@@ -83,6 +86,8 @@ export const REPORTS: Record<string, ReportDef> = {
   // Mission 3: Bericht an Herrn Okafor (design.md D8). Keine Gerätenamen von Gästen; Folgen der Grenz-Wahl vorbelegt.
   kiste: {
     id: 'kiste',
+    mission: 'm3',
+    replyMail: 'reply-kiste',
     recipient: 'bericht.to.okafor',
     sections: [
       {
@@ -124,6 +129,8 @@ export const REPORTS: Record<string, ReportDef> = {
   },
   botschaften: {
     id: 'botschaften',
+    mission: 'm4',
+    replyMail: 'reply-botschaften',
     recipient: 'bericht.to.okafor',
     sections: [
       {

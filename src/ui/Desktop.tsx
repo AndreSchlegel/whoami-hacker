@@ -2,16 +2,22 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
+import { unreadCount, unreadMailCount } from '../engine/selectors';
+import { glowTarget } from '../logic/orientation';
+import { TaskButton } from './TaskButton';
+import { AppIcon } from './AppIcon';
+import { WindowActive } from './windowActive';
+import { currentDevice, remoteHostFor } from '../logic/device';
+import { tipTarget } from '../content/de/tips';
+import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
-import type { TextKey } from '../content/de/texts';
 import { MailApp } from './apps/Mail';
 import { HandbookApp } from './apps/Handbook';
 import { Browser } from './apps/Browser';
 import { ChatApp } from './apps/Chat';
 import { PinnwandApp } from './apps/Pinnwand';
 import { WerkstattApp } from './apps/Werkstatt';
-import { BerichtApp } from './apps/Bericht';
 import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
@@ -28,7 +34,6 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string; icon: string }> = [
   { id: 'chat', label: ui('desktop.app.chat'), icon: '◆' },
   { id: 'pinnwand', label: ui('desktop.app.pinnwand'), icon: '📌' },
   { id: 'werkstatt', label: ui('desktop.app.werkstatt'), icon: '🔧' },
-  { id: 'bericht', label: ui('desktop.app.bericht'), icon: '📝' },
   { id: 'terminal', label: ui('desktop.app.terminal'), icon: '>_' },
   { id: 'dateien', label: ui('desktop.app.dateien'), icon: '🗂' },
   { id: 'netzkarte', label: ui('desktop.app.netzkarte'), icon: '🖧' },
@@ -52,8 +57,6 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <PinnwandApp />;
     case 'werkstatt':
       return <WerkstattApp />;
-    case 'bericht':
-      return <BerichtApp />;
     case 'terminal':
       return <TerminalApp />;
     case 'dateien':
@@ -74,23 +77,14 @@ interface Win {
   z: number;
 }
 
-/**
- * Tipps, die auf eine bestimmte App zeigen. Solange so ein Tipp sichtbar ist, leuchtet nur diese App (`attn`);
- * neue Apps behalten ihr „Neu“, pulsieren aber erst danach – genau ein auffälliges Ziel wie beim Smartphone-Start.
- */
-export const TIP_TARGET: Partial<Record<TextKey, AppId>> = {
-  'tip.desktop': 'mail',
-  'tip.m2.mail': 'mail',
-  'tip.m3.mail': 'mail',
-  'tip.m3.chat': 'chat',
-  'tip.m4.mail': 'mail',
-  'tip.m4.chat': 'chat',
-  'tip.m4.postfach': 'mail',
-};
+/** Ziel-Apps der Tipps liegen in den Inhalten (`content/de/tips.ts`); hier nur weitergereicht. */
+export { TIP_TARGET } from '../content/de/tips';
 
 export function Desktop() {
   const { state, act } = useGame();
-  const tipTarget = state.tip ? TIP_TARGET[state.tip] : undefined;
+  const tipApp = tipTarget(state.tip);
+  // Höchstens ein leuchtendes Symbol nach der Vorrang-Regel (design.md D4); „Neu“ bleibt an allen neuen Apps.
+  const glow = glowTarget(state);
   const [wins, setWins] = useState<Win[]>([]);
   const zTop = useRef(1);
   const iconsRef = useRef<HTMLUListElement>(null);
@@ -108,6 +102,12 @@ export function Desktop() {
     return () => ro.disconnect();
   }, []);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
+  /** „Neu“ am Symbol: noch nie geöffnet (das Handbuch zusätzlich bei neuen Einträgen, ohne Leuchten; L6). */
+  const isNew = (app: AppId) => state.newApps.includes(app);
+  /** Zahl am Symbol: ungelesene Nachrichten im NEON-Chat bzw. Mails im eigenen Postfach (design.md D5/D6). */
+  // Neue Pinnwand-Karten: „Neu“ am Symbol, ohne Zahl und ohne Leuchten (design.md D18, wie beim Handbuch).
+  const newClues = state.cluesSeen < state.clues.length;
+  const iconCount = (app: AppId) => (app === 'chat' ? unreadCount(state, 'nyx') : app === 'mail' ? unreadMailCount(state) : 0);
 
   const focus = useCallback((app: AppId) => {
     zTop.current += 1;
@@ -117,13 +117,16 @@ export function Desktop() {
 
   /** Taskleiste: Fenster nach vorn und Fokus hinein. (Mausklicks ins Fenster heben nur das Fenster an.) */
   const activate = (app: AppId) => {
+    // Nach vorn holen über die Taskleiste beendet einen Tipp auf diese App wie das Öffnen (design.md D7).
+    if (app === tipApp) act({ type: 'dismissTip' });
     focus(app);
     setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   };
 
   const open = (app: AppId) => {
     act({ type: 'openedApp', app });
-    if (app === 'mail' || app === tipTarget) act({ type: 'dismissTip' });
+    // Ein Tipp endet nur an seinem eigenen Ziel (Review S1): Die Mail beendet keinen Chat-Tipp.
+    if (app === tipApp) act({ type: 'dismissTip' });
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {
@@ -156,6 +159,11 @@ export function Desktop() {
   };
   const move = (app: AppId, x: number, y: number) => setWins((ws) => ws.map((w) => (w.app === app ? { ...w, x, y } : w)));
   const topApp = wins.reduce<Win | null>((top, w) => (!top || w.z > top.z ? w : top), null)?.app;
+  // Ein Tipp endet, sobald sein Ziel-Fenster vorn ist (Browser-Abnahme B2): Sonst läge die Tipp-Karte über genau dem
+  // Fenster, zu dem sie führt. Der Chat-Tipp endet erst, wenn die Nachrichten gelesen sind (Chat.tsx, Review M1).
+  useEffect(() => {
+    if (tipApp && tipApp !== 'chat' && topApp === tipApp) act({ type: 'dismissTip' });
+  }, [tipApp, topApp, act]);
 
   return (
     <div className="desktop">
@@ -166,9 +174,9 @@ export function Desktop() {
         {DESKTOP_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
           <li key={a.id}>
             <button
-              className={`desktop-icon ${(tipTarget ? a.id === tipTarget : state.newApps.includes(a.id)) ? 'attn' : ''}`}
+              className={`desktop-icon ${a.id === glow ? 'attn' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && state.unread.includes('nyx') && ui('desktop.unread')]
+              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -177,8 +185,10 @@ export function Desktop() {
                 {a.icon}
               </span>
               <span>{a.label}</span>
-              {state.newApps.includes(a.id) && <span className="badge">{ui('common.newBig')}</span>}
-              {a.id === 'chat' && state.unread.includes('nyx') && <span className="badge">✉</span>}
+              {(isNew(a.id) || (a.id === 'handbook' && state.newHandbook.length > 0) || (a.id === 'pinnwand' && newClues)) && (
+                <span className="badge">{ui('common.newBig')}</span>
+              )}
+              <Count n={iconCount(a.id)} />
             </button>
           </li>
         ))}
@@ -188,6 +198,7 @@ export function Desktop() {
         <Window
           key={w.app}
           title={label(w.app)}
+          remoteHost={remoteHostFor(state, w.app)}
           win={w}
           active={w.app === topApp}
           focusSignal={focusReq?.app === w.app ? focusReq.n : 0}
@@ -195,38 +206,79 @@ export function Desktop() {
           onClose={() => close(w.app)}
           onMove={(x, y) => move(w.app, x, y)}
         >
-          {appContent(w.app, state.pages)}
+          <WindowActive.Provider value={w.app === topApp}>{appContent(w.app, state.pages)}</WindowActive.Provider>
         </Window>
       ))}
 
+      {/* Vier Zonen (design.md D20): Identität (Anzeigen), Aufgabe (Werkzeug), Fenster (Knöpfe), System (Werkzeuge). */}
       <footer className="taskbar">
-        <span className="taskbar-user mono">
-          {state.name}@neon ·{' '}
+        <div className="taskbar-zone taskbar-identity" role="group" aria-label={ui('desktop.zone.identity')}>
+          <span className="taskbar-item taskbar-status taskbar-user mono">{state.name}@neon</span>
+          <DeviceLabel />
           <button
             type="button"
-            className="rank-btn"
+            className="taskbar-item taskbar-status rank-btn"
             aria-label={ui('desktop.rankOpen', { rank: rankName })}
             aria-haspopup="dialog"
             onClick={() => setRanksOpen(true)}
           >
-            {ui('desktop.rank')} <strong>{rankName}</strong>
+            <span className="taskbar-label">{ui('desktop.rank')}</span> <strong>{rankName}</strong>
           </button>
-        </span>
-        <nav className="taskbar-windows" aria-label={ui('desktop.windows')}>
+        </div>
+        <div className="taskbar-zone taskbar-task" role="group" aria-label={ui('task.bar')}>
+          <TaskButton />
+        </div>
+        <nav className="taskbar-zone taskbar-windows" aria-label={ui('desktop.windows')}>
           {wins.map((w) => (
-            <button key={w.app} className={`btn small ${w.app === topApp ? 'active' : ''}`} onClick={() => activate(w.app)}>
-              {label(w.app)}
+            <button
+              key={w.app}
+              type="button"
+              className="taskbar-item taskbar-win"
+              aria-current={w.app === topApp ? 'true' : undefined}
+              aria-label={label(w.app)}
+              title={label(w.app)}
+              onClick={() => activate(w.app)}
+            >
+              <AppIcon app={w.app} />
+              <span className="taskbar-win-label">{label(w.app)}</span>
             </button>
           ))}
         </nav>
+        <div className="taskbar-zone taskbar-system" role="group" aria-label={ui('desktop.zone.system')}>
+          <span className="taskbar-help" />
+          <span className="taskbar-settings" />
+        </div>
       </footer>
       {ranksOpen && <RankOverview current={state.rank} onClose={() => setRanksOpen(false)} />}
     </div>
   );
 }
 
+/**
+ * Geräte-Kennung (device-context): Text und Symbol, nie nur Farbe. Bei Platzmangel zeigt CSS nur den Rechnernamen;
+ * der zugängliche Text bleibt vollständig.
+ */
+function DeviceLabel() {
+  const { state } = useGame();
+  const d = currentDevice(state);
+  const full = d.kind === 'remote' ? ui('device.remote', { host: d.host }) : ui('device.own');
+  return (
+    <span className={`taskbar-item taskbar-status taskbar-device ${d.kind === 'remote' ? 'remote' : ''}`}>
+      <span aria-hidden="true">{d.kind === 'remote' ? '⇄' : '💻'}</span>
+      <span className="device-long" aria-hidden="true">
+        {full}
+      </span>
+      <span className="device-short" aria-hidden="true">
+        {d.kind === 'remote' ? d.host : ui('device.ownShort')}
+      </span>
+      <span className="sr-only">{full}</span>
+    </span>
+  );
+}
+
 function Window({
   title,
+  remoteHost,
   win,
   active,
   focusSignal,
@@ -236,6 +288,8 @@ function Window({
   onMove,
 }: {
   title: string;
+  /** Fenster einer App auf dem verbundenen Rechner: Akzent `remote` und Titelzusatz „– auf <Rechner>“. */
+  remoteHost?: string | null;
   win: Win;
   active: boolean;
   focusSignal: number;
@@ -262,7 +316,7 @@ function Window({
     <section
       ref={ref}
       tabIndex={-1}
-      className={`window ${active ? 'active' : ''}`}
+      className={`window ${active ? 'active' : ''} ${remoteHost ? 'remote' : ''}`}
       style={{ '--x': `${win.x}px`, '--y': `${win.y}px`, zIndex: 10 + win.z } as CSSProperties}
       aria-labelledby={titleId}
       onMouseDownCapture={onFocus}
@@ -296,7 +350,9 @@ function Window({
           drag.current = null;
         }}
       >
-        <h2 id={titleId} className="window-heading">{title}</h2>
+        <h2 id={titleId} className="window-heading">
+          {remoteHost ? `${title}${ui('device.windowSuffix', { host: remoteHost })}` : title}
+        </h2>
         <button className="window-close" aria-label={ui('desktop.closeWindow', { title })} onClick={onClose}>
           ✕
         </button>

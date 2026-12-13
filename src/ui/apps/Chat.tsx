@@ -1,13 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
-import type { ConvId, PageId } from '../../engine/types';
+import { unreadCount } from '../../engine/selectors';
+import type { ConvId, MissionDef, PageId, Speaker } from '../../engine/types';
+import type { UiKey } from '../../content/de/ui';
+import { PEOPLE, personOf } from '../../content/de/people';
+import { Avatar } from '../Avatar';
+import { MissionGroup } from '../MissionGroup';
+import { messageMeta, timeLabel } from '../../logic/chatTimeline';
+import { currentMission } from '../../logic/orientation';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
-import { useSeen } from '../useSeen';
+import { useWindowActive } from '../windowActive';
+import { useVisibleUpTo } from '../useVisibleUpTo';
+import { useReducedMotion } from '../backgroundStatus';
 import { openBrowserPage } from '../bridge';
+import { Count, unreadLabel } from '../Count';
+import { tipTarget } from '../../content/de/tips';
+import { answerFor, askText, type AskPart } from '../../logic/ask';
 
 const TYPING_MS = { on: 900, off: 250 };
+/** Höchstlänge einer Frage an Nyx und Zahl der sichtbaren Fragen (ältere fallen weg). */
+const ASK_MAX = 200;
+const ASK_KEEP = 10;
+/** Dauer der drei Pulse von `.attn` (3 × 1,4 s). */
+const FLASH_MS = 4200;
 
 export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageId) => void }) {
   const { state, act } = useGame();
@@ -18,8 +35,25 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const endRef = useRef<HTMLDivElement>(null);
   const blocked = state.blocked.includes(conv);
   const profile = PROFILES[conv];
-  // Neue Nachrichten (seit dem letzten Verlassen) tragen den Hervorhebungsrahmen, bis die Unterhaltung verlassen wird.
-  const firstUnseen = useSeen(conv, shown);
+  const active = useWindowActive();
+  const reduced = useReducedMotion();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const readUpTo = Object.hasOwn(state.readUpTo, conv) ? (state.readUpTo[conv] ?? 0) : 0;
+  // Höchster Index + 1 der fertig getippten Blasen, die mindestens zur Hälfte sichtbar sind (design.md D13).
+  // Blasen, die bei diesem Lesen von ungelesen auf gelesen wechselten: Sie leuchten (drei Pulse bzw. statisch).
+  const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
+  // Fragen an Nyx: nur Antwortschlüssel und Aufgabe, nie der eingetippte Text; nur lokal, verworfen beim Verlassen.
+  const [asked, setAsked] = useState<Array<{ id: number; parts: AskPart[]; ready: boolean }>>([]);
+  const askId = useRef(0);
+  const askTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => askTimers.current.forEach(clearTimeout), []);
+  const ask = (input: string) => {
+    const id = ++askId.current;
+    setAsked((list) => [...list.slice(-(ASK_KEEP - 1)), { id, parts: answerFor(input, state), ready: false }]);
+    askTimers.current.push(
+      setTimeout(() => setAsked((list) => list.map((q) => (q.id === id ? { ...q, ready: true } : q))), state.settings.effects ? TYPING_MS.on : TYPING_MS.off),
+    );
+  };
 
   // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
   useEffect(() => {
@@ -28,71 +62,206 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     return () => clearTimeout(id);
   }, [shown, messages.length, state.settings.effects]);
 
+  // Sichtbarkeit der Blasen: Schwelle 0.5; ohne Observer gilt „fertig getippt“ als sichtbar (useVisibleUpTo).
+  const visibleUpTo = useVisibleUpTo(bodyRef, '.bubble[data-index]', [shown]);
+
+  // Gelesen = fertig getippt, sichtbar und im vorderen Fenster (bzw. offene Unterhaltung am Smartphone).
+  const seenNow = active ? Math.min(shown, visibleUpTo) : 0;
   useEffect(() => {
-    act({ type: 'readConv', conv });
-  }, [conv, messages.length, act]);
+    if (seenNow <= readUpTo) return;
+    setFlash({ from: readUpTo, to: seenNow });
+    act({ type: 'readConv', conv, n: seenNow });
+  }, [conv, seenNow, readUpTo, act]);
+
+  // Mit Effekten endet das Leuchten nach den drei Pulsen; ohne Effekte bzw. mit „Bewegung reduzieren“ bleibt ein
+  // statischer Rahmen bis zum Verlassen oder bis zur nächsten gelesenen Nachricht.
+  const pulsing = state.settings.effects && !reduced;
+  useEffect(() => {
+    if (!flash || !pulsing) return;
+    const id = setTimeout(() => setFlash(null), FLASH_MS);
+    return () => clearTimeout(id);
+  }, [flash, pulsing]);
+  // Ein Tipp zum NEON-Chat endet, sobald die Unterhaltung mit Nyx bis zur letzten (wartenden) Nachricht zu sehen ist
+  // (design.md D7), auch wenn der Chat schon offen war.
+  const chatTip = conv === 'nyx' && tipTarget(state.tip) === 'chat';
+  // Gesehen heißt: fertig getippt, Fenster vorn und gelesen (Review M1) – ein Chat hinter dem Terminal beendet nichts.
+  const allRead = shown >= messages.length && active && readUpTo >= messages.length;
+  useEffect(() => {
+    if (chatTip && allRead) act({ type: 'dismissTip' });
+  }, [chatTip, allRead, act]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [shown, state.chosen]);
+  }, [shown, state.chosen, asked]);
 
   const typing = shown < messages.length;
-  // Gemeinsamer NEON-Chat mit mehreren Mitgliedern (Mission 2): Name der Absender:in als Text über jeder Nachricht.
-  const group = messages.some((m) => m.from && m.from !== 'nyx');
-  const members = [...new Set(messages.flatMap((m) => (m.from ? [m.from] : [])))].filter((f) => f !== 'nyx' && SPEAKERS[f].code);
-  const senderName = (from: string | undefined) => (from ? SPEAKERS[from as keyof typeof SPEAKERS].name : profile.name);
+  // Wer schreibt: Absender:in im gemeinsamen Chat, sonst die Person der Unterhaltung (Fake trägt Nyx' Aussehen).
+  const nameOf = (from: Speaker | undefined) => (from ? SPEAKERS[from].name : profile.name);
+  const senderName = (from: string | undefined) => nameOf(from as Speaker | undefined);
+  const me = state.name ?? ui('chat.me');
+  const people = [...new Set(messages.map((m) => (m.from ? m.from : conv)))];
+  const neonFigures = [...new Set(messages.flatMap((m) => (m.from ? [m.from] : [])))].filter((f) => SPEAKERS[f].code);
+
+  // Verlauf in Missionsabschnitte, Zeit-Trennzeilen und Gruppen je Person zerlegen (design.md D19).
+  type Item = { kind: 'time'; label: string } | { kind: 'head'; who: 'them' | 'me'; from?: Speaker } | { kind: 'msg'; i: number };
+  const current = currentMission(state);
+  const sections: Array<{ mission: MissionDef; items: Item[]; count: number; openChoice: boolean }> = [];
+  let lastTime = '';
+  let lastWho = '';
+  messages.slice(0, shown).forEach((m, i) => {
+    const meta = messageMeta(m.textId, state);
+    let sec = sections.at(-1);
+    if (!sec || sec.mission.id !== meta.mission.id) {
+      sec = { mission: meta.mission, items: [], count: 0, openChoice: false };
+      sections.push(sec);
+      lastWho = '';
+      lastTime = '';
+    }
+    if (meta.time && timeLabel(meta.time) !== lastTime) {
+      lastTime = timeLabel(meta.time);
+      sec.items.push({ kind: 'time', label: lastTime });
+      lastWho = '';
+    }
+    const who = `them:${m.from ?? conv}`;
+    if (who !== lastWho) sec.items.push({ kind: 'head', who: 'them', from: m.from });
+    sec.items.push({ kind: 'msg', i });
+    sec.count++;
+    if (m.choices && !state.chosen[m.id] && !blocked) sec.openChoice = true;
+    lastWho = state.chosen[m.id] ? 'me' : who;
+  });
+  const sectionTitle = (m: MissionDef) => (m.id === 'prolog' ? ui('task.short.prolog') : ui(`mission.${m.id}.title` as UiKey).replace(': ', ' · '));
+
+  const head = (from: Speaker | undefined) => {
+    const person = personOf(conv, from);
+    return (
+      <div className="msg-head" aria-hidden="true">
+        <Avatar avatar={PEOPLE[person].avatar} colorVar={`--c-p-${person}`} />
+        <span className={`msg-from from-${from ?? (conv === 'fake' ? 'fake' : person)}`} style={{ color: `var(--c-p-${person})` }}>
+          {nameOf(from)}
+        </span>
+      </div>
+    );
+  };
+  const meHead = (
+    <div className="msg-head me" aria-hidden="true">
+      <Avatar avatar={state.settings.avatar} initial={me} colorVar={`--c-me-${state.settings.color}`} />
+      <span className="msg-from from-me" style={{ color: `var(--c-me-${state.settings.color})` }}>
+        {me}
+      </span>
+    </div>
+  );
+
+  const renderMsg = (i: number) => {
+    const m = messages[i];
+    const chosen = state.chosen[m.id];
+    const fresh = !!flash && i >= flash.from && i < flash.to;
+    return (
+      <div key={m.id} className="msg-group">
+        <p className={`bubble them ${fresh ? 'attn' : ''}`} data-index={i}>
+          <span className="sr-only">
+            {fresh && `${ui('common.newBig')}: `}
+            {nameOf(m.from)}:{' '}
+          </span>
+          {t(m.textId)}
+        </p>
+        {m.link && (
+          <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
+            🔗 {t('link.open')}
+          </button>
+        )}
+        {m.choices && !chosen && !blocked && (
+          <div className="choices">
+            {m.choices.map((c) => (
+              <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
+                {t(`choice.${c}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen && (
+          <>
+            {meHead}
+            <p className="bubble me" style={{ borderColor: `var(--c-me-${state.settings.color})` }}>
+              <span className="sr-only">{me}: </span>
+              {t(`choice.${chosen}`)}
+            </p>
+          </>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="conv">
       <header className="conv-header">
-        <button className="link-btn" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-          {profile.name} <span className="muted">· {ui('chat.profile')} {profileOpen ? '▲' : '▼'}</span>
+        <button className="link-btn people-row" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
+          {people.map((p) => {
+            const person = personOf(conv, p === conv ? undefined : (p as Speaker));
+            return (
+              <span key={p} className="person">
+                <Avatar avatar={PEOPLE[person].avatar} colorVar={`--c-p-${person}`} />
+                {p === conv ? profile.name : nameOf(p as Speaker)}
+              </span>
+            );
+          })}
+          {people.length === 0 && profile.name}
+          <span className="muted">
+            {' · '}
+            {ui('chat.profile')} <span aria-hidden="true">{profileOpen ? '▲' : '▼'}</span>
+          </span>
         </button>
         {profileOpen && (
           <div className="profile-card">
-            <div>{profile.info}</div>
+            <div>
+              {profile.name}: {profile.info}
+            </div>
             {profile.code && (
-              <div>
-                {ui('chat.code')} <strong className="mono">{profile.code}</strong>
+              <div className="row">
+                <span>
+                  {ui('chat.code')} <strong className="mono">{profile.code}</strong>
+                </span>
+                <button className="btn small" onClick={() => (onLink ?? openBrowserPage)('neon-team')} aria-label={ui('chat.verifyAria', { name: profile.name })}>
+                  {ui('chat.verify')}
+                </button>
               </div>
             )}
-            {members.map((f) => (
-              <div key={f}>
-                {SPEAKERS[f].name} · {ui('chat.code')} <strong className="mono">{SPEAKERS[f].code}</strong>
-              </div>
-            ))}
+            {neonFigures
+              .filter((f) => f !== 'nyx' || conv !== 'nyx')
+              .map((f) => (
+                <div key={f} className="row">
+                  <span>
+                    {SPEAKERS[f].name} · {ui('chat.code')} <strong className="mono">{SPEAKERS[f].code}</strong>
+                  </span>
+                  <button className="btn small" onClick={() => (onLink ?? openBrowserPage)('neon-team')} aria-label={ui('chat.verifyAria', { name: SPEAKERS[f].name })}>
+                    {ui('chat.verify')}
+                  </button>
+                </div>
+              ))}
           </div>
         )}
       </header>
-      <div className="conv-body" aria-live="polite">
-        {messages.slice(0, shown).map((m, i) => {
-          const chosen = state.chosen[m.id];
-          const fresh = i >= firstUnseen;
-          return (
-            <div key={m.id} className="msg-group">
-              {group && <p className={`msg-from from-${m.from ?? 'nyx'}`}>{senderName(m.from)}</p>}
-              <p className={`bubble them ${fresh ? 'attn' : ''}`}>
-                {fresh && <span className="sr-only">{ui('common.newBig')}: </span>}
-                {t(m.textId)}
-              </p>
-              {m.link && (
-                <button className="btn small link-bubble" onClick={() => onLink?.(m.link!)}>
-                  🔗 {t('link.open')}
-                </button>
-              )}
-              {m.choices && !chosen && !blocked && (
-                <div className="choices">
-                  {m.choices.map((c) => (
-                    <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
-                      {t(`choice.${c}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {chosen && <p className="bubble me">{t(`choice.${chosen}`)}</p>}
-            </div>
-          );
-        })}
+      <div className="conv-body" aria-live="polite" ref={bodyRef}>
+        {sections.map((sec) => (
+          <MissionGroup
+            key={sec.mission.id}
+            title={sectionTitle(sec.mission)}
+            count={sec.count}
+            defaultOpen={sec.mission.id === current.id || sec.openChoice || sec === sections.at(-1)}
+            className="chat-section"
+          >
+            {sec.items.map((it, k) =>
+              it.kind === 'time' ? (
+                <p key={`t${k}`} className="time-sep">
+                  {it.label}
+                </p>
+              ) : it.kind === 'head' ? (
+                <div key={`h${k}`}>{head(it.from)}</div>
+              ) : (
+                renderMsg(it.i)
+              ),
+            )}
+          </MissionGroup>
+        ))}
         {typing && (
           <p className="bubble them typing" role="status">
             <span className="sr-only">{ui('chat.typing', { name: senderName(messages[shown]?.from) })}</span>
@@ -101,10 +270,71 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             <span aria-hidden="true">●</span>
           </p>
         )}
+        {conv === 'nyx' &&
+          asked.map((q) => (
+            <div key={q.id} className="msg-group asked">
+              <p className="bubble me placeholder">{ui('ask.placeholder')}</p>
+              {q.ready ? (
+                q.parts.map((p, i) => (
+                  <p key={i} className="bubble them">
+                    {askText(p, state.settings.style)}
+                  </p>
+                ))
+              ) : (
+                <p className="bubble them typing" role="status">
+                  <span className="sr-only">{ui('chat.typing', { name: profile.name })}</span>
+                  <span aria-hidden="true">●</span>
+                  <span aria-hidden="true">●</span>
+                  <span aria-hidden="true">●</span>
+                </p>
+              )}
+            </div>
+          ))}
         {blocked && <p className="system-note">{ui('chat.blockedNote')}</p>}
         <div ref={endRef} />
       </div>
+      {conv === 'nyx' && <AskForm onAsk={ask} />}
     </div>
+  );
+}
+
+/**
+ * Eingabefeld „Frag Nyx“ (chat-free-text). Der Text lebt nur in diesem Feld, bis er gesendet wird; danach wird er
+ * geleert und nirgends aufbewahrt. Der Hinweis zu persönlichen Daten steht dauerhaft am Feld.
+ */
+function AskForm({ onAsk }: { onAsk: (text: string) => void }) {
+  const [text, setText] = useState('');
+  const inputId = useId();
+  const hintId = useId();
+  return (
+    <form
+      className="ask-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onAsk(text);
+        setText('');
+      }}
+    >
+      <label htmlFor={inputId}>{ui('ask.label')}</label>
+      <div className="row">
+        <input
+          id={inputId}
+          type="text"
+          value={text}
+          maxLength={ASK_MAX}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby={hintId}
+          onChange={(e) => setText(e.target.value.slice(0, ASK_MAX))}
+        />
+        <button type="submit" className="btn small">
+          {ui('ask.send')}
+        </button>
+      </div>
+      <p id={hintId} className="ask-hint">
+        {ui('ask.hint')}
+      </p>
+    </form>
   );
 }
 
@@ -115,9 +345,13 @@ export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvI
     <ul className="conv-list">
       {convs.map((c) => (
         <li key={c}>
-          <button className="conv-item" onClick={() => onOpen(c)}>
+          <button
+            className="conv-item"
+            aria-label={[PROFILES[c].name, unreadLabel('message', unreadCount(state, c)), state.blocked.includes(c) && ui('chat.blockedTag').replace(/^ · /, '')].filter(Boolean).join(', ')}
+            onClick={() => onOpen(c)}
+          >
             <strong>{PROFILES[c].name}</strong>
-            {state.unread.includes(c) && <span className="badge">{ui('common.new')}</span>}
+            <Count n={unreadCount(state, c)} />
             {state.blocked.includes(c) && <span className="muted">{ui('chat.blockedTag')}</span>}
           </button>
         </li>
