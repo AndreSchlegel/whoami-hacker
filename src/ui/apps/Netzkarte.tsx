@@ -7,6 +7,7 @@ import { ui } from '../../logic/text';
 import { useT } from '../useT';
 import { HOSTS } from '../../content/de/agpc';
 import { deviceById, dnsWorks, isDnsServer, visibleDevices } from '../../logic/net';
+import { mapBand } from './mapBand';
 import type { DeviceDef, GameState, NetDef, NetState, TermLine } from '../../engine/types';
 import { useId } from 'react';
 import type { UiKey } from '../../content/de/ui';
@@ -123,6 +124,8 @@ export function NetzkarteApp() {
   const detail = open ? shown.find((d) => d.id === open) : undefined;
   const connected = pathOk(def, net);
   const glow = connected && state.settings.effects;
+  const band = mapBand(shown);
+  const ty = (y: number) => ((y - band.top) / band.span) * 100;
 
   const run = (cmd: string) => {
     setNote(null);
@@ -232,7 +235,10 @@ export function NetzkarteApp() {
         <div role="tabpanel" id="map-panel-map" aria-labelledby="map-tab-map">
           <p className="sr-only">{ui('map.srHint')}</p>
           <p className="muted small">{ui('map.keys')}</p>
-          <div className="map-canvas">
+          <div
+            className="map-canvas"
+            style={{ aspectRatio: `10 / ${((11 * band.span) / 100).toFixed(3)}`, minHeight: `max(9rem, calc(3.2rem + ${((34 * band.span) / 100).toFixed(2)}rem))` }}
+          >
             <svg className="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               {shown.map((d) => {
                 const p = shown.find((x) => x.id === d.parent);
@@ -245,12 +251,12 @@ export function NetzkarteApp() {
                   internet && glow ? 'glow' : '',
                   d.kind === 'guest' ? 'guest' : '',
                 ].join(' ');
-                return <line key={d.id} x1={p.pos.x} y1={p.pos.y} x2={d.pos.x} y2={d.pos.y} className={cls} vectorEffect="non-scaling-stroke" />;
+                return <line key={d.id} x1={p.pos.x} y1={ty(p.pos.y)} x2={d.pos.x} y2={ty(d.pos.y)} className={cls} vectorEffect="non-scaling-stroke" />;
               })}
             </svg>
             <ul className="map-nodes" aria-label={ui('map.devices')}>
               {shown.map((d) => (
-                <li key={d.id} style={{ left: `${d.pos.x}%`, top: `${d.pos.y}%` }}>
+                <li key={d.id} style={{ left: `${d.pos.x}%`, top: `${ty(d.pos.y)}%` }}>
                   <button
                     type="button"
                     ref={(el) => {
