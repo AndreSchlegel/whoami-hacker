@@ -12,10 +12,10 @@ Schreib-Bereiche: Engine (`src/engine/*`), Inhalte (`src/content/de/*`), UI (`sr
 
 ## 2. Zahl ungelesener Nachrichten (Spec attention-highlight „Zahl …“)
 
-- [ ] 2.1 `Mail.tsx` (eigenes Postfach) löst `readMail` aus, sobald eine Mail angezeigt wird, auch die beim Öffnen vorgewählte neueste. Das Postfach der Kiste zählt nicht. Prüfen: UI-Test „Mail öffnen → Zahl verschwindet“, „Kiste-Postfach erzeugt keine Zahl“.
-- [ ] 2.2 Komponente für die Zahl (`count`) mit Anzeige ab 10 als „9+“, ohne „0“. Sie kommt an die Symbole NEON-Chat und Mail sowie am Smartphone an Nachrichten und NEON. Das „✉“-Badge entfällt, ebenso im Chat-Menü das „neu“ je Unterhaltung, das durch die Zahl ersetzt wird. Prüfen: UI-Tests für 0, 2 und 12 an Chat, Mail und Smartphone.
-- [ ] 2.3 Zugängliche Namen mit Zahl in Worten über `ui.ts` (`desktop.unread.one` / `.many`, analog für Mails). Prüfen: Test „NEON-Chat, 3 ungelesene Nachrichten“ und „Mail, 1 ungelesene Mail“.
-- [ ] 2.4 CSS `.count` nach D5 (ohne Rot, ohne Warnfarbe, ohne Animation). Prüfen: `theme.test.ts` misst Kontrast ≥ 4,5:1 und findet keine `animation` an `.count`.
+- [x] 2.1 `Mail.tsx` (eigenes Postfach) löst `readMail` aus, sobald eine Mail angezeigt wird, auch die beim Öffnen vorgewählte neueste. Das Postfach der Kiste zählt nicht. Prüfen: UI-Test „Mail öffnen → Zahl verschwindet“, „Kiste-Postfach erzeugt keine Zahl“.
+- [x] 2.2 Komponente für die Zahl (`count`) mit Anzeige ab 10 als „9+“, ohne „0“. Sie kommt an die Symbole NEON-Chat und Mail sowie am Smartphone an Nachrichten und NEON. Das „✉“-Badge entfällt, ebenso im Chat-Menü das „neu“ je Unterhaltung, das durch die Zahl ersetzt wird. Prüfen: UI-Tests für 0, 2 und 12 an Chat, Mail und Smartphone.
+- [x] 2.3 Zugängliche Namen mit Zahl in Worten über `ui.ts` (`desktop.unread.one` / `.many`, analog für Mails). Prüfen: Test „NEON-Chat, 3 ungelesene Nachrichten“ und „Mail, 1 ungelesene Mail“.
+- [x] 2.4 CSS `.count` nach D5 (ohne Rot, ohne Warnfarbe, ohne Animation). Prüfen: `theme.test.ts` misst Kontrast ≥ 4,5:1 und findet keine `animation` an `.count`.
 
 ## 3. Vorrang-Regel und einheitliche Reize (design.md D4, D5, D11)
 

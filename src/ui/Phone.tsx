@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { focusWithPulse, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
-import { unreadConvs } from '../engine/selectors';
+import { unreadConvs, unreadCount } from '../engine/selectors';
+import { Count, unreadLabel } from './Count';
 import type { AppId, ConvId, PageId } from '../engine/types';
 import { ConvList, ConvView } from './apps/Chat';
 import { PROFILES } from '../content/de/world';
@@ -44,6 +45,8 @@ export function Phone() {
   };
 
   // Benachrichtigung für die neueste ungelesene Unterhaltung, die gerade nicht offen ist.
+  /** Zahl an den Nachrichten-Apps: Ayla in „Nachrichten“, Nyx und das Fake-Konto in „NEON“ (blockiert zählt nicht). */
+  const phoneCount = (app: AppId) => (app === 'messages' ? unreadCount(state, 'ayla') : app === 'neon' ? unreadCount(state, 'nyx') + unreadCount(state, 'fake') : 0);
   const openConv: ConvId | null =
     view.app === 'messages' ? 'ayla' : view.app === 'neon' && view.conv ? view.conv : null;
   const notifyConv = unreadConvs(state).find((c) => c !== openConv);
@@ -99,6 +102,7 @@ export function Phone() {
               {PHONE_APPS.filter((a) => state.apps.includes(a.id)).map((a) => (
                 <button
                   key={a.id}
+                  aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), unreadLabel('message', phoneCount(a.id))].filter(Boolean).join(', ')}
                   // Solange eine Benachrichtigung zu sehen ist, ist sie das einzige auffällige Ziel; „neu“ bleibt im Namen.
                   className={`phone-icon ${state.newApps.includes(a.id) && !(notifyConv && lastMsg) ? 'attn' : ''}`}
                   onClick={() => open(a.id)}
@@ -108,6 +112,7 @@ export function Phone() {
                   </span>
                   {a.label}
                   {state.newApps.includes(a.id) && <span className="badge">{ui('common.new')}</span>}
+                  <Count n={phoneCount(a.id)} />
                 </button>
               ))}
             </div>

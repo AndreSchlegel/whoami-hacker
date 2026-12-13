@@ -1,0 +1,127 @@
+/** Orientierung und Hinweise (Change `add-orientierung-und-hinweise`): Komponententests. */
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { GameProvider } from '../engine/GameContext';
+import { loadLocal } from '../engine/persistence';
+import type { GameState } from '../engine/types';
+import { Desktop } from './Desktop';
+import { Phone } from './Phone';
+import { colors, contrastRatio } from './theme';
+import { atNyx, missionStart, phoneStart, readAllBut } from '../test/states';
+import { M4_STEPS, directM4 } from '../test/m4';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readFileSync } from 'node:fs';
+
+const css: string = readFileSync('src/ui/styles.css', 'utf8');
+/** Regeln als [Selektor, Deklarationen], Kommentare entfernt. */
+const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const);
+
+function setup(ui: ReactNode, state?: GameState) {
+  const user = userEvent.setup();
+  const utils = render(<GameProvider initial={state}>{ui}</GameProvider>);
+  return { user, ...utils };
+}
+const saved = (): GameState => loadLocal()!;
+
+/** Hängt n weitere Nachrichten an eine Unterhaltung (ungelesen). */
+function withNyxMessages(s: GameState, n: number): GameState {
+  const extra = Array.from({ length: n }, (_, i) => ({ id: `extra${i}`, conv: 'nyx' as const, textId: 'nyx.hello' as const }));
+  return { ...readAllBut(s), messages: [...s.messages, ...extra] };
+}
+const icons = () => screen.getByRole('list', { name: 'Apps' });
+
+describe('2 Zahl ungelesener Nachrichten (attention-highlight)', () => {
+  it('2.1 Mail öffnen → Zahl verschwindet (die vorgewählte neueste Mail gilt als gelesen)', async () => {
+    const s = readAllBut(missionStart());
+    const { user } = setup(<Desktop />, { ...s, tip: null, newApps: [] });
+    const mail = within(icons()).getByRole('button', { name: /^Mail/ });
+    expect(mail).toHaveAccessibleName('Mail, 1 ungelesene Mail');
+    expect(within(mail).getByText('1')).toHaveClass('count');
+    await user.click(mail);
+    const after = within(icons()).getByRole('button', { name: /^Mail/ });
+    expect(after).toHaveAccessibleName('Mail');
+    expect(after.querySelector('.count')).toBeNull();
+    expect(saved().readMails).toContain('auftrag');
+  });
+
+  it('2.1 Kiste-Postfach erzeugt keine Zahl', () => {
+    let s = directM4();
+    s = M4_STEPS.accept(s);
+    s = { ...s, readMails: [...s.mails] };
+    setup(<Desktop />, { ...s, tip: null, flags: [...s.flags, 'm4.postfach'] });
+    expect(within(icons()).getByRole('button', { name: /^Mail/ }).querySelector('.count')).toBeNull();
+  });
+
+  it.each([
+    [0, null],
+    [2, '2'],
+    [12, '9+'],
+  ])('2.2 NEON-Chat mit %i ungelesenen Nachrichten zeigt %s', (n, shown) => {
+    const s = withNyxMessages(missionStart(), n);
+    setup(<Desktop />, { ...s, tip: null });
+    const chat = within(icons()).getByRole('button', { name: /^NEON-Chat/ });
+    expect(chat.querySelector('.count')?.textContent ?? null).toBe(shown);
+    expect(chat).not.toHaveTextContent('✉');
+  });
+
+  it.each([
+    [0, null],
+    [2, '2'],
+    [12, '9+'],
+  ])('2.2 Mail mit %i ungelesenen Mails zeigt %s', (n, shown) => {
+    const s = readAllBut(missionStart());
+    const mails = n === 0 ? [] : Array.from({ length: n }, (_, i) => ['auftrag', 'ag-anfrage', 'kiste-anfrage', 'kiste-uebergabe', 'kiste-frage'][i % 5]);
+    // Nur echte IDs; für die Zählung reicht die Länge (Duplikate zählen hier wie Mails).
+    setup(<Desktop />, { ...s, tip: null, mails, readMails: [] });
+    const mail = within(icons()).getByRole('button', { name: /^Mail/ });
+    expect(mail.querySelector('.count')?.textContent ?? null).toBe(shown);
+  });
+
+  it.each([
+    [0, null],
+    [2, '2'],
+    [12, '9+'],
+  ])('2.2 Smartphone: NEON-App mit %i ungelesenen Nachrichten zeigt %s', (n, shown) => {
+    const s = withNyxMessages(atNyx(), n);
+    setup(<Phone />, { ...s, newApps: [] });
+    const neon = screen.getByRole('button', { name: /^NEON/ });
+    expect(neon.querySelector('.count')?.textContent ?? null).toBe(shown);
+  });
+
+  it('2.2 Smartphone: Nachrichten-App zeigt Aylas ungelesene Nachrichten', () => {
+    setup(<Phone />, phoneStart());
+    const msgs = screen.getByRole('button', { name: /^Nachrichten/ });
+    expect(msgs.querySelector('.count')?.textContent).toBe('2');
+    expect(msgs).toHaveAccessibleName('Nachrichten, neu, 2 ungelesene Nachrichten');
+  });
+
+  it('2.2 Chat-Menü am Smartphone: Zahl statt „neu“ je Unterhaltung', async () => {
+    const s = readAllBut(atNyx(), ['nyx']);
+    const { user } = setup(<Phone />, { ...s, newApps: [] });
+    await user.click(screen.getByRole('button', { name: /^NEON/ }));
+    const nyx = screen.getByRole('button', { name: /^Nyx,/ });
+    expect(nyx).toHaveAccessibleName('Nyx, 1 ungelesene Nachricht');
+    expect(within(nyx).queryByText('neu')).toBeNull();
+  });
+
+  it('2.3 Zugänglicher Name mit Zahl in Worten: „NEON-Chat, 3 ungelesene Nachrichten“', () => {
+    const s = withNyxMessages(missionStart(), 3);
+    setup(<Desktop />, { ...s, tip: null, newApps: [] });
+    expect(within(icons()).getByRole('button', { name: /^NEON-Chat/ })).toHaveAccessibleName('NEON-Chat, 3 ungelesene Nachrichten');
+  });
+
+  it('2.4 CSS .count: ruhig, ohne Rot und Warnfarbe, ohne Animation, Kontrast ≥ 4,5:1', () => {
+    const count = rules.filter(([sel]) => /(^|[\s,])\.count\b/.test(sel));
+    expect(count.length).toBeGreaterThan(0);
+    for (const [sel, body] of count) {
+      expect(body, sel).not.toMatch(/animation|transition/);
+      expect(body, sel).not.toMatch(/--c-(danger|warn|magenta)/);
+    }
+    const main = count.find(([sel]) => sel === '.count')![1];
+    expect(main).toMatch(/background:\s*var\(--c-panel2\)/);
+    expect(main).toMatch(/color:\s*var\(--c-text\)/);
+    expect(contrastRatio(colors.text, colors.panel2)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.cyan, colors.panel2)).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -7,6 +7,7 @@ import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import { useSeen } from '../useSeen';
 import { openBrowserPage } from '../bridge';
+import { Count, unreadLabel } from '../Count';
 
 const TYPING_MS = { on: 900, off: 250 };
 
@@ -116,9 +117,13 @@ export function ConvList({ convs, onOpen }: { convs: ConvId[]; onOpen: (c: ConvI
     <ul className="conv-list">
       {convs.map((c) => (
         <li key={c}>
-          <button className="conv-item" onClick={() => onOpen(c)}>
+          <button
+            className="conv-item"
+            aria-label={[PROFILES[c].name, unreadLabel('message', unreadCount(state, c)), state.blocked.includes(c) && ui('chat.blockedTag').replace(/^ · /, '')].filter(Boolean).join(', ')}
+            onClick={() => onOpen(c)}
+          >
             <strong>{PROFILES[c].name}</strong>
-            {unreadCount(state, c) > 0 && <span className="badge">{ui('common.new')}</span>}
+            <Count n={unreadCount(state, c)} />
             {state.blocked.includes(c) && <span className="muted">{ui('chat.blockedTag')}</span>}
           </button>
         </li>

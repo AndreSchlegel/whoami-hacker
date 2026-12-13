@@ -12,11 +12,15 @@ type Box = 'own' | 'kiste';
 const BOXES: Box[] = ['own', 'kiste'];
 
 function OwnInbox() {
-  const { state, emit } = useGame();
+  const { state, act, emit } = useGame();
   const t = useT();
   const [openId, setOpenId] = useState<string | null>(state.mails[state.mails.length - 1] ?? null);
   const mail = openId ? MAILS[openId] : null;
   const done = mail ? state.flags.includes(`mail.action:${mail.id}`) : false;
+  // Angezeigt heißt gelesen, auch die beim Öffnen vorgewählte neueste Mail (design.md D6).
+  useEffect(() => {
+    if (openId && !state.readMails.includes(openId)) act({ type: 'readMail', id: openId });
+  }, [openId, state.readMails, act]);
 
   return (
     <div className="mail">

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import { focusableIn, useFocusRescue } from './focus';
 import { useGame } from '../engine/GameContext';
 import { RANKS } from '../engine/reducer';
-import { unreadCount } from '../engine/selectors';
+import { unreadCount, unreadMailCount } from '../engine/selectors';
+import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
 import type { AppId } from '../engine/types';
 import type { TextKey } from '../content/de/texts';
@@ -109,6 +110,8 @@ export function Desktop() {
     return () => ro.disconnect();
   }, []);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
+  /** Zahl am Symbol: ungelesene Nachrichten im NEON-Chat bzw. Mails im eigenen Postfach (design.md D5/D6). */
+  const iconCount = (app: AppId) => (app === 'chat' ? unreadCount(state, 'nyx') : app === 'mail' ? unreadMailCount(state) : 0);
 
   const focus = useCallback((app: AppId) => {
     zTop.current += 1;
@@ -169,7 +172,7 @@ export function Desktop() {
             <button
               className={`desktop-icon ${(tipTarget ? a.id === tipTarget : state.newApps.includes(a.id)) ? 'attn' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), a.id === 'chat' && unreadCount(state, 'nyx') > 0 && ui('desktop.unread')]
+              aria-label={[a.label, state.newApps.includes(a.id) && ui('common.new'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
                 .filter(Boolean)
                 .join(', ')}
               onClick={() => open(a.id)}
@@ -179,7 +182,7 @@ export function Desktop() {
               </span>
               <span>{a.label}</span>
               {state.newApps.includes(a.id) && <span className="badge">{ui('common.newBig')}</span>}
-              {a.id === 'chat' && unreadCount(state, 'nyx') > 0 && <span className="badge">✉</span>}
+              <Count n={iconCount(a.id)} />
             </button>
           </li>
         ))}
