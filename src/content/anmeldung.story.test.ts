@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { BEATS } from './de/story';
+import { createReducer, conditionsMet, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
+import type { Beat, GameState, Style } from '../engine/types';
+import { afterHack } from '../test/states';
+import { beatId, directM2, M2_STEPS, m2Reducer, term } from '../test/m2';
+import { beat3, directM3, M3_STEPS, playM3, term3 } from '../test/m3';
+import { beat4, directM4, M4_STEPS, term4 } from '../test/m4';
+import { HINT_CHIPS } from './de/texts';
+
+const T = 1_000;
+const emit = (s: GameState, event: string) => m2Reducer(s, { type: 'emit', event, now: T });
+const fails = (s: GameState) => s.puzzle?.totalFails ?? 0;
+
+describe('2.5 Bedingung session', () => {
+  it('{ session: host } und { session: own }, auch verneint', () => {
+    expect(conditionsMet([], { session: 'ag-pc' }, 'ag-pc')).toBe(true);
+    expect(conditionsMet([], { session: 'ag-pc' }, 'kiste-pc')).toBe(false);
+    expect(conditionsMet([], { session: 'ag-pc' }, null)).toBe(false);
+    expect(conditionsMet([], { session: 'own' }, null)).toBe(true);
+    expect(conditionsMet([], { session: 'own' }, 'ag-pc')).toBe(false);
+    expect(conditionsMet([], { session: 'own', not: true }, 'ag-pc')).toBe(true);
+    expect(conditionsMet(['x'], [{ flag: 'x' }, { session: 'ag-pc' }], 'ag-pc')).toBe(true);
+    expect(conditionsMet(['x'], [{ flag: 'x' }, { session: 'ag-pc' }], null)).toBe(false);
+  });
+
+  it('Effekte mit session greifen im Reducer nach der aktiven Sitzung', () => {
+    const story: Beat[] = [{ id: 'a', enter: [{ type: 'flag', flag: 'eigen', if: { session: 'own' } }, { type: 'flag', flag: 'fremd', if: { session: 'ag-pc' } }], until: ['nie'] }];
+    const r = createReducer(story);
+    const s = r(initialState(), { type: 'newGame', settings: DEFAULT_SETTINGS, now: T });
+    expect(s.flags).toContain('eigen');
+    expect(s.flags).not.toContain('fremd');
+  });
+});
+
+describe('5.2 m9-pwmanager: nichts wirkt vor seinem Beat', () => {
+  it.each(['user', 'admin', 'root'] as Style[])('Stil %s: Werkstatt → Passwort-Manager → Bericht', (style) => {
+    let s = afterHack({ style });
+    expect(s.apps).not.toContain('pwmanager');
+    expect(s.handbook).not.toContain('passwort-manager');
+    // Frühes Ereignis: bewirkt nichts.
+    s = emit(s, 'pwmanager.setup');
+    expect(s.flags).not.toContain('m1.pwmanager');
+    s = emit(emit(s, 'workshop.sorted'), 'workshop.passphrase');
+    expect(BEATS[s.beat].id).toBe('m9-pwmanager');
+    expect(s.apps).toContain('pwmanager');
+    expect(s.newApps).toContain('pwmanager');
+    expect(s.handbook).toContain('passwort-manager');
+    expect(s.puzzle?.id).toBe('pwsetup');
+    s = emit(s, 'pwmanager.setup');
+    expect(BEATS[s.beat].id).toBe('m10-report');
+    expect(fails(s)).toBe(0);
+  });
+});
+
+describe('6.3 Fehlerklasse „vor dem Beat“ in Mission 2', () => {
+  const atFinden = () => M2_STEPS.accept(directM2());
+
+  it('Ab- und Wiederanmelden mitten in der Mission erledigt m2-abmelden nicht', () => {
+    let s = M2_STEPS.findFile(atFinden());
+    s = M2_STEPS.login(M2_STEPS.logout(s));
+    expect(s.remote?.host).toBe('ag-pc');
+    s = M2_STEPS.check(M2_STEPS.report(M2_STEPS.process(M2_STEPS.grenze(M2_STEPS.hidden(s), 'c'))));
+    expect(beatId(s)).toBe('m2-abmelden');
+    expect(s.flags).not.toContain('m2.abgemeldet');
+    expect(s.messages.at(-1)?.textId).toBe('nyx.m2.abmelden');
+  });
+
+  it('vor dem Bericht abgemeldet: Abmelde-Schritt sofort erledigt, ohne Nyx-Aufforderung', () => {
+    let s = M2_STEPS.report(M2_STEPS.process(M2_STEPS.grenze(M2_STEPS.hidden(M2_STEPS.findFile(atFinden())), 'c')));
+    s = M2_STEPS.logout(s);
+    s = M2_STEPS.check(s);
+    expect(beatId(s)).toBe('m2-glow');
+    expect(s.messages.some((m) => m.textId === 'nyx.m2.abmelden')).toBe(false);
+  });
+
+  it('m2-anmelden: schon angemeldet beim Betreten (Wiederholung) → erledigt; ohne Sitzung wartet der Beat', () => {
+    const only = M2_STEPS.acceptOnly(directM2());
+    expect(beatId(only)).toBe('m2-anmelden');
+    expect(beatId(M2_STEPS.login(only))).toBe('m2-finden');
+  });
+
+  it('root-Challenge grep bleibt bis zum Abschicken lösbar, auch nach Ab- und Anmelden', () => {
+    let s = M2_STEPS.process(M2_STEPS.grenze(M2_STEPS.hidden(M2_STEPS.findFile(atFinden())), 'c'));
+    s = M2_STEPS.login(M2_STEPS.logout(s));
+    s = M2_STEPS.challenge(s);
+    expect(s.flags).toContain('challenge.autostart');
+  });
+});
+
+describe('7.1/7.2 Missionen 3 und 4', () => {
+  it('Mission 3 mit gelernter Anmeldung: Nyx nur ein Satz; im Direkteinstieg die Erklärung', () => {
+    const direct = M3_STEPS.acceptOnly(directM3());
+    expect(beat3(direct)).toBe('m3-anmelden');
+    expect(direct.messages.at(-1)?.textId).toBe('nyx.anmelden.kiste.m3');
+  });
+
+  it('Anmeldung aus Mission 3 erledigt m4-anmelden nicht; repariertes Netz bleibt; kiste.example erreichbar', () => {
+    const end3 = playM3(directM3()).at(-1)!;
+    expect(beat3(end3)).toBe('m3-flare');
+    expect(end3.remote).toBeNull();
+    let s = M3_STEPS.close(end3);
+    expect(beat4(s)).toBe('m4-post');
+    s = M4_STEPS.acceptOnly(s);
+    expect(beat4(s)).toBe('m4-anmelden');
+    expect(s.messages.at(-1)?.textId).toBe('nyx.m4.anmelden');
+    s = M4_STEPS.login(s);
+    expect(beat4(s)).toBe('m4-notiz');
+    expect(s.net?.dns).toBe('isp-dns');
+    s = term4(s, 'ping kiste.example');
+    expect(s.terminal.lines.at(-1)?.kind).not.toBe('err');
+    expect(fails(s)).toBe(0);
+  });
+
+  it('M3: verbinde mit dem Zugang aus M2 geht nicht (Freigabe beendet), ohne Fehlversuch', () => {
+    const s = term3(M3_STEPS.acceptOnly(directM3()), 'verbinde ag-pc');
+    expect(s.login).toBeNull();
+    expect(fails(s)).toBe(0);
+  });
+});
+
+describe('7.6/8.3 Chips laufen ohne Fehlversuch', () => {
+  it.each([
+    ['M2', () => M2_STEPS.acceptOnly(directM2({ style: 'user' })), term, 'login-ag'],
+    ['M3', () => M3_STEPS.acceptOnly(directM3({ style: 'user' })), term3, 'login-kiste'],
+    ['M4', () => M4_STEPS.acceptOnly(directM4({ style: 'user' })), term4, 'login-kiste'],
+  ] as const)('%s: Anmelde-Chip startet die Anmeldung', (_n, start, run, puzzle) => {
+    const s0 = start();
+    expect(s0.puzzle?.id).toBe(puzzle);
+    for (const chip of HINT_CHIPS[puzzle][3]!) {
+      const s = run(s0, chip);
+      expect(s.login).not.toBeNull();
+      expect(fails(s)).toBe(0);
+    }
+  });
+
+  it('M4 Abmelde-Chip trennen beendet die Mission', () => {
+    let s = M4_STEPS.accept(directM4({ style: 'user' }));
+    s = { ...s, beat: BEATS.findIndex((b) => b.id === 'm4-bericht') };
+    s = M4_STEPS.check(M4_STEPS.report(s));
+    expect(beat4(s)).toBe('m4-abmelden');
+    expect(s.puzzle?.id).toBe('logout');
+    s = term4(s, HINT_CHIPS.logout[3]![0]);
+    expect(beat4(s)).toBe('m4-neon');
+    expect(fails(s)).toBe(0);
+  });
+});
+
+describe('8.5 Anmelde-Rückmeldungen zählen nie als Fehlversuch', () => {
+  it.each(['user', 'admin', 'root'] as Style[])('Stil %s: dreimal getippt, falsche Geräte, Abbrechen: kein Fehlversuch, kein Stilwechsel-Vorschlag', (style) => {
+    let s = M2_STEPS.acceptOnly(directM2({ style }));
+    for (const cmd of ['verbinde', 'verbinde 8.8.8.8', 'verbinde 10.0.0.50', 'verbinde kiste-pc', 'verbinde ag-cp', 'ssh ag@ag-pc', 'ls']) s = term(s, cmd);
+    for (let i = 0; i < 3; i++) {
+      s = term(s, 'verbinde ag-pc');
+      s = m2Reducer(s, { type: 'loginTyped' });
+      s = m2Reducer(s, { type: 'loginAbort' });
+    }
+    expect(fails(s)).toBe(0);
+    expect(s.puzzle?.styleSuggested ?? false).toBe(false);
+    expect(s.overlay).toBeNull();
+    expect(beatId(s)).toBe('m2-anmelden');
+  });
+});
