@@ -224,6 +224,20 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
     expect(grab.state.tip).toBeNull();
   });
 
+  it('B2: Mail-Fenster vorn, Tipp auf die Mail kommt → Tipp endet sofort und verdeckt das Fenster nicht', async () => {
+    const s = { ...before('m4-postfach'), tip: null, overlay: null };
+    const { user } = setup(
+      <>
+        <Desktop />
+        <Grab />
+      </>,
+      s,
+    );
+    await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
+    rtlAct(() => grab.act({ type: 'load', state: { ...grab.state, tip: 'tip.m4.postfach' } }));
+    expect(grab.state.tip).toBeNull();
+  });
+
   it('S1: Mail öffnen an der Grenze von M4 lässt den Chat-Tipp stehen; das Chat-Symbol beendet ihn', async () => {
     const s = { ...ALL.find((x) => beatOf(x) === 'm4-grenze')!, overlay: null };
     expect(s.tip).toBe('tip.m4.grenze');

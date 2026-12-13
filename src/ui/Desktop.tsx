@@ -159,6 +159,11 @@ export function Desktop() {
   };
   const move = (app: AppId, x: number, y: number) => setWins((ws) => ws.map((w) => (w.app === app ? { ...w, x, y } : w)));
   const topApp = wins.reduce<Win | null>((top, w) => (!top || w.z > top.z ? w : top), null)?.app;
+  // Ein Tipp endet, sobald sein Ziel-Fenster vorn ist (Browser-Abnahme B2): Sonst läge die Tipp-Karte über genau dem
+  // Fenster, zu dem sie führt. Der Chat-Tipp endet erst, wenn die Nachrichten gelesen sind (Chat.tsx, Review M1).
+  useEffect(() => {
+    if (tipApp && tipApp !== 'chat' && topApp === tipApp) act({ type: 'dismissTip' });
+  }, [tipApp, topApp, act]);
 
   return (
     <div className="desktop">
