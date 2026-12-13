@@ -34,9 +34,9 @@ export const MAILS: Record<string, MailDef> = {
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Hilfe für die Schülerzeitungs-AG',
     body: {
-      user: 'Hi {name}! Frau Demir leitet die Schülerzeitungs-AG. Ihr Laptop ist langsam, der Lüfter laut, und dauernd gehen „Gratis-Skins!“-Fenster auf. Ihre Notizen liegen unter Dokumente → AG-Orga. Die Erlaubnis steht unten.',
+      user: 'Hi {name}! Frau Demir leitet die Schülerzeitungs-AG. Ihr Laptop ist langsam, der Lüfter laut, und dauernd gehen „Gratis-Skins!“-Fenster auf. Ihre Notizen liegen unter Dokumente → AG-Orga. Die Erlaubnis steht unten. Lies sie genau.',
       admin:
-        'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen unter Dokumente → AG-Orga.“\n\nDie Erlaubnis steht unten.',
+        'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen unter Dokumente → AG-Orga.“\n\nDie Erlaubnis steht unten. Lies sie genau.',
       root:
         'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen irgendwo bei unseren Orga-Sachen.“\n\nDie Erlaubnis steht unten. Profis nennen das Scope: Was nicht drinsteht, machen wir nicht.',
     },
@@ -51,9 +51,9 @@ export const MAILS: Record<string, MailDef> = {
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Hilfe für den Jugendtreff „Die Kiste“',
     body: {
-      user: 'Hi {name}! Herr Okafor leitet den Jugendtreff „Die Kiste“. Die Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Du arbeitest vom Büro-Laptop kiste-pc aus, die Netzwerkkarte zeigt dir das Netz. Die Erlaubnis steht unten.',
+      user: 'Hi {name}! Herr Okafor leitet den Jugendtreff „Die Kiste“. Die Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Du arbeitest vom Büro-Laptop kiste-pc aus, die Netzwerkkarte zeigt dir das Netz. Die Erlaubnis steht unten. Lies sie genau.',
       admin:
-        'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDie Erlaubnis steht unten.',
+        'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDie Erlaubnis steht unten. Lies sie genau.',
       root:
         'Hi {name}!\n\nHerr Okafor leitet den Jugendtreff „Die Kiste“ und bittet uns um Hilfe:\n\n„Unsere Webseite kiste.example lädt im Treff nicht, und die Musikbox spielt nicht mehr. Außerdem weiß keiner so genau, was alles in unserem Netz hängt.“\n\nDer Scope steht unten. Was nicht drinsteht, machen wir nicht.',
     },

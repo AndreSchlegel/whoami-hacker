@@ -248,3 +248,19 @@ describe('Review S1: Der Chat-Tipp bleibt, bis er gesehen ist; danach der Anmeld
     expect(s.tip).toBe('tip.m2.chat');
   });
 });
+
+describe('Review S3/S4: keine Kürzung mit inhaltlichem Verlust', () => {
+  it('Direkteinstieg M4 erklärt Passwort-Manager wie M3; zurückgeholte Sätze stehen da', async () => {
+    const { TEXTS } = await import('./de/texts');
+    const { MAILS } = await import('./de/mails');
+    const all = (k: keyof typeof TEXTS) => JSON.stringify(TEXTS[k]);
+    expect(all('nyx.anmelden.kiste.m4')).toMatch(/Passwort-Manager/);
+    expect(all('nyx.anmelden.kiste.m4')).not.toMatch(/neuen/);
+    for (const id of ['ag-anfrage', 'kiste-anfrage'] as const) expect(JSON.stringify(MAILS[id].body)).toMatch(/Lies sie genau/);
+    expect(all('nyx.m3.cam')).toMatch(/[Oo]ffen (bleiben|lassen) sollte/);
+    expect(all('check.ag.gratis')).toMatch(/Prüft gemeinsam das Gerät/);
+    expect(all('check.botschaften.absender')).toMatch(/am Handy lange drücken/);
+    expect(all('nyx.m3.melden')).toMatch(/Ein Name wie Handy-von-Mia|ein Name wie Handy-von-Mia/);
+    expect(all('nyx.m3.pixel')).toMatch(/Prüf seinen Code auf der Teamseite/);
+  });
+});

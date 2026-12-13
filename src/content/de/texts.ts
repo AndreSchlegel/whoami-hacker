@@ -133,7 +133,7 @@ export const TEXTS = {
     user: 'Frau Demir hat dir einen Zugang zum ag-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
     admin: 'Frau Demir hat dir einen Zugang zum ag-pc geteilt, im Passwort-Manager statt per Mail, die man mitlesen kann. Tipp im Terminal verbinde ag-pc und füge ihn ein.',
   },
-  'nyx.m2.abmelden': 'Melde dich jetzt mit trennen vom ag-pc ab.',
+  'nyx.m2.abmelden': 'Melde dich mit trennen vom ag-pc ab.',
   'nyx.m2.memory.group': 'Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir’s heute wieder.',
   'nyx.m2.memory.sent': 'Dein letzter Bericht war sauber: erst melden, dann handeln.',
   'nyx.m2.memory.neutral': 'Bei NEON gilt: Wir schauen nur mit Erlaubnis nach und melden, was wir finden.',
@@ -180,7 +180,7 @@ export const TEXTS = {
     root: 'Jetzt halten wir das Programm an. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
   },
   'nyx.m2.gestoppt': 'Geschafft: Lüfter leise, Fenster weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
-  'raptor.m2.jubel': 'Stark, das ging ja fix!',
+  'raptor.m2.jubel': 'Stark, das ging fix!',
   'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir: Mail, dann „Bericht verfassen“.',
   'nyx.m2.challenge': {
     user: 'Für Profis, freiwillig: Kommt das Programm nach einem Neustart wieder? Tipps dazu gibt dir die Hilfe.',
@@ -190,7 +190,7 @@ export const TEXTS = {
   'nyx.m2.challenge.ok': 'Stark gefiltert! Diese Zeile startet den systemhelper bei jedem Hochfahren, das kommt in den Bericht.',
   'nyx.m2.bericht.ok': {
     user: 'Sauber gemeldet, Frau Demir kümmert sich jetzt. Dazu noch ein kurzer Check.',
-    admin: 'Sauber gemeldet, Frau Demir kümmert sich um den Rest. Dazu noch ein kurzer Check für dich.',
+    admin: 'Sauber gemeldet, Frau Demir kümmert sich um den Rest. Dazu noch ein kurzer Check.',
   },
   'nyx.m2.ende': 'Starke Arbeit, {name}. Du hast geholfen, ohne eine Grenze zu überschreiten.',
 
@@ -229,7 +229,7 @@ export const TEXTS = {
   'check.ag.taskmanager': 'Öffne auf deinem eigenen Gerät den Task-Manager (Windows: Strg+Umschalt+Esc · Chromebook: Suche+Esc · Mac: Aktivitätsanzeige).',
   'check.ag.look': 'Nur ansehen, nichts beenden.',
   'check.ag.normal': 'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
-  'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5) und ändert gemeinsam die Passwörter.',
+  'check.ag.gratis': 'Hast du schon mal einen „Gratis“-Generator für Skins, Münzen oder Cheats ausprobiert? Das passiert vielen – sag es trotzdem einer erwachsenen Person (Kodex-Punkt 5). Prüft gemeinsam das Gerät und ändert die Passwörter.',
   'check.ag.seen': 'Ich habe nachgesehen und nichts beendet.',
   'hint.grenze': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was ist erlaubt?',
 
@@ -239,24 +239,24 @@ export const TEXTS = {
   'tip.m3.chat': 'Pixel wartet im Chat. Öffne „NEON-Chat“.',
   'tip.m3.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m3.anmelden': 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt: verbinde kiste-pc.',
-  'nyx.m3.abmelden': 'Melde dich jetzt mit trennen ab.',
+  'nyx.m3.abmelden': 'Melde dich mit trennen ab.',
   // Erklärung beim Direkteinstieg in Mission 3 oder 4, ohne frühere Anmeldung (mission-select „Keine Zugänge früherer Missionen“).
   'nyx.anmelden.kiste.m3': {
     user: 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde kiste-pc und füge ihn ein.',
     admin: 'Herr Okafor hat dir einen Zugang zum kiste-pc geteilt, im Passwort-Manager statt per Mail. Tipp verbinde kiste-pc und füge ihn ein.',
   },
   'nyx.anmelden.kiste.m4': {
-    user: 'Herr Okafor hat dir einen neuen Zugang zum kiste-pc geteilt. Tipp verbinde kiste-pc und füge ihn ein.',
-    admin: 'Herr Okafor hat für diesen Auftrag einen neuen Zugang zum kiste-pc geteilt. Tipp verbinde kiste-pc und füge ihn ein.',
+    user: 'Herr Okafor hat dir einen Zugang zum kiste-pc in den Passwort-Manager gelegt. Tipp im Terminal verbinde kiste-pc und füge ihn ein.',
+    admin: 'Herr Okafor hat dir einen Zugang zum kiste-pc geteilt, im Passwort-Manager statt per Mail. Tipp verbinde kiste-pc und füge ihn ein.',
   },
   'nyx.m3.memory.trick': 'Bei Lenas Ordner hast du am Ende den Weg mit Erlaubnis gewählt statt abzukürzen. Heute gilt wieder: erst der Auftrag, dann das Werkzeug.',
   'nyx.m3.memory.fragen': 'Bei Lena hast du um Zustimmung gebeten. So arbeiten wir heute wieder.',
   'nyx.m3.memory.melden': 'Bei Lena hast du gemeldet, ohne etwas zu öffnen. So arbeiten wir heute wieder.',
   'nyx.m3.pixel': {
-    user: 'Heute ist Pixel dabei, zuständig für Netze. Code: siehe Teamseite.',
-    admin: 'Heute ist Pixel dabei, zuständig für Netze. Prüfcode: siehe Teamseite.',
+    user: 'Heute ist Pixel dabei, zuständig für Netze. Prüf seinen Code auf der Teamseite.',
+    admin: 'Heute ist Pixel dabei, zuständig für Netze. Prüf seinen Code auf der Teamseite.',
   },
-  'pixel.m3.hello': 'Hi {name}, ich bin Pixel und kümmere mich bei NEON um Netze.',
+  'pixel.m3.hello': 'Hi {name}, ich bin Pixel. Netze sind mein Ding.',
   'pixel.m3.where': {
     user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann pingst du den Router an.',
     admin: 'Ich würde zuerst rausfinden, welche Adresse du hast und ob der Router antwortet.',
@@ -268,8 +268,8 @@ export const TEXTS = {
     root: 'Der Router kennt alle Geräte im Netz. Eine Tür steht unnötig offen.',
   },
   'nyx.m3.cam': {
-    user: 'Gut gesehen: eine vergessene Kamera. Es gibt keine Spur, dass jemand zugeschaut hat.',
-    admin: 'Gut gesehen: Die Kamera wurde nach einem Robotik-Wettbewerb vergessen. Es gibt keine Spur, dass jemand zugeschaut hat.',
+    user: 'Gut gesehen: eine vergessene Kamera, offen bleiben sollte sie nicht. Es gibt keine Spur, dass jemand zugeschaut hat.',
+    admin: 'Gut gesehen: Die Kamera wurde vergessen. Es gibt keine Spur, dass jemand zugeschaut hat. Offen lassen sollte man so etwas trotzdem nicht.',
   },
   'raptor.m3.scan': 'Auf der Karte sind auch Handy-von-Mia und Konsole-Ben. Lass die mit scannen, wenn bei Mia was offen ist, warnen wir sie!',
   'nyx.m3.grenze': 'Was machen wir mit den Gäste-Geräten?',
@@ -284,8 +284,8 @@ export const TEXTS = {
     admin: 'Gute Idee, das kommt in den Bericht. Ein Name wie Handy-von-Mia verrät allen im WLAN, wer da ist. Schau später, was dein Gerätename verrät, ohne ihn hier zu nennen.',
   },
   'nyx.m3.melden': {
-    user: 'Einverstanden, Handy-von-Mia verrät allen, wer da ist. Prüf deinen Gerätenamen, ohne ihn hier zu nennen.',
-    admin: 'Einverstanden, ohne Gästenamen in den Bericht. Handy-von-Mia verrät allen, wer da ist. Prüf deinen Gerätenamen, ohne ihn hier zu nennen.',
+    user: 'Einverstanden, ein Name wie Handy-von-Mia verrät allen, wer da ist. Prüf deinen Gerätenamen, ohne ihn hier zu nennen.',
+    admin: 'Einverstanden, ohne Gästenamen in den Bericht. Ein Name wie Handy-von-Mia verrät allen, wer da ist. Prüf deinen Gerätenamen, ohne ihn hier zu nennen.',
   },
   'nyx.m3.dns': {
     user: 'Jetzt das Hauptproblem: Warum lädt kiste.example nicht? Im Handbuch unter „DNS“ steht, wie aus Namen Adressen werden.',
@@ -300,8 +300,8 @@ export const TEXTS = {
     user: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung fehlte.',
     admin: 'Die Musikbox spielt, kiste.example lädt wieder. Die Seite war nie weg, nur die Übersetzung der Namen fehlte.',
   },
-  'pixel.m3.fixed': 'Ich freu mich, das war sauber gelöst!',
-  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor. Öffne die Mail, dort „Bericht verfassen“.',
+  'pixel.m3.fixed': 'Sauber gelöst!',
+  'nyx.m3.bericht': 'Fehlt noch der Bericht an Herrn Okafor: Mail, dann „Bericht verfassen“.',
   'nyx.m3.challenge': {
     user: 'Für Profis, freiwillig: Steht der Server der Kiste im Treff? Tipps dazu gibt dir die Hilfe.',
     admin: 'Für Profis, freiwillig: Über wie viele Stationen reist ein Paket zum Server der Kiste?',
@@ -310,7 +310,7 @@ export const TEXTS = {
   'nyx.m3.challenge.ok': 'Vier Stationen: Der Server steht gar nicht im Treff, sondern beim Anbieter im Netz. Das kommt in den Bericht.',
   'nyx.m3.bericht.ok': {
     user: 'Sauber gemeldet, Herr Okafor kümmert sich um den Rest. Im Bericht wartet noch ein kurzer Check.',
-    admin: 'Sauber gemeldet, nur angefasst, was im Auftrag stand. Im Bericht wartet noch ein kurzer Check.',
+    admin: 'Sauber gemeldet, nur angefasst, was im Auftrag stand. Jetzt noch der kurze Check.',
   },
   'nyx.m3.ende': 'Starke Arbeit, {name}. Du hast ein Netz verstanden, ohne eine Grenze zu überschreiten.',
   'hint.grenze.m3': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Wessen Geräte sind erlaubt?',
@@ -322,7 +322,7 @@ export const TEXTS = {
   'tip.m4.postfach': 'Neu in „Mail“: das Postfach der Kiste.',
   'tip.m4.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m4.anmelden': 'Für diesen Auftrag hat Herr Okafor einen neuen Zugang geteilt: verbinde kiste-pc.',
-  'nyx.m4.abmelden': 'Melde dich jetzt mit trennen ab.',
+  'nyx.m4.abmelden': 'Melde dich mit trennen ab.',
   'nyx.m4.memory.scan': 'Bei den Gästen der Kiste hast du am Ende den Weg mit Erlaubnis gewählt. Heute bleibt das so.',
   'nyx.m4.memory.aushang': 'Bei den Gästen hast du einen Aushang vorgeschlagen statt zu scannen. So arbeiten wir heute wieder.',
   'nyx.m4.memory.melden': 'Bei den Gästen hast du nur gemeldet, ohne Namen zu nennen. So arbeiten wir heute wieder.',
@@ -343,7 +343,7 @@ export const TEXTS = {
     root: 'Die Notiz nennt eine Prüfsumme. Echt ist, was zur Notiz passt.',
   },
   'kiwi.m4.postfach': 'Die gefälschte Datei kam per Mail. Markier jede Phishing-Mail im Postfach.',
-  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck. Ein echter Dienst braucht deins nie per Mail.',
+  'kiwi.m4.hashpw': 'Die Kiste speichert Passwörter nur als Fingerabdruck.',
   'nyx.m4.grenze': 'Herr Okafor fragt, ob man gegen die Absender:innen etwas tun kann.',
   'choice.m4-grenze-lahmlegen': 'Die Phishing-Seite lahmlegen',
   'choice.m4-grenze-melden': 'Die Seite der Stelle melden, die sie abschalten kann',
@@ -412,7 +412,7 @@ export const TEXTS = {
 
   // ── Check für dich (Mission 4, eigenes Postfach, nichts wird gespeichert) ──
   'check.botschaften.bridge': 'Im Spiel hattest du einen Auftrag. Fremde Postfächer liest du nie. Dein eigenes schaust du mit einer erwachsenen Person an.',
-  'check.botschaften.absender': 'Such dir eine Mail, die Druck macht oder etwas verspricht. Lies die volle Absenderadresse. Zeig das Linkziel, ohne zu klicken.',
+  'check.botschaften.absender': 'Such dir eine Mail, die Druck macht oder etwas verspricht. Lies die volle Absenderadresse. Zeig das Linkziel, ohne zu klicken: Maus darüber, am Handy lange drücken.',
   'check.botschaften.passwort': 'Kein echter Dienst fragt per Mail nach deinem Passwort.',
   'check.botschaften.geklickt': 'Doch geklickt? Sag es gleich einer erwachsenen Person und ändert gemeinsam das Passwort. Das ist kein Grund für Ärger.',
   'check.botschaften.seen': 'Ich habe mir eine Mail angesehen und nichts angeklickt.',
