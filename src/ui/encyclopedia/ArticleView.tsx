@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { scrollWithin } from '../scrollWithin';
 import type { EncyclopediaArticle } from '../../content/de/encyclopedia';
 import { HANDBOOK } from '../../content/de/handbook';
 import type { Style } from '../../engine/types';
@@ -41,9 +42,9 @@ export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, 
     const section = termId ? termRefs.current.get(termId) : undefined;
     if (section) {
       // Sprung zum Begriff: sichtbar machen (ohne weiches Scrollen bei „Bewegung reduzieren“) und Überschrift fokussieren.
-      section.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      scrollWithin(section, !reduced);
       section.querySelector<HTMLElement>('[data-term-heading]')?.focus({ preventScroll: true });
-    } else heading.current?.focus();
+    } else heading.current?.focus({ preventScroll: true });
     // Bewusst ohne `reduced`: Ein Wechsel der Systemeinstellung löst keinen neuen Sprung aus.
   }, [autoFocus, article.id, termId, focusSignal]);
 
