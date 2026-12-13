@@ -26,6 +26,13 @@ Bei einem Fenster von 1024 × 768 CSS-Pixeln SHALL das Display mit Rahmen einsch
 - **WHEN** das Spiel in einem 900 CSS-Pixel breiten Fenster mit Rahmen läuft
 - **THEN** zeigt es den schmalen Rahmen mit höchstens 4 px Abstand und 4 px Rand, ohne Unterseite, und blendet den Rahmen nicht aus
 
+### Requirement: Platz für ein App-Symbol
+Jeder Fensterknopf SHALL vor der Beschriftung einen Platz fester Breite für ein Symbol haben, gefüllt über die Komponente `AppIcon` mit der App-ID. Das Symbol MUST dekorativ sein (`aria-hidden`), der zugängliche Name MUST die Beschriftung bleiben.
+
+#### Scenario: Symbol ohne Einfluss auf den Namen
+- **WHEN** der automatische Test den Mail-Knopf in der Taskleiste abfragt
+- **THEN** heißt er für Screenreader „Mail“, und das Symbol davor ist `aria-hidden`
+
 ## ADDED Requirements
 
 ### Requirement: Notebook als Gerät erkennbar

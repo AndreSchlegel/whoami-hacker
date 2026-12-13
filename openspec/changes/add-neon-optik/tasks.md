@@ -1,8 +1,8 @@
 ## 1. Vorbereitung (nach dem Merge von `add-orientierung-und-hinweise`)
 
-- [ ] 1.1 Branch von `main` anlegen, nachdem `add-orientierung-und-hinweise` gemergt ist. Prüfen, ob `add-anmeldung-fremde-geraete` (`pwmanager` in `AppId`) und `add-lexikon-verweise` (eigene App?) schon gemergt sind, und D9 entsprechend anwenden
-- [ ] 1.2 Delta `specs/fake-desktop/spec.md` um MODIFIED „Platz für ein App-Symbol“ ergänzen: den Übergangssatz „Bis das Icon-Set … das heutige Symbol“ streichen, sonst gleich lassen. `openspec validate add-neon-optik --strict` grün
-- [ ] 1.3 Prüfen, dass `bericht` nicht mehr in `AppId` steht (Orientierung D17). Falls doch, weil F7 anders umgesetzt wurde, das Symbol `report` zusätzlich als App-Symbol der Gruppe Wissen eintragen
+- [x] 1.1 Branch von `main` anlegen, nachdem `add-orientierung-und-hinweise` gemergt ist. Prüfen, ob `add-anmeldung-fremde-geraete` (`pwmanager` in `AppId`) und `add-lexikon-verweise` (eigene App?) schon gemergt sind, und D9 entsprechend anwenden
+- [x] 1.2 Delta `specs/fake-desktop/spec.md` um MODIFIED „Platz für ein App-Symbol“ ergänzen: den Übergangssatz „Bis das Icon-Set … das heutige Symbol“ streichen, sonst gleich lassen. `openspec validate add-neon-optik --strict` grün
+- [x] 1.3 Prüfen, dass `bericht` nicht mehr in `AppId` steht (Orientierung D17). Falls doch, weil F7 anders umgesetzt wurde, das Symbol `report` zusätzlich als App-Symbol der Gruppe Wissen eintragen
 
 ## 2. Farben und Symbolsatz (Tests zuerst)
 
