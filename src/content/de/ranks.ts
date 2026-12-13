@@ -23,7 +23,7 @@ export const RANK_INFO: RankInfo[] = [
     unlocks: [
       'Die App „Netzwerkkarte“',
       'Die Befehle ipconfig und ping für Adressen und Antworten',
-      'Die Befehle router und scan für Geräte und offene Türen',
+      'Die Befehle router und scan für Geräte und offene Ports',
       'Die Befehle nslookup und traceroute für Namen und Wege',
     ],
   },

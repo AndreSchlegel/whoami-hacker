@@ -160,7 +160,7 @@ export const ASK_TEXTS = {
   'ask.term.traceroute': '[[ip-dns#traceroute|Traceroute]] zeigt die Stationen, über die ein Paket reist.',
   'ask.term.dns': 'Mit [[ip-dns#nslookup|nslookup]] fragst du, welche Adresse zu einem Namen gehört.',
   'ask.term.ip': 'ipconfig zeigt deine [[ip-dns#eigene-adresse|Adresse]] und das Gateway, also den Router.',
-  'ask.term.scan': 'Ein [[ports-dienste#portscan|Scan]] klopft an alle Türen eines Geräts, aber nur mit Erlaubnis.',
+  'ask.term.scan': 'Ein [[ports-dienste#portscan|Scan]] prüft, welche Dienste ein Gerät anbietet, aber nur mit Erlaubnis.',
   'ask.term.router': 'Im [[wlan-heimnetz#router-verwaltung|Router]] stehen die Einstellungen und die Liste aller Geräte im Netz.',
   'ask.term.hidden': '[[dateien-ordner#versteckte-dateien|Versteckte]] Dateien sind nur aus dem Blick geräumt, nicht geschützt.',
   'ask.term.process': 'Ein [[prozesse#prozesse-beenden|Prozess]] ist ein laufendes Programm. Erst prüfen, dann beenden.',

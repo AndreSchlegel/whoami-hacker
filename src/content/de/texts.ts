@@ -263,9 +263,9 @@ export const TEXTS = {
     root: 'Ich würde mich erst orientieren.',
   },
   'pixel.m3.geraete': {
-    user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit [[ports-dienste#portscan|scan]] siehst du ihre offenen Türen, und im Handbuch unter „Ports“ steht, wofür jede Tür ist.',
-    admin: 'Der Router kennt alle Geräte im Netz. [[ports-dienste#portscan|Scann]] die Geräte des Treffs und vergleich ihre Türen mit dem Handbuch „Ports“.',
-    root: 'Der Router kennt alle Geräte im Netz. Eine [[ports-dienste|Tür]] steht unnötig offen.',
+    user: 'Der Router kennt alle Geräte im Netz, das zeigt router geraete. Mit [[ports-dienste#portscan|scan]] siehst du ihre offenen Ports, und im Handbuch unter „Ports“ steht, wofür jeder Port ist.',
+    admin: 'Der Router kennt alle Geräte im Netz. [[ports-dienste#portscan|Scann]] die Geräte des Treffs und vergleich ihre Ports mit dem Handbuch „Ports“.',
+    root: 'Der Router kennt alle Geräte im Netz. Ein [[ports-dienste|Port]] steht unnötig offen.',
   },
   'nyx.m3.cam': {
     user: 'Gut gesehen: eine vergessene Kamera, offen bleiben sollte sie nicht. Es gibt keine Spur, dass jemand zugeschaut hat.',
@@ -429,11 +429,11 @@ export const TEXTS = {
   'port.router.80': { admin: 'Einstellungsseite (nur im Netz)', root: '' },
 
   // ── Netzwerkkarte: Rückmeldung beim Markieren eines unauffälligen Geräts (Wissensfrage) ──
-  'map.reason.drucker': '631 ist die Tür zum Drucken. Die braucht der Drucker.',
+  'map.reason.drucker': '631 ist der Port zum Drucken. Den braucht der Drucker.',
   'map.reason.web': 'Port 80 ist die Steuerseite, die braucht das Gerät. Sie ist nur im Netz der Kiste erreichbar.',
-  'map.reason.router': 'Der Router braucht seine Türen: 53 für Namen, 80 für die Einstellungen.',
+  'map.reason.router': 'Der Router braucht seine Ports: 53 für Namen, 80 für die Einstellungen.',
   'map.reason.nas': '22 ist ein verschlüsselter Fernzugang und 445 die Fotofreigabe. Beides braucht der Foto-Speicher.',
-  'map.reason.none': 'Dieses Gerät hat gar keine offene Tür.',
+  'map.reason.none': 'Dieses Gerät hat gar keinen offenen Port.',
   'map.reason.self': 'Das ist dein eigenes Gerät. Daran ist nichts auffällig.',
 
   // ── Bericht an Herrn Okafor (ReportDef `kiste`). Ohne Gerätenamen von Gästen. ──
@@ -667,8 +667,8 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
     'Tipp ipconfig, dann ping 10.0.0.1. Der Router ist die Tür zum Internet.',
   ],
   ports: [
-    'Im Handbuch unter „Ports“ steht, welche Türen ein Gerät braucht und welche nicht. Scanne die Geräte des Treffs und vergleiche.',
-    'router geraete zeigt alle Geräte, scan mit einer Adresse ihre offenen Türen. In der Karte heißt das „Scannen“ und danach „Als auffällig markieren“. Eine Tür ist alt und unverschlüsselt.',
+    'Im Handbuch unter „Ports“ steht, welche Ports ein Gerät braucht und welche nicht. Scanne die Geräte des Treffs und vergleiche.',
+    'router geraete zeigt alle Geräte, scan mit einer Adresse ihre offenen Ports. In der Karte heißt das „Scannen“ und danach „Als auffällig markieren“. Ein Dienst ist alt und unverschlüsselt.',
     'scan 10.0.0.66: Die Kamera hat Port 23 offen, einen alten Fernzugang ohne Verschlüsselung. Den braucht keiner. Markiere sie in der Karte als auffällig.',
   ],
   dns: [
