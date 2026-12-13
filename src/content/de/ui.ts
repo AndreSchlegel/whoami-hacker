@@ -476,7 +476,7 @@ export const UI = {
   'term.detail.pwd': 'pwd heißt „print working directory“ und zeigt den Pfad zu deinem Ordner.',
   'term.example.pwd': 'Beispiel: pwd',
   'term.detail.ls': 'ls listet die Dateien und Ordner im aktuellen Ordner auf.',
-  'term.example.ls': 'Beispiele: ls Dokumente · ls -a zeigt auch versteckte Dateien (.name).',
+  'term.example.ls': 'Beispiele: ls Dokumente · ls -a zeigt auch versteckte Punkt-Dateien.',
   'term.detail.cd': 'cd heißt „change directory“: Du wechselst in einen Ordner, mit cd .. eine Ebene hoch.',
   'term.example.cd': 'Beispiel: cd Dokumente',
   'term.detail.cat': 'cat gibt den Inhalt einer Datei aus.',

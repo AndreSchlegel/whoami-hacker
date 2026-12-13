@@ -150,6 +150,8 @@ describe('3.8 help <befehl>', () => {
     expect(lines).toHaveLength(3);
     expect(lines.join(' ')).toMatch(/ls -a/);
     expect(lines[2]).toBe('Mehr im Lexikon: lexikon ls');
+    // Review S3: kindgerecht, ohne Kürzel wie „(.name)“.
+    expect(lines[1]).toBe('Beispiele: ls Dokumente · ls -a zeigt auch versteckte Punkt-Dateien.');
     expect(out('help nichts')[0]).toMatch(/keine Hilfe/);
   });
 });
