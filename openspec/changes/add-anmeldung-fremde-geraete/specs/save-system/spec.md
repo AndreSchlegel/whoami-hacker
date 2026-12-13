@@ -31,7 +31,7 @@ Der Spielstand SHALL die geteilten Zugänge mit Status speichern, nur als Kennun
 - **THEN** meldet das Spiel, dass der Code nicht gelesen werden konnte, und der bestehende Spielstand bleibt unverändert
 
 ### Requirement: Migration auf die Anmeldung
-Spielstände und Export-Codes im Format vor diesem Change SHALL migriert werden, ohne Fortschritt, Wahlen, Rang, Hinweise oder den Zustand im Netz der Kiste zu verlieren. Ein Stand mitten in Mission 2, 3 oder 4 MUST angemeldet bleiben und einen aktiven Zugang für sein Gerät erhalten. Ein Stand nach dem Ende einer Mission MUST abgemeldet sein, mit beendetem Zugang.
+Spielstände und Export-Codes im Format vor diesem Change SHALL migriert werden, ohne Fortschritt, Wahlen, Rang, Hinweise oder den Zustand im Netz der Kiste zu verlieren. Ein Stand mitten in Mission 2, 3 oder 4 MUST angemeldet bleiben und einen aktiven Zugang für sein Gerät erhalten. Ein Stand nach dem Ende einer Mission MUST abgemeldet sein, mit beendetem Zugang. Ein Stand nach der Werkstatt von Mission 1 MUST den Passwort-Manager eingerichtet enthalten.
 
 #### Scenario: Stand mitten in Mission 3
 - **WHEN** ein Spielstand vor diesem Change geladen wird, der in Mission 3 nach dem DNS-Fix steht
@@ -44,3 +44,11 @@ Spielstände und Export-Codes im Format vor diesem Change SHALL migriert werden,
 #### Scenario: Stand vor dem Auftrag von Mission 2
 - **WHEN** ein Spielstand vor diesem Change geladen wird, der bei der ungelesenen Mail von Mission 2 steht
 - **THEN** gibt es noch keinen Zugang, und nach dem Annehmen folgt die erste Fernanmeldung
+
+#### Scenario: Stand nach Mission 1
+- **WHEN** ein Spielstand vor diesem Change geladen wird, der nach der Werkstatt von Mission 1 oder später steht
+- **THEN** ist der Passwort-Manager eingerichtet, ohne „Neu“-Markierung, und der Handbuch-Eintrag „Passwort-Manager und geteilte Zugänge“ ist freigeschaltet
+
+#### Scenario: Stand vor der Werkstatt
+- **WHEN** ein Spielstand vor diesem Change geladen wird, der in Mission 1 vor dem Abschluss der Werkstatt steht
+- **THEN** gibt es noch keinen Passwort-Manager, und die Einrichtung folgt nach der Werkstatt

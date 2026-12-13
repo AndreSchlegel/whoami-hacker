@@ -48,7 +48,7 @@ Die aus Mission 2 bekannten Anmelde- und Abmeldezeilen, der Gruß des kiste-pc u
 - **THEN** haben die nicht gezählten Anmelde-Texte zusammen höchstens 60 Wörter, und Nyx' Satz zum Zugang und der Satz im Erlaubnis-Block sind in der Summe enthalten
 
 ### Requirement: Anmelden mit dem neuen Zugang
-Nach dem Annehmen SHALL ein eigener Beat auf die Anmeldung am kiste-pc mit dem Zugang aus Mission 4 warten, bevor Kiwis Notiz-Rätsel beginnt. Eine Anmeldung aus Mission 3 MUST NOT diesen Schritt erledigen. Beim Direkteinstieg MUST Nyx den Passwort-Manager in höchstens drei Sätzen erklären wie in Mission 2.
+Nach dem Annehmen SHALL ein eigener Beat auf die Anmeldung am kiste-pc mit dem Zugang aus Mission 4 warten, bevor Kiwis Notiz-Rätsel beginnt. Eine Anmeldung aus Mission 3 MUST NOT diesen Schritt erledigen. Beim Direkteinstieg MUST Nyx die Anmeldung mit dem geteilten Zugang in höchstens drei Sätzen erklären wie in Mission 2.
 
 #### Scenario: Notiz erst nach der Anmeldung
 - **WHEN** die Spieler:in den Auftrag angenommen, sich aber noch nicht angemeldet hat

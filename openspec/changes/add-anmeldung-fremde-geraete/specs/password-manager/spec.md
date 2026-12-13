@@ -2,20 +2,45 @@
 
 ## Purpose
 
-Die App „Passwort-Manager“ des Fake-Desktops zeigt, wie man Zugänge sicher bekommt und weitergibt: Auftraggeber:innen teilen einen Zugang für ein Gerät und einen Auftrag. Man fügt ihn ein, ohne das Passwort je zu sehen oder zu tippen, und die Freigabe endet mit dem Auftrag.
+Die App „Passwort-Manager“ des Fake-Desktops wird in Mission 1 eingerichtet und zeigt ab Mission 2, wie man Zugänge sicher bekommt und weitergibt: Auftraggeber:innen teilen einen Zugang für ein Gerät und einen Auftrag. Man fügt ihn ein, ohne das Passwort je zu sehen oder zu tippen, und die Freigabe endet mit dem Auftrag.
 
 ## ADDED Requirements
 
-### Requirement: App mit dem ersten Zugang
-Die App „Passwort-Manager“ SHALL mit dem ersten geteilten Zugang freigeschaltet werden, in Mission 2 beim Annehmen des Auftrags. Sie MUST wie jede neue App nach `attention-highlight` markiert werden. Mission 3 und 4 MUST sie beim Annehmen ihres Auftrags selbst freischalten, idempotent für den Direkteinstieg.
+### Requirement: Einrichtung in Mission 1
+Die App „Passwort-Manager“ SHALL in Mission 1 nach der Passwort-Werkstatt freigeschaltet und von Nyx eingerichtet werden, nicht früher. Sie MUST wie jede neue App nach `attention-highlight` markiert werden. Die Einrichtung MUST in höchstens drei kurzen Schritten mit „Weiter“ erklären: ein langes Hauptpasswort nur dafür, Zwei-Faktor, Teilen statt Schicken.
 
-#### Scenario: Erster Zugang
-- **WHEN** die Spieler:in in Mission 2 „Auftrag annehmen“ wählt
-- **THEN** erscheint die App „Passwort-Manager“ auf dem Desktop mit der Markierung „Neu“
+#### Scenario: Nach der Werkstatt
+- **WHEN** die Spieler:in in Mission 1 Sortieren und Passphrase in der Werkstatt abgeschlossen hat
+- **THEN** erscheint die App „Passwort-Manager“ mit der Markierung „Neu“, und Nyx bittet darum, sie einzurichten
+
+#### Scenario: Vor der Werkstatt
+- **WHEN** die Spieler:in in Mission 1 die Werkstatt noch nicht abgeschlossen hat
+- **THEN** gibt es keinen Passwort-Manager auf dem Desktop
+
+### Requirement: Einrichten ohne Eingabe
+Die Einrichtung SHALL ohne Eingabefeld auskommen. Das Hauptpasswort MUST nur erklärt werden: Auf dem NEON-Laptop entsperrt der Laptop den Manager, im echten Leben wählt man ein langes Hauptpasswort mit einer erwachsenen Person. Die Einrichtung ist erledigt, wenn alle Schritte bestätigt sind.
+
+#### Scenario: Hauptpasswort-Schritt
+- **WHEN** die Spieler:in den Schritt „Hauptpasswort“ sieht
+- **THEN** gibt es kein Eingabefeld, nur die Erklärung und „Weiter“
+
+### Requirement: Leer bis zum ersten Auftrag
+Nach der Einrichtung SHALL der Passwort-Manager leer sein und erklären, dass hier Zugänge landen, die jemand für einen Auftrag teilt. Zugangsdaten aus Mission 1, etwa Mikas Testkonto, MUST NOT als Eintrag erscheinen.
+
+#### Scenario: Ende von Mission 1
+- **WHEN** die Spieler:in Mission 1 abgeschlossen hat und den Passwort-Manager öffnet
+- **THEN** zeigt er „Noch keine Zugänge“ und den erklärenden Satz, und nirgends steht Mikas Konto oder Passwort
+
+### Requirement: Eingerichtet ab Mission 2
+Beim Direkteinstieg in Mission 2, 3 oder 4 SHALL der Passwort-Manager schon eingerichtet, leer und ohne „Neu“-Markierung im Startzustand sein. Wird Mission 1 erneut gestartet, MUST die Einrichtung frisch beginnen.
 
 #### Scenario: Direkteinstieg in Mission 4
 - **WHEN** die Spieler:in Mission 4 direkt startet und den Auftrag annimmt
-- **THEN** ist der Passwort-Manager freigeschaltet und enthält genau den Zugang für kiste-pc aus Mission 4
+- **THEN** ist der Passwort-Manager eingerichtet und enthält genau den Zugang für kiste-pc aus Mission 4
+
+#### Scenario: Mission 1 erneut
+- **WHEN** die Spieler:in Mission 1 in der Missionsauswahl erneut startet
+- **THEN** gibt es bis zum Ende der Werkstatt keinen Passwort-Manager, und danach beginnt die Einrichtung von vorn
 
 ### Requirement: Eintrag eines geteilten Zugangs
 Jeder Eintrag SHALL Gerät, Konto, den verdeckten Zugang als acht Punkte, wer ihn geteilt hat, den Zweck in einem Satz und den Status „aktiv“ oder „Freigabe beendet“ zeigen. Der Status MUST als Text erscheinen, nicht nur als Farbe.
@@ -36,7 +61,7 @@ Der Passwort-Manager SHALL kein Passwort anzeigen, kopieren oder exportieren kö
 - **THEN** enthält kein Zugang ein Feld mit einem Passwort, nur Gerät, Konto, Geteilt-von, Zweck und Maske
 
 ### Requirement: Keine Eingabe
-Der Passwort-Manager SHALL kein Eingabefeld anbieten: kein Hauptpasswort, keine neuen Einträge, keine Suche mit Freitext. Er MUST erklären, dass er mit dem NEON-Laptop entsperrt ist.
+Der Passwort-Manager SHALL auch nach der Einrichtung kein Eingabefeld anbieten: kein Hauptpasswort, keine neuen Einträge, keine Suche mit Freitext. Er MUST erklären, dass er mit dem NEON-Laptop entsperrt ist.
 
 #### Scenario: Neuen Eintrag anlegen
 - **WHEN** die Spieler:in in der App nach einer Möglichkeit sucht, eigene Passwörter einzutragen

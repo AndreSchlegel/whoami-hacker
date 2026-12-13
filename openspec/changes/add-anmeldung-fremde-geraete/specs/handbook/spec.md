@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Eintrag Passwort-Manager und geteilte Zugänge
-Das Handbuch SHALL den Eintrag „Passwort-Manager und geteilte Zugänge“ beim Annehmen des Auftrags von Mission 2 freischalten, beim Direkteinstieg in Mission 3 oder 4 mit deren Auftrag. Er MUST erklären: Zugänge kommen sicher geteilt statt per Mail oder Chat, sie gelten nur für den Auftrag, und geteilt heißt einfügen, nicht ansehen. Inhalte aus „Passwörter“ MUST verlinkt statt wiederholt werden.
+Das Handbuch SHALL den Eintrag „Passwort-Manager und geteilte Zugänge“ bei der Einrichtung des Passwort-Managers in Mission 1 freischalten. Er MUST erklären: Ein Passwort-Manager merkt sich starke Passwörter, Zugänge kommen sicher geteilt statt per Mail oder Chat, sie gelten nur für einen Auftrag, und geteilt heißt einfügen, nicht ansehen. Inhalte aus „Passwörter“ MUST verlinkt statt wiederholt werden.
 
 #### Scenario: Eintrag öffnen
-- **WHEN** die Spieler:in nach dem Annehmen des Auftrags von Mission 2 den Eintrag öffnet
-- **THEN** steht dort, dass Frau Demir den Zugang im Passwort-Manager geteilt hat, weil Passwörter in Mails und Chats mitgelesen oder weitergeleitet werden können
+- **WHEN** die Spieler:in nach der Einrichtung in Mission 1 den Eintrag öffnet
+- **THEN** steht dort, dass man Zugänge im Passwort-Manager teilt, weil Passwörter in Mails und Chats mitgelesen oder weitergeleitet werden können, und er nennt keinen Lösungsmarker aus Mission 1
 
 #### Scenario: Erste Hinweisstufe
 - **WHEN** die Spieler:in bei der ersten Fernanmeldung die erste Hinweisstufe abruft

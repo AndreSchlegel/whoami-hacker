@@ -1,6 +1,16 @@
 # Anmeldung an fremden Geräten: Fragen an die Projektverantwortlichen
 
-Zum OpenSpec-Change `add-anmeldung-fremde-geraete` (Planungsstand 2026-12-13). Hier stehen nur die drei Fragen, die du entscheiden musst: Form des Anmeldens, Ort der Einführung und Umfang. Alles Technische ist in `design.md` entschieden und begründet, etwa Spielstand, Migration, Direkteinstieg und die Lehren aus den Reviews. Specs und Tasks setzen jeweils die Empfehlung um. Bei einer anderen Antwort wird der Change angepasst.
+Zum OpenSpec-Change `add-anmeldung-fremde-geraete` (Planungsstand 2026-12-13). Hier stehen nur die drei Fragen, die du entscheiden musst: Form des Anmeldens, Ort der Einführung und Umfang. Alles Technische ist in `design.md` entschieden und begründet, etwa Spielstand, Migration, Direkteinstieg und die Lehren aus den Reviews. Specs und Tasks setzen die Entscheidungen unten um.
+
+## Entscheidungen (2026-12-13)
+
+| # | Frage | Entscheidung |
+|---|---|---|
+| A1 | Form des Anmeldens | **(A)** `verbinde`/`trennen` im Terminal, Zugang aus dem Passwort-Manager einfügen |
+| A2 | Ort der Einführung | **(B), abweichend von der Empfehlung:** Nyx richtet den Passwort-Manager am Ende von Mission 1 nach der Passwort-Werkstatt ein. In Mission 2 wird er für die erste Fernanmeldung mit dem geteilten Zugang von Frau Demir benutzt, in Mission 3 und 4 kurz wiederholt. Handbuch-Eintrag, Lexikon-Artikel und Transfer gehören damit zu Mission 1. Mission 1 bekommt einen eigenen Budget-Test, und gekürzt wird in Mission 1 selbst (design.md D10, D14). |
+| A3 | Umfang | **(A)** Mittel: An- und Abmelden als Pflichtschritte, Handbuch und Lexikon, Transfer im Handbuch und im Check-Tipp von Mission 1 |
+
+Befund dazu: Die bisherige Vergleichszahl 879 für Mission 1 zählt Bericht-Texte von Mission 3 und 4 mit. Ohne sie liegt Mission 1 bei etwa 540 Wörtern (design.md, Context).
 
 Der Change wird erst **nach** `add-orientierung-und-hinweise` umgesetzt. Der legt fest, wie eigenes und fremdes Gerät *angezeigt* werden. Dieser Change legt fest, wie man sich an- und abmeldet.
 

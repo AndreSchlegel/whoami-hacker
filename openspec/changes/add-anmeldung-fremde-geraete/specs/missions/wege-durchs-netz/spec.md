@@ -37,7 +37,7 @@ Die aus Mission 2 bekannten Anmelde- und Abmeldezeilen, der Gruß des kiste-pc u
 - **THEN** haben die nicht gezählten Anmelde-Texte zusammen höchstens 60 Wörter, und Nyx' Satz zum Zugang und der Satz im Erlaubnis-Block sind in der Summe enthalten
 
 ### Requirement: Anmelden am kiste-pc
-Nach dem Annehmen SHALL ein eigener Beat auf die Anmeldung am kiste-pc warten, bevor die Orientierung im Netz beginnt. Wer aus Mission 2 kommt, bekommt von Nyx höchstens einen Satz dazu. Beim Direkteinstieg MUST Nyx den Passwort-Manager in höchstens drei Sätzen erklären wie in Mission 2.
+Nach dem Annehmen SHALL ein eigener Beat auf die Anmeldung am kiste-pc warten, bevor die Orientierung im Netz beginnt. Wer aus Mission 2 kommt, bekommt von Nyx höchstens einen Satz dazu. Beim Direkteinstieg MUST Nyx die Anmeldung mit dem geteilten Zugang in höchstens drei Sätzen erklären wie in Mission 2.
 
 #### Scenario: Aus Mission 2
 - **WHEN** die Spieler:in nach Mission 2 den Auftrag annimmt

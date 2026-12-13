@@ -22,3 +22,10 @@ Wartet das Terminal zum ersten Mal in einer Mission auf einen Zugang, SHALL gena
 #### Scenario: Tipp beim Warten
 - **WHEN** die Spieler:in in Mission 2 `verbinde ag-pc` eingibt
 - **THEN** zeigt ein einziger Tipp auf das Symbol des Passwort-Managers, und kein anderes Symbol leuchtet wegen dieses Schritts
+
+### Requirement: Hinweis zur Einrichtung
+Die Einrichtung des Passwort-Managers in Mission 1 SHALL eine Hinweisstufe haben, die sagt, dass man den Passwort-Manager öffnet und die Schritte mit „Weiter“ bestätigt. Im Stil user MUST sie einen Knopf „Passwort-Manager öffnen“ anbieten. Es gibt dabei keinen Fehlversuch.
+
+#### Scenario: Hinweis im Stil user
+- **WHEN** die Spieler:in im Stil user bei der Einrichtung die Hilfe öffnet
+- **THEN** bietet die Hinweisstufe den Knopf „Passwort-Manager öffnen“ an
