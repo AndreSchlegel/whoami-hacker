@@ -9,6 +9,7 @@ import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 import { ISSUES_URL, REPO_URL } from '../content/project';
 import { LeaveDialog } from './LeaveDialog';
+import { GithubMark } from './GithubMark';
 
 /**
  * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
@@ -48,6 +49,7 @@ export function StartScreen({
   const encButton = useRef<HTMLButtonElement>(null);
   const repoButton = useRef<HTMLButtonElement>(null);
   const extSrId = useId();
+  const tabSrId = useId();
   const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
   useEffect(() => {
     if (backFromEncyclopedia && panel === 'none') encButton.current?.focus();
@@ -133,18 +135,21 @@ export function StartScreen({
           {ui('start.adults')}
         </button>
       </nav>
-      <p className="start-foot">
-        <button ref={repoButton} type="button" className="ext-link" aria-describedby={extSrId} onClick={() => setPanel('repo')}>
-          {ui('start.repo')}
-          <span className="ext-mark" aria-hidden="true">
-            {' '}
-            {ui('enc.external')}
-          </span>
-        </button>
-        <span id={extSrId} className="sr-only">
-          {ui('enc.externalSr')}
-        </span>
-      </p>
+      {/* Unscheinbar oben rechts, wie auf vielen Projektseiten üblich. Der echte Link steht erst im Hinweis. */}
+      <button
+        ref={repoButton}
+        type="button"
+        className="repo-corner"
+        aria-label={ui('start.repo')}
+        aria-describedby={extSrId}
+        title={ui('start.repo')}
+        onClick={() => setPanel('repo')}
+      >
+        <GithubMark />
+      </button>
+      <span id={extSrId} className="sr-only">
+        {ui('start.repo.sr')}
+      </span>
 
       {panel === 'repo' && (
         <LeaveDialog url={REPO_URL} host="github.com" onClose={() => setPanel('none')} returnFocus={repoButton.current}>
@@ -214,7 +219,7 @@ export function StartScreen({
           <p>{ADULTS.feedback.text}</p>
           <ul>
             <li>
-              <a className="ext-link" aria-describedby={extSrId} href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={tabSrId} href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.issuesLabel}
                 <span className="ext-mark" aria-hidden="true">
                   {' '}
@@ -223,7 +228,7 @@ export function StartScreen({
               </a>
             </li>
             <li>
-              <a className="ext-link" aria-describedby={extSrId} href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={tabSrId} href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.repoLabel}
                 <span className="ext-mark" aria-hidden="true">
                   {' '}
@@ -232,6 +237,9 @@ export function StartScreen({
               </a>
             </li>
           </ul>
+          <span id={tabSrId} className="sr-only">
+            {ui('enc.externalSr')}
+          </span>
           <button className="btn" onClick={() => setPanel('none')}>
             {ui('common.close')}
           </button>
