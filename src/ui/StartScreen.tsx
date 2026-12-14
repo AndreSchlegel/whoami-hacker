@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
@@ -46,6 +46,8 @@ export function StartScreen({
   const hasSave = state.beat >= 0;
   const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia' | 'repo'>('none');
   const encButton = useRef<HTMLButtonElement>(null);
+  const repoButton = useRef<HTMLButtonElement>(null);
+  const extSrId = useId();
   const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
   useEffect(() => {
     if (backFromEncyclopedia && panel === 'none') encButton.current?.focus();
@@ -132,18 +134,20 @@ export function StartScreen({
         </button>
       </nav>
       <p className="start-foot">
-        <button type="button" className="ext-link" onClick={() => setPanel('repo')}>
+        <button ref={repoButton} type="button" className="ext-link" aria-describedby={extSrId} onClick={() => setPanel('repo')}>
           {ui('start.repo')}
           <span className="ext-mark" aria-hidden="true">
             {' '}
             {ui('enc.external')}
           </span>
-          <span className="sr-only">, {ui('enc.externalSr')}</span>
         </button>
+        <span id={extSrId} className="sr-only">
+          {ui('enc.externalSr')}
+        </span>
       </p>
 
       {panel === 'repo' && (
-        <LeaveDialog url={REPO_URL} host="github.com" onClose={() => setPanel('none')}>
+        <LeaveDialog url={REPO_URL} host="github.com" onClose={() => setPanel('none')} returnFocus={repoButton.current}>
           <p className="muted">{ui('start.repo.source')}</p>
         </LeaveDialog>
       )}
@@ -210,13 +214,21 @@ export function StartScreen({
           <p>{ADULTS.feedback.text}</p>
           <ul>
             <li>
-              <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={extSrId} href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.issuesLabel}
+                <span className="ext-mark" aria-hidden="true">
+                  {' '}
+                  {ui('enc.external')}
+                </span>
               </a>
             </li>
             <li>
-              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={extSrId} href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.repoLabel}
+                <span className="ext-mark" aria-hidden="true">
+                  {' '}
+                  {ui('enc.external')}
+                </span>
               </a>
             </li>
           </ul>

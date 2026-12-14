@@ -93,6 +93,7 @@ describe('Startbildschirm', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Quellcode auf GitHub/ })).toHaveFocus();
   });
 
   it('nennt Altersempfehlung auf der Startseite', () => {

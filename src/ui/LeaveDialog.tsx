@@ -6,9 +6,22 @@ import { Modal } from './Modal';
  * Hinweis „Du verlässt das Spiel“ vor einem externen Link (Lexikon design.md, D5). Erst hier steht der echte Link
  * (`<a target="_blank" rel="noopener noreferrer">`), kein `window.open`. Der Fokus startet auf „Abbrechen“.
  */
-export function LeaveDialog({ url, host, onClose, children }: { url: string; host: string; onClose: () => void; children?: ReactNode }) {
+export function LeaveDialog({
+  url,
+  host,
+  onClose,
+  returnFocus,
+  children,
+}: {
+  url: string;
+  host: string;
+  onClose: () => void;
+  /** Wohin der Fokus beim Schließen zurückkehrt (Safari fokussiert angeklickte Knöpfe nicht, siehe Modal). */
+  returnFocus?: HTMLElement | null;
+  children?: ReactNode;
+}) {
   return (
-    <Modal title={ui('enc.dialog.title')} onClose={onClose} className="ext-dialog">
+    <Modal title={ui('enc.dialog.title')} onClose={onClose} className="ext-dialog" returnFocus={returnFocus}>
       <p>{ui('enc.dialog.target')}</p>
       <p className="ext-host">{host}</p>
       {children}
