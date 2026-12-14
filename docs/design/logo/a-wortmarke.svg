@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wh-a" viewBox="-5 -1 206 28" width="618" role="img" aria-labelledby="wh-a-t">
+  <title id="wh-a-t">whoami: Hacker</title>
+  <style>
+  .wh-a .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-a .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-a .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-a .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-a .fr { stroke: var(--c-border, #6872c4); }
+  .wh-a .glow { filter: url(#wh-a-blur); opacity: 0.85; }
+  .wh-a .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-a .on-1 { animation: wh-a-on 1.2s ease-out both, wh-a-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-a .on-2 { animation: wh-a-on 1.2s ease-out 0.4s both, wh-a-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-a .cursor { animation: wh-a-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-a-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-a-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-a-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-a * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-a .tube { stroke: CanvasText; } .wh-a .glow, .wh-a .core { display: none; } .wh-a .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-a-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-a-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-a-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-a-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-a-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-a-out" class="tube mg glow on-2"/>
+  <use href="#wh-a-cursor" class="tube li glow on-2"/>
+  <use href="#wh-a-cmd" class="tube cy "/>
+  <use href="#wh-a-out" class="tube mg "/>
+  <use href="#wh-a-cursor" class="tube li cursor"/>
+  <use href="#wh-a-cmd" class="tube core"/>
+  <use href="#wh-a-out" class="tube core"/>
+</svg>

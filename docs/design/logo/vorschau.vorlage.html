@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>whoami: Hacker – Logo-Vorschau</title>
+<!-- Erzeugt aus vorschau.vorlage.html durch erzeugen.mjs. Keine externen Abrufe: alle SVGs stehen inline. -->
+<style>
+  :root {
+    --c-bg: #0b0d1a; --c-panel: #151933; --c-panel2: #1e2347; --c-border: #6872c4; --c-line: #4a5294;
+    --c-text: #e8ecff; --c-muted: #b3bbe0; --c-cyan: #3ef2ff; --c-magenta: #ff7ad9; --c-lime: #9dff7a;
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+    --glow: 0 0 0.5rem color-mix(in srgb, var(--c-cyan) 55%, transparent);
+    color-scheme: dark;
+  }
+  body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font); line-height: 1.5; }
+  main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-family: var(--mono); color: var(--c-cyan); font-size: 1.4rem; }
+  h2 { color: var(--c-magenta); font-size: 1.1rem; margin-top: 2.2rem; border-bottom: 1px solid var(--c-line); padding-bottom: 0.3rem; }
+  .muted { color: var(--c-muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: 0.6rem; padding: 0.6rem 0.9rem; position: sticky; top: 0.5rem; z-index: 5; }
+  .controls button { font: inherit; color: var(--c-onAccent, #0b0d1a); background: var(--c-cyan); border: 0; border-radius: 0.5rem; padding: 0.3rem 0.8rem; cursor: pointer; font-weight: 600; }
+  :focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  .stage { display: grid; place-items: center; gap: 0.4rem; padding: 2rem 1rem; border-radius: 0.6rem; background: var(--c-bg); border: 1px solid var(--c-line); text-align: center; }
+  .stage.panel { background: var(--c-panel); }
+  .stage.panel2 { background: var(--c-panel2); }
+  .stage.light { background: #ffffff; color: #0b0d1a; border-color: #ccc; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.8rem; }
+  .cap { font-size: 0.85rem; color: var(--c-muted); }
+  .light .cap { color: #3a3f5c; }
+  svg { display: block; height: auto; max-width: 100%; }
+  .size-start svg { width: min(34rem, 90vw); }
+  .size-l svg { width: 22rem; }
+  .size-m svg { height: 2.4rem; width: auto; }
+  .size-s svg { height: 1.25rem; width: auto; }
+  .sizes { display: flex; gap: 1.2rem; align-items: end; justify-content: center; flex-wrap: wrap; }
+  .sizes figure { margin: 0; display: grid; justify-items: center; gap: 0.3rem; }
+  .px180 svg { width: 180px; } .px48 svg { width: 48px; } .px32 svg { width: 32px; } .px16 svg { width: 16px; }
+  .tabmock { display: inline-flex; gap: 0.4rem; align-items: center; background: #e9e9ef; color: #222; border-radius: 0.5rem 0.5rem 0 0; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+  .tabmock.dark { background: #2b2d36; color: #eee; }
+  .tabmock svg { width: 16px; height: 16px; }
+  /* Heutiger Schriftzug zum Vergleich (Kopie von .title/.glitch aus src/ui/styles.css) */
+  .title { font-family: var(--mono); font-size: clamp(2.4rem, 6vw, 4rem); color: var(--c-cyan); text-shadow: var(--glow); margin: 0; }
+  .glitch { position: relative; }
+  .glitch::after { content: attr(data-text); position: absolute; inset: 0; color: var(--c-magenta); animation: glitch-a 1.6s infinite steps(2); pointer-events: none; }
+  @keyframes glitch-a { 0%, 100% { clip-path: inset(0 0 70% 0); transform: translate(-2px, 0); } 50% { clip-path: inset(50% 0 0 0); transform: translate(2px, 0); } }
+  /* Schalter der Seite */
+  .no-anim *, .no-anim *::after { animation: none !important; }
+  .no-fx .glow { display: none; } .no-fx .title { text-shadow: none; } .no-fx .glitch::after { display: none; }
+  .no-core .core { display: none; }
+  @media (prefers-reduced-motion: reduce) { .glitch::after { display: none; } }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--c-line); padding: 0.35rem 0.5rem; vertical-align: top; }
+  .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.2rem; vertical-align: -0.1rem; margin-right: 0.3rem; border: 1px solid var(--c-line); }
+</style>
+</head>
+<body>
+<main id="root">
+  <h1>whoami: Hacker – Logo-Entwürfe</h1>
+  <p class="muted">Drei Entwürfe im Neon-Stil des Spiels. Begründung und KI-Prompts: <code>docs/design/logo-vorschlag.md</code>. Alles hier ist inline, die Seite lädt nichts nach.</p>
+
+  <div class="controls" role="group" aria-label="Darstellung">
+    <button type="button" id="replay">Animation neu starten</button>
+    <label><input type="checkbox" id="t-anim"> Bewegung reduzieren (wie <code>prefers-reduced-motion</code>)</label>
+    <label><input type="checkbox" id="t-fx"> Effekte aus (kein Schein)</label>
+    <label><input type="checkbox" id="t-core"> ohne Röhrenkern</label>
+  </div>
+
+  <h2>Heute: Schriftzug mit Glitch</h2>
+  <div class="stage">
+    <p class="title glitch" data-text="whoami: Hacker">whoami: Hacker</p>
+    <span class="cap">Systemschrift (monospace), Cyan mit springender Magenta-Kopie (steps(2), 1,6 s)</span>
+  </div>
+
+  <h2>A · Wortmarke „Neonröhre“ (Empfehlung)</h2>
+  <div class="stage size-start">
+    {{a-wortmarke.svg#s}}
+    <span class="cap">Startseite, etwa so breit wie der heutige Schriftzug</span>
+  </div>
+  <div class="grid" style="margin-top:0.8rem">
+    <div class="stage panel size-l">{{a-wortmarke.svg#p}}<span class="cap">auf panel</span></div>
+    <div class="stage panel2 size-l">{{a-wortmarke.svg#q}}<span class="cap">auf panel2</span></div>
+  </div>
+  <div class="stage" style="margin-top:0.8rem">
+    <div class="sizes">
+      <figure class="size-m">{{a-wortmarke.svg#m}}<figcaption class="cap">2,4 rem hoch</figcaption></figure>
+      <figure class="size-s">{{a-wortmarke.svg#k}}<figcaption class="cap">1,25 rem hoch (Untergrenze)</figcaption></figure>
+    </div>
+  </div>
+
+  <h2>B · Zeichen plus Wortmarke, zweizeilig</h2>
+  <div class="stage size-l">{{b-zeichen-wortmarke.svg#s}}<span class="cap">für README-Kopf, Vorschaubild, Elternseite</span></div>
+  <div class="stage" style="margin-top:0.8rem">
+    <div class="sizes"><figure class="size-m">{{b-zeichen-wortmarke.svg#m}}<figcaption class="cap">2,4 rem hoch</figcaption></figure></div>
+  </div>
+
+  <h2>C · Kompaktes Zeichen „w:“ und Favicon</h2>
+  <div class="stage">
+    <div class="sizes">
+      <figure class="px180">{{c-zeichen.svg#a}}<figcaption class="cap">180 px (App-Symbol)</figcaption></figure>
+      <figure class="px48">{{c-zeichen.svg#b}}<figcaption class="cap">48 px</figcaption></figure>
+      <figure class="px32">{{c-zeichen.svg#c}}<figcaption class="cap">32 px</figcaption></figure>
+      <figure class="px16">{{c-favicon-16.svg}}<figcaption class="cap">16 px (eigene Datei)</figcaption></figure>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:0.8rem">
+    <div class="stage light"><span class="tabmock">{{c-favicon-16.svg}} whoami: Hacker</span><span class="cap">Browser-Tab hell</span></div>
+    <div class="stage"><span class="tabmock dark">{{c-favicon-16.svg}} whoami: Hacker</span><span class="cap">Browser-Tab dunkel</span></div>
+  </div>
+
+  <h2>Heller Grund (außerhalb des Spiels)</h2>
+  <p class="muted">Das Spiel hat nur den Dunkelmodus (<code>color-scheme: dark</code>). Auf weißem Grund, etwa im hellen GitHub-Design, steht das Logo deshalb immer auf seiner dunklen Platte.</p>
+  <div class="grid">
+    <div class="stage light size-l">{{a-wortmarke.svg#w}}<span class="cap">so nicht: Cyan auf Weiß ≈ 1,4 : 1</span></div>
+    <div class="stage light"><div style="background:var(--c-bg);padding:1rem 1.4rem;border-radius:0.8rem" class="size-l">{{a-wortmarke.svg#x}}</div><span class="cap">so: auf Platte <code>bg</code>, Rundung wie <code>--radius</code></span></div>
+    <div class="stage light"><div class="px48">{{c-zeichen.svg#d}}</div><span class="cap">Zeichen C bringt seine Platte mit</span></div>
+  </div>
+
+  <h2>Farben (nur Theme-Variablen)</h2>
+  <table>
+    <thead><tr><th>Teil</th><th>Variable</th><th>Kontrast auf bg</th></tr></thead>
+    <tbody>
+      <tr><td>„whoami:“, „w“</td><td><span class="sw" style="background:var(--c-cyan)"></span><code>--c-cyan</code></td><td>14,4 : 1</td></tr>
+      <tr><td>„Hacker“, „:“ im Zeichen</td><td><span class="sw" style="background:var(--c-magenta)"></span><code>--c-magenta</code></td><td>8,3 : 1</td></tr>
+      <tr><td>Cursor „_“</td><td><span class="sw" style="background:var(--c-lime)"></span><code>--c-lime</code></td><td>15,7 : 1</td></tr>
+      <tr><td>Röhrenkern</td><td><span class="sw" style="background:var(--c-text)"></span><code>--c-text</code> (55 % Deckkraft)</td><td>Zierde</td></tr>
+      <tr><td>Kachelrahmen</td><td><span class="sw" style="background:var(--c-border)"></span><code>--c-border</code></td><td>4,4 : 1</td></tr>
+      <tr><td>Platte</td><td><span class="sw" style="background:var(--c-bg)"></span><code>--c-bg</code></td><td>–</td></tr>
+    </tbody>
+  </table>
+</main>
+<script>
+  const root = document.getElementById('root');
+  const bind = (id, cls) => document.getElementById(id).addEventListener('change', (e) => root.classList.toggle(cls, e.target.checked));
+  bind('t-anim', 'no-anim'); bind('t-fx', 'no-fx'); bind('t-core', 'no-core');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('t-anim').checked = true;
+  document.getElementById('replay').addEventListener('click', () => {
+    for (const svg of root.querySelectorAll('svg')) { const p = svg.parentNode, n = svg.nextSibling; p.removeChild(svg); p.insertBefore(svg, n); }
+  });
+</script>
+</body>
+</html>
