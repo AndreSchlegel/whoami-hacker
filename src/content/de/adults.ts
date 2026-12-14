@@ -19,12 +19,13 @@ export const ADULTS: AdultsContent = {
   intro:
     'whoami: Hacker ist ein kostenloses Browserspiel für Kinder und Jugendliche von 10 bis 16 Jahren. Die Spieler:innen schlüpfen in die Rolle von „White-Hat-Hacker:innen“: Sie verstehen Technik so gut, dass sie Schwachstellen finden, und nutzen dieses Wissen, um andere zu schützen. Auf einem simulierten Smartphone und Laptop lösen sie Rätsel, sammeln Hinweise und lernen nebenbei, wie Computer, Netze und Passwörter funktionieren. Alles ist erfunden: die Gruppe NEON, die Figur Nyx, alle Konten und Webseiten.',
   learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und Mission 1, ca. 20–30 Minuten)',
+    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, je etwa eine halbe Stunde)',
     items: [
-      'dass sich Online-Kontakte als jemand anderes ausgeben können, auch mit scheinbaren Beweisen, und woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu,',
-      'warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind und was öffentliche Profile verraten,',
-      'wie man eine starke Passphrase aus zufälligen Wörtern bildet,',
-      'dass man nur mit ausdrücklicher Erlaubnis hackt und Funde verantwortungsvoll meldet.',
+      'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten, wie man eine starke Passphrase aus zufälligen Wörtern bildet und warum eine Zwei-Faktor-Anmeldung zusätzlich schützt.',
+      'Mission 2 „Unter der Oberfläche“: Ihr Kind sieht, wie Dateien, Ordner und laufende Programme zusammenhängen, und hält ein schädliches Programm an, ohne etwas zu löschen. Es erfährt, warum „Gratis“-Generatoren für Skins, Münzen oder Cheats oft selbst das Schadprogramm sind. Private Ordner bleiben tabu, solange die Person, der sie gehören, nicht zugestimmt hat.',
+      'Mission 3 „Wege durchs Netz“: Ihr Kind lernt, wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen. DNS ist das Adressbuch, das Namen von Webseiten in Adressen übersetzt. Vergessene Geräte im Netz sind ein Risiko. Fremde Geräte untersucht man nur mit Erlaubnis (Strafgesetzbuch § 202a und § 202c: Eindringen in fremde Systeme und das Vorbereiten dazu).',
+      'Mission 4 „Geheimbotschaften“: Ihr Kind entschlüsselt Geheimschriften und lernt Prüfsummen kennen, eine Art digitaler Fingerabdruck, der zeigt, ob eine Datei verändert wurde. Es erfährt, warum man einen Schlüssel auf einem zweiten Weg weitergibt, und erkennt Phishing-Mails an der Absenderadresse und daran, wohin ein Link wirklich führt, ohne etwas anzuklicken. Auch gegen Betrüger:innen schlägt man nicht zurück, sondern meldet sie.',
+      'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll. Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats. Fremde Geräte betritt man nur mit einem Zugang, den die Besitzer:in für den Auftrag freigibt, und meldet sich danach wieder ab. Nach den Missionen 2 bis 4 kann Ihr Kind freiwillig am eigenen Gerät nachsehen: laufende Programme, WLAN-Namen und Gerätename, das eigene Postfach. Der Schritt lässt sich überspringen, und nichts davon wird gespeichert.',
     ],
   },
   kodex: {
@@ -49,6 +50,8 @@ export const ADULTS: AdultsContent = {
       '„Was würde jemand aus deinem Profil über dich herausfinden?“',
       '„Wollen wir zusammen schauen, ob deine Passwörter stark genug sind?“ (Bitte nicht das Passwort selbst erfragen.)',
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
+      '„Magst du mir an einer Mail zeigen, wie man prüft, wohin ein Link wirklich führt? Du suchst die Mail aus.“ Und dazu: „Falls du mal draufklickst, sag es mir. Dann ändern wir zusammen das Passwort. Ärger gibt es dafür nicht.“',
+      '„Wollen wir zusammen im Router nachsehen, welche Geräte bei uns im WLAN hängen? Erkennst du alle? Und wie heißt eigentlich dein Handy dort?“',
     ],
   },
   help: {
