@@ -122,8 +122,9 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .start-menu .btn { min-width: 16rem; font-size: 1.1rem; }
 .start-menu .start-secondary { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
 .start-menu .start-secondary .btn { min-width: 7.6rem; font-size: 1rem; }
-.start-foot { margin-top: 2rem; font-size: 0.9rem; }
-.start-foot .ext-link { min-height: 24px; padding: 0.3rem 0.4rem; }
+.repo-corner { position: fixed; top: 0.6rem; right: 0.8rem; z-index: 10; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; background: none; border: none; border-radius: 50%; color: var(--c-muted); cursor: pointer; }
+.repo-corner svg { width: 1.5rem; height: 1.5rem; }
+.repo-corner:hover, .repo-corner:focus-visible { color: var(--c-text); }
 /* ── Missionsauswahl und Direkteinstieg ── */
 .mission-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.6rem; }
 .mission-item { width: 100%; text-align: left; display: grid; gap: 0.2rem; background: var(--c-panel); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.75rem 1rem; font: inherit; cursor: pointer; }
