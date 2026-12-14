@@ -4,16 +4,7 @@ import { KODEX } from './kodex';
 export interface AdultsContent {
   title: string;
   intro: string;
-  learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, zusammen etwa zwei Stunden, gut auf mehrere Tage verteilbar)',
-    items: [
-      'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten und wie man eine starke Passphrase aus zufälligen Wörtern bildet.',
-      'Mission 2 „Unter der Oberfläche“: wie Dateien, Ordner und laufende Programme zusammenhängen und wie man ein schädliches Programm findet und anhält, ohne etwas zu löschen. Private Ordner anderer bleiben tabu, solange niemand zugestimmt hat.',
-      'Mission 3 „Wege durchs Netz“: wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen und warum vergessene Geräte ein Risiko sind. Fremde Geräte untersucht man nur mit Erlaubnis (§ 202a und § 202c StGB). Zum Schluss kann Ihr Kind freiwillig nachsehen, was das eigene WLAN verrät.',
-      'Mission 4 „Geheimbotschaften“: wie Verschlüsselung und Prüfsummen funktionieren, warum man einen Schlüssel auf einem zweiten Weg weitergibt und wie man Phishing-Mails an Absenderadresse und Linkziel erkennt, ohne etwas anzuklicken.',
-      'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll, statt zurückzuschlagen. Ab Mission 2 kommt dazu: Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats.',
-    ],
-  },
+  learn: { title: string; items: string[] };
   kodex: { title: string; items: string[]; note: string };
   privacy: { title: string; text: string };
   fiction: string;
@@ -28,12 +19,13 @@ export const ADULTS: AdultsContent = {
   intro:
     'whoami: Hacker ist ein kostenloses Browserspiel für Kinder und Jugendliche von 10 bis 16 Jahren. Die Spieler:innen schlüpfen in die Rolle von „White-Hat-Hacker:innen“: Sie verstehen Technik so gut, dass sie Schwachstellen finden, und nutzen dieses Wissen, um andere zu schützen. Auf einem simulierten Smartphone und Laptop lösen sie Rätsel, sammeln Hinweise und lernen nebenbei, wie Computer, Netze und Passwörter funktionieren. Alles ist erfunden: die Gruppe NEON, die Figur Nyx, alle Konten und Webseiten.',
   learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und Mission 1, ca. 20–30 Minuten)',
+    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, zusammen etwa zwei Stunden, gut auf mehrere Tage verteilbar)',
     items: [
-      'dass sich Online-Kontakte als jemand anderes ausgeben können, auch mit scheinbaren Beweisen, und woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu,',
-      'warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind und was öffentliche Profile verraten,',
-      'wie man eine starke Passphrase aus zufälligen Wörtern bildet,',
-      'dass man nur mit ausdrücklicher Erlaubnis hackt und Funde verantwortungsvoll meldet.',
+      'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten und wie man eine starke Passphrase aus zufälligen Wörtern bildet.',
+      'Mission 2 „Unter der Oberfläche“: wie Dateien, Ordner und laufende Programme zusammenhängen und wie man ein schädliches Programm findet und anhält, ohne etwas zu löschen. Private Ordner anderer bleiben tabu, solange niemand zugestimmt hat.',
+      'Mission 3 „Wege durchs Netz“: wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen und warum vergessene Geräte ein Risiko sind. Fremde Geräte untersucht man nur mit Erlaubnis (§ 202a und § 202c StGB). Zum Schluss kann Ihr Kind freiwillig nachsehen, was das eigene WLAN verrät.',
+      'Mission 4 „Geheimbotschaften“: wie Verschlüsselung und Prüfsummen funktionieren, warum man einen Schlüssel auf einem zweiten Weg weitergibt und wie man Phishing-Mails an Absenderadresse und Linkziel erkennt, ohne etwas anzuklicken.',
+      'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll, statt zurückzuschlagen. Ab Mission 2 kommt dazu: Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats.',
     ],
   },
   kodex: {
