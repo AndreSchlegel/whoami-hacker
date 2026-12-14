@@ -4,7 +4,16 @@ import { KODEX } from './kodex';
 export interface AdultsContent {
   title: string;
   intro: string;
-  learn: { title: string; items: string[] };
+  learn: {
+    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, zusammen etwa zwei Stunden, gut auf mehrere Tage verteilbar)',
+    items: [
+      'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten und wie man eine starke Passphrase aus zufälligen Wörtern bildet.',
+      'Mission 2 „Unter der Oberfläche“: wie Dateien, Ordner und laufende Programme zusammenhängen und wie man ein schädliches Programm findet und anhält, ohne etwas zu löschen. Private Ordner anderer bleiben tabu, solange niemand zugestimmt hat.',
+      'Mission 3 „Wege durchs Netz“: wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen und warum vergessene Geräte ein Risiko sind. Fremde Geräte untersucht man nur mit Erlaubnis (§ 202a und § 202c StGB). Zum Schluss kann Ihr Kind freiwillig nachsehen, was das eigene WLAN verrät.',
+      'Mission 4 „Geheimbotschaften“: wie Verschlüsselung und Prüfsummen funktionieren, warum man einen Schlüssel auf einem zweiten Weg weitergibt und wie man Phishing-Mails an Absenderadresse und Linkziel erkennt, ohne etwas anzuklicken.',
+      'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll, statt zurückzuschlagen. Ab Mission 2 kommt dazu: Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats.',
+    ],
+  },
   kodex: { title: string; items: string[]; note: string };
   privacy: { title: string; text: string };
   fiction: string;
@@ -49,6 +58,8 @@ export const ADULTS: AdultsContent = {
       '„Was würde jemand aus deinem Profil über dich herausfinden?“',
       '„Wollen wir zusammen schauen, ob deine Passwörter stark genug sind?“ (Bitte nicht das Passwort selbst erfragen.)',
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
+      '„Woran hast du erkannt, welche Mail Phishing war? Wollen wir zusammen in dein Postfach schauen?“',
+      '„Welche Geräte hängen bei uns im WLAN? Erkennst du alle?“',
     ],
   },
   help: {
