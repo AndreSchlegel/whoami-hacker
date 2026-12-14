@@ -9,6 +9,7 @@ import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 import { ISSUES_URL, REPO_URL } from '../content/project';
 import { LeaveDialog } from './LeaveDialog';
+import { GithubMark } from './GithubMark';
 
 /**
  * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
@@ -133,18 +134,21 @@ export function StartScreen({
           {ui('start.adults')}
         </button>
       </nav>
-      <p className="start-foot">
-        <button ref={repoButton} type="button" className="ext-link" aria-describedby={extSrId} onClick={() => setPanel('repo')}>
-          {ui('start.repo')}
-          <span className="ext-mark" aria-hidden="true">
-            {' '}
-            {ui('enc.external')}
-          </span>
-        </button>
-        <span id={extSrId} className="sr-only">
-          {ui('enc.externalSr')}
-        </span>
-      </p>
+      {/* Unscheinbar oben rechts, wie auf vielen Projektseiten üblich. Der echte Link steht erst im Hinweis. */}
+      <button
+        ref={repoButton}
+        type="button"
+        className="repo-corner"
+        aria-label={ui('start.repo')}
+        aria-describedby={extSrId}
+        title={ui('start.repo')}
+        onClick={() => setPanel('repo')}
+      >
+        <GithubMark />
+      </button>
+      <span id={extSrId} className="sr-only">
+        {ui('enc.externalSr')}
+      </span>
 
       {panel === 'repo' && (
         <LeaveDialog url={REPO_URL} host="github.com" onClose={() => setPanel('none')} returnFocus={repoButton.current}>

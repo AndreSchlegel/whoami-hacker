@@ -81,10 +81,12 @@ describe('Startbildschirm', () => {
     }
   });
 
-  it('zeigt den GitHub-Link der Startseite erst nach dem Hinweis „Du verlässt das Spiel“', async () => {
+  it('zeigt das GitHub-Symbol der Startseite und den Link erst nach dem Hinweis „Du verlässt das Spiel“', async () => {
     const { user } = setup(<App />);
     expect(screen.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Quellcode auf GitHub/ }));
+    const corner = screen.getByRole('button', { name: 'Quellcode auf GitHub' });
+    expect(corner.querySelector('svg')).not.toBeNull();
+    await user.click(corner);
     const dialog = screen.getByRole('dialog', { name: 'Du verlässt das Spiel' });
     expect(dialog).toHaveTextContent('github.com');
     expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus();

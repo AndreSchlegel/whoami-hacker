@@ -65,3 +65,5 @@ Wie die Rollen (Orchestrator, Developer, Reviews) zusammenarbeiten, steht in [do
 ## Lizenz
 
 [MIT](LICENSE). Code und Spielinhalte dürfen frei genutzt, verändert und weitergegeben werden, solange der Lizenzhinweis erhalten bleibt.
+
+Ausnahme: Das GitHub-Symbol auf der Startseite stammt aus [Primer Octicons](https://github.com/primer/octicons) (MIT-Lizenz, Copyright GitHub Inc.). Das Logo selbst ist eine Marke von GitHub und wird nur als Link zum Repository verwendet.
