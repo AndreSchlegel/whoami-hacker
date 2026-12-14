@@ -12,6 +12,7 @@ export interface AdultsContent {
   talk: { title: string; items: string[] };
   help: { title: string; text: string };
   legal: { title: string; text: string };
+  feedback: { title: string; text: string; repoLabel: string; issuesLabel: string };
 }
 
 export const ADULTS: AdultsContent = {
@@ -61,5 +62,11 @@ export const ADULTS: AdultsContent = {
   legal: {
     title: 'Über dieses Projekt',
     text: 'whoami: Hacker ist ein privates Hobbyprojekt ohne Gewinnabsicht. Es wird von einer Privatperson betrieben, ohne Firma, ohne Werbung und ohne Käufe.',
+  },
+  feedback: {
+    title: 'Vorschläge und Feedback',
+    text: 'Das Spiel ist quelloffen (MIT-Lizenz). Vorschläge für Verbesserungen, Fehlermeldungen und Feedback sind herzlich willkommen, am liebsten als Issue auf GitHub. Bitte bedenken Sie: Issues sind öffentlich sichtbar und brauchen ein GitHub-Konto. Schreiben Sie deshalb keine Namen oder anderen persönlichen Angaben Ihres Kindes hinein.',
+    repoLabel: 'Quellcode auf GitHub',
+    issuesLabel: 'Vorschlag oder Feedback einreichen (GitHub Issues)',
   },
 };
