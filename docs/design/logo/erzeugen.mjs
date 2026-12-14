@@ -11,24 +11,8 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const C = { bg: '#0b0d1a', panel2: '#1e2347', border: '#6872c4', text: '#e8ecff', cyan: '#3ef2ff', magenta: '#ff7ad9', lime: '#9dff7a' };
 const v = (name) => `var(--c-${name}, ${C[name]})`;
 
-// ── Linien-Schrift „Röhre“ ──
-// Raster: Grundlinie y = 22, x-Höhe y = 10, Oberlänge y = 4. Breite = Abstand der Mittellinien (Strich 2 kommt außen dazu).
-const G = {
-  w: { w: 14, d: ['M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10', 'M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9'] },
-  h: { w: 10, d: ['M0 4v18', 'M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8'] },
-  o: { w: 10, d: ['M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z'] },
-  a: { w: 10, d: ['M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4', 'M10 10v12'] },
-  m: { w: 14, d: ['M0 10v12', 'M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9', 'M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9'] },
-  i: { w: 0, d: ['M0 10v12', 'M0 5.5v.01'] },
-  ':': { w: 0, d: ['M0 12v.01', 'M0 20.5v.01'] },
-  H: { w: 12, d: ['M0 4v18', 'M12 4v18', 'M0 13h12'] },
-  c: { w: 10, d: ['M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6'] },
-  k: { w: 9, d: ['M0 4v18', 'M9 10 0 17', 'M4 13.9 9 22'] },
-  e: { w: 10, d: ['M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6'] },
-  r: { w: 8, d: ['M0 10v12', 'M0 15a5 5 0 0 1 5-5h3'] },
-  _: { w: 8, d: ['M0 22h8'] },
-  ' ': { w: 4, d: [] },
-};
+// ── Linien-Schrift „Röhre“: dieselben Daten wie im Spiel (src/ui/logo.ts; Node ≥ 22.18 entfernt die Typen selbst) ──
+import { GLYPHS as G, SIGN } from '../../../src/ui/logo.ts';
 
 /** Setzt einen Text als Pfade; liefert { d: string[], width } (Mittellinien, ohne Strich). */
 function setText(text, x0 = 0, gap = 5) {
@@ -112,9 +96,9 @@ function wortmarke() {
 }
 
 // ── C: Zeichen „w:“ im 24er-Raster (Kachel wie die App-Symbole) ──
-const SIGN_W = ['M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8', 'M10 13.5a2.25 2.25 0 0 0 4.5 0V8'];
-const SIGN_COLON = ['M18 9.5v.01', 'M18 15.5v.01'];
-const SIGN_FRAME = ['M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z'];
+const SIGN_W = SIGN.w;
+const SIGN_COLON = SIGN.colon;
+const SIGN_FRAME = [SIGN.frame];
 const p = (arr) => arr.map((d) => `<path d="${d}"/>`);
 
 function zeichen() {
@@ -144,8 +128,8 @@ function favicon() {
 }
 
 // ── B: Zeichen plus zweizeilige Wortmarke ──
-function kombi() {
-  const id = 'wh-b';
+function kombi({ readme = false } = {}) {
+  const id = readme ? 'wh-r' : 'wh-b';
   const small = 0.6;
   const a = setText('whoami:', 0, 8); // weitere Laufweite für die kleine Zeile
   const b = setText('Hacker', 0);
@@ -161,23 +145,32 @@ function kombi() {
     { key: 'cursor', color: 'li', d: cur.d, transform: `translate(${tx} 18)`, anim: 'on-2', core: false },
   ];
   let { defs, body } = layers(id, parts);
-  body = body.replace(/<use href="#wh-b-frame" class="tube fr glow [^"]*"\/>\n\s*/, '');
+  body = body.replace(new RegExp(`<use href="#${id}-frame" class="tube fr glow [^"]*"/>\\n\\s*`), '');
+  if (readme) body = body.replace(/ on-[12]| cursor(?=")/g, '');
   // Strich ausgleichen: Zeichen gleich dick wie „Hacker“ (2), kleine Zeile bewusst etwas dünner (1,5) als Rangordnung.
   defs = defs
     .replace(`id="${id}-cmd"`, `id="${id}-cmd" style="stroke-width:${(1.5 / small).toFixed(2)}"`)
     .replace(new RegExp(`id="${id}-(frame|w|colon)"`, 'g'), (m) => `${m} style="stroke-width:${(2 / signScale).toFixed(3)}"`);
   const w = tx + cur.end + 6;
-  const plate = `<path class="plate" fill="${v('bg')}" transform="scale(${signScale})" d="${SIGN_FRAME[0]}"/>`;
+  let plate = `<path class="plate" fill="${v('bg')}" transform="scale(${signScale})" d="${SIGN_FRAME[0]}"/>`;
+  if (readme) {
+    // README: auf hellem GitHub-Design unlesbar ohne Platte, daher ganze Fläche bg mit Rand; ruhig, ohne Animation.
+    plate = `<rect class="plate" x="-8" y="-8" width="${w + 12}" height="58" rx="8" fill="${v('bg')}"/>\n  ` + plate;
+    return svg({ id, viewBox: `-8 -8 ${w + 12} 58`, width: (w + 12) * 3, label: 'whoami: Hacker', defs, body, plate });
+  }
   return svg({ id, viewBox: `-2 -2 ${w} 46`, width: w * 3, label: 'whoami: Hacker', defs, body, plate });
 }
 
 const files = {
   'a-wortmarke.svg': wortmarke(),
   'b-zeichen-wortmarke.svg': kombi(),
+  'b-readme.svg': kombi({ readme: true }),
   'c-zeichen.svg': zeichen(),
   'c-favicon-16.svg': favicon(),
 };
 for (const [name, content] of Object.entries(files)) writeFileSync(join(DIR, name), content);
+// Favicon des Spiels (index.html): dieselbe Datei, ohne <style> und ohne Animation (CSP img-src 'self').
+writeFileSync(join(DIR, '../../../public/favicon.svg'), files['c-favicon-16.svg']);
 
 // ── Vergleichsseite: SVGs inline (keine Abrufe, auch per file:// ansehbar) ──
 const tpl = readFileSync(join(DIR, 'vorschau.vorlage.html'), 'utf8');

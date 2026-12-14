@@ -9,6 +9,7 @@ import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 import { ISSUES_URL, REPO_URL } from '../content/project';
 import { LeaveDialog } from './LeaveDialog';
+import { LogoLockup, Wordmark } from './GameLogo';
 
 /**
  * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
@@ -88,8 +89,10 @@ export function StartScreen({
 
   return (
     <section className="start">
-      <h1 className="title glitch" data-text="whoami: Hacker">
-        whoami: Hacker
+      {/* Logo statt Glitch-Schriftzug: Den Namen liest der Screenreader aus dem sr-only-Text, das SVG ist Zierde. */}
+      <h1 className="title-logo">
+        <span className="sr-only">whoami: Hacker</span>
+        <Wordmark />
       </h1>
       <p className="subtitle">{ui('start.subtitle')}</p>
       <p className="muted">{ui('start.age')}</p>
@@ -178,6 +181,7 @@ export function StartScreen({
 
       {panel === 'adults' && (
         <Modal title={ADULTS.title} onClose={() => setPanel('none')}>
+          <LogoLockup />
           <p>{ADULTS.intro}</p>
           <h3>{ADULTS.learn.title}</h3>
           <ul>

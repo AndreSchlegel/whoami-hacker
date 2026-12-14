@@ -1,6 +1,8 @@
 # Logo-Vorschlag „whoami: Hacker“
 
-Stand: 2026-12-14 · Rolle: Design · Status: Vorschlag, nicht umgesetzt (keine Änderung an `src/`)
+Stand: 2026-12-14 · Rolle: Design · Status: eingebaut auf `claude/design-logo-3aa9c6` (A Startseite, B README und Elternseite, C Favicon). Die offenen Fragen aus Abschnitt 7 sind entschieden: Der Cursor bleibt, der Schein atmet und es gibt ein Favicon.
+
+Umsetzung: Pfaddaten in `src/ui/logo.ts` (Quelle auch für `erzeugen.mjs`), Komponente `src/ui/GameLogo.tsx` (`Wordmark`, `LogoLockup`), Regeln in `src/ui/styles.css` (Abschnitt „Logo“), Favicon `public/favicon.svg`, README-Bild `docs/design/logo/b-readme.svg` (ganze dunkle Platte, ohne Animation), Tests in `src/ui/logo.test.tsx`.
 
 Entwürfe: `docs/design/logo/` · Vergleichsseite: `docs/design/logo/vorschau.html` (im Browser öffnen, lädt nichts nach) · Erzeugt mit `node docs/design/logo/erzeugen.mjs` aus `vorschau.vorlage.html`
 

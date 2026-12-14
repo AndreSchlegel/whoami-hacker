@@ -1,5 +1,7 @@
 # whoami: Hacker
 
+<p align="center"><img src="docs/design/logo/b-readme.svg" alt="Logo von whoami: Hacker: ein Neon-Zeichen „w:“ neben dem Schriftzug „whoami: Hacker“" width="420"></p>
+
 Ein Browser-Lernspiel für 10- bis 16-Jährige: Als neues Mitglied des White-Hat-Kollektivs **NEON** lernen Spieler:innen, wie Computer, Netze und Passwörter funktionieren – und wie man sich selbst schützt. Konzept: [KONZEPT.md](KONZEPT.md). Aktueller Umfang: der Prolog „Die Nachricht“ und vier Missionen („Der Test“, „Unter der Oberfläche“, „Wege durchs Netz“ und „Geheimbotschaften“). Dazu kommen ein Lexikon mit Verweisen aus dem Spiel und drei Spielstile (`user`, `admin`, `root`). Die Anforderungen stehen unter `openspec/specs/`.
 
 Das Spiel läuft komplett im Browser. Es gibt keinen Server, keine Telemetrie und keine externen Schriften oder CDNs. Der Spielstand liegt nur im `localStorage` und lässt sich als Code exportieren.
