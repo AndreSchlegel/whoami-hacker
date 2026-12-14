@@ -1,7 +1,7 @@
 /**
  * GitHub-Symbol („Mark“) für den Link zum Quellcode. Pfad aus GitHub Primer Octicons (`mark-github`, 16 × 16),
  * MIT-Lizenz, Copyright (c) GitHub Inc. Das Logo selbst ist eine Marke von GitHub und wird hier nur benutzt,
- * um auf das Repository zu verlinken (GitHub Logo Guidelines). Inline, keine Datei, kein Abruf von außen.
+ * um auf das Repository zu verlinken (GitHub Logo Guidelines). Lizenztext: THIRD_PARTY_NOTICES.md. Inline, keine Datei, kein Abruf von außen.
  */
 export function GithubMark({ className }: { className?: string }) {
   return (

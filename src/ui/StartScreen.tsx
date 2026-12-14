@@ -49,6 +49,7 @@ export function StartScreen({
   const encButton = useRef<HTMLButtonElement>(null);
   const repoButton = useRef<HTMLButtonElement>(null);
   const extSrId = useId();
+  const tabSrId = useId();
   const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
   useEffect(() => {
     if (backFromEncyclopedia && panel === 'none') encButton.current?.focus();
@@ -147,7 +148,7 @@ export function StartScreen({
         <GithubMark />
       </button>
       <span id={extSrId} className="sr-only">
-        {ui('enc.externalSr')}
+        {ui('start.repo.sr')}
       </span>
 
       {panel === 'repo' && (
@@ -218,7 +219,7 @@ export function StartScreen({
           <p>{ADULTS.feedback.text}</p>
           <ul>
             <li>
-              <a className="ext-link" aria-describedby={extSrId} href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={tabSrId} href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.issuesLabel}
                 <span className="ext-mark" aria-hidden="true">
                   {' '}
@@ -227,7 +228,7 @@ export function StartScreen({
               </a>
             </li>
             <li>
-              <a className="ext-link" aria-describedby={extSrId} href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a className="ext-link" aria-describedby={tabSrId} href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {ADULTS.feedback.repoLabel}
                 <span className="ext-mark" aria-hidden="true">
                   {' '}
@@ -236,6 +237,9 @@ export function StartScreen({
               </a>
             </li>
           </ul>
+          <span id={tabSrId} className="sr-only">
+            {ui('enc.externalSr')}
+          </span>
           <button className="btn" onClick={() => setPanel('none')}>
             {ui('common.close')}
           </button>

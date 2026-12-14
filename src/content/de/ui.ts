@@ -38,6 +38,7 @@ export const UI = {
   'start.adults': 'Für Erwachsene',
   'start.missions': 'Mission wählen',
   'start.repo': 'Quellcode auf GitHub',
+  'start.repo.sr': 'externe Seite, vorher erscheint ein Hinweis',
   'start.repo.source': 'Hier liegt der Quellcode des Spiels. Für Rückmeldungen braucht man ein Konto bei GitHub, das gibt es erst ab 13 Jahren. Frag dafür eine erwachsene Person.',
   'start.confirm.title': 'Neues Spiel?',
   'start.confirm.text':
