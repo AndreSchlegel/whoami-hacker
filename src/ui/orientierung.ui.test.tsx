@@ -162,7 +162,7 @@ describe('3 Vorrang-Regel (attention-highlight)', () => {
       expect(lit.length, `${beatOf(st)}`).toBeLessThanOrEqual(1);
       r.unmount();
     }
-  });
+  }, 30000); // rendert jeden Beat einzeln: auf langsamen CI-Rechnern über 5 s
 
   it('3.6 Vorrang-Regel nach dem Neuladen: Tipp weg, drei neue Apps, ungelesener Chat → nur der Chat leuchtet, Zahl stimmt', async () => {
     const base = ALL.find((x) => beatOf(x) === 'm3-profile')!;
@@ -728,8 +728,7 @@ describe('7 Gelesen-Zustand im Chat (design.md D13)', () => {
       expect(chatRegion().querySelectorAll('.bubble.attn').length, beatOf(st)).toBe(unreadCount(s, 'nyx'));
       r.unmount();
     }
-    // Rendert den Desktop für jeden Beat mit Chat neu; auf langsameren CI-Rechnern dauert das über 5 s.
-  }, 30000);
+  }, 30000); // rendert je Beat mit Chat neu: auf langsamen CI-Rechnern über 5 s
 });
 
 describe('8 Fragen an Nyx (chat-free-text)', () => {
