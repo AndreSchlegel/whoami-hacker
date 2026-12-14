@@ -172,12 +172,12 @@ Kurz begründet: Es gibt keine echten Marken (Rechte und Verwechslung). Totenkop
 
 ## 7. Empfehlung
 
-- **Startseite:** Variante **A** (Wortmarke) mit einmaligem Einschalten. Das Atmen ist optional, siehe Abschnitt 5. Sie ersetzt den `<h1>` ohne Umbau des Layouts, passt sichtbar zu den App-Symbolen und behält die beiden Farben des heutigen Titels.
+- **Startseite:** Variante **A** (Wortmarke) mit einmaligem Einschalten und anschließendem Atmen (entschieden, siehe unten). Sie ersetzt den `<h1>` ohne Umbau des Layouts, passt sichtbar zu den App-Symbolen und behält die beiden Farben des heutigen Titels.
 - **Favicon:** **C** (`c-favicon-16.svg`). `index.html` hat bisher keins.
 - **README und Elternseite:** **B**, auf dunkler Platte.
 
-Offene Gestaltungsfragen für den Orchestrator bzw. die Projektverantwortlichen:
+Gestaltungsfragen, entschieden am 2026-12-14 von der Projektverantwortlichen bzw. dem Projektverantwortlichen:
 
-1. Soll der Cursor `_` (Lime) bleiben, oder ist die Wortmarke ohne ihn ruhiger?
-2. Soll der Schein nach dem Einschalten atmen, oder soll er nur einmal aufglühen?
-3. Soll es ein Favicon geben (neue Datei unter `public/`, CSP-Prüfung)?
+1. Der Cursor `_` (Lime) bleibt.
+2. Der Schein atmet nach dem Einschalten weiter. Abschalten lässt er sich über `prefers-reduced-motion` und im Spiel über „Effekte aus“. Auf der Startseite gibt es diesen Schalter noch nicht (offener Punkt aus dem Review).
+3. Es gibt ein Favicon (`public/favicon.svg`).
