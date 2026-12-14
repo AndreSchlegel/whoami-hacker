@@ -728,7 +728,8 @@ describe('7 Gelesen-Zustand im Chat (design.md D13)', () => {
       expect(chatRegion().querySelectorAll('.bubble.attn').length, beatOf(st)).toBe(unreadCount(s, 'nyx'));
       r.unmount();
     }
-  });
+    // Rendert den Desktop für jeden Beat mit Chat neu; auf langsameren CI-Rechnern dauert das über 5 s.
+  }, 30000);
 });
 
 describe('8 Fragen an Nyx (chat-free-text)', () => {
