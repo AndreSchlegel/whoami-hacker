@@ -116,7 +116,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .app { min-height: 100%; }
 .start, .setup { max-width: 44rem; margin: 0 auto; padding: 8vh 1.5rem 2rem; }
 .start { text-align: center; }
-.title { font-family: var(--mono); font-size: clamp(2.4rem, 6vw, 4rem); color: var(--c-cyan); text-shadow: var(--glow); margin-bottom: 0.2rem; }
+.title-logo { margin: 0.4em 0 0.2rem; line-height: 1; }
 .subtitle { color: var(--c-muted); }
 .start-menu { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; margin-top: 2.5rem; }
 .start-menu .btn { min-width: 16rem; font-size: 1.1rem; }
@@ -469,6 +469,37 @@ a.btn { display: inline-block; text-decoration: none; }
 @media (forced-colors: active) {
   .app-icon { filter: none; color: currentColor; }
   .desktop-icon .icon, .phone-icon .icon { border-color: ButtonBorder; }
+}
+
+/* ── Logo „whoami: Hacker“ (GameLogo.tsx, docs/design/logo-vorschlag.md) ──
+   Neonröhren nach den Regeln der App-Symbole. Schein = unscharfe Kopie (SVG-Filter), nie ein Hinweis: kein Rahmen.
+   Animation: einmal aufglühen (1,2 s), danach Atmen mit 6 s je Zug (0,17 Hz), Cursor pulsiert dreimal weich und bleibt.
+   Kein Flackern, nichts schneller als einmal in 1,2 s. Bewegung reduzieren: ruhender Schein. Effekte aus: kein Schein. */
+.wh-logo { display: block; height: auto; overflow: visible; }
+.wh-logo--wordmark { width: min(34rem, 90vw); margin: 0 auto; }
+.wh-logo--lockup { width: 11rem; margin: 0 0 0.6rem; }
+.wh-logo g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wh-logo-cyan { stroke: var(--c-cyan); }
+.wh-logo-magenta { stroke: var(--c-magenta); }
+.wh-logo-lime { stroke: var(--c-lime); }
+.wh-logo-border { stroke: var(--c-border); }
+.wh-logo-plate { fill: var(--c-bg); }
+.wh-logo-glow > g { opacity: 0.85; }
+.wh-logo .wh-logo-core { stroke: var(--c-text); stroke-width: 0.6; opacity: 0.55; }
+.wh-logo-on-1 { animation: wh-logo-on 1.2s ease-out both, wh-logo-breathe 6s ease-in-out 1.2s infinite; }
+.wh-logo-on-2 { animation: wh-logo-on 1.2s ease-out 0.4s both, wh-logo-breathe 6s ease-in-out 1.6s infinite; }
+.wh-logo-cursor { animation: wh-logo-cursor 1.6s ease-in-out 1.6s 3 both; }
+@keyframes wh-logo-on { from { opacity: 0; } to { opacity: 0.85; } }
+@keyframes wh-logo-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+@keyframes wh-logo-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.no-effects .wh-logo-glow { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wh-logo, .wh-logo * { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .wh-logo g { stroke: CanvasText; }
+  .wh-logo-glow, .wh-logo .wh-logo-core { display: none; }
+  .wh-logo-plate { fill: Canvas; }
 }
 
 /* Auf dem Desktop sitzt „Hilfe“ in der Taskleiste (kein Fenster wird verdeckt); die Leiste lässt rechts Platz dafür. */

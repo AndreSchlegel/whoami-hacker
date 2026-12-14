@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>whoami: Hacker – Logo-Vorschau</title>
+<!-- Erzeugt aus vorschau.vorlage.html durch erzeugen.mjs. Keine externen Abrufe: alle SVGs stehen inline. -->
+<style>
+  :root {
+    --c-bg: #0b0d1a; --c-panel: #151933; --c-panel2: #1e2347; --c-border: #6872c4; --c-line: #4a5294;
+    --c-text: #e8ecff; --c-muted: #b3bbe0; --c-cyan: #3ef2ff; --c-magenta: #ff7ad9; --c-lime: #9dff7a;
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+    --glow: 0 0 0.5rem color-mix(in srgb, var(--c-cyan) 55%, transparent);
+    color-scheme: dark;
+  }
+  body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font); line-height: 1.5; }
+  main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-family: var(--mono); color: var(--c-cyan); font-size: 1.4rem; }
+  h2 { color: var(--c-magenta); font-size: 1.1rem; margin-top: 2.2rem; border-bottom: 1px solid var(--c-line); padding-bottom: 0.3rem; }
+  .muted { color: var(--c-muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: 0.6rem; padding: 0.6rem 0.9rem; position: sticky; top: 0.5rem; z-index: 5; }
+  .controls button { font: inherit; color: var(--c-onAccent, #0b0d1a); background: var(--c-cyan); border: 0; border-radius: 0.5rem; padding: 0.3rem 0.8rem; cursor: pointer; font-weight: 600; }
+  :focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  .stage { display: grid; place-items: center; gap: 0.4rem; padding: 2rem 1rem; border-radius: 0.6rem; background: var(--c-bg); border: 1px solid var(--c-line); text-align: center; }
+  .stage.panel { background: var(--c-panel); }
+  .stage.panel2 { background: var(--c-panel2); }
+  .stage.light { background: #ffffff; color: #0b0d1a; border-color: #ccc; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.8rem; }
+  .cap { font-size: 0.85rem; color: var(--c-muted); }
+  .light .cap { color: #3a3f5c; }
+  svg { display: block; height: auto; max-width: 100%; }
+  .size-start svg { width: min(34rem, 90vw); }
+  .size-l svg { width: 22rem; }
+  .size-m svg { height: 2.4rem; width: auto; }
+  .size-s svg { height: 1.25rem; width: auto; }
+  .sizes { display: flex; gap: 1.2rem; align-items: end; justify-content: center; flex-wrap: wrap; }
+  .sizes figure { margin: 0; display: grid; justify-items: center; gap: 0.3rem; }
+  .px180 svg { width: 180px; } .px48 svg { width: 48px; } .px32 svg { width: 32px; } .px16 svg { width: 16px; }
+  .tabmock { display: inline-flex; gap: 0.4rem; align-items: center; background: #e9e9ef; color: #222; border-radius: 0.5rem 0.5rem 0 0; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+  .tabmock.dark { background: #2b2d36; color: #eee; }
+  .tabmock svg { width: 16px; height: 16px; }
+  /* Heutiger Schriftzug zum Vergleich (Kopie von .title/.glitch aus src/ui/styles.css) */
+  .title { font-family: var(--mono); font-size: clamp(2.4rem, 6vw, 4rem); color: var(--c-cyan); text-shadow: var(--glow); margin: 0; }
+  .glitch { position: relative; }
+  .glitch::after { content: attr(data-text); position: absolute; inset: 0; color: var(--c-magenta); animation: glitch-a 1.6s infinite steps(2); pointer-events: none; }
+  @keyframes glitch-a { 0%, 100% { clip-path: inset(0 0 70% 0); transform: translate(-2px, 0); } 50% { clip-path: inset(50% 0 0 0); transform: translate(2px, 0); } }
+  /* Schalter der Seite */
+  .no-anim *, .no-anim *::after { animation: none !important; }
+  .no-fx .glow { display: none; } .no-fx .title { text-shadow: none; } .no-fx .glitch::after { display: none; }
+  .no-core .core { display: none; }
+  @media (prefers-reduced-motion: reduce) { .glitch::after { display: none; } }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--c-line); padding: 0.35rem 0.5rem; vertical-align: top; }
+  .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.2rem; vertical-align: -0.1rem; margin-right: 0.3rem; border: 1px solid var(--c-line); }
+</style>
+</head>
+<body>
+<main id="root">
+  <h1>whoami: Hacker – Logo-Entwürfe</h1>
+  <p class="muted">Drei Entwürfe im Neon-Stil des Spiels. Begründung und KI-Prompts: <code>docs/design/logo-vorschlag.md</code>. Alles hier ist inline, die Seite lädt nichts nach.</p>
+
+  <div class="controls" role="group" aria-label="Darstellung">
+    <button type="button" id="replay">Animation neu starten</button>
+    <label><input type="checkbox" id="t-anim"> Bewegung reduzieren (wie <code>prefers-reduced-motion</code>)</label>
+    <label><input type="checkbox" id="t-fx"> Effekte aus (kein Schein)</label>
+    <label><input type="checkbox" id="t-core"> ohne Röhrenkern</label>
+  </div>
+
+  <h2>Heute: Schriftzug mit Glitch</h2>
+  <div class="stage">
+    <p class="title glitch" data-text="whoami: Hacker">whoami: Hacker</p>
+    <span class="cap">Systemschrift (monospace), Cyan mit springender Magenta-Kopie (steps(2), 1,6 s)</span>
+  </div>
+
+  <h2>A · Wortmarke „Neonröhre“ (Empfehlung)</h2>
+  <div class="stage size-start">
+    <svg xmlns="http://www.w3.org/2000/svg" class="wh-as" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-as-t">
+  <title id="wh-as-t">whoami: Hacker</title>
+  <style>
+  .wh-as .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-as .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-as .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-as .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-as .fr { stroke: var(--c-border, #6872c4); }
+  .wh-as .glow { filter: url(#wh-as-blur); opacity: 0.85; }
+  .wh-as .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-as .on-1 { animation: wh-as-on 1.2s ease-out both, wh-as-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-as .on-2 { animation: wh-as-on 1.2s ease-out 0.4s both, wh-as-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-as .cursor { animation: wh-as-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-as-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-as-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-as-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-as * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-as .tube { stroke: CanvasText; } .wh-as .glow, .wh-as .core { display: none; } .wh-as .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-as-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-as-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-as-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-as-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-as-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-as-out" class="tube mg glow on-2"/>
+  <use href="#wh-as-cursor" class="tube li glow on-2"/>
+  <use href="#wh-as-cmd" class="tube cy "/>
+  <use href="#wh-as-out" class="tube mg "/>
+  <use href="#wh-as-cursor" class="tube li cursor"/>
+  <use href="#wh-as-cmd" class="tube core"/>
+  <use href="#wh-as-out" class="tube core"/>
+</svg>
+
+    <span class="cap">Startseite, etwa so breit wie der heutige Schriftzug</span>
+  </div>
+  <div class="grid" style="margin-top:0.8rem">
+    <div class="stage panel size-l"><svg xmlns="http://www.w3.org/2000/svg" class="wh-ap" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-ap-t">
+  <title id="wh-ap-t">whoami: Hacker</title>
+  <style>
+  .wh-ap .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-ap .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-ap .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-ap .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-ap .fr { stroke: var(--c-border, #6872c4); }
+  .wh-ap .glow { filter: url(#wh-ap-blur); opacity: 0.85; }
+  .wh-ap .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-ap .on-1 { animation: wh-ap-on 1.2s ease-out both, wh-ap-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-ap .on-2 { animation: wh-ap-on 1.2s ease-out 0.4s both, wh-ap-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-ap .cursor { animation: wh-ap-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-ap-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-ap-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-ap-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-ap * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-ap .tube { stroke: CanvasText; } .wh-ap .glow, .wh-ap .core { display: none; } .wh-ap .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-ap-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-ap-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-ap-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-ap-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-ap-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-ap-out" class="tube mg glow on-2"/>
+  <use href="#wh-ap-cursor" class="tube li glow on-2"/>
+  <use href="#wh-ap-cmd" class="tube cy "/>
+  <use href="#wh-ap-out" class="tube mg "/>
+  <use href="#wh-ap-cursor" class="tube li cursor"/>
+  <use href="#wh-ap-cmd" class="tube core"/>
+  <use href="#wh-ap-out" class="tube core"/>
+</svg>
+<span class="cap">auf panel</span></div>
+    <div class="stage panel2 size-l"><svg xmlns="http://www.w3.org/2000/svg" class="wh-aq" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-aq-t">
+  <title id="wh-aq-t">whoami: Hacker</title>
+  <style>
+  .wh-aq .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-aq .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-aq .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-aq .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-aq .fr { stroke: var(--c-border, #6872c4); }
+  .wh-aq .glow { filter: url(#wh-aq-blur); opacity: 0.85; }
+  .wh-aq .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-aq .on-1 { animation: wh-aq-on 1.2s ease-out both, wh-aq-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-aq .on-2 { animation: wh-aq-on 1.2s ease-out 0.4s both, wh-aq-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-aq .cursor { animation: wh-aq-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-aq-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-aq-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-aq-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-aq * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-aq .tube { stroke: CanvasText; } .wh-aq .glow, .wh-aq .core { display: none; } .wh-aq .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-aq-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-aq-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-aq-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-aq-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-aq-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-aq-out" class="tube mg glow on-2"/>
+  <use href="#wh-aq-cursor" class="tube li glow on-2"/>
+  <use href="#wh-aq-cmd" class="tube cy "/>
+  <use href="#wh-aq-out" class="tube mg "/>
+  <use href="#wh-aq-cursor" class="tube li cursor"/>
+  <use href="#wh-aq-cmd" class="tube core"/>
+  <use href="#wh-aq-out" class="tube core"/>
+</svg>
+<span class="cap">auf panel2</span></div>
+  </div>
+  <div class="stage" style="margin-top:0.8rem">
+    <div class="sizes">
+      <figure class="size-m"><svg xmlns="http://www.w3.org/2000/svg" class="wh-am" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-am-t">
+  <title id="wh-am-t">whoami: Hacker</title>
+  <style>
+  .wh-am .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-am .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-am .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-am .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-am .fr { stroke: var(--c-border, #6872c4); }
+  .wh-am .glow { filter: url(#wh-am-blur); opacity: 0.85; }
+  .wh-am .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-am .on-1 { animation: wh-am-on 1.2s ease-out both, wh-am-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-am .on-2 { animation: wh-am-on 1.2s ease-out 0.4s both, wh-am-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-am .cursor { animation: wh-am-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-am-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-am-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-am-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-am * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-am .tube { stroke: CanvasText; } .wh-am .glow, .wh-am .core { display: none; } .wh-am .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-am-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-am-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-am-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-am-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-am-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-am-out" class="tube mg glow on-2"/>
+  <use href="#wh-am-cursor" class="tube li glow on-2"/>
+  <use href="#wh-am-cmd" class="tube cy "/>
+  <use href="#wh-am-out" class="tube mg "/>
+  <use href="#wh-am-cursor" class="tube li cursor"/>
+  <use href="#wh-am-cmd" class="tube core"/>
+  <use href="#wh-am-out" class="tube core"/>
+</svg>
+<figcaption class="cap">2,4 rem hoch</figcaption></figure>
+      <figure class="size-s"><svg xmlns="http://www.w3.org/2000/svg" class="wh-ak" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-ak-t">
+  <title id="wh-ak-t">whoami: Hacker</title>
+  <style>
+  .wh-ak .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-ak .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-ak .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-ak .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-ak .fr { stroke: var(--c-border, #6872c4); }
+  .wh-ak .glow { filter: url(#wh-ak-blur); opacity: 0.85; }
+  .wh-ak .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-ak .on-1 { animation: wh-ak-on 1.2s ease-out both, wh-ak-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-ak .on-2 { animation: wh-ak-on 1.2s ease-out 0.4s both, wh-ak-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-ak .cursor { animation: wh-ak-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-ak-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-ak-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-ak-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-ak * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-ak .tube { stroke: CanvasText; } .wh-ak .glow, .wh-ak .core { display: none; } .wh-ak .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-ak-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-ak-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-ak-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-ak-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-ak-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-ak-out" class="tube mg glow on-2"/>
+  <use href="#wh-ak-cursor" class="tube li glow on-2"/>
+  <use href="#wh-ak-cmd" class="tube cy "/>
+  <use href="#wh-ak-out" class="tube mg "/>
+  <use href="#wh-ak-cursor" class="tube li cursor"/>
+  <use href="#wh-ak-cmd" class="tube core"/>
+  <use href="#wh-ak-out" class="tube core"/>
+</svg>
+<figcaption class="cap">1,25 rem hoch (Untergrenze)</figcaption></figure>
+    </div>
+  </div>
+
+  <h2>B · Zeichen plus Wortmarke, zweizeilig</h2>
+  <div class="stage size-l"><svg xmlns="http://www.w3.org/2000/svg" class="wh-bs" viewBox="-2 -2 155 46" role="img" aria-labelledby="wh-bs-t">
+  <title id="wh-bs-t">whoami: Hacker</title>
+  <style>
+  .wh-bs .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-bs .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-bs .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-bs .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-bs .fr { stroke: var(--c-border, #6872c4); }
+  .wh-bs .glow { filter: url(#wh-bs-blur); opacity: 0.85; }
+  .wh-bs .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-bs .on-1 { animation: wh-bs-on 1.2s ease-out both, wh-bs-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-bs .on-2 { animation: wh-bs-on 1.2s ease-out 0.4s both, wh-bs-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-bs .cursor { animation: wh-bs-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-bs-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-bs-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-bs-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-bs * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-bs .tube { stroke: CanvasText; } .wh-bs .glow, .wh-bs .core { display: none; } .wh-bs .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-bs-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-bs-frame" style="stroke-width:1.143" transform="scale(1.75)"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-bs-w" style="stroke-width:1.143" transform="scale(1.75)"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-bs-colon" style="stroke-width:1.143" transform="scale(1.75)"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+    <g id="wh-bs-cmd" style="stroke-width:2.50" transform="translate(52 -1) scale(0.6)"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(22 0)" d="M0 4v18"/><path transform="translate(22 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(40 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(58 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(58 0)" d="M10 10v12"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(76 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(98 0)" d="M0 10v12"/><path transform="translate(98 0)" d="M0 5.5v.01"/><path transform="translate(106 0)" d="M0 12v.01"/><path transform="translate(106 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-bs-out" transform="translate(52 18)"><path transform="translate(0 0)" d="M0 4v18"/><path transform="translate(0 0)" d="M12 4v18"/><path transform="translate(0 0)" d="M0 13h12"/><path transform="translate(17 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(17 0)" d="M10 10v12"/><path transform="translate(32 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(47 0)" d="M0 4v18"/><path transform="translate(47 0)" d="M9 10 0 17"/><path transform="translate(47 0)" d="M4 13.9 9 22"/><path transform="translate(61 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-bs-cursor" transform="translate(52 18)"><path transform="translate(89 0)" d="M0 22h8"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" transform="scale(1.75)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-bs-w" class="tube cy glow on-1"/>
+  <use href="#wh-bs-colon" class="tube mg glow on-2"/>
+  <use href="#wh-bs-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-bs-out" class="tube mg glow on-2"/>
+  <use href="#wh-bs-cursor" class="tube li glow on-2"/>
+  <use href="#wh-bs-frame" class="tube fr "/>
+  <use href="#wh-bs-w" class="tube cy "/>
+  <use href="#wh-bs-colon" class="tube mg "/>
+  <use href="#wh-bs-cmd" class="tube cy "/>
+  <use href="#wh-bs-out" class="tube mg "/>
+  <use href="#wh-bs-cursor" class="tube li cursor"/>
+  <use href="#wh-bs-out" class="tube core"/>
+</svg>
+<span class="cap">für README-Kopf, Vorschaubild, Elternseite</span></div>
+  <div class="stage" style="margin-top:0.8rem">
+    <div class="sizes"><figure class="size-m"><svg xmlns="http://www.w3.org/2000/svg" class="wh-bm" viewBox="-2 -2 155 46" role="img" aria-labelledby="wh-bm-t">
+  <title id="wh-bm-t">whoami: Hacker</title>
+  <style>
+  .wh-bm .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-bm .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-bm .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-bm .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-bm .fr { stroke: var(--c-border, #6872c4); }
+  .wh-bm .glow { filter: url(#wh-bm-blur); opacity: 0.85; }
+  .wh-bm .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-bm .on-1 { animation: wh-bm-on 1.2s ease-out both, wh-bm-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-bm .on-2 { animation: wh-bm-on 1.2s ease-out 0.4s both, wh-bm-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-bm .cursor { animation: wh-bm-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-bm-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-bm-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-bm-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-bm * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-bm .tube { stroke: CanvasText; } .wh-bm .glow, .wh-bm .core { display: none; } .wh-bm .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-bm-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-bm-frame" style="stroke-width:1.143" transform="scale(1.75)"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-bm-w" style="stroke-width:1.143" transform="scale(1.75)"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-bm-colon" style="stroke-width:1.143" transform="scale(1.75)"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+    <g id="wh-bm-cmd" style="stroke-width:2.50" transform="translate(52 -1) scale(0.6)"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(22 0)" d="M0 4v18"/><path transform="translate(22 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(40 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(58 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(58 0)" d="M10 10v12"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(76 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(98 0)" d="M0 10v12"/><path transform="translate(98 0)" d="M0 5.5v.01"/><path transform="translate(106 0)" d="M0 12v.01"/><path transform="translate(106 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-bm-out" transform="translate(52 18)"><path transform="translate(0 0)" d="M0 4v18"/><path transform="translate(0 0)" d="M12 4v18"/><path transform="translate(0 0)" d="M0 13h12"/><path transform="translate(17 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(17 0)" d="M10 10v12"/><path transform="translate(32 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(47 0)" d="M0 4v18"/><path transform="translate(47 0)" d="M9 10 0 17"/><path transform="translate(47 0)" d="M4 13.9 9 22"/><path transform="translate(61 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-bm-cursor" transform="translate(52 18)"><path transform="translate(89 0)" d="M0 22h8"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" transform="scale(1.75)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-bm-w" class="tube cy glow on-1"/>
+  <use href="#wh-bm-colon" class="tube mg glow on-2"/>
+  <use href="#wh-bm-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-bm-out" class="tube mg glow on-2"/>
+  <use href="#wh-bm-cursor" class="tube li glow on-2"/>
+  <use href="#wh-bm-frame" class="tube fr "/>
+  <use href="#wh-bm-w" class="tube cy "/>
+  <use href="#wh-bm-colon" class="tube mg "/>
+  <use href="#wh-bm-cmd" class="tube cy "/>
+  <use href="#wh-bm-out" class="tube mg "/>
+  <use href="#wh-bm-cursor" class="tube li cursor"/>
+  <use href="#wh-bm-out" class="tube core"/>
+</svg>
+<figcaption class="cap">2,4 rem hoch</figcaption></figure></div>
+  </div>
+
+  <h2>C · Kompaktes Zeichen „w:“ und Favicon</h2>
+  <div class="stage">
+    <div class="sizes">
+      <figure class="px180"><svg xmlns="http://www.w3.org/2000/svg" class="wh-ca" viewBox="0 0 24 24" role="img" aria-labelledby="wh-ca-t">
+  <title id="wh-ca-t">whoami: Hacker (Zeichen)</title>
+  <style>
+  .wh-ca .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-ca .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-ca .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-ca .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-ca .fr { stroke: var(--c-border, #6872c4); }
+  .wh-ca .glow { filter: url(#wh-ca-blur); opacity: 0.85; }
+  .wh-ca .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-ca .on-1 { animation: wh-ca-on 1.2s ease-out both, wh-ca-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-ca .on-2 { animation: wh-ca-on 1.2s ease-out 0.4s both, wh-ca-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-ca .cursor { animation: wh-ca-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-ca-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-ca-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-ca-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-ca * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-ca .tube { stroke: CanvasText; } .wh-ca .glow, .wh-ca .core { display: none; } .wh-ca .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-ca-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.8"/></filter>
+    <g id="wh-ca-frame"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-ca-w"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-ca-colon"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-ca-w" class="tube cy glow on-1"/>
+  <use href="#wh-ca-colon" class="tube mg glow on-2"/>
+  <use href="#wh-ca-frame" class="tube fr "/>
+  <use href="#wh-ca-w" class="tube cy "/>
+  <use href="#wh-ca-colon" class="tube mg "/>
+</svg>
+<figcaption class="cap">180 px (App-Symbol)</figcaption></figure>
+      <figure class="px48"><svg xmlns="http://www.w3.org/2000/svg" class="wh-cb" viewBox="0 0 24 24" role="img" aria-labelledby="wh-cb-t">
+  <title id="wh-cb-t">whoami: Hacker (Zeichen)</title>
+  <style>
+  .wh-cb .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-cb .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-cb .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-cb .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-cb .fr { stroke: var(--c-border, #6872c4); }
+  .wh-cb .glow { filter: url(#wh-cb-blur); opacity: 0.85; }
+  .wh-cb .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-cb .on-1 { animation: wh-cb-on 1.2s ease-out both, wh-cb-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-cb .on-2 { animation: wh-cb-on 1.2s ease-out 0.4s both, wh-cb-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-cb .cursor { animation: wh-cb-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-cb-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-cb-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-cb-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-cb * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-cb .tube { stroke: CanvasText; } .wh-cb .glow, .wh-cb .core { display: none; } .wh-cb .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-cb-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.8"/></filter>
+    <g id="wh-cb-frame"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-cb-w"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-cb-colon"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-cb-w" class="tube cy glow on-1"/>
+  <use href="#wh-cb-colon" class="tube mg glow on-2"/>
+  <use href="#wh-cb-frame" class="tube fr "/>
+  <use href="#wh-cb-w" class="tube cy "/>
+  <use href="#wh-cb-colon" class="tube mg "/>
+</svg>
+<figcaption class="cap">48 px</figcaption></figure>
+      <figure class="px32"><svg xmlns="http://www.w3.org/2000/svg" class="wh-cc" viewBox="0 0 24 24" role="img" aria-labelledby="wh-cc-t">
+  <title id="wh-cc-t">whoami: Hacker (Zeichen)</title>
+  <style>
+  .wh-cc .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-cc .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-cc .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-cc .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-cc .fr { stroke: var(--c-border, #6872c4); }
+  .wh-cc .glow { filter: url(#wh-cc-blur); opacity: 0.85; }
+  .wh-cc .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-cc .on-1 { animation: wh-cc-on 1.2s ease-out both, wh-cc-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-cc .on-2 { animation: wh-cc-on 1.2s ease-out 0.4s both, wh-cc-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-cc .cursor { animation: wh-cc-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-cc-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-cc-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-cc-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-cc * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-cc .tube { stroke: CanvasText; } .wh-cc .glow, .wh-cc .core { display: none; } .wh-cc .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-cc-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.8"/></filter>
+    <g id="wh-cc-frame"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-cc-w"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-cc-colon"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-cc-w" class="tube cy glow on-1"/>
+  <use href="#wh-cc-colon" class="tube mg glow on-2"/>
+  <use href="#wh-cc-frame" class="tube fr "/>
+  <use href="#wh-cc-w" class="tube cy "/>
+  <use href="#wh-cc-colon" class="tube mg "/>
+</svg>
+<figcaption class="cap">32 px</figcaption></figure>
+      <figure class="px16"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect width="24" height="24" rx="5" fill="#0b0d1a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path stroke="#3ef2ff" d="M4.5 7v6.5a3 3 0 0 0 6 0V7M10.5 13.5a3 3 0 0 0 6 0V7"/>
+    <path stroke="#ff7ad9" d="M20.2 9v.01M20.2 15.5v.01"/>
+  </g>
+</svg>
+<figcaption class="cap">16 px (eigene Datei)</figcaption></figure>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:0.8rem">
+    <div class="stage light"><span class="tabmock"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect width="24" height="24" rx="5" fill="#0b0d1a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path stroke="#3ef2ff" d="M4.5 7v6.5a3 3 0 0 0 6 0V7M10.5 13.5a3 3 0 0 0 6 0V7"/>
+    <path stroke="#ff7ad9" d="M20.2 9v.01M20.2 15.5v.01"/>
+  </g>
+</svg>
+ whoami: Hacker</span><span class="cap">Browser-Tab hell</span></div>
+    <div class="stage"><span class="tabmock dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect width="24" height="24" rx="5" fill="#0b0d1a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path stroke="#3ef2ff" d="M4.5 7v6.5a3 3 0 0 0 6 0V7M10.5 13.5a3 3 0 0 0 6 0V7"/>
+    <path stroke="#ff7ad9" d="M20.2 9v.01M20.2 15.5v.01"/>
+  </g>
+</svg>
+ whoami: Hacker</span><span class="cap">Browser-Tab dunkel</span></div>
+  </div>
+
+  <h2>Heller Grund (außerhalb des Spiels)</h2>
+  <p class="muted">Das Spiel hat nur den Dunkelmodus (<code>color-scheme: dark</code>). Auf weißem Grund, etwa im hellen GitHub-Design, steht das Logo deshalb immer auf seiner dunklen Platte.</p>
+  <div class="grid">
+    <div class="stage light size-l"><svg xmlns="http://www.w3.org/2000/svg" class="wh-aw" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-aw-t">
+  <title id="wh-aw-t">whoami: Hacker</title>
+  <style>
+  .wh-aw .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-aw .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-aw .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-aw .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-aw .fr { stroke: var(--c-border, #6872c4); }
+  .wh-aw .glow { filter: url(#wh-aw-blur); opacity: 0.85; }
+  .wh-aw .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-aw .on-1 { animation: wh-aw-on 1.2s ease-out both, wh-aw-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-aw .on-2 { animation: wh-aw-on 1.2s ease-out 0.4s both, wh-aw-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-aw .cursor { animation: wh-aw-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-aw-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-aw-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-aw-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-aw * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-aw .tube { stroke: CanvasText; } .wh-aw .glow, .wh-aw .core { display: none; } .wh-aw .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-aw-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-aw-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-aw-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-aw-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-aw-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-aw-out" class="tube mg glow on-2"/>
+  <use href="#wh-aw-cursor" class="tube li glow on-2"/>
+  <use href="#wh-aw-cmd" class="tube cy "/>
+  <use href="#wh-aw-out" class="tube mg "/>
+  <use href="#wh-aw-cursor" class="tube li cursor"/>
+  <use href="#wh-aw-cmd" class="tube core"/>
+  <use href="#wh-aw-out" class="tube core"/>
+</svg>
+<span class="cap">so nicht: Cyan auf Weiß ≈ 1,4 : 1</span></div>
+    <div class="stage light"><div style="background:var(--c-bg);padding:1rem 1.4rem;border-radius:0.8rem" class="size-l"><svg xmlns="http://www.w3.org/2000/svg" class="wh-ax" viewBox="-5 -1 206 28" role="img" aria-labelledby="wh-ax-t">
+  <title id="wh-ax-t">whoami: Hacker</title>
+  <style>
+  .wh-ax .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-ax .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-ax .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-ax .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-ax .fr { stroke: var(--c-border, #6872c4); }
+  .wh-ax .glow { filter: url(#wh-ax-blur); opacity: 0.85; }
+  .wh-ax .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-ax .on-1 { animation: wh-ax-on 1.2s ease-out both, wh-ax-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-ax .on-2 { animation: wh-ax-on 1.2s ease-out 0.4s both, wh-ax-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-ax .cursor { animation: wh-ax-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-ax-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-ax-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-ax-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-ax * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-ax .tube { stroke: CanvasText; } .wh-ax .glow, .wh-ax .core { display: none; } .wh-ax .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-ax-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-ax-cmd"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(19 0)" d="M0 4v18"/><path transform="translate(19 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(34 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(49 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(49 0)" d="M10 10v12"/><path transform="translate(64 0)" d="M0 10v12"/><path transform="translate(64 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(64 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(83 0)" d="M0 10v12"/><path transform="translate(83 0)" d="M0 5.5v.01"/><path transform="translate(88 0)" d="M0 12v.01"/><path transform="translate(88 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-ax-out"><path transform="translate(99 0)" d="M0 4v18"/><path transform="translate(99 0)" d="M12 4v18"/><path transform="translate(99 0)" d="M0 13h12"/><path transform="translate(116 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(116 0)" d="M10 10v12"/><path transform="translate(131 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(146 0)" d="M0 4v18"/><path transform="translate(146 0)" d="M9 10 0 17"/><path transform="translate(146 0)" d="M4 13.9 9 22"/><path transform="translate(160 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(175 0)" d="M0 10v12"/><path transform="translate(175 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-ax-cursor"><path transform="translate(188 0)" d="M0 22h8"/></g>
+  </defs>
+  
+  <use href="#wh-ax-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-ax-out" class="tube mg glow on-2"/>
+  <use href="#wh-ax-cursor" class="tube li glow on-2"/>
+  <use href="#wh-ax-cmd" class="tube cy "/>
+  <use href="#wh-ax-out" class="tube mg "/>
+  <use href="#wh-ax-cursor" class="tube li cursor"/>
+  <use href="#wh-ax-cmd" class="tube core"/>
+  <use href="#wh-ax-out" class="tube core"/>
+</svg>
+</div><span class="cap">so: auf Platte <code>bg</code>, Rundung wie <code>--radius</code></span></div>
+    <div class="stage light"><div class="px48"><svg xmlns="http://www.w3.org/2000/svg" class="wh-cd" viewBox="0 0 24 24" role="img" aria-labelledby="wh-cd-t">
+  <title id="wh-cd-t">whoami: Hacker (Zeichen)</title>
+  <style>
+  .wh-cd .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-cd .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-cd .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-cd .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-cd .fr { stroke: var(--c-border, #6872c4); }
+  .wh-cd .glow { filter: url(#wh-cd-blur); opacity: 0.85; }
+  .wh-cd .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-cd .on-1 { animation: wh-cd-on 1.2s ease-out both, wh-cd-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-cd .on-2 { animation: wh-cd-on 1.2s ease-out 0.4s both, wh-cd-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-cd .cursor { animation: wh-cd-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-cd-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-cd-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-cd-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-cd * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-cd .tube { stroke: CanvasText; } .wh-cd .glow, .wh-cd .core { display: none; } .wh-cd .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-cd-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.8"/></filter>
+    <g id="wh-cd-frame"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-cd-w"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-cd-colon"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-cd-w" class="tube cy glow on-1"/>
+  <use href="#wh-cd-colon" class="tube mg glow on-2"/>
+  <use href="#wh-cd-frame" class="tube fr "/>
+  <use href="#wh-cd-w" class="tube cy "/>
+  <use href="#wh-cd-colon" class="tube mg "/>
+</svg>
+</div><span class="cap">Zeichen C bringt seine Platte mit</span></div>
+  </div>
+
+  <h2>Farben (nur Theme-Variablen)</h2>
+  <table>
+    <thead><tr><th>Teil</th><th>Variable</th><th>Kontrast auf bg</th></tr></thead>
+    <tbody>
+      <tr><td>„whoami:“, „w“</td><td><span class="sw" style="background:var(--c-cyan)"></span><code>--c-cyan</code></td><td>14,4 : 1</td></tr>
+      <tr><td>„Hacker“, „:“ im Zeichen</td><td><span class="sw" style="background:var(--c-magenta)"></span><code>--c-magenta</code></td><td>8,3 : 1</td></tr>
+      <tr><td>Cursor „_“</td><td><span class="sw" style="background:var(--c-lime)"></span><code>--c-lime</code></td><td>15,7 : 1</td></tr>
+      <tr><td>Röhrenkern</td><td><span class="sw" style="background:var(--c-text)"></span><code>--c-text</code> (55 % Deckkraft)</td><td>Zierde</td></tr>
+      <tr><td>Kachelrahmen</td><td><span class="sw" style="background:var(--c-border)"></span><code>--c-border</code></td><td>4,4 : 1</td></tr>
+      <tr><td>Platte</td><td><span class="sw" style="background:var(--c-bg)"></span><code>--c-bg</code></td><td>–</td></tr>
+    </tbody>
+  </table>
+</main>
+<script>
+  const root = document.getElementById('root');
+  const bind = (id, cls) => document.getElementById(id).addEventListener('change', (e) => root.classList.toggle(cls, e.target.checked));
+  bind('t-anim', 'no-anim'); bind('t-fx', 'no-fx'); bind('t-core', 'no-core');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('t-anim').checked = true;
+  document.getElementById('replay').addEventListener('click', () => {
+    for (const svg of root.querySelectorAll('svg')) { const p = svg.parentNode, n = svg.nextSibling; p.removeChild(svg); p.insertBefore(svg, n); }
+  });
+</script>
+</body>
+</html>

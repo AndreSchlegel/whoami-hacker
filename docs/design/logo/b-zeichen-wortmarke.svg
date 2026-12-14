@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wh-b" viewBox="-2 -2 155 46" width="465" role="img" aria-labelledby="wh-b-t">
+  <title id="wh-b-t">whoami: Hacker</title>
+  <style>
+  .wh-b .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-b .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-b .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-b .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-b .fr { stroke: var(--c-border, #6872c4); }
+  .wh-b .glow { filter: url(#wh-b-blur); opacity: 0.85; }
+  .wh-b .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-b .on-1 { animation: wh-b-on 1.2s ease-out both, wh-b-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-b .on-2 { animation: wh-b-on 1.2s ease-out 0.4s both, wh-b-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-b .cursor { animation: wh-b-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-b-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-b-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-b-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-b * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-b .tube { stroke: CanvasText; } .wh-b .glow, .wh-b .core { display: none; } .wh-b .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-b-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <g id="wh-b-frame" style="stroke-width:1.143" transform="scale(1.75)"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-b-w" style="stroke-width:1.143" transform="scale(1.75)"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-b-colon" style="stroke-width:1.143" transform="scale(1.75)"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+    <g id="wh-b-cmd" style="stroke-width:2.50" transform="translate(52 -1) scale(0.6)"><path transform="translate(0 0)" d="M0 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V10"/><path transform="translate(0 0)" d="M7 19a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9"/><path transform="translate(22 0)" d="M0 4v18"/><path transform="translate(22 0)" d="M0 14a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v8"/><path transform="translate(40 0)" d="M4 10h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><path transform="translate(58 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(58 0)" d="M10 10v12"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(76 0)" d="M7 13a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v9"/><path transform="translate(98 0)" d="M0 10v12"/><path transform="translate(98 0)" d="M0 5.5v.01"/><path transform="translate(106 0)" d="M0 12v.01"/><path transform="translate(106 0)" d="M0 20.5v.01"/></g>
+    <g id="wh-b-out" transform="translate(52 18)"><path transform="translate(0 0)" d="M0 4v18"/><path transform="translate(0 0)" d="M12 4v18"/><path transform="translate(0 0)" d="M0 13h12"/><path transform="translate(17 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4"/><path transform="translate(17 0)" d="M10 10v12"/><path transform="translate(32 0)" d="M10 10H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(47 0)" d="M0 4v18"/><path transform="translate(47 0)" d="M9 10 0 17"/><path transform="translate(47 0)" d="M4 13.9 9 22"/><path transform="translate(61 0)" d="M0 16h10v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h6"/><path transform="translate(76 0)" d="M0 10v12"/><path transform="translate(76 0)" d="M0 15a5 5 0 0 1 5-5h3"/></g>
+    <g id="wh-b-cursor" transform="translate(52 18)"><path transform="translate(89 0)" d="M0 22h8"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" transform="scale(1.75)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-b-w" class="tube cy glow on-1"/>
+  <use href="#wh-b-colon" class="tube mg glow on-2"/>
+  <use href="#wh-b-cmd" class="tube cy glow on-1"/>
+  <use href="#wh-b-out" class="tube mg glow on-2"/>
+  <use href="#wh-b-cursor" class="tube li glow on-2"/>
+  <use href="#wh-b-frame" class="tube fr "/>
+  <use href="#wh-b-w" class="tube cy "/>
+  <use href="#wh-b-colon" class="tube mg "/>
+  <use href="#wh-b-cmd" class="tube cy "/>
+  <use href="#wh-b-out" class="tube mg "/>
+  <use href="#wh-b-cursor" class="tube li cursor"/>
+  <use href="#wh-b-out" class="tube core"/>
+</svg>

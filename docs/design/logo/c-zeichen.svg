@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wh-c" viewBox="0 0 24 24" width="192" role="img" aria-labelledby="wh-c-t">
+  <title id="wh-c-t">whoami: Hacker (Zeichen)</title>
+  <style>
+  .wh-c .tube { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wh-c .cy { stroke: var(--c-cyan, #3ef2ff); }
+  .wh-c .mg { stroke: var(--c-magenta, #ff7ad9); }
+  .wh-c .li { stroke: var(--c-lime, #9dff7a); }
+  .wh-c .fr { stroke: var(--c-border, #6872c4); }
+  .wh-c .glow { filter: url(#wh-c-blur); opacity: 0.85; }
+  .wh-c .core { stroke: var(--c-text, #e8ecff); stroke-width: 0.6; opacity: 0.55; }
+  /* Einschalten: einmal hochglühen (1,2 s), danach sehr langsames Atmen (6 s je Zug, 0,17 Hz). Nie ein Flackern. */
+  .wh-c .on-1 { animation: wh-c-on 1.2s ease-out both, wh-c-breathe 6s ease-in-out 1.2s infinite; }
+  .wh-c .on-2 { animation: wh-c-on 1.2s ease-out 0.4s both, wh-c-breathe 6s ease-in-out 1.6s infinite; }
+  .wh-c .cursor { animation: wh-c-cursor 1.6s ease-in-out 1.6s 3 both; }
+  @keyframes wh-c-on { from { opacity: 0; } to { opacity: 0.85; } }
+  @keyframes wh-c-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+  @keyframes wh-c-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .wh-c * { animation: none !important; } }
+  @media (forced-colors: active) {
+    .wh-c .tube { stroke: CanvasText; } .wh-c .glow, .wh-c .core { display: none; } .wh-c .plate { fill: Canvas; }
+  }
+  </style>
+  <defs>
+    <filter id="wh-c-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.8"/></filter>
+    <g id="wh-c-frame"><path d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/></g>
+    <g id="wh-c-w"><path d="M5.5 8v5.5a2.25 2.25 0 0 0 4.5 0V8"/><path d="M10 13.5a2.25 2.25 0 0 0 4.5 0V8"/></g>
+    <g id="wh-c-colon"><path d="M18 9.5v.01"/><path d="M18 15.5v.01"/></g>
+  </defs>
+  <path class="plate" fill="var(--c-bg, #0b0d1a)" d="M6 2.5h12A3.5 3.5 0 0 1 21.5 6v12a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 18V6A3.5 3.5 0 0 1 6 2.5z"/>
+  <use href="#wh-c-w" class="tube cy glow on-1"/>
+  <use href="#wh-c-colon" class="tube mg glow on-2"/>
+  <use href="#wh-c-frame" class="tube fr "/>
+  <use href="#wh-c-w" class="tube cy "/>
+  <use href="#wh-c-colon" class="tube mg "/>
+</svg>
