@@ -121,6 +121,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .start-menu { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; margin-top: 2.5rem; }
 .start-menu .btn { min-width: 16rem; font-size: 1.1rem; }
 .start-menu .start-secondary { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+.start-foot { margin-top: 2rem; font-size: 0.9rem; }
 .start-menu .start-secondary .btn { min-width: 7.6rem; font-size: 1rem; }
 /* ── Missionsauswahl und Direkteinstieg ── */
 .mission-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.6rem; }

@@ -7,6 +7,8 @@ import { Modal } from './Modal';
 import type { GameState } from '../engine/types';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
+import { ISSUES_URL, REPO_URL } from '../content/project';
+import { LeaveDialog } from './LeaveDialog';
 
 /**
  * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
@@ -42,7 +44,7 @@ export function StartScreen({
 }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
-  const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia'>('none');
+  const [panel, setPanel] = useState<'none' | 'code' | 'adults' | 'confirm' | 'encyclopedia' | 'repo'>('none');
   const encButton = useRef<HTMLButtonElement>(null);
   const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
   useEffect(() => {
@@ -129,6 +131,22 @@ export function StartScreen({
           {ui('start.adults')}
         </button>
       </nav>
+      <p className="start-foot">
+        <button type="button" className="ext-link" onClick={() => setPanel('repo')}>
+          {ui('start.repo')}
+          <span className="ext-mark" aria-hidden="true">
+            {' '}
+            {ui('enc.external')}
+          </span>
+          <span className="sr-only">, {ui('enc.externalSr')}</span>
+        </button>
+      </p>
+
+      {panel === 'repo' && (
+        <LeaveDialog url={REPO_URL} host="github.com" onClose={() => setPanel('none')}>
+          <p className="muted">{ui('start.repo.source')}</p>
+        </LeaveDialog>
+      )}
 
       {panel === 'confirm' && (
         <ConfirmReplace title={ui('start.confirm.title')} yesLabel={ui('start.confirm.yes')} onYes={onNew} onCancel={() => setPanel('none')} />
@@ -188,6 +206,20 @@ export function StartScreen({
           <p>{ADULTS.help.text}</p>
           <h3>{ADULTS.legal.title}</h3>
           <p className="muted">{ADULTS.legal.text}</p>
+          <h3>{ADULTS.feedback.title}</h3>
+          <p>{ADULTS.feedback.text}</p>
+          <ul>
+            <li>
+              <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+                {ADULTS.feedback.issuesLabel}
+              </a>
+            </li>
+            <li>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+                {ADULTS.feedback.repoLabel}
+              </a>
+            </li>
+          </ul>
           <button className="btn" onClick={() => setPanel('none')}>
             {ui('common.close')}
           </button>

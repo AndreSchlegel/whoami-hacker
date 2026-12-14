@@ -66,6 +66,35 @@ describe('Startbildschirm', () => {
     expect(dialog).not.toHaveTextContent('Platzhalter');
   });
 
+  it('lädt auf der Elternseite zu Feedback über GitHub ein', async () => {
+    const { user } = setup(<App />);
+    await user.click(screen.getByRole('button', { name: 'Für Erwachsene' }));
+    const dialog = screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ });
+    expect(dialog).toHaveTextContent('Vorschläge für Verbesserungen');
+    const issues = within(dialog).getByRole('link', { name: /Feedback einreichen/ });
+    expect(issues).toHaveAttribute('href', 'https://github.com/AndreSchlegel/whoami-hacker/issues');
+    const repo = within(dialog).getByRole('link', { name: 'Quellcode auf GitHub' });
+    expect(repo).toHaveAttribute('href', 'https://github.com/AndreSchlegel/whoami-hacker');
+    for (const a of [issues, repo]) {
+      expect(a).toHaveAttribute('target', '_blank');
+      expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  it('zeigt den GitHub-Link der Startseite erst nach dem Hinweis „Du verlässt das Spiel“', async () => {
+    const { user } = setup(<App />);
+    expect(screen.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Quellcode auf GitHub/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Du verlässt das Spiel' });
+    expect(dialog).toHaveTextContent('github.com');
+    expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus();
+    const link = within(dialog).getByRole('link', { name: 'Seite öffnen' });
+    expect(link).toHaveAttribute('href', 'https://github.com/AndreSchlegel/whoami-hacker');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('nennt Altersempfehlung auf der Startseite', () => {
     setup(<App />);
     expect(screen.getByText(/Ab 10 Jahren/)).toBeInTheDocument();
