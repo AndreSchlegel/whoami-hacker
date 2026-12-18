@@ -3,7 +3,7 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 ## 0. Vor dem Start (Orchestrator)
 
 - [x] 0.1 Fragen F1–F9 entschieden (2026-12-18, alle nach Empfehlung) und in design.md „Entscheidungen (2026-12-18)“ eingetragen
-- [ ] 0.2 Nachtrag in `docs/ENTSCHEIDUNGEN.md`: F1–F9 und der Wunsch „allgemeine Themen mit Metapher, Wo der Vergleich hinkt, ein Bild je Begriff“
+- [x] 0.2 Nachtrag in `docs/ENTSCHEIDUNGEN.md`: F1–F9 und der Wunsch „allgemeine Themen mit Metapher, Wo der Vergleich hinkt, ein Bild je Begriff“
 - [ ] 0.3 Didaktik-Blick auf D4 (Inhalt der Karten), D5 (Spoiler-Schutz), D15 (Bilderliste) und D16 (Themen und Metaphern der Videos) vor Schritt 1
 
 ## 1. Schritt 1: Einführungen, Handbuch „Terminal“, Bilderliste (≈ 1,5 Tage)

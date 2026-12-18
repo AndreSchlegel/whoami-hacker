@@ -161,3 +161,18 @@ Ausgangspunkt ist der Selbsttest der Nutzerin bzw. des Nutzers. Es gibt vier Cha
 
 **Veröffentlichung (2026-12-13):**
 - V1: Kein Impressum und keine Datenschutzerklärung. Das Spiel ist ein rein privates Hobbyprojekt ohne Gewinnabsicht. Die Seite „Für Eltern und Lehrkräfte“ sagt das im Abschnitt „Über dieses Projekt“; der Abschnitt „Datenschutz“ bleibt als Erklärung für Eltern.
+
+## Nachtrag: Themen-Einführungen und Erklär-Videos (2026-12-18)
+
+Change `add-themen-einfuehrungen-und-erklaervideos`. Alle Empfehlungen sind übernommen.
+
+- F1: Lesebudget bleibt bei 900 Wörtern. Kartentitel zählen mit, M2–M4 werden um je 5–8 Wörter gekürzt.
+- F2: Im Stil user ist die Karte „Kurz erklärt“ aufgeklappt, in admin und root zugeklappt.
+- F3: Kein Beispiel für Optionen. `-a` bleibt das Aha im Versteck-Rätsel, eine neue Option gibt es nicht.
+- F4: „Wiederholen“ ist im Player immer sichtbar, an fester Position.
+- F5: In Videos ist keine Figur zu sehen, nur ein namenloser Cursor. Nyx und andere Figuren erscheinen nicht.
+- F6: Kein Ton. Die CSP bleibt (`media-src 'none'`).
+- F7: Beim Direkteinstieg reichen der Handbuch-Eintrag „Terminal“ und die Begrüßungszeile. `DirectIntro.tsx` bleibt unverändert.
+- F8: Ob es weitere Karten (Prozesse, Passwort-Manager, Phishing) gibt, wird erst nach dem Kinder-Playtest entschieden.
+- F9: Ein Video „Versteckte Dateien“ ist eine Kann-Aufgabe nach dem Video zu Dateien und Ordnern.
+- Zusätzlicher Wunsch: Videos erklären allgemeine Informatik-Themen mit einer durchgehenden, kindgerechten Metapher. Jedes Video endet mit „Wo der Vergleich hinkt“, ein Spielbezug kommt höchstens am Ende. Ein Begriff hat im ganzen Spiel dasselbe Bild (Bilderliste `metaphern.ts`, D15). Szenentexte werden fachlich geprüft und didaktisch abgenommen.
