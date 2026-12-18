@@ -324,12 +324,15 @@ describe('add-themen-einfuehrungen 1.8: Begrüßung und Fußzeile von help (D8)'
     expect(out('help ls').join(' ')).toMatch(/ls -a/);
   });
 
-  it('auch bei einer langen Liste (gekürzt) bleibt die Fußzeile genau einmal am Ende', () => {
-    const many = ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute', 'caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele'];
+  it('help zeigt auch eine lange Liste vollständig, ohne Kürzung; die Fußzeile steht genau einmal am Ende', () => {
+    // Bewusst umgestellt: Früher wurde die Liste ab 20 Zeilen gekürzt, in Mission 4 fehlten dadurch Befehle.
+    const many = ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute', 'caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele', 'lexikon'];
     const lines = run('help', ctx({ commands: many })).terminal.lines.slice(1);
     expect(lines.filter((l) => l.key === 'help.footer')).toHaveLength(1);
     expect(lines.at(-1)?.key).toBe('help.footer');
-    expect(lines.filter((l) => l.key === 'help.row').length).toBeLessThanOrEqual(20);
+    expect(lines.some((l) => l.key === 'truncated')).toBe(false);
+    const text = lines.map(renderTermLine).join('\n');
+    for (const cmd of many) expect(text, cmd).toMatch(new RegExp(`^  ${cmd}\\b`, 'm'));
   });
 
   it('eine gespeicherte Fußzeile übersteht das Laden, fremde Parameter entfallen', () => {

@@ -155,11 +155,15 @@ Das Terminal SHALL `grep <muster> <datei>` und die Weitergabe der Ausgabe eines 
 - **THEN** antwortet das Terminal, dass hinter `|` hier nur `grep` funktioniert
 
 ### Requirement: Kurze Ausgaben
-Dateien auf dem Lösungsweg SHALL höchstens fünf Zeilen haben. Ausgaben über 20 Zeilen MUST gekürzt werden, mit dem Hinweis, wie man filtert oder eine bestimmte Stelle ansieht.
+Dateien auf dem Lösungsweg SHALL höchstens fünf Zeilen haben. Ausgaben über 20 Zeilen MUST gekürzt werden, mit dem Hinweis, wie man filtert oder eine bestimmte Stelle ansieht. Ausgenommen ist die Befehlsliste von `help` ohne Argument: Sie MUST immer alle freigeschalteten Befehle zeigen.
 
 #### Scenario: Lange Ausgabe
 - **WHEN** eine Ausgabe mehr als 20 Zeilen hätte
 - **THEN** zeigt das Terminal 20 Zeilen und einen Hinweis auf die gekürzte Ausgabe
+
+#### Scenario: Lange Befehlsliste
+- **WHEN** mehr als 20 Befehle freigeschaltet sind und die Spieler:in `help` eingibt
+- **THEN** zeigt das Terminal alle Befehle ohne Kürzungshinweis, danach die Fußzeile
 
 ### Requirement: Freischaltung der Netzwerk-Befehle
 Mission 3 SHALL die Netzwerk-Befehle gestaffelt und in allen Stilen gleich freischalten: `ipconfig` und `ping` mit dem Auftrag, `router` und `scan` im Geräte-Beat, `nslookup` im DNS-Beat und `traceroute` im Bericht-Beat. Vorher MUST jeder dieser Befehle die freundliche Meldung „brauchst du gerade noch nicht“ ohne Fehlversuch erhalten.
