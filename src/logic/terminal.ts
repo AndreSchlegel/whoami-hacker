@@ -926,11 +926,10 @@ function execute(text: string, ctx: RunContext): Output {
 /** Kürzt Ausgaben über `MAX_OUTPUT` Zeilen mit Hinweis. */
 function truncate(lines: TermLine[]): TermLine[] {
   if (lines.length <= MAX_OUTPUT) return lines;
-  // Die Fußzeile von `help` bleibt auch bei einer langen Liste stehen (sie zählt nicht als Ausgabezeile).
-  const footer = lines.at(-1)?.key === 'help.footer' ? lines.slice(-1) : [];
-  const body = footer.length ? lines.slice(0, -1) : lines;
-  if (body.length <= MAX_OUTPUT) return lines;
-  return [...body.slice(0, MAX_OUTPUT), outLine('truncated', { total: String(body.length) }), ...footer];
+  // Die Befehlsliste von `help` (erkennbar an ihrer Fußzeile) ist das Nachschlagewerk und wird nie gekürzt:
+  // Sonst fehlen bei vielen freigeschalteten Befehlen (Mission 4) gerade die neuesten.
+  if (lines.at(-1)?.key === 'help.footer') return lines;
+  return [...lines.slice(0, MAX_OUTPUT), outLine('truncated', { total: String(lines.length) })];
 }
 
 /** Führt eine Eingabe aus: erzeugt die neuen Zeilen, den neuen Verlauf und Ereignisse, ohne etwas zu verändern. */
