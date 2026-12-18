@@ -73,26 +73,30 @@ In der Story ist die Karte eine **gewöhnliche Nachricht** `{ type: 'message', c
 
 ### D4 Platzierung und Wortlaut je Thema
 
-| Thema | Beat | Stelle | Schritte (admin, sinngemäß) |
+Wortlaut im Stil admin nach dem Didaktik-Review (`docs/reviews/2026-12-18-didaktik-themen-einfuehrungen.md`). Die Karten liegen damit bei etwa 55–62 Wörtern.
+
+| Thema | Beat | Stelle | Schritte (admin) |
 |---|---|---|---|
-| Terminal | `m12-whoami` | nach `nyx.terminal` | 1. Du tippst einen Befehl und drückst Enter, der Computer antwortet mit Text. 2. `help` zeigt deine Befehle. `help whoami` erklärt einen davon genauer. 3. Tab ergänzt angefangene Namen, Pfeil hoch holt den letzten Befehl zurück. 4. `man` mit einem Begriff, z. B. `man terminal`, öffnet das Lexikon. Tippfehler machen nichts kaputt. |
-| Dateien und Ordner | `m2-auftrag` | nach `raptor.m2.hello` | 1. Ordner sind wie Schubladen, und Schubladen können weitere Schubladen enthalten: So entsteht ein Baum. 2. Ein Pfad ist der Weg dorthin, z. B. /home/nova/Musik. `pwd` zeigt, wo du bist. 3. `ls` zeigt den Inhalt, `cd` wechselt hinein, `cat` liest eine Datei. 4. Viele Befehle haben Optionen mit Minus dahinter. Welche, verrät `help` mit dem Befehlsnamen. |
-| Netzwerk | `m3-auftrag` | nach `pixel.m3.hello` | 1. Jedes Gerät im Netz hat eine Adresse, wie eine Hausnummer. 2. Der Router ist wie ein Postamt: Er nimmt Datenpakete an und schickt sie weiter. 3. `ipconfig` zeigt deine Adresse, `ping` fragt, ob ein Gerät antwortet. 4. Wir schauen nur Geräte an, die im Auftrag stehen. |
-| Verschlüsselung | `m4-auftrag` | nach `kiwi.m4.hello` | 1. Verschlüsseln macht aus Text Zeichensalat, den nur lesen kann, wer den Schlüssel hat. 2. Die Caesar-Verschiebung schiebt jeden Buchstaben um gleich viele Stellen weiter. 3. Probieren kannst du im Kryptolabor oder im Terminal mit `caesar`. 4. Moderne Verfahren sind viel stärker, wichtig bleibt der Schlüssel. |
+| Terminal | `m12-whoami` | nach `nyx.terminal` | 1. „Du tippst einen Befehl und drückst Enter. Der Computer antwortet mit Text, und ein unbekannter Befehl macht nichts kaputt.“ 2. „help zeigt alle deine Befehle. help whoami erklärt einen davon genauer.“ 3. „Tab ergänzt angefangene Namen. Die Pfeiltaste nach oben holt deinen letzten Befehl zurück.“ 4. „lexikon mit einem Begriff schlägt nach, zum Beispiel lexikon terminal. Kürzer geht es mit man.“ |
+| Dateien und Ordner | `m2-auftrag` | nach `raptor.m2.hello` | 1. „Ordner sind wie Schubladen: Darin liegen Dateien und oft weitere Schubladen.“ (Kein Baum in der Karte, den zeigt das Video.) 2. Ein Pfad ist die Wegbeschreibung dorthin, z. B. /home/kim/Musik. `pwd` zeigt, wo du bist. 3. `ls` zeigt den Inhalt, `cd` wechselt hinein, `cat` liest eine Datei. 4. „Viele Befehle kennen Optionen: ein Leerzeichen, ein Minus und ein Buchstabe nach dem Befehl. Welche es gibt, verrät help mit dem Befehlsnamen.“ |
+| Netzwerk | `m3-auftrag` | nach `pixel.m3.hello` | 1. „Jedes Gerät im Netz hat eine IP-Adresse, wie eine Hausnummer.“ 2. „Daten reisen in kleinen Paketen. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter.“ 3. `ipconfig` zeigt deine eigene IP-Adresse. `ping` schickt einem Gerät eine kleine Anfrage, und es antwortet, wenn es erreichbar ist (neutral, ohne Ziel). 4. „Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten.“ |
+| Verschlüsselung | `m4-auftrag` | nach `kiwi.m4.hello` | 1. „Eine Postkarte in Geheimschrift: Die Adresse ist lesbar, den Text kann nur die Empfänger:in lesen.“ 2. Den Schlüssel kennen nur Absender:in und Empfänger:in. Verschlüsselung schützt vor Fremden, die mitlesen. 3. Die Caesar-Verschiebung schiebt jeden Buchstaben um gleich viele Stellen weiter. Probieren kannst du im Kryptolabor oder mit `caesar`. 4. Moderne Verfahren sind viel stärker, wichtig bleibt der Schlüssel. |
 
-Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat und Didaktik-Blick. Die Tabelle legt Inhalt und Grenzen fest, nicht jedes Wort. Vergleiche in den Karten folgen der Bilderliste aus D15.
+Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat. Zitierte Sätze sind vom Didaktik-Review vorgeschlagen und gelten als Vorgabe, die übrigen legen Inhalt und Grenzen fest. Vergleiche folgen der Bilderliste aus D15. Kein Satz einer Karte stellt Verschlüsselung als Mittel einer Gruppe dar, die etwas vor anderen geheim hält (Kodex-Punkt 5, Grooming-Leitplanke).
 
-**`nyx.terminal` neu** (admin, Ziel ≤ 25 Wörter, heute 22): „Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Tipp zuerst: whoami“. user und root analog, root behält den Satz zum Betriebssystem.
+**`nyx.terminal` neu** (admin, 23 Wörter): „Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami“. user und root analog, root behält den Satz zum Betriebssystem.
 
 ### D5 Spoiler-Schutz
 
-- **Keine Karte, kein Video und kein Handbuch-Eintrag Terminal nennt `-a`, „versteckt“, einen Punkt am Namensanfang oder `.skingen`.** Ein Test durchsucht `INTROS`, `VIDEOS` (außer dem Video zu `versteckte-dateien`, das es in diesem Change nicht gibt) und den Eintrag `terminal` nach `-a`, `ls -a`, `versteckt` und `/\s\.[a-z]/`.
-- Die Terminal-Karte nutzt nur Befehle aus Mission 1 (`help`, `whoami`, `clear`, `man`/`lexikon`). Das Beispiel für `help <befehl>` ist `help whoami`, nicht `help ls`.
-- Netzwerk: keine echten Spieladressen (`10.0.0.1`, `192.0.2.53` des Rätsels `dns`), keine Ports, kein `router dns`. Beispieladressen aus reservierten Bereichen (encyclopedia „Beispieladressen nur aus reservierten Bereichen“), z. B. 192.0.2.10 und 198.51.100.7.
-- Verschlüsselung: Verschiebung im Beispiel ≠ `NOTE_SHIFT` und ≠ `GRUSS_SHIFT`, kein Wort aus Notiz oder Gruß, kein Schlüssel `MOND-KICKER-TEE-42`. Test vergleicht gegen die Konstanten aus `uebergabe.ts`.
-- Die Netzwerk-Karte nennt `ping` als Werkzeug, aber nicht, wen man anpingen soll (das ist die Lösung von `where`).
-- Video „DNS und Ports“: kein falscher oder veränderter DNS-Eintrag (Kern des Rätsels `dns`), keine Portnummer aus dem Rätsel `ports` (etwa 23), keine Kamera. Beispielnamen aus reservierten Domains (`.example`).
-- Videos zeigen keine Figur des Spiels, getippt wird von einem namenlosen Cursor (F5).
+Ein Inhaltstest (Task 1.2, später für Videos Task 2.1) durchsucht `INTROS`, `VIDEOS` und den Handbuch-Eintrag `terminal` in allen drei Stilen:
+
+- **Versteck-Rätsel:** kein `-a`, kein `ls -a`, kein `/versteck/i`, kein „unsichtbar“, kein „nicht angezeigt“, kein Name mit Punkt am Anfang (`/\s\.[a-z]/`), kein `.skingen`. `ls -a` bleibt das Aha.
+- **Terminal:** Die Terminal-Karte und das Terminal-Video nutzen nur Befehle aus Mission 1 (`help`, `whoami`, `clear`, `man`/`lexikon`). Das Beispiel für `help <befehl>` ist `help whoami`, nicht `help ls`.
+- **Dateien:** Das Dateien-Video und die Dateien-Karte verwenden weder „Fotos“, „Dokumente“ noch „privat“ (Ordnernamen des ag-pc, `agpc.ts`). Beispielordner: /home/kim mit Musik, Schule, Spiele.
+- **Netzwerk:** keine Spieladresse (`10.0.0.x`), keine Adresse aus 192.0.2.0/24 (dort liegt `192.0.2.53` des Rätsels `dns`). Beispieladressen nur aus 198.51.100.0/24 und 203.0.113.0/24. Keine Portnummer, die in `KISTE_DEVICES` vorkommt, kein `router dns`, keine Kamera. Die Netzwerk-Karte stellt `ping` neutral vor und sagt nicht, wen man anpingt (Lösung von `where`).
+- **DNS-Video:** kein falscher oder veränderter DNS-Eintrag (Kern des Rätsels `dns`), Beispielnamen nur aus `.example`.
+- **Verschlüsselung:** keine Verschiebung, die mod 26 in eine der beiden Richtungen `NOTE_SHIFT` (7) oder `GRUSS_SHIFT` (11) entspricht, also weder 7, 11, 19 noch 15. Kein Wort aus Notiz oder Gruß, kein Schlüssel `MOND-KICKER-TEE-42`, kein „Tresor“ (`CLUE_TRESOR`). Der Test liest die Konstanten aus `uebergabe.ts`.
+- **Figuren:** Videos zeigen keine Figur des Spiels, getippt wird von einem namenlosen Cursor (F5).
 
 ### D6 Lesebudgets
 
@@ -104,9 +108,9 @@ Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat und Didaktik-Bli
 
 - `id: 'terminal'`, `encyclopedia: 'terminal'`, Position direkt vor `dateien-pfade`. Freischaltung in `m12-whoami` und in den Startprofilen von Mission 2, 3 und 4 (`missions.ts`).
 - **Kernsatz:** „Im Terminal sagst du dem Computer mit kurzen Befehlen, was er tun soll.“
-- **Kurzerklärung (≤ 5 Sätze):** tippen und Enter, `help` und `help <befehl>`, Optionen mit Minus (ohne Beispiel, D5), Tab und Pfeil hoch, `man` öffnet das Lexikon.
-- **Vertiefung:** Prompt lesen (`name@neon:~$`), Tippfehler sind harmlos, freundliche Meldungen, im echten Leben keine fremden Befehle kopieren (verweist auf das Lexikon).
-- **Im echten Leben:** dieselbe Kernregel wie im Lexikon-Artikel, in einem Satz („Kopier nie Befehle von Fremden in ein echtes Terminal.“), damit der Eintrag ohne Lexikon vollständig ist.
+- **Kurzerklärung (≤ 5 Sätze):** tippen und Enter, `help` und `help <befehl>`, Optionen (Leerzeichen, Minus, Buchstabe, ohne Beispiel, D5), Tab und Pfeil hoch, `lexikon`/`man` schlägt nach.
+- **Vertiefung:** Prompt lesen (`name@neon:~$`). „Ein unbekannter Befehl macht nichts kaputt: Der Computer sagt nur, dass er ihn nicht kennt.“ **Nicht** „Tippfehler machen nichts kaputt“: Im echten Terminal kann ein vertippter Befehl etwas löschen (Didaktik-Review, Muss 2). Im echten Leben keine fremden Befehle kopieren (verweist auf das Lexikon).
+- **Im echten Leben:** zwei Sätze. „Kopier nie Befehle von Fremden in ein echtes Terminal.“ und „Willst du es ausprobieren? Frag eine erwachsene Person.“ So ist der Eintrag ohne Lexikon vollständig.
 - Die Zählung wird „x von 18 entdeckt“. Betroffene Tests werden bewusst umgestellt.
 
 ### D8 Terminal: Begrüßung und Fußzeile
@@ -135,7 +139,7 @@ Dynamische Werte (Position eines Pakets, Drehwinkel der Scheibe, Anzahl getippte
 `src/content/de/videos.ts`:
 
 ```ts
-export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns-ports' | 'geheimschrift';
+export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns' | 'ports' | 'geheimschrift';
 export type ScenePicture =
   | { kind: 'terminal'; lines: { input?: string; output?: string[] }[] }   // tippt input Zeichen für Zeichen, dann output
   | { kind: 'tree'; nodes: TreeNode[]; open: string[]; highlight?: string } // Ordnerbaum, Pfad leuchtet
@@ -174,61 +178,74 @@ export interface VideoDef {
 
 ### D13 Einordnung im Handbuch
 
-`HandbookEntry` bekommt optional `video?: VideoId`. Im Eintrag steht unter der Kurzerklärung ein Knopf „Video ansehen (1:05)“, der den Player **im Eintrag** aufklappt (kein Modal, kein neues Fenster). Einträge mit Video: `terminal` (Terminal), `dateien-pfade` (Dateien und Ordner), `ip-router` (Internet), `dns` (DNS und Ports), `caesar` (Geheimschrift). Das Video „DNS und Ports“ hängt bewusst am Eintrag `dns`, der erst nach dem DNS-Rätsel freigeschaltet wird. So verrät es weder das Port- noch das DNS-Rätsel. Das Video ist freigeschaltet, sobald der Eintrag es ist. Es wird nichts gespeichert, auch nicht, ob ein Video gesehen wurde.
+`HandbookEntry` bekommt optional `video?: VideoId`. Im Eintrag steht unter der Kurzerklärung ein Knopf „Video ansehen (1:05)“, der den Player **im Eintrag** aufklappt (kein Modal, kein neues Fenster). Einträge mit Video: `terminal` (Terminal), `dateien-pfade` (Dateien und Ordner), `ip-router` (Internet), `ports` (Ports), `dns` (DNS), `caesar` (Geheimschrift). Das DNS-Video hängt am Eintrag `dns`, der erst mit dem DNS-Rätsel kommt, und zeigt keinen falschen Eintrag. Das Ports-Video hängt am Eintrag `ports`, der wie heute zum Nachschlagen beim Port-Rätsel da ist. Es erklärt das Prinzip und nennt keine Portnummer und kein Gerät aus Mission 3. Das Video ist freigeschaltet, sobald der Eintrag es ist. Es wird nichts gespeichert, auch nicht, ob ein Video gesehen wurde.
 
 ### D14 Reihenfolge und Schnitt
 
 1. **Schritt 1** (eigener Branch, mergebar): Karten-Komponente, vier Einführungen, `nyx.terminal`, Handbuch „Terminal“, Begrüßung und Fußzeile, Budgets. Abbildungen in Karten zunächst nur Text (Bildchen kommen mit Schritt 2 aus dem Szenen-Baukasten).
 2. **Schritt 2:** Player, `TerminalScene`, Video „Terminal“, Knopf im Handbuch, Brücke aus der Terminal-Karte.
-3. **Schritt 3–6:** je ein Video samt Szenenart, unabhängig voneinander: „Wie Dateien und Ordner aufgebaut sind“ (`TreeScene`), „Wie das Internet Nachrichten zustellt“ (`PacketScene`), „DNS und Ports“ (`BookScene`, `HouseScene`), „Geheimschrift und Schlüssel“ (`WheelScene`). `BoardScene` (Text-Tafel für „Wo der Vergleich hinkt“) kommt schon mit Schritt 2. Jedes Video schaltet die Brücke in seiner Karte frei, „DNS und Ports“ hat keine Karte.
+3. **Schritt 3–7:** je ein Video samt Szenenart, unabhängig voneinander: „Wie Dateien und Ordner aufgebaut sind“ (`TreeScene`), „Wie das Internet Nachrichten zustellt“ (`PacketScene`), „DNS: Das Telefonbuch des Internets“ (`BookScene`), „Ports: Die Türen eines Geräts“ (`HouseScene`), „Geheimschrift und Schlüssel“ (`WheelScene`). `BoardScene` (Text-Tafel für „Wo der Vergleich hinkt“) kommt schon mit Schritt 2. Jedes Video schaltet die Brücke in seiner Karte frei. DNS und Ports haben keine Karte. Die Teilung von „DNS und Ports“ hat der Orchestrator nach dem Didaktik-Review entschieden (2026-12-18).
 
 ### D15 Ein Bild je Begriff: gemeinsame Bilderliste
 
-Neu `src/content/de/metaphern.ts`: `METAPHERN: Record<MetaphorId, { begriff: string; bild: string; fremd: string[] }>`. `bild` ist das Wort, das im ganzen Spiel für den Begriff steht, `fremd` sind Bilder, die für diesen Begriff **nicht** verwendet werden dürfen. Abgleich mit dem Bestand (Stand `main`):
+Neu `src/content/de/metaphern.ts`: `METAPHERN: Record<MetaphorId, { begriff: string; bild: string; formel?: string; fremd: string[] }>`. `bild` ist das Bild, das im ganzen Spiel für den Begriff steht. `formel` ist ein verbindlicher Satzbaustein, wo das Bild leicht schief wird. `fremd` sind Bilder, die für diesen Begriff **nicht** verwendet werden dürfen. Abgleich mit dem Bestand (Stand `main`) und dem Didaktik-Review:
 
-| Begriff | Bild (verbindlich) | schon in Gebrauch | nicht verwenden |
-|---|---|---|---|
-| Netz | Postsystem | Lexikon `ip-dns`, `netzwerk-internet` („wie ein Brief über mehrere Postämter“) | – |
-| IP-Adresse | Hausnummer (Anschrift eines Geräts) | Lexikon `ip-dns` | Briefkasten, Telefonnummer |
-| Router | Postamt | Lexikon `netzwerk-internet` | Tür, Tor |
-| Datenpaket | nummerierte Postkarte | neu (Lexikon: „wie ein Brief“, passt) | – |
-| Port | nummerierte Tür eines Hauses (Wohnungstür) | Lexikon und Handbuch `ports` | Briefkasten |
-| DNS | Telefonbuch | Lexikon `ip-dns`, Handbuch `dns` | Adressbuch |
-| Ordner | Schublade, Ordnerbaum | Lexikon `dateien-ordner`, Handbuch | – |
-| Pfad | Wegbeschreibung | Lexikon `dateien-ordner` | – |
-| Prüfsumme/Hash | Fingerabdruck, Einbahnstraße | Lexikon `hashes-pruefsummen`, Handbuch | – |
-| Passwort-Manager | Tresor | Lexikon | – |
-| Schlüssel | Schlüssel (wörtlich) | Lexikon `verschluesselung` | – |
+| Begriff | Bild (verbindlich) | Formel / Hinweis | schon in Gebrauch | nicht verwenden |
+|---|---|---|---|---|
+| Netz | Postsystem | – | Lexikon `ip-dns`, `netzwerk-internet` | – |
+| IP-Adresse | Hausnummer eines Geräts | Fachwort steht neben dem Bild | Lexikon `ip-dns` | Briefkasten, Telefonnummer |
+| Router | Postamt | „das Postamt deines Netzes: Alles nach draußen geht über ihn“ | Lexikon `netzwerk-internet` | Tür, Tor |
+| Datenpaket | nummerierte Postkarte | – | Lexikon `ip-dns:54` sagt „Brief“ → wird „Postkarte“ (Task 1.12) | Brief |
+| `ping` | Antwortkarte | „Echo“ nur als Fachwort, nicht als Bild | Lexikon `ip-dns` | – |
+| Port | nummerierte Tür eines Hauses | nicht „Wohnungstür“ | Lexikon und Handbuch `ports` | Briefkasten |
+| DNS | Telefonbuch (wie die Kontakte im Handy) | „schlägt zum Namen die Nummer nach, hier die Adresse des Geräts“; nie „Telefonnummer“ | Lexikon `ip-dns`, Handbuch `dns` | Adressbuch |
+| Ordner | Schublade | Baum nur im Video, nicht in der Karte | Lexikon `dateien-ordner`, Handbuch | – |
+| Pfad | Wegbeschreibung | – | Lexikon `dateien-ordner` | – |
+| Prüfsumme/Hash | **nur** Fingerabdruck | Einbahnstraße ist kein zweites Bild, sondern die Eigenschaft: „Aus einem Fingerabdruck kann man keinen Menschen nachbauen, aus einem Hash nicht die Daten.“ | Lexikon `hashes-pruefsummen`, Handbuch `pruefsummen` | Einbahnstraße (als Bild) |
+| Verschlüsselung | Postkarte in Geheimschrift | „Die Adresse ist lesbar, den Text kann nur die Empfänger:in lesen.“ | neu | Geheimbund, Geheimsprache unter Freund:innen |
+| Schlüssel | Schlüssel (wörtlich) | „kennen nur Absender:in und Empfänger:in“ | Lexikon `verschluesselung` | „nur die Eingeweihten“ |
+| Terminal/Befehl | Bestellen an der Eisdiele | `help` ist die Eiskarte, eine Option ist ein Extrawunsch | neu | Schalter (kollidiert mit dem Postamt) |
+| Passwort-Manager | Tresor | im Kinder-Playtest beobachten: „Tresor“ steht auch im Rätsel von Mission 4 | Lexikon | – |
 
-**Befund beim Abgleich:** Der Router heißt an drei Stellen „Tür zum Internet“ (Handbuch `ip-router` core, `handbook.ts:150`; Hinweisstufe 3 von `where`, `texts.ts:667`; Lexikon `ip-dns`, Gateway „die Tür nach draußen“). Das kollidiert mit Ports als Türen. Diese drei Stellen werden auf das Postamt umformuliert (Task 1.12), sinngemäß „Der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn“. Das Lesebudget ist nicht betroffen (Handbuch-Kernsatz `ip-router` und Hinweisstufen zählen nicht, Task prüft das).
+**Befunde beim Abgleich (Task 1.12):**
+- Der Router heißt an drei Stellen „Tür“: Handbuch `ip-router` core (`handbook.ts:150`), Hinweisstufe 3 von `where` (`texts.ts:667`), Lexikon `ip-dns:66` (Gateway „die Tür nach draußen“). Das kollidiert mit Ports als Türen. Umformulieren auf die Router-Formel.
+- `adults.ts:27` (Seite für Eltern und Lehrkräfte) sagt „DNS ist das Adressbuch“. Umformulieren auf das Telefonbuch (Didaktik-Review, Muss 1).
+- `handbook.ts:210` (Vertiefung `pruefsummen`) nutzt die Einbahnstraße als eigenes Bild. Umformulieren auf die Fingerabdruck-Formel (Muss 3). Dasselbe gilt für Vorkommen im Lexikon `hashes-pruefsummen`, sofern sie die Einbahnstraße als Bild und nicht nur als Eigenschaft verwenden.
+- Lexikon `ip-dns:54` „wie ein Brief über mehrere Postämter“ wird „wie eine Postkarte über mehrere Postämter“.
 
-Ein Test prüft: (1) Jedes Video nennt in seinen Konzept-Szenen das `bild` jedes Begriffs aus `metaphors`. (2) Kein Text in Lexikon, Handbuch, Karten und Videos stellt einen Begriff in die Nähe eines `fremd`-Bilds (gleicher Satz). Die Prüfung ist eine einfache Satzsuche und darf über eine kleine Ausnahmeliste begründet übersteuert werden.
+Die Lesebudgets sind nicht betroffen: Handbuch-Vertiefung, Hinweisstufen, Lexikon und Eltern-Seite zählen nicht. Task 1.12 prüft das.
+
+Ein Test prüft: (1) Jedes Video nennt in seinen Konzept-Szenen das `bild` jedes Begriffs aus `metaphors`. (2) Kein Text in Lexikon, Handbuch, Hinweisen, Eltern-Seite (`adults.ts`), Karten und Videos stellt einen Begriff in denselben Satz wie eines seiner `fremd`-Bilder. Die Prüfung ist eine einfache Satzsuche. Eine kleine, begründete Ausnahmeliste ist erlaubt. Darauf steht von Anfang an „Gateway“ (`handbook.ts:152`), weil das Fachwort „Gateway“ wörtlich „Tor“ heißt und erklärt werden darf.
 
 ### D16 Aufbau eines Videos: Konzept, Metapher, Grenze, Spiel
 
-Jedes Video erklärt **ein allgemeines Informatik-Konzept** (nicht einen Spielbefehl) und trägt dabei **eine durchgehende Metapher** aus der Lebenswelt von 10- bis 16-Jährigen: Post, Haus und Wohnungstüren, Schrank und Schubladen, Telefonbuch, Geheimschrift unter Freund:innen. Reihenfolge:
+Jedes Video erklärt **ein allgemeines Informatik-Konzept** (nicht einen Spielbefehl) und trägt dabei **eine durchgehende Metapher** aus der Lebenswelt von 10- bis 16-Jährigen: Eisdiele, Post, Haus mit Türen, Schubladen, Telefonbuch bzw. Kontakte im Handy, Postkarte in Geheimschrift. Reihenfolge:
 
 1. **Konzept mit Metapher** (Rolle `konzept`, Hauptteil): Bild und Fachwort stehen nebeneinander („Das Postamt heißt im Netz Router“), damit das Fachwort hängen bleibt.
-2. **„Wo der Vergleich hinkt“** (Rolle `hinkt`, genau eine Szene, Text-Tafel oder ruhiges Bild): ein bis zwei Unterschiede zwischen Bild und Wirklichkeit, z. B. „Postkarten brauchen Tage, Datenpakete Millisekunden. Und eine Postkarte kann jede:r unterwegs lesen. Darum gibt es Verschlüsselung.“
-3. **Bezug zum Spiel** (Rolle `spiel`, optional, nur am Ende): welcher Befehl oder welche App dazu passt, ohne Lösungen.
+2. **„Wo der Vergleich hinkt“** (Rolle `hinkt`, genau eine Szene, Text-Tafel oder ruhiges Bild): ein bis zwei Unterschiede zwischen Bild und Wirklichkeit.
+3. **Bezug zum Spiel** (Rolle `spiel`, optional, nur am Ende): welcher Befehl oder welche App dazu passt, ohne Lösungen. Erlaubnis-Sätze gehören hierhin, nicht in die Hinkt-Szene.
 
 Videos und Themen:
 
-| Schritt | Video | Konzept | Metapher | „Wo der Vergleich hinkt“ (Beispiel) | Spielbezug am Ende | Eintrag |
+| Schritt | Video | Konzept | Metapher | „Wo der Vergleich hinkt“ | Spielbezug am Ende | Eintrag |
 |---|---|---|---|---|---|---|
-| 2 | Terminal: Mit dem Computer in Befehlen sprechen | Kommandozeile, Befehl, Option, Hilfe | Bestellung am Schalter: kurz, genau, Antwort kommt zurück | Der Computer versteht nichts von selbst, er nimmt jedes Zeichen wörtlich | `whoami`, `help whoami`, Tab, Pfeil hoch, Tippfehler (Befehle aus Mission 1) | `terminal` |
-| 3 | Wie Dateien und Ordner aufgebaut sind | Dateisystem, Baum, Pfad | Schrank mit Schubladen, Pfad als Wegbeschreibung | Ordner kosten keinen Platz, und eine Datei in zwei Ordnern ist eine Kopie | `pwd`, `ls`, `cd`, `cat` | `dateien-pfade` |
-| 4 | Wie das Internet Nachrichten zustellt | Netz, IP-Adresse, Router, Pakete, Umwege, Echo | Post: Hausnummer, Postamt, nummerierte Postkarten | Millisekunden statt Tage; Postkarten sind lesbar, darum Verschlüsselung | `ipconfig`, `ping` | `ip-router` |
-| 5 | DNS und Ports | Namensauflösung, Dienste hinter Ports | Telefonbuch; Haus mit nummerierten Türen | Viele Telefonbücher, die sich Antworten merken; eine offene Tür heißt nicht, dass man eintreten darf | `nslookup` (ohne Rätsel-Werte) | `dns` |
-| 6 | Geheimschrift und Schlüssel | Verschlüsselung, Schlüssel, Caesar | Geheimschrift unter Freund:innen, Caesar-Scheibe | Caesar ist in Sekunden geknackt; heute rechnen Computer mit riesigen Schlüsseln | Kryptolabor, `caesar` | `caesar` |
+| 2 | Terminal: Mit dem Computer in Befehlen sprechen | Kommandozeile, Befehl, Option, Hilfe | Bestellen an der Eisdiele: kurz und genau sagen, was man will; `help` ist die Eiskarte, eine Option ein Extrawunsch | „Der Computer führt nur aus, was genau dasteht, und rät nicht.“ | `whoami`, `help whoami`, Tab, Pfeil hoch, unbekannter Befehl `whoamu` mit „Meintest du“ (Befehle aus Mission 1) | `terminal` |
+| 3 | Wie Dateien und Ordner aufgebaut sind | Dateisystem, Baum, Pfad | Schubladen in Schubladen, daraus der Baum; Pfad als Wegbeschreibung; Beispiel /home/kim | „Eine Schublade wird irgendwann voll, ein Ordner kaum. Er ist nur eine Liste von Namen, die Daten liegen woanders auf dem Speicher.“ | `pwd`, `ls`, `cd`, `cat` | `dateien-pfade` |
+| 4 | Wie das Internet Nachrichten zustellt | Netz, IP-Adresse, Router, Pakete, Umwege | Post: Hausnummer, Postamt, nummerierte Postkarten; `ping` als Antwortkarte | Millisekunden statt Tage; Postkarten kann jede:r unterwegs lesen, darum gibt es Verschlüsselung | `ipconfig`, `ping` | `ip-router` |
+| 5 | DNS: Das Telefonbuch des Internets | Namensauflösung | Telefonbuch bzw. Kontakte im Handy: zum Namen die Nummer, hier die Adresse des Geräts | Es gibt nicht ein Telefonbuch, sondern viele DNS-Server, die sich Antworten eine Weile merken | `nslookup` mit Namen aus `.example` | `dns` |
+| 6 | Ports: Die Türen eines Geräts | Dienste hinter Ports | nummerierte Türen eines Hauses, hinter jeder Tür ein Dienst | „Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.“ | `scan` nur im Auftrag. „Wie bei echten Türen: offen heißt nicht eingeladen.“ | `ports` |
+| 7 | Geheimschrift und Schlüssel | Verschlüsselung, Schlüssel, Caesar | Postkarte in Geheimschrift: Adresse lesbar, Text nur für die Empfänger:in; den Schlüssel kennen nur Absender:in und Empfänger:in; Caesar-Scheibe | Caesar ist in Sekunden geknackt; heute rechnen Computer mit riesigen Schlüsseln | Kryptolabor, `caesar` | `caesar` |
 
-Die Szenentexte werden je Video **fachlich geprüft** (stimmt die Informatik, auch in der Vereinfachung?) und vom **Didaktik-Review abgenommen** (verständlich für 10-Jährige, keine Fehlvorstellung, Gendern, keine Angst- oder Suchtmuster). Beides steht als eigene Task vor dem Merge jedes Videos.
+**Grooming-Leitplanke (Didaktik-Review, Muss 4):** Verschlüsselung erscheint nie als Werkzeug einer Gruppe, die etwas vor anderen geheim hält, also kein „unter Freund:innen“, keine „Eingeweihten“, kein Geheimbund. Sie schützt Nachrichten vor Fremden, die unterwegs mitlesen. Das passt zu Kodex-Punkt 5 („keine Geheimnisse vor den Menschen, die auf uns aufpassen“).
+
+Die Szenentexte werden je Video **fachlich geprüft** (stimmt die Informatik, auch in der Vereinfachung?) und vom **Didaktik-Review abgenommen** (verständlich für 10-Jährige, keine Fehlvorstellung, Gendern, keine Angst- oder Suchtmuster, Grooming-Leitplanke). Beides steht als eigene Task vor dem Merge jedes Videos.
 
 ## Risks / Trade-offs
 
 - [Kinder überspringen die Karte im Stil admin] → Der Kern (help, Tab) steht zusätzlich in der Begrüßungszeile und in der `help`-Fußzeile, also genau dort, wo getippt wird. Hinweisstufe 1 von `hidden` bleibt als Netz.
 - [Lesebudget M2–M4 kippt] → Titel ≤ 5 Wörter, Ausgleich durch Kürzen, Test hält 900. Die Grenze bleibt 900 (F1).
-- [Optionen ohne Beispiel bleiben abstrakt] → bewusst, um `-a` nicht zu verraten. Das Video „Dateien“ zeigt die Syntax `befehl -x` nur als Bild mit Platzhalter (F3).
+- [Optionen ohne Beispiel bleiben abstrakt] → bewusst, um `-a` nicht zu verraten. Die Dateien-Karte beschreibt die Form (Leerzeichen, Minus, Buchstabe), das Terminal-Video zeigt Optionen als „Extrawunsch“ mit Platzhalter (entschieden in F3).
+- [„Tresor“ ist doppeldeutig] → Bild des Passwort-Managers und zugleich Rätselwort in Mission 4. In Karten und Videos zu Verschlüsselung gesperrt (D5), im Kinder-Playtest beobachten.
 - [Player zieht Aufmerksamkeit vom Spiel ab] → nur im Handbuch, kein Autoplay, keine Kette, kein Zähler, Dauer vorher sichtbar.
 - [JS-Taktgeber kostet auf Schulrechnern Leistung] → nur während des Abspielens aktiv, ≤ 30 Bilder/s, nur wenige SVG-Elemente, Pause bei verborgenem Tab.
 - [Untertitel-Live-Region nervt Screenreader] → beim Abspielen nicht live, Abschrift als Alternative. VoiceOver-Stichprobe im Kinder-Playtest.
@@ -256,4 +273,6 @@ Die Projektverantwortlichen haben alle Empfehlungen übernommen. Der Rest des Do
 | F8 | Weitere Karten (Prozesse, Passwort-Manager, Phishing) | erst nach dem Kinder-Playtest entscheiden |
 | F9 | Video „Versteckte Dateien“ | Kann-Aufgabe nach Schritt 3 (Task 8.2) |
 
-**Nachtrag vom selben Tag (Wunsch der Projektverantwortlichen):** Videos erklären allgemeine Informatik-Themen mit durchgehender, kindgerechter Metapher, enden mit „Wo der Vergleich hinkt“ und bringen den Spielbezug höchstens am Ende (D16). Ein Begriff hat im ganzen Spiel dasselbe Bild (D15). Die Themen der Schritte 3 ff. sind entsprechend umgestellt, „DNS und Ports“ ist ein eigenes Video. Szenentexte werden fachlich geprüft und didaktisch abgenommen.
+**Nachtrag vom selben Tag (Wunsch der Projektverantwortlichen):** Videos erklären allgemeine Informatik-Themen mit durchgehender, kindgerechter Metapher, enden mit „Wo der Vergleich hinkt“ und bringen den Spielbezug höchstens am Ende (D16). Ein Begriff hat im ganzen Spiel dasselbe Bild (D15). Die Themen der Schritte 3 ff. sind entsprechend umgestellt. Szenentexte werden fachlich geprüft und didaktisch abgenommen.
+
+**Didaktik-Review (2026-12-18, `docs/reviews/2026-12-18-didaktik-themen-einfuehrungen.md`):** Alle vier Muss-Punkte und alle Sollte-Punkte sind in D4, D5, D7, D15 und D16 eingearbeitet, die Kann-Punkte ebenfalls, soweit sie nichts kosten. Der Orchestrator hat entschieden, „DNS und Ports“ in zwei Videos zu teilen, jedes mit eigener Hinkt-Szene (D14, D16).
