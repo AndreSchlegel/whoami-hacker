@@ -50,7 +50,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Tab ergänzt angefangene Namen. Pfeil nach oben holt den letzten Befehl zurück.',
+          user: 'Tab ergänzt angefangene Namen. Die Pfeiltaste nach oben holt deinen letzten Befehl zurück.',
           admin: 'Tab ergänzt angefangene Namen. Die Pfeiltaste nach oben holt deinen letzten Befehl zurück.',
           root: 'Tab ergänzt angefangene Namen. Die Pfeiltaste nach oben holt deinen letzten Befehl zurück. Das spart Tipparbeit, und lange Namen schreibst du so ohne Fehler.',
         },
@@ -79,7 +79,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Ein Pfad beschreibt den Weg dorthin, etwa /home/kim/Musik. pwd zeigt, wo du bist.',
+          user: 'Ein Pfad beschreibt den Weg zu einem Ordner, etwa /home/kim/Musik. pwd zeigt, wo du bist.',
           admin: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd zeigt dir, wo du gerade bist.',
           root: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd zeigt dir, wo du gerade bist. Weil jeder Pfad eindeutig ist, finden auch Programme jede Datei genau.',
         },
@@ -89,7 +89,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
         text: {
           user: 'ls zeigt den Inhalt, cd wechselt hinein, cat liest eine Datei.',
           admin: 'ls zeigt, was in einem Ordner liegt, cd wechselt hinein, und cat liest eine Datei.',
-          root: 'ls zeigt, was in einem Ordner liegt, cd wechselt hinein, und cat liest eine Datei. Mit diesen drei Befehlen kommst du überall hin, ganz ohne Maus.',
+          root: 'ls zeigt, was in einem Ordner liegt, cd wechselt hinein, und cat liest eine Datei. Mit diesen drei Befehlen kommst du überallhin, ganz ohne Maus.',
         },
         chips: ['ls'],
       },
@@ -116,9 +116,9 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Daten reisen in Paketen. Der Router ist wie ein Postamt und schickt sie weiter.',
-          admin: 'Daten reisen in kleinen Paketen. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter.',
-          root: 'Daten reisen in kleinen Paketen. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter. Geht ein Paket verloren, wird nur dieses eine neu geschickt.',
+          user: 'Daten reisen wie Postkarten. Der Router ist wie ein Postamt und schickt sie weiter.',
+          admin: 'Daten reisen in kleinen Paketen, wie nummerierte Postkarten. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter.',
+          root: 'Daten reisen in kleinen Paketen, wie nummerierte Postkarten. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter. Geht ein Paket verloren, wird nur dieses eine neu geschickt.',
         },
       },
       {
@@ -131,7 +131,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Wir schauen nur Geräte im Auftrag an. Ohne Erlaubnis ist das verboten.',
+          user: 'Wir untersuchen nur Geräte aus dem Auftrag. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten.',
           admin: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten.',
           root: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten. Schon neugieriges Abfragen kann ein Gerät stören und wirkt schnell wie ein Angriff.',
         },

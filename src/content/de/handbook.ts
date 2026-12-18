@@ -101,7 +101,7 @@ export const HANDBOOK: HandbookEntry[] = [
     core: 'Im Terminal sagst du dem Computer mit kurzen Befehlen, was er tun soll.',
     // Optionen nur als Form, ohne Beispiel (D5): Die Option für versteckte Dateien bleibt das Aha in Mission 2.
     short:
-      'Du tippst einen Befehl und drückst Enter, dann antwortet der Computer mit Text. help zeigt alle deine Befehle, help mit einem Befehlsnamen wie help whoami erklärt einen genauer. Viele Befehle kennen Optionen: ein Leerzeichen, ein Minus und ein Buchstabe nach dem Befehl. Tab ergänzt angefangene Namen, und die Pfeiltaste nach oben holt deinen letzten Befehl zurück. [[terminal|lexikon]] oder kurz man mit einem Begriff schlägt im Lexikon nach.',
+      'Du tippst einen Befehl und drückst Enter, dann antwortet der Computer mit Text. help zeigt alle deine Befehle, help mit einem Befehlsnamen wie help whoami erklärt einen genauer. Viele Befehle kennen Optionen: ein Leerzeichen, ein Minus und ein Buchstabe nach dem Befehl. Tab ergänzt angefangene Namen, und die Pfeiltaste nach oben holt deinen letzten Befehl zurück. Mit lexikon oder kurz man und einem Begriff schlägst du nach, zum Beispiel lexikon terminal.',
     deep:
       'Vor deiner Eingabe steht der Prompt, zum Beispiel name@neon:~$. Er zeigt, wer du bist, auf welchem Rechner du arbeitest und in welchem Ordner du gerade bist. Ein unbekannter Befehl macht nichts kaputt: Der Computer sagt nur, dass er ihn nicht kennt. Ein bekannter Befehl tut aber genau, was dasteht. Lies deshalb vor dem Enter noch einmal nach, was du getippt hast.',
     realLife: ['Kopier nie Befehle von Fremden in ein echtes Terminal.', 'Willst du es ausprobieren? Frag eine erwachsene Person.'],

@@ -117,7 +117,7 @@ export const TEXTS = {
   'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
   // design.md D4: kurz, die Erklärung steht in der Karte „Kurz erklärt: Terminal“ darunter.
   'nyx.terminal': {
-    user: 'Im [[terminal|Terminal]] sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami',
+    user: 'Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami',
     admin: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami',
     root: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sprichst du direkt mit dem Betriebssystem und sagst ihm mit Befehlen, was es tun soll. Öffne es und tipp: whoami',
   },
@@ -149,7 +149,7 @@ export const TEXTS = {
     admin: 'Heute ist Raptor dabei, auch von NEON. Prüf seinen Code auf der Teamseite, wie bei mir.',
   },
   'raptor.m2.hello': {
-    user: 'Hi {name}! Ich bin Raptor, mein Code steht auf der Teamseite.',
+    user: 'Hi {name}! Ich bin Raptor.',
     // Lesebudget (add-themen-einfuehrungen 1.9): Den Prüfcode nennt schon Nyx, die Karte „Kurz erklärt“ kommt dazu.
     admin: 'Hi {name}! Ich bin Raptor und baue bei NEON Webseiten.',
   },
@@ -265,7 +265,7 @@ export const TEXTS = {
     admin: 'Heute ist Pixel dabei, zuständig für Netze. Prüf seinen Code auf der Teamseite.',
   },
   // Lesebudget (add-themen-einfuehrungen 1.9): „zuständig für Netze“ sagt schon Nyx.
-  'pixel.m3.hello': 'Hi {name}, ich bin Pixel.',
+  'pixel.m3.hello': 'Hi {name}! Ich bin Pixel.',
   'pixel.m3.where': {
     user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann [[ip-dns#ping|pingst]] du den Router an.',
     admin: 'Ich würde zuerst rausfinden, welche [[ip-dns#eigene-adresse|Adresse]] du hast und ob der Router antwortet.',
@@ -340,7 +340,7 @@ export const TEXTS = {
     admin: 'Heute ist Kiwi dabei, zuständig für [[verschluesselung|Verschlüsselung]]. Prüfcode: siehe Teamseite.',
   },
   // Lesebudget (add-themen-einfuehrungen 1.9): „zuständig für Verschlüsselung“ sagt schon Nyx.
-  'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi.',
+  'kiwi.m4.hello': 'Hi {name}! Ich bin Kiwi.',
   'pixel.m4.hello': 'Viel Glück, ich schau nur zu!',
   'kiwi.m4.notiz': {
     user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach [[verschluesselung#caesar|Caesar]] aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',

@@ -455,7 +455,7 @@ export const UI = {
   'intro.step': 'Schritt {n} von {m}',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
-  'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. Tipp „help“ für eine Liste.',
+  'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',
   'term.help.help': 'zeigt alle Befehle, die du schon kannst',

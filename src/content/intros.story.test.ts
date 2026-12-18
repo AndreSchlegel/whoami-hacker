@@ -45,8 +45,8 @@ describe('1.5 Karten an ihrer Stelle in der Story', () => {
 
   it('die Bedingungen der vier Beats bleiben unverändert', () => {
     expect(beat('m12-whoami').until).toEqual(['terminal:whoami']);
-    expect(beat('m2-auftrag').until).toBeDefined();
-    expect(beat('m3-auftrag').until).toBeDefined();
+    expect(beat('m2-auftrag').until).toEqual(['mail.action:ag-anfrage']);
+    expect(beat('m3-auftrag').until).toEqual(['mail.action:kiste-anfrage']);
     expect(beat('m4-auftrag').until).toEqual(['mail.action:kiste-uebergabe']);
   });
 

@@ -145,6 +145,15 @@ describe('Spoiler-Schutz (D5)', () => {
       expect(text, d.name).not.toContain(d.name);
     }
     expect(text).not.toMatch(/router dns|Kamera/i);
+    // Keine Dienstnamen der Kiste (dns, http, telnet …) als Wort.
+    for (const svc of new Set(KISTE_DEVICES.flatMap((d) => d.ports.map((p) => p.service)))) expect(text, svc).not.toMatch(new RegExp(`\\b${svc}\\b`, 'i'));
+    // ping und Router nie im selben Schritt: „ping den Router“ wäre schon der erste Schritt der Lösung.
+    for (const style of STYLES) {
+      INTROS.netzwerk.steps.forEach((_, i) => {
+        const t = stepText(INTROS.netzwerk, i, style);
+        expect(/\bping\b/i.test(t) && /Router/.test(t), `Schritt ${i + 1} (${style})`).toBe(false);
+      });
+    }
     // Bilder der Bilderliste (D15): Fachwort neben dem Bild.
     const admin = cardText(INTROS.netzwerk, 'admin');
     expect(admin).toMatch(/IP-Adresse[^.]*Hausnummer/);

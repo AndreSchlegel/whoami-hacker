@@ -35,6 +35,8 @@ describe('Karte „Kurz erklärt: Terminal“', () => {
   it('Stil admin: zugeklappt, nur Titel als Knopf; Tastatur blättert, Fokus bleibt auf „Weiter“', async () => {
     const { user } = setup(<ConvView conv="nyx" />, withStyle(atTerminal(), 'admin'));
     expect(card()).toBeInTheDocument();
+    // Gruppe mit dem Titel als Namen: mehrere Paare Zurück/Weiter im Verlauf bleiben unterscheidbar.
+    expect(screen.getByRole('group', { name: 'Kurz erklärt: Terminal' })).toBe(card());
     expect(toggle()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/Schritt 1 von 4/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Weiter' })).not.toBeInTheDocument();

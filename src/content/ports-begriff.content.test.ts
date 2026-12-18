@@ -10,8 +10,11 @@ import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from './de/handbook';
 import { portsDienste } from './de/encyclopedia/ports-dienste';
 
-/** Erklärungen und die Bilderliste (`metaphern.ts`): dort ist die Tür als Vergleich erlaubt. */
-const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f === 'src/content/de/metaphern.ts' || f.startsWith('src/content/de/encyclopedia/');
+/** Erklärungen in Handbuch und Lexikon: dort ist die Tür als Vergleich erlaubt. */
+const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/');
+
+/** Keine Spieltexte: die Bilderliste nennt „Tür“ als fremdes Bild, das für den Router verboten ist. */
+const NOT_GAME_TEXT = (f: string) => f === 'src/content/de/metaphern.ts';
 
 /** Zulässige Stellen mit „Tür“ in Spieltexten, jeweils als eindeutiger Textausschnitt. */
 const ALLOWED = [
@@ -27,7 +30,7 @@ function files(dir: string): string[] {
 }
 
 const read = (f: string): string => readFileSync(f, 'utf8');
-const GAME_FILES = ['src/content', 'src/ui', 'src/engine', 'src/logic'].flatMap(files).filter((f) => !EXPLANATIONS(f));
+const GAME_FILES = ['src/content', 'src/ui', 'src/engine', 'src/logic'].flatMap(files).filter((f) => !EXPLANATIONS(f) && !NOT_GAME_TEXT(f));
 
 describe('Ports heißen Port, nicht Tür', () => {
   it('kein „Tür“ in Oberfläche und Spieltexten außerhalb der Ausnahmeliste', () => {
