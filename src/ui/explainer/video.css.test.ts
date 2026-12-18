@@ -41,6 +41,10 @@ describe('Video-CSS', () => {
     }
   });
 
+  it('der Cursor blinkt nur beim Abspielen (Pause und Ende stehen still)', () => {
+    expect(css).toMatch(/\.video-player:not\(\.is-playing\) \.video-cursor \{[^}]*animation: none/);
+  });
+
   it('Übergänge nur über transform und opacity', () => {
     for (const r of videoRules) {
       const t = /transition\s*:([^;]*)/.exec(r.body)?.[1];

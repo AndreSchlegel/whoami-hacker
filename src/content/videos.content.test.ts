@@ -114,7 +114,7 @@ describe('Aufbau der Videos (D11, D16)', () => {
       const text = videoText(v);
       expect(text, v.id).not.toMatch(/[*_/]in(nen)?\b|[a-zäöü]Innen\b/);
       // Ganze Wörter: „Hackernamen“ ist keine Personenbezeichnung.
-      expect(text, v.id).not.toMatch(/(?<![\p{L}])(Empfänger|Absender|Hacker|Spieler|Nutzer|Besitzer|Verkäufer|Eisverkäufer)(?![:\p{L}])/u);
+      expect(text, v.id).not.toMatch(/(?<![\p{L}])(Empfänger|Absender|Hacker|Spieler|Nutzer|Besitzer|Verkäufer|Eisverkäufer)(?:n|s)?(?![:\p{L}])/u);
     }
   });
 });
@@ -150,7 +150,7 @@ describe('Metapher und Fachwort (D15, D16)', () => {
     expect(konzept.some((c) => /Extrawunsch/.test(c) && /Option/.test(c))).toBe(true);
     // Option nur als Form mit Platzhalter, nie als echtes Beispiel (F3).
     const board = VIDEOS.terminal.scenes.flatMap((s) => (s.picture.kind === 'board' ? s.picture.lines : []));
-    expect(board.some((l) => /-<[^>]+>/.test(l))).toBe(true);
+    expect(board).toContain('<befehl> -<buchstabe>');
   });
 });
 
@@ -232,7 +232,16 @@ describe('Video „Terminal“ (Spec „Sechs Videos mit eigenen Beispielen“)'
     expect(unknown?.output?.join(' ')).toBe(UI['term.unknownSuggest'].replace('{input}', 'whoamu').replace('{suggestion}', 'whoami'));
   });
 
-  it('Ausgaben stimmen mit dem Spiel überein (help whoami)', () => {
+  it('die Gendern-Suche fängt auch gebeugte Formen', () => {
+    const re = /(?<![\p{L}])(Empfänger|Absender|Hacker|Spieler|Nutzer|Besitzer|Verkäufer|Eisverkäufer)(?:n|s)?(?![:\p{L}])/u;
+    for (const w of ['Nutzern', 'Spielers', 'Hackern', 'Hacker']) expect(w).toMatch(re);
+    for (const w of ['Hacker:in', 'Hackernamen', 'Nutzer:innen']) expect(w).not.toMatch(re);
+  });
+
+  it('Ausgaben stimmen mit dem Spiel überein (help whoami, help-Zeilen wie im Spiel)', () => {
+    const list = lines.find((l) => l.input === 'help');
+    expect(list?.output?.join('\n')).not.toMatch(/lexikon/);
+    expect(list?.output?.find((o) => o.startsWith('clear'))).toMatch(new RegExp(`${UI['term.help.clear']}$`));
     const help = lines.find((l) => l.input === 'help whoami');
     expect(help?.output).toEqual([UI['term.detail.whoami'], UI['term.example.whoami']]);
   });

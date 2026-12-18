@@ -60,7 +60,7 @@ describe('Öffnen und Abspielen', () => {
 
   it('Knöpfe sind echte Schaltflächen in fester Reihenfolge, „Wiederholen“ immer dabei', () => {
     setup();
-    const group = screen.getByRole('group', { name: /Testvideo/ });
+    const group = screen.getByRole('group', { name: 'Erklärvideo „Testvideo“' });
     const names = within(group)
       .getAllByRole('button')
       .map((b) => b.textContent);
@@ -150,6 +150,38 @@ describe('Öffnen und Abspielen', () => {
       next.click();
     });
     expect(status()).toBe('Szene 3 von 3 · 0:07 / 0:12');
+  });
+
+  it('nur beim Abspielen trägt der Player is-playing (Cursor blinkt sonst nicht, WCAG 2.2.2)', () => {
+    setup();
+    const player = document.querySelector('.video-player') as HTMLElement;
+    expect(player).not.toHaveClass('is-playing');
+    fireEvent.click(btn('Abspielen'));
+    expect(player).toHaveClass('is-playing');
+    fireEvent.click(btn('Pause'));
+    expect(player).not.toHaveClass('is-playing');
+    fireEvent.click(btn('Abspielen'));
+    tick(20_000);
+    expect(player).not.toHaveClass('is-playing');
+  });
+
+  it('Abspielen scrollt Bühne, Untertitel und Steuerung zusammen in Sicht (ohne die Abschrift)', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    setup();
+    fireEvent.click(btn('Abspielen'));
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(scroll.mock.contexts.at(-1)).toBe(document.querySelector('.video-main'));
+  });
+
+  it('dieselbe Ansage zweimal wird erneut angesagt (Inhalt ändert sich)', () => {
+    setup(false);
+    const live = document.querySelector('.video-announce') as HTMLElement;
+    fireEvent.click(btn('Wiederholen'));
+    const first = live.textContent;
+    fireEvent.click(btn('Wiederholen'));
+    expect(live.textContent?.trim()).toBe('Erste Szene.');
+    expect(live.textContent).not.toBe(first);
   });
 
   it('keine globalen Tastenkürzel: Leertaste im Dokument startet nichts', () => {
@@ -250,8 +282,11 @@ describe('Untertitel, Abschrift, Barrierefreiheit', () => {
     expect(container.querySelector('style, [style]')).toBeNull();
   });
 
-  it('focusPlay setzt den Fokus auf „Abspielen“, startet aber nichts', () => {
+  it('focusPlay setzt den Fokus auf „Abspielen“, scrollt den Player in Sicht, startet aber nichts', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
     setup(true, 'admin', { focusPlay: true });
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
     expect(btn('Abspielen')).toHaveFocus();
     tick(3000);
     expect(status()).toBe('Szene 1 von 3 · 0:00 / 0:12');
@@ -291,8 +326,12 @@ describe('Bildfolge ohne Bewegung', () => {
       'matchMedia',
       (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
     );
-    setup(true);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    setup(true, 'admin', { focusPlay: true });
     expect(screen.queryByRole('button', { name: 'Abspielen' })).toBeNull();
-    expect(screen.getByText(/Bildfolge, weil Bewegung reduziert ist/)).toBeInTheDocument();
+    expect(screen.getByText(/Bildfolge, weil auf deinem Gerät „Bewegung reduzieren“ an ist/)).toBeInTheDocument();
+    // Bei reduzierter Bewegung wird nicht gescrollt.
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

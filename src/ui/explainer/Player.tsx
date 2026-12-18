@@ -17,6 +17,10 @@ function Picture({ picture, progress }: { picture: ScenePicture; progress: numbe
       return <TerminalScene picture={picture} progress={progress} />;
     case 'board':
       return <BoardScene picture={picture} progress={progress} />;
+    default: {
+      const unknown: never = picture;
+      return unknown;
+    }
   }
 }
 
@@ -49,7 +53,17 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
   const elapsed = useSyncExternalStore(clock.subscribe, () => clock.elapsed);
   const playing = useSyncExternalStore(clock.subscribe, () => clock.playing);
   const [slide, setSlide] = useState(0);
-  const [announce, setAnnounce] = useState('');
+  // Ansage beim Blättern; derselbe Text zweimal hintereinander wird mit wechselndem geschütztem Leerzeichen erneut angesagt.
+  const [announced, setAnnounced] = useState({ text: '', n: 0 });
+  const setAnnounce = (text: string) => setAnnounced((a) => ({ text, n: a.n + 1 }));
+  const mainRef = useRef<HTMLDivElement>(null);
+  /**
+   * Bühne, Untertitel und Steuerung zusammen sichtbar machen (nicht bei reduzierter Bewegung). Ohne die Abschrift
+   * darunter: Mit ihr ist der Player bei 1280 × 800 höher als das Handbuch-Fenster, und die Bühne bliebe oben verdeckt.
+   */
+  const reveal = () => {
+    if (!reduced) mainRef.current?.scrollIntoView?.({ block: 'nearest' });
+  };
   const playRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -83,7 +97,9 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
   // Sprung aus der Einführungskarte: Fokus auf „Abspielen“ (in der Bildfolge auf „Weiter“), gestartet wird nichts.
   // Nur beim Öffnen, darum ohne `slides` in den Abhängigkeiten.
   useEffect(() => {
-    if (focusPlay) (slides ? nextRef : playRef).current?.focus();
+    if (!focusPlay) return;
+    (slides ? nextRef : playRef).current?.focus({ preventScroll: true });
+    reveal();
   }, [focusPlay]);
 
   const { index, progress } = slides ? { index: slide, progress: 1 } : locate(durations, elapsed);
@@ -112,6 +128,7 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
     else {
       setAnnounce('');
       clock.play();
+      reveal();
     }
   };
   const replay = () => {
@@ -122,6 +139,7 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
     setAnnounce('');
     clock.seek(0);
     clock.play();
+    reveal();
   };
 
   const status = slides
@@ -129,8 +147,8 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
     : ui('video.status', { n: String(index + 1), m: String(n), t: formatTime(elapsed), total: formatTime(total) });
 
   return (
-    <div className="video-player">
-      <div className="video-main" role="group" aria-label={ui('video.label', { title: video.title })}>
+    <div className={`video-player ${playing ? 'is-playing' : ''}`}>
+      <div ref={mainRef} className="video-main" role="group" aria-label={ui('video.label', { title: video.title })}>
         <svg className="video-stage" viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true" focusable="false">
           <Picture picture={scene.picture} progress={progress} />
         </svg>
@@ -154,7 +172,7 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
         </div>
         <p className="video-status muted">{status}</p>
         <p className="sr-only video-announce" aria-live="polite" aria-atomic="true">
-          {announce}
+          {announced.text && `${announced.text}${announced.n % 2 ? '\u00a0' : ''}`}
         </p>
       </div>
       <details className="video-transcript">

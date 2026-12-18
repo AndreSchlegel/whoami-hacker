@@ -77,6 +77,22 @@ describe('Handbuch-Eintrag mit Video', () => {
     expect(screen.getByRole('button', { name: 'Abspielen' })).toHaveFocus();
   });
 
+  it('Brücke zum zweiten Mal: klappt wieder auf und setzt den Fokus erneut', () => {
+    wrap(withStyle(atTerminal()), <HandbookApp />);
+    act(() => {
+      showHandbookVideo('terminal');
+    });
+    const watch = screen.getByRole('button', { name: /Video ansehen/ });
+    fireEvent.click(watch); // zuklappen
+    expect(watch).toHaveAttribute('aria-expanded', 'false');
+    watch.focus();
+    act(() => {
+      showHandbookVideo('terminal');
+    });
+    expect(screen.getByRole('button', { name: /Video ansehen/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Abspielen' })).toHaveFocus();
+  });
+
   it('Brücke zu einem gesperrten Eintrag wird abgelehnt', () => {
     const s = atTerminal();
     wrap(withStyle({ ...s, handbook: s.handbook.filter((h) => h !== 'terminal') }), <HandbookApp />);

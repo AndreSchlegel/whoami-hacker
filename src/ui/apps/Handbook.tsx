@@ -42,6 +42,8 @@ export function HandbookApp() {
   const root = state.settings.style === 'root';
   // Brücke aus der Einführungskarte: Eintrag mit aufgeklapptem Video; jede Anfrage zählt hoch und öffnet neu.
   const [videoReq, setVideoReq] = useState<{ id: string; n: number } | null>(null);
+  // Zähler außerhalb des Zustands: `openEntry` setzt die Anfrage zurück, die nächste zählt trotzdem weiter.
+  const videoReqCount = useRef(0);
 
   const openEntry = (id: string) => {
     setOpenId(id);
@@ -67,7 +69,8 @@ export function HandbookApp() {
       onHandbookVideo((id) => {
         if (!handbookRef.current.includes(id)) return false;
         openRef.current(id);
-        setVideoReq((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+        videoReqCount.current += 1;
+        setVideoReq({ id, n: videoReqCount.current });
         return true;
       }),
     [],
@@ -101,7 +104,11 @@ export function HandbookApp() {
               <GameText text={entry.short} />
             </p>
             {entry.video && (
-              <EntryVideo key={requested ? `req-${videoReq?.n}` : 'plain'} video={VIDEOS[entry.video]} requested={requested} />
+              <EntryVideo
+                key={`${entry.id}-${entry.video}-${requested ? `req-${videoReq?.n}` : 'plain'}`}
+                video={VIDEOS[entry.video]}
+                requested={requested}
+              />
             )}
             <details open={root}>
               <summary>{ui('handbook.more')}</summary>

@@ -88,20 +88,20 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'befehl',
         role: 'konzept',
         durationMs: 9000,
-        caption: 'Im Terminal ist es genauso: Du tippst einen Befehl und drückst Enter.',
+        caption: 'Im Terminal heißt die Bestellung Befehl: Du tippst ihn und drückst Enter.',
         picture: { kind: 'terminal', lines: [{ input: 'whoami', output: ['gast'] }] },
       },
       {
         id: 'eiskarte',
         role: 'konzept',
         durationMs: 9500,
-        caption: 'Was es gibt, steht auf der Eiskarte. Im Terminal zeigt das help.',
+        caption: 'Die Eiskarte zeigt, was es gibt. Im Terminal ist das help.',
         picture: {
           kind: 'terminal',
           lines: [
             {
               input: 'help',
-              output: ['help      zeigt deine Befehle', 'whoami    zeigt, wer du bist', 'clear     leert das Fenster', 'lexikon   schlägt Begriffe nach'],
+              output: ['help      zeigt deine Befehle', 'whoami    zeigt, wer du bist', 'clear     leert das Terminal'],
             },
           ],
         },
@@ -109,9 +109,9 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'extrawunsch',
         role: 'konzept',
-        durationMs: 8000,
-        caption: 'Ein Extrawunsch wie „mit Sahne“ heißt bei Befehlen Option.',
-        picture: { kind: 'board', lines: ['Extrawunsch = Option', '„… mit Sahne, bitte.“', 'befehl -<buchstabe>'], icon: 'eis' },
+        durationMs: 10000,
+        caption: 'Ein Extrawunsch wie „mit Sahne“ heißt bei Befehlen Option: ein Minus und ein Buchstabe.',
+        picture: { kind: 'board', lines: ['Extrawunsch = Option', '„… mit Sahne, bitte.“', '<befehl> -<buchstabe>'], icon: 'eis' },
       },
       {
         id: 'hinkt',
@@ -131,7 +131,7 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'tab',
         role: 'spiel',
         durationMs: 9500,
-        caption: 'Tab ergänzt angefangene Namen. Pfeil hoch holt den letzten Befehl zurück.',
+        caption: 'Tab ergänzt angefangene Namen. Die Pfeiltaste nach oben holt deinen letzten Befehl zurück.',
         picture: {
           kind: 'terminal',
           lines: [
@@ -144,7 +144,7 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'unbekannt',
         role: 'spiel',
         durationMs: 10500,
-        caption: 'Ein unbekannter Befehl macht nichts kaputt. Das Terminal fragt nach, führt aber nichts aus.',
+        caption: 'Ein unbekannter Befehl macht nichts kaputt. Das Terminal macht einen Vorschlag, führt aber nichts aus.',
         picture: { kind: 'terminal', lines: [{ input: 'whoamu', output: unknownSuggest }] },
       },
     ],

@@ -832,6 +832,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-term-input { fill: var(--c-lime); }
 .video-term-output { fill: var(--c-text); }
 .video-cursor { fill: var(--c-lime); animation: video-blink 1s steps(1, end) infinite; }
+/* Pause und Ende stehen still (WCAG 2.2.2): Der Cursor blinkt nur beim Abspielen. */
+.video-player:not(.is-playing) .video-cursor { animation: none; }
 @keyframes video-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .video-key rect { fill: none; stroke: var(--c-cyan); stroke-width: 1; }
 .video-key text { fill: var(--c-cyan); font-family: var(--mono); }
