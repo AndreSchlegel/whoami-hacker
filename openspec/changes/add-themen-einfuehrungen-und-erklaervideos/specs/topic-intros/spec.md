@@ -97,3 +97,10 @@ Hat der Handbuch-Eintrag eines Themas ein Erklärvideo und ist er freigeschaltet
 #### Scenario: Terminal-Video vorhanden
 - **WHEN** die Spieler:in im letzten Schritt der Terminal-Karte „Video im Handbuch (1:05)“ wählt
 - **THEN** öffnet sich das Handbuch beim Eintrag „Terminal“, der Fokus steht auf „Abspielen“, und nichts bewegt sich
+
+### Requirement: Karten nutzen dieselben Bilder
+Vergleiche in Einführungskarten SHALL die Bilder der gemeinsamen Bilderliste verwenden, dieselben wie Videos, Handbuch und Lexikon.
+
+#### Scenario: Netzwerk-Karte
+- **WHEN** die Netzwerk-Karte Adresse und Router mit etwas Bekanntem vergleicht
+- **THEN** ist die Adresse eine Hausnummer und der Router ein Postamt

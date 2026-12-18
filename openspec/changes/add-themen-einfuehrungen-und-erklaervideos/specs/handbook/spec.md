@@ -32,3 +32,10 @@ Ein Handbuch-Eintrag mit Erklärvideo SHALL unter der Kurzerklärung einen Knopf
 #### Scenario: Eintrag ohne Video
 - **WHEN** die Spieler:in den Eintrag „Passwörter“ öffnet
 - **THEN** gibt es keinen Knopf „Video ansehen“
+
+### Requirement: Router als Postamt
+Der Eintrag zu IP-Adressen und Router SHALL den Router als Postamt des eigenen Netzes beschreiben, über das alles nach draußen geht, und MUST NOT ihn als Tür bezeichnen, weil Türen im Spiel für Ports stehen.
+
+#### Scenario: Kernsatz
+- **WHEN** die Spieler:in in Mission 3 den Eintrag zu IP-Adressen und Router öffnet
+- **THEN** vergleicht der Kernsatz den Router mit einem Postamt und nicht mit einer Tür

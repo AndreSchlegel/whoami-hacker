@@ -20,13 +20,14 @@ Stand auf `main` (Spielstand v11, 29 Specs, keine offenen Changes):
 - Jedes neue Thema bekommt beim ersten Kontakt eine kurze, kindgerechte Einführung von Nyx, ohne Textwand und ohne Rätsel zu verraten.
 - Wer das Terminal kennt, weiß, wie man selbst nachschlägt: `help`, `help <befehl>`, `man`/`lexikon`, Tab, Pfeil hoch. So kommt man ohne Hinweisstufe auf `help ls` und damit auf `ls -a`.
 - Ein kleiner, barrierefreier Player für Erklär-Animationen im Handbuch, datengetrieben und ohne neue Abhängigkeit.
+- Videos erklären allgemeine Informatik-Konzepte mit einer durchgehenden, kindgerechten Metapher und sagen am Ende, wo der Vergleich hinkt. Ein Begriff hat im ganzen Spiel dasselbe Bild.
 - Schrittweise Lieferung: jeder Schritt einzeln merge- und spielbar.
 
 **Non-Goals:**
-- Ton oder Sprachausgabe (CSP `media-src 'none'`, siehe Offene Fragen F6).
+- Ton oder Sprachausgabe (CSP `media-src 'none'`, entschieden in F6).
 - Videos im Lexikon, im Prolog oder als Pflichtschritt im Spielablauf.
 - Ein „gesehen“-Zähler, Fortschrittsbalken über Videos, automatisches nächstes Video.
-- Neue Optionen für Befehle (etwa `ls -l`), nur damit es ein Beispiel gibt (siehe F3).
+- Neue Optionen für Befehle (etwa `ls -l`), nur damit es ein Beispiel gibt (entschieden in F3).
 - Änderungen an Hinweisstufen, Rätseln oder `until` der Beats.
 
 ## Decisions
@@ -75,11 +76,11 @@ In der Story ist die Karte eine **gewöhnliche Nachricht** `{ type: 'message', c
 | Thema | Beat | Stelle | Schritte (admin, sinngemäß) |
 |---|---|---|---|
 | Terminal | `m12-whoami` | nach `nyx.terminal` | 1. Du tippst einen Befehl und drückst Enter, der Computer antwortet mit Text. 2. `help` zeigt deine Befehle. `help whoami` erklärt einen davon genauer. 3. Tab ergänzt angefangene Namen, Pfeil hoch holt den letzten Befehl zurück. 4. `man` mit einem Begriff, z. B. `man terminal`, öffnet das Lexikon. Tippfehler machen nichts kaputt. |
-| Dateien und Ordner | `m2-auftrag` | nach `raptor.m2.hello` | 1. Ordner stecken in Ordnern, wie Schubladen in einem Schrank: ein Baum. 2. Ein Pfad ist der Weg dorthin, z. B. /home/nova/Musik. `pwd` zeigt, wo du bist. 3. `ls` zeigt den Inhalt, `cd` wechselt hinein, `cat` liest eine Datei. 4. Viele Befehle haben Optionen mit Minus dahinter. Welche, verrät `help` mit dem Befehlsnamen. |
-| Netzwerk | `m3-auftrag` | nach `pixel.m3.hello` | 1. Jedes Gerät im Netz hat eine Adresse, wie ein Briefkasten. 2. Der Router verbindet die Geräte und schickt Datenpakete weiter. 3. `ipconfig` zeigt deine Adresse, `ping` fragt, ob ein Gerät antwortet. 4. Wir schauen nur Geräte an, die im Auftrag stehen. |
+| Dateien und Ordner | `m2-auftrag` | nach `raptor.m2.hello` | 1. Ordner sind wie Schubladen, und Schubladen können weitere Schubladen enthalten: So entsteht ein Baum. 2. Ein Pfad ist der Weg dorthin, z. B. /home/nova/Musik. `pwd` zeigt, wo du bist. 3. `ls` zeigt den Inhalt, `cd` wechselt hinein, `cat` liest eine Datei. 4. Viele Befehle haben Optionen mit Minus dahinter. Welche, verrät `help` mit dem Befehlsnamen. |
+| Netzwerk | `m3-auftrag` | nach `pixel.m3.hello` | 1. Jedes Gerät im Netz hat eine Adresse, wie eine Hausnummer. 2. Der Router ist wie ein Postamt: Er nimmt Datenpakete an und schickt sie weiter. 3. `ipconfig` zeigt deine Adresse, `ping` fragt, ob ein Gerät antwortet. 4. Wir schauen nur Geräte an, die im Auftrag stehen. |
 | Verschlüsselung | `m4-auftrag` | nach `kiwi.m4.hello` | 1. Verschlüsseln macht aus Text Zeichensalat, den nur lesen kann, wer den Schlüssel hat. 2. Die Caesar-Verschiebung schiebt jeden Buchstaben um gleich viele Stellen weiter. 3. Probieren kannst du im Kryptolabor oder im Terminal mit `caesar`. 4. Moderne Verfahren sind viel stärker, wichtig bleibt der Schlüssel. |
 
-Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat und Didaktik-Blick. Die Tabelle legt Inhalt und Grenzen fest, nicht jedes Wort.
+Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat und Didaktik-Blick. Die Tabelle legt Inhalt und Grenzen fest, nicht jedes Wort. Vergleiche in den Karten folgen der Bilderliste aus D15.
 
 **`nyx.terminal` neu** (admin, Ziel ≤ 25 Wörter, heute 22): „Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Tipp zuerst: whoami“. user und root analog, root behält den Satz zum Betriebssystem.
 
@@ -90,12 +91,14 @@ Der endgültige Wortlaut entsteht in der Umsetzung mit Lektorat und Didaktik-Bli
 - Netzwerk: keine echten Spieladressen (`10.0.0.1`, `192.0.2.53` des Rätsels `dns`), keine Ports, kein `router dns`. Beispieladressen aus reservierten Bereichen (encyclopedia „Beispieladressen nur aus reservierten Bereichen“), z. B. 192.0.2.10 und 198.51.100.7.
 - Verschlüsselung: Verschiebung im Beispiel ≠ `NOTE_SHIFT` und ≠ `GRUSS_SHIFT`, kein Wort aus Notiz oder Gruß, kein Schlüssel `MOND-KICKER-TEE-42`. Test vergleicht gegen die Konstanten aus `uebergabe.ts`.
 - Die Netzwerk-Karte nennt `ping` als Werkzeug, aber nicht, wen man anpingen soll (das ist die Lösung von `where`).
+- Video „DNS und Ports“: kein falscher oder veränderter DNS-Eintrag (Kern des Rätsels `dns`), keine Portnummer aus dem Rätsel `ports` (etwa 23), keine Kamera. Beispielnamen aus reservierten Domains (`.example`).
+- Videos zeigen keine Figur des Spiels, getippt wird von einem namenlosen Cursor (F5).
 
 ### D6 Lesebudgets
 
 - **Zählt:** der Kartentitel (Text der Nachricht `intro.*`, ≤ 5 Wörter, z. B. „Kurz erklärt: Dateien und Ordner“) und die neue `help`-Fußzeile, sobald ein Durchspiel `help` tippt.
 - **Zählt nicht:** die Schritte der Karte. Sie sind im Stil admin zugeklappt und optional, wie die Vertiefung im Handbuch. Dafür gilt eine **eigene Grenze von 80 Wörtern je Karte** (admin, alle Schritte), getestet in `intros.content.test.ts`.
-- **Ausgleich:** M2–M4 liegen schon an der Grenze. Der Lektorats-Task kürzt in jeder Mission so viele Pflichtwörter, dass das Budget ≤ 900 bleibt (etwa 5–8 Wörter je Mission). Kandidaten stehen in Task 1.9. Erhöht wird die Grenze nur, wenn die Projektverantwortlichen das so entscheiden (F1).
+- **Ausgleich:** M2–M4 liegen schon an der Grenze. Der Lektorats-Task kürzt in jeder Mission so viele Pflichtwörter, dass das Budget ≤ 900 bleibt (etwa 5–8 Wörter je Mission). Kandidaten stehen in Task 1.9. Die Grenze bleibt bei 900 (entschieden in F1).
 
 ### D7 Handbuch-Eintrag „Terminal“
 
@@ -132,16 +135,26 @@ Dynamische Werte (Position eines Pakets, Drehwinkel der Scheibe, Anzahl getippte
 `src/content/de/videos.ts`:
 
 ```ts
-export type VideoId = 'terminal' | 'dateien' | 'netzwerk' | 'verschluesselung';
+export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns-ports' | 'geheimschrift';
 export type ScenePicture =
   | { kind: 'terminal'; lines: { input?: string; output?: string[] }[] }   // tippt input Zeichen für Zeichen, dann output
   | { kind: 'tree'; nodes: TreeNode[]; open: string[]; highlight?: string } // Ordnerbaum, Pfad leuchtet
   | { kind: 'packets'; hosts: NetHost[]; path: string[]; reply?: boolean }  // Paket wandert über Router
-  | { kind: 'wheel'; shift: number; text?: string };                         // Caesar-Scheibe dreht sich
-export interface Scene { id: string; caption: TextDef; durationMs: number; picture: ScenePicture }
-export interface VideoDef { id: VideoId; title: string; handbook: string; scenes: Scene[] }
+  | { kind: 'wheel'; shift: number; text?: string }                          // Caesar-Scheibe dreht sich
+  | { kind: 'house'; doors: { nr: number; label: string }[]; knock?: number } // Haus mit nummerierten Türen (Ports)
+  | { kind: 'book'; entries: { name: string; address: string }[]; lookup?: string } // Telefonbuch (DNS)
+  | { kind: 'board'; lines: string[] };                                      // ruhige Text-Tafel, z. B. „Wo der Vergleich hinkt“
+export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
+export interface Scene { id: string; role: SceneRole; caption: TextDef; durationMs: number; picture: ScenePicture }
+export interface VideoDef {
+  id: VideoId; title: string; handbook: string;
+  /** Allgemeines Informatik-Konzept und die durchgehende Metapher (Schlüssel aus METAPHERN, D15). */
+  concept: string; metaphors: MetaphorId[];
+  scenes: Scene[];
+}
 ```
 
+- **Aufbau (getestet, D16):** Szenen der Rolle `konzept` zuerst, danach genau eine Szene `hinkt`, Szenen `spiel` nur ganz am Ende und optional.
 - **Regeln (getestet):** Gesamtdauer 30–90 s. Jede Szene dauert mindestens `1500 + 600 × Wörter des Untertitels` ms (Lesezeit für 10-Jährige) und höchstens 15 s. Untertitel ≤ 25 Wörter, ≤ 2 Zeilen bei Schrift „Normal“.
 - Untertitel nutzen `TextDef`, also Fassungen je Stil sind möglich, aber nicht Pflicht. Verweise `[[…]]` sind in Untertiteln **nicht** erlaubt, weil Links in wechselndem Text schwer zu bedienen sind. Der Weg ins Lexikon führt über den Handbuch-Eintrag.
 - i18n: Bedientexte des Players stehen in `ui.ts` (`video.*`), Inhalte in `videos.ts`.
@@ -149,7 +162,7 @@ export interface VideoDef { id: VideoId; title: string; handbook: string; scenes
 ### D12 Bedienung, Pause und reduzierte Bewegung
 
 - **Start:** Der Player zeigt das Standbild der ersten Szene und den Knopf „Abspielen“. Nichts startet von selbst, auch nicht über den Knopf aus der Einführungskarte.
-- **Knöpfe** (echte `<button>`, Reihenfolge im Fokus): Zurück (Szene) · Abspielen/Pause (`aria-pressed` nicht nötig, Beschriftung wechselt) · Weiter (Szene) · Wiederholen (erst am Ende sichtbar oder immer, siehe F4). Anzeige „Szene 2 von 7 · 0:18 / 1:05“. Keine globalen Tastenkürzel, damit Terminal und Chat ungestört bleiben.
+- **Knöpfe** (echte `<button>`, Reihenfolge im Fokus): Zurück (Szene) · Abspielen/Pause (`aria-pressed` nicht nötig, Beschriftung wechselt) · Weiter (Szene) · Wiederholen (immer sichtbar an fester Position, F4). Anzeige „Szene 2 von 7 · 0:18 / 1:05“. Keine globalen Tastenkürzel, damit Terminal und Chat ungestört bleiben.
 - **Ende:** hält auf dem letzten Bild an. Kein nächstes Video, kein „Nochmal?“-Druck, kein Zähler.
 - **Pause automatisch**, wenn das Handbuch-Fenster minimiert oder geschlossen wird, ein anderer Eintrag gewählt wird oder der Tab verborgen ist (`visibilitychange`). Fortgesetzt wird nur per Knopf.
 - **Bildfolge-Modus** bei `prefers-reduced-motion: reduce` **oder** `settings.effects === false`: Es gibt keinen Taktgeber. Gezeigt wird je Szene das Endbild mit Untertitel, die Knöpfe sind „Zurück“ und „Weiter“, „Abspielen“ entfällt. Ein kurzer Hinweis sagt „Bildfolge, weil Effekte aus sind“.
@@ -161,38 +174,86 @@ export interface VideoDef { id: VideoId; title: string; handbook: string; scenes
 
 ### D13 Einordnung im Handbuch
 
-`HandbookEntry` bekommt optional `video?: VideoId`. Im Eintrag steht unter der Kurzerklärung ein Knopf „Video ansehen (1:05)“, der den Player **im Eintrag** aufklappt (kein Modal, kein neues Fenster). Einträge mit Video: `terminal`, `dateien-pfade`, `ip-router`, `caesar`. Das Video ist freigeschaltet, sobald der Eintrag es ist. Es wird nichts gespeichert, auch nicht, ob ein Video gesehen wurde.
+`HandbookEntry` bekommt optional `video?: VideoId`. Im Eintrag steht unter der Kurzerklärung ein Knopf „Video ansehen (1:05)“, der den Player **im Eintrag** aufklappt (kein Modal, kein neues Fenster). Einträge mit Video: `terminal` (Terminal), `dateien-pfade` (Dateien und Ordner), `ip-router` (Internet), `dns` (DNS und Ports), `caesar` (Geheimschrift). Das Video „DNS und Ports“ hängt bewusst am Eintrag `dns`, der erst nach dem DNS-Rätsel freigeschaltet wird. So verrät es weder das Port- noch das DNS-Rätsel. Das Video ist freigeschaltet, sobald der Eintrag es ist. Es wird nichts gespeichert, auch nicht, ob ein Video gesehen wurde.
 
 ### D14 Reihenfolge und Schnitt
 
 1. **Schritt 1** (eigener Branch, mergebar): Karten-Komponente, vier Einführungen, `nyx.terminal`, Handbuch „Terminal“, Begrüßung und Fußzeile, Budgets. Abbildungen in Karten zunächst nur Text (Bildchen kommen mit Schritt 2 aus dem Szenen-Baukasten).
 2. **Schritt 2:** Player, `TerminalScene`, Video „Terminal“, Knopf im Handbuch, Brücke aus der Terminal-Karte.
-3. **Schritt 3–5:** je ein Video samt Szenenart (`TreeScene`, `PacketScene`, `WheelScene`), unabhängig voneinander. Jedes schaltet die Brücke in seiner Karte frei.
+3. **Schritt 3–6:** je ein Video samt Szenenart, unabhängig voneinander: „Wie Dateien und Ordner aufgebaut sind“ (`TreeScene`), „Wie das Internet Nachrichten zustellt“ (`PacketScene`), „DNS und Ports“ (`BookScene`, `HouseScene`), „Geheimschrift und Schlüssel“ (`WheelScene`). `BoardScene` (Text-Tafel für „Wo der Vergleich hinkt“) kommt schon mit Schritt 2. Jedes Video schaltet die Brücke in seiner Karte frei, „DNS und Ports“ hat keine Karte.
+
+### D15 Ein Bild je Begriff: gemeinsame Bilderliste
+
+Neu `src/content/de/metaphern.ts`: `METAPHERN: Record<MetaphorId, { begriff: string; bild: string; fremd: string[] }>`. `bild` ist das Wort, das im ganzen Spiel für den Begriff steht, `fremd` sind Bilder, die für diesen Begriff **nicht** verwendet werden dürfen. Abgleich mit dem Bestand (Stand `main`):
+
+| Begriff | Bild (verbindlich) | schon in Gebrauch | nicht verwenden |
+|---|---|---|---|
+| Netz | Postsystem | Lexikon `ip-dns`, `netzwerk-internet` („wie ein Brief über mehrere Postämter“) | – |
+| IP-Adresse | Hausnummer (Anschrift eines Geräts) | Lexikon `ip-dns` | Briefkasten, Telefonnummer |
+| Router | Postamt | Lexikon `netzwerk-internet` | Tür, Tor |
+| Datenpaket | nummerierte Postkarte | neu (Lexikon: „wie ein Brief“, passt) | – |
+| Port | nummerierte Tür eines Hauses (Wohnungstür) | Lexikon und Handbuch `ports` | Briefkasten |
+| DNS | Telefonbuch | Lexikon `ip-dns`, Handbuch `dns` | Adressbuch |
+| Ordner | Schublade, Ordnerbaum | Lexikon `dateien-ordner`, Handbuch | – |
+| Pfad | Wegbeschreibung | Lexikon `dateien-ordner` | – |
+| Prüfsumme/Hash | Fingerabdruck, Einbahnstraße | Lexikon `hashes-pruefsummen`, Handbuch | – |
+| Passwort-Manager | Tresor | Lexikon | – |
+| Schlüssel | Schlüssel (wörtlich) | Lexikon `verschluesselung` | – |
+
+**Befund beim Abgleich:** Der Router heißt an drei Stellen „Tür zum Internet“ (Handbuch `ip-router` core, `handbook.ts:150`; Hinweisstufe 3 von `where`, `texts.ts:667`; Lexikon `ip-dns`, Gateway „die Tür nach draußen“). Das kollidiert mit Ports als Türen. Diese drei Stellen werden auf das Postamt umformuliert (Task 1.12), sinngemäß „Der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn“. Das Lesebudget ist nicht betroffen (Handbuch-Kernsatz `ip-router` und Hinweisstufen zählen nicht, Task prüft das).
+
+Ein Test prüft: (1) Jedes Video nennt in seinen Konzept-Szenen das `bild` jedes Begriffs aus `metaphors`. (2) Kein Text in Lexikon, Handbuch, Karten und Videos stellt einen Begriff in die Nähe eines `fremd`-Bilds (gleicher Satz). Die Prüfung ist eine einfache Satzsuche und darf über eine kleine Ausnahmeliste begründet übersteuert werden.
+
+### D16 Aufbau eines Videos: Konzept, Metapher, Grenze, Spiel
+
+Jedes Video erklärt **ein allgemeines Informatik-Konzept** (nicht einen Spielbefehl) und trägt dabei **eine durchgehende Metapher** aus der Lebenswelt von 10- bis 16-Jährigen: Post, Haus und Wohnungstüren, Schrank und Schubladen, Telefonbuch, Geheimschrift unter Freund:innen. Reihenfolge:
+
+1. **Konzept mit Metapher** (Rolle `konzept`, Hauptteil): Bild und Fachwort stehen nebeneinander („Das Postamt heißt im Netz Router“), damit das Fachwort hängen bleibt.
+2. **„Wo der Vergleich hinkt“** (Rolle `hinkt`, genau eine Szene, Text-Tafel oder ruhiges Bild): ein bis zwei Unterschiede zwischen Bild und Wirklichkeit, z. B. „Postkarten brauchen Tage, Datenpakete Millisekunden. Und eine Postkarte kann jede:r unterwegs lesen. Darum gibt es Verschlüsselung.“
+3. **Bezug zum Spiel** (Rolle `spiel`, optional, nur am Ende): welcher Befehl oder welche App dazu passt, ohne Lösungen.
+
+Videos und Themen:
+
+| Schritt | Video | Konzept | Metapher | „Wo der Vergleich hinkt“ (Beispiel) | Spielbezug am Ende | Eintrag |
+|---|---|---|---|---|---|---|
+| 2 | Terminal: Mit dem Computer in Befehlen sprechen | Kommandozeile, Befehl, Option, Hilfe | Bestellung am Schalter: kurz, genau, Antwort kommt zurück | Der Computer versteht nichts von selbst, er nimmt jedes Zeichen wörtlich | `whoami`, `help whoami`, Tab, Pfeil hoch, Tippfehler (Befehle aus Mission 1) | `terminal` |
+| 3 | Wie Dateien und Ordner aufgebaut sind | Dateisystem, Baum, Pfad | Schrank mit Schubladen, Pfad als Wegbeschreibung | Ordner kosten keinen Platz, und eine Datei in zwei Ordnern ist eine Kopie | `pwd`, `ls`, `cd`, `cat` | `dateien-pfade` |
+| 4 | Wie das Internet Nachrichten zustellt | Netz, IP-Adresse, Router, Pakete, Umwege, Echo | Post: Hausnummer, Postamt, nummerierte Postkarten | Millisekunden statt Tage; Postkarten sind lesbar, darum Verschlüsselung | `ipconfig`, `ping` | `ip-router` |
+| 5 | DNS und Ports | Namensauflösung, Dienste hinter Ports | Telefonbuch; Haus mit nummerierten Türen | Viele Telefonbücher, die sich Antworten merken; eine offene Tür heißt nicht, dass man eintreten darf | `nslookup` (ohne Rätsel-Werte) | `dns` |
+| 6 | Geheimschrift und Schlüssel | Verschlüsselung, Schlüssel, Caesar | Geheimschrift unter Freund:innen, Caesar-Scheibe | Caesar ist in Sekunden geknackt; heute rechnen Computer mit riesigen Schlüsseln | Kryptolabor, `caesar` | `caesar` |
+
+Die Szenentexte werden je Video **fachlich geprüft** (stimmt die Informatik, auch in der Vereinfachung?) und vom **Didaktik-Review abgenommen** (verständlich für 10-Jährige, keine Fehlvorstellung, Gendern, keine Angst- oder Suchtmuster). Beides steht als eigene Task vor dem Merge jedes Videos.
 
 ## Risks / Trade-offs
 
 - [Kinder überspringen die Karte im Stil admin] → Der Kern (help, Tab) steht zusätzlich in der Begrüßungszeile und in der `help`-Fußzeile, also genau dort, wo getippt wird. Hinweisstufe 1 von `hidden` bleibt als Netz.
-- [Lesebudget M2–M4 kippt] → Titel ≤ 5 Wörter, Ausgleich durch Kürzen, Test hält 900. Entscheidung über eine höhere Grenze ist F1.
+- [Lesebudget M2–M4 kippt] → Titel ≤ 5 Wörter, Ausgleich durch Kürzen, Test hält 900. Die Grenze bleibt 900 (F1).
 - [Optionen ohne Beispiel bleiben abstrakt] → bewusst, um `-a` nicht zu verraten. Das Video „Dateien“ zeigt die Syntax `befehl -x` nur als Bild mit Platzhalter (F3).
 - [Player zieht Aufmerksamkeit vom Spiel ab] → nur im Handbuch, kein Autoplay, keine Kette, kein Zähler, Dauer vorher sichtbar.
 - [JS-Taktgeber kostet auf Schulrechnern Leistung] → nur während des Abspielens aktiv, ≤ 30 Bilder/s, nur wenige SVG-Elemente, Pause bei verborgenem Tab.
 - [Untertitel-Live-Region nervt Screenreader] → beim Abspielen nicht live, Abschrift als Alternative. VoiceOver-Stichprobe im Kinder-Playtest.
-- [Szenen-Baukasten wächst zu einem Grafik-Framework] → genau vier Bildarten, jede eine Datei, neue Bildarten nur per eigenem Change.
+- [Szenen-Baukasten wächst zu einem Grafik-Framework] → genau sieben Bildarten (D11), jede eine Datei, neue Bildarten nur per eigenem Change.
+- [Metapher erzeugt falsche Vorstellungen] → Pflichtszene „Wo der Vergleich hinkt“ (D16), fachliche Prüfung und Didaktik-Abnahme je Video vor dem Merge.
+- [Ein Begriff bekommt zwei Bilder] → gemeinsame Bilderliste `METAPHERN` mit Test über Lexikon, Handbuch, Karten und Videos (D15).
 
 ## Migration Plan
 
 Kein Spielstand-Wechsel. Alte Spielstände hinter den vier Beats sehen keine Karten, haben aber nach dem Update den Handbuch-Eintrag „Terminal“ nicht, wenn sie schon in Mission 1 nach `m12-whoami` stehen. Deshalb: Beim Laden wird `terminal` freigeschaltet, wenn `whoami` freigeschaltet ist (kleine Ableitung in `loadState`, ohne Versionswechsel; Task 1.6). Zurückrollen: Merge-Commit zurücknehmen.
 
-## Open Questions
+## Entscheidungen (2026-12-18)
 
-Für die Projektverantwortlichen bzw. den Orchestrator, jeweils mit Empfehlung:
+Die Projektverantwortlichen haben alle Empfehlungen übernommen. Der Rest des Dokuments ist daran angeglichen.
 
-1. **F1 Lesebudget:** Kartentitel zählen mit und M2–M4 werden um je 5–8 Wörter gekürzt (Empfehlung), oder Grenze auf 910 anheben?
-2. **F2 Karte im Stil user aufgeklappt:** Empfehlung ja (mehr Führung). Alternative: überall zugeklappt, nur der Knopf leuchtet einmal (Vorrang-Regel beachten: der Tipp-Glow liegt schon auf dem Chat).
-3. **F3 Beispiel für Optionen:** Ohne Beispiel bleibt `-a` das Aha (Empfehlung). Alternative: eine harmlose zweite Option einführen (z. B. `help -k`), nur damit es ein Beispiel gibt. Das wäre neuer Spielcode und eine zweite Sache zum Lernen.
-4. **F4 „Wiederholen“ immer oder nur am Ende sichtbar?** Empfehlung: immer sichtbar, aber erst am Ende in der Tab-Reihenfolge hervorgehoben (gleiche Position, damit nichts springt).
-5. **F5 Wer ist im Video zu sehen?** Nur Hände bzw. ein namenloser Cursor (Empfehlung), oder Nyx als Avatar, der tippt? Nyx im Video verstärkt die Bindung an eine Figur. Das ist didaktisch heikel (Grooming-Leitplanken) und wäre ein Fall für das Didaktik-Review.
-6. **F6 Ton:** Kein Ton in diesem Change (Empfehlung). Ton als lokale Datei bräuchte `media-src 'self'` in der CSP, eine Sprecher:in bzw. Lizenz und einen eigenen Lautstärke-/Stumm-Schalter. Gegebenenfalls ein eigener Change.
-7. **F7 Einführung beim Direkteinstieg:** Wer direkt in Mission 3 springt, sieht die Terminal-Karte nie. Reicht der Handbuch-Eintrag „Terminal“ im Startprofil plus Begrüßungszeile (Empfehlung), oder soll der Einstiegsbildschirm (`DirectIntro.tsx`) eine Zeile dazu bekommen?
-8. **F8 Weitere Themen:** Prozesse (Mission 2, `ps`/`kill`), Passwort-Manager (Ende Mission 1) und Phishing (Mission 4) sind ebenfalls neue Themen. Empfehlung: erst nach dem Kinder-Playtest entscheiden, ob vier Karten reichen.
-9. **F9 Video zu „Versteckte Dateien“:** Wäre nach dem Aha unbedenklich und passt gut zum Ordnerbaum. Empfehlung: als Kann-Aufgabe nach Schritt 3.
+| # | Frage | Entscheidung |
+|---|---|---|
+| F1 | Lesebudget | Kartentitel zählen mit, M2–M4 werden um je 5–8 Wörter gekürzt, die Grenze bleibt 900 (D6, Task 1.9) |
+| F2 | Karte im Stil user | aufgeklappt bei Schritt 1 (D2) |
+| F3 | Beispiel für Optionen | keins; `-a` bleibt das Aha, keine neue Option (D5) |
+| F4 | „Wiederholen“ | immer sichtbar an fester Position (D12) |
+| F5 | Wer ist im Video zu sehen | keine Figur, nur ein namenloser Cursor; Nyx und andere Figuren erscheinen nicht in Videos (Spec `explainer-videos`) |
+| F6 | Ton | kein Ton in diesem Change, CSP bleibt (`media-src 'none'`) |
+| F7 | Direkteinstieg | Handbuch-Eintrag „Terminal“ im Startprofil plus Begrüßungszeile reichen, `DirectIntro.tsx` bleibt unverändert |
+| F8 | Weitere Karten (Prozesse, Passwort-Manager, Phishing) | erst nach dem Kinder-Playtest entscheiden |
+| F9 | Video „Versteckte Dateien“ | Kann-Aufgabe nach Schritt 3 (Task 8.2) |
+
+**Nachtrag vom selben Tag (Wunsch der Projektverantwortlichen):** Videos erklären allgemeine Informatik-Themen mit durchgehender, kindgerechter Metapher, enden mit „Wo der Vergleich hinkt“ und bringen den Spielbezug höchstens am Ende (D16). Ein Begriff hat im ganzen Spiel dasselbe Bild (D15). Die Themen der Schritte 3 ff. sind entsprechend umgestellt, „DNS und Ports“ ist ein eigenes Video. Szenentexte werden fachlich geprüft und didaktisch abgenommen.

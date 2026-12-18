@@ -1,7 +1,14 @@
 ## ADDED Requirements
 
 ### Requirement: Videos aus Szenen
-Ein Erklärvideo SHALL aus Szenen bestehen, jede mit Untertitel, Dauer und einer Bildbeschreibung aus genau einer von vier Bildarten: Terminal, Ordnerbaum, Datenpakete und Caesar-Scheibe. Ein Video MUST insgesamt 30 bis 90 Sekunden dauern. Eine Szene MUST mindestens 1,5 Sekunden plus 0,6 Sekunden je Wort ihres Untertitels und höchstens 15 Sekunden dauern. Ein Untertitel MUST höchstens 25 Wörter haben und MUST NOT Lexikon-Verweise enthalten.
+Ein Erklärvideo SHALL aus Szenen bestehen, jede mit Untertitel, Dauer und einer Bildbeschreibung aus genau einer von sieben Bildarten: Terminal, Text-Tafel, Ordnerbaum, Post-Netz mit Datenpaketen, Telefonbuch, Haus mit nummerierten Türen und Caesar-Scheibe.
+
+#### Scenario: Bildart je Szene
+- **WHEN** der Inhaltstest alle Szenen auswertet
+- **THEN** hat jede Szene einen Untertitel, eine Dauer und genau eine der sieben Bildarten
+
+### Requirement: Dauer und Lesezeit
+Ein Video MUST insgesamt 30 bis 90 Sekunden dauern. Eine Szene MUST mindestens 1,5 Sekunden plus 0,6 Sekunden je Wort ihres Untertitels und höchstens 15 Sekunden dauern. Ein Untertitel MUST höchstens 25 Wörter haben und MUST NOT Lexikon-Verweise enthalten.
 
 #### Scenario: Dauer geprüft
 - **WHEN** der Inhaltstest alle Videos auswertet
@@ -90,20 +97,56 @@ Videos SHALL ein freiwilliges Angebot im Handbuch sein. Es MUST NOT gespeichert 
 - **WHEN** die Spieler:in Mission 1 bis 4 spielt, ohne ein Video zu öffnen
 - **THEN** sind alle Missionen lösbar, und kein Text fordert dazu auf, ein Video anzusehen
 
-### Requirement: Vier Videos mit eigenen Beispielen
-Es SHALL Videos zu „Terminal“, „Dateien und Ordner“, „Netzwerk“ und „Verschlüsselung“ geben, jedes am passenden Handbuch-Eintrag und mit eigenen Beispieldaten. Das Video „Terminal“ MUST nur Befehle aus Mission 1 zeigen.
+### Requirement: Fünf Videos mit eigenen Beispielen
+Es SHALL Videos zu „Terminal: Mit dem Computer in Befehlen sprechen“ (Eintrag „Terminal“), „Wie Dateien und Ordner aufgebaut sind“ (Eintrag „Dateien & Pfade“), „Wie das Internet Nachrichten zustellt“ (Eintrag zu IP-Adressen und Router), „DNS und Ports“ (Eintrag „DNS“) und „Geheimschrift und Schlüssel“ (Eintrag „Caesar“) geben, jedes mit eigenen Beispieldaten. Das Video „Terminal“ MUST nur Befehle aus Mission 1 zeigen.
 
 #### Scenario: Video Terminal
 - **WHEN** das Video „Terminal“ abläuft
 - **THEN** tippt es `whoami` und `help whoami`, ergänzt einen Befehl mit Tab, holt mit Pfeil hoch einen Befehl zurück und zeigt die freundliche Meldung bei einem Tippfehler
 
 ### Requirement: Videos ohne Spoiler
-Das Video „Dateien und Ordner“ MUST NOT versteckte Einträge, `-a` oder Ordner des ag-pc zeigen. Das Video „Netzwerk“ MUST Adressen aus reservierten Bereichen nutzen und MUST NOT Adressen, Ports oder Einstellungen aus Mission 3 zeigen. Das Video „Verschlüsselung“ MUST NOT Verschiebungen, Texte oder Schlüssel aus Mission 4 zeigen.
+Das Video „Dateien und Ordner“ MUST NOT versteckte Einträge, `-a` oder Ordner des ag-pc zeigen. Die Videos „Wie das Internet Nachrichten zustellt“ und „DNS und Ports“ MUST Adressen und Namen aus reservierten Bereichen nutzen und MUST NOT Adressen, Ports, DNS-Server oder Einstellungen aus Mission 3 und keinen gefälschten DNS-Eintrag zeigen. Das Video „Geheimschrift und Schlüssel“ MUST NOT Verschiebungen, Texte oder Schlüssel aus Mission 4 zeigen.
 
 #### Scenario: Video Dateien und Ordner
 - **WHEN** der Inhaltstest die Szenen des Videos „Dateien und Ordner“ durchsucht
 - **THEN** findet er weder `-a` noch einen Namen mit Punkt am Anfang noch einen Pfad des ag-pc
 
 #### Scenario: Video Verschlüsselung
-- **WHEN** der Inhaltstest die Szenen des Videos „Verschlüsselung“ mit den Konstanten der Übergabe vergleicht
+- **WHEN** der Inhaltstest die Szenen des Videos „Geheimschrift und Schlüssel“ mit den Konstanten der Übergabe vergleicht
 - **THEN** kommt keine Verschiebung, kein Text und kein Schlüssel aus Mission 4 vor
+
+### Requirement: Allgemeines Konzept mit durchgehender Metapher
+Jedes Video SHALL ein allgemeines Informatik-Konzept erklären, nicht nur einen Spielbefehl, und dafür eine durchgehende, kindgerechte Metapher aus der Lebenswelt von 10- bis 16-Jährigen nutzen, etwa das Netz als Postsystem, die IP-Adresse als Hausnummer, den Router als Postamt, Ports als nummerierte Türen eines Hauses, DNS als Telefonbuch und Datenpakete als nummerierte Postkarten. In den Konzept-Szenen MUST zu jedem Bild das Fachwort genannt werden.
+
+#### Scenario: Internet-Video
+- **WHEN** das Video „Wie das Internet Nachrichten zustellt“ abläuft
+- **THEN** wandert eine nummerierte Postkarte von einer Hausnummer über ein Postamt zu einer anderen Hausnummer, und die Untertitel nennen dazu IP-Adresse, Router und Datenpaket
+
+### Requirement: Wo der Vergleich hinkt
+Jedes Video SHALL nach den Konzept-Szenen genau eine Szene „Wo der Vergleich hinkt“ enthalten, die in höchstens zwei Sätzen sagt, worin sich Bild und Wirklichkeit unterscheiden. Szenen mit Bezug zum Spiel (Befehl, App, Mission) MUST optional sein und MUST nach dieser Szene am Ende des Videos stehen.
+
+#### Scenario: Reihenfolge geprüft
+- **WHEN** der Inhaltstest die Rollen der Szenen eines Videos liest
+- **THEN** stehen zuerst die Konzept-Szenen, dann genau eine Szene „Wo der Vergleich hinkt“, und Spiel-Szenen kommen höchstens danach
+
+#### Scenario: Postkarte hinkt
+- **WHEN** im Internet-Video die Szene „Wo der Vergleich hinkt“ erscheint
+- **THEN** sagt sie sinngemäß, dass Datenpakete Millisekunden statt Tage brauchen und dass man Postkarten unterwegs lesen kann, weshalb es Verschlüsselung gibt
+
+### Requirement: Ein Bild je Begriff
+Ein Begriff SHALL im ganzen Spiel dasselbe Bild haben. Videos, Einführungskarten, Handbuch und Lexikon MUST die Bilder aus einer gemeinsamen Bilderliste verwenden und MUST NOT einen Begriff mit einem dort ausgeschlossenen Bild vergleichen. Der Router MUST überall als Postamt erscheinen und nicht als Tür, weil Türen für Ports stehen.
+
+#### Scenario: DNS
+- **WHEN** der Inhaltstest alle Texte nach Vergleichen für DNS durchsucht
+- **THEN** ist DNS überall das Telefonbuch und nirgends das Adressbuch
+
+#### Scenario: Router
+- **WHEN** der Inhaltstest Handbuch, Lexikon, Hinweise, Karten und Videos nach dem Router durchsucht
+- **THEN** steht der Router nirgends im selben Satz wie das Bild „Tür“
+
+### Requirement: Keine Spielfigur im Video
+Videos MUST NOT Nyx oder eine andere Figur des Spiels zeigen oder sprechen lassen. Getippt wird von einem namenlosen Cursor.
+
+#### Scenario: Terminal-Video
+- **WHEN** das Video „Terminal“ eine Eingabe zeigt
+- **THEN** erscheint nur ein Cursor im Prompt, ohne Avatar und ohne Namen einer Figur
