@@ -19,6 +19,8 @@ import { Count, unreadLabel } from '../Count';
 import { tipTarget } from '../../content/de/tips';
 import { answerFor, askText, type AskPart } from '../../logic/ask';
 import { GameText } from '../lexikon';
+import { IntroCard } from '../IntroCard';
+import { introByText } from '../../content/de/intros';
 
 const TYPING_MS = { on: 900, off: 250 };
 /** Höchstlänge einer Frage an Nyx und Zahl der sichtbaren Fragen (ältere fallen weg). */
@@ -156,6 +158,15 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     const m = messages[i];
     const chosen = state.chosen[m.id];
     const fresh = !!flash && i >= flash.from && i < flash.to;
+    // Einführungskarte „Kurz erklärt“ (topic-intros, design.md D3) statt der Blase; leuchtet beim Lesen wie jede Nachricht.
+    const intro = introByText(m.textId);
+    if (intro) {
+      return (
+        <div key={m.id} className="msg-group">
+          <IntroCard intro={intro} index={i} sender={nameOf(m.from)} fresh={fresh} />
+        </div>
+      );
+    }
     return (
       <div key={m.id} className="msg-group">
         <p className={`bubble them ${fresh ? 'attn' : ''}`} data-index={i}>

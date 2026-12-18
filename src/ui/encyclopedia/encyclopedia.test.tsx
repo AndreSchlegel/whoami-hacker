@@ -183,7 +183,8 @@ describe('Lexikon-Fenster und Handbuch ohne Reiter (3.2–3.6)', () => {
   it('Handbuch-App hat keine Reiter mehr; die Zählung bezieht sich auf das Handbuch', () => {
     setup(<HandbookApp />, desktopStart());
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
-    expect(screen.getByText('2 von 17 entdeckt')).toBeInTheDocument();
+    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
+    expect(screen.getByText('2 von 18 entdeckt')).toBeInTheDocument();
   });
 
   it('Symbol „Lexikon“ ab dem ersten Desktop: ohne „Neu“, ohne Leuchten, nicht im Spielstand', async () => {

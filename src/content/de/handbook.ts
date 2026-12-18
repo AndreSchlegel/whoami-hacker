@@ -93,6 +93,20 @@ export const HANDBOOK: HandbookEntry[] = [
     ],
   },
 
+  // ── Terminal (add-themen-einfuehrungen, design.md D7): frei ab `m12-whoami`, in den Startprofilen von Mission 2–4 ──
+  {
+    id: 'terminal',
+    encyclopedia: 'terminal',
+    title: 'Terminal',
+    core: 'Im Terminal sagst du dem Computer mit kurzen Befehlen, was er tun soll.',
+    // Optionen nur als Form, ohne Beispiel (D5): Die Option für versteckte Dateien bleibt das Aha in Mission 2.
+    short:
+      'Du tippst einen Befehl und drückst Enter, dann antwortet der Computer mit Text. help zeigt alle deine Befehle, help mit einem Befehlsnamen wie help whoami erklärt einen genauer. Viele Befehle kennen Optionen: ein Leerzeichen, ein Minus und ein Buchstabe nach dem Befehl. Tab ergänzt angefangene Namen, und die Pfeiltaste nach oben holt deinen letzten Befehl zurück. [[terminal|lexikon]] oder kurz man mit einem Begriff schlägt im Lexikon nach.',
+    deep:
+      'Vor deiner Eingabe steht der Prompt, zum Beispiel name@neon:~$. Er zeigt, wer du bist, auf welchem Rechner du arbeitest und in welchem Ordner du gerade bist. Ein unbekannter Befehl macht nichts kaputt: Der Computer sagt nur, dass er ihn nicht kennt. Ein bekannter Befehl tut aber genau, was dasteht. Lies deshalb vor dem Enter noch einmal nach, was du getippt hast.',
+    realLife: ['Kopier nie Befehle von Fremden in ein echtes Terminal.', 'Willst du es ausprobieren? Frag eine erwachsene Person.'],
+  },
+
   // ── Mission 2 ──
   {
     id: 'dateien-pfade',
@@ -147,7 +161,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'ip-router',
     encyclopedia: 'ip-dns',
     title: 'IP-Adressen und Router',
-    core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist die Tür zum Internet.',
+    core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn.',
     short:
       'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der [[wlan-heimnetz#router-verwaltung|Router]] verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit [[ip-dns#eigene-adresse|ipconfig]] siehst du deine Adresse, mit [[ip-dns#ping|ping]] prüfst du, ob ein Gerät antwortet.',
     deep:
@@ -207,7 +221,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ein Programm rechnet aus allen Zeichen einer Datei einen kurzen Wert. Schon ein geänderter Buchstabe ergibt einen ganz anderen Wert. So merkst du, ob eine Datei echt ist: Du vergleichst ihren Wert mit dem, den dir die Absender:in auf einem sicheren Weg genannt hat. Gute Dienste speichern auch Passwörter nur als so einen Fingerabdruck, einen Hash.',
     deep:
-      'Einen Hash kann man nicht zurückrechnen, er ist eine Einbahnstraße. Viele Eingaben könnten zum selben Wert passen, nur Raten bleibt. Bei einer langen Passphrase dauert Raten länger, als jemand Zeit hat. Die Prüfsumme im Spiel ist vereinfacht, echte Programme nutzen Verfahren wie SHA-256. Downloads geben oft einen solchen Wert an, damit du die Datei prüfen kannst.',
+      'Einen Hash kann man nicht zurückrechnen: Aus einem Fingerabdruck kann man keinen Menschen nachbauen, aus einem Hash nicht die Daten. Viele Eingaben könnten zum selben Wert passen, nur Raten bleibt. Bei einer langen Passphrase dauert Raten länger, als jemand Zeit hat. Die Prüfsumme im Spiel ist vereinfacht, echte Programme nutzen Verfahren wie SHA-256. Downloads geben oft einen solchen Wert an, damit du die Datei prüfen kannst.',
   },
   {
     id: 'schluessel',

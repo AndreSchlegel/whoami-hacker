@@ -221,7 +221,10 @@ export const BEATS: Beat[] = [
       { type: 'unlockCommand', cmd: 'help' },
       { type: 'unlockCommand', cmd: 'whoami' },
       { type: 'unlockCommand', cmd: 'clear' },
+      { type: 'unlockHandbook', id: 'terminal' },
       { type: 'message', conv: 'nyx', textId: 'nyx.terminal' },
+      // Einführungskarte „Kurz erklärt“ (topic-intros, design.md D3): eine gewöhnliche Nachricht, `until` bleibt.
+      { type: 'message', conv: 'nyx', textId: 'intro.terminal' },
       { type: 'puzzle', id: 'whoami' },
     ],
     until: ['terminal:whoami'],
@@ -280,6 +283,7 @@ export const BEATS: Beat[] = [
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.memory.neutral', if: [{ flag: 'report.sent', not: true }, { flag: 'report.group', not: true }] },
       { type: 'message', conv: 'nyx', textId: 'nyx.m2.raptor' },
       { type: 'message', conv: 'nyx', textId: 'raptor.m2.hello', from: 'raptor' },
+      { type: 'message', conv: 'nyx', textId: 'intro.dateien' },
       // Genau ein Ziel leuchtet: der NEON-Chat, wo Raptor wartet (design.md D7).
       { type: 'tip', textId: 'tip.m2.chat' },
     ],
@@ -491,6 +495,7 @@ export const BEATS: Beat[] = [
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.memory.melden', if: [{ flag: 'grenze.melden' }, { flag: 'grenze.trick', not: true }, { flag: 'grenze.fragen', not: true }] },
       { type: 'message', conv: 'nyx', textId: 'nyx.m3.pixel' },
       { type: 'message', conv: 'nyx', textId: 'pixel.m3.hello', from: 'pixel' },
+      { type: 'message', conv: 'nyx', textId: 'intro.netzwerk' },
       // Genau ein Ziel leuchtet: der NEON-Chat, wo Pixel wartet; die anderen neuen Apps tragen nur „Neu“.
       { type: 'tip', textId: 'tip.m3.chat' },
     ],
@@ -701,6 +706,8 @@ export const BEATS: Beat[] = [
       { type: 'message', conv: 'nyx', textId: 'nyx.m4.kiwi' },
       { type: 'message', conv: 'nyx', textId: 'kiwi.m4.hello', from: 'kiwi' },
       { type: 'message', conv: 'nyx', textId: 'pixel.m4.hello', from: 'pixel' },
+      // Einführungskarte nach beiden Grüßen, damit sie nicht zwischen Kiwi und Pixel steht (topic-intros).
+      { type: 'message', conv: 'nyx', textId: 'intro.verschluesselung' },
       // Genau ein Ziel leuchtet: der NEON-Chat; das Kryptolabor trägt nur „Neu“.
       { type: 'tip', textId: 'tip.m4.chat' },
     ],

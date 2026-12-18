@@ -1,7 +1,8 @@
 /**
  * Ports heißen in Oberfläche und Spieltexten „Port“, nicht „Tür“ (Selbsttest-Befund). Erklärungen in Handbuch und
  * Lexikon dürfen die Tür als markierten Vergleich nutzen („wie nummerierte Türen“) und werden hier nicht gescannt.
- * Erlaubt bleibt „Tür“ außerdem, wo der Router die Tür nach draußen ist (kein Port), und für die echte Tür des Treffs.
+ * Erlaubt bleibt „Tür“ außerdem für die echte Tür des Treffs. Der Router ist das Postamt, nicht die Tür (Bilderliste,
+ * `metaphern.ts`).
  */
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -9,12 +10,11 @@ import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from './de/handbook';
 import { portsDienste } from './de/encyclopedia/ports-dienste';
 
-/** Erklärungen: dort ist die Tür als Vergleich erlaubt. */
-const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/');
+/** Erklärungen und die Bilderliste (`metaphern.ts`): dort ist die Tür als Vergleich erlaubt. */
+const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f === 'src/content/de/metaphern.ts' || f.startsWith('src/content/de/encyclopedia/');
 
 /** Zulässige Stellen mit „Tür“ in Spieltexten, jeweils als eindeutiger Textausschnitt. */
 const ALLOWED = [
-  'Der Router ist die Tür zum Internet.', // texts.ts, Tipp zu ipconfig/ping
   'Komm vorbei, die Tür ist offen.', // ui.ts, Webseite der Kiste: echte Tür im Jugendtreff
 ];
 

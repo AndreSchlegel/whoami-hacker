@@ -101,6 +101,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   unknown: ['input'],
   'unknown.suggest': ['input', 'suggestion'],
   'help.row': ['cmd'],
+  'help.footer': [],
   'help.detail': ['cmd'],
   'help.example': ['cmd'],
   'help.unknown': ['cmd'],
@@ -324,6 +325,8 @@ export function renderTermLine(l: TermLine): string {
       return ui('term.unknownSuggest', { input: p.input ?? '', suggestion: p.suggestion ?? '' });
     case 'help.row':
       return `  ${(p.cmd ?? '').padEnd(10)} ${isHelpCommand(p.cmd) ? COMMAND_HELP[p.cmd ?? ''] : ''}`;
+    case 'help.footer':
+      return ui('term.help.footer');
     case 'help.detail':
       return isHelpCommand(p.cmd) ? ui(`term.detail.${p.cmd}` as UiKey) : ui('term.unknownHelp', { cmd: p.cmd ?? '' });
     case 'help.example':
@@ -739,7 +742,8 @@ function connect(args: string[], ctx: RunContext): Output {
 const HANDLERS: Record<string, Handler> = {
   clear: () => ({ lines: [], events: [] }),
   help: (args, _env, ctx) => {
-    if (args.length === 0) return { lines: visibleCommands(ctx.commands).map((c) => outLine('help.row', { cmd: c })), events: [] };
+    // Liste plus genau eine Fußzeile zum Nachschlagen (add-themen-einfuehrungen D8), nicht nach `help <befehl>`.
+    if (args.length === 0) return { lines: [...visibleCommands(ctx.commands).map((c) => outLine('help.row', { cmd: c })), outLine('help.footer')], events: [] };
     const lower = args[0].toLowerCase();
     const cmd = LEXIKON_WORDS.includes(lower) ? LEXIKON_COMMAND : lower;
     if (!visibleCommands(ctx.commands).includes(cmd)) return { lines: [errLine('help.unknown', { cmd: args[0] })], events: [] };
@@ -922,7 +926,11 @@ function execute(text: string, ctx: RunContext): Output {
 /** Kürzt Ausgaben über `MAX_OUTPUT` Zeilen mit Hinweis. */
 function truncate(lines: TermLine[]): TermLine[] {
   if (lines.length <= MAX_OUTPUT) return lines;
-  return [...lines.slice(0, MAX_OUTPUT), outLine('truncated', { total: String(lines.length) })];
+  // Die Fußzeile von `help` bleibt auch bei einer langen Liste stehen (sie zählt nicht als Ausgabezeile).
+  const footer = lines.at(-1)?.key === 'help.footer' ? lines.slice(-1) : [];
+  const body = footer.length ? lines.slice(0, -1) : lines;
+  if (body.length <= MAX_OUTPUT) return lines;
+  return [...body.slice(0, MAX_OUTPUT), outLine('truncated', { total: String(body.length) }), ...footer];
 }
 
 /** Führt eine Eingabe aus: erzeugt die neuen Zeilen, den neuen Verlauf und Ereignisse, ohne etwas zu verändern. */

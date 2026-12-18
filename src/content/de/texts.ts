@@ -115,11 +115,18 @@ export const TEXTS = {
   'bericht.fail.pizza': 'Pizza mögen ist kein Sicherheitsproblem – das gehört nicht in den Bericht.',
   'bericht.fail.missing': 'Fehlt noch etwas Wichtiges? Denk daran, wie du das Passwort gefunden hast.',
   'bericht.done': '✔ Bericht an Nyx gesendet. Das nennt man verantwortungsvolles Melden.',
+  // design.md D4: kurz, die Erklärung steht in der Karte „Kurz erklärt: Terminal“ darunter.
   'nyx.terminal': {
-    user: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort tippst du dem Computer Befehle. Öffne es und tipp: whoami',
-    admin: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das [[terminal|Terminal]] – das wichtigste Werkzeug von Hacker:innen. Öffne es und tipp: whoami',
-    root: 'Eine Sache noch: Auf deinem Laptop gibt es jetzt das [[terminal|Terminal]] – das wichtigste Werkzeug von Hacker:innen. Dort sprichst du direkt mit dem Betriebssystem, ganz ohne Fenster und Knöpfe. Öffne es und tipp: whoami',
+    user: 'Im [[terminal|Terminal]] sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami',
+    admin: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sagst du dem Computer mit Befehlen, was er tun soll. Öffne es und tipp: whoami',
+    root: 'Eine Sache noch: Du hast jetzt das [[terminal|Terminal]]. Dort sprichst du direkt mit dem Betriebssystem und sagst ihm mit Befehlen, was es tun soll. Öffne es und tipp: whoami',
   },
+  // Einführungskarten (topic-intros, design.md D3/D6): Der Text ist der Kartentitel, höchstens 5 Wörter, zählt im
+  // Lesebudget. Die Schritte stehen in `intros.ts`.
+  'intro.terminal': 'Kurz erklärt: Terminal',
+  'intro.dateien': 'Kurz erklärt: Dateien und Ordner',
+  'intro.netzwerk': 'Kurz erklärt: Netzwerk',
+  'intro.verschluesselung': 'Kurz erklärt: Verschlüsselung',
   'nyx.ende': 'Du hast den Aufnahmetest bestanden. Gönn dir eine Pause, du hast sie dir verdient.',
 
   // ── Mission 2 „Unter der Oberfläche“ (Lesebudget admin ≤ 900 Wörter, Test in `mission2.content.test.ts`) ──
@@ -143,7 +150,8 @@ export const TEXTS = {
   },
   'raptor.m2.hello': {
     user: 'Hi {name}! Ich bin Raptor, mein Code steht auf der Teamseite.',
-    admin: 'Hi {name}! Ich bin Raptor und baue bei NEON Webseiten. Mein Prüfcode steht auf der Teamseite.',
+    // Lesebudget (add-themen-einfuehrungen 1.9): Den Prüfcode nennt schon Nyx, die Karte „Kurz erklärt“ kommt dazu.
+    admin: 'Hi {name}! Ich bin Raptor und baue bei NEON Webseiten.',
   },
   'nyx.m2.finden': {
     user: 'Du bist auf dem ag-pc angemeldet. Finde Frau Demirs Notizen, per Klick in „Dateien“ oder im Terminal.',
@@ -256,7 +264,8 @@ export const TEXTS = {
     user: 'Heute ist Pixel dabei, zuständig für Netze. Prüf seinen Code auf der Teamseite.',
     admin: 'Heute ist Pixel dabei, zuständig für Netze. Prüf seinen Code auf der Teamseite.',
   },
-  'pixel.m3.hello': 'Hi {name}, ich bin Pixel. Netze sind mein Ding.',
+  // Lesebudget (add-themen-einfuehrungen 1.9): „zuständig für Netze“ sagt schon Nyx.
+  'pixel.m3.hello': 'Hi {name}, ich bin Pixel.',
   'pixel.m3.where': {
     user: 'Ich fang immer so an: ipconfig zeigt dir deine Adresse und den Router, dann [[ip-dns#ping|pingst]] du den Router an.',
     admin: 'Ich würde zuerst rausfinden, welche [[ip-dns#eigene-adresse|Adresse]] du hast und ob der Router antwortet.',
@@ -330,7 +339,8 @@ export const TEXTS = {
     user: 'Heute ist Kiwi dabei, bei NEON zuständig für [[verschluesselung|Verschlüsselung]]. Prüf den Code ruhig auf der Teamseite.',
     admin: 'Heute ist Kiwi dabei, zuständig für [[verschluesselung|Verschlüsselung]]. Prüfcode: siehe Teamseite.',
   },
-  'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi und mag Geheimschriften.',
+  // Lesebudget (add-themen-einfuehrungen 1.9): „zuständig für Verschlüsselung“ sagt schon Nyx.
+  'kiwi.m4.hello': 'Hi {name}, ich bin Kiwi.',
   'pixel.m4.hello': 'Viel Glück, ich schau nur zu!',
   'kiwi.m4.notiz': {
     user: 'Die Notiz der Technik-AG ist Zeichensalat, sieht nach [[verschluesselung#caesar|Caesar]] aus. Dreh im Kryptolabor am Caesar-Rad, bis Wörter erscheinen.',
@@ -664,7 +674,7 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   where: [
     'Jedes Gerät im Netz hat eine Adresse. Welche hat der kiste-pc, und wo ist der Router?',
     'ipconfig zeigt deine Adresse und die des Routers („Gateway“). Mit ping prüfst du, ob ein Gerät antwortet, in der Karte heißt das „Anpingen“.',
-    'Tipp ipconfig, dann ping 10.0.0.1. Der Router ist die Tür zum Internet.',
+    'Tipp ipconfig, dann ping 10.0.0.1. Der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn.',
   ],
   ports: [
     'Im Handbuch unter „Ports“ steht, welche Ports ein Gerät braucht und welche nicht. Scanne die Geräte des Treffs und vergleiche.',

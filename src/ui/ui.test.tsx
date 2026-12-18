@@ -655,14 +655,15 @@ describe('Apps', () => {
 
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
-    expect(screen.getByText(/4 von 17 entdeckt/)).toBeInTheDocument();
+    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
+    expect(screen.getByText(/4 von 18 entdeckt/)).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');
   });
 
   it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
     setup(<HandbookApp />, desktopStart());
-    expect(screen.getByText(/2 von 17 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(/2 von 18 entdeckt/)).toBeInTheDocument();
     expect(document.querySelector('details')).not.toHaveAttribute('open');
   });
 });
