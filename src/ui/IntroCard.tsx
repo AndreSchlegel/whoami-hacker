@@ -4,7 +4,10 @@ import type { IntroDef } from '../content/de/intros';
 import { ui } from '../logic/text';
 import { useT } from './useT';
 import { GameText } from './lexikon';
-import { suggestTerminalIfOpened } from './bridge';
+import { requestOpenApp, showHandbookVideo, suggestTerminalIfOpened } from './bridge';
+import { HANDBOOK } from '../content/de/handbook';
+import { VIDEOS, videoDuration } from '../content/de/videos';
+import { formatTime } from './explainer/clock';
 
 /**
  * Einführungskarte „Kurz erklärt“ im NEON-Chat (topic-intros, design.md D1–D3). Hängt an einer gewöhnlichen Nachricht;
@@ -32,6 +35,12 @@ export function IntroCard({ intro, index, sender, fresh = false }: { intro: Intr
   const current = intro.steps[step];
   const chips = style === 'user' ? (current.chips ?? []) : [];
   const go = (to: number) => setStep(Math.max(0, Math.min(total - 1, to)));
+  // Brücke zum Video (D9): im letzten Schritt, wenn der Eintrag ein Video hat und freigeschaltet ist.
+  const videoId = HANDBOOK.find((h) => h.id === intro.handbook)?.video;
+  const video = step === total - 1 && videoId && intro.handbook && state.handbook.includes(intro.handbook) ? VIDEOS[videoId] : null;
+  const openVideo = () => {
+    if (intro.handbook && requestOpenApp('handbook')) showHandbookVideo(intro.handbook);
+  };
 
   return (
     <div className={`bubble them intro-card ${fresh ? 'attn' : ''}`} data-index={index} role="group" aria-labelledby={titleId}>
@@ -62,6 +71,13 @@ export function IntroCard({ intro, index, sender, fresh = false }: { intro: Intr
                   </button>
                 ))}
               </span>
+            )}
+            {video && (
+              <p className="intro-video">
+                <button type="button" className="btn small" onClick={openVideo}>
+                  {ui('intro.video', { dauer: formatTime(videoDuration(video)) })}
+                </button>
+              </p>
             )}
             <div className="intro-nav">
               <button type="button" className="btn small" aria-disabled={step === 0} onClick={() => go(step - 1)}>

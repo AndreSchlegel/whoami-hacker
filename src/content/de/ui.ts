@@ -453,6 +453,18 @@ export const UI = {
   'term.help.footer': 'Mehr zu einem Befehl: help <befehl> · Tab ergänzt Namen',
   // Einführungskarte „Kurz erklärt“ im NEON-Chat (topic-intros); Titel stehen als Nachrichten in texts.ts.
   'intro.step': 'Schritt {n} von {m}',
+  'intro.video': 'Video im Handbuch ({dauer})',
+  // Erklärvideos im Handbuch (explainer-videos, design.md D12); Inhalte stehen in videos.ts.
+  'video.watch': 'Video ansehen ({dauer})',
+  'video.label': 'Erklärvideo „{title}“',
+  'video.play': 'Abspielen',
+  'video.pause': 'Pause',
+  'video.replay': 'Wiederholen',
+  'video.status': 'Szene {n} von {m} · {t} / {total}',
+  'video.slideStatus': 'Szene {n} von {m}',
+  'video.slides.effects': 'Bildfolge, weil die Effekte aus sind.',
+  'video.slides.motion': 'Bildfolge, weil auf deinem Gerät „Bewegung reduzieren“ an ist.',
+  'video.transcript': 'Alles als Text',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
