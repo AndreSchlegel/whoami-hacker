@@ -1,7 +1,8 @@
 /**
  * Ports heißen in Oberfläche und Spieltexten „Port“, nicht „Tür“ (Selbsttest-Befund). Erklärungen in Handbuch und
  * Lexikon dürfen die Tür als markierten Vergleich nutzen („wie nummerierte Türen“) und werden hier nicht gescannt.
- * Erlaubt bleibt „Tür“ außerdem, wo der Router die Tür nach draußen ist (kein Port), und für die echte Tür des Treffs.
+ * Erlaubt bleibt „Tür“ außerdem für die echte Tür des Treffs. Der Router ist das Postamt, nicht die Tür (Bilderliste,
+ * `metaphern.ts`).
  */
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -9,12 +10,14 @@ import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from './de/handbook';
 import { portsDienste } from './de/encyclopedia/ports-dienste';
 
-/** Erklärungen: dort ist die Tür als Vergleich erlaubt. */
+/** Erklärungen in Handbuch und Lexikon: dort ist die Tür als Vergleich erlaubt. */
 const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/');
+
+/** Keine Spieltexte: die Bilderliste nennt „Tür“ als fremdes Bild, das für den Router verboten ist. */
+const NOT_GAME_TEXT = (f: string) => f === 'src/content/de/metaphern.ts';
 
 /** Zulässige Stellen mit „Tür“ in Spieltexten, jeweils als eindeutiger Textausschnitt. */
 const ALLOWED = [
-  'Der Router ist die Tür zum Internet.', // texts.ts, Tipp zu ipconfig/ping
   'Komm vorbei, die Tür ist offen.', // ui.ts, Webseite der Kiste: echte Tür im Jugendtreff
 ];
 
@@ -27,7 +30,7 @@ function files(dir: string): string[] {
 }
 
 const read = (f: string): string => readFileSync(f, 'utf8');
-const GAME_FILES = ['src/content', 'src/ui', 'src/engine', 'src/logic'].flatMap(files).filter((f) => !EXPLANATIONS(f));
+const GAME_FILES = ['src/content', 'src/ui', 'src/engine', 'src/logic'].flatMap(files).filter((f) => !EXPLANATIONS(f) && !NOT_GAME_TEXT(f));
 
 describe('Ports heißen Port, nicht Tür', () => {
   it('kein „Tür“ in Oberfläche und Spieltexten außerhalb der Ausnahmeliste', () => {

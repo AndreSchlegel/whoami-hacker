@@ -67,7 +67,9 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     console.info(`Lesebudget Mission 3 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}`);
     expect(total).toBeLessThanOrEqual(900);
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
-    expect(total).toBe(900);
+    // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Netzwerk“ (+3), Pixels Gruß ohne „Netze sind mein
+    // Ding“ (−4, das sagt schon Nyx), daher 899.
+    expect(total).toBe(899);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

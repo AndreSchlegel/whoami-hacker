@@ -448,10 +448,14 @@ export const UI = {
 
   // ── Terminal ──
   'term.chips': 'Befehlsvorschläge',
-  'term.welcome': 'NEON-Terminal v0.1 – tipp „help“ für eine Liste der Befehle.',
+  // add-themen-einfuehrungen D8: Begrüßung und Fußzeile nennen das Nachschlagen, nie eine Option.
+  'term.welcome': 'NEON-Terminal v0.1 – help zeigt deine Befehle, help <befehl> erklärt einen.',
+  'term.help.footer': 'Mehr zu einem Befehl: help <befehl> · Tab ergänzt Namen',
+  // Einführungskarte „Kurz erklärt“ im NEON-Chat (topic-intros); Titel stehen als Nachrichten in texts.ts.
+  'intro.step': 'Schritt {n} von {m}',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
-  'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. Tipp „help“ für eine Liste.',
+  'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',
   'term.help.help': 'zeigt alle Befehle, die du schon kannst',

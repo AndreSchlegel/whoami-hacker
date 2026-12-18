@@ -36,6 +36,8 @@ Stand auf `main` (Spielstand v11, 29 Specs, keine offenen Changes):
 
 **Gewählt:** Nyx' Nachricht bleibt kurz. Darunter steht eine **Einführungskarte „Kurz erklärt: <Thema>“** mit 3–4 Schritten. Jeder Schritt hat höchstens zwei Sätze (admin ≤ 25 Wörter, user ≤ 18), optional anklickbare Befehle (nur Stil user) und eine kleine statische Abbildung aus demselben SVG-Baukasten wie die Videos (ab Schritt 2, vorher reiner Text). Geblättert wird mit „Zurück“/„Weiter“, Anzeige „Schritt 2 von 4“.
 
+Darstellung: Rahmen in Panel-Farbe, kein eigener Schein und kein eigener Hinweis-Rahmen. Neu angekommen trägt die Karte nur den Gelesen-Puls (`.attn`) wie jede Nachricht, damit „Zahl am Symbol = leuchtende Blasen“ gilt. Die Karte ist eine Gruppe (`role="group"`) mit dem Titel als Namen, damit mehrere Paare „Zurück“/„Weiter“ im Verlauf unterscheidbar bleiben. Gelesen gilt sie wie jede Blase ab halber Sichtbarkeit; ist sie höher als der halbe Chat-Bereich, reicht es, wenn sie diesen zur Hälfte füllt (`isSeen` in `useVisibleUpTo.ts`).
+
 Alternativen:
 - *A: Mehr Nyx-Nachrichten.* Wirkt wie ein Gespräch, ist aber auf dem Pflichtweg und sprengt die Lesebudgets M2–M4 sofort. Außerdem genau die Textwand, die vermieden werden soll.
 - *B: Modales Overlay beim ersten Öffnen der App.* Unterbricht, nimmt den Fokus, und es gibt schon viele Overlays. Für Kinder, die einfach losklicken, wirkt es wie ein Hindernis.

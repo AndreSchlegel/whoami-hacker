@@ -7,6 +7,7 @@ import { HANDBOOK } from '../content/de/handbook';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { TEXTS, HINTS } from '../content/de/texts';
+import { introByText } from '../content/de/intros';
 import { UI } from '../content/de/ui';
 import { BOOKMARKS, EXAMPLE_TEXTS, HIDDEN_WORD, PAGE_URLS, PROFILES, TEAM, WORLD_PARAMS } from '../content/de/world';
 import { fillParams, resolveText } from './text';
@@ -132,6 +133,8 @@ export function reachableTexts(state: GameState): string[] {
   }
   for (const m of state.messages) {
     texts.push(...allStyles(TEXTS[m.textId], name), JSON.stringify(PROFILES[m.conv]));
+    // Einführungskarte (topic-intros): alle Schritte gehören zur Nachricht.
+    for (const step of introByText(m.textId)?.steps ?? []) texts.push(...allStyles(step.text, name));
     for (const c of m.choices ?? []) texts.push(...allStyles(TEXTS[`choice.${c}`], name));
   }
   for (const id of state.clues) texts.push(JSON.stringify(CLUES[id] ?? ''));

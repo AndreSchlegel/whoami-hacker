@@ -18,8 +18,9 @@ describe('3.4 Befehlstabelle ohne Verhaltensänderung', () => {
     const r = runCommand('whoami', initialTerminal(), c);
     expect(r.event).toBe('terminal:whoami');
     expect(r.terminal.lines.map(renderTermLine).slice(1)).toEqual(['Nova@neon:~$ whoami', 'Nova', 'Willkommen bei NEON.']);
-    // Echo, drei Befehle und `lexikon` (add-lexikon-verweise D7: verfügbar mit `help`).
-    expect(runCommand('help', initialTerminal(), c).terminal.lines).toHaveLength(6);
+    // Begrüßung, Echo, drei Befehle, `lexikon` (add-lexikon-verweise D7: verfügbar mit `help`) und die Fußzeile
+    // (add-themen-einfuehrungen D8, bewusst eine Zeile mehr).
+    expect(runCommand('help', initialTerminal(), c).terminal.lines).toHaveLength(7);
   });
 });
 
@@ -296,5 +297,42 @@ describe('add-lexikon-verweise 6.1/6.2: lexikon und man', () => {
     expect(sanitizeTermLine({ kind: 'out', key: 'lexikon.search', params: { query: 'x'.repeat(41) } })).toBeNull();
     expect(sanitizeTermLine({ kind: 'out', key: 'help.lexikon', params: { cmd: 'rm' } })).toBeNull();
     expect(sanitizeTermLine({ kind: 'out', key: 'help.row', params: { cmd: 'lexikon' } })).not.toBeNull();
+  });
+});
+
+describe('add-themen-einfuehrungen 1.8: Begrüßung und Fußzeile von help (D8)', () => {
+  const OPTION = /(^|\s)-[a-z]/i;
+  const M1 = { commands: ['help', 'whoami', 'clear'], flags: [], name: 'Nova' };
+
+  it('die Begrüßung nennt help und help <befehl>, aber keine Option', () => {
+    const welcome = renderTermLine(initialTerminal().lines[0]);
+    expect(welcome).toMatch(/help zeigt deine Befehle, help <befehl> erklärt einen/);
+    expect(welcome).not.toMatch(OPTION);
+  });
+
+  it('nach help folgt genau eine Fußzeile mit help <befehl> und Tab, ohne Option', () => {
+    const lines = runCommand('help', initialTerminal(), M1).terminal.lines;
+    expect(lines.filter((l) => l.key === 'help.footer')).toHaveLength(1);
+    expect(lines.at(-1)?.key).toBe('help.footer');
+    const footer = renderTermLine(lines.at(-1)!);
+    expect(footer).toBe('Mehr zu einem Befehl: help <befehl> · Tab ergänzt Namen');
+    expect(footer).not.toMatch(OPTION);
+  });
+
+  it('nach help ls und help whoami keine Fußzeile; help ls erklärt ls wie bisher', () => {
+    for (const raw of ['help ls', 'help whoami', 'help nichts']) expect(run(raw).terminal.lines.some((l) => l.key === 'help.footer'), raw).toBe(false);
+    expect(out('help ls').join(' ')).toMatch(/ls -a/);
+  });
+
+  it('auch bei einer langen Liste (gekürzt) bleibt die Fußzeile genau einmal am Ende', () => {
+    const many = ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep', 'ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute', 'caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele'];
+    const lines = run('help', ctx({ commands: many })).terminal.lines.slice(1);
+    expect(lines.filter((l) => l.key === 'help.footer')).toHaveLength(1);
+    expect(lines.at(-1)?.key).toBe('help.footer');
+    expect(lines.filter((l) => l.key === 'help.row').length).toBeLessThanOrEqual(20);
+  });
+
+  it('eine gespeicherte Fußzeile übersteht das Laden, fremde Parameter entfallen', () => {
+    expect(sanitizeTermLine({ kind: 'out', key: 'help.footer', params: { cmd: 'ls' } })).toEqual({ kind: 'out', key: 'help.footer' });
   });
 });

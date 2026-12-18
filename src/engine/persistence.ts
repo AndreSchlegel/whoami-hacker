@@ -469,6 +469,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
   const name = raw.name === null ? null : str(raw.name, 'name', 16);
   const overlay = raw.overlay === null ? null : known([raw.overlay], 'overlay', (o) => overlays.has(o))[0];
   const tip = raw.tip === null ? null : textKey(raw.tip, 'tip');
+  const unlockedCommands = known(raw.commands, 'commands', (c) => commands.has(c));
+  const handbook = known(raw.handbook, 'handbook', (id) => HANDBOOK.some((h) => h.id === id));
+  // Handbuch „Terminal“ (add-themen-einfuehrungen, design.md D7): Stände von vor dem Eintrag bekommen ihn, sobald
+  // `whoami` freigeschaltet ist. Abgeleitet beim Laden, ohne Versionswechsel und ohne „Neu“.
+  if (unlockedCommands.includes('whoami') && !handbook.includes('terminal')) handbook.push('terminal');
 
   const state: GameState = {
     version: SAVE_VERSION,
@@ -489,8 +494,8 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     // Unbekannte App-IDs (z. B. die frühere App „Bericht“) entfallen still (save-system, design.md D17).
     apps: appList(raw.apps, 'apps'),
     newApps: appList(raw.newApps, 'newApps'),
-    commands: known(raw.commands, 'commands', (c) => commands.has(c)),
-    handbook: known(raw.handbook, 'handbook', (id) => HANDBOOK.some((h) => h.id === id)),
+    commands: unlockedCommands,
+    handbook,
     newHandbook: known(raw.newHandbook, 'newHandbook', (id) => HANDBOOK.some((h) => h.id === id)),
     mails: known(raw.mails, 'mails', (id) => has(MAILS, id)),
     pages: oneOfList(raw.pages, PAGES, 'pages'),

@@ -73,7 +73,9 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     expect(total).toBeLessThanOrEqual(900);
     // Fester Wert (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht. „help ls“ zählt die Zeile
     // „Mehr im Lexikon: lexikon ls“ mit; term.example.ls ist dafür kürzer (Review S3: „Punkt-Dateien“), daher 899.
-    expect(total).toBe(899);
+    // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Dateien und Ordner“ (+5), Raptors Gruß ohne den
+    // doppelten Prüfcode-Satz (−6), daher 898.
+    expect(total).toBe(898);
   });
 
   it('auch die Stile user und root bleiben unter dem Budget von admin', () => {

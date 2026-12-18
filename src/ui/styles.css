@@ -794,3 +794,24 @@ a.btn { display: inline-block; text-decoration: none; }
 .pw-setup h3 { margin: 0; }
 .login-needed { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
 .term-login { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+/* Einführungskarte „Kurz erklärt“ (topic-intros, design.md D1): ruhige Erklärung, klar von der Handlung getrennt.
+   Rahmen in Panel-Farbe, kein eigener Schein und keine eigene Bewegung, nur der Gelesen-Puls von .attn wie bei jeder
+   neuen Nachricht (Zahl am Symbol = leuchtende Blasen). Breite in rem, damit sie bei
+   „Sehr groß“ im Chatfenster (1024 × 768) umbricht statt zu überlaufen. */
+.bubble.intro-card { width: min(100%, 30rem); max-width: 100%; border: 1px solid var(--c-border); border-radius: 0.6rem; white-space: normal; display: flex; flex-direction: column; gap: 0.35rem; }
+.intro-toggle { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; width: 100%; min-height: 2rem; font-weight: 700; color: var(--c-text); overflow-wrap: anywhere; }
+.intro-toggle:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
+.intro-chevron { color: var(--c-muted); font-size: 0.8em; }
+.intro-step p { margin: 0; overflow-wrap: anywhere; }
+.intro-count { font-size: 0.85em; margin-bottom: 0.2rem !important; }
+.intro-card .chips { flex-wrap: wrap; margin-top: 0; }
+.intro-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+.intro-nav .btn[aria-disabled='true'], .intro-nav .btn[aria-disabled='true']:hover, .intro-nav .btn[aria-disabled='true']:active { background: var(--c-panel); color: var(--c-muted); border-color: var(--c-border); border-style: dashed; cursor: default; transform: none; }
+@media (forced-colors: active) {
+  .bubble.intro-card { border-color: CanvasText; }
+  .intro-toggle { border: 1px solid ButtonBorder; border-radius: 0.3rem; padding: 0.1rem 0.3rem; }
+  .intro-toggle:focus-visible { outline-color: Highlight; }
+  .intro-chevron { color: CanvasText; }
+  .intro-nav .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
+}

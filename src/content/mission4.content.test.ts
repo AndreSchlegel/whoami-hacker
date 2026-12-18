@@ -98,6 +98,8 @@ describe('4.1 Lesebudget Mission 4 (Stil admin, Pflichtweg)', () => {
     console.info(`Lesebudget Mission 4 (admin): ${total} Wörter – ${parts.map((p) => `${p.part} ${p.words}`).join(', ')}`);
     expect(total).toBeLessThanOrEqual(900);
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
+    // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Verschlüsselung“ (+3), Kiwis Gruß ohne „und mag
+    // Geheimschriften“ (−3, das sagt schon Nyx), daher weiter 899.
     expect(total).toBe(899);
   });
 

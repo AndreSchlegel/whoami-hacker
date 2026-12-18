@@ -22,7 +22,8 @@ const M2_TEMPLATE: StartProfile = {
   scene: 'desktop',
   apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
   commands: ['help', 'whoami', 'clear'],
-  handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager'],
+  // add-themen-einfuehrungen D7: Handbuch „Terminal“ im Startprofil (bewusst ergänzt).
+  handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'terminal'],
   pages: [],
   flags: ['start.direct', 'start.direct:m2', 'pwmanager.setup'],
 };

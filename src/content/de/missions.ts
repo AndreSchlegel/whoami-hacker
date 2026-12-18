@@ -60,7 +60,7 @@ export const MISSIONS: MissionDef[] = [
       // Passwort-Manager aus Mission 1 (Entscheidung A2): eingerichtet, ohne Zugänge, ohne „Neu“.
       apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
       commands: ['help', 'whoami', 'clear'],
-      handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager'],
+      handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'terminal'],
       pages: [],
       flags: ['start.direct', 'start.direct:m2', 'pwmanager.setup'],
     },
@@ -79,7 +79,7 @@ export const MISSIONS: MissionDef[] = [
       // Passwort-Manager und `verbinde`/`trennen` aus Mission 1 und 2, ohne Zugänge und ohne Gerätestand (remote-login).
       apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
       commands: ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'],
-      handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'dateien-pfade', 'versteckte-dateien', 'prozesse', 'gratis-cheats'],
+      handbook: ['kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'terminal', 'dateien-pfade', 'versteckte-dateien', 'prozesse', 'gratis-cheats'],
       pages: [],
       flags: ['start.direct', 'start.direct:m3', 'pwmanager.setup'],
     },
@@ -99,8 +99,8 @@ export const MISSIONS: MissionDef[] = [
       apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
       commands: ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'],
       handbook: [
-        'kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'dateien-pfade', 'versteckte-dateien', 'prozesse', 'gratis-cheats',
-        'ip-router', 'ports', 'scannen',
+        'kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'terminal', 'dateien-pfade', 'versteckte-dateien', 'prozesse',
+        'gratis-cheats', 'ip-router', 'ports', 'scannen',
       ],
       pages: [],
       flags: ['start.direct', 'start.direct:m4', 'pwmanager.setup'],
