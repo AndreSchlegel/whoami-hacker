@@ -1,4 +1,5 @@
 import { KODEX_NUMBERED } from './kodex';
+import type { VideoId } from './videos';
 
 export interface HandbookEntry {
   id: string;
@@ -13,6 +14,8 @@ export interface HandbookEntry {
   realLife?: string[];
   /** Passender Lexikon-Artikel oder Begriff (`artikel` oder `artikel#begriff`), zeigt „Mehr dazu im Lexikon“. */
   encyclopedia?: string;
+  /** Erklärvideo zum Eintrag (explainer-videos), zeigt „Video ansehen (Dauer)“ unter der Kurzerklärung. */
+  video?: VideoId;
 }
 
 export const HANDBOOK: HandbookEntry[] = [
@@ -97,6 +100,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'terminal',
     encyclopedia: 'terminal',
+    video: 'terminal',
     title: 'Terminal',
     core: 'Im Terminal sagst du dem Computer mit kurzen Befehlen, was er tun soll.',
     // Optionen nur als Form, ohne Beispiel (D5): Die Option für versteckte Dateien bleibt das Aha in Mission 2.

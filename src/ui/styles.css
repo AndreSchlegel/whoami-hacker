@@ -815,3 +815,47 @@ a.btn { display: inline-block; text-decoration: none; }
   .intro-chevron { color: CanvasText; }
   .intro-nav .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
+.intro-video { margin: 0; }
+
+/* ── Erklärvideos im Handbuch (explainer-videos, add-themen-einfuehrungen D10–D12) ──
+   Bühne als SVG mit viewBox und festem Seitenverhältnis: wächst mit der Spalte, passt bei 1024 × 768 und „Sehr groß“.
+   Untertitel stehen darunter, nie darüber. Bewegung nur über opacity (Tafelzeilen) und den Cursor (1 s, zwei Wechsel);
+   „Effekte aus“ und „Bewegung reduzieren“ schalten über die globalen Regeln alles ab, der Player zeigt dann eine Bildfolge.
+   Kein Leuchten im Video. */
+.handbook-video { margin: 0.4rem 0 0.6rem; }
+.handbook-video > p { margin: 0 0 0.4rem; }
+.video-player { display: flex; flex-direction: column; gap: 0.4rem; max-width: 36rem; }
+.video-main { display: flex; flex-direction: column; gap: 0.4rem; }
+.video-stage { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); }
+.video-term-bg { fill: var(--c-bg); }
+.video-term text { font-family: var(--mono); white-space: pre; }
+.video-term-input { fill: var(--c-lime); }
+.video-term-output { fill: var(--c-text); }
+.video-cursor { fill: var(--c-lime); animation: video-blink 1s steps(1, end) infinite; }
+@keyframes video-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.video-key rect { fill: none; stroke: var(--c-cyan); stroke-width: 1; }
+.video-key text { fill: var(--c-cyan); font-family: var(--mono); }
+.video-board-bg { fill: var(--c-panel2); }
+.video-board-title { fill: var(--c-cyan); font-weight: 700; }
+.video-board-line { fill: var(--c-text); transition: opacity 0.6s ease-out; }
+.video-icon-cone { fill: var(--c-warn); }
+.video-icon-scoop { fill: var(--c-magenta); }
+.video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
+.video-mode { margin: 0; font-size: 0.9em; }
+.video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.video-play { min-width: 7.5em; }
+/* Feste Stelle: „Wiederholen“ steht immer am rechten Rand, auch wenn „Abspielen“ in der Bildfolge fehlt. */
+.video-replay { margin-left: auto; }
+.video-controls .btn[aria-disabled='true'], .video-controls .btn[aria-disabled='true']:hover, .video-controls .btn[aria-disabled='true']:active { background: var(--c-panel); color: var(--c-muted); border-color: var(--c-border); border-style: dashed; cursor: default; transform: none; }
+.video-status { margin: 0; font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.video-transcript summary { cursor: pointer; color: var(--c-cyan); }
+.video-transcript ol { margin: 0.4rem 0 0; padding-left: 1.4rem; }
+@media (forced-colors: active) {
+  .video-stage { border-color: CanvasText; background: Canvas; }
+  .video-term-bg, .video-board-bg { fill: Canvas; stroke: CanvasText; }
+  .video-term-input, .video-term-output, .video-board-line, .video-key text { fill: CanvasText; }
+  .video-board-title, .video-cursor { fill: Highlight; }
+  .video-key rect { stroke: CanvasText; }
+  .video-icon-cone, .video-icon-scoop { fill: none; stroke: CanvasText; }
+  .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
+}

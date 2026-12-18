@@ -1,9 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { HANDBOOK } from '../../content/de/handbook';
+import { VIDEOS, videoDuration, type VideoDef } from '../../content/de/videos';
 import { ui } from '../../logic/text';
-import { onHandbookEntry } from '../bridge';
+import { onHandbookEntry, onHandbookVideo } from '../bridge';
 import { GameText, useLexikon } from '../lexikon';
+import { Player } from '../explainer/Player';
+import { formatTime } from '../explainer/clock';
+
+/**
+ * „Video ansehen (Dauer)“ klappt den Player im Eintrag auf (handbook „Erklärvideo im Eintrag“), ohne ihn zu starten.
+ * Über die Brücke aus der Einführungskarte (`requested`) ist er schon offen, der Fokus steht auf „Abspielen“.
+ */
+function EntryVideo({ video, requested }: { video: VideoDef; requested: boolean }) {
+  const [open, setOpen] = useState(requested);
+  const id = useId();
+  return (
+    <div className="handbook-video">
+      <p>
+        <button type="button" className="btn small" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+          {ui('video.watch', { dauer: formatTime(videoDuration(video)) })}
+        </button>
+      </p>
+      <div id={id} hidden={!open}>
+        {open && <Player video={video} focusPlay={requested} />}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Handbuch-App: freigeschaltete Handbuch-Einträge. Das Lexikon hat ein eigenes Fenster (add-lexikon-verweise D3);
@@ -16,9 +40,12 @@ export function HandbookApp() {
   const [openId, setOpenId] = useState<string | null>(unlocked[0]?.id ?? null);
   const entry = unlocked.find((e) => e.id === openId) ?? null;
   const root = state.settings.style === 'root';
+  // Brücke aus der Einführungskarte: Eintrag mit aufgeklapptem Video; jede Anfrage zählt hoch und öffnet neu.
+  const [videoReq, setVideoReq] = useState<{ id: string; n: number } | null>(null);
 
   const openEntry = (id: string) => {
     setOpenId(id);
+    setVideoReq(null);
     act({ type: 'readHandbook', id });
   };
   const openRef = useRef(openEntry);
@@ -35,6 +62,17 @@ export function HandbookApp() {
       }),
     [],
   );
+  useEffect(
+    () =>
+      onHandbookVideo((id) => {
+        if (!handbookRef.current.includes(id)) return false;
+        openRef.current(id);
+        setVideoReq((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+        return true;
+      }),
+    [],
+  );
+  const requested = !!entry && videoReq?.id === entry.id;
 
   return (
     <div className="handbook-app">
@@ -62,6 +100,9 @@ export function HandbookApp() {
             <p>
               <GameText text={entry.short} />
             </p>
+            {entry.video && (
+              <EntryVideo key={requested ? `req-${videoReq?.n}` : 'plain'} video={VIDEOS[entry.video]} requested={requested} />
+            )}
             <details open={root}>
               <summary>{ui('handbook.more')}</summary>
               <p className="pre">

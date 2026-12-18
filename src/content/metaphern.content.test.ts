@@ -2,7 +2,7 @@
  * Ein Bild je Begriff (design.md D15): Kein Text in Lexikon, Handbuch, Hinweisen, Eltern-Seite und Einführungskarten
  * stellt einen Begriff neben eines seiner ausgeschlossenen Bilder. Die Prüfung ist eine einfache Satzsuche über je zwei
  * aufeinanderfolgende Sätze („Einen Hash kann man nicht zurückrechnen. Er ist wie …“). Ausnahmen stehen mit Begründung
- * in `METAPHER_AUSNAHMEN`. Videos kommen mit Schritt 2 dazu (Task 2.1).
+ * in `METAPHER_AUSNAHMEN`. Die Erklärvideos (Untertitel und Bildtexte) gehören seit Schritt 2 dazu (Task 2.1).
  */
 import { describe, expect, it } from 'vitest';
 import type { Style, TextDef } from '../engine/types';
@@ -14,6 +14,7 @@ import { HANDBOOK } from './de/handbook';
 import { HINTS } from './de/texts';
 import { ADULTS } from './de/adults';
 import { INTROS } from './de/intros';
+import { VIDEOS } from './de/videos';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const IDS = Object.keys(METAPHERN) as MetaphorId[];
@@ -37,6 +38,14 @@ function sources(): Array<{ where: string; text: string }> {
   for (const [id, levels] of Object.entries(HINTS)) levels.forEach((d, i) => styles(d).forEach((t) => out.push({ where: `Hinweis ${id} Stufe ${i + 1}`, text: t })));
   strings(ADULTS).forEach((t, i) => out.push({ where: `Eltern-Seite [${i}]`, text: t }));
   for (const intro of Object.values(INTROS)) intro.steps.forEach((s, i) => styles(s.text).forEach((t) => out.push({ where: `Karte ${intro.id} Schritt ${i + 1}`, text: t })));
+  for (const v of Object.values(VIDEOS)) {
+    for (const sc of v.scenes) {
+      styles(sc.caption).forEach((t) => out.push({ where: `Video ${v.id} Szene ${sc.id}`, text: t }));
+      const p = sc.picture;
+      const bild = p.kind === 'board' ? p.lines : p.lines.flatMap((l) => [l.input ?? '', ...(l.output ?? [])]);
+      out.push({ where: `Video ${v.id} Szene ${sc.id} (Bild)`, text: bild.filter(Boolean).join('\n') });
+    }
+  }
   return out;
 }
 
@@ -87,6 +96,7 @@ describe('Bilderliste (D15)', () => {
 
   it('kein Text stellt einen Begriff neben ein ausgeschlossenes Bild', () => {
     const found: string[] = [];
+    expect(sources().some((s) => s.where.startsWith('Video terminal'))).toBe(true);
     for (const { where, text } of sources()) {
       const s = sentencesOf(text);
       s.forEach((_, i) => {

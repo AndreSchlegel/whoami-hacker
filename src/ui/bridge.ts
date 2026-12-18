@@ -96,3 +96,11 @@ const handbookEntry = channel<string>();
 /** Handbuch-Eintrag zeigen (Verweis aus dem Lexikon-Fenster, add-lexikon-verweise D3); die Handbuch-App hört zu. */
 export const showHandbookEntry = handbookEntry.send;
 export const onHandbookEntry = handbookEntry.listen;
+
+const handbookVideo = channel<string>();
+/**
+ * Handbuch-Eintrag mit aufgeklapptem Video zeigen (Brücke aus der Einführungskarte, design.md D9): Fokus auf
+ * „Abspielen“, gestartet wird nichts. Meldet `false`, wenn der Eintrag gesperrt ist.
+ */
+export const showHandbookVideo = handbookVideo.send;
+export const onHandbookVideo = handbookVideo.listen;
