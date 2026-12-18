@@ -42,7 +42,7 @@ Im Stil user SHALL die Karte aufgeklappt bei Schritt 1 erscheinen und genannte B
 - **THEN** ist die Karte wieder zugeklappt
 
 ### Requirement: Werkzeuge zum Nachschlagen im Terminal
-Die Terminal-Karte SHALL erklären, dass man einen Befehl tippt und mit Enter abschickt, dass `help` alle Befehle zeigt und `help <befehl>` einen Befehl genauer erklärt, dass `man` bzw. `lexikon` mit einem Begriff das Lexikon öffnet, dass Tab angefangene Namen ergänzt und Pfeil hoch den letzten Befehl zurückholt, und dass Tippfehler nichts kaputt machen. Sie MUST dafür nur Befehle verwenden, die in Mission 1 freigeschaltet sind.
+Die Terminal-Karte SHALL erklären, dass man einen Befehl tippt und mit Enter abschickt, dass `help` alle Befehle zeigt und `help <befehl>` einen Befehl genauer erklärt, dass `man` bzw. `lexikon` mit einem Begriff das Lexikon öffnet, dass Tab angefangene Namen ergänzt und Pfeil hoch den letzten Befehl zurückholt, und dass ein unbekannter Befehl nichts kaputt macht, weil der Computer nur sagt, dass er ihn nicht kennt. Sie MUST dafür nur Befehle verwenden, die in Mission 1 freigeschaltet sind.
 
 #### Scenario: help mit Befehlsnamen
 - **WHEN** die Spieler:in die Terminal-Karte durchblättert
@@ -53,7 +53,7 @@ Die Terminal-Karte SHALL erklären, dass man einen Befehl tippt und mit Enter ab
 - **THEN** kommen darin nur `help`, `whoami`, `clear`, `man` und `lexikon` als Befehle vor
 
 ### Requirement: Optionen einführen, ohne das Rätsel zu verraten
-Die Karte zu Dateien und Ordnern SHALL erklären, dass viele Befehle Optionen mit einem Minus dahinter haben und dass `help <befehl>` verrät, welche. Keine Einführungskarte MUST die Option `-a`, das Wort „versteckt“, einen Dateinamen mit Punkt am Anfang oder `.skingen` nennen. Das Entdecken von `ls -a` SHALL dem Versteck-Rätsel und seinen Hinweisstufen vorbehalten bleiben.
+Die Karte zu Dateien und Ordnern SHALL erklären, dass Optionen nach dem Befehl mit Leerzeichen, Minus und Buchstabe geschrieben werden und dass `help <befehl>` verrät, welche es gibt. Keine Einführungskarte MUST die Option `-a`, Wörter mit „versteck“, „unsichtbar“, „nicht angezeigt“, einen Dateinamen mit Punkt am Anfang oder `.skingen` nennen. Das Entdecken von `ls -a` SHALL dem Versteck-Rätsel und seinen Hinweisstufen vorbehalten bleiben.
 
 #### Scenario: Optionen erklärt
 - **WHEN** die Spieler:in in Mission 2 die Karte „Kurz erklärt: Dateien und Ordner“ durchblättert
@@ -61,21 +61,21 @@ Die Karte zu Dateien und Ordnern SHALL erklären, dass viele Befehle Optionen mi
 
 #### Scenario: Kein Spoiler
 - **WHEN** der Inhaltstest alle Karten in allen drei Stilen durchsucht
-- **THEN** findet er weder `-a` noch „versteckt“ noch einen Namen, der mit einem Punkt beginnt
+- **THEN** findet er weder `-a` noch „versteck“, „unsichtbar“ oder „nicht angezeigt“ noch einen Namen, der mit einem Punkt beginnt
 
 ### Requirement: Netzwerk-Karte ohne Lösungen
-Die Netzwerk-Karte SHALL Adresse, Router, Datenpakete, `ipconfig` und `ping` erklären und daran erinnern, dass nur Geräte im Auftrag angesehen werden. Sie MUST NOT Adressen, Ports oder Einstellungen aus den Rätseln von Mission 3 nennen und MUST NOT sagen, welches Gerät man anpingen soll. Beispieladressen MUST aus reservierten Bereichen stammen.
+Die Netzwerk-Karte SHALL IP-Adresse, Router, Datenpakete, `ipconfig` und `ping` erklären und sagen, dass nur Geräte im Auftrag angesehen werden und dass es verboten ist, fremde Geräte ohne Erlaubnis zu untersuchen. Sie MUST NOT Adressen, Ports oder Einstellungen aus den Rätseln von Mission 3 nennen und MUST NOT sagen, welches Gerät man anpingen soll. Beispieladressen MUST aus 198.51.100.0/24 oder 203.0.113.0/24 stammen.
 
 #### Scenario: Netzwerk-Karte
 - **WHEN** der Inhaltstest die Netzwerk-Karte mit den Weltdaten von Mission 3 vergleicht
 - **THEN** kommt keine Adresse des Übungsnetzes und kein `router dns` darin vor
 
 ### Requirement: Verschlüsselungs-Karte ohne Lösungen
-Die Verschlüsselungs-Karte SHALL Schlüssel und Caesar-Verschiebung erklären und auf Kryptolabor und `caesar` verweisen. Sie MUST NOT die Verschiebungen, Texte oder Schlüssel aus Mission 4 nennen.
+Die Verschlüsselungs-Karte SHALL Schlüssel und Caesar-Verschiebung erklären und auf Kryptolabor und `caesar` verweisen. Sie MUST NOT eine Verschiebung nennen, die modulo 26 einer Verschiebung aus Mission 4 oder ihrer Umkehrung entspricht, und MUST NOT Texte, Schlüssel oder das Wort „Tresor“ aus Mission 4 nennen.
 
 #### Scenario: Verschlüsselungs-Karte
 - **WHEN** der Inhaltstest die Verschlüsselungs-Karte mit den Konstanten der Übergabe vergleicht
-- **THEN** stimmt keine genannte Verschiebung mit der Notiz oder dem Gruß überein, und der Schlüssel der Übergabe kommt nicht vor
+- **THEN** kommt keine der Verschiebungen 7, 11, 15 oder 19 vor, und weder der Schlüssel der Übergabe noch „Tresor“
 
 ### Requirement: Lesebudget mit Karten
 Der Titel einer Karte SHALL höchstens fünf Wörter haben und MUST im Lesebudget der Mission mitzählen. Die Schritte einer Karte MUST NOT im Lesebudget der Mission zählen, weil sie im Stil admin zugeklappt und freiwillig sind. Die Lesebudgets von Mission 1 bis 4 MUST im Stil admin weiterhin höchstens 900 Wörter betragen.
@@ -103,4 +103,11 @@ Vergleiche in Einführungskarten SHALL die Bilder der gemeinsamen Bilderliste ve
 
 #### Scenario: Netzwerk-Karte
 - **WHEN** die Netzwerk-Karte Adresse und Router mit etwas Bekanntem vergleicht
-- **THEN** ist die Adresse eine Hausnummer und der Router ein Postamt
+- **THEN** steht das Fachwort IP-Adresse neben dem Bild Hausnummer und das Fachwort Router neben dem Bild Postamt
+
+### Requirement: Verschlüsselung ohne Geheimgruppe
+Karten zu Verschlüsselung SHALL Verschlüsselung als Schutz vor Fremden darstellen, die unterwegs mitlesen, mit dem Bild einer Postkarte in Geheimschrift, deren Adresse lesbar und deren Text nur für die Empfänger:in lesbar ist. Den Schlüssel MUST nur Absender:in und Empfänger:in kennen. Karten MUST NOT Verschlüsselung als Geheimnis einer Gruppe darstellen, etwa „unter Freund:innen“, „nur die Eingeweihten“ oder ein Geheimbund.
+
+#### Scenario: Wortwahl geprüft
+- **WHEN** der Inhaltstest die Verschlüsselungs-Karte in allen Stilen durchsucht
+- **THEN** findet er die Postkarte in Geheimschrift und keinen der Ausdrücke „Freund:innen“, „Eingeweihte“ oder „Geheimbund“

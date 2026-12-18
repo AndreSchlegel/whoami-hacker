@@ -97,26 +97,40 @@ Videos SHALL ein freiwilliges Angebot im Handbuch sein. Es MUST NOT gespeichert 
 - **WHEN** die Spieler:in Mission 1 bis 4 spielt, ohne ein Video zu öffnen
 - **THEN** sind alle Missionen lösbar, und kein Text fordert dazu auf, ein Video anzusehen
 
-### Requirement: Fünf Videos mit eigenen Beispielen
-Es SHALL Videos zu „Terminal: Mit dem Computer in Befehlen sprechen“ (Eintrag „Terminal“), „Wie Dateien und Ordner aufgebaut sind“ (Eintrag „Dateien & Pfade“), „Wie das Internet Nachrichten zustellt“ (Eintrag zu IP-Adressen und Router), „DNS und Ports“ (Eintrag „DNS“) und „Geheimschrift und Schlüssel“ (Eintrag „Caesar“) geben, jedes mit eigenen Beispieldaten. Das Video „Terminal“ MUST nur Befehle aus Mission 1 zeigen.
+### Requirement: Sechs Videos mit eigenen Beispielen
+Es SHALL sechs Videos geben, jedes an seinem Handbuch-Eintrag und mit eigenen Beispieldaten: „Terminal: Mit dem Computer in Befehlen sprechen“ (Terminal), „Wie Dateien und Ordner aufgebaut sind“ (Dateien & Pfade), „Wie das Internet Nachrichten zustellt“ (IP-Adressen und Router), „DNS: Das Telefonbuch des Internets“ (DNS), „Ports: Die Türen eines Geräts“ (Ports) und „Geheimschrift und Schlüssel“ (Caesar). Das Video „Terminal“ MUST nur Befehle aus Mission 1 zeigen.
 
 #### Scenario: Video Terminal
 - **WHEN** das Video „Terminal“ abläuft
-- **THEN** tippt es `whoami` und `help whoami`, ergänzt einen Befehl mit Tab, holt mit Pfeil hoch einen Befehl zurück und zeigt die freundliche Meldung bei einem Tippfehler
+- **THEN** tippt es `whoami` und `help whoami`, ergänzt einen Befehl mit Tab, holt mit Pfeil hoch einen Befehl zurück und zeigt bei einem unbekannten Befehl die freundliche Meldung „Meintest du …?“
 
-### Requirement: Videos ohne Spoiler
-Das Video „Dateien und Ordner“ MUST NOT versteckte Einträge, `-a` oder Ordner des ag-pc zeigen. Die Videos „Wie das Internet Nachrichten zustellt“ und „DNS und Ports“ MUST Adressen und Namen aus reservierten Bereichen nutzen und MUST NOT Adressen, Ports, DNS-Server oder Einstellungen aus Mission 3 und keinen gefälschten DNS-Eintrag zeigen. Das Video „Geheimschrift und Schlüssel“ MUST NOT Verschiebungen, Texte oder Schlüssel aus Mission 4 zeigen.
+#### Scenario: DNS und Ports getrennt
+- **WHEN** der Inhaltstest die Videos zu DNS und zu Ports liest
+- **THEN** hat jedes seine eigene Szene „Wo der Vergleich hinkt“
+
+### Requirement: Spoiler im Dateien-Video
+Das Video „Wie Dateien und Ordner aufgebaut sind“ MUST NOT versteckte Einträge, `-a`, Wörter mit „versteck“, „unsichtbar“ oder „nicht angezeigt“ zeigen und MUST NOT die Ordnernamen „Fotos“, „Dokumente“ oder „privat“ verwenden.
 
 #### Scenario: Video Dateien und Ordner
-- **WHEN** der Inhaltstest die Szenen des Videos „Dateien und Ordner“ durchsucht
-- **THEN** findet er weder `-a` noch einen Namen mit Punkt am Anfang noch einen Pfad des ag-pc
+- **WHEN** der Inhaltstest die Szenen des Videos durchsucht
+- **THEN** findet er weder `-a` noch einen Namen mit Punkt am Anfang noch „Fotos“, „Dokumente“ oder „privat“
 
-#### Scenario: Video Verschlüsselung
-- **WHEN** der Inhaltstest die Szenen des Videos „Geheimschrift und Schlüssel“ mit den Konstanten der Übergabe vergleicht
-- **THEN** kommt keine Verschiebung, kein Text und kein Schlüssel aus Mission 4 vor
+### Requirement: Spoiler in Netz-Videos
+Die Videos zu Internet, DNS und Ports MUST Adressen aus 198.51.100.0/24 oder 203.0.113.0/24 und Namen aus `.example` nutzen. Sie MUST NOT Adressen, Portnummern, Geräte, DNS-Server oder Einstellungen aus Mission 3 zeigen. Das DNS-Video MUST NOT einen falschen oder veränderten DNS-Eintrag zeigen.
+
+#### Scenario: Ports-Video
+- **WHEN** der Inhaltstest das Video „Ports“ mit den Geräten des Übungsnetzes vergleicht
+- **THEN** kommt keine Portnummer eines Geräts aus Mission 3 vor
+
+### Requirement: Spoiler im Geheimschrift-Video
+Das Video „Geheimschrift und Schlüssel“ MUST NOT eine Verschiebung zeigen, die modulo 26 einer Verschiebung aus Mission 4 oder ihrer Umkehrung entspricht, und MUST NOT Texte, Schlüssel oder das Wort „Tresor“ aus Mission 4 zeigen.
+
+#### Scenario: Video Geheimschrift
+- **WHEN** der Inhaltstest die Szenen mit den Konstanten der Übergabe vergleicht
+- **THEN** kommt keine der Verschiebungen 7, 11, 15 oder 19 vor, und weder der Schlüssel noch „Tresor“
 
 ### Requirement: Allgemeines Konzept mit durchgehender Metapher
-Jedes Video SHALL ein allgemeines Informatik-Konzept erklären, nicht nur einen Spielbefehl, und dafür eine durchgehende, kindgerechte Metapher aus der Lebenswelt von 10- bis 16-Jährigen nutzen, etwa das Netz als Postsystem, die IP-Adresse als Hausnummer, den Router als Postamt, Ports als nummerierte Türen eines Hauses, DNS als Telefonbuch und Datenpakete als nummerierte Postkarten. In den Konzept-Szenen MUST zu jedem Bild das Fachwort genannt werden.
+Jedes Video SHALL ein allgemeines Informatik-Konzept erklären, nicht nur einen Spielbefehl, und dafür eine durchgehende, kindgerechte Metapher aus der Lebenswelt von 10- bis 16-Jährigen aus der gemeinsamen Bilderliste nutzen, etwa das Netz als Postsystem oder das Terminal als Bestellen an der Eisdiele. In den Konzept-Szenen MUST zu jedem Bild das Fachwort genannt werden.
 
 #### Scenario: Internet-Video
 - **WHEN** das Video „Wie das Internet Nachrichten zustellt“ abläuft
@@ -134,11 +148,11 @@ Jedes Video SHALL nach den Konzept-Szenen genau eine Szene „Wo der Vergleich h
 - **THEN** sagt sie sinngemäß, dass Datenpakete Millisekunden statt Tage brauchen und dass man Postkarten unterwegs lesen kann, weshalb es Verschlüsselung gibt
 
 ### Requirement: Ein Bild je Begriff
-Ein Begriff SHALL im ganzen Spiel dasselbe Bild haben. Videos, Einführungskarten, Handbuch und Lexikon MUST die Bilder aus einer gemeinsamen Bilderliste verwenden und MUST NOT einen Begriff mit einem dort ausgeschlossenen Bild vergleichen. Der Router MUST überall als Postamt erscheinen und nicht als Tür, weil Türen für Ports stehen.
+Ein Begriff SHALL im ganzen Spiel dasselbe Bild haben. Videos, Einführungskarten, Handbuch und Lexikon MUST die Bilder aus einer gemeinsamen Bilderliste verwenden und MUST NOT einen Begriff mit einem dort ausgeschlossenen Bild vergleichen. Der Router MUST überall als Postamt erscheinen und nicht als Tür, weil Türen für Ports stehen. Prüfsumme und Hash MUST nur das Bild Fingerabdruck haben. Die Bilderliste MUST auch die Seite für Eltern und Lehrkräfte einschließen.
 
 #### Scenario: DNS
 - **WHEN** der Inhaltstest alle Texte nach Vergleichen für DNS durchsucht
-- **THEN** ist DNS überall das Telefonbuch und nirgends das Adressbuch
+- **THEN** ist DNS überall das Telefonbuch, auch auf der Seite für Eltern und Lehrkräfte, und nirgends das Adressbuch
 
 #### Scenario: Router
 - **WHEN** der Inhaltstest Handbuch, Lexikon, Hinweise, Karten und Videos nach dem Router durchsucht
@@ -150,3 +164,17 @@ Videos MUST NOT Nyx oder eine andere Figur des Spiels zeigen oder sprechen lasse
 #### Scenario: Terminal-Video
 - **WHEN** das Video „Terminal“ eine Eingabe zeigt
 - **THEN** erscheint nur ein Cursor im Prompt, ohne Avatar und ohne Namen einer Figur
+
+### Requirement: Erlaubnis gehört in den Spielteil
+Ein Satz zu Erlaubnis oder Recht SHALL in der Spiel-Szene am Ende stehen, nicht in der Szene „Wo der Vergleich hinkt“. Das Video „Ports“ MUST dort sagen, dass offen nicht eingeladen heißt.
+
+#### Scenario: Ports-Video Ende
+- **WHEN** das Video „Ports“ seine letzte Szene zeigt
+- **THEN** sagt sie sinngemäß „Wie bei echten Türen: offen heißt nicht eingeladen“ und dass gescannt wird nur im Auftrag
+
+### Requirement: Verschlüsselung ohne Geheimgruppe im Video
+Das Video „Geheimschrift und Schlüssel“ SHALL Verschlüsselung als Postkarte in Geheimschrift zeigen, deren Text nur die Empfänger:in lesen kann und deren Schlüssel nur Absender:in und Empfänger:in kennen. Es MUST NOT Verschlüsselung als Geheimnis einer Gruppe darstellen, etwa „unter Freund:innen“, „nur die Eingeweihten“ oder ein Geheimbund.
+
+#### Scenario: Wortwahl
+- **WHEN** der Inhaltstest die Untertitel des Videos durchsucht
+- **THEN** findet er keinen der Ausdrücke „Freund:innen“, „Eingeweihte“ oder „Geheimbund“
