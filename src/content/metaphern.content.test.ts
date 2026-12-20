@@ -14,7 +14,7 @@ import { HANDBOOK } from './de/handbook';
 import { HINTS } from './de/texts';
 import { ADULTS } from './de/adults';
 import { INTROS } from './de/intros';
-import { VIDEOS } from './de/videos';
+import { VIDEOS, pictureTexts } from './de/videos';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const IDS = Object.keys(METAPHERN) as MetaphorId[];
@@ -41,9 +41,7 @@ function sources(): Array<{ where: string; text: string }> {
   for (const v of Object.values(VIDEOS)) {
     for (const sc of v.scenes) {
       styles(sc.caption).forEach((t) => out.push({ where: `Video ${v.id} Szene ${sc.id}`, text: t }));
-      const p = sc.picture;
-      const bild = p.kind === 'board' ? p.lines : p.lines.flatMap((l) => [l.input ?? '', ...(l.output ?? [])]);
-      out.push({ where: `Video ${v.id} Szene ${sc.id} (Bild)`, text: bild.filter(Boolean).join('\n') });
+      out.push({ where: `Video ${v.id} Szene ${sc.id} (Bild)`, text: pictureTexts(sc.picture).join('\n') });
     }
   }
   return out;

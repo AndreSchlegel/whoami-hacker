@@ -14,7 +14,7 @@ import { UI } from './ui';
  * Bildarten kommen mit ihren Videos dazu (D14): Schritt 2 bringt `terminal` und `board`, später folgen `tree`,
  * `packets`, `book`, `house` und `wheel`.
  */
-export type VideoId = 'terminal';
+export type VideoId = 'terminal' | 'dateien';
 
 export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
 
@@ -26,6 +26,8 @@ export interface TerminalLine {
   complete?: string;
   /** Die Eingabe kommt mit der Pfeiltaste nach oben zurück, statt getippt zu werden. */
   recall?: boolean;
+  /** Ordner im Prompt (Vorgabe „~“), etwa „~/Schule“ nach `cd Schule`. */
+  cwd?: string;
   output?: string[];
 }
 
@@ -42,7 +44,28 @@ export interface BoardPicture {
   icon?: 'eis';
 }
 
-export type ScenePicture = TerminalPicture | BoardPicture;
+/** Ein Eintrag im Dateisystem: mit `children` ein Ordner (auch leer), ohne eine Datei. */
+export interface TreeNode {
+  name: string;
+  children?: TreeNode[];
+}
+
+/**
+ * Ordner als Schubladen in Schubladen oder als Baum (Video „Dateien“). Pfade der Knoten ergeben sich aus den Namen
+ * („/“ als Wurzel, darunter „/home“, „/home/kim“ …).
+ */
+export interface TreePicture {
+  kind: 'tree';
+  /** `schubladen`: verschachtelte Kästen, der innerste zeigt seinen Inhalt als Schubladen; `baum`: eingerückt mit Linien. */
+  view: 'schubladen' | 'baum';
+  nodes: TreeNode[];
+  /** Pfade der Ordner, deren Inhalt zu sehen ist. */
+  open: string[];
+  /** Pfad, der als Wegbeschreibung ruhig leuchtet; seine Teile leuchten nacheinander auf. */
+  highlight?: string;
+}
+
+export type ScenePicture = TerminalPicture | BoardPicture | TreePicture;
 
 export interface Scene {
   id: string;
@@ -68,6 +91,25 @@ const fill = (s: string, p: Record<string, string>) => s.replace(/\{(\w+)\}/g, (
 
 /** Meldung des Spiels zu einem unbekannten Befehl mit Vorschlag, auf zwei Zeilen (passt auf die Bühne). */
 const unknownSuggest = fill(UI['term.unknownSuggest'], { input: 'whoamu', suggestion: 'whoami' }).split(/(?<=\.) /);
+
+/**
+ * Beispielordner des Videos „Dateien“ (D5): /home/kim mit Musik, Schule und Spiele, ohne die Ordnernamen des ag-pc und
+ * ohne Namen mit Punkt am Anfang.
+ */
+const KIM: TreeNode = {
+  name: 'kim',
+  children: [
+    { name: 'Musik', children: [{ name: 'lied.mp3' }] },
+    { name: 'Schule', children: [{ name: 'stundenplan.txt' }] },
+    { name: 'Spiele', children: [] },
+    { name: 'witze.txt' },
+  ],
+};
+/** Der ganze Baum von der Wurzel bis zu kim. */
+export const DATEIEN_BAUM: TreeNode[] = [{ name: '/', children: [{ name: 'home', children: [KIM] }] }];
+/** Nur die Schublade kim mit ihrem Inhalt (auch Bild der Einführungskarte, ohne Baum). */
+export const DATEIEN_SCHUBLADE: TreeNode[] = [KIM];
+const kimLs = (KIM.children ?? []).map((n) => (n.children ? `${n.name}/` : n.name));
 
 export const VIDEOS: Record<VideoId, VideoDef> = {
   terminal: {
@@ -149,7 +191,84 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       },
     ],
   },
+  dateien: {
+    id: 'dateien',
+    title: 'Wie Dateien und Ordner aufgebaut sind',
+    handbook: 'dateien-pfade',
+    concept: 'Dateisystem: Ordner, Baum und Pfad',
+    metaphors: ['ordner', 'pfad'],
+    scenes: [
+      {
+        id: 'schublade',
+        role: 'konzept',
+        durationMs: 13000,
+        caption: 'Ein Ordner ist wie eine Schublade. In der Schublade kim liegen eine Datei und weitere Schubladen: Musik, Schule, Spiele.',
+        picture: { kind: 'tree', view: 'schubladen', nodes: DATEIEN_SCHUBLADE, open: ['/kim'] },
+      },
+      {
+        id: 'baum',
+        role: 'konzept',
+        durationMs: 14000,
+        caption: 'Alle Schubladen zusammen bilden das Dateisystem. Gezeichnet sieht es aus wie ein Baum: oben die Wurzel /, darunter home und kim.',
+        picture: { kind: 'tree', view: 'baum', nodes: DATEIEN_BAUM, open: ['/', '/home', '/home/kim'] },
+      },
+      {
+        id: 'pfad',
+        role: 'konzept',
+        durationMs: 13500,
+        caption: 'Ein Pfad ist die Wegbeschreibung: /home/kim/Musik heißt ab der Wurzel nach home, dann kim, dann Musik. Schrägstriche trennen die Schritte.',
+        picture: { kind: 'tree', view: 'baum', nodes: DATEIEN_BAUM, open: ['/', '/home', '/home/kim', '/home/kim/Musik'], highlight: '/home/kim/Musik' },
+      },
+      {
+        id: 'hinkt',
+        role: 'hinkt',
+        durationMs: 15000,
+        caption: 'Eine Schublade wird irgendwann voll, ein Ordner kaum. Er ist nur eine Liste von Namen, die Daten liegen woanders auf dem Speicher.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Ein Ordner ist nur', 'eine Liste von Namen.'] },
+      },
+      {
+        id: 'pwd-ls',
+        role: 'spiel',
+        durationMs: 10500,
+        caption: 'Im Terminal zeigt pwd, in welchem Ordner du bist. ls zeigt, was darin liegt.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            { input: 'pwd', output: ['/home/kim'] },
+            { input: 'ls', output: kimLs },
+          ],
+        },
+      },
+      {
+        id: 'cd-cat',
+        role: 'spiel',
+        durationMs: 10000,
+        caption: 'cd wechselt in einen Ordner, und cat zeigt, was in einer Datei steht.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            { input: 'cd Schule' },
+            { input: 'cat stundenplan.txt', cwd: '~/Schule', output: ['Montag: Mathe, Deutsch, Sport'] },
+          ],
+        },
+      },
+    ],
+  },
 };
+
+const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
+
+/** Alle Texte, die im Bild einer Szene stehen (für Inhaltstests: Spoiler, Bilderliste). */
+export function pictureTexts(p: ScenePicture): string[] {
+  switch (p.kind) {
+    case 'terminal':
+      return p.lines.flatMap((l) => [l.input ?? '', l.complete ? `${l.input ?? ''}${l.complete}` : '', ...(l.output ?? [])]).filter(Boolean);
+    case 'board':
+      return p.lines;
+    case 'tree':
+      return [...treeNames(p.nodes), p.highlight ?? ''].filter(Boolean);
+  }
+}
 
 /** Gesamtdauer eines Videos in Millisekunden. */
 export const videoDuration = (v: VideoDef) => v.scenes.reduce((sum, s) => sum + s.durationMs, 0);

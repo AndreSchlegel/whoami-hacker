@@ -1,0 +1,23 @@
+import type { ScenePicture } from '../../content/de/videos';
+import { TerminalScene } from './TerminalScene';
+import { BoardScene } from './BoardScene';
+import { TreeScene } from './TreeScene';
+
+/**
+ * Bild einer Szene bei einem Fortschritt (reine Funktion, design.md D10). Genutzt vom Player und, mit `progress = 1`
+ * als statisches Endbild, von den Einführungskarten (Task 9.1).
+ */
+export function Picture({ picture, progress }: { picture: ScenePicture; progress: number }) {
+  switch (picture.kind) {
+    case 'terminal':
+      return <TerminalScene picture={picture} progress={progress} />;
+    case 'board':
+      return <BoardScene picture={picture} progress={progress} />;
+    case 'tree':
+      return <TreeScene picture={picture} progress={progress} />;
+    default: {
+      const unknown: never = picture;
+      return unknown;
+    }
+  }
+}

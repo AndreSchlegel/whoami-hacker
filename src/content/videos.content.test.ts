@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Style } from '../engine/types';
 import { resolveText } from '../logic/text';
 import { GAME_COMMANDS } from '../logic/terminal';
-import { VIDEOS, videoDuration, type Scene, type VideoDef, type VideoId } from './de/videos';
+import { VIDEOS, videoDuration, pictureTexts as pictureTextsOf, type Scene, type TreeNode, type VideoDef, type VideoId } from './de/videos';
 import { METAPHERN } from './de/metaphern';
 import { HANDBOOK } from './de/handbook';
 import { UI } from './de/ui';
@@ -22,16 +22,28 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 const captions = (sc: Scene) => [...new Set(STYLES.map((s) => resolveText(sc.caption, s)))];
 
-/** Alle Texte, die im Bild stehen (Eingaben, Ausgaben, Tafelzeilen). */
-function pictureTexts(sc: Scene): string[] {
+const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
+
+/** Alle Texte, die im Bild stehen (Eingaben, Ausgaben, Tafelzeilen, Namen), je mit der Breite, die sie haben dürfen. */
+function pictureLines(sc: Scene): { text: string; max: number }[] {
   const p = sc.picture;
   switch (p.kind) {
     case 'terminal':
-      return p.lines.flatMap((l) => [l.input ?? '', l.complete ? `${l.input ?? ''}${l.complete}` : '', ...(l.output ?? [])]).filter(Boolean);
+      // 46 Zeichen je Zeile; Eingaben stehen hinter dem Prompt („~$ “, „~/Schule$ “).
+      return p.lines.flatMap((l) => {
+        const max = 46 - `${l.cwd ?? '~'}$ `.length;
+        return [
+          ...[l.input ?? '', l.complete ? `${l.input ?? ''}${l.complete}` : ''].filter(Boolean).map((text) => ({ text, max })),
+          ...(l.output ?? []).map((text) => ({ text, max: 46 })),
+        ];
+      });
     case 'board':
-      return p.lines;
+      return p.lines.map((text) => ({ text, max: 30 }));
+    case 'tree':
+      return [...treeNames(p.nodes), p.highlight ?? ''].filter(Boolean).map((text) => ({ text, max: 18 }));
   }
 }
+const pictureTexts = (sc: Scene) => pictureTextsOf(sc.picture);
 const videoText = (v: VideoDef) => [v.title, ...v.scenes.flatMap((sc) => [...captions(sc), ...pictureTexts(sc)])].join('\n');
 
 const KINDS = ['terminal', 'board', 'tree', 'packets', 'book', 'house', 'wheel'];
@@ -100,11 +112,10 @@ describe('Aufbau der Videos (D11, D16)', () => {
     }
   });
 
-  it('Bildtexte passen auf die Bühne (Terminal ≤ 46 Zeichen mit Prompt, Tafel ≤ 30 Zeichen je Zeile)', () => {
+  it('Bildtexte passen auf die Bühne (Terminal ≤ 46 Zeichen mit Prompt, Tafel ≤ 30 Zeichen je Zeile, Namen ≤ 18)', () => {
     for (const v of ALL) {
       for (const sc of v.scenes) {
-        const max = sc.picture.kind === 'board' ? 30 : 43; // 46 Zeichen je Zeile, davon 3 für den Prompt „~$ “
-        for (const t of pictureTexts(sc)) expect(t.length, `${v.id}/${sc.id}: ${t}`).toBeLessThanOrEqual(max);
+        for (const { text, max } of pictureLines(sc)) expect(text.length, `${v.id}/${sc.id}: ${text}`).toBeLessThanOrEqual(max);
       }
     }
   });
@@ -257,5 +268,67 @@ describe('Video „Terminal“ (Spec „Sechs Videos mit eigenen Beispielen“)'
     expect(videoDuration(v)).toBeGreaterThanOrEqual(55_000);
     expect(videoDuration(v)).toBeLessThanOrEqual(80_000);
     expect(v.scenes.length).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe('Video „Dateien“ (Task 3.2)', () => {
+  const v = VIDEOS.dateien;
+  const admin = (sc: Scene) => resolveText(sc.caption, 'admin');
+  const konzept = v.scenes.filter((s) => s.role === 'konzept');
+  const lines = v.scenes.flatMap((s) => (s.picture.kind === 'terminal' ? s.picture.lines : []));
+
+  it('Titel, Eintrag „Dateien & Pfade“, Bilder Schublade und Wegbeschreibung', () => {
+    expect(v.title).toBe('Wie Dateien und Ordner aufgebaut sind');
+    expect(v.handbook).toBe('dateien-pfade');
+    expect(v.metaphors).toEqual(['ordner', 'pfad']);
+  });
+
+  it('Bild und Fachwort stehen im selben Untertitel: Ordner und Schublade, Pfad und Wegbeschreibung, Dateisystem und Baum', () => {
+    expect(konzept.some((s) => /Ordner/.test(admin(s)) && /Schublade/.test(admin(s)))).toBe(true);
+    expect(konzept.some((s) => /Pfad/.test(admin(s)) && /Wegbeschreibung/.test(admin(s)))).toBe(true);
+    expect(konzept.some((s) => /Dateisystem/.test(admin(s)) && /Baum/.test(admin(s)))).toBe(true);
+  });
+
+  it('Beispiel /home/kim mit Musik, Schule und Spiele; der Pfad leuchtet im Baum', () => {
+    const trees = konzept.flatMap((s) => (s.picture.kind === 'tree' ? [s.picture] : []));
+    expect(trees.map((t) => t.view)).toContain('schubladen');
+    expect(trees.map((t) => t.view)).toContain('baum');
+    const names = trees.flatMap((t) => treeNames(t.nodes));
+    for (const n of ['home', 'kim', 'Musik', 'Schule', 'Spiele']) expect(names).toContain(n);
+    expect(trees.some((t) => t.view === 'baum' && t.highlight === '/home/kim/Musik')).toBe(true);
+    expect(konzept.map(admin).join(' ')).toContain('/home/kim/Musik');
+  });
+
+  it('der Untertitel nennt, was im Bild steht (Namen der Schubladen und Ordner)', () => {
+    for (const s of konzept) {
+      if (s.picture.kind !== 'tree') continue;
+      const c = admin(s);
+      const shown = s.picture.view === 'schubladen' ? treeNames(s.picture.nodes).filter((n) => !/\./.test(n)) : ['home', 'kim'];
+      for (const n of shown) expect(c, `${s.id}: ${n}`).toContain(n);
+    }
+  });
+
+  it('Hinkt-Szene nach dem Didaktik-Review', () => {
+    const hinkt = v.scenes.find((s) => s.role === 'hinkt')!;
+    expect(admin(hinkt)).toBe('Eine Schublade wird irgendwann voll, ein Ordner kaum. Er ist nur eine Liste von Namen, die Daten liegen woanders auf dem Speicher.');
+  });
+
+  it('Spielteil nur mit pwd, ls, cd und cat, ohne Option; Ausgaben passen zum Beispielbaum', () => {
+    const cmds = lines.map((l) => (l.input ?? '').split(' ')[0]);
+    expect([...new Set(cmds)].sort()).toEqual(['cat', 'cd', 'ls', 'pwd']);
+    for (const l of lines) expect(l.input ?? '', l.input).not.toMatch(/\s-/);
+    expect(lines.find((l) => l.input === 'pwd')?.output).toEqual(['/home/kim']);
+    const kim = treeNames(
+      (konzept.find((s) => s.picture.kind === 'tree' && s.picture.view === 'schubladen')!.picture as { nodes: TreeNode[] }).nodes,
+    );
+    // ls zeigt Ordner mit „/“ dahinter, wie im Spiel.
+    for (const o of lines.find((l) => l.input === 'ls')?.output ?? []) expect(kim).toContain(o.replace(/\/$/, ''));
+    const cd = lines.findIndex((l) => l.input?.startsWith('cd '));
+    expect(lines[cd + 1]?.cwd).toBe(`~/${lines[cd].input!.slice(3)}`);
+  });
+
+  it('Spielszenen nennen die Befehle im Untertitel', () => {
+    const spiel = v.scenes.filter((s) => s.role === 'spiel').map(admin).join(' ');
+    for (const c of ['pwd', 'ls', 'cd', 'cat']) expect(spiel).toMatch(new RegExp(`\\b${c}\\b`));
   });
 });

@@ -1,4 +1,5 @@
 import type { TextDef } from '../../engine/types';
+import { DATEIEN_BAUM, DATEIEN_SCHUBLADE, type ScenePicture } from './videos';
 
 /**
  * Einführungskarten „Kurz erklärt“ (topic-intros, design.md D1–D4). Eine Karte hängt an einer gewöhnlichen
@@ -15,6 +16,11 @@ export interface IntroStep {
   text: TextDef;
   /** Befehle, die im Stil user als Vorschlag in die Eingabezeile des Terminals geschrieben werden können. */
   chips?: string[];
+  /**
+   * Kleines, ruhiges Bild aus dem Szenen-Baukasten der Videos (Endbild, Task 9.1). Es ist für Screenreader
+   * ausgeblendet; der Text des Schritts sagt, was es zeigt.
+   */
+  picture?: ScenePicture;
 }
 
 export interface IntroDef {
@@ -76,6 +82,8 @@ export const INTROS: Record<IntroId, IntroDef> = {
           admin: 'Ordner sind wie Schubladen: Darin liegen Dateien und oft weitere Schubladen.',
           root: 'Ordner sind wie Schubladen: Darin liegen Dateien und oft weitere Schubladen. So bleibt auch bei Tausenden Dateien alles an seinem Platz.',
         },
+        // Schubladen, kein Baum: Den Baum zeigt nur das Video (Bilderliste „Ordner“).
+        picture: { kind: 'tree', view: 'schubladen', nodes: DATEIEN_SCHUBLADE, open: ['/kim'] },
       },
       {
         text: {
@@ -84,6 +92,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
           root: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd zeigt dir, wo du gerade bist. Weil jeder Pfad eindeutig ist, finden auch Programme jede Datei genau.',
         },
         chips: ['pwd'],
+        picture: { kind: 'tree', view: 'schubladen', nodes: DATEIEN_BAUM, open: ['/', '/home', '/home/kim'], highlight: '/home/kim/Musik' },
       },
       {
         text: {

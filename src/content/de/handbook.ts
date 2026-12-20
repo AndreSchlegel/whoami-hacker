@@ -115,6 +115,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'dateien-pfade',
     encyclopedia: 'dateien-ordner',
+    video: 'dateien',
     title: 'Dateien & Pfade',
     core: 'Dateien liegen in Ordnern, und ein Pfad beschreibt den Weg dorthin.',
     short:

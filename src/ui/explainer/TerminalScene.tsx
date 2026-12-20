@@ -3,12 +3,12 @@ import type { TerminalLine, TerminalPicture } from '../../content/de/videos';
 /**
  * Bildart „Terminal“ (Task 2.4): Ein namenloser Cursor tippt Zeichen für Zeichen, Tab ergänzt, Pfeil hoch holt zurück,
  * nach Enter steht die Ausgabe da. Reine Funktion von `progress` (0…1); `progress = 1` ist das Endbild (auch das Bild
- * der Bildfolge). Der Prompt ist nur „~$“, ohne Namen und ohne Avatar (F5).
+ * der Bildfolge). Der Prompt ist nur der Ordner („~$“, „~/Schule$“), ohne Namen und ohne Avatar (F5).
  */
 
 export const STAGE_W = 400;
 export const STAGE_H = 225;
-const PROMPT = '~$ ';
+const prompt = (cwd = '~') => `${cwd}$ `;
 const FONT = 13;
 const CHAR_W = FONT * 0.6;
 const LINE_H = 19;
@@ -66,17 +66,17 @@ export function terminalView(lines: readonly TerminalLine[], progress: number): 
   return out;
 }
 
-type Row = { text: string; prompt: boolean; key?: string; cursor?: boolean };
+type Row = { text: string; prompt?: string; key?: string; cursor?: boolean };
 
 export function TerminalScene({ picture, progress }: { picture: TerminalPicture; progress: number }) {
   const view = terminalView(picture.lines, progress);
   const rows: Row[] = [];
   view.forEach((v, i) => {
-    rows.push({ text: v.typed, prompt: true, key: v.key, cursor: !v.entered });
-    if (v.entered) for (const o of picture.lines[i].output ?? []) rows.push({ text: o, prompt: false });
+    rows.push({ text: v.typed, prompt: prompt(picture.lines[i].cwd), key: v.key, cursor: !v.entered });
+    if (v.entered) for (const o of picture.lines[i].output ?? []) rows.push({ text: o });
   });
-  // Alles eingegeben: neuer leerer Prompt mit Cursor.
-  if (view.length === 0 || view.every((v) => v.entered)) rows.push({ text: '', prompt: true, cursor: true });
+  // Alles eingegeben: neuer leerer Prompt mit Cursor (im Ordner der letzten Zeile).
+  if (view.length === 0 || view.every((v) => v.entered)) rows.push({ text: '', prompt: prompt(picture.lines.at(-1)?.cwd), cursor: true });
   const shown = rows.slice(-MAX_ROWS);
 
   return (
@@ -84,11 +84,11 @@ export function TerminalScene({ picture, progress }: { picture: TerminalPicture;
       <rect className="video-term-bg" x="4" y="4" width={STAGE_W - 8} height={STAGE_H - 8} rx="6" />
       {shown.map((r, i) => {
         const y = Y0 + i * LINE_H;
-        const end = X0 + ((r.prompt ? PROMPT.length : 0) + r.text.length) * CHAR_W;
+        const end = X0 + ((r.prompt?.length ?? 0) + r.text.length) * CHAR_W;
         return (
           <g key={i}>
             <text className={r.prompt ? 'video-term-input' : 'video-term-output'} x={X0} y={y} fontSize={FONT}>
-              {r.prompt ? PROMPT : ''}
+              {r.prompt ?? ''}
               {r.text}
             </text>
             {r.cursor && <rect className="video-cursor" x={end + 1} y={y - FONT + 2} width={CHAR_W} height={FONT} />}

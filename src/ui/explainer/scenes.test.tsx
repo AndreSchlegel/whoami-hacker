@@ -1,9 +1,10 @@
 /** Szenen der Erklärvideos (Task 2.4): reine Bilder aus `progress`, getestet bei 0, 0,5 und 1. */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoardPicture, TerminalPicture } from '../../content/de/videos';
+import type { BoardPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
 import { TerminalScene } from './TerminalScene';
 import { BoardScene } from './BoardScene';
+import { TreeScene, treePaths } from './TreeScene';
 
 const term: TerminalPicture = {
   kind: 'terminal',
@@ -83,5 +84,78 @@ describe('BoardScene', () => {
     expect(shown(end)).toBe(3);
     expect(end.querySelector('.video-icon')).not.toBeNull();
     expect(end.querySelector('style, [style]')).toBeNull();
+  });
+});
+
+describe('TreeScene', () => {
+  const nodes: TreePicture['nodes'] = [
+    {
+      name: '/',
+      children: [
+        {
+          name: 'home',
+          children: [{ name: 'kim', children: [{ name: 'Musik', children: [{ name: 'lied.mp3' }] }, { name: 'Schule', children: [] }, { name: 'witze.txt' }] }],
+        },
+      ],
+    },
+  ];
+  const baum: TreePicture = { kind: 'tree', view: 'baum', nodes, open: ['/', '/home', '/home/kim', '/home/kim/Musik'], highlight: '/home/kim/Musik' };
+  const schubladen: TreePicture = { kind: 'tree', view: 'schubladen', nodes, open: ['/', '/home', '/home/kim'], highlight: '/home/kim/Musik' };
+  const visible = (el: Element, sel = 'text') => [...el.querySelectorAll(sel)].filter((t) => t.closest('[opacity="0"]') === null);
+  const lit = (el: Element) => visible(el, '.is-path').length;
+
+  it('Pfade aus den Namen: Wurzel „/“, darunter „/home“, „/home/kim“', () => {
+    expect(treePaths('/home/kim/Musik')).toEqual(['/', '/home', '/home/kim', '/home/kim/Musik']);
+    expect(treePaths('/')).toEqual(['/']);
+  });
+
+  it('Baum, progress 0: nur die Wurzel, nichts leuchtet', () => {
+    const el = svg(<TreeScene picture={baum} progress={0} />);
+    expect(visible(el).map((t) => t.textContent)).toEqual(['/']);
+    expect(lit(el)).toBe(0);
+  });
+
+  it('Baum, progress 0,5: Zeilen kommen nacheinander dazu, der Pfad leuchtet noch nicht ganz', () => {
+    const el = svg(<TreeScene picture={baum} progress={0.5} />);
+    expect(visible(el).length).toBeGreaterThan(1);
+    expect(el.querySelector('.video-tree-path')?.textContent ?? '').not.toBe('/home/kim/Musik');
+  });
+
+  it('Baum, progress 1: alle offenen Ordner mit Inhalt, Pfad ganz erleuchtet und als Text darunter', () => {
+    const el = svg(<TreeScene picture={baum} progress={1} />);
+    const names = visible(el).map((t) => t.textContent);
+    for (const n of ['/', 'home', 'kim', 'Musik', 'lied.mp3', 'Schule', 'witze.txt']) expect(names).toContain(n);
+    expect(el.querySelector('.video-tree-path')?.textContent).toBe('/home/kim/Musik');
+    // Wurzel, home, kim, Musik leuchten (Namen), dazu die Linien dazwischen.
+    expect([...el.querySelectorAll('text.is-path')].map((t) => t.textContent)).toEqual(['/', 'home', 'kim', 'Musik']);
+    expect(el.querySelector('style, [style], image')).toBeNull();
+  });
+
+  it('Schubladen: Kästen in Kästen, der innerste zeigt seinen Inhalt als Schubladen und Dateien', () => {
+    const start = svg(<TreeScene picture={schubladen} progress={0} />);
+    expect(visible(start).map((t) => t.textContent)).toEqual(['/']);
+    const end = svg(<TreeScene picture={schubladen} progress={1} />);
+    expect(end.querySelectorAll('.video-drawer-frame')).toHaveLength(3);
+    expect(end.querySelectorAll('.video-drawer')).toHaveLength(2);
+    expect(end.querySelectorAll('.video-file')).toHaveLength(1);
+    expect(visible(end).map((t) => t.textContent)).toEqual(['/', 'home', 'kim', 'Musik', 'Schule', 'witze.txt', '/home/kim/Musik']);
+    expect([...end.querySelectorAll('.is-path')].length).toBe(4);
+  });
+
+  it('läuft monoton und ruhig: nie weniger sichtbar, kein Element verschwindet', () => {
+    for (const pic of [baum, schubladen]) {
+      let last = 0;
+      for (let p = 0; p <= 1.0001; p += 0.05) {
+        const { container, unmount } = render(
+          <svg>
+            <TreeScene picture={pic} progress={Math.min(1, p)} />
+          </svg>,
+        );
+        const n = visible(container).length + lit(container);
+        expect(n, `${pic.view} p=${p}`).toBeGreaterThanOrEqual(last);
+        last = n;
+        unmount();
+      }
+    }
   });
 });

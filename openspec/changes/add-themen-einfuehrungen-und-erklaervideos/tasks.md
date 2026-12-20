@@ -79,9 +79,18 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 
 ## 3. Video „Wie Dateien und Ordner aufgebaut sind“ (≈ 1 Tag)
 
-- [ ] 3.1 `TreeScene.tsx` (Schubladen in Schubladen werden zum Ordnerbaum, Pfad als Wegbeschreibung leuchtet ruhig) mit Tests bei `progress` 0/0,5/1
-- [ ] 3.2 Video `dateien` nach D16: Konzept Dateisystem, Baum, Pfad mit der Metapher Schubladen, Beispielbaum /home/kim mit Musik, Schule, Spiele (kein „Fotos“, „Dokumente“, „privat“); Hinkt-Szene „Eine Schublade wird irgendwann voll, ein Ordner kaum. Er ist nur eine Liste von Namen, die Daten liegen woanders auf dem Speicher.“; Spielteil `pwd`/`ls`/`cd`/`cat`, Optionen nur als Form (F3), ohne versteckte Einträge. Am Eintrag `dateien-pfade`, Brücke in der Karte `dateien`
+- [x] 3.1 `TreeScene.tsx` (Schubladen in Schubladen werden zum Ordnerbaum, Pfad als Wegbeschreibung leuchtet ruhig) mit Tests bei `progress` 0/0,5/1
+- [x] 3.2 Video `dateien` nach D16: Konzept Dateisystem, Baum, Pfad mit der Metapher Schubladen, Beispielbaum /home/kim mit Musik, Schule, Spiele (kein „Fotos“, „Dokumente“, „privat“); Hinkt-Szene „Eine Schublade wird irgendwann voll, ein Ordner kaum. Er ist nur eine Liste von Namen, die Daten liegen woanders auf dem Speicher.“; Spielteil `pwd`/`ls`/`cd`/`cat`, Optionen nur als Form (F3), ohne versteckte Einträge. Am Eintrag `dateien-pfade`, Brücke in der Karte `dateien`
 - [ ] 3.3 Inhalts-, Bilder- und Spoiler-Tests grün, fachliche Prüfung, Didaktik-Abnahme, Browser-Check, Code-Review
+
+**Umsetzungsnotizen Schritt 3 (Developer, 2026-12-20)**
+
+- **Video „Dateien“:** 6 Szenen, 76,0 s („1:16“). 3 × Konzept (Schublade kim mit Musik, Schule, Spiele und `witze.txt`; alle Schubladen zusammen = Dateisystem, gezeichnet als Baum mit Wurzel `/`; Pfad = Wegbeschreibung, `/home/kim/Musik` leuchtet Schritt für Schritt), Hinkt-Szene wörtlich nach dem Didaktik-Review, 2 × Spiel (`pwd` und `ls`; `cd Schule` und `cat stundenplan.txt`). Keine Option, kein Name mit Punkt am Anfang. `ls` zeigt Ordner mit `/` dahinter wie im Spiel (Test gegen den Beispielbaum).
+- **Bildart `tree`:** zwei Ansichten, `schubladen` (Kästen in Kästen, der innerste zeigt seinen Inhalt als Schubladen und Dateien) und `baum` (eingerückt mit Linien). Der Pfad leuchtet als feste Farbe, ohne Animation; Kästen und Zeilen erscheinen nur über die Deckkraft. Neu im Terminal-Bild: `cwd` je Zeile für den Prompt nach `cd` (`~/Schule$`).
+- **Karte (9.1):** Schritt 1 der Dateien-Karte zeigt die Schublade kim, Schritt 2 die Kästen `/`, `home`, `kim` mit leuchtendem Pfad `/home/kim/Musik`, beides als Endbild und ohne Baum (Bilderliste „Ordner“: den Baum zeigt nur das Video). Das Bild ist `aria-hidden`; ein Test prüft, dass der Schritt den leuchtenden Pfad im Text nennt. Die Bildtexte laufen durch die Spoiler-Suche der Karten. `Picture.tsx` ist jetzt die gemeinsame Bildauswahl für Player und Karte. Die Terminal-Karte hat noch kein Bild (nicht Teil dieses Auftrags).
+- **Brücke:** Die Dateien-Karte zeigt im letzten Schritt „Video im Handbuch (1:16)“ (Test), weil `dateien-pfade` in `m2-auftrag` freigeschaltet wird.
+- **Bündel:** JS 716,5 → 722,4 KB, CSS 50,1 → 51,5 KB (+7,3 KB roh).
+- **Eigener Browser-Check (gebaut, Direkteinstieg M2, admin, 1280 × 800):** Karte Schritt 1 und 2 mit Bild, Video im Handbuch abgespielt, Sprünge, Ende hält bei 1:16 an, keine Konsolenmeldung. Nicht geprüft: Bildfolge, Schriftgrößen, `forced-colors`, Screenreader.
 
 ## 4. Video „Wie das Internet Nachrichten zustellt“ (≈ 1–1,5 Tage)
 

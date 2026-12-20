@@ -816,6 +816,10 @@ a.btn { display: inline-block; text-decoration: none; }
   .intro-nav .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
 .intro-video { margin: 0; }
+.intro-picture { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 16 / 9; margin: 0.2rem 0 0.3rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); }
+@media (forced-colors: active) {
+  .intro-picture { border-color: CanvasText; background: Canvas; }
+}
 
 /* ── Erklärvideos im Handbuch (explainer-videos, add-themen-einfuehrungen D10–D12) ──
    Bühne als SVG mit viewBox und festem Seitenverhältnis: wächst mit der Spalte, passt bei 1024 × 768 und „Sehr groß“.
@@ -842,6 +846,17 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-board-line { fill: var(--c-text); transition: opacity 0.6s ease-out; }
 .video-icon-cone { fill: var(--c-warn); }
 .video-icon-scoop { fill: var(--c-magenta); }
+.video-tree text { font-family: var(--mono); white-space: pre; }
+.video-tree-name { fill: var(--c-text); }
+.video-tree-name.is-path { fill: var(--c-lime); font-weight: 700; }
+.video-tree-line { fill: none; stroke: var(--c-muted); stroke-width: 1.2; }
+.video-tree-line.is-path { stroke: var(--c-lime); stroke-width: 2; }
+.video-tree-folder, .video-drawer { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.2; }
+.video-tree-file, .video-file { fill: var(--c-bg); stroke: var(--c-text); stroke-width: 1; }
+.video-drawer-frame { fill: none; stroke: var(--c-border); stroke-width: 1.5; }
+.video-drawer-handle { fill: var(--c-warn); }
+.video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: var(--c-lime); stroke-width: 2.5; }
+.video-tree-path { fill: var(--c-lime); font-weight: 700; }
 .video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
 .video-mode { margin: 0; font-size: 0.9em; }
 .video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -859,5 +874,10 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-board-title, .video-cursor { fill: Highlight; }
   .video-key rect { stroke: CanvasText; }
   .video-icon-cone, .video-icon-scoop { fill: none; stroke: CanvasText; }
+  .video-tree-name, .video-tree-path { fill: CanvasText; }
+  .video-tree-name.is-path, .video-tree-path { fill: Highlight; }
+  .video-tree-line, .video-tree-folder, .video-drawer, .video-tree-file, .video-file, .video-drawer-frame { fill: Canvas; stroke: CanvasText; }
+  .video-drawer-handle { fill: CanvasText; }
+  .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

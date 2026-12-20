@@ -1,28 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useGame } from '../../engine/GameContext';
-import type { ScenePicture, VideoDef } from '../../content/de/videos';
+import type { VideoDef } from '../../content/de/videos';
 import { videoDuration } from '../../content/de/videos';
 import { ui } from '../../logic/text';
 import { useT } from '../useT';
 import { useReducedMotion } from '../backgroundStatus';
 import { useWindowActive } from '../windowActive';
 import { createClock, formatTime, locate, sceneStarts } from './clock';
-import { STAGE_H, STAGE_W, TerminalScene } from './TerminalScene';
-import { BoardScene } from './BoardScene';
-
-/** Bild einer Szene bei einem Fortschritt (reine Funktion, design.md D10). */
-function Picture({ picture, progress }: { picture: ScenePicture; progress: number }) {
-  switch (picture.kind) {
-    case 'terminal':
-      return <TerminalScene picture={picture} progress={progress} />;
-    case 'board':
-      return <BoardScene picture={picture} progress={progress} />;
-    default: {
-      const unknown: never = picture;
-      return unknown;
-    }
-  }
-}
+import { STAGE_H, STAGE_W } from './TerminalScene';
+import { Picture } from './Picture';
 
 /**
  * Player der Erklärvideos (explainer-videos, design.md D12):
