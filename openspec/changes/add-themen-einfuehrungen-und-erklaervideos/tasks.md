@@ -94,9 +94,17 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 
 ## 4. Video „Wie das Internet Nachrichten zustellt“ (≈ 1–1,5 Tage)
 
-- [ ] 4.1 `PacketScene.tsx` (Häuser mit Hausnummern, Postamt, nummerierte Postkarten wandern über mehrere Postämter, Antwortkarte zurück) mit Tests
-- [ ] 4.2 Video `internet` nach D16: Netz als Postsystem, IP-Adresse als Hausnummer, Router als Postamt, Datenpakete als nummerierte Postkarten, die getrennt reisen und am Ziel wieder sortiert werden; `ping` als Antwortkarte, „Echo“ nur als Fachwort; Hinkt-Szene (Millisekunden statt Tage, Postkarten kann jede:r lesen, darum Verschlüsselung); Spielteil `ipconfig`, `ping`, „nur mit Erlaubnis“. Adressen aus 198.51.100.0/24 bzw. 203.0.113.0/24. Am Eintrag `ip-router`, Brücke in der Karte `netzwerk`
+- [x] 4.1 `PacketScene.tsx` (Häuser mit Hausnummern, Postamt, nummerierte Postkarten wandern über mehrere Postämter, Antwortkarte zurück) mit Tests
+- [x] 4.2 Video `internet` nach D16: Netz als Postsystem, IP-Adresse als Hausnummer, Router als Postamt, Datenpakete als nummerierte Postkarten, die getrennt reisen und am Ziel wieder sortiert werden; `ping` als Antwortkarte, „Echo“ nur als Fachwort; Hinkt-Szene (Millisekunden statt Tage, Postkarten kann jede:r lesen, darum Verschlüsselung); Spielteil `ipconfig`, `ping`, „nur mit Erlaubnis“. Adressen aus 198.51.100.0/24 bzw. 203.0.113.0/24. Am Eintrag `ip-router`, Brücke in der Karte `netzwerk`
 - [ ] 4.3 Inhalts-, Bilder- und Spoiler-Tests (keine Adresse, kein Port, keine Einstellung aus `kiste.ts`, nichts aus 192.0.2.0/24), fachliche Prüfung, Didaktik-Abnahme, Browser-Check, Code-Review
+
+**Umsetzungsnotizen Schritt 4 (Developer, 2026-12-20)**
+
+- **Video „Internet“:** 7 Szenen, 84,5 s („1:24“). 4 × Konzept (Netz = Postsystem und IP-Adresse = Hausnummer, Beispiel 198.51.100.10; Postamt = Router; nummerierte Postkarten = Datenpakete, eine auf einem Umweg, am Ziel sortiert; Karte hin, Antwortkarte zurück = ping), Hinkt-Szene (Millisekunden statt Tage, Postkarten kann jede:r unterwegs lesen, darum Verschlüsselung), 2 × Spiel (`ipconfig` mit Adresse und Gateway; `ping 203.0.113.20`, „nur mit Geräten aus deinem Auftrag, ohne Erlaubnis ist es verboten“). „Echo“ kommt nicht vor. Ausgaben aus den Vorlagen in `ui.ts` (Test). `ipconfig` zeigt nur Kopf, Adresse und Gateway, ohne Netz- und DNS-Zeile, damit nichts auf das DNS-Rätsel lenkt. `ping` geht an ein Haus, nicht an den Router (Lösung von `where`). Die Länge folgt der Lesezeit-Regel; wer kürzen will, streicht am ehesten die `ipconfig`-Szene (9 s).
+- **Bildart `packets`, Abweichung von D11:** statt `path` und `reply?: boolean` gibt es `links` (Wege), `cards` (Beschriftung und eigener Weg je Postkarte), `sort` (am Ziel nach Nummer sortieren) und `reply` (Beschriftung der Antwortkarte). Nur so lassen sich Umweg, Ankunftsreihenfolge und Sortieren zeigen. Die Lage jeder Karte wird aus `progress` berechnet, ohne CSS-Animation; in Pause und am Ende steht alles still. Zahlen im Bild sind so gewählt, dass keine eine Verschiebung aus Mission 4 oder ein Port der Kiste ist (Test).
+- **Karte (9.1):** Schritt 1 der Netzwerk-Karte zeigt Häuser mit Hausnummern und Postämter, Schritt 2 das Endbild mit den sortierten Postkarten am Ziel. Schritt 3 (`ping`) hat kein Bild, damit „Router“ nie im selben Schritt wie `ping` steht.
+- **Bündel:** JS 722,4 → 728,3 KB, CSS 51,5 → 52,4 KB (+6,8 KB roh).
+- **Eigener Browser-Check (gebaut, Direkteinstieg M3, admin, 1280 × 800):** Karte Schritt 2 mit Bild, Video abgespielt, Umweg-Karte kommt zuletzt an, Pause mitten im Sortieren steht still, Ende bei 1:24, keine Konsolenmeldung.
 
 ## 5. Video „DNS: Das Telefonbuch des Internets“ (≈ 1 Tag)
 

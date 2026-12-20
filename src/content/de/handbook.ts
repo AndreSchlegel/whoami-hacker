@@ -165,6 +165,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'ip-router',
     encyclopedia: 'ip-dns',
+    video: 'internet',
     title: 'IP-Adressen und Router',
     core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn.',
     short:

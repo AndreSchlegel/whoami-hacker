@@ -1,10 +1,11 @@
 /** Szenen der Erklärvideos (Task 2.4): reine Bilder aus `progress`, getestet bei 0, 0,5 und 1. */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoardPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
+import type { BoardPicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
 import { TerminalScene } from './TerminalScene';
 import { BoardScene } from './BoardScene';
 import { TreeScene, treePaths } from './TreeScene';
+import { PacketScene } from './PacketScene';
 
 const term: TerminalPicture = {
   kind: 'terminal',
@@ -157,5 +158,91 @@ describe('TreeScene', () => {
         unmount();
       }
     }
+  });
+});
+
+describe('PacketScene', () => {
+  const hosts: PacketPicture['hosts'] = [
+    { id: 'a', kind: 'haus', label: '198.51.100.10', x: 50, y: 110 },
+    { id: 'p1', kind: 'postamt', label: 'Router', x: 150, y: 60 },
+    { id: 'p2', kind: 'postamt', label: 'Router', x: 250, y: 60 },
+    { id: 'p3', kind: 'postamt', label: 'Router', x: 200, y: 160 },
+    { id: 'b', kind: 'haus', label: '203.0.113.20', x: 350, y: 110 },
+  ];
+  const links: PacketPicture['links'] = [
+    ['a', 'p1'],
+    ['p1', 'p2'],
+    ['p2', 'b'],
+    ['p1', 'p3'],
+    ['p3', 'p2'],
+  ];
+  const direct = ['a', 'p1', 'p2', 'b'];
+  const umweg = ['a', 'p1', 'p3', 'p2', 'b'];
+  const pakete: PacketPicture = {
+    kind: 'packets',
+    hosts,
+    links,
+    cards: [
+      { label: '1', path: direct },
+      { label: '2', path: umweg },
+      { label: '3', path: direct },
+    ],
+    sort: true,
+  };
+  const pos = (g: Element) => {
+    const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+    return { x: Number(m?.[1]), y: Number(m?.[2]) };
+  };
+  const cards = (el: Element) => [...el.querySelectorAll('.video-card')].filter((c) => c.getAttribute('opacity') !== '0');
+  const label = (c: Element) => c.querySelector('text')?.textContent;
+
+  it('progress 0: Häuser mit Hausnummer und Postämter stehen da, noch keine Karte unterwegs', () => {
+    const el = svg(<PacketScene picture={pakete} progress={0} />);
+    expect(text(el)).toContain('198.51.100.10');
+    expect(text(el)).toContain('203.0.113.20');
+    expect(el.querySelectorAll('.video-house')).toHaveLength(2);
+    expect(el.querySelectorAll('.video-postamt')).toHaveLength(3);
+    expect(el.querySelectorAll('.video-link')).toHaveLength(5);
+    expect(cards(el)).toHaveLength(0);
+  });
+
+  it('progress 0,25: die erste Karte ist unterwegs, zwischen Absender und Ziel', () => {
+    const el = svg(<PacketScene picture={pakete} progress={0.25} />);
+    const first = cards(el).find((c) => label(c) === '1')!;
+    expect(first).toBeDefined();
+    const { x } = pos(first);
+    expect(x).toBeGreaterThan(50);
+    expect(x).toBeLessThan(350);
+  });
+
+  it('progress 1: alle Karten am Ziel, nach Nummer sortiert; ohne Sortieren in Ankunftsreihenfolge (Umweg kommt später)', () => {
+    const sorted = svg(<PacketScene picture={pakete} progress={1} />);
+    const order = (el: Element) =>
+      cards(el)
+        .sort((a, b) => pos(a).x - pos(b).x)
+        .map(label);
+    expect(order(sorted)).toEqual(['1', '2', '3']);
+    for (const c of cards(sorted)) expect(pos(c).x).toBeGreaterThan(300);
+    const arrival = svg(<PacketScene picture={{ ...pakete, sort: false }} progress={1} />);
+    expect(order(arrival)).toEqual(['1', '3', '2']);
+    expect(sorted.querySelector('style, [style], image')).toBeNull();
+  });
+
+  it('Antwortkarte: kommt nach der Ankunft auf dem umgekehrten Weg zurück und liegt am Ende beim Absender', () => {
+    const ping: PacketPicture = { kind: 'packets', hosts, links, cards: [{ label: 'ping', path: direct }], reply: 'Antwort' };
+    const mid = svg(<PacketScene picture={ping} progress={0.3} />);
+    expect(cards(mid).map(label)).toEqual(['ping']);
+    const end = svg(<PacketScene picture={ping} progress={1} />);
+    const reply = cards(end).find((c) => label(c) === 'Antwort')!;
+    expect(reply.classList.contains('is-reply')).toBe(true);
+    expect(pos(reply).x).toBeLessThan(100);
+    const out = cards(end).find((c) => label(c) === 'ping')!;
+    expect(pos(out).x).toBeGreaterThan(300);
+  });
+
+  it('Bewegung nur über progress: gleicher Wert, gleiches Bild', () => {
+    const a = svg(<PacketScene picture={pakete} progress={0.4} />).innerHTML;
+    const b = svg(<PacketScene picture={pakete} progress={0.4} />).innerHTML;
+    expect(a).toBe(b);
   });
 });

@@ -857,6 +857,16 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-drawer-handle { fill: var(--c-warn); }
 .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: var(--c-lime); stroke-width: 2.5; }
 .video-tree-path { fill: var(--c-lime); font-weight: 700; }
+.video-net text { font-family: var(--mono); }
+.video-link { stroke: var(--c-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.video-house-body { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-house-door { fill: var(--c-cyan); }
+.video-postamt-body { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.5; }
+.video-postamt-mail { fill: none; stroke: var(--c-warn); stroke-width: 1.2; }
+.video-net-label { fill: var(--c-text); }
+.video-card rect { fill: var(--c-text); stroke: var(--c-bg); stroke-width: 1; }
+.video-card text { fill: var(--c-bg); font-weight: 700; }
+.video-card.is-reply rect { fill: var(--c-lime); }
 .video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
 .video-mode { margin: 0; font-size: 0.9em; }
 .video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -878,6 +888,12 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-tree-name.is-path, .video-tree-path { fill: Highlight; }
   .video-tree-line, .video-tree-folder, .video-drawer, .video-tree-file, .video-file, .video-drawer-frame { fill: Canvas; stroke: CanvasText; }
   .video-drawer-handle { fill: CanvasText; }
+  .video-link, .video-house-body, .video-postamt-body, .video-postamt-mail { stroke: CanvasText; }
+  .video-house-body, .video-postamt-body { fill: Canvas; }
+  .video-house-door, .video-net-label { fill: CanvasText; }
+  .video-card rect { fill: Canvas; stroke: CanvasText; }
+  .video-card text { fill: CanvasText; }
+  .video-card.is-reply rect { stroke: Highlight; stroke-width: 2; }
   .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

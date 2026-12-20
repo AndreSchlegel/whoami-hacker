@@ -14,7 +14,7 @@ import { UI } from './ui';
  * Bildarten kommen mit ihren Videos dazu (D14): Schritt 2 bringt `terminal` und `board`, später folgen `tree`,
  * `packets`, `book`, `house` und `wheel`.
  */
-export type VideoId = 'terminal' | 'dateien';
+export type VideoId = 'terminal' | 'dateien' | 'internet';
 
 export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
 
@@ -65,7 +65,38 @@ export interface TreePicture {
   highlight?: string;
 }
 
-export type ScenePicture = TerminalPicture | BoardPicture | TreePicture;
+/** Ein Haus (Gerät mit Hausnummer) oder ein Postamt (Router) im Post-Netz; Lage in Bühnen-Einheiten (400 × 225). */
+export interface NetHost {
+  id: string;
+  kind: 'haus' | 'postamt';
+  /** Unter dem Symbol: die Hausnummer (IP-Adresse) bzw. das Fachwort. */
+  label: string;
+  x: number;
+  y: number;
+}
+
+/** Eine beschriftete Postkarte, die vom ersten bis zum letzten Ort ihres Wegs reist. */
+export interface PacketCard {
+  label: string;
+  path: string[];
+}
+
+/**
+ * Post-Netz mit Datenpaketen (Video „Internet“): Häuser und Postämter mit Wegen, nummerierte Postkarten reisen
+ * nacheinander los, jede auf ihrem Weg, und warten am Ziel in Ankunftsreihenfolge.
+ */
+export interface PacketPicture {
+  kind: 'packets';
+  hosts: NetHost[];
+  links: [string, string][];
+  cards: PacketCard[];
+  /** Am Ziel werden die Karten zum Schluss nach ihrer Beschriftung sortiert. */
+  sort?: boolean;
+  /** Beschriftung einer Antwortkarte, die nach der Ankunft auf dem umgekehrten Weg der ersten Karte zurückkommt. */
+  reply?: string;
+}
+
+export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture;
 
 export interface Scene {
   id: string;
@@ -110,6 +141,41 @@ export const DATEIEN_BAUM: TreeNode[] = [{ name: '/', children: [{ name: 'home',
 /** Nur die Schublade kim mit ihrem Inhalt (auch Bild der Einführungskarte, ohne Baum). */
 export const DATEIEN_SCHUBLADE: TreeNode[] = [KIM];
 const kimLs = (KIM.children ?? []).map((n) => (n.children ? `${n.name}/` : n.name));
+
+/**
+ * Post-Netz der Videos „Internet“ (D5): Hausnummern nur aus 198.51.100.0/24 und 203.0.113.0/24, keine Spieladresse,
+ * keine Zahl, die eine Verschiebung aus Mission 4 oder ein Port der Kiste ist (Inhaltstest).
+ */
+export const NETZ_HOSTS: NetHost[] = [
+  { id: 'a', kind: 'haus', label: '198.51.100.10', x: 50, y: 100 },
+  { id: 'r1', kind: 'postamt', label: 'Router', x: 145, y: 58 },
+  { id: 'r2', kind: 'postamt', label: 'Router', x: 255, y: 58 },
+  { id: 'r3', kind: 'postamt', label: 'Router', x: 200, y: 148 },
+  { id: 'b', kind: 'haus', label: '203.0.113.20', x: 350, y: 100 },
+];
+export const NETZ_LINKS: [string, string][] = [
+  ['a', 'r1'],
+  ['r1', 'r2'],
+  ['r2', 'b'],
+  ['r1', 'r3'],
+  ['r3', 'r2'],
+];
+const DIREKT = ['a', 'r1', 'r2', 'b'];
+const UMWEG = ['a', 'r1', 'r3', 'r2', 'b'];
+/** Drei nummerierte Postkarten, die zweite auf einem Umweg; am Ziel sortiert (auch Bild der Netzwerk-Karte). */
+export const NETZ_PAKETE: PacketPicture = {
+  kind: 'packets',
+  hosts: NETZ_HOSTS,
+  links: NETZ_LINKS,
+  cards: [
+    { label: '1', path: DIREKT },
+    { label: '2', path: UMWEG },
+    { label: '3', path: DIREKT },
+  ],
+  sort: true,
+};
+/** Nur Häuser und Postämter, ohne Post (auch Bild der Netzwerk-Karte). */
+export const NETZ_LEER: PacketPicture = { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [] };
 
 export const VIDEOS: Record<VideoId, VideoDef> = {
   terminal: {
@@ -254,6 +320,88 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       },
     ],
   },
+  internet: {
+    id: 'internet',
+    title: 'Wie das Internet Nachrichten zustellt',
+    handbook: 'ip-router',
+    concept: 'Netz: IP-Adresse, Router, Datenpakete und ping',
+    metaphors: ['netz', 'ip-adresse', 'router', 'datenpaket', 'ping'],
+    scenes: [
+      {
+        id: 'hausnummer',
+        role: 'konzept',
+        durationMs: 12000,
+        caption: 'Das Netz ist wie ein Postsystem. Jedes Gerät hat eine Hausnummer, die IP-Adresse, zum Beispiel 198.51.100.10.',
+        picture: NETZ_LEER,
+      },
+      {
+        id: 'router',
+        role: 'konzept',
+        durationMs: 11500,
+        caption: 'Eine Nachricht geht nicht direkt ans Ziel, sondern über Postämter. Im Netz heißt das Postamt Router.',
+        picture: { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [{ label: 'Hallo', path: DIREKT }] },
+      },
+      {
+        id: 'pakete',
+        role: 'konzept',
+        durationMs: 14500,
+        caption: 'Große Daten reisen als nummerierte Postkarten, die Datenpakete. Jede kann einen anderen Weg nehmen. Am Ziel werden sie nach Nummer sortiert.',
+        picture: NETZ_PAKETE,
+      },
+      {
+        id: 'antwortkarte',
+        role: 'konzept',
+        durationMs: 12500,
+        caption: 'Eine kurze Karte hin, eine Antwortkarte zurück: So prüft man, ob ein Gerät erreichbar ist. Das heißt ping.',
+        picture: { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [{ label: 'ping', path: DIREKT }], reply: 'Antwort' },
+      },
+      {
+        id: 'hinkt',
+        role: 'hinkt',
+        durationMs: 11500,
+        caption: 'Datenpakete brauchen Millisekunden statt Tage. Und Postkarten kann jede:r unterwegs lesen, darum gibt es Verschlüsselung.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Millisekunden statt Tage', 'Postkarten liest jede:r'] },
+      },
+      {
+        id: 'ipconfig',
+        role: 'spiel',
+        durationMs: 9000,
+        caption: 'Im Spiel zeigt ipconfig deine IP-Adresse und deinen Router, dort Gateway genannt.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            {
+              input: 'ipconfig',
+              output: [
+                fill(UI['term.ipconfig.head'], { name: 'laptop' }),
+                fill(UI['term.ipconfig.addr'], { ip: '198.51.100.10' }),
+                fill(UI['term.ipconfig.gw'], { ip: '198.51.100.1', name: 'router' }),
+              ],
+            },
+          ],
+        },
+      },
+      {
+        id: 'ping',
+        role: 'spiel',
+        durationMs: 13500,
+        caption: 'ping fragt ein Gerät, ob es antwortet. Mach das nur mit Geräten aus deinem Auftrag, ohne Erlaubnis ist es verboten.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            {
+              input: 'ping 203.0.113.20',
+              output: [
+                fill(UI['term.ping.head'], { name: 'server', ip: '203.0.113.20' }),
+                ...['12', '14', '13'].map((ms) => fill(UI['term.ping.reply'], { ip: '203.0.113.20', ms })),
+                fill(UI['term.ping.ok'], { name: 'server' }),
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  },
 };
 
 const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
@@ -267,6 +415,8 @@ export function pictureTexts(p: ScenePicture): string[] {
       return p.lines;
     case 'tree':
       return [...treeNames(p.nodes), p.highlight ?? ''].filter(Boolean);
+    case 'packets':
+      return [...p.hosts.map((h) => h.label), ...p.cards.map((c) => c.label), p.reply ?? ''].filter(Boolean);
   }
 }
 

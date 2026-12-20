@@ -41,6 +41,9 @@ function pictureLines(sc: Scene): { text: string; max: number }[] {
       return p.lines.map((text) => ({ text, max: 30 }));
     case 'tree':
       return [...treeNames(p.nodes), p.highlight ?? ''].filter(Boolean).map((text) => ({ text, max: 18 }));
+    case 'packets':
+      // Beschriftungen unter Häusern und Postämtern (Hausnummer) und auf Postkarten.
+      return [...p.hosts.map((h) => ({ text: h.label, max: 14 })), ...[...p.cards.map((c) => c.label), p.reply ?? ''].filter(Boolean).map((text) => ({ text, max: 8 }))];
   }
 }
 const pictureTexts = (sc: Scene) => pictureTextsOf(sc.picture);
@@ -330,5 +333,85 @@ describe('Video „Dateien“ (Task 3.2)', () => {
   it('Spielszenen nennen die Befehle im Untertitel', () => {
     const spiel = v.scenes.filter((s) => s.role === 'spiel').map(admin).join(' ');
     for (const c of ['pwd', 'ls', 'cd', 'cat']) expect(spiel).toMatch(new RegExp(`\\b${c}\\b`));
+  });
+});
+
+describe('Video „Internet“ (Task 4.2)', () => {
+  const v = VIDEOS.internet;
+  const admin = (sc: Scene) => resolveText(sc.caption, 'admin');
+  const konzept = v.scenes.filter((s) => s.role === 'konzept');
+  const lines = v.scenes.flatMap((s) => (s.picture.kind === 'terminal' ? s.picture.lines : []));
+  const nets = konzept.flatMap((s) => (s.picture.kind === 'packets' ? [{ scene: s, pic: s.picture }] : []));
+  const fill = (key: keyof typeof UI, p: Record<string, string>) => UI[key].replace(/\{(\w+)\}/g, (_, k: string) => p[k] ?? '');
+
+  it('Titel, Eintrag „IP-Adressen und Router“, Bilder des Post-Netzes', () => {
+    expect(v.title).toBe('Wie das Internet Nachrichten zustellt');
+    expect(v.handbook).toBe('ip-router');
+    expect(v.metaphors).toEqual(['netz', 'ip-adresse', 'router', 'datenpaket', 'ping']);
+  });
+
+  it('Bild und Fachwort stehen im selben Untertitel', () => {
+    const pairs: [RegExp, RegExp][] = [
+      [/Postsystem/, /Netz/],
+      [/Hausnummer/, /IP-Adresse/],
+      [/Postamt/, /Router/],
+      [/Postkarte/, /Datenpaket/],
+      [/Antwortkarte/, /\bping\b/],
+    ];
+    for (const [bild, wort] of pairs) expect(konzept.some((s) => bild.test(admin(s)) && wort.test(admin(s))), `${bild} ${wort}`).toBe(true);
+  });
+
+  it('eine Postkarte wandert von einer Hausnummer über ein Postamt zu einer anderen Hausnummer', () => {
+    const kind = (pic: (typeof nets)[number]['pic'], id: string) => pic.hosts.find((h) => h.id === id)?.kind;
+    const ok = nets.some(({ pic }) =>
+      pic.cards.some((c) => kind(pic, c.path[0]) === 'haus' && kind(pic, c.path.at(-1)!) === 'haus' && c.path.slice(1, -1).some((id) => kind(pic, id) === 'postamt')),
+    );
+    expect(ok).toBe(true);
+    // Häuser tragen eine Hausnummer (IP-Adresse), Postämter das Fachwort Router.
+    for (const { pic } of nets) {
+      for (const h of pic.hosts) expect(h.label, h.id).toMatch(h.kind === 'haus' ? /^\d+\.\d+\.\d+\.\d+$/ : /^Router$/);
+      for (const c of pic.cards) for (let i = 1; i < c.path.length; i++) {
+        const [a, b] = [c.path[i - 1], c.path[i]];
+        expect(pic.links.some(([x, y]) => (x === a && y === b) || (x === b && y === a)), `${a}-${b}`).toBe(true);
+      }
+    }
+  });
+
+  it('nummerierte Postkarten reisen getrennt, eine auf einem Umweg, und werden am Ziel sortiert', () => {
+    const pakete = nets.find(({ pic }) => pic.sort)!;
+    expect(pakete).toBeDefined();
+    expect(pakete.pic.cards.map((c) => c.label)).toEqual(['1', '2', '3']);
+    expect(new Set(pakete.pic.cards.map((c) => c.path.join('>'))).size).toBeGreaterThan(1);
+    expect(admin(pakete.scene)).toMatch(/sortiert/);
+  });
+
+  it('ping als Antwortkarte, das Wort „Echo“ höchstens als Fachwort', () => {
+    const ping = nets.find(({ pic }) => pic.reply)!;
+    expect(ping).toBeDefined();
+    expect(admin(ping.scene)).toMatch(/Antwortkarte/);
+    for (const s of v.scenes) if (/Echo/.test(admin(s))) expect(admin(s)).toMatch(/Fachwort/);
+  });
+
+  it('Hinkt-Szene: Millisekunden statt Tage, Postkarten kann jede:r lesen, darum Verschlüsselung', () => {
+    const hinkt = admin(v.scenes.find((s) => s.role === 'hinkt')!);
+    expect(hinkt).toMatch(/Millisekunden/);
+    expect(hinkt).toMatch(/Tage/);
+    expect(hinkt).toMatch(/Postkarten .*lesen/);
+    expect(hinkt).toMatch(/Verschlüsselung/);
+  });
+
+  it('Spielteil: ipconfig und ping mit Ausgaben wie im Spiel, ping nicht an den Router, Erlaubnis am Ende', () => {
+    expect(lines.map((l) => (l.input ?? '').split(' ')[0])).toEqual(['ipconfig', 'ping']);
+    const ip = lines[0].output!;
+    expect(ip[0]).toBe(fill('term.ipconfig.head', { name: 'laptop' }));
+    expect(ip).toContain(fill('term.ipconfig.addr', { ip: '198.51.100.10' }));
+    const gw = ip.find((l) => l.startsWith('  Gateway'))!;
+    const router = /(\d+\.\d+\.\d+\.\d+)/.exec(gw)![1];
+    const target = lines[1].input!.split(' ')[1];
+    expect(target).not.toBe(router);
+    expect(lines[1].output![0]).toBe(fill('term.ping.head', { name: 'server', ip: target }));
+    expect(lines[1].output!.at(-1)).toBe(fill('term.ping.ok', { name: 'server' }));
+    expect(admin(v.scenes.at(-1)!)).toMatch(/Erlaubnis/);
+    expect(admin(v.scenes.at(-1)!)).toMatch(/Auftrag/);
   });
 });

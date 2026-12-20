@@ -1,5 +1,5 @@
 import type { TextDef } from '../../engine/types';
-import { DATEIEN_BAUM, DATEIEN_SCHUBLADE, type ScenePicture } from './videos';
+import { DATEIEN_BAUM, DATEIEN_SCHUBLADE, NETZ_LEER, NETZ_PAKETE, type ScenePicture } from './videos';
 
 /**
  * Einführungskarten „Kurz erklärt“ (topic-intros, design.md D1–D4). Eine Karte hängt an einer gewöhnlichen
@@ -122,6 +122,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
           admin: 'Jedes Gerät im Netz hat eine IP-Adresse, wie eine Hausnummer.',
           root: 'Jedes Gerät im Netz hat eine IP-Adresse, wie eine Hausnummer. Ohne Adresse wüsste das Netz nicht, wohin die Daten sollen.',
         },
+        picture: NETZ_LEER,
       },
       {
         text: {
@@ -129,6 +130,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
           admin: 'Daten reisen in kleinen Paketen, wie nummerierte Postkarten. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter.',
           root: 'Daten reisen in kleinen Paketen, wie nummerierte Postkarten. Der Router ist wie ein Postamt: Er nimmt sie an und schickt sie weiter. Geht ein Paket verloren, wird nur dieses eine neu geschickt.',
         },
+        picture: NETZ_PAKETE,
       },
       {
         text: {

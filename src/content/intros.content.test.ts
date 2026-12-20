@@ -43,6 +43,16 @@ describe('Bilder in den Karten (D1, Task 9.1)', () => {
     expect(INTROS.dateien.steps[0].picture?.kind).toBe('tree');
   });
 
+  it('die Netzwerk-Karte zeigt das Post-Netz: Hausnummern und Postämter, dann nummerierte Postkarten (Schritt 1 und 2)', () => {
+    const [eins, zwei, drei, vier] = INTROS.netzwerk.steps.map((st) => st.picture);
+    expect(eins?.kind).toBe('packets');
+    expect(zwei?.kind === 'packets' && zwei.cards.map((c) => c.label)).toEqual(['1', '2', '3']);
+    // ping und Router nie im selben Schritt: auch nicht über ein Bild (Schritt 3 hat keins).
+    expect(drei).toBeUndefined();
+    expect(vier).toBeUndefined();
+    for (const p of [eins, zwei]) expect(p?.kind === 'packets' && p.reply).toBeFalsy();
+  });
+
   it('der Text eines Schritts nennt, was sein Bild zeigt (das Bild selbst ist für Screenreader ausgeblendet)', () => {
     for (const intro of Object.values(INTROS)) {
       intro.steps.forEach((st, i) => {
