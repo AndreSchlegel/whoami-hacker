@@ -5,7 +5,7 @@ import { VIDEOS, videoDuration, type VideoDef } from '../../content/de/videos';
 import { ui } from '../../logic/text';
 import { onHandbookEntry, onHandbookVideo } from '../bridge';
 import { GameText, useLexikon } from '../lexikon';
-import { Player } from '../explainer/Player';
+import { VideoPlayer, loadExplainer } from '../explainer/lazy';
 import { formatTime } from '../explainer/clock';
 
 /**
@@ -15,6 +15,10 @@ import { formatTime } from '../explainer/clock';
 function EntryVideo({ video, requested }: { video: VideoDef; requested: boolean }) {
   const [open, setOpen] = useState(requested);
   const id = useId();
+  // Player und Szenen schon laden, sobald ein Eintrag mit Video offen ist: Beim Klick sind sie meist da.
+  useEffect(() => {
+    void loadExplainer();
+  }, []);
   return (
     <div className="handbook-video">
       <p>
@@ -23,7 +27,7 @@ function EntryVideo({ video, requested }: { video: VideoDef; requested: boolean 
         </button>
       </p>
       <div id={id} hidden={!open}>
-        {open && <Player video={video} focusPlay={requested} />}
+        {open && <VideoPlayer video={video} focusPlay={requested} />}
       </div>
     </div>
   );

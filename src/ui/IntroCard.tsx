@@ -8,8 +8,7 @@ import { requestOpenApp, showHandbookVideo, suggestTerminalIfOpened } from './br
 import { HANDBOOK } from '../content/de/handbook';
 import { VIDEOS, videoDuration } from '../content/de/videos';
 import { formatTime } from './explainer/clock';
-import { Picture } from './explainer/Picture';
-import { STAGE_H, STAGE_W } from './explainer/TerminalScene';
+import { StillPicture } from './explainer/lazy';
 
 /**
  * Einführungskarte „Kurz erklärt“ im NEON-Chat (topic-intros, design.md D1–D3). Hängt an einer gewöhnlichen Nachricht;
@@ -63,9 +62,7 @@ export function IntroCard({ intro, index, sender, fresh = false }: { intro: Intr
               <p className="intro-count muted">{ui('intro.step', { n: String(step + 1), m: String(total) })}</p>
               {current.picture && (
                 // Endbild aus dem Szenen-Baukasten (Task 9.1): steht still, der Text sagt, was es zeigt.
-                <svg className="intro-picture" viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true" focusable="false">
-                  <Picture picture={current.picture} progress={1} />
-                </svg>
+                <StillPicture className="intro-picture" picture={current.picture} />
               )}
               <p className="intro-text">
                 <GameText text={t.richDef(current.text)} />

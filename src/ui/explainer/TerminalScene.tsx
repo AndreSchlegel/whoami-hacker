@@ -6,8 +6,7 @@ import type { TerminalLine, TerminalPicture } from '../../content/de/videos';
  * der Bildfolge). Der Prompt ist nur der Ordner („~$“, „~/Schule$“), ohne Namen und ohne Avatar (F5).
  */
 
-export const STAGE_W = 400;
-export const STAGE_H = 225;
+import { STAGE_H, STAGE_W } from './stage';
 const prompt = (cwd = '~') => `${cwd}$ `;
 const FONT = 13;
 const CHAR_W = FONT * 0.6;

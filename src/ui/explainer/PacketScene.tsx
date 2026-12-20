@@ -1,5 +1,5 @@
 import type { NetHost, PacketPicture } from '../../content/de/videos';
-import { STAGE_H, STAGE_W } from './TerminalScene';
+import { STAGE_H, STAGE_W } from './stage';
 
 /**
  * Bildart „Post-Netz mit Datenpaketen“ (Task 4.1): Häuser mit Hausnummer (IP-Adresse), Postämter (Router) und Wege

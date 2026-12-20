@@ -7,7 +7,7 @@ import { useT } from '../useT';
 import { useReducedMotion } from '../backgroundStatus';
 import { useWindowActive } from '../windowActive';
 import { createClock, formatTime, locate, sceneStarts } from './clock';
-import { STAGE_H, STAGE_W } from './TerminalScene';
+import { STAGE_H, STAGE_W } from './stage';
 import { Picture } from './Picture';
 
 /**

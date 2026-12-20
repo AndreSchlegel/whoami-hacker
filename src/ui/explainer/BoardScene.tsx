@@ -1,5 +1,5 @@
 import type { BoardPicture } from '../../content/de/videos';
-import { STAGE_H, STAGE_W } from './TerminalScene';
+import { STAGE_H, STAGE_W } from './stage';
 
 /**
  * Bildart „Text-Tafel“ (Task 2.4): ruhige Tafel für Konzept-Szenen und „Wo der Vergleich hinkt“. Die Überschrift steht

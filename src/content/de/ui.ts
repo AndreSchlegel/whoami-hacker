@@ -465,6 +465,7 @@ export const UI = {
   'video.slides.effects': 'Bildfolge, weil die Effekte aus sind.',
   'video.slides.motion': 'Bildfolge, weil auf deinem Gerät „Bewegung reduzieren“ an ist.',
   'video.transcript': 'Alles als Text',
+  'video.loading': 'Video wird geladen …',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',

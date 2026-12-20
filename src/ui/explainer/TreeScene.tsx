@@ -1,5 +1,5 @@
 import type { TreeNode, TreePicture } from '../../content/de/videos';
-import { STAGE_H, STAGE_W } from './TerminalScene';
+import { STAGE_H, STAGE_W } from './stage';
 
 /**
  * Bildart „Ordnerbaum“ (Task 3.1): Ordner als Schubladen in Schubladen oder als Baum, ein Pfad leuchtet ruhig als
