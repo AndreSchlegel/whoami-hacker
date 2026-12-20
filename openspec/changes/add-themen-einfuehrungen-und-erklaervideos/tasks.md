@@ -121,9 +121,16 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 
 ## 6. Video „Ports: Die Türen eines Geräts“ (≈ 1 Tag)
 
-- [ ] 6.1 `HouseScene.tsx` (Haus mit nummerierten Türen, hinter jeder Tür ein Dienst, Anklopfen) mit Tests
-- [ ] 6.2 Video `ports` nach D16: Ports als nummerierte Türen eines Hauses (nicht „Wohnungstür“), hinter jeder ein Dienst; Hinkt-Szene „Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.“; Spielteil: `scan` nur im Auftrag, „Wie bei echten Türen: offen heißt nicht eingeladen.“ Keine Portnummer und kein Gerät aus Mission 3. Am Eintrag `ports`, ohne Karte
+- [x] 6.1 `HouseScene.tsx` (Haus mit nummerierten Türen, hinter jeder Tür ein Dienst, Anklopfen) mit Tests
+- [x] 6.2 Video `ports` nach D16: Ports als nummerierte Türen eines Hauses (nicht „Wohnungstür“), hinter jeder ein Dienst; Hinkt-Szene „Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.“; Spielteil: `scan` nur im Auftrag, „Wie bei echten Türen: offen heißt nicht eingeladen.“ Keine Portnummer und kein Gerät aus Mission 3. Am Eintrag `ports`, ohne Karte
 - [ ] 6.3 Inhalts-, Bilder- und Spoiler-Tests (gegen `KISTE_DEVICES` und das Rätsel `ports`), fachliche Prüfung, Didaktik-Abnahme (Rechtsrahmen, § 202a-Bezug wie im Lexikon), Browser-Check, Code-Review
+
+**Umsetzungsnotizen Schritt 6 (Developer, 2026-12-20)**
+
+- **Video „Ports“:** 5 Szenen, 63,5 s („1:03“). 3 × Konzept (Gerät = Haus mit nummerierten Türen, „Diese Türen heißen Ports.“; hinter 443 eine Webseite, hinter 25 der Mail-Dienst, Tür 8080 ist zu; Anfrage kommt mit Hausnummer und Türnummer an, „also mit IP-Adresse und Port“), Hinkt-Szene wörtlich nach 6.2, 1 × Spiel (`scan 203.0.113.20` mit Kopf aus den Vorlagen in `ui.ts`, offene Ports 25/smtp und 443/https; Untertitel „scan zeigt die offenen Ports eines Geräts, nur im Auftrag. Wie bei echten Türen: offen heißt nicht eingeladen.“). Türnummern 25, 443, 8080: kein KISTE-Port (22, 23, 53, 80, 445, 631), keine Verschiebung 7/11/15/19 (mod 26), Adresse aus 203.0.113.0/24, Gerätename `server`. Keine Karte (D14).
+- **Bildart `house`:** Hausnummer (IP-Adresse) am Dach, Türen mit Nummer; eine Tür mit Dienst steht offen (Flügel und Dienstname), eine ohne bleibt zu. Ohne `knock` öffnen die Türen nacheinander; mit `knock` wandert die Karte „Port N“ unten zur Tür und markiert sie ruhig. Nur Attribute aus `progress`, keine CSS-Animation.
+- **Begriffs-Test „Port, nicht Tür“ (`ports-begriff.content.test.ts`):** `videos.ts` und `HouseScene.tsx` zählen dort jetzt zu den Erklärungen wie Handbuch und Lexikon (die Videos hängen an Handbuch-Einträgen und nutzen die Tür als markierten Vergleich). Dafür neu im selben Test: Das Ports-Video führt die Tür als Vergleich ein und nennt das Fachwort, und kein anderes Video nennt eine Tür. Der Spielteil sagt „offene Ports“, die Tür nur als markierter Vergleich.
+- **Eigener Browser-Check (gebaut, M3, 1280 × 800, Eintrag `ports` im eigenen Test-Spielstand freigeschaltet):** Haus, Dienste und Anklopfen an 443 sichtbar, „Webseite“ passt in die Tür (Türen dafür auf 66 breit), Ende bei 1:03 mit `scan`-Ausgabe, keine Konsolenmeldung. Bündel: JS 722,0 KB + Chunk 15,6 KB (gzip 5,5), CSS 54,4 KB.
 
 ## 7. Video „Geheimschrift und Schlüssel“ (≈ 1 Tag)
 

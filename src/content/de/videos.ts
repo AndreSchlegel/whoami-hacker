@@ -14,7 +14,7 @@ import { UI } from './ui';
  * Bildarten kommen mit ihren Videos dazu (D14): Schritt 2 bringt `terminal` und `board`, später folgen `tree`,
  * `packets`, `book`, `house` und `wheel`.
  */
-export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns';
+export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns' | 'ports';
 
 export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
 
@@ -108,7 +108,19 @@ export interface BookPicture {
   lookup?: string;
 }
 
-export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture | BookPicture;
+/**
+ * Haus mit nummerierten Türen (Video „Ports“): Eine Tür mit `label` ist offen, dahinter wartet ein Dienst; ohne `label`
+ * ist sie zu. Mit `knock` kommt eine Anfrage an die Tür mit dieser Nummer.
+ */
+export interface HousePicture {
+  kind: 'house';
+  /** Hausnummer über der Tür (IP-Adresse). */
+  address?: string;
+  doors: { nr: number; label?: string }[];
+  knock?: number;
+}
+
+export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture | BookPicture | HousePicture;
 
 export interface Scene {
   id: string;
@@ -197,6 +209,14 @@ const DNS_EINTRAEGE = [
 ];
 const DNS_SERVER = '198.51.100.1';
 const dnsAnswer = fill(UI['term.dns.answer'], { server: DNS_SERVER, name: 'schule.example', ip: '203.0.113.20' }).split(/(?<=:) /);
+
+/**
+ * Haus des Videos „Ports“ (D5, D13): Türnummern ohne Port eines Geräts aus Mission 3 und ohne Zahl, die eine Verschiebung
+ * aus Mission 4 ist; Dienste allgemein (Mail, Webseite), keine Kamera, kein Drucker.
+ */
+const PORT_ADRESSE = '203.0.113.20';
+const PORT_DIENSTE: HousePicture['doors'] = [{ nr: 25, label: 'Mail' }, { nr: 443, label: 'Webseite' }, { nr: 8080 }];
+const portRow = (nr: number, service: string, meaning: string) => `  ${`${nr}/${service}`.padEnd(10)} ${meaning}`;
 
 /** Nur Häuser und Postämter, ohne Post (auch Bild der Netzwerk-Karte). */
 export const NETZ_LEER: PacketPicture = { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [] };
@@ -473,6 +493,58 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       },
     ],
   },
+  ports: {
+    id: 'ports',
+    title: 'Ports: Die Türen eines Geräts',
+    handbook: 'ports',
+    concept: 'Dienste hinter Ports',
+    metaphors: ['port'],
+    scenes: [
+      {
+        id: 'haus',
+        role: 'konzept',
+        durationMs: 11500,
+        caption: 'Ein Gerät im Netz ist wie ein Haus mit vielen nummerierten Türen. Diese Türen heißen Ports.',
+        picture: { kind: 'house', address: PORT_ADRESSE, doors: PORT_DIENSTE.map((d) => ({ nr: d.nr })) },
+      },
+      {
+        id: 'dienste',
+        role: 'konzept',
+        durationMs: 13000,
+        caption: 'Hinter einer offenen Tür wartet ein Dienst: hinter 443 eine Webseite, hinter 25 der Mail-Dienst. Tür 8080 ist zu.',
+        picture: { kind: 'house', address: PORT_ADRESSE, doors: PORT_DIENSTE },
+      },
+      {
+        id: 'anfrage',
+        role: 'konzept',
+        durationMs: 13000,
+        caption: 'Eine Anfrage kommt mit Hausnummer und Türnummer an, also mit IP-Adresse und Port. So landet sie beim richtigen Dienst.',
+        picture: { kind: 'house', address: PORT_ADRESSE, doors: PORT_DIENSTE, knock: 443 },
+      },
+      {
+        id: 'hinkt',
+        role: 'hinkt',
+        durationMs: 13000,
+        caption: 'Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Über 65.000 Ports', 'Offen: Ein Programm wartet.'] },
+      },
+      {
+        id: 'scan',
+        role: 'spiel',
+        durationMs: 13000,
+        caption: 'scan zeigt die offenen Ports eines Geräts, nur im Auftrag. Wie bei echten Türen: offen heißt nicht eingeladen.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            {
+              input: `scan ${PORT_ADRESSE}`,
+              output: [fill(UI['term.scan.head'], { name: 'server', ip: PORT_ADRESSE }), portRow(25, 'smtp', 'Mail'), portRow(443, 'https', 'Webseite (verschlüsselt)')],
+            },
+          ],
+        },
+      },
+    ],
+  },
 };
 
 const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
@@ -490,6 +562,8 @@ export function pictureTexts(p: ScenePicture): string[] {
       return [...p.hosts.map((h) => h.label), ...p.cards.map((c) => c.label), p.reply ?? ''].filter(Boolean);
     case 'book':
       return [p.title, ...p.entries.flatMap((e) => [e.name, e.address]), p.lookup ?? ''].filter(Boolean);
+    case 'house':
+      return [p.address ?? '', ...p.doors.flatMap((d) => [String(d.nr), d.label ?? '']), p.knock === undefined ? '' : `Port ${p.knock}`].filter(Boolean);
   }
 }
 

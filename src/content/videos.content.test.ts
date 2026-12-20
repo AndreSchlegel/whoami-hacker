@@ -47,6 +47,9 @@ function pictureLines(sc: Scene): { text: string; max: number }[] {
     case 'book':
       // Name links und Adresse rechts in einer Zeile: zusammen höchstens 34 Zeichen.
       return [{ text: p.title, max: 28 }, { text: p.lookup ?? '', max: 24 }, ...p.entries.map((e) => ({ text: `${e.name}  ${e.address}`, max: 34 }))];
+    case 'house':
+      // Dienst passt in die Tür (56 Einheiten), Nummern über die Tür.
+      return [{ text: p.address ?? '', max: 16 }, ...p.doors.flatMap((d) => [{ text: String(d.nr), max: 5 }, { text: d.label ?? '', max: 8 }])];
   }
 }
 const pictureTexts = (sc: Scene) => pictureTextsOf(sc.picture);
@@ -480,5 +483,63 @@ describe('Video „DNS“ (Task 5.2)', () => {
     const name = lines[0].input!.split(' ')[1];
     const ip = books[0].entries.find((e) => e.name === name)!.address;
     expect(answer.join(' ')).toBe(fill('term.dns.answer', { server, name, ip }));
+  });
+});
+
+describe('Video „Ports“ (Task 6.2)', () => {
+  const v = VIDEOS.ports;
+  const admin = (sc: Scene) => resolveText(sc.caption, 'admin');
+  const konzept = v.scenes.filter((s) => s.role === 'konzept');
+  const houses = v.scenes.flatMap((s) => (s.picture.kind === 'house' ? [{ scene: s, pic: s.picture }] : []));
+  const lines = v.scenes.flatMap((s) => (s.picture.kind === 'terminal' ? s.picture.lines : []));
+
+  it('Titel, Eintrag „Ports“, Bild nummerierte Tür eines Hauses', () => {
+    expect(v.title).toBe('Ports: Die Türen eines Geräts');
+    expect(v.handbook).toBe('ports');
+    expect(v.metaphors).toEqual(['port']);
+  });
+
+  it('Bild und Fachwort im selben Untertitel; nie „Wohnungstür“ oder „Briefkasten“', () => {
+    expect(konzept.some((s) => /nummerierten Türen/.test(admin(s)) && /Haus/.test(admin(s)) && /Ports/.test(admin(s)))).toBe(true);
+    expect(konzept.some((s) => /IP-Adresse/.test(admin(s)) && /Port\b/.test(admin(s)) && /Hausnummer/.test(admin(s)))).toBe(true);
+    for (const st of STYLES) for (const sc of v.scenes) expect(resolveText(sc.caption, st)).not.toMatch(/Wohnungstür|Briefkasten/);
+  });
+
+  it('der Untertitel nennt, was hinter den Türen ist (Nummer und Dienst, auch eine geschlossene Tür)', () => {
+    for (const { scene, pic } of houses) {
+      if (!pic.doors.some((d) => d.label) || pic.knock !== undefined) continue;
+      for (const d of pic.doors) expect(admin(scene), `${scene.id}: ${d.nr}`).toContain(String(d.nr));
+      for (const d of pic.doors.filter((x) => x.label)) expect(admin(scene).toLowerCase(), `${scene.id}: ${d.label}`).toContain(d.label!.toLowerCase());
+    }
+    const knock = houses.find(({ pic }) => pic.knock !== undefined)!;
+    expect(knock).toBeDefined();
+    expect(knock.pic.doors.find((d) => d.nr === knock.pic.knock)?.label).toBeTruthy();
+  });
+
+  it('keine Portnummer, kein Dienst und kein Gerät aus Mission 3, keine Kamera', () => {
+    const kiste = new Set(KISTE_DEVICES.flatMap((d) => d.ports.map((x) => x.port)));
+    for (const { pic } of houses) for (const d of pic.doors) expect(kiste.has(d.nr), `Port ${d.nr}`).toBe(false);
+    expect(videoText(v)).not.toMatch(/Kamera|telnet|Drucker|DNS/i);
+  });
+
+  it('Hinkt-Szene nach dem Didaktik-Review', () => {
+    expect(admin(v.scenes.find((s) => s.role === 'hinkt')!)).toBe('Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.');
+  });
+
+  it('letzte Szene: scan nur im Auftrag, „Wie bei echten Türen: offen heißt nicht eingeladen“', () => {
+    const last = v.scenes.at(-1)!;
+    expect(last.role).toBe('spiel');
+    expect(admin(last)).toMatch(/\bscan\b/);
+    expect(admin(last)).toMatch(/Auftrag/);
+    expect(admin(last)).toContain('Wie bei echten Türen: offen heißt nicht eingeladen.');
+  });
+
+  it('Spielteil: scan mit Ausgabe wie im Spiel, nur die offenen Türen aus dem Bild', () => {
+    expect(lines.map((l) => (l.input ?? '').split(' ')[0])).toEqual(['scan']);
+    const [head, ...rows] = lines[0].output!;
+    expect(head).toBe(UI['term.scan.head'].replace('{name}', 'server').replace('{ip}', lines[0].input!.split(' ')[1]));
+    const open = houses.find(({ pic }) => pic.doors.some((d) => d.label))!.pic.doors.filter((d) => d.label);
+    expect(rows.map((r) => Number(/^ {2}(\d+)\//.exec(r)?.[1]))).toEqual(open.map((d) => d.nr));
+    for (const r of rows) expect(r).toMatch(/^ {2}\S{1,10} +\S/);
   });
 });

@@ -4,6 +4,7 @@ import { BoardScene } from './BoardScene';
 import { TreeScene } from './TreeScene';
 import { PacketScene } from './PacketScene';
 import { BookScene } from './BookScene';
+import { HouseScene } from './HouseScene';
 
 /**
  * Bild einer Szene bei einem Fortschritt (reine Funktion, design.md D10). Genutzt vom Player und, mit `progress = 1`
@@ -21,6 +22,8 @@ export function Picture({ picture, progress }: { picture: ScenePicture; progress
       return <PacketScene picture={picture} progress={progress} />;
     case 'book':
       return <BookScene picture={picture} progress={progress} />;
+    case 'house':
+      return <HouseScene picture={picture} progress={progress} />;
     default: {
       const unknown: never = picture;
       return unknown;

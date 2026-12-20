@@ -176,6 +176,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'ports',
     encyclopedia: 'ports-dienste',
+    video: 'ports',
     title: 'Ports',
     core: 'Ports sind wie nummerierte Türen eines Geräts: Unter jeder Nummer ist ein Dienst erreichbar. Offene Ports brauchen einen Grund.',
     short:

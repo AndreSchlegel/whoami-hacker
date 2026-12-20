@@ -1,12 +1,13 @@
 /** Szenen der Erklärvideos (Task 2.4): reine Bilder aus `progress`, getestet bei 0, 0,5 und 1. */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoardPicture, BookPicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
+import type { BoardPicture, BookPicture, HousePicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
 import { TerminalScene } from './TerminalScene';
 import { BoardScene } from './BoardScene';
 import { TreeScene, treePaths } from './TreeScene';
 import { PacketScene } from './PacketScene';
 import { BookScene } from './BookScene';
+import { HouseScene } from './HouseScene';
 
 const term: TerminalPicture = {
   kind: 'terminal',
@@ -286,5 +287,42 @@ describe('BookScene', () => {
     expect(hit.getAttribute('data-name')).toBe('schule.example');
     expect(el.querySelector('.video-book-answer')?.textContent).toContain('203.0.113.20');
     expect(el.querySelector('style, [style], image')).toBeNull();
+  });
+});
+
+describe('HouseScene', () => {
+  const zu: HousePicture = { kind: 'house', address: '203.0.113.20', doors: [{ nr: 25 }, { nr: 443 }, { nr: 8080 }] };
+  const dienste: HousePicture = { ...zu, doors: [{ nr: 25, label: 'Mail' }, { nr: 443, label: 'Webseite' }, { nr: 8080 }] };
+  const klopfen: HousePicture = { ...dienste, knock: 443 };
+  const shownTexts = (el: Element) => [...el.querySelectorAll('text')].filter((t) => t.closest('[opacity="0"]') === null).map((t) => t.textContent);
+  const door = (el: Element, nr: number) => el.querySelector(`[data-door="${nr}"]`)!;
+
+  it('Haus mit Hausnummer und nummerierten Türen; ohne Dienst sind alle Türen zu', () => {
+    const el = svg(<HouseScene picture={zu} progress={1} />);
+    expect(shownTexts(el)).toEqual(['203.0.113.20', '25', '443', '8080']);
+    for (const nr of [25, 443, 8080]) expect(door(el, nr).classList.contains('is-closed')).toBe(true);
+  });
+
+  it('Dienste: offene Türen zeigen nacheinander ihren Dienst, eine Tür ohne Dienst bleibt zu', () => {
+    expect(shownTexts(svg(<HouseScene picture={dienste} progress={0} />))).not.toContain('Mail');
+    const end = svg(<HouseScene picture={dienste} progress={1} />);
+    expect(shownTexts(end)).toEqual(expect.arrayContaining(['Mail', 'Webseite']));
+    expect(door(end, 25).classList.contains('is-open')).toBe(true);
+    expect(door(end, 8080).classList.contains('is-closed')).toBe(true);
+  });
+
+  it('Anklopfen: eine Anfrage wandert zur Tür, kommt am Ende dort an, die Tür ist markiert', () => {
+    const pos = (el: Element) => {
+      const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(el.querySelector('.video-knock')?.getAttribute('transform') ?? '');
+      return { x: Number(m?.[1]), y: Number(m?.[2]) };
+    };
+    const start = svg(<HouseScene picture={klopfen} progress={0.05} />);
+    const mid = svg(<HouseScene picture={klopfen} progress={0.3} />);
+    const end = svg(<HouseScene picture={klopfen} progress={1} />);
+    expect(pos(mid).x).toBeGreaterThan(pos(start).x);
+    expect(end.querySelector('.video-knock text')?.textContent).toBe('Port 443');
+    expect(door(end, 443).classList.contains('is-knock')).toBe(true);
+    expect(door(mid, 443).classList.contains('is-knock')).toBe(false);
+    expect(end.querySelector('style, [style], image')).toBeNull();
   });
 });

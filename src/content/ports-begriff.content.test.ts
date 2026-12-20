@@ -9,9 +9,17 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from './de/handbook';
 import { portsDienste } from './de/encyclopedia/ports-dienste';
+import { VIDEOS } from './de/videos';
 
-/** Erklärungen in Handbuch und Lexikon: dort ist die Tür als Vergleich erlaubt. */
-const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/');
+/**
+ * Erklärungen in Handbuch, Lexikon und Erklärvideos (die Videos hängen an Handbuch-Einträgen): dort ist die Tür als
+ * Vergleich erlaubt. Die Bildart „Haus“ (`HouseScene.tsx`) zeigt nur Daten aus `videos.ts` und „Port N“.
+ */
+const EXPLANATIONS = (f: string) =>
+  f === 'src/content/de/handbook.ts' ||
+  f.startsWith('src/content/de/encyclopedia/') ||
+  f === 'src/content/de/videos.ts' ||
+  f === 'src/ui/explainer/HouseScene.tsx';
 
 /** Keine Spieltexte: die Bilderliste nennt „Tür“ als fremdes Bild, das für den Router verboten ist. */
 const NOT_GAME_TEXT = (f: string) => f === 'src/content/de/metaphern.ts';
@@ -54,5 +62,13 @@ describe('Ports heißen Port, nicht Tür', () => {
       expect(short).toContain('Daten kommen mit Adresse und Portnummer an und landen so beim richtigen Dienst.');
       expect(short).not.toMatch(/Tür/);
     }
+  });
+
+  it('das Video „Ports“ markiert die Tür als Vergleich und nennt das Fachwort', () => {
+    const scenes = VIDEOS.ports.scenes;
+    expect(scenes[0]!.caption).toMatch(/wie ein Haus mit vielen nummerierten Türen\. Diese Türen heißen Ports\./);
+    expect(scenes.find((s) => s.role === 'hinkt')!.caption).toContain('Ports');
+    // Außer dem Ports-Video nennt kein Video eine Tür.
+    for (const v of Object.values(VIDEOS)) if (v.id !== 'ports') for (const s of v.scenes) expect(s.caption).not.toMatch(/Tür/);
   });
 });
