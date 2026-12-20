@@ -12,7 +12,7 @@ import { atTerminal } from '../../test/states';
 import { HandbookApp } from '../apps/Handbook';
 import { ConvView } from '../apps/Chat';
 import { onOpenAppRequest, showHandbookVideo } from '../bridge';
-import { formatTime } from './clock';
+import { formatTime } from './time';
 
 const DAUER = formatTime(videoDuration(VIDEOS.terminal));
 const withStyle = (s: GameState, style: Style = 'admin', effects = true): GameState => ({ ...s, settings: { ...s.settings, style, effects } });

@@ -17,6 +17,7 @@ import { UI } from './de/ui';
 import { KISTE_DEVICES, KISTE_ROOT } from './de/kiste';
 import { BACKUP_KEY, CLUE_TRESOR, GRUSS_SHIFT, NOTE_SHIFT, UEBERGABE_PATHS } from './de/uebergabe';
 import { ENCYCLOPEDIA } from './de/encyclopedia';
+import { pictureTexts } from './de/videos';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const IDS = Object.keys(INTROS) as IntroId[];
@@ -24,12 +25,51 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 const stepText = (intro: IntroDef, i: number, style: Style) => plainText(resolveText(intro.steps[i].text, style));
 const cardText = (intro: IntroDef, style: Style) => intro.steps.map((_, i) => stepText(intro, i, style)).join(' ');
-const allStyles = (intro: IntroDef) => STYLES.map((s) => cardText(intro, s)).join('\n');
+/** Alle Fassungen einer Karte samt den Texten ihrer Bilder (Spoiler-Suche über beides). */
+const allStyles = (intro: IntroDef) =>
+  [...STYLES.map((s) => cardText(intro, s)), ...intro.steps.flatMap((st) => (st.picture ? pictureTexts(st.picture) : []))].join('\n');
 const terminalEntry = HANDBOOK.find((h) => h.id === 'terminal');
 const entryText = () => (terminalEntry ? [terminalEntry.title, terminalEntry.core, plainText(terminalEntry.short), plainText(terminalEntry.deep), ...(terminalEntry.realLife ?? [])].join('\n') : '');
 
 /** Versteck-Rätsel (D5): Option, Wortfeld, Punkt-Namen. */
 const HIDDEN_SPOILERS: RegExp[] = [/(^|[\s„"'`(])-a\b/i, /\bls\s+-/i, /versteck/i, /unsichtbar/i, /nicht angezeigt/i, /(^|\s)\.[a-z]/i, /\.skingen/i];
+
+describe('Bilder in den Karten (D1, Task 9.1)', () => {
+  it('Bilder kommen aus dem Szenen-Baukasten; die Dateien-Karte zeigt Schubladen, keinen Baum (Bilderliste „Ordner“)', () => {
+    const pics = INTROS.dateien.steps.flatMap((st) => (st.picture ? [st.picture] : []));
+    expect(pics.length).toBeGreaterThan(0);
+    for (const p of pics) expect(p.kind === 'tree' && p.view).toBe('schubladen');
+    // Das erste Bild gehört zum Satz „Ordner sind wie Schubladen“.
+    expect(INTROS.dateien.steps[0].picture?.kind).toBe('tree');
+  });
+
+  it('die Netzwerk-Karte zeigt das Post-Netz: Hausnummern und Postämter, dann nummerierte Postkarten (Schritt 1 und 2)', () => {
+    const [eins, zwei, drei, vier] = INTROS.netzwerk.steps.map((st) => st.picture);
+    expect(eins?.kind).toBe('packets');
+    expect(zwei?.kind === 'packets' && zwei.cards.map((c) => c.label)).toEqual(['1', '2', '3']);
+    // ping und Router nie im selben Schritt: auch nicht über ein Bild (Schritt 3 hat keins).
+    expect(drei).toBeUndefined();
+    expect(vier).toBeUndefined();
+    for (const p of [eins, zwei]) expect(p?.kind === 'packets' && p.reply).toBeFalsy();
+  });
+
+  it('die Verschlüsselungs-Karte zeigt die Postkarte in Geheimschrift (Schritt 1) und die Caesar-Scheibe (Schritt 3)', () => {
+    const [eins, zwei, drei, vier] = INTROS.verschluesselung.steps.map((st) => st.picture);
+    expect(eins?.kind === 'wheel' && eins.view).toBe('karte');
+    expect(drei?.kind === 'wheel' && drei.view).toBe('scheibe');
+    expect(zwei).toBeUndefined();
+    expect(vier).toBeUndefined();
+  });
+
+  it('der Text eines Schritts nennt, was sein Bild zeigt (das Bild selbst ist für Screenreader ausgeblendet)', () => {
+    for (const intro of Object.values(INTROS)) {
+      intro.steps.forEach((st, i) => {
+        if (st.picture?.kind !== 'tree' || !st.picture.highlight) return;
+        for (const style of STYLES) expect(stepText(intro, i, style), `${intro.id} ${i + 1} ${style}`).toContain(st.picture.highlight);
+      });
+    }
+  });
+});
 
 describe('Aufbau der Karten (D1, D4, D6)', () => {
   it('vier Karten, jede an ihrem Textschlüssel und mit 3 bis 4 Schritten', () => {

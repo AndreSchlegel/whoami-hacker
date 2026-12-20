@@ -115,6 +115,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'dateien-pfade',
     encyclopedia: 'dateien-ordner',
+    video: 'dateien',
     title: 'Dateien & Pfade',
     core: 'Dateien liegen in Ordnern, und ein Pfad beschreibt den Weg dorthin.',
     short:
@@ -164,6 +165,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'ip-router',
     encyclopedia: 'ip-dns',
+    video: 'internet',
     title: 'IP-Adressen und Router',
     core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn.',
     short:
@@ -174,6 +176,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'ports',
     encyclopedia: 'ports-dienste',
+    video: 'ports',
     title: 'Ports',
     core: 'Ports sind wie nummerierte Türen eines Geräts: Unter jeder Nummer ist ein Dienst erreichbar. Offene Ports brauchen einen Grund.',
     short:
@@ -184,6 +187,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'dns',
     encyclopedia: 'ip-dns',
+    video: 'dns',
     title: 'DNS',
     core: 'DNS übersetzt Namen wie kiste.example in Adressen.',
     short:
@@ -210,12 +214,13 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'caesar',
     encyclopedia: 'verschluesselung',
+    video: 'geheimschrift',
     title: 'Caesar und Häufigkeit',
     core: 'Caesar verschiebt jeden Buchstaben um gleich viele Stellen im Alphabet. Mit nur 25 Möglichkeiten ist das schnell durchprobiert.',
     short:
       'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, [[verschluesselung#haeufigkeitsanalyse|zählt die Buchstaben]]: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
     deep:
-      'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig mit Freund:innen auf Papier aus.',
+      'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig auf Papier aus, zum Beispiel in der Klasse.',
   },
   {
     id: 'pruefsummen',

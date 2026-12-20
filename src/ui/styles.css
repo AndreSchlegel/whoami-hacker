@@ -816,6 +816,10 @@ a.btn { display: inline-block; text-decoration: none; }
   .intro-nav .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
 .intro-video { margin: 0; }
+.intro-picture { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 16 / 9; margin: 0.2rem 0 0.3rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); }
+@media (forced-colors: active) {
+  .intro-picture { border-color: CanvasText; background: Canvas; }
+}
 
 /* ── Erklärvideos im Handbuch (explainer-videos, add-themen-einfuehrungen D10–D12) ──
    Bühne als SVG mit viewBox und festem Seitenverhältnis: wächst mit der Spalte, passt bei 1024 × 768 und „Sehr groß“.
@@ -834,6 +838,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-cursor { fill: var(--c-lime); animation: video-blink 1s steps(1, end) infinite; }
 /* Pause und Ende stehen still (WCAG 2.2.2): Der Cursor blinkt nur beim Abspielen. */
 .video-player:not(.is-playing) .video-cursor { animation: none; }
+/* Kartenbilder (Task 9.1) sind Endbilder und stehen immer still. */
+.intro-picture .video-cursor { animation: none; }
 @keyframes video-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .video-key rect { fill: none; stroke: var(--c-cyan); stroke-width: 1; }
 .video-key text { fill: var(--c-cyan); font-family: var(--mono); }
@@ -842,6 +848,69 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-board-line { fill: var(--c-text); transition: opacity 0.6s ease-out; }
 .video-icon-cone { fill: var(--c-warn); }
 .video-icon-scoop { fill: var(--c-magenta); }
+.video-tree text { font-family: var(--mono); white-space: pre; }
+.video-tree-name { fill: var(--c-text); }
+.video-tree-name.is-path { fill: var(--c-lime); font-weight: 700; }
+.video-tree-line { fill: none; stroke: var(--c-muted); stroke-width: 1.2; }
+.video-tree-line.is-path { stroke: var(--c-lime); stroke-width: 2; }
+.video-tree-folder, .video-drawer { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.2; }
+.video-tree-file, .video-file { fill: var(--c-bg); stroke: var(--c-text); stroke-width: 1; }
+.video-drawer-frame { fill: none; stroke: var(--c-border); stroke-width: 1.5; }
+.video-drawer-handle { fill: var(--c-warn); }
+.video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: var(--c-lime); stroke-width: 2.5; }
+.video-tree-path { fill: var(--c-lime); font-weight: 700; }
+.video-net text { font-family: var(--mono); }
+.video-link { stroke: var(--c-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.video-house-body { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-house-door { fill: var(--c-cyan); }
+.video-postamt-body { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.5; }
+.video-postamt-mail { fill: none; stroke: var(--c-warn); stroke-width: 1.2; }
+.video-net-label { fill: var(--c-text); }
+.video-card rect { fill: var(--c-text); stroke: var(--c-bg); stroke-width: 1; }
+.video-card text { fill: var(--c-bg); font-weight: 700; }
+.video-card.is-reply rect { fill: var(--c-lime); }
+.video-book text { font-family: var(--mono); }
+.video-book-cover { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-book-title { fill: var(--c-cyan); font-weight: 700; }
+.video-book-query rect { fill: var(--c-bg); stroke: var(--c-muted); stroke-width: 1; }
+.video-book-query text { fill: var(--c-text); }
+.video-book-row { fill: none; stroke: none; }
+.video-book-row.is-scan { fill: none; stroke: var(--c-muted); stroke-width: 1.5; }
+.video-book-row.is-hit { fill: none; stroke: var(--c-lime); stroke-width: 2; }
+.video-book-name { fill: var(--c-text); }
+.video-book-address { fill: var(--c-muted); }
+.video-book-answer { fill: var(--c-lime); font-weight: 700; }
+.video-house-scene text { font-family: var(--mono); }
+.video-home-roof { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.5; }
+.video-home-body { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-home-address { fill: var(--c-text); font-weight: 700; }
+.video-door-nr { fill: var(--c-cyan); font-weight: 700; }
+.video-door-frame { fill: var(--c-bg); stroke: var(--c-muted); stroke-width: 1.5; }
+.video-door.is-open .video-door-frame { stroke: var(--c-cyan); }
+.video-door-leaf { fill: var(--c-cyan); }
+.video-door-label { fill: var(--c-text); }
+.video-door-knob { fill: var(--c-muted); }
+.video-door.is-knock .video-door-frame { stroke: var(--c-lime); stroke-width: 3; }
+.video-knock rect { fill: var(--c-text); stroke: var(--c-bg); stroke-width: 1; }
+.video-knock text { fill: var(--c-bg); font-weight: 700; }
+.video-wheel-scene text { font-family: var(--mono); }
+.video-wheel-disc { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-wheel-split { fill: var(--c-bg); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-wheel-hub { fill: var(--c-panel); stroke: var(--c-border); stroke-width: 1; }
+.video-wheel-pointer { fill: none; stroke: var(--c-lime); stroke-width: 2; }
+.video-wheel-outer text { fill: var(--c-cyan); font-weight: 700; }
+.video-wheel-inner text { fill: var(--c-text); }
+.video-wheel-key { fill: var(--c-warn); font-weight: 700; }
+.video-wheel-map, .video-wheel-plain { fill: var(--c-text); }
+.video-wheel-arrow { fill: none; stroke: var(--c-muted); stroke-width: 1.5; }
+.video-wheel-cipher { fill: var(--c-lime); font-weight: 700; }
+.video-wheel-card { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.5; }
+.video-wheel-divider, .video-wheel-rule { stroke: var(--c-border); stroke-width: 1; }
+.video-wheel-stamp { fill: none; stroke: var(--c-warn); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.video-wheel-message { font-weight: 700; }
+.video-wheel-done { fill: var(--c-lime); }
+.video-wheel-open { fill: var(--c-text); }
+.video-wheel-address { fill: var(--c-text); }
 .video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
 .video-mode { margin: 0; font-size: 0.9em; }
 .video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -859,5 +928,33 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-board-title, .video-cursor { fill: Highlight; }
   .video-key rect { stroke: CanvasText; }
   .video-icon-cone, .video-icon-scoop { fill: none; stroke: CanvasText; }
+  .video-tree-name, .video-tree-path { fill: CanvasText; }
+  .video-tree-name.is-path, .video-tree-path { fill: Highlight; }
+  .video-tree-folder, .video-drawer, .video-tree-file, .video-file, .video-drawer-frame { fill: Canvas; stroke: CanvasText; }
+  .video-tree-line { fill: none; stroke: CanvasText; }
+  .video-drawer-handle { fill: CanvasText; }
+  .video-link, .video-house-body, .video-postamt-body, .video-postamt-mail { stroke: CanvasText; }
+  .video-house-body, .video-postamt-body { fill: Canvas; }
+  .video-house-door, .video-net-label { fill: CanvasText; }
+  .video-card rect { fill: Canvas; stroke: CanvasText; }
+  .video-card text { fill: CanvasText; }
+  .video-card.is-reply rect { fill: Canvas; stroke: Highlight; stroke-width: 2; }
+  .video-book-cover, .video-book-query rect { fill: Canvas; stroke: CanvasText; }
+  .video-book-title, .video-book-query text, .video-book-name, .video-book-address { fill: CanvasText; }
+  .video-book-row.is-scan { stroke: CanvasText; }
+  .video-book-row.is-hit { stroke: Highlight; }
+  .video-book-answer { fill: Highlight; }
+  .video-home-roof, .video-home-body, .video-door-frame, .video-door.is-open .video-door-frame { fill: Canvas; stroke: CanvasText; }
+  .video-home-address, .video-door-nr, .video-door-label, .video-door-leaf, .video-door-knob { fill: CanvasText; }
+  .video-door.is-knock .video-door-frame { stroke: Highlight; }
+  .video-knock rect { fill: Canvas; stroke: CanvasText; }
+  .video-knock text { fill: CanvasText; }
+  .video-wheel-disc, .video-wheel-split, .video-wheel-hub, .video-wheel-card, .video-wheel-stamp { fill: Canvas; stroke: CanvasText; }
+  .video-wheel-divider, .video-wheel-rule, .video-wheel-arrow { stroke: CanvasText; }
+  .video-wheel-pointer { stroke: Highlight; }
+  .video-wheel-outer text, .video-wheel-inner text, .video-wheel-map, .video-wheel-plain, .video-wheel-address { fill: CanvasText; }
+  .video-wheel-open { fill: CanvasText; }
+  .video-wheel-key, .video-wheel-cipher, .video-wheel-done { fill: Highlight; }
+  .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

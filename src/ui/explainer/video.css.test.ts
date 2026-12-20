@@ -45,6 +45,16 @@ describe('Video-CSS', () => {
     expect(css).toMatch(/\.video-player:not\(\.is-playing\) \.video-cursor \{[^}]*animation: none/);
   });
 
+  it('Kartenbilder stehen still: kein Cursor-Blinken in .intro-picture', () => {
+    expect(css).toMatch(/\.intro-picture \.video-cursor \{[^}]*animation: none/);
+  });
+
+  it('forced-colors: Antwortkarte und Baumlinien ohne eigene Farbfüllung', () => {
+    const blocks = [...css.matchAll(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
+    expect(blocks).toMatch(/\.video-card\.is-reply rect \{[^}]*fill: Canvas/);
+    expect(blocks).toMatch(/\.video-tree-line \{[^}]*fill: none/);
+  });
+
   it('Übergänge nur über transform und opacity', () => {
     for (const r of videoRules) {
       const t = /transition\s*:([^;]*)/.exec(r.body)?.[1];

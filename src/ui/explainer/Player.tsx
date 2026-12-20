@@ -1,28 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useGame } from '../../engine/GameContext';
-import type { ScenePicture, VideoDef } from '../../content/de/videos';
+import type { VideoDef } from '../../content/de/videos';
 import { videoDuration } from '../../content/de/videos';
 import { ui } from '../../logic/text';
 import { useT } from '../useT';
 import { useReducedMotion } from '../backgroundStatus';
 import { useWindowActive } from '../windowActive';
 import { createClock, formatTime, locate, sceneStarts } from './clock';
-import { STAGE_H, STAGE_W, TerminalScene } from './TerminalScene';
-import { BoardScene } from './BoardScene';
-
-/** Bild einer Szene bei einem Fortschritt (reine Funktion, design.md D10). */
-function Picture({ picture, progress }: { picture: ScenePicture; progress: number }) {
-  switch (picture.kind) {
-    case 'terminal':
-      return <TerminalScene picture={picture} progress={progress} />;
-    case 'board':
-      return <BoardScene picture={picture} progress={progress} />;
-    default: {
-      const unknown: never = picture;
-      return unknown;
-    }
-  }
-}
+import { Transcript } from './Transcript';
+import { STAGE_H, STAGE_W } from './stage';
+import { Picture } from './Picture';
 
 /**
  * Player der Erklärvideos (explainer-videos, design.md D12):
@@ -175,14 +162,7 @@ export function Player({ video, focusPlay = false, active }: { video: VideoDef; 
           {announced.text && `${announced.text}${announced.n % 2 ? '\u00a0' : ''}`}
         </p>
       </div>
-      <details className="video-transcript">
-        <summary>{ui('video.transcript')}</summary>
-        <ol>
-          {video.scenes.map((s, i) => (
-            <li key={s.id}>{caption(i)}</li>
-          ))}
-        </ol>
-      </details>
+      <Transcript video={video} />
     </div>
   );
 }

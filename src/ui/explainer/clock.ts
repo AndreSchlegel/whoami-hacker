@@ -34,11 +34,7 @@ export function locate(durations: readonly number[], elapsed: number): { index: 
   return { index: Math.max(0, durations.length - 1), progress: 1 };
 }
 
-/** Zeit als „m:ss“ (abgerundet auf ganze Sekunden). */
-export function formatTime(ms: number): string {
-  const s = Math.floor(Math.max(0, ms) / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
+export { formatTime } from './time';
 
 export interface Clock {
   readonly elapsed: number;

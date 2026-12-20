@@ -11,6 +11,8 @@ import { afterHack, atTerminal } from '../test/states';
 import { directM2, M2_STEPS } from '../test/m2';
 import { BEATS } from '../content/de/story';
 import { createReducer } from '../engine/reducer';
+import { VIDEOS, videoDuration } from '../content/de/videos';
+import { formatTime } from './explainer/time';
 
 let live: ReturnType<typeof useGame> | null = null;
 function Probe() {
@@ -145,5 +147,20 @@ describe('Themen-Karten in Mission 2', () => {
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Weiter' }));
     expect(screen.getByText('Schritt 4 von 4')).toBeInTheDocument();
     expect(card()).toHaveTextContent(/ein Leerzeichen, ein Minus und ein Buchstabe/);
+  });
+
+  it('Dateien-Karte: ruhiges Bild mit Schubladen (kein Baum, für Screenreader ausgeblendet), im letzten Schritt die Brücke zum Video', async () => {
+    const s = withStyle(M2_STEPS.acceptOnly(directM2()), 'admin');
+    const { user } = setup(<ConvView conv="nyx" />, s);
+    await user.click(screen.getByRole('button', { name: /Kurz erklärt: Dateien und Ordner/ }));
+    const pic = card().querySelector('svg.intro-picture') as SVGSVGElement;
+    expect(pic).not.toBeNull();
+    expect(pic).toHaveAttribute('aria-hidden', 'true');
+    expect(pic.querySelectorAll('.video-drawer').length).toBeGreaterThan(0);
+    expect(pic.querySelector('.video-tree-line, .video-cursor, style, [style]')).toBeNull();
+    // Endbild: alles sichtbar.
+    expect(pic.querySelector('[opacity="0"]')).toBeNull();
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Weiter' }));
+    expect(screen.getByRole('button', { name: `Video im Handbuch (${formatTime(videoDuration(VIDEOS.dateien))})` })).toBeInTheDocument();
   });
 });
