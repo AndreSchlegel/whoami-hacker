@@ -19,9 +19,9 @@ const CX = 118;
 const CY = 113;
 const R_OUTER = 100;
 const R_SPLIT = 72;
-const R_HUB = 46;
+const R_HUB = 44;
 const R_OUTER_TEXT = 86;
-const R_INNER_TEXT = 59;
+const R_INNER_TEXT = 61;
 const TURN_END = 0.4;
 const WRITE_START = 0.5;
 const WRITE_END = 0.9;
@@ -58,9 +58,9 @@ function Scheibe({ picture, p }: { picture: WheelPicture; p: number }) {
       <circle className="video-wheel-disc" cx={CX} cy={CY} r={R_OUTER} />
       <circle className="video-wheel-split" cx={CX} cy={CY} r={R_SPLIT} />
       <circle className="video-wheel-hub" cx={CX} cy={CY} r={R_HUB} />
-      <rect className="video-wheel-pointer" x={CX - 12} y={CY - R_OUTER - 2} width="24" height={R_OUTER - R_HUB + 4} rx="5" />
+      <rect className="video-wheel-pointer" x={CX - 11} y={CY - R_OUTER - 2} width="22" height={R_OUTER - R_HUB + 4} rx="5" />
       <Ring className="video-wheel-outer" r={R_OUTER_TEXT} offset={picture.shift * turn} size={15} />
-      <Ring className="video-wheel-inner" r={R_INNER_TEXT} offset={0} size={12} />
+      <Ring className="video-wheel-inner" r={R_INNER_TEXT} offset={0} size={11} />
       {picture.showKey && (
         <text className="video-wheel-key" x={COL_X} y="48" fontSize="16" textAnchor="middle">
           {wheelKeyLabel(picture.shift)}
@@ -96,7 +96,7 @@ function Karte({ picture, p }: { picture: WheelPicture; p: number }) {
       <line className="video-wheel-rule" x1="62" y1="140" x2="188" y2="140" />
       <line className="video-wheel-rule" x1="62" y1="162" x2="188" y2="162" />
       {(picture.address ?? []).map((line, i) => (
-        <text key={line} className="video-wheel-address" x="222" y={112 + i * 22} fontSize="12">
+        <text key={line} className="video-wheel-address" x="218" y={112 + i * 22} fontSize="12">
           {line}
         </text>
       ))}

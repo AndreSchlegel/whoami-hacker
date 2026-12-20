@@ -6,7 +6,7 @@ import { ui } from '../../logic/text';
 import { onHandbookEntry, onHandbookVideo } from '../bridge';
 import { GameText, useLexikon } from '../lexikon';
 import { VideoPlayer, loadExplainer } from '../explainer/lazy';
-import { formatTime } from '../explainer/clock';
+import { formatTime } from '../explainer/time';
 
 /**
  * „Video ansehen (Dauer)“ klappt den Player im Eintrag auf (handbook „Erklärvideo im Eintrag“), ohne ihn zu starten.

@@ -12,7 +12,7 @@ import { directM2, M2_STEPS } from '../test/m2';
 import { BEATS } from '../content/de/story';
 import { createReducer } from '../engine/reducer';
 import { VIDEOS, videoDuration } from '../content/de/videos';
-import { formatTime } from './explainer/clock';
+import { formatTime } from './explainer/time';
 
 let live: ReturnType<typeof useGame> | null = null;
 function Probe() {

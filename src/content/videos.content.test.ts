@@ -55,7 +55,7 @@ function pictureLines(sc: Scene): { text: string; max: number }[] {
     case 'wheel':
       // Postkarte: Text links (große Schrift), Adresse rechts; Scheibe: Spalte rechts neben den Ringen.
       return p.view === 'karte'
-        ? [{ text: p.text, max: 14 }, ...(p.address ?? []).map((text) => ({ text, max: 17 }))]
+        ? [{ text: p.text, max: 14 }, ...(p.address ?? []).map((text) => ({ text, max: 19 }))]
         : pictureTextsOf(p).map((text) => ({ text, max: 13 }));
   }
 }
@@ -533,11 +533,11 @@ describe('Video „Ports“ (Task 6.2)', () => {
     expect(admin(v.scenes.find((s) => s.role === 'hinkt')!)).toBe('Ein Haus hat wenige Türen, ein Gerät über 65.000 Ports. Offen heißt nur: Dahinter wartet ein Programm auf Anfragen.');
   });
 
-  it('letzte Szene: scan nur im Auftrag, „Wie bei echten Türen: offen heißt nicht eingeladen“', () => {
+  it('letzte Szene: scan nur mit Erlaubnis, „Wie bei echten Türen: offen heißt nicht eingeladen“', () => {
     const last = v.scenes.at(-1)!;
     expect(last.role).toBe('spiel');
     expect(admin(last)).toMatch(/\bscan\b/);
-    expect(admin(last)).toMatch(/Auftrag/);
+    expect(admin(last)).toMatch(/nur mit Erlaubnis/);
     expect(admin(last)).toContain('Wie bei echten Türen: offen heißt nicht eingeladen.');
   });
 
@@ -596,6 +596,18 @@ describe('Video „Geheimschrift“ (Task 7.2)', () => {
     const hinkt = admin(v.scenes.find((s) => s.role === 'hinkt')!);
     expect(hinkt).toMatch(/Caesar ist in Sekunden geknackt/);
     expect(hinkt).toMatch(/riesigen Schlüsseln/);
+    // Ein Wort in Tafel und Untertitel.
+    const board = v.scenes.find((s) => s.role === 'hinkt')!.picture;
+    expect(board.kind === 'board' && board.lines.join(' ')).toMatch(/Verschiebungen/);
+    expect(hinkt).toMatch(/Verschiebungen/);
+    expect(videoText(v)).not.toMatch(/Möglichkeiten/);
+  });
+
+  it('Handbuch-Eintrag „caesar“: auf Papier ausprobieren, ohne Geheimgruppe (Grooming-Leitplanke)', () => {
+    const e = HANDBOOK.find((h) => h.id === 'caesar')!;
+    const all = [e.core, e.short, e.deep].map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
+    expect(all).not.toMatch(/Freund|Eingeweihte|Geheimbund|Geheimsprache/i);
+    expect(all).toContain('Probier die Verschiebung ruhig auf Papier aus, zum Beispiel in der Klasse.');
   });
 
   it('Spielteil: Kryptolabor und caesar, Ausgabe wie im Spiel', () => {
@@ -603,6 +615,9 @@ describe('Video „Geheimschrift“ (Task 7.2)', () => {
     expect(last.role).toBe('spiel');
     expect(admin(last)).toMatch(/Kryptolabor/);
     expect(admin(last)).toMatch(/\bcaesar\b/);
+    // caesar und das Kryptolabor arbeiten nur mit vorhandenen Dateien; eigene Wörter gehen auf Papier.
+    expect(admin(last)).toContain('die Buchstaben einer Datei zurück');
+    expect(admin(last)).toMatch(/Eigene Wörter probierst du am besten auf Papier aus\./);
     expect(lines.map((l) => (l.input ?? '').split(' ')[0])).toEqual(['cat', 'caesar']);
     const [, n, file] = lines[1].input!.split(' ');
     const w = wheels[0];

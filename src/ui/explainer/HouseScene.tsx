@@ -2,11 +2,11 @@ import type { HousePicture } from '../../content/de/videos';
 import { STAGE_H, STAGE_W } from './stage';
 
 /**
- * Bildart „Haus mit nummerierten Türen“ (Task 6.1): Hausnummer (IP-Adresse) am Dach, darunter Türen mit Nummer (Port).
- * Hinter einer offenen Tür steht ihr Dienst, eine Tür ohne Dienst bleibt zu. Mit `knock` wandert eine Anfrage
- * („Port 443“) zur Tür mit dieser Nummer und klopft an; die Tür wird ruhig markiert.
+ * Bildart `house` (Task 6.1, Bild aus `metaphern.ts`): Hausnummer (IP-Adresse) am Dach, darunter Eingänge mit Nummer (Port).
+ * Hinter einem offenen Eingang steht sein Dienst, einer ohne Dienst bleibt zu. Mit `knock` wandert eine Anfrage
+ * („Port 443“) zum Eingang mit dieser Nummer und klopft an; er wird ruhig markiert.
  *
- * Reine Funktion von `progress` (0…1): offene Türen zeigen ihren Dienst nacheinander (nur Deckkraft), die Anfrage
+ * Reine Funktion von `progress` (0…1): offene Eingänge zeigen ihren Dienst nacheinander (nur Deckkraft), die Anfrage
  * bewegt sich nur über `progress`. Keine CSS-Animation; `progress = 1` ist das Endbild.
  */
 
@@ -26,7 +26,7 @@ export function HouseScene({ picture, progress }: { picture: HousePicture; progr
   const x0 = STAGE_W / 2 - total / 2;
   const doorX = (i: number) => x0 + i * (DOOR_W + DOOR_GAP);
   const openDoors = picture.doors.filter((d) => d.label);
-  // Mit Anfrage sind die Dienste schon bekannt und stehen sofort da; sonst öffnen die Türen nacheinander.
+  // Mit Anfrage sind die Dienste schon bekannt und stehen sofort da; sonst öffnen die Eingänge nacheinander.
   const revealed = (nr: number) => {
     if (picture.knock !== undefined || p >= 1) return true;
     const k = openDoors.findIndex((d) => d.nr === nr);

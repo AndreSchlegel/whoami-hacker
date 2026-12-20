@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import type { IntroDef } from '../content/de/intros';
 import { ui } from '../logic/text';
@@ -7,8 +7,8 @@ import { GameText } from './lexikon';
 import { requestOpenApp, showHandbookVideo, suggestTerminalIfOpened } from './bridge';
 import { HANDBOOK } from '../content/de/handbook';
 import { VIDEOS, videoDuration } from '../content/de/videos';
-import { formatTime } from './explainer/clock';
-import { StillPicture } from './explainer/lazy';
+import { formatTime } from './explainer/time';
+import { StillPicture, loadExplainer } from './explainer/lazy';
 
 /**
  * Einführungskarte „Kurz erklärt“ im NEON-Chat (topic-intros, design.md D1–D3). Hängt an einer gewöhnlichen Nachricht;
@@ -30,6 +30,10 @@ export function IntroCard({ intro, index, sender, fresh = false }: { intro: Intr
   const style = state.settings.style;
   const [open, setOpen] = useState(style === 'user');
   const [step, setStep] = useState(0);
+  // Kartenbilder und Player schon laden, sobald eine Karte im Verlauf steht: Beim Aufklappen sind sie meist da.
+  useEffect(() => {
+    if (intro.steps.some((st) => st.picture) || intro.handbook) void loadExplainer();
+  }, [intro]);
   const bodyId = useId();
   const titleId = useId();
   const total = intro.steps.length;

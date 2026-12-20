@@ -838,6 +838,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-cursor { fill: var(--c-lime); animation: video-blink 1s steps(1, end) infinite; }
 /* Pause und Ende stehen still (WCAG 2.2.2): Der Cursor blinkt nur beim Abspielen. */
 .video-player:not(.is-playing) .video-cursor { animation: none; }
+/* Kartenbilder (Task 9.1) sind Endbilder und stehen immer still. */
+.intro-picture .video-cursor { animation: none; }
 @keyframes video-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .video-key rect { fill: none; stroke: var(--c-cyan); stroke-width: 1; }
 .video-key text { fill: var(--c-cyan); font-family: var(--mono); }
@@ -928,14 +930,15 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-icon-cone, .video-icon-scoop { fill: none; stroke: CanvasText; }
   .video-tree-name, .video-tree-path { fill: CanvasText; }
   .video-tree-name.is-path, .video-tree-path { fill: Highlight; }
-  .video-tree-line, .video-tree-folder, .video-drawer, .video-tree-file, .video-file, .video-drawer-frame { fill: Canvas; stroke: CanvasText; }
+  .video-tree-folder, .video-drawer, .video-tree-file, .video-file, .video-drawer-frame { fill: Canvas; stroke: CanvasText; }
+  .video-tree-line { fill: none; stroke: CanvasText; }
   .video-drawer-handle { fill: CanvasText; }
   .video-link, .video-house-body, .video-postamt-body, .video-postamt-mail { stroke: CanvasText; }
   .video-house-body, .video-postamt-body { fill: Canvas; }
   .video-house-door, .video-net-label { fill: CanvasText; }
   .video-card rect { fill: Canvas; stroke: CanvasText; }
   .video-card text { fill: CanvasText; }
-  .video-card.is-reply rect { stroke: Highlight; stroke-width: 2; }
+  .video-card.is-reply rect { fill: Canvas; stroke: Highlight; stroke-width: 2; }
   .video-book-cover, .video-book-query rect { fill: Canvas; stroke: CanvasText; }
   .video-book-title, .video-book-query text, .video-book-name, .video-book-address { fill: CanvasText; }
   .video-book-row.is-scan { stroke: CanvasText; }

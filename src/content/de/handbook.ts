@@ -220,7 +220,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, [[verschluesselung#haeufigkeitsanalyse|zählt die Buchstaben]]: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
     deep:
-      'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig mit Freund:innen auf Papier aus.',
+      'Der Name kommt von Julius Caesar, der so Briefe geschrieben haben soll. Die Häufigkeitsanalyse ist über tausend Jahre alt und klappt bei langen Texten besonders gut. Deshalb schützt Caesar heute nichts mehr. Moderne Verfahren mischen jeden Buchstaben auf viele Arten, und der Schlüssel ist viel länger als eine Zahl. Probier die Verschiebung ruhig auf Papier aus, zum Beispiel in der Klasse.',
   },
   {
     id: 'pruefsummen',

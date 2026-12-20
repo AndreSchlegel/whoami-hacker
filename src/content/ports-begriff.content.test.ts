@@ -9,17 +9,15 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from './de/handbook';
 import { portsDienste } from './de/encyclopedia/ports-dienste';
-import { VIDEOS } from './de/videos';
+import { VIDEOS, pictureTexts } from './de/videos';
+import { INTROS } from './de/intros';
+import { resolveText } from '../logic/text';
 
 /**
  * Erklärungen in Handbuch, Lexikon und Erklärvideos (die Videos hängen an Handbuch-Einträgen): dort ist die Tür als
- * Vergleich erlaubt. Die Bildart „Haus“ (`HouseScene.tsx`) zeigt nur Daten aus `videos.ts` und „Port N“.
+ * Vergleich erlaubt. Für `videos.ts` prüft der letzte Test die Texte selbst: Nur das Video „Ports“ nennt eine Tür.
  */
-const EXPLANATIONS = (f: string) =>
-  f === 'src/content/de/handbook.ts' ||
-  f.startsWith('src/content/de/encyclopedia/') ||
-  f === 'src/content/de/videos.ts' ||
-  f === 'src/ui/explainer/HouseScene.tsx';
+const EXPLANATIONS = (f: string) => f === 'src/content/de/handbook.ts' || f.startsWith('src/content/de/encyclopedia/') || f === 'src/content/de/videos.ts';
 
 /** Keine Spieltexte: die Bilderliste nennt „Tür“ als fremdes Bild, das für den Router verboten ist. */
 const NOT_GAME_TEXT = (f: string) => f === 'src/content/de/metaphern.ts';
@@ -68,7 +66,17 @@ describe('Ports heißen Port, nicht Tür', () => {
     const scenes = VIDEOS.ports.scenes;
     expect(scenes[0]!.caption).toMatch(/wie ein Haus mit vielen nummerierten Türen\. Diese Türen heißen Ports\./);
     expect(scenes.find((s) => s.role === 'hinkt')!.caption).toContain('Ports');
-    // Außer dem Ports-Video nennt kein Video eine Tür.
-    for (const v of Object.values(VIDEOS)) if (v.id !== 'ports') for (const s of v.scenes) expect(s.caption).not.toMatch(/Tür/);
+  });
+
+  it('außer dem Video „Ports“ nennt kein Video und kein Kartenbild eine Tür (Titel, Untertitel in allen Stilen, Bildtexte)', () => {
+    for (const v of Object.values(VIDEOS)) {
+      if (v.id === 'ports') continue;
+      const texts = [
+        v.title,
+        ...v.scenes.flatMap((sc) => [...(['user', 'admin', 'root'] as const).map((st) => resolveText(sc.caption, st)), ...pictureTexts(sc.picture)]),
+      ];
+      for (const t of texts) expect(t, v.id).not.toMatch(/Tür/);
+    }
+    for (const intro of Object.values(INTROS)) for (const st of intro.steps) for (const t of st.picture ? pictureTexts(st.picture) : []) expect(t, intro.id).not.toMatch(/Tür/);
   });
 });

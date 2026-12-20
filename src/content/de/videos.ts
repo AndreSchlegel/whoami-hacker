@@ -114,7 +114,7 @@ export interface BookPicture {
  */
 export interface HousePicture {
   kind: 'house';
-  /** Hausnummer über der Tür (IP-Adresse). */
+  /** Hausnummer am Dach (IP-Adresse). */
   address?: string;
   doors: { nr: number; label?: string }[];
   knock?: number;
@@ -252,7 +252,7 @@ export const wheelMapLabel = (shift: number) => `A wird zu ${caesarText('A', shi
  */
 const GEHEIM_SHIFT = 4;
 const GEHEIM_TEXT = 'HALLO WELT';
-const GEHEIM_ADRESSE = ['An Empfänger:in', 'Sonnenweg 5', '12345 Musterstadt'];
+const GEHEIM_ADRESSE = ['An die Empfänger:in', 'Sonnenweg 5', '12345 Musterstadt'];
 const GEHEIM_DATEI = 'karte.txt';
 
 /** Postkarte in Geheimschrift (auch Bild der Verschlüsselungs-Karte). */
@@ -353,15 +353,15 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'schublade',
         role: 'konzept',
-        durationMs: 13000,
-        caption: 'Ein Ordner ist wie eine Schublade. In der Schublade kim liegen eine Datei und weitere Schubladen: Musik, Schule, Spiele.',
+        durationMs: 13500,
+        caption: 'Ein Ordner ist wie eine Schublade. In der Schublade kim liegen die Datei witze.txt und weitere Schubladen: Musik, Schule, Spiele.',
         picture: { kind: 'tree', view: 'schubladen', nodes: DATEIEN_SCHUBLADE, open: ['/kim'] },
       },
       {
         id: 'baum',
         role: 'konzept',
-        durationMs: 14000,
-        caption: 'Alle Schubladen zusammen bilden das Dateisystem. Gezeichnet sieht es aus wie ein Baum: oben die Wurzel /, darunter home und kim.',
+        durationMs: 14500,
+        caption: 'Alle Schubladen zusammen bilden das Dateisystem. Gezeichnet sieht es aus wie ein umgedrehter Baum: oben die Wurzel /, darunter home und kim.',
         picture: { kind: 'tree', view: 'baum', nodes: DATEIEN_BAUM, open: ['/', '/home', '/home/kim'] },
       },
       {
@@ -430,8 +430,8 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'pakete',
         role: 'konzept',
-        durationMs: 14500,
-        caption: 'Große Daten reisen als nummerierte Postkarten, die Datenpakete. Jede kann einen anderen Weg nehmen. Am Ziel werden sie nach Nummer sortiert.',
+        durationMs: 15000,
+        caption: 'Große Daten werden auf viele nummerierte Postkarten verteilt, die Datenpakete. Jede kann einen anderen Weg nehmen. Am Ziel wird nach Nummer sortiert.',
         picture: NETZ_PAKETE,
       },
       {
@@ -444,15 +444,15 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'hinkt',
         role: 'hinkt',
-        durationMs: 11500,
-        caption: 'Datenpakete brauchen Millisekunden statt Tage. Und Postkarten kann jede:r unterwegs lesen, darum gibt es Verschlüsselung.',
-        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Millisekunden statt Tage', 'Postkarten liest jede:r'] },
+        durationMs: 12000,
+        caption: 'Datenpakete brauchen Millisekunden statt Tage. Und wie Postkarten können sie unterwegs mitgelesen werden, darum gibt es Verschlüsselung.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Millisekunden statt Tage', 'Mitlesbar wie Postkarten'] },
       },
       {
         id: 'ipconfig',
         role: 'spiel',
-        durationMs: 9000,
-        caption: 'Im Spiel zeigt ipconfig deine IP-Adresse und deinen Router, dort Gateway genannt.',
+        durationMs: 10000,
+        caption: 'Im Spiel zeigt ipconfig deine IP-Adresse und deinen Router, in der Ausgabe Gateway genannt.',
         picture: {
           kind: 'terminal',
           lines: [
@@ -471,7 +471,7 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'ping',
         role: 'spiel',
         durationMs: 13500,
-        caption: 'ping fragt ein Gerät, ob es antwortet. Mach das nur mit Geräten aus deinem Auftrag, ohne Erlaubnis ist es verboten.',
+        caption: 'ping fragt ein Gerät, ob es antwortet. Frag nur Geräte aus deinem Auftrag. Ohne Erlaubnis sind fremde Geräte tabu.',
         picture: {
           kind: 'terminal',
           lines: [
@@ -506,14 +506,14 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'telefonbuch',
         role: 'konzept',
         durationMs: 15000,
-        caption: 'DNS ist wie ein Telefonbuch, wie die Kontakte im Handy: Es schlägt zum Namen die Nummer nach, hier die Adresse des Geräts.',
+        caption: 'DNS ist wie ein Telefonbuch oder die Kontakte im Handy: Es schlägt zum Namen die Nummer nach, hier die Adresse des Geräts.',
         picture: { kind: 'book', title: 'Telefonbuch = DNS', entries: DNS_EINTRAEGE },
       },
       {
         id: 'nachschlagen',
         role: 'konzept',
         durationMs: 13000,
-        caption: 'Fragt dein Gerät nach schule.example, sucht ein DNS-Server den Eintrag und antwortet mit 203.0.113.20. Dann geht die Post los.',
+        caption: 'Fragt dein Gerät nach schule.example, sucht ein DNS-Server den Eintrag und antwortet mit 203.0.113.20. Dann geht die Nachricht los.',
         picture: { kind: 'book', title: 'Telefonbuch = DNS', entries: DNS_EINTRAEGE, lookup: 'schule.example' },
       },
       {
@@ -559,8 +559,8 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'anfrage',
         role: 'konzept',
-        durationMs: 13000,
-        caption: 'Eine Anfrage kommt mit Hausnummer und Türnummer an, also mit IP-Adresse und Port. So landet sie beim richtigen Dienst.',
+        durationMs: 14500,
+        caption: 'Eine Anfrage kommt mit Hausnummer und Türnummer an, also mit IP-Adresse und Port, hier 443. So landet sie beim richtigen Dienst.',
         picture: { kind: 'house', address: PORT_ADRESSE, doors: PORT_DIENSTE, knock: 443 },
       },
       {
@@ -574,7 +574,7 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         id: 'scan',
         role: 'spiel',
         durationMs: 13000,
-        caption: 'scan zeigt die offenen Ports eines Geräts, nur im Auftrag. Wie bei echten Türen: offen heißt nicht eingeladen.',
+        caption: 'scan zeigt die offenen Ports eines Geräts, nur mit Erlaubnis. Wie bei echten Türen: offen heißt nicht eingeladen.',
         picture: {
           kind: 'terminal',
           lines: [
@@ -620,13 +620,13 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
         role: 'hinkt',
         durationMs: 11500,
         caption: 'Caesar ist in Sekunden geknackt, es gibt nur 25 Verschiebungen. Heute rechnen Computer mit riesigen Schlüsseln.',
-        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Caesar: nur 25 Möglichkeiten', 'Heute: riesige Schlüssel'] },
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Caesar: nur 25 Verschiebungen', 'Heute: riesige Schlüssel'] },
       },
       {
         id: 'labor',
         role: 'spiel',
-        durationMs: 11500,
-        caption: 'Im Kryptolabor oder mit caesar schiebst du die Buchstaben zurück. Probier es mit eigenen Wörtern aus.',
+        durationMs: 14500,
+        caption: 'Im Kryptolabor oder mit caesar schiebst du die Buchstaben einer Datei zurück. Eigene Wörter probierst du am besten auf Papier aus.',
         picture: {
           kind: 'terminal',
           lines: [
