@@ -1,5 +1,5 @@
 import type { TextDef } from '../../engine/types';
-import { DATEIEN_BAUM, DATEIEN_SCHUBLADE, NETZ_LEER, NETZ_PAKETE, type ScenePicture } from './videos';
+import { DATEIEN_BAUM, DATEIEN_SCHUBLADE, GEHEIM_KARTE, GEHEIM_SCHEIBE, NETZ_LEER, NETZ_PAKETE, type ScenePicture } from './videos';
 
 /**
  * Einführungskarten „Kurz erklärt“ (topic-intros, design.md D1–D4). Eine Karte hängt an einer gewöhnlichen
@@ -160,6 +160,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
           admin: 'Eine Postkarte in Geheimschrift: Die Adresse ist lesbar, den Text kann nur die Empfänger:in lesen.',
           root: 'Eine Postkarte in Geheimschrift: Die Adresse ist lesbar, den Text kann nur die Empfänger:in lesen. Die Post muss wissen, wohin die Karte geht, aber nicht, was darauf steht.',
         },
+        picture: GEHEIM_KARTE,
       },
       {
         text: {
@@ -174,6 +175,7 @@ export const INTROS: Record<IntroId, IntroDef> = {
           admin: 'Caesar schiebt jeden Buchstaben um gleich viele Stellen weiter. Probieren kannst du das im Kryptolabor oder mit caesar.',
           root: 'Caesar schiebt jeden Buchstaben um gleich viele Stellen weiter. Probieren kannst du das im Kryptolabor oder mit caesar. Weil es nur 25 Verschiebungen gibt, ist Caesar schnell durchprobiert.',
         },
+        picture: GEHEIM_SCHEIBE,
       },
       {
         text: {

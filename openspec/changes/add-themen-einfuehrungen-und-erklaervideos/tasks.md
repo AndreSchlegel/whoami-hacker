@@ -134,9 +134,16 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 
 ## 7. Video „Geheimschrift und Schlüssel“ (≈ 1 Tag)
 
-- [ ] 7.1 `WheelScene.tsx` (zwei Ringe, äußerer dreht sich um `shift`, Buchstaben-Paare) mit Tests
-- [ ] 7.2 Video `geheimschrift` nach D16: Postkarte in Geheimschrift (Adresse lesbar, Text nur für die Empfänger:in), Verschlüsselung schützt vor Fremden, die mitlesen; den Schlüssel kennen nur Absender:in und Empfänger:in; Caesar-Scheibe mit eigenem Beispielwort und einer Verschiebung außer 7, 11, 15 und 19; kein „Tresor“; Grooming-Leitplanke (kein „unter Freund:innen“, keine „Eingeweihten“); Hinkt-Szene (Caesar ist in Sekunden geknackt, heute rechnen Computer mit riesigen Schlüsseln); Spielteil Kryptolabor und `caesar`. Am Eintrag `caesar`, Brücke in der Karte `verschluesselung`. Prüfsummen, falls sie vorkommen, nur als Fingerabdruck
+- [x] 7.1 `WheelScene.tsx` (zwei Ringe, äußerer dreht sich um `shift`, Buchstaben-Paare) mit Tests
+- [x] 7.2 Video `geheimschrift` nach D16: Postkarte in Geheimschrift (Adresse lesbar, Text nur für die Empfänger:in), Verschlüsselung schützt vor Fremden, die mitlesen; den Schlüssel kennen nur Absender:in und Empfänger:in; Caesar-Scheibe mit eigenem Beispielwort und einer Verschiebung außer 7, 11, 15 und 19; kein „Tresor“; Grooming-Leitplanke (kein „unter Freund:innen“, keine „Eingeweihten“); Hinkt-Szene (Caesar ist in Sekunden geknackt, heute rechnen Computer mit riesigen Schlüsseln); Spielteil Kryptolabor und `caesar`. Am Eintrag `caesar`, Brücke in der Karte `verschluesselung`. Prüfsummen, falls sie vorkommen, nur als Fingerabdruck
 - [ ] 7.3 Inhalts-, Bilder-, Grooming- und Spoiler-Tests gegen `uebergabe.ts`, fachliche Prüfung, Didaktik-Abnahme, Browser-Check, Code-Review
+
+**Umsetzungsnotizen Schritt 7 (Developer, 2026-12-20)**
+
+- **Video „Geheimschrift“:** 5 Szenen, 64,0 s („1:04“). 3 × Konzept (Postkarte in Geheimschrift mit der Formel aus `metaphern.ts`, Text wird Buchstabe für Buchstabe zu Geheimschrift, Adresse bleibt lesbar; Caesar-Scheibe „Jeder Buchstabe rückt um gleich viele Stellen weiter. Bei 4 wird aus A ein E.“; „Die Zahl 4 ist hier der Schlüssel. Ihn kennen nur Absender:in und Empfänger:in. So schützt Verschlüsselung vor Fremden, die mitlesen.“), Hinkt-Szene („Caesar ist in Sekunden geknackt, es gibt nur 25 Verschiebungen. Heute rechnen Computer mit riesigen Schlüsseln.“), 1 × Spiel (Kryptolabor und `caesar`: `cat karte.txt` → LEPPS AIPX, `caesar 4 karte.txt` mit Kopf aus `ui.ts` → HALLO WELT). Beispielwort HALLO WELT, Verschiebung 4 (nicht 7/11/15/19, kein Port aus M3, nicht die 3 aus dem Handbuch), Adresse ohne echte Person. Kein „Tresor“, keine Geheimgruppe, kein Wort aus Notiz und Gruß (Test gegen `uebergabe.ts`), keine Prüfsumme.
+- **Bildart `wheel`:** Abweichung von D11 (`{ kind: 'wheel'; shift; text? }`): zusätzlich `view` (`karte` | `scheibe`), `address` und `showKey`, weil die Postkarte das Bild der Bilderliste ist und die Scheibe das Werkzeug. Die Scheibe dreht den äußeren Ring über Positionen (Buchstaben bleiben aufrecht), dann wird der Text daneben verschlüsselt; `caesarText` in `videos.ts` schiebt wie `caesarShift` im Spiel (Test vergleicht beide). Nur Attribute aus `progress`, keine CSS-Animation.
+- **Kartenbild (9.1):** Verschlüsselungs-Karte zeigt in Schritt 1 die Postkarte, in Schritt 3 die Caesar-Scheibe (Endbild); Brücke „Video im Handbuch (1:04)“ im letzten Schritt über `video: 'geheimschrift'` am Eintrag `caesar`.
+- **Eigener Browser-Check (gebaut, 1280 × 800):** Video im Eintrag „Caesar und Häufigkeit“ abgespielt, Pause steht still (Text mitten im Übergang unverändert), Scheibe mit E über A und „Schlüssel: 4“, Ende bei 1:04 mit `caesar`-Ausgabe; M4 im eigenen Test-Spielstand bis zur Karte gespielt: Postkarte, Scheibe und Brücke sichtbar; keine Konsolenmeldung. Bündel: JS 723,9 KB + Chunk 18,6 KB (gzip 6,3), CSS 55,9 KB.
 
 ## 8. Kann (nach Entscheidung bzw. Playtest)
 
@@ -146,6 +153,6 @@ Aufwand grob, für eine Developer-Session mit Tests zuerst: Schritt 1 etwa 1,5 T
 
 ## 9. Abschluss
 
-- [ ] 9.1 Abbildungen in den Karten (D1) aus dem Szenen-Baukasten ergänzen, sobald die jeweilige Szenenart existiert (Endbild, statisch)
+- [x] 9.1 Abbildungen in den Karten (D1) aus dem Szenen-Baukasten ergänzen, sobald die jeweilige Szenenart existiert (Endbild, statisch). *Developer, 2026-12-20:* Dateien (Schubladen, Schritt 1 und 2), Netzwerk (Post-Netz, Schritt 1 und 2), Verschlüsselung (Postkarte Schritt 1, Scheibe Schritt 3). Die Terminal-Karte bleibt ohne Bild: Die TerminalScene zeigt nur getippte Befehle, ein Endbild davon sagt nicht mehr als der Text; offen für eine Entscheidung des Orchestrators.
 - [ ] 9.2 `docs/ARBEITSWEISE.md` Zwischenstand, Liste für den Kinder-Playtest ergänzen: Wird die Karte geöffnet? Findet ein Kind `help ls` ohne Hinweisstufe? Werden Videos freiwillig angesehen und verstanden? Bleiben aus den Metaphern falsche Vorstellungen hängen (kurz nachfragen)? VoiceOver-Stichprobe Player
 - [ ] 9.3 Change archivieren, Specs `topic-intros` und `explainer-videos` nach `openspec/specs` übernehmen

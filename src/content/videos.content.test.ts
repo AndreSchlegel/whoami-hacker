@@ -6,14 +6,16 @@ import { describe, expect, it } from 'vitest';
 import type { Style } from '../engine/types';
 import { resolveText } from '../logic/text';
 import { GAME_COMMANDS } from '../logic/terminal';
-import { VIDEOS, videoDuration, pictureTexts as pictureTextsOf, type Scene, type TreeNode, type VideoDef, type VideoId } from './de/videos';
+import { VIDEOS, caesarText, videoDuration, pictureTexts as pictureTextsOf, type Scene, type TreeNode, type VideoDef, type VideoId } from './de/videos';
 import { METAPHERN } from './de/metaphern';
 import { HANDBOOK } from './de/handbook';
 import { UI } from './de/ui';
 import { PROFILES, SPEAKERS, TEAM } from './de/world';
 import { PEOPLE } from './de/people';
-import { KISTE_DEVICES } from './de/kiste';
-import { BACKUP_KEY, CLUE_TRESOR, GRUSS_SHIFT, NOTE_SHIFT } from './de/uebergabe';
+import { KISTE_DEVICES, KISTE_ROOT } from './de/kiste';
+import { BACKUP_KEY, CLUE_TRESOR, GRUSS_SHIFT, NOTE_SHIFT, UEBERGABE_PATHS } from './de/uebergabe';
+import { caesarShift } from '../logic/crypto';
+import { findNode } from '../logic/fs';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const IDS = Object.keys(VIDEOS) as VideoId[];
@@ -48,8 +50,13 @@ function pictureLines(sc: Scene): { text: string; max: number }[] {
       // Name links und Adresse rechts in einer Zeile: zusammen höchstens 34 Zeichen.
       return [{ text: p.title, max: 28 }, { text: p.lookup ?? '', max: 24 }, ...p.entries.map((e) => ({ text: `${e.name}  ${e.address}`, max: 34 }))];
     case 'house':
-      // Dienst passt in die Tür (56 Einheiten), Nummern über die Tür.
+      // Dienst passt in die Tür (66 Einheiten), Nummern über die Tür.
       return [{ text: p.address ?? '', max: 16 }, ...p.doors.flatMap((d) => [{ text: String(d.nr), max: 5 }, { text: d.label ?? '', max: 8 }])];
+    case 'wheel':
+      // Postkarte: Text links (große Schrift), Adresse rechts; Scheibe: Spalte rechts neben den Ringen.
+      return p.view === 'karte'
+        ? [{ text: p.text, max: 14 }, ...(p.address ?? []).map((text) => ({ text, max: 17 }))]
+        : pictureTextsOf(p).map((text) => ({ text, max: 13 }));
   }
 }
 const pictureTexts = (sc: Scene) => pictureTextsOf(sc.picture);
@@ -541,5 +548,68 @@ describe('Video „Ports“ (Task 6.2)', () => {
     const open = houses.find(({ pic }) => pic.doors.some((d) => d.label))!.pic.doors.filter((d) => d.label);
     expect(rows.map((r) => Number(/^ {2}(\d+)\//.exec(r)?.[1]))).toEqual(open.map((d) => d.nr));
     for (const r of rows) expect(r).toMatch(/^ {2}\S{1,10} +\S/);
+  });
+});
+
+describe('Video „Geheimschrift“ (Task 7.2)', () => {
+  const v = VIDEOS.geheimschrift;
+  const admin = (sc: Scene) => resolveText(sc.caption, 'admin');
+  const konzept = v.scenes.filter((s) => s.role === 'konzept');
+  const wheels = v.scenes.flatMap((s) => (s.picture.kind === 'wheel' ? [s.picture] : []));
+  const lines = v.scenes.flatMap((s) => (s.picture.kind === 'terminal' ? s.picture.lines : []));
+
+  it('Titel, Eintrag „caesar“, Bilder Postkarte in Geheimschrift und Schlüssel', () => {
+    expect(v.title).toBe('Geheimschrift und Schlüssel');
+    expect(v.handbook).toBe('caesar');
+    expect(v.metaphors).toEqual(['verschluesselung', 'schluessel']);
+    expect(admin(konzept[0])).toContain(METAPHERN.verschluesselung.formel);
+    expect(konzept.some((s) => /Postkarte in Geheimschrift/.test(admin(s)) && /Verschlüsselung/.test(admin(s)))).toBe(true);
+    expect(konzept.some((s) => /Schlüssel/.test(admin(s)) && /Absender:in und Empfänger:in/.test(admin(s)) && /Fremden, die mitlesen/.test(admin(s)))).toBe(true);
+  });
+
+  it('eine Verschiebung in allen Bildern und Untertiteln, nicht 7, 11, 15 oder 19; Geheimtext passt zur Caesar-Logik des Spiels', () => {
+    const shifts = new Set(wheels.map((w) => w.shift));
+    expect(shifts.size).toBe(1);
+    const [shift] = [...shifts];
+    expect([7, 11, 15, 19]).not.toContain(shift);
+    expect(wheels[0].view).toBe('karte');
+    for (const w of wheels) expect(caesarText(w.text, w.shift)).toBe(caesarShift(w.text, w.shift));
+    const scheibe = v.scenes.find((s) => s.picture.kind === 'wheel' && s.picture.view === 'scheibe')!;
+    expect(admin(scheibe)).toContain(`Bei ${shift} wird aus A ein ${caesarText('A', shift)}.`);
+    expect(v.scenes.some((s) => s.picture.kind === 'wheel' && s.picture.showKey && admin(s).includes(`Die Zahl ${shift} ist hier der Schlüssel.`))).toBe(true);
+  });
+
+  it('kein „Tresor“, keine Geheimgruppe, kein Wort aus den Botschaften von Mission 4, Prüfsummen nur als Fingerabdruck', () => {
+    const text = videoText(v);
+    expect(text).not.toMatch(/Tresor|Freund|Eingeweihte|Geheimbund|Geheimsprache|unter uns/i);
+    const plain = (path: string, shift: number) => caesarShift((findNode(KISTE_ROOT, path)?.lines ?? []).map((l) => l.text).join('\n'), shift);
+    const secretWords = [plain(UEBERGABE_PATHS.notiz, NOTE_SHIFT), plain(UEBERGABE_PATHS.gruss, GRUSS_SHIFT)]
+      .join(' ')
+      .split(/[^A-ZÄÖÜ]+/)
+      .filter((w) => w.length >= 4);
+    expect(secretWords.length).toBeGreaterThan(5);
+    for (const w of secretWords) expect(text.toUpperCase(), w).not.toMatch(new RegExp(`(?<![A-ZÄÖÜ])${w}(?![A-ZÄÖÜ])`));
+    if (/Prüfsumme|Hash/i.test(text)) expect(text).toMatch(/Fingerabdruck/);
+  });
+
+  it('Hinkt-Szene: Caesar ist in Sekunden geknackt, heute riesige Schlüssel', () => {
+    const hinkt = admin(v.scenes.find((s) => s.role === 'hinkt')!);
+    expect(hinkt).toMatch(/Caesar ist in Sekunden geknackt/);
+    expect(hinkt).toMatch(/riesigen Schlüsseln/);
+  });
+
+  it('Spielteil: Kryptolabor und caesar, Ausgabe wie im Spiel', () => {
+    const last = v.scenes.at(-1)!;
+    expect(last.role).toBe('spiel');
+    expect(admin(last)).toMatch(/Kryptolabor/);
+    expect(admin(last)).toMatch(/\bcaesar\b/);
+    expect(lines.map((l) => (l.input ?? '').split(' ')[0])).toEqual(['cat', 'caesar']);
+    const [, n, file] = lines[1].input!.split(' ');
+    const w = wheels[0];
+    expect(Number(n)).toBe(w.shift);
+    expect(lines[0].input).toBe(`cat ${file}`);
+    expect(lines[0].output).toEqual([caesarShift(w.text, w.shift)]);
+    expect(lines[1].output).toEqual([UI['term.caesar.head'].replace('{shift}', n), caesarShift(caesarShift(w.text, w.shift), -w.shift)]);
+    expect(GAME_COMMANDS).toContain('caesar');
   });
 });

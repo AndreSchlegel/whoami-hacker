@@ -214,6 +214,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'caesar',
     encyclopedia: 'verschluesselung',
+    video: 'geheimschrift',
     title: 'Caesar und Häufigkeit',
     core: 'Caesar verschiebt jeden Buchstaben um gleich viele Stellen im Alphabet. Mit nur 25 Möglichkeiten ist das schnell durchprobiert.',
     short:

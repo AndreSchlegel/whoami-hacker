@@ -14,7 +14,7 @@ import { UI } from './ui';
  * Bildarten kommen mit ihren Videos dazu (D14): Schritt 2 bringt `terminal` und `board`, später folgen `tree`,
  * `packets`, `book`, `house` und `wheel`.
  */
-export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns' | 'ports';
+export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns' | 'ports' | 'geheimschrift';
 
 export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
 
@@ -120,7 +120,25 @@ export interface HousePicture {
   knock?: number;
 }
 
-export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture | BookPicture | HousePicture;
+/**
+ * Geheimschrift (Video „Geheimschrift“): Ansicht `karte` ist eine Postkarte, deren Adresse lesbar bleibt, während der
+ * Text Buchstabe für Buchstabe zur Geheimschrift wird. Ansicht `scheibe` ist die Caesar-Scheibe: Der äußere Ring dreht
+ * sich um `shift` Stellen, dann wird `text` daneben verschlüsselt. Mit `showKey` steht die Verschiebung als Schlüssel
+ * daneben und die Scheibe ist schon gedreht.
+ */
+export interface WheelPicture {
+  kind: 'wheel';
+  view: 'karte' | 'scheibe';
+  /** Verschiebung nach vorn (1–25). */
+  shift: number;
+  /** Klartext in Großbuchstaben A–Z mit Leerzeichen. */
+  text: string;
+  /** Adresszeilen der Postkarte (nur Ansicht `karte`). */
+  address?: string[];
+  showKey?: boolean;
+}
+
+export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture | BookPicture | HousePicture | WheelPicture;
 
 export interface Scene {
   id: string;
@@ -217,6 +235,30 @@ const dnsAnswer = fill(UI['term.dns.answer'], { server: DNS_SERVER, name: 'schul
 const PORT_ADRESSE = '203.0.113.20';
 const PORT_DIENSTE: HousePicture['doors'] = [{ nr: 25, label: 'Mail' }, { nr: 443, label: 'Webseite' }, { nr: 8080 }];
 const portRow = (nr: number, service: string, meaning: string) => `  ${`${nr}/${service}`.padEnd(10)} ${meaning}`;
+
+/** Schiebt die Buchstaben A–Z um `shift` Stellen nach vorn (wie `caesarShift` im Spiel); alles andere bleibt. */
+export function caesarText(text: string, shift: number): string {
+  const k = ((shift % 26) + 26) % 26;
+  return text.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + k) % 26) + 65));
+}
+
+/** Beschriftungen der Caesar-Scheibe (auch für Tests und Bildtexte). */
+export const wheelKeyLabel = (shift: number) => `Schlüssel: ${shift}`;
+export const wheelMapLabel = (shift: number) => `A wird zu ${caesarText('A', shift)}`;
+
+/**
+ * Geheimschrift-Beispiel (D5, D13): eigenes Wort, Verschiebung 4 (nicht 7, 11, 15, 19 aus Mission 4 und kein Port aus
+ * Mission 3); Adresse ohne echte Person.
+ */
+const GEHEIM_SHIFT = 4;
+const GEHEIM_TEXT = 'HALLO WELT';
+const GEHEIM_ADRESSE = ['An Empfänger:in', 'Sonnenweg 5', '12345 Musterstadt'];
+const GEHEIM_DATEI = 'karte.txt';
+
+/** Postkarte in Geheimschrift (auch Bild der Verschlüsselungs-Karte). */
+export const GEHEIM_KARTE: WheelPicture = { kind: 'wheel', view: 'karte', shift: GEHEIM_SHIFT, text: GEHEIM_TEXT, address: GEHEIM_ADRESSE };
+/** Caesar-Scheibe (auch Bild der Verschlüsselungs-Karte). */
+export const GEHEIM_SCHEIBE: WheelPicture = { kind: 'wheel', view: 'scheibe', shift: GEHEIM_SHIFT, text: GEHEIM_TEXT };
 
 /** Nur Häuser und Postämter, ohne Post (auch Bild der Netzwerk-Karte). */
 export const NETZ_LEER: PacketPicture = { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [] };
@@ -545,6 +587,56 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       },
     ],
   },
+  geheimschrift: {
+    id: 'geheimschrift',
+    title: 'Geheimschrift und Schlüssel',
+    handbook: 'caesar',
+    concept: 'Verschlüsselung mit Schlüssel',
+    metaphors: ['verschluesselung', 'schluessel'],
+    scenes: [
+      {
+        id: 'postkarte',
+        role: 'konzept',
+        durationMs: 12500,
+        caption: 'Verschlüsselung ist wie eine Postkarte in Geheimschrift: Die Adresse ist lesbar, den Text kann nur die Empfänger:in lesen.',
+        picture: GEHEIM_KARTE,
+      },
+      {
+        id: 'scheibe',
+        role: 'konzept',
+        durationMs: 14500,
+        caption: `Eine alte Geheimschrift heißt Caesar: Jeder Buchstabe rückt um gleich viele Stellen weiter. Bei ${GEHEIM_SHIFT} wird aus A ein ${caesarText('A', GEHEIM_SHIFT)}.`,
+        picture: GEHEIM_SCHEIBE,
+      },
+      {
+        id: 'schluessel',
+        role: 'konzept',
+        durationMs: 14000,
+        caption: `Die Zahl ${GEHEIM_SHIFT} ist hier der Schlüssel. Ihn kennen nur Absender:in und Empfänger:in. So schützt Verschlüsselung vor Fremden, die mitlesen.`,
+        picture: { ...GEHEIM_SCHEIBE, showKey: true },
+      },
+      {
+        id: 'hinkt',
+        role: 'hinkt',
+        durationMs: 11500,
+        caption: 'Caesar ist in Sekunden geknackt, es gibt nur 25 Verschiebungen. Heute rechnen Computer mit riesigen Schlüsseln.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Caesar: nur 25 Möglichkeiten', 'Heute: riesige Schlüssel'] },
+      },
+      {
+        id: 'labor',
+        role: 'spiel',
+        durationMs: 11500,
+        caption: 'Im Kryptolabor oder mit caesar schiebst du die Buchstaben zurück. Probier es mit eigenen Wörtern aus.',
+        picture: {
+          kind: 'terminal',
+          lines: [
+            { input: `cat ${GEHEIM_DATEI}`, output: [caesarText(GEHEIM_TEXT, GEHEIM_SHIFT)] },
+            { input: `caesar ${GEHEIM_SHIFT} ${GEHEIM_DATEI}`, output: [UI['term.caesar.head'].replace('{shift}', String(GEHEIM_SHIFT)), GEHEIM_TEXT] },
+          ],
+        },
+      },
+    ],
+  },
 };
 
 const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
@@ -564,6 +656,13 @@ export function pictureTexts(p: ScenePicture): string[] {
       return [p.title, ...p.entries.flatMap((e) => [e.name, e.address]), p.lookup ?? ''].filter(Boolean);
     case 'house':
       return [p.address ?? '', ...p.doors.flatMap((d) => [String(d.nr), d.label ?? '']), p.knock === undefined ? '' : `Port ${p.knock}`].filter(Boolean);
+    case 'wheel':
+      return [
+        p.text,
+        caesarText(p.text, p.shift),
+        ...(p.address ?? []),
+        ...(p.view === 'scheibe' ? [wheelMapLabel(p.shift), ...(p.showKey ? [wheelKeyLabel(p.shift)] : [])] : []),
+      ];
   }
 }
 

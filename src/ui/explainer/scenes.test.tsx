@@ -1,13 +1,14 @@
 /** Szenen der Erklärvideos (Task 2.4): reine Bilder aus `progress`, getestet bei 0, 0,5 und 1. */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoardPicture, BookPicture, HousePicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
+import type { BoardPicture, BookPicture, HousePicture, PacketPicture, TerminalPicture, TreePicture, WheelPicture } from '../../content/de/videos';
 import { TerminalScene } from './TerminalScene';
 import { BoardScene } from './BoardScene';
 import { TreeScene, treePaths } from './TreeScene';
 import { PacketScene } from './PacketScene';
 import { BookScene } from './BookScene';
 import { HouseScene } from './HouseScene';
+import { WheelScene } from './WheelScene';
 
 const term: TerminalPicture = {
   kind: 'terminal',
@@ -324,5 +325,48 @@ describe('HouseScene', () => {
     expect(door(end, 443).classList.contains('is-knock')).toBe(true);
     expect(door(mid, 443).classList.contains('is-knock')).toBe(false);
     expect(end.querySelector('style, [style], image')).toBeNull();
+  });
+});
+
+describe('WheelScene', () => {
+  const karte: WheelPicture = { kind: 'wheel', view: 'karte', shift: 4, text: 'HALLO WELT', address: ['An Empfänger:in', 'Sonnenweg 5'] };
+  const scheibe: WheelPicture = { kind: 'wheel', view: 'scheibe', shift: 4, text: 'HALLO WELT' };
+  const msg = (el: Element, cls: string) => el.querySelector(`.${cls}`)?.textContent ?? '';
+  /** Buchstabe ganz oben auf einem Ring (dort zeigt der Zeiger hin). */
+  const top = (el: Element, ring: string) =>
+    [...el.querySelectorAll(`.${ring} text`)].sort((a, b) => Number(a.getAttribute('y')) - Number(b.getAttribute('y')))[0]?.textContent;
+
+  it('Postkarte: die Adresse bleibt lesbar, der Text wird Buchstabe für Buchstabe zur Geheimschrift', () => {
+    const start = svg(<WheelScene picture={karte} progress={0} />);
+    const mid = svg(<WheelScene picture={karte} progress={0.45} />);
+    const end = svg(<WheelScene picture={karte} progress={1} />);
+    expect(msg(start, 'video-wheel-message')).toBe('HALLO WELT');
+    expect(msg(mid, 'video-wheel-message')).not.toBe('HALLO WELT');
+    expect(msg(mid, 'video-wheel-message')).not.toBe('LEPPS AIPX');
+    expect(msg(end, 'video-wheel-message')).toBe('LEPPS AIPX');
+    for (const el of [start, end]) expect(text(el)).toMatch(/An Empfänger:in[\s\S]*Sonnenweg 5/);
+  });
+
+  it('Scheibe: der äußere Ring dreht sich um die Verschiebung, dann wird der Text daneben verschlüsselt', () => {
+    const start = svg(<WheelScene picture={scheibe} progress={0} />);
+    const end = svg(<WheelScene picture={scheibe} progress={1} />);
+    expect(start.querySelectorAll('.video-wheel-inner text')).toHaveLength(26);
+    expect(start.querySelectorAll('.video-wheel-outer text')).toHaveLength(26);
+    expect([top(start, 'video-wheel-inner'), top(start, 'video-wheel-outer')]).toEqual(['A', 'A']);
+    expect([top(end, 'video-wheel-inner'), top(end, 'video-wheel-outer')]).toEqual(['A', 'E']);
+    expect(msg(start, 'video-wheel-cipher')).toBe('');
+    expect(msg(end, 'video-wheel-plain')).toBe('HALLO WELT');
+    expect(msg(end, 'video-wheel-cipher')).toBe('LEPPS AIPX');
+    expect(text(end)).toContain('A wird zu E');
+    expect(text(end)).not.toContain('Schlüssel');
+  });
+
+  it('mit Schlüssel: Scheibe schon gedreht, daneben „Schlüssel: 4“; keine Styles, keine Bilder', () => {
+    const start = svg(<WheelScene picture={{ ...scheibe, showKey: true }} progress={0} />);
+    const end = svg(<WheelScene picture={{ ...scheibe, showKey: true }} progress={1} />);
+    expect(top(start, 'video-wheel-outer')).toBe('E');
+    expect(msg(start, 'video-wheel-cipher')).toBe('LEPPS AIPX');
+    expect(msg(end, 'video-wheel-key')).toBe('Schlüssel: 4');
+    for (const el of [start, end]) expect(el.querySelector('style, [style], image')).toBeNull();
   });
 });

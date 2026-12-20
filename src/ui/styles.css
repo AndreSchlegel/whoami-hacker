@@ -891,6 +891,24 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-door.is-knock .video-door-frame { stroke: var(--c-lime); stroke-width: 3; }
 .video-knock rect { fill: var(--c-text); stroke: var(--c-bg); stroke-width: 1; }
 .video-knock text { fill: var(--c-bg); font-weight: 700; }
+.video-wheel-scene text { font-family: var(--mono); }
+.video-wheel-disc { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-wheel-split { fill: var(--c-bg); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-wheel-hub { fill: var(--c-panel); stroke: var(--c-border); stroke-width: 1; }
+.video-wheel-pointer { fill: none; stroke: var(--c-lime); stroke-width: 2; }
+.video-wheel-outer text { fill: var(--c-cyan); font-weight: 700; }
+.video-wheel-inner text { fill: var(--c-text); }
+.video-wheel-key { fill: var(--c-warn); font-weight: 700; }
+.video-wheel-map, .video-wheel-plain { fill: var(--c-text); }
+.video-wheel-arrow { fill: none; stroke: var(--c-muted); stroke-width: 1.5; }
+.video-wheel-cipher { fill: var(--c-lime); font-weight: 700; }
+.video-wheel-card { fill: var(--c-panel); stroke: var(--c-warn); stroke-width: 1.5; }
+.video-wheel-divider, .video-wheel-rule { stroke: var(--c-border); stroke-width: 1; }
+.video-wheel-stamp { fill: none; stroke: var(--c-warn); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.video-wheel-message { font-weight: 700; }
+.video-wheel-done { fill: var(--c-lime); }
+.video-wheel-open { fill: var(--c-text); }
+.video-wheel-address { fill: var(--c-text); }
 .video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
 .video-mode { margin: 0; font-size: 0.9em; }
 .video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -928,6 +946,12 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-door.is-knock .video-door-frame { stroke: Highlight; }
   .video-knock rect { fill: Canvas; stroke: CanvasText; }
   .video-knock text { fill: CanvasText; }
+  .video-wheel-disc, .video-wheel-split, .video-wheel-hub, .video-wheel-card, .video-wheel-stamp { fill: Canvas; stroke: CanvasText; }
+  .video-wheel-divider, .video-wheel-rule, .video-wheel-arrow { stroke: CanvasText; }
+  .video-wheel-pointer { stroke: Highlight; }
+  .video-wheel-outer text, .video-wheel-inner text, .video-wheel-map, .video-wheel-plain, .video-wheel-address { fill: CanvasText; }
+  .video-wheel-open { fill: CanvasText; }
+  .video-wheel-key, .video-wheel-cipher, .video-wheel-done { fill: Highlight; }
   .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

@@ -53,6 +53,14 @@ describe('Bilder in den Karten (D1, Task 9.1)', () => {
     for (const p of [eins, zwei]) expect(p?.kind === 'packets' && p.reply).toBeFalsy();
   });
 
+  it('die Verschlüsselungs-Karte zeigt die Postkarte in Geheimschrift (Schritt 1) und die Caesar-Scheibe (Schritt 3)', () => {
+    const [eins, zwei, drei, vier] = INTROS.verschluesselung.steps.map((st) => st.picture);
+    expect(eins?.kind === 'wheel' && eins.view).toBe('karte');
+    expect(drei?.kind === 'wheel' && drei.view).toBe('scheibe');
+    expect(zwei).toBeUndefined();
+    expect(vier).toBeUndefined();
+  });
+
   it('der Text eines Schritts nennt, was sein Bild zeigt (das Bild selbst ist für Screenreader ausgeblendet)', () => {
     for (const intro of Object.values(INTROS)) {
       intro.steps.forEach((st, i) => {
