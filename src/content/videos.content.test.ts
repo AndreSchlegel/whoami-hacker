@@ -44,6 +44,9 @@ function pictureLines(sc: Scene): { text: string; max: number }[] {
     case 'packets':
       // Beschriftungen unter Häusern und Postämtern (Hausnummer) und auf Postkarten.
       return [...p.hosts.map((h) => ({ text: h.label, max: 14 })), ...[...p.cards.map((c) => c.label), p.reply ?? ''].filter(Boolean).map((text) => ({ text, max: 8 }))];
+    case 'book':
+      // Name links und Adresse rechts in einer Zeile: zusammen höchstens 34 Zeichen.
+      return [{ text: p.title, max: 28 }, { text: p.lookup ?? '', max: 24 }, ...p.entries.map((e) => ({ text: `${e.name}  ${e.address}`, max: 34 }))];
   }
 }
 const pictureTexts = (sc: Scene) => pictureTextsOf(sc.picture);
@@ -413,5 +416,69 @@ describe('Video „Internet“ (Task 4.2)', () => {
     expect(lines[1].output!.at(-1)).toBe(fill('term.ping.ok', { name: 'server' }));
     expect(admin(v.scenes.at(-1)!)).toMatch(/Erlaubnis/);
     expect(admin(v.scenes.at(-1)!)).toMatch(/Auftrag/);
+  });
+});
+
+describe('Video „DNS“ (Task 5.2)', () => {
+  const v = VIDEOS.dns;
+  const admin = (sc: Scene) => resolveText(sc.caption, 'admin');
+  const konzept = v.scenes.filter((s) => s.role === 'konzept');
+  const books = v.scenes.flatMap((s) => (s.picture.kind === 'book' ? [s.picture] : []));
+  const lines = v.scenes.flatMap((s) => (s.picture.kind === 'terminal' ? s.picture.lines : []));
+  const fill = (key: keyof typeof UI, p: Record<string, string>) => UI[key].replace(/\{(\w+)\}/g, (_, k: string) => p[k] ?? '');
+
+  it('Titel, Eintrag „DNS“, Bild Telefonbuch', () => {
+    expect(v.title).toBe('DNS: Das Telefonbuch des Internets');
+    expect(v.handbook).toBe('dns');
+    expect(v.metaphors).toEqual(['dns']);
+  });
+
+  it('Bild und Fachwort im selben Untertitel, mit der Formel aus der Bilderliste, nie „Telefonnummer“', () => {
+    expect(konzept.some((s) => /Telefonbuch/.test(admin(s)) && /\bDNS\b/.test(admin(s)) && /Kontakte im Handy/.test(admin(s)))).toBe(true);
+    expect(konzept.map(admin).join(' ')).toContain('schlägt zum Namen die Nummer nach, hier die Adresse des Geräts');
+    for (const st of STYLES) for (const sc of v.scenes) expect(resolveText(sc.caption, st)).not.toMatch(/Telefonnummer|Adressbuch/);
+  });
+
+  it('Namen nur aus .example (nicht der Treff), kein falscher oder veränderter Eintrag', () => {
+    const address = new Map<string, string>();
+    for (const b of books) {
+      for (const e of b.entries) {
+        expect(e.name).toMatch(/^[a-z-]+\.example$/);
+        expect(e.name).not.toMatch(/kiste|anbieter|netz\.example/);
+        expect(address.get(e.name) ?? e.address, e.name).toBe(e.address);
+        address.set(e.name, e.address);
+      }
+      if (b.lookup) expect(b.entries.map((e) => e.name)).toContain(b.lookup);
+    }
+    // Die Antwort im Terminal passt zum Telefonbuch.
+    const ns = lines.find((l) => l.input?.startsWith('nslookup '))!;
+    const name = ns.input!.split(' ')[1];
+    expect(ns.output!.join(' ')).toContain(`${name} hat die Adresse ${address.get(name)}.`);
+    expect(v.scenes.map(admin).join(' ')).not.toMatch(/router dns/i);
+  });
+
+  it('Nachschlagen: eine Szene schlägt einen Namen nach, und der Untertitel nennt Name und Adresse', () => {
+    const sc = konzept.find((s) => s.picture.kind === 'book' && s.picture.lookup)!;
+    expect(sc).toBeDefined();
+    const pic = sc.picture as { lookup: string; entries: { name: string; address: string }[] };
+    expect(admin(sc)).toContain(pic.lookup);
+    expect(admin(sc)).toContain(pic.entries.find((e) => e.name === pic.lookup)!.address);
+  });
+
+  it('Hinkt-Szene: nicht ein Telefonbuch, sondern viele DNS-Server, die sich Antworten eine Weile merken', () => {
+    const hinkt = admin(v.scenes.find((s) => s.role === 'hinkt')!);
+    expect(hinkt).toMatch(/nicht ein Telefonbuch/);
+    expect(hinkt).toMatch(/viele DNS-Server/);
+    expect(hinkt).toMatch(/merken sich Antworten eine Weile/);
+  });
+
+  it('Spielteil höchstens nslookup mit einem Namen aus .example, Ausgabe wie im Spiel', () => {
+    expect(lines.map((l) => (l.input ?? '').split(' ')[0])).toEqual(['nslookup']);
+    const [ask, ...answer] = lines[0].output!;
+    const server = /(\d+\.\d+\.\d+\.\d+)/.exec(ask)![1];
+    expect(ask).toBe(fill('term.dns.ask', { ip: server }));
+    const name = lines[0].input!.split(' ')[1];
+    const ip = books[0].entries.find((e) => e.name === name)!.address;
+    expect(answer.join(' ')).toBe(fill('term.dns.answer', { server, name, ip }));
   });
 });

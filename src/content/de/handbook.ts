@@ -186,6 +186,7 @@ export const HANDBOOK: HandbookEntry[] = [
   {
     id: 'dns',
     encyclopedia: 'ip-dns',
+    video: 'dns',
     title: 'DNS',
     core: 'DNS übersetzt Namen wie kiste.example in Adressen.',
     short:

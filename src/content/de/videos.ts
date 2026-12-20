@@ -14,7 +14,7 @@ import { UI } from './ui';
  * Bildarten kommen mit ihren Videos dazu (D14): Schritt 2 bringt `terminal` und `board`, später folgen `tree`,
  * `packets`, `book`, `house` und `wheel`.
  */
-export type VideoId = 'terminal' | 'dateien' | 'internet';
+export type VideoId = 'terminal' | 'dateien' | 'internet' | 'dns';
 
 export type SceneRole = 'konzept' | 'hinkt' | 'spiel';
 
@@ -96,7 +96,19 @@ export interface PacketPicture {
   reply?: string;
 }
 
-export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture;
+/**
+ * Telefonbuch bzw. Kontaktliste (Video „DNS“): Namen mit Adressen. Mit `lookup` wird ein Name nachgeschlagen: Die
+ * Frage erscheint, die Suche geht Zeile für Zeile bis zum Eintrag, dann steht die Adresse als Antwort darunter.
+ */
+export interface BookPicture {
+  kind: 'book';
+  /** Überschrift über der Liste (Bild und Fachwort). */
+  title: string;
+  entries: { name: string; address: string }[];
+  lookup?: string;
+}
+
+export type ScenePicture = TerminalPicture | BoardPicture | TreePicture | PacketPicture | BookPicture;
 
 export interface Scene {
   id: string;
@@ -174,6 +186,18 @@ export const NETZ_PAKETE: PacketPicture = {
   ],
   sort: true,
 };
+/**
+ * Telefonbuch des Videos „DNS“ (D5): Namen nur aus `.example`, Adressen aus den reservierten Bereichen, kein falscher
+ * oder veränderter Eintrag. Der DNS-Server im Spielteil ist der Router des Post-Netzes.
+ */
+const DNS_EINTRAEGE = [
+  { name: 'musik.example', address: '203.0.113.40' },
+  { name: 'schule.example', address: '203.0.113.20' },
+  { name: 'spiele.example', address: '198.51.100.30' },
+];
+const DNS_SERVER = '198.51.100.1';
+const dnsAnswer = fill(UI['term.dns.answer'], { server: DNS_SERVER, name: 'schule.example', ip: '203.0.113.20' }).split(/(?<=:) /);
+
 /** Nur Häuser und Postämter, ohne Post (auch Bild der Netzwerk-Karte). */
 export const NETZ_LEER: PacketPicture = { kind: 'packets', hosts: NETZ_HOSTS, links: NETZ_LINKS, cards: [] };
 
@@ -402,6 +426,53 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       },
     ],
   },
+  dns: {
+    id: 'dns',
+    title: 'DNS: Das Telefonbuch des Internets',
+    handbook: 'dns',
+    concept: 'Namensauflösung: zum Namen die Adresse',
+    metaphors: ['dns'],
+    scenes: [
+      {
+        id: 'namen',
+        role: 'konzept',
+        durationMs: 11500,
+        caption: 'Menschen merken sich Namen wie schule.example. Geräte im Netz finden sich aber über Adressen aus Zahlen.',
+        picture: { kind: 'board', lines: ['Name oder Adresse?', 'schule.example', '203.0.113.20'] },
+      },
+      {
+        id: 'telefonbuch',
+        role: 'konzept',
+        durationMs: 15000,
+        caption: 'DNS ist wie ein Telefonbuch, wie die Kontakte im Handy: Es schlägt zum Namen die Nummer nach, hier die Adresse des Geräts.',
+        picture: { kind: 'book', title: 'Telefonbuch = DNS', entries: DNS_EINTRAEGE },
+      },
+      {
+        id: 'nachschlagen',
+        role: 'konzept',
+        durationMs: 13000,
+        caption: 'Fragt dein Gerät nach schule.example, sucht ein DNS-Server den Eintrag und antwortet mit 203.0.113.20. Dann geht die Post los.',
+        picture: { kind: 'book', title: 'Telefonbuch = DNS', entries: DNS_EINTRAEGE, lookup: 'schule.example' },
+      },
+      {
+        id: 'hinkt',
+        role: 'hinkt',
+        durationMs: 12500,
+        caption: 'Es gibt nicht ein Telefonbuch, sondern viele DNS-Server. Sie merken sich Antworten eine Weile, damit es schneller geht.',
+        picture: { kind: 'board', lines: ['Wo der Vergleich hinkt', 'Viele DNS-Server', 'merken sich Antworten.'] },
+      },
+      {
+        id: 'nslookup',
+        role: 'spiel',
+        durationMs: 9500,
+        caption: 'Im Spiel fragt nslookup mit einem Namen den DNS-Server nach der Adresse.',
+        picture: {
+          kind: 'terminal',
+          lines: [{ input: 'nslookup schule.example', output: [fill(UI['term.dns.ask'], { ip: DNS_SERVER }), ...dnsAnswer] }],
+        },
+      },
+    ],
+  },
 };
 
 const treeNames = (nodes: readonly TreeNode[]): string[] => nodes.flatMap((n) => [n.name, ...treeNames(n.children ?? [])]);
@@ -417,6 +488,8 @@ export function pictureTexts(p: ScenePicture): string[] {
       return [...treeNames(p.nodes), p.highlight ?? ''].filter(Boolean);
     case 'packets':
       return [...p.hosts.map((h) => h.label), ...p.cards.map((c) => c.label), p.reply ?? ''].filter(Boolean);
+    case 'book':
+      return [p.title, ...p.entries.flatMap((e) => [e.name, e.address]), p.lookup ?? ''].filter(Boolean);
   }
 }
 

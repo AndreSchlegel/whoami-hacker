@@ -867,6 +867,17 @@ a.btn { display: inline-block; text-decoration: none; }
 .video-card rect { fill: var(--c-text); stroke: var(--c-bg); stroke-width: 1; }
 .video-card text { fill: var(--c-bg); font-weight: 700; }
 .video-card.is-reply rect { fill: var(--c-lime); }
+.video-book text { font-family: var(--mono); }
+.video-book-cover { fill: var(--c-panel); stroke: var(--c-cyan); stroke-width: 1.5; }
+.video-book-title { fill: var(--c-cyan); font-weight: 700; }
+.video-book-query rect { fill: var(--c-bg); stroke: var(--c-muted); stroke-width: 1; }
+.video-book-query text { fill: var(--c-text); }
+.video-book-row { fill: none; stroke: none; }
+.video-book-row.is-scan { fill: none; stroke: var(--c-muted); stroke-width: 1.5; }
+.video-book-row.is-hit { fill: none; stroke: var(--c-lime); stroke-width: 2; }
+.video-book-name { fill: var(--c-text); }
+.video-book-address { fill: var(--c-muted); }
+.video-book-answer { fill: var(--c-lime); font-weight: 700; }
 .video-caption { margin: 0; min-height: 2.8em; color: var(--c-text); overflow-wrap: anywhere; }
 .video-mode { margin: 0; font-size: 0.9em; }
 .video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
@@ -894,6 +905,11 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-card rect { fill: Canvas; stroke: CanvasText; }
   .video-card text { fill: CanvasText; }
   .video-card.is-reply rect { stroke: Highlight; stroke-width: 2; }
+  .video-book-cover, .video-book-query rect { fill: Canvas; stroke: CanvasText; }
+  .video-book-title, .video-book-query text, .video-book-name, .video-book-address { fill: CanvasText; }
+  .video-book-row.is-scan { stroke: CanvasText; }
+  .video-book-row.is-hit { stroke: Highlight; }
+  .video-book-answer { fill: Highlight; }
   .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

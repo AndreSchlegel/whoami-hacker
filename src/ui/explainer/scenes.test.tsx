@@ -1,11 +1,12 @@
 /** Szenen der Erklärvideos (Task 2.4): reine Bilder aus `progress`, getestet bei 0, 0,5 und 1. */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoardPicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
+import type { BoardPicture, BookPicture, PacketPicture, TerminalPicture, TreePicture } from '../../content/de/videos';
 import { TerminalScene } from './TerminalScene';
 import { BoardScene } from './BoardScene';
 import { TreeScene, treePaths } from './TreeScene';
 import { PacketScene } from './PacketScene';
+import { BookScene } from './BookScene';
 
 const term: TerminalPicture = {
   kind: 'terminal',
@@ -244,5 +245,46 @@ describe('PacketScene', () => {
     const a = svg(<PacketScene picture={pakete} progress={0.4} />).innerHTML;
     const b = svg(<PacketScene picture={pakete} progress={0.4} />).innerHTML;
     expect(a).toBe(b);
+  });
+});
+
+describe('BookScene', () => {
+  const entries = [
+    { name: 'musik.example', address: '203.0.113.40' },
+    { name: 'schule.example', address: '203.0.113.20' },
+    { name: 'spiele.example', address: '198.51.100.30' },
+  ];
+  const book: BookPicture = { kind: 'book', title: 'Telefonbuch · DNS', entries };
+  const lookup: BookPicture = { ...book, lookup: 'schule.example' };
+  const shownTexts = (el: Element) => [...el.querySelectorAll('text')].filter((t) => t.closest('[opacity="0"]') === null).map((t) => t.textContent);
+
+  it('ohne Nachschlagen: Überschrift sofort, Einträge kommen ruhig dazu, am Ende alle Namen mit Adresse', () => {
+    expect(shownTexts(svg(<BookScene picture={book} progress={0} />))).toEqual(['Telefonbuch · DNS']);
+    const end = shownTexts(svg(<BookScene picture={book} progress={1} />));
+    for (const e of entries) {
+      expect(end).toContain(e.name);
+      expect(end).toContain(e.address);
+    }
+  });
+
+  it('Nachschlagen, progress 0: Frage steht da, noch keine Antwort, keine Zeile markiert', () => {
+    const el = svg(<BookScene picture={lookup} progress={0} />);
+    expect(shownTexts(el).join(' ')).toContain('schule.example');
+    expect(el.querySelector('.video-book-answer')).toBeNull();
+    expect(el.querySelector('.is-scan, .is-hit')).toBeNull();
+  });
+
+  it('Nachschlagen, progress 0,4: die Suche geht Zeile für Zeile, noch ohne Antwort', () => {
+    const el = svg(<BookScene picture={lookup} progress={0.4} />);
+    expect(el.querySelectorAll('.is-scan, .is-hit')).toHaveLength(1);
+    expect(el.querySelector('.video-book-answer')).toBeNull();
+  });
+
+  it('Nachschlagen, progress 1: der passende Eintrag ist markiert, darunter die Adresse als Antwort', () => {
+    const el = svg(<BookScene picture={lookup} progress={1} />);
+    const hit = el.querySelector('.is-hit')!;
+    expect(hit.getAttribute('data-name')).toBe('schule.example');
+    expect(el.querySelector('.video-book-answer')?.textContent).toContain('203.0.113.20');
+    expect(el.querySelector('style, [style], image')).toBeNull();
   });
 });
