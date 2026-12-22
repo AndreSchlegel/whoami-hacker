@@ -10,6 +10,8 @@ export interface AdultsContent {
   fiction: string;
   age: { title: string; text: string };
   talk: { title: string; items: string[] };
+  /** Feeds in echten Apps (Mission 5): Einstellungen und Stand der EU-Verfahren, je Aussage mit Quelle und Prüfdatum. */
+  feeds: { title: string; intro: string; settings: string[]; lawTitle: string; law: { text: string; sources: { label: string; url: string }[] }[]; checked: string };
   help: { title: string; text: string };
   legal: { title: string; text: string };
   feedback: { title: string; text: string; repoLabel: string; issuesLabel: string };
@@ -20,12 +22,13 @@ export const ADULTS: AdultsContent = {
   intro:
     'whoami: Hacker ist ein kostenloses Browserspiel für Kinder und Jugendliche von 10 bis 16 Jahren. Die Spieler:innen schlüpfen in die Rolle von „White-Hat-Hacker:innen“: Sie verstehen Technik so gut, dass sie Schwachstellen finden, und nutzen dieses Wissen, um andere zu schützen. Auf einem simulierten Smartphone und Laptop lösen sie Rätsel, sammeln Hinweise und lernen nebenbei, wie Computer, Netze und Passwörter funktionieren. Alles ist erfunden: die Gruppe NEON, die Figur Nyx, alle Konten und Webseiten.',
   learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, je etwa eine halbe Stunde)',
+    title: 'Was lernt Ihr Kind? (Prolog und fünf Missionen, je etwa eine halbe Stunde)',
     items: [
       'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten, wie man eine starke Passphrase aus zufälligen Wörtern bildet und warum eine Zwei-Faktor-Anmeldung zusätzlich schützt.',
       'Mission 2 „Unter der Oberfläche“: Ihr Kind sieht, wie Dateien, Ordner und laufende Programme zusammenhängen, und beendet ein schädliches Programm, ohne etwas zu löschen. Es erfährt, warum „Gratis“-Generatoren für Skins, Münzen oder Cheats oft selbst das Schadprogramm sind. Private Ordner bleiben tabu, solange die Person, der sie gehören, nicht zugestimmt hat.',
       'Mission 3 „Wege durchs Netz“: Ihr Kind lernt, wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen. DNS ist wie ein Telefonbuch (wie die Kontakte im Handy): Zum Namen einer Webseite schlägt es die Adresse des Geräts nach. Vergessene Geräte im Netz sind ein Risiko. Fremde Geräte untersucht man nur mit Erlaubnis (Strafgesetzbuch § 202a und § 202c: Eindringen in fremde Systeme und das Vorbereiten dazu).',
       'Mission 4 „Geheimbotschaften“: Ihr Kind entschlüsselt Geheimschriften und lernt Prüfsummen kennen, eine Art digitaler Fingerabdruck, der zeigt, ob eine Datei verändert wurde. Es erfährt, warum man einen Schlüssel auf einem zweiten Weg weitergibt, und erkennt Phishing-Mails an der Absenderadresse und daran, wohin ein Link wirklich führt, ohne etwas anzuklicken. Auch gegen Betrüger:innen schlägt man nicht zurück, sondern meldet sie.',
+      'Mission 5 „Die Endlosschleife“: Ihr Kind baut in einem erfundenen Labor nach, wie der Feed einer Video-App sortiert, und verändert ihn dann. Es erkennt, dass schon das Hängenbleiben als Signal zählt, warum ein Feed immer enger werden kann, welche Bauteile das Aufhören schwer machen und womit solche Apps Geld verdienen. Das Modell ist stark vereinfacht: Es hat vier Signale, echte Feeds nutzen viel mehr. Die Mission kritisiert Entscheidungen von Firmen, nicht Kinder, die gern Videos schauen. Sie fragt nicht nach der eigenen Nutzung und speichert dazu nichts.',
       'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll. Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats. Fremde Geräte betritt man nur mit einem Zugang, den die Besitzer:in für den Auftrag freigibt, und meldet sich danach wieder ab. Nach den Missionen 2 bis 4 kann Ihr Kind freiwillig am eigenen Gerät nachsehen: laufende Programme, WLAN-Namen und Gerätename, das eigene Postfach. Der Schritt lässt sich überspringen, und nichts davon wird gespeichert.',
     ],
   },
@@ -52,8 +55,40 @@ export const ADULTS: AdultsContent = {
       '„Wollen wir zusammen schauen, ob deine Passwörter stark genug sind?“ (Bitte nicht das Passwort selbst erfragen.)',
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
       '„Magst du mir an einer Mail zeigen, wie man prüft, wohin ein Link wirklich führt? Du suchst die Mail aus.“ Und dazu: „Falls du mal draufklickst, sag es mir. Dann ändern wir zusammen das Passwort. Ärger gibt es dafür nicht.“',
+      '„Wenn du einen Feed bauen dürftest: Was käme nach oben? Und wo wäre Schluss?“',
+      '„Womit verdient die App, die du am liebsten magst, eigentlich Geld?“ (Bitte ohne Vorwurf. Erzählen Sie ruhig, wo Sie selbst hängen bleiben.)',
       '„Wollen wir zusammen im Router nachsehen, welche Geräte bei uns im WLAN hängen? Erkennst du alle? Und wie heißt eigentlich dein Handy dort?“',
     ],
+  },
+  feeds: {
+    title: 'Feeds in echten Apps',
+    intro:
+      'Hier stehen, anders als im Spiel, echte App-Namen. Menüs ändern sich oft, die Angaben sind deshalb nur ungefähr. Suchen Sie am besten gemeinsam.',
+    settings: [
+      'TikTok: In der EU lassen sich personalisierte Feeds in den Einstellungen abschalten. „Für dich“ zeigt dann allgemein beliebte Videos.',
+      'Instagram: Die Ansicht „Gefolgt“ zeigt Beiträge der Konten, denen man folgt, der Reihe nach.',
+      'YouTube: Der Schalter für Autoplay sitzt direkt am Video und in den Einstellungen. Bei Konten von 13- bis 17-Jährigen ist Autoplay zu Beginn aus.',
+      'In jeder App und im Handy selbst: Benachrichtigungen lassen sich einzeln ausschalten.',
+    ],
+    lawTitle: 'Was die EU dazu sagt',
+    law: [
+      {
+        text: 'Sehr große Plattformen müssen zu jedem Empfehlungssystem mindestens eine Option anbieten, die nicht auf Profiling beruht (Art. 38 des Gesetzes über digitale Dienste, DSA). Für kleinere Apps gilt das nicht.',
+        sources: [{ label: 'Art. 38 DSA (dejure.org)', url: 'https://dejure.org/gesetze/DSA/38.html' }],
+      },
+      {
+        text: 'TikTok: Am 17.12.2026 hat die EU-Kommission entschieden, dass das Design der App gegen den DSA verstößt, und 1,91 Milliarden Euro Geldbuße verhängt. Genannt sind unter anderem endloses Scrollen, Autoplay und stark personalisierte Empfehlungen. TikTok widerspricht und hat angekündigt, vor den EU-Gerichten zu klagen. Die Entscheidung ist nicht rechtskräftig.',
+        sources: [
+          { label: 'EU-Kommission, 17.12.2026 (englisch)', url: 'https://digital-strategy.ec.europa.eu/en/news/commission-fines-tiktok-eur191-billion-breaching-digital-services-act' },
+          { label: 'Agence Europe (englisch)', url: 'https://agenceurope.eu/en/bulletin/article/14006/14/european-commission-fines-tiktok-a-record-eur191-billion-for-its-addictive-features-a-landmark-decision' },
+        ],
+      },
+      {
+        text: 'Instagram und Facebook (Meta): Am 10.07.2026 hat die Kommission vorläufig festgestellt, dass das Design gegen den DSA verstößt. Das ist keine endgültige Entscheidung, das Verfahren ist nicht rechtskräftig abgeschlossen.',
+        sources: [{ label: 'EU-Kommission, 10.07.2026 (englisch)', url: 'https://digital-strategy.ec.europa.eu/en/news/commission-preliminarily-finds-addictive-design-instagram-and-facebook-breach-digital-services-act' }],
+      },
+    ],
+    checked: 'Stand: 22.12.2026',
   },
   help: {
     title: 'Hilfe bei Problemen im Netz',

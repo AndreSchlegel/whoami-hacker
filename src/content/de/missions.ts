@@ -3,6 +3,7 @@ import { FAKE_NYX_CODE, FRIEDRICH_PASSWORD, TEAM } from './world';
 import { AGPC_PATHS, AGPC_PROCESSES } from './agpc';
 import { KISTE_SOLUTION_MARKERS } from './kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from './uebergabe';
+import { M5_SOLUTION_MARKERS } from './feed';
 
 /** Ziel-Prozess von Mission 2 (PID und versteckter Ordner sind Lösungen). */
 const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
@@ -106,5 +107,26 @@ export const MISSIONS: MissionDef[] = [
       flags: ['start.direct', 'start.direct:m4', 'pwmanager.setup'],
     },
     solutionMarkers: UEBERGABE_SOLUTION_MARKERS,
+  },
+  {
+    id: 'm5',
+    title: 'mission.m5.title',
+    teaser: 'mission.m5.teaser',
+    firstBeat: 'm5-post',
+    // Startprofil nach design.md D17: Rang Neon, Befehle aus Mission 1 und 2, Handbuch wie zu Beginn von Mission 4.
+    // Chat, Browser, Teamseite und Feed-Labor schaltet Mission 5 selbst frei.
+    start: {
+      rank: 4,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'terminal', 'pwmanager'],
+      commands: ['help', 'whoami', 'clear', 'verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'],
+      handbook: [
+        'kodex', 'fake-kontakte', 'passwoerter', 'osint', 'passwort-manager', 'terminal', 'dateien-pfade', 'versteckte-dateien', 'prozesse',
+        'gratis-cheats', 'ip-router', 'ports', 'scannen',
+      ],
+      pages: [],
+      flags: ['start.direct', 'start.direct:m5', 'pwmanager.setup'],
+    },
+    solutionMarkers: M5_SOLUTION_MARKERS,
   },
 ];

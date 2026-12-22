@@ -22,6 +22,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   dateien: 'desktop.app.dateien',
   netzkarte: 'desktop.app.netzkarte',
   kryptolabor: 'desktop.app.kryptolabor',
+  feedlabor: 'desktop.app.feedlabor',
   pwmanager: 'desktop.app.pwmanager',
   lexikon: 'desktop.app.lexikon',
 };

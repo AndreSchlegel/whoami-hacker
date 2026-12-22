@@ -31,6 +31,12 @@ export const LEX_GATES: Readonly<Record<string, string>> = {
   'verschluesselung#haeufigkeitsanalyse': 'caesar',
   'verschluesselung#entschluesseln': 'schluessel',
   'hashes-pruefsummen#pruefsumme-vergleichen': 'pruefsummen',
+  // Feeds (Mission 5)
+  'feeds-empfehlungen#algorithmus': 'feed-sortiert',
+  'feeds-empfehlungen#empfehlung': 'feed-sortiert',
+  'feeds-empfehlungen#endloses-scrollen': 'feed-sortiert',
+  'feeds-empfehlungen#automatisches-abspielen': 'feed-sortiert',
+  'feeds-empfehlungen#serie': 'feed-sortiert',
 };
 
 const PASSWORT_MANAGER = 'passwort-manager-fernzugriff';

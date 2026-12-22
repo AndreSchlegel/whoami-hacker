@@ -3,6 +3,7 @@ import type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm } from './type
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
 import { ethikRecht } from './ethik-recht';
+import { feedsEmpfehlungen } from './feeds-empfehlungen';
 import { hashesPruefsummen } from './hashes-pruefsummen';
 import { ipDns } from './ip-dns';
 import { netzwerkInternet } from './netzwerk-internet';
@@ -36,6 +37,7 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   ipDns,
   portsDienste,
   wlanHeimnetz,
+  feedsEmpfehlungen,
   passwoerter,
   passwortManagerFernzugriff,
   verschluesselung,

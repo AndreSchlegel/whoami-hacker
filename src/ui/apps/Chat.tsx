@@ -6,7 +6,7 @@ import type { UiKey } from '../../content/de/ui';
 import { PEOPLE, personOf } from '../../content/de/people';
 import { Avatar } from '../Avatar';
 import { MissionGroup } from '../MissionGroup';
-import { messageMeta, timeLabel } from '../../logic/chatTimeline';
+import { choiceOpen, messageMeta, timeLabel } from '../../logic/chatTimeline';
 import { currentMission } from '../../logic/orientation';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
@@ -129,7 +129,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     if (who !== lastWho) sec.items.push({ kind: 'head', who: 'them', from: m.from });
     sec.items.push({ kind: 'msg', i });
     sec.count++;
-    if (m.choices && !state.chosen[m.id] && !blocked) sec.openChoice = true;
+    if (choiceOpen(m, state) && !state.chosen[m.id] && !blocked) sec.openChoice = true;
     lastWho = state.chosen[m.id] ? 'me' : who;
   });
   const sectionTitle = (m: MissionDef) => (m.id === 'prolog' ? ui('task.short.prolog') : ui(`mission.${m.id}.title` as UiKey).replace(': ', ' · '));
@@ -181,7 +181,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             🔗 {t('link.open')}
           </button>
         )}
-        {m.choices && !chosen && !blocked && (
+        {m.choices && choiceOpen(m, state) && !chosen && !blocked && (
           <div className="choices">
             {m.choices.map((c) => (
               <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>

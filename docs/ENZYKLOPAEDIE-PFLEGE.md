@@ -36,3 +36,4 @@ Fällt ein Link durch: Ersatz aus `openspec/changes/add-enzyklopaedie/inhalte/QU
 |---|---|---|
 | 2026-12-12 | alle 36 URLs der 11 Artikel (Abruf, HTTP-Status) | alle erreichbar (200); Inhalte und Zielgruppen siehe `QUELLEN.md` |
 | 2026-12-13 | geprüft: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Kandidat für „IP-Adresse und DNS“) | **abgelehnt**: für 10-Jährige zu technisch, Weblinks führen zu Online-Ping-Diensten für echte Ziele; der Begriff „Ping“ deckt das Thema ab |
+| 2026-12-22 | „Feeds und Empfehlungen“: `klexikon.zum.de/wiki/Soziale_Medien`, `de.wikipedia.org/wiki/Empfehlungsdienst` (Abruf und Inhalt) | beide erreichbar und passend; der Wikipedia-Artikel ist für Erwachsene gekennzeichnet, Klexikon nennt echte App-Namen |
