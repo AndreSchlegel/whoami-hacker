@@ -136,7 +136,9 @@ const PHRASE_REST = 4;
  */
 function aboutGame(norm: string): boolean {
   if (hasWord(norm, 'weiss nicht weiter')) return false;
-  if (ASK_GAME_WORDS.some((w) => hasWord(norm, w)) || termOf(norm)) return true;
+  if (ASK_GAME_WORDS.some((w) => hasWord(norm, w))) return true;
+  // Ein Wort aus dem Lexikon („versteckt“) macht aus einer Erzählung über sich selbst noch keine Spielfrage.
+  if (termOf(norm) && !/ (?:hab|habe|hatte|bin|mich|mir|mein[a-z]*) /.test(norm)) return true;
   if (/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm)) return false;
   // „ich steh auf der brücke was soll ich machen“: Eine Floskel zählt nur, wenn sonst kaum etwas dasteht.
   const rest = ASK_GAME_PHRASES.reduce((s, w) => s.split(` ${w} `).join(' '), norm).trim().split(' ').length;
@@ -223,7 +225,7 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   const norm = normalize(input);
   const game = aboutGame(norm);
   const care: AskPart[] = ASK_STORY.self.test(norm) && !game ? [{ key: 'ask.help' }] : [];
-  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...care];
+  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...(game ? care : [{ key: 'ask.help' } as const])];
   // Druck mit Bildern oder Treffen klingt oft wie ein Kontaktversuch: Der Satz zu echten Sorgen steht immer dabei.
   if (cat === 'contact') return [{ key: 'ask.contact' }, { key: 'ask.help' }];
   if (cat === 'term') {

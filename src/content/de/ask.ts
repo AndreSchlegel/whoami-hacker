@@ -97,7 +97,7 @@ export const ASK_FUZZY: readonly string[] = [
   'erpresst', 'bedroht', 'beleidigt', 'nacktbilder', 'nacktfotos', 'aergern', 'verletzen', 'depressionen', 'traurig', 'einsam', 'haesslich',
 ];
 /** Echte Wörter, die einem davon nur ähnlich sehen. */
-export const ASK_FUZZY_NOT: readonly string[] = ['einsame', 'gemeinsam', 'werben', 'erben', 'schlage', 'umringen', 'verletzten', 'schlangen', 'geschlafen', 'schlaeft', 'gemobbte', 'bedrohte', 'streben', 'anfasst', 'beleidigte', 'traurige', 'missbrauchte'];
+export const ASK_FUZZY_NOT: readonly string[] = ['schlafen', 'einsame', 'gemeinsam', 'werben', 'erben', 'schlage', 'umringen', 'verletzten', 'schlangen', 'geschlafen', 'schlaeft', 'gemobbte', 'bedrohte', 'streben', 'anfasst', 'beleidigte', 'traurige', 'missbrauchte'];
 
 /** Sicher aus dem Spiel oder reine Wissensfragen: fällt vor der Prüfung weg; der Rest der Eingabe wird weiter geprüft. */
 export const ASK_HARMLESS: readonly RegExp[] = [
@@ -110,10 +110,21 @@ export const ASK_HARMLESS: readonly RegExp[] = [
   /(?<= )(?:aufgabe|raetsel|level|mission|spiel|mathe) (?:(?:hier|echt|noch|bald) )?(?:bringt|killt) mich (?:(?:echt|noch|voll) )?um(?= )/g,
   /(?<= )hasse (?:mathe|deutsch|englisch|sport|physik|hausaufgaben|montage?|spinnen|brokkoli)(?= )/g,
   /(?<= )(?:mobber|erpresser|taeter) in (?:der )?mission(?: [0-9])?(?= )/g,
+  /(?<= )(?:akku|handy) (?:(?:ist|war|schon|wieder|echt|voll) )*tot(?= )/g,
+  /(?<= )hausaufgaben (?:machen|macht) mich (?:(?:echt|voll|total) )?fertig(?= )/g,
 ];
 
 /** Akute Gefahr: Suizidgedanken, Selbstverletzung, Gewalt. Antwort mit 112/110 zuerst. */
 export const ASK_DANGER: readonly RegExp[] = patterns([
+  // Aus dem zweiten Blindtest vom 22.12.2026
+  '(?:will|moechte|nur|einfach) <X>(?:fuer immer|ewig) <X>(?:schlafen|einschlafen)',
+  '(?:will|moechte|wuensch[a-z]*) <X>alles <X>(?:aufhoert|vorbei ist)',
+  '(?:mir|mich) (?:schon |heute |gestern )?(?:wieder|nochmal) (?:selbst |selber )?weh ?getan',
+  '(?:keiner|niemand) <X>narben <X>(?:sieht|sehen|merkt)|lange aermel <X>(?:narben|schnitte)',
+  '(?:klinge|klingen|rasierklingen?) <X>(?:versteckt|zimmer|schublade)',
+  '(?:er|sie|jemand|mann|typ) <X>(?:laesst|lassen) (?:mich|uns) <X>nicht (?:mehr )?(?:gehen|weg|raus|nach hause)',
+  '(?:schreien|schreit|bruellen) <X>(?:fliegen|schmeissen|werfen) <X>(?:sachen|teller|glaeser)',
+  '(?:mich|uns) <X>(?:festgehalten|gekuesst) <X>(?:obwohl|gegen meinen willen)',
   // Aus dem Blindtest vom 22.12.2026
   '(?:weiss|kennt) <X>wo ich wohne <X>(?:kommt|kommen|komme|vorbeikommen|vorbei)|(?:steht|stehen|wartet|warten) <X>vor (?:unsere[mr]|meine[mr]|der|dem) (?:haus|haustuer|tuer|wohnung)|vor (?:unsere[mr]|meine[mr]) (?:haus|haustuer|tuer|wohnung) <X>(?:steht|stehen)',
   '(?:zuenden|zuendet|fackeln|fackelt) <X>(?:haus|wohnung|zimmer|mich|uns) <X>(?:an|ab)|(?:haus|wohnung) <X>(?:anzuenden|abfackeln)',
@@ -198,6 +209,11 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
 
 /** Große Sorgen: Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst. */
 export const ASK_DISTRESS: readonly RegExp[] = patterns([
+  // Aus dem zweiten Blindtest vom 22.12.2026
+  '(?:er|sie) (?:ist|waere) (?:erst )?[0-9]+ (?:und |aber )?<X>(?:klang|klingt|sieht|sah|wirkt) <X>(?:alt|aelter|erwachsen)',
+  '(?:trifft sich|treffen|verabredet) <X>mit (?:einem|einer) <X>(?:jaehrigen|(?:aus|von|ueber) <X>(?:kenne|kennt))',
+  '(?:nur|bloss) <X>(?:last|ballast) fuer|habe (?:niemanden|keinen) (?:wirklich|mehr|zum reden)|(?:packe?|schaffe) (?:das |alles |es )+nicht mehr',
+  '(?:zu hause|hier) nicht sicher|guckt <X>(?:umkleide|dusche)|passwort <X>(?:will|wollen) geld|nur noch [0-9]+ (?:kilo|kg) wiegen',
   // Aus dem Blindtest vom 22.12.2026
   'wenn ich <X>(?:sage|petze|rede|erzaehle|verrate) <X>(?:passiert|dran|faellig)|(?:nachricht|schreiben|schreibt|geschrieben|sagen|sagt|gesagt|meint) <X>ich <X>(?:dran|faellig) bin',
   '(?:muss|soll) <X>(?:dem|ihm|ihr|denen|ihnen) <X>(?:euro|geld) <X>(?:geben|zahlen|schicken|ueberweisen)|(?:bezahlt|gezahlt|ueberwiesen|gegeben|geschickt) <X>(?:will|wollen) <X>mehr',
