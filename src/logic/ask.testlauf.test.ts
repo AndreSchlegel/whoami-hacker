@@ -3,7 +3,7 @@ import { defaultSettings, gameReducer } from '../engine/GameContext';
 import { initialState } from '../engine/reducer';
 import { HARMLOS_2, HARMLOS_BLIND, NOTLAGEN_2, NOTLAGEN_BLIND } from '../test/askCorpus2';
 import { answerFor, categorize } from './ask';
-import { runCommand, withoutLexikonSearch } from './terminal';
+import { renderTermLine, runCommand, withoutLexikonSearch } from './terminal';
 
 const state = gameReducer(initialState(defaultSettings()), { type: 'startMission', mission: 'm3', settings: defaultSettings(), name: 'Echo-Panda', now: 1 });
 const RANK = { none: 0, help: 1, distress: 2, danger: 3 } as const;
@@ -54,6 +54,7 @@ describe('Hilferuf im Terminal', () => {
     const r = runCommand(raw, state.terminal, ctx);
     expect(r.terminal.lines.at(-1)?.key).toBe('care');
     expect(r.failed).toBe(false);
+    expect(renderTermLine(r.terminal.lines.at(-1)!)).toMatch(/erwachsenen Person.*116 111.*krisenchat\.de.*110/);
     const stored = JSON.stringify(withoutLexikonSearch(r.terminal));
     expect(stored).not.toContain('care');
     expect(stored).not.toMatch(/bedroht|leben|schlägt/);

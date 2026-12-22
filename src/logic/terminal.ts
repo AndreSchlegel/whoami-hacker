@@ -325,6 +325,8 @@ const psHead = () =>
 export function renderTermLine(l: TermLine): string {
   const p = l.params ?? {};
   switch (l.key) {
+    case 'care':
+      return ui('term.care');
     case 'welcome':
       return ui('term.welcome');
     case 'echo':
