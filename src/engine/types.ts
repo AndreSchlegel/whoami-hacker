@@ -66,6 +66,8 @@ export type AppId =
   | 'dateien'
   | 'netzkarte'
   | 'kryptolabor'
+  /** Feed-Labor (Mission 5): läuft auf dem eigenen Laptop, ohne Anmeldung. */
+  | 'feedlabor'
   /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
   | 'pwmanager'
   /**
@@ -136,8 +138,9 @@ export interface PuzzleState {
 /**
  * Bedingung eines Effekts: Flag gesetzt (bzw. mit `not` nicht gesetzt) oder Sitzung (remote-login, design.md D6):
  * `{ session: host }` gilt, wenn die Spieler:in an diesem Gerät angemeldet ist, `{ session: 'own' }` ohne Sitzung.
+ * `{ style }` gilt im Spielstil beim Auslösen (freiwillige root-Aufgabe, Mission 5 D18); nur für Effekte, nicht für `task`/`focus`.
  */
-export type EffectCondition = { flag: string; not?: boolean } | { session: HostId | 'own'; not?: boolean };
+export type EffectCondition = { flag: string; not?: boolean } | { session: HostId | 'own'; not?: boolean } | { style: Style; not?: boolean };
 
 /** Ein Effekt läuft nur, wenn alle Bedingungen gelten (design.md A1; mehrere Bedingungen nach D7.3 der Missionsauswahl). */
 export interface Conditional {
@@ -680,6 +683,22 @@ export const CRYPTO_FAIL_EVENTS: readonly string[] = [CRYPTO_EVENTS.decryptWrong
 export const isCryptoFailEvent = (event: string): boolean =>
   CRYPTO_FAIL_EVENTS.some((f) => (f.endsWith(':') ? event.startsWith(f) : event === f));
 
+/**
+ * Ereignisse aus dem Feed-Labor (Mission 5, D17). Fehlversuch: `signalWrong` und `kastenWrong` immer, `miss` und `open`
+ * nur bei jeder vierten Berechnung (Zähler in `dials`).
+ */
+export const FEED_EVENTS = {
+  signal: 'feed.signal',
+  signalWrong: 'feed.signal.wrong',
+  match: 'feed.match',
+  miss: 'feed.miss',
+  loop: 'feed.loop',
+  better: 'feed.better',
+  open: 'feed.open',
+  kasten: 'feed.kasten',
+  kastenWrong: 'feed.kasten.wrong',
+} as const;
+
 /** Neue Zeilenschlüssel des Terminals für Krypto-Befehle (Parameter: `logic/terminal.ts`, `LINE_PARAMS`). */
 export const CRYPTO_LINE_KEYS = [
   'crypto.usage',
@@ -793,8 +812,8 @@ export interface SensitiveDef {
 /** Abschluss einer Mission ab Mission 5 (`content/de/missionEnds.ts`): ohne Rang, Belohnung, Zähler oder Vorschau. */
 export interface MissionEndDef {
   title: TextKey;
-  /** Rückblick, ein Absatz je Schlüssel. */
-  recap: readonly TextKey[];
+  /** Rückblick, ein Absatz je Schlüssel; mit `if` nur, wenn die Bedingung gilt (Folge einer Wahl). */
+  recap: readonly (TextKey | (Conditional & { text: TextKey }))[];
   /** Etwas zum Mitnehmen, wahlweise mit eigener Überschrift. */
   takeaway?: { title?: TextKey; texts: readonly TextKey[] };
   /** Ein Satz auf dem Blatt in der Auftragsmappe. Heikle Missionen nehmen dafür `sensitive.folder`. */

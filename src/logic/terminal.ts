@@ -22,6 +22,7 @@ import { deviceById, IPV4 } from './net';
 import { ipconfig, nslookup, ping, router, scan, traceroute, NET_TARGET_COMMANDS, type NetEnv, type NetOutput } from './netCommands';
 import { CRYPTO_LINE_PARAMS, cryptoLineValid, hideKey, maskSecret, renderCryptoLine, runCrypto, type CryptoCommand } from './cryptoCommands';
 import type { CryptoState } from '../engine/types';
+import { OWN_FILES, type OwnFile } from '../content/de/ownFiles';
 
 export { levenshtein };
 
@@ -146,6 +147,8 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'ls.empty': [],
   'ls.noHidden': [],
   'file.line': ['host', 'file', 'n', 'num'],
+  // Labor-Datei auf dem eigenen Laptop (Mission 5): nur ein Verweis auf `OWN_FILES`.
+  'own.line': ['file', 'n', 'num'],
   truncated: ['total'],
   'ps.head': [],
   'ps.row': ['host', 'pid'],
@@ -251,6 +254,7 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   if (l.key === 'lexikon.search' && (params.query ?? '').length > LEXIKON_QUERY_MAX) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
   if (l.key === 'login.unknown' && params.suggestion !== undefined && !hostById(params.suggestion)) return null;
+  if (l.key === 'own.line' && ownLine(params) === undefined) return null;
   if (l.key === 'login.greet' && !(Number(params.n) < (hostById(params.host)?.greeting.length ?? 0))) return null;
   if (!netRefsValid(l.key, params)) return null;
   if (!cryptoLineValid(l.key, params)) return null;
@@ -301,6 +305,9 @@ function findLine(host: HostDef | undefined, file: string | undefined, n: number
   }
   return node.lines?.[n]?.text;
 }
+
+/** Zeile einer Labor-Datei auf dem eigenen Laptop (undefined, wenn es sie nicht gibt). */
+const ownLine = (p: Record<string, string>): string | undefined => OWN_FILES.find((f) => f.name === p.file)?.lines[Number(p.n ?? NaN)];
 
 /** Zeile `ps` zu einer PID. */
 export function psRow(hostId: string | undefined, pid: string | undefined): string {
@@ -376,6 +383,10 @@ export function renderTermLine(l: TermLine): string {
       return ui('term.noHidden');
     case 'file.line': {
       const text = fileLineText(l) ?? '';
+      return p.num ? `${p.num}: ${text}` : text;
+    }
+    case 'own.line': {
+      const text = ownLine(p) ?? '';
       return p.num ? `${p.num}: ${text}` : text;
     }
     case 'truncated':
@@ -687,6 +698,27 @@ const needsRemote =
   (args, env, ctx) =>
     env ? fn(args, env) : loginNeeded(ctx);
 
+/** Labor-Dateien, die die Story auf dem eigenen Laptop freigegeben hat (Mission 5, D18). */
+const ownFiles = (flags: readonly string[]): OwnFile[] => OWN_FILES.filter((f) => flags.includes(f.flag));
+
+/** Zeilen einer Labor-Datei, mit `matches` nur die passenden samt Nummer. Keine Ereignisse: Die Aufgabe ist freiwillig. */
+const ownLines = (f: OwnFile, matches?: (text: string) => boolean): TermLine[] =>
+  f.lines.flatMap((text, n) => (!matches || matches(text) ? [outLine('own.line', { file: f.name, n: String(n), ...(matches ? { num: String(n + 1) } : {}) })] : []));
+
+/**
+ * `ls`, `cat` und `grep` ohne Anmeldung: Sie lesen genau die freigegebenen Labor-Dateien. Alles andere antwortet wie
+ * bisher mit dem Hinweis zur Anmeldung. Auf einem fremden Gerät läuft immer `fn`.
+ */
+const ownOrRemote = (own: (args: string[], files: OwnFile[]) => TermLine[] | null, fn: (args: string[], env: Env) => Output): Handler => {
+  const remote = needsRemote(fn);
+  return (args, env, ctx) => {
+    const files = env ? [] : ownFiles(ctx.flags);
+    const lines = files.length ? own(args, files) : null;
+    return lines ? { lines, events: [] } : remote(args, env, ctx);
+  };
+};
+const ownFile = (files: OwnFile[], arg: string | undefined) => files.find((f) => f.name === arg?.replace(/^(\.|~)\//, ''));
+
 /** Netz-Befehle laufen nur auf einem verbundenen Rechner mit Netz (Mission 3). */
 const needsNet =
   (fn: (env: NetEnv, args: string[]) => NetOutput): Handler =>
@@ -773,7 +805,10 @@ const HANDLERS: Record<string, Handler> = {
       ? { lines: [outLine('logout.done', { host: env.host.id })], events: [LOGIN_EVENTS.logout(env.host.id)], logout: true }
       : { lines: [outLine('logout.already')], events: [] },
   pwd: needsRemote((_args, env) => ({ lines: [outLine('pwd', { path: env.remote.cwd })], events: [] })),
-  ls: needsRemote((args, env) => {
+  ls: ownOrRemote((args, files) => {
+    if (args.some((a) => !['-a', '.', '~'].includes(a))) return null;
+    return files.map((f) => outLine('ls.entry', { name: f.name, type: 'file', path: f.name }));
+  }, (args, env) => {
     const opts = args.filter((a) => a.startsWith('-'));
     const bad = opts.find((o) => o !== '-a');
     if (bad) return { lines: [errLine('opt.unknown', { opt: bad, cmd: 'ls' })], events: [] };
@@ -796,7 +831,10 @@ const HANDLERS: Record<string, Handler> = {
     if (!isDir(r.node)) return { lines: [errLine('notDir', { name: r.node.name })], events: [] };
     return { lines: [], events: [], remote: { ...env.remote, cwd: r.path } };
   }),
-  cat: needsRemote((args, env) => {
+  cat: ownOrRemote((args, files) => {
+    const f = ownFile(files, args[0]);
+    return f ? ownLines(f) : null;
+  }, (args, env) => {
     if (!args[0]) return { lines: [errLine('cat.usage')], events: [] };
     const r = resolveIn(env, args[0]);
     if (!r.ok) return pathError(r);
@@ -829,7 +867,12 @@ const HANDLERS: Record<string, Handler> = {
         };
     }
   }),
-  grep: needsRemote((args, env) => {
+  grep: ownOrRemote((args, files) => {
+    const f = ownFile(files, args[1]);
+    if (!f || !args[0]) return null;
+    const lines = ownLines(f, (t) => t.toLowerCase().includes(args[0].toLowerCase()));
+    return lines.length ? lines : [outLine('grep.none', { pattern: args[0] })];
+  }, (args, env) => {
     const [pattern, file] = args;
     if (!pattern || !file) return { lines: [errLine('grep.usage')], events: [] };
     const r = resolveIn(env, file);
@@ -861,7 +904,7 @@ function pipeToGrep(out: Output, pattern: string): Output {
   // Hat der Filter alles Versteckte entfernt, wurde es nicht gesehen.
   const left = { ...out, lines: out.lines.filter((l) => l.key !== 'ls.noHidden') };
   const kept = left.lines.filter((l) => HEAD_KEYS.includes(l.key) || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
-  const lines = kept.map((l) => (l.key === 'file.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
+  const lines = kept.map((l) => (l.key === 'file.line' || l.key === 'own.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
   if (!showsHidden(lines)) left.events = left.events.filter((e) => e !== EV.lsAll);
   if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout };
@@ -1012,9 +1055,13 @@ export function completeInput(input: string, ctx: RunContext): { value?: string;
     return c ? { value: c } : {};
   }
   const host = ctx.remote ? HOSTS[ctx.remote.host] : undefined;
-  if (!host || !ctx.remote) return {};
   const cut = input.search(/\S*$/);
   const head = input.slice(0, cut);
+  if (!host || !ctx.remote) {
+    const word = input.slice(cut);
+    const own = word ? ownFiles(ctx.flags).filter((f) => f.name.startsWith(word)) : [];
+    return own.length === 1 ? { value: head + own[0].name } : {};
+  }
   const r = completePath(host.root, host.home, ctx.remote.cwd, input.slice(cut), ctx.remote.granted, ctx.flags);
   if (r.kind === 'one') return { value: head + r.value };
   if (r.kind === 'many') return { options: r.options };
