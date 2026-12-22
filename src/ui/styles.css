@@ -738,6 +738,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .ask-form input { flex: 1; min-width: 0; font: inherit; background: var(--c-bg); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.3rem 0.5rem; }
 .ask-hint { margin: 0; font-size: 0.8rem; color: var(--c-muted); }
 .bubble.placeholder { font-style: italic; }
+/* Handy: Der Verlauf bleibt auch bei „Sehr groß“ lesbar. Reicht die Höhe nicht, rollt der ganze Handy-Bildschirm. */
+.phone-screen .conv:has(.ask-form) { min-height: 21rem; }
 
 /* ── Fremder Rechner (device-context, design.md D16): Zustand, keine Aufforderung – kein Leuchten, keine Animation ── */
 .taskbar { container-type: inline-size; container-name: taskbar; }
