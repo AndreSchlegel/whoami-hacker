@@ -47,3 +47,11 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test.
 - [x] 6.3 Fachliche Gegenprüfung aller Aussagen zu Werbung, Datenhandel, Einwilligung, Auskunft und Löschung. Prüfung: keine pauschale Aussage, kein Löschversprechen, kein Geldwert je Kind.
 - [ ] 6.4 Playtest mit Kindern: Geldweg und Zeitfenster verständlich, Dauer je Beat, Stimmung nach dem Profil. Prüfung: Befunde abgelegt, Zeiten in design.md angepasst.
 - [x] 6.5 Gesamtlauf. Prüfung: Tests, Build und `openspec validate --strict` grün, keine Netzwerkanfragen.
+
+## 7. Befunde aus dem Review
+
+- [x] 7.1 „Frag Nyx“: Personennamen schwächen die Erkennung von Notlagen nicht ab. Prüfung: Notlagen-Korpus mit jedem Namen des Spiels und Gegenprobe mit harmlosen Fragen (`ask.namen.test.ts`).
+- [x] 7.2 Irrtum: Hinweise und Ansicht sagen, dass man die Zeile im Mitschnitt anklickt. Prüfung: UI-Test.
+- [x] 7.3 Fokus nach dem Lösen auf dem Ergebnis. Prüfung: UI-Test für „Prüfen“ und „Probelauf“.
+- [x] 7.4 Rückmeldungen im Geldweg je Seite, eigener Satz für zweimal dieselbe Zeile, Texte zu Mikrofon und Kontakten. Prüfung: Logik- und Inhaltstests, Lesebudget.
+- [x] 7.5 Umfrage ohne wachsende Nachfragen und ohne Knöpfe nach dem Ende; Frau Demirs Antwort vor dem Abschluss. Prüfung: Story-Tests.

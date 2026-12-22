@@ -36,7 +36,7 @@ Die Spieler:in SHALL mit Mitschnitt und Adressliste herausfinden, wer den Ort be
 
 #### Scenario: Richtige Antwort
 - **WHEN** die Spieler:in auf Pixels Frage „Glanzwerbung“ wählt
-- **THEN** geht die Mission weiter, und Pixel sagt, dass die 84 hochgeladenen Kontakte 84 Menschen sind, die niemand gefragt hat
+- **THEN** geht die Mission weiter, und Pixel sagt, dass die 84 hochgeladenen Kontakte hier erfunden sind und sonst 84 Menschen wären, die niemand gefragt hat
 
 #### Scenario: Falsche Antwort
 - **WHEN** die Spieler:in „Planino“ wählt
@@ -180,15 +180,15 @@ Der Abschluss SHALL einen zugeklappten, freiwilligen Schritt mit vier Fragen an 
 - **THEN** stehen dort die vier Fragen ohne Eingabefeld, und der Spielstand bleibt unverändert
 
 ### Requirement: Abschluss
-Nach Wahl und Abmelden SHALL die Mission mit dem Missionsende ohne Rangaufstieg enden, und der Zugang MUST erloschen sein. Der letzte Story-Schritt MUST auf das Schließen dieses Overlays warten.
+Nach Wahl, Abmelden und dem Lesen von Frau Demirs Antwort SHALL die Mission mit dem Missionsende ohne Rangaufstieg enden, und der Zugang MUST erloschen sein. Der letzte Story-Schritt MUST auf das Schließen dieses Overlays warten.
 
 #### Scenario: Mission beenden
-- **WHEN** die Spieler:in nach der Wahl `trennen` eingegeben hat
+- **WHEN** die Spieler:in nach der Wahl Frau Demirs Antwort gelesen und `trennen` eingegeben hat
 - **THEN** erscheint das Abschluss-Overlay von Mission 6, und der Zugang zum test-handy ist nicht mehr aktiv
 
 #### Scenario: Schon abgemeldet
 - **WHEN** die Spieler:in sich vor der Wahl abgemeldet hat
-- **THEN** führt die Wahl ohne erneutes Anmelden zum Abschluss
+- **THEN** fehlt nach der Wahl nur noch Frau Demirs Antwort, und nach „Gelesen“ folgt der Abschluss ohne erneutes Anmelden
 
 #### Scenario: Letzte Mission im Spiel
 - **WHEN** nach Mission 6 keine weitere Mission enthalten ist und die Spieler:in nach dem Schließen neu lädt
