@@ -413,6 +413,7 @@ export const COMMON_UI = {
   'term.empty': '(leer)',
   'term.noHidden': '(nichts Verstecktes in diesem Ordner)',
   'term.locked': '🔒',
+  'term.truncated.kurz': '… gekürzt: Die Ausgabe hat {total} Zeilen, gezeigt werden 20.',
   'term.truncated': '… gekürzt: Die Ausgabe hat {total} Zeilen, gezeigt werden 20. Nur passende Zeilen zeigt dir grep, zum Beispiel: grep wort datei',
   'term.hack': 'PROZESS GESTOPPT',
   'term.tabOptions': 'Möglich: {options}',

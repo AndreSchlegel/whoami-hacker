@@ -535,7 +535,7 @@ describe('6 Taskleiste und Hilfe-Knopf (fake-desktop, hint-system)', () => {
     // B1: Aufgabe mit Basis 0 (bekommt nur den Rest), höchstens volle Länge; Fenster mit voller Basis, schrumpfen nur
     // bis auf die Symbole; kein Scrollbalken in der Taskleiste.
     expect(rule('.taskbar-task')).toMatch(/flex:\s*1 1 0/);
-    expect(rule('.taskbar-task')).toMatch(/min-width:\s*4\.5rem/);
+    expect(rule('.taskbar-task')).toMatch(/min-width:\s*clamp\(4\.5rem, calc\(var\(--dw\) \* 0\.16\), 14rem\)/);
     expect(rule('.taskbar-task')).toMatch(/max-width:\s*max-content/);
     expect(rule('.taskbar-windows')).toMatch(/flex:\s*0 1000 auto/);
     expect(rule('.taskbar-windows')).toMatch(/overflow:\s*hidden/);

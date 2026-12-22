@@ -129,6 +129,10 @@ export function Desktop() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Kommt mit einer neuen App eine Spalte dazu, rücken offene Fenster zur Seite: Sonst läge die neue App dahinter.
+  useEffect(() => {
+    setWins((ws) => (ws.some((w) => w.x < iconsW) ? ws.map((w) => (w.x < iconsW ? { ...w, x: iconsW } : w)) : ws));
+  }, [iconsW]);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
   /** „Neu“ am Symbol: noch nie geöffnet (das Handbuch zusätzlich bei neuen Einträgen, ohne Leuchten; L6). */
   const isNew = (app: AppId) => state.newApps.includes(app);
@@ -213,7 +217,7 @@ export function Desktop() {
 
   return (
     <LexikonContext.Provider value={lexApi}>
-    <div className="desktop">
+    <div className="desktop" style={{ '--icons-w': `${iconsW}px` } as CSSProperties}>
       <DesktopBackground />
       <h1 className="sr-only">whoami: Hacker</h1>
       <SystemMonitor />

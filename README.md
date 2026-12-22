@@ -54,7 +54,7 @@ npx vitest run src/logic -t "Passwort"
 | `docs` | Arbeitsweise, Entscheidungen, Lexikon-Pflege, Playtest-Leitfaden und Review-Notizen (`docs/reviews/`) |
 | `openspec` | Anforderungen, Design und Aufgaben (OpenSpec) |
 
-Die Story ist eine Liste von **Beats** in `src/content/de/story.ts`. Jeder Beat wendet beim Betreten Effekte an (App freischalten, Nyx schreibt, Rätsel starten …). Er reagiert auf Ereignisse (`on`) und geht weiter, sobald alle Ereignisse in `until` eingetreten sind. Texte können je Spielstil (`user`, `admin`, `root`) unterschiedlich sein. Fehlt eine Fassung, gilt die admin-Fassung.
+Die Story ist eine Liste von **Beats** in `src/content/de/story/`. Jeder Beat wendet beim Betreten Effekte an (App freischalten, Nyx schreibt, Rätsel starten …). Er reagiert auf Ereignisse (`on`) und geht weiter, sobald alle Ereignisse in `until` eingetreten sind. Texte können je Spielstil (`user`, `admin`, `root`) unterschiedlich sein. Fehlt eine Fassung, gilt die admin-Fassung.
 
 ## Online spielen
 

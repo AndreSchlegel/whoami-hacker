@@ -172,16 +172,16 @@ describe('strom: Lichtlinien', () => {
   });
 
   it('hält Alpha- und Geschwindigkeitsgrenzen ein und läuft gleichmäßig weiter', () => {
+    // Nur die Ausreißer sammeln und einmal prüfen: `expect` je Linie und Schritt lief auf langsamen Rechnern in den Timeout.
+    const bad: unknown[] = [];
     let s = strom.init(W, H, 4, 80);
     for (let i = 0; i < 3_000; i++) {
       s = strom.step(s, i % 100 === 0 ? 10_000 : FPS30);
       for (const l of s.lines) {
-        expect(l.alpha).toBeLessThanOrEqual(strom.STROM.maxAlpha);
-        expect(l.speed).toBeLessThanOrEqual(strom.STROM.maxSpeed);
-        expect(l.x).toBeGreaterThanOrEqual(0);
-        expect(l.x).toBeLessThanOrEqual(W + l.len);
+        if (!(l.alpha <= strom.STROM.maxAlpha && l.speed <= strom.STROM.maxSpeed && l.x >= 0 && l.x <= W + l.len)) bad.push({ i, ...l });
       }
     }
+    expect(bad).toEqual([]);
   });
 });
 

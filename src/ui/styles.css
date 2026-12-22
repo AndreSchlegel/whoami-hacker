@@ -215,7 +215,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .team th, .team td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--c-line); }
 .fotobox { background: var(--c-bg); }
 .profile-head { display: flex; gap: 1rem; align-items: center; }
-.avatar { font-size: 3rem; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 50%; }
+.profile-avatar { font-size: 3rem; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 50%; }
 .posts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
 .post { margin: 0; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
 .post-img { font-size: 2.6rem; text-align: center; padding: 1rem; background: var(--c-panel2); }
@@ -232,7 +232,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .desktop-icon { width: 6.6rem; background: color-mix(in srgb, var(--c-bg) 82%, transparent); border: 1px solid transparent; border-radius: var(--radius); color: var(--c-text); font: inherit; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; cursor: pointer; }
 .desktop-icon:hover { border-color: var(--c-line); background: var(--c-panel); }
 .desktop-icon .icon { position: relative; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 0.7rem; border: 1px solid var(--c-border); }
-.window { --win-w: min(60rem, calc(var(--dw) - 8rem)); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
+.window { /* Neben den Symbolen bleibt Platz, solange das Fenster dabei nicht schmaler als 70 Prozent wird. */ --win-w: min(60rem, calc(var(--dw) - 8rem), max(calc(var(--dw) - var(--icons-w, 8rem) - 4rem), calc(var(--dw) * 0.7))); --win-h: min(42rem, calc(var(--dh) - 4.6rem)); position: absolute; left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 4rem))); top: max(0px, min(var(--y, 1rem), calc(var(--dh) - 3.6rem - var(--win-h)))); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window.active { border-color: var(--c-cyan); box-shadow: var(--glow), 0 0.6rem 1.6rem rgb(0 0 0 / 50%); }
 .window-heading { margin: 0; font-size: inherit; font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window-title-main { flex: 1 1 auto; display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
@@ -253,7 +253,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
    (Basis 0, wächst bis zu ihrer vollen Länge) und kürzt zuerst per Ellipse. Die Fensterzone hat ihre volle Breite als
    Basis und schrumpft danach fast allein (flex-shrink 1000, Name und Geräte-Kennung bleiben); die Knöpfe kürzen ihre
    Beschriftung bis aufs Symbol (min-width 2.6rem). Nie ein Scrollbalken. */
-.taskbar-task { flex: 1 1 0; min-width: 4.5rem; max-width: max-content; }
+.taskbar-task { flex: 1 1 0; min-width: clamp(4.5rem, calc(var(--dw) * 0.16), 14rem); max-width: max-content; }
 .taskbar-windows { flex: 0 1000 auto; min-width: 0; overflow: hidden; }
 .taskbar-windows :focus-visible { outline-offset: -3px; }
 .taskbar-system { flex: none; margin-left: auto; }
@@ -387,7 +387,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .term-hack { display: block; font-size: 1.6rem; margin: 0.4rem 0; }
 .term-options { margin: 0.2rem 0; color: var(--c-cyan); }
 .terminal .clue { color: var(--c-cyan); }
-.chips { display: flex; gap: 0.4rem; margin-top: 0.4rem; font-family: var(--font); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; font-family: var(--font); }
 
 /* ── Hilfe ── */
 .hint-area { position: fixed; right: 1rem; bottom: 1rem; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; max-width: 24rem; }

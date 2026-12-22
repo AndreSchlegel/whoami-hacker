@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { revealWithin } from '../scrollWithin';
 import { useGame } from '../../engine/GameContext';
 import type { PageId } from '../../engine/types';
 import { Clue } from '../Clue';
@@ -49,6 +50,11 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
   const { state, act, emit } = useGame();
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
+  // Die Rückmeldung steht unter dem Knopf, manchmal unter der Kante: ins Bild holen.
+  useEffect(() => {
+    if (feedback && feedbackRef.current) revealWithin(feedbackRef.current);
+  }, [feedback, state.puzzle?.fails]);
   const solved = state.flags.includes('puzzle.solved:hidden-word');
   const style = state.settings.style;
 
@@ -103,7 +109,7 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
           </form>
         )}
         {feedback && (
-          <p className="error" role="alert">
+          <p ref={feedbackRef} className="error" role="alert">
             ✖ {feedback}
           </p>
         )}
@@ -156,7 +162,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         </button>
       </header>
       <div className="profile-head">
-        <div className="avatar" aria-hidden="true">
+        <div className="profile-avatar" aria-hidden="true">
           🧑
         </div>
         <div>

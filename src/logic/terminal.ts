@@ -151,7 +151,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'file.line': ['host', 'file', 'n', 'num'],
   // Labor-Datei auf dem eigenen Laptop (Mission 5): nur ein Verweis auf `OWN_FILES`.
   'own.line': ['file', 'n', 'num'],
-  truncated: ['total'],
+  truncated: ['total', 'kurz'],
   'ps.head': [],
   'ps.row': ['host', 'pid'],
   'kill.usage': [],
@@ -167,8 +167,8 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'net.usage': ['cmd'],
   'net.invalid': ['cmd'],
   'net.outside': [],
-  'net.unknownIp': ['ip'],
-  'net.unknownName': ['name', 'suggestion'],
+  'net.unknownIp': ['ip', 'kurz'],
+  'net.unknownName': ['name', 'suggestion', 'kurz'],
   'net.denied.guest': ['host', 'device'],
   'net.denied.internet': ['host', 'device'],
   'net.noDns': ['name'],
@@ -392,7 +392,7 @@ export function renderTermLine(l: TermLine): string {
       return p.num ? `${p.num}: ${text}` : text;
     }
     case 'truncated':
-      return ui('term.truncated', { total: p.total ?? '' });
+      return ui(p.kurz ? 'term.truncated.kurz' : 'term.truncated', { total: p.total ?? '' });
     case 'ps.head':
       return psHead();
     case 'ps.row':
@@ -498,9 +498,9 @@ function renderNetLine(l: TermLine): string | null {
     case 'net.outside':
       return ui('term.net.outside');
     case 'net.unknownIp':
-      return ui('term.net.unknownIp', { ip: p.ip ?? '' });
+      return ui(p.kurz ? 'term.net.unknownIp.kurz' : 'term.net.unknownIp', { ip: p.ip ?? '' });
     case 'net.unknownName':
-      return p.suggestion ? ui('term.net.unknownNameSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui('term.net.unknownName', { name: p.name ?? '' });
+      return p.suggestion ? ui('term.net.unknownNameSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui(p.kurz ? 'term.net.unknownName.kurz' : 'term.net.unknownName', { name: p.name ?? '' });
     case 'net.denied.guest':
       return ui('term.net.deniedGuest', d);
     case 'net.denied.internet':
@@ -969,6 +969,11 @@ function helpText(raw: string): string | null {
 /** Steht statt einer Eingabe, die kein Befehl ist: Sie kann alles enthalten, auch ein Passwort oder ein Suchwort. */
 const HIDDEN_INPUT = '…';
 /** Beginnt die Eingabe (auch hinter jeder Pipe) mit einem Wort, das das Spiel kennt? */
+/** Meldungen, die einen Befehl empfehlen: Ist er noch nicht frei, steht dort die kurze Fassung ohne ihn. */
+const TIPS: Readonly<Record<string, string>> = { truncated: 'grep', 'net.unknownIp': 'router', 'net.unknownName': 'router' };
+const withoutLockedTips = (lines: readonly TermLine[], commands: readonly string[]): TermLine[] =>
+  lines.map((l) => (Object.hasOwn(TIPS, l.key) && !commands.includes(TIPS[l.key]) ? { ...l, params: { ...l.params, kurz: '1' } } : l));
+
 const isCommand = (raw: string): boolean =>
   raw.split('|').every((part) => {
     const word = (part.trim().split(/\s+/)[0] ?? '').toLowerCase();
@@ -1060,7 +1065,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   const lexikon = lexikonArgs(text, ctx.commands) !== null || /^(help|hilfe)\s/i.test(text.trim());
   const out: Output = (lexikon ? words > 3 : !isCommand(text)) && soundsLikeCrisis(text) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
   const cleared = out.events[0] === EV.command('clear');
-  const lines = cleared ? [] : [...term.lines, echo, ...truncate(out.lines)];
+  const lines = cleared ? [] : [...term.lines, echo, ...withoutLockedTips(truncate(out.lines), ctx.commands)];
   return {
     terminal: { lines: lines.slice(-LIMITS.terminalLines), history },
     event: out.events[0] ?? null,

@@ -183,7 +183,7 @@ export const M4_BEATS: Beat[] = [
     // Bericht und Check im selben Fenster. Die freiwillige Challenge `gruss` wirkt nur hier und nur bis zum Abschicken.
     id: 'm4-bericht',
     time: { day: 7, at: '16:05' },
-    task: 'task.bericht',
+    task: [{ text: 'task.bericht.check', if: { flag: 'report.sent:botschaften' } }, { text: 'task.bericht' }],
     focus: 'mail',
     enter: [
       { type: 'report', id: 'botschaften' },

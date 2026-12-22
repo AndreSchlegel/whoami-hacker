@@ -41,6 +41,8 @@ export const M3_UI = {
   'term.net.example.router': 'router dns <adresse>, zum Beispiel 10.0.0.1',
   'term.net.outside':
     'Dieses Terminal ist eine Übung. Es erreicht nur die Geräte der Kiste und ein paar Stationen im Übungs-Internet. Echte Adressen bleiben unberührt.',
+  'term.net.unknownIp.kurz': 'Kein Gerät mit der Adresse {ip}.',
+  'term.net.unknownName.kurz': 'Diesen Namen gibt es hier nicht: {name}. Schau dir deine Aufgabe noch einmal an.',
   'term.net.unknownIp': 'Kein Gerät mit der Adresse {ip}. Alle Geräte zeigt: router geraete',
   'term.net.unknownName': 'Diesen Namen gibt es hier nicht: {name}. Alle Geräte zeigt: router geraete',
   'term.net.unknownNameSuggest': 'Diesen Namen gibt es hier nicht: {name}. Meintest du „{suggestion}“?',
