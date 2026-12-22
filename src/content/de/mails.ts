@@ -83,6 +83,20 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Kann man da etwas tun?',
     body: 'Danke! Das ärgert mich sehr. Kann man gegen die Absender:innen etwas tun?',
   },
+  // ── Mission 5 „Die Endlosschleife“ ──
+  'feed-anfrage': {
+    id: 'feed-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Der Feed ohne Ende',
+    body: {
+      user: 'Hi {name}!\n\nFrau Demirs AG will wissen, warum man in der Video-App Swyp so schwer aufhört. Feedcorp hat ihr dafür ein Testkonto geschickt. Die AG hat damit eine Woche lang Mo gespielt, eine ausgedachte Person. Geplant waren fünf Minuten, am Freitag wurden es 47.\n\nWir bauen den Feed nach und finden heraus, warum.',
+      admin:
+        'Hi {name}!\n\nFrau Demir schreibt: „Unsere AG will erklären, warum man in der Video-App Swyp so schwer aufhört. Feedcorp hat uns für die Recherche ein Testkonto geschickt. Damit haben wir eine Woche lang Mo gespielt, eine ausgedachte Person. Geplant waren fünf Minuten am Tag, am Freitag wurden es 47. Wie der Feed sortiert, verrät Feedcorp nicht.“\n\nDas finden wir heraus, mit einem Nachbau in unserem Labor.',
+    },
+    permission:
+      'ERLAUBNIS\nVon Frau Demir (Leitung der AG): Mos Protokoll lesen.\nVon Nyx (NEON): im eigenen Testlabor einen Feed nachbauen und umbauen.\nNicht erlaubt: Swyp selbst, die Server von Feedcorp oder echte Konten anfassen.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──
   'reply-ag': {
     id: 'reply-ag',

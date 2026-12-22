@@ -3,6 +3,7 @@ import type { GameState, MissionId, Settings } from '../engine/types';
 import { directM2, playM2 } from './m2';
 import { directM3, playM3 } from './m3';
 import { directM4, playM4 } from './m4';
+import { directM5, playM5 } from './m5';
 
 /**
  * Vom Direktstart bis zum Abschluss, mit allen Zwischenständen. Neue Missionen tragen sich hier ein; ob ein Eintrag
@@ -12,6 +13,7 @@ export const DIRECT_PLAYS: Partial<Record<MissionId, (settings?: Partial<Setting
   m2: (settings, opts) => playM2(directM2(settings), opts),
   m3: (settings, opts) => playM3(directM3(settings), opts),
   m4: (settings, opts) => playM4(directM4(settings), opts),
+  m5: (settings, opts) => playM5(directM5(settings), opts),
 };
 
 export const DIRECT_PLAY_LIST = Object.entries(DIRECT_PLAYS);

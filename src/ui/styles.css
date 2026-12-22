@@ -701,6 +701,43 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-demo h4 { margin: 0; }
 .krypto-output { background: var(--c-term); border-radius: 0.4rem; padding: 0.5rem 0.75rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .krypto-hack { font-weight: 700; color: var(--c-lime); }
+/* ── Feed-Labor (Mission 5, design.md D16) ──
+   Spalten brechen von selbst um; nichts bewegt sich beim Umsortieren. */
+.feed-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding-top: 0.5rem; min-width: 0; }
+.feed-panel > section, .feed-panel > .feed-compare { width: 100%; }
+.feed-panel p, .feed-panel h4 { margin: 0; overflow-wrap: anywhere; }
+.feed-status { min-height: 1.5em; font-weight: 600; }
+.feed-done { width: 100%; outline-offset: 2px; }
+.feed-topic { display: inline-flex; align-items: center; gap: 0.3em; }
+.feed-weights { display: flex; flex-direction: column; gap: 0.4rem; }
+.feed-weight { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.feed-weight-name { min-width: 7rem; font-weight: 600; }
+.feed-step { min-width: 2rem; }
+.feed-step[aria-disabled="true"] { color: var(--c-muted); border-style: dashed; }
+.feed-slider { display: flex; gap: 0.2rem; padding: 0.2rem; border: 1px solid var(--c-border); border-radius: 0.4rem; background: var(--c-panel2); cursor: pointer; }
+.feed-level { width: 1.6rem; height: 1.5rem; border: 1px solid var(--c-border); border-radius: 0.2rem; }
+.feed-level.on { background: var(--c-cyan); }
+.feed-word { min-width: 6rem; }
+.feed-guess { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.6rem; max-width: 100%; }
+.feed-guess .btn { text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.feed-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; align-items: start; }
+.feed-col { min-width: 0; }
+.feed-list { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.feed-card, .feed-box-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; border: 1px solid var(--c-line); border-radius: 0.4rem; padding: 0.45rem 0.6rem; background: var(--c-panel2); overflow-wrap: anywhere; }
+.feed-card.hit { border-color: var(--c-lime); }
+.feed-box-card.empty { border-style: dashed; background: none; color: var(--c-muted); }
+.feed-card-title { font-weight: 600; }
+.feed-card-meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.7rem; font-size: 0.9rem; color: var(--c-muted); }
+.feed-mark { border: 1px solid var(--c-border); border-radius: 0.3rem; padding: 0 0.3rem; color: var(--c-text); }
+.feed-end { text-align: center; padding: 0.4rem; border-top: 1px solid var(--c-line); }
+.feed-tiles { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.feed-tiles li { border: 1px solid var(--c-border); border-radius: 0.4rem; padding: 0.25rem 0.5rem; background: var(--c-panel2); }
+.feed-wishes { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.feed-brakes { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; max-width: 100%; }
+.feed-brakes select { font: inherit; max-width: 100%; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.3rem; padding: 0.2rem 0.4rem; }
+.feed-page { width: 100%; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 0.8rem 1rem; background: var(--c-panel2); overflow-wrap: anywhere; }
+.feed-page h4, .feed-page h5 { margin: 0.4rem 0 0.2rem; font-size: 1rem; }
+.feed-page ol, .feed-page ul { margin: 0; padding-left: 1.4rem; }
 .glow3 { animation: glow 0.8s ease-in-out 3; }
 .no-effects .glow3 { animation: none; }
 @media (prefers-reduced-motion: reduce) { .glow3 { animation: none; } }

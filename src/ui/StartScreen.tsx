@@ -229,6 +229,33 @@ export function StartScreen({
             ))}
           </ul>
           <p>{ui('enc.adultsNote')}</p>
+          <h3>{ADULTS.feeds.title}</h3>
+          <p>{ADULTS.feeds.intro}</p>
+          <ul>
+            {ADULTS.feeds.settings.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <h4>{ADULTS.feeds.lawTitle}</h4>
+          <ul>
+            {ADULTS.feeds.law.map((l) => (
+              <li key={l.text}>
+                {l.text}{' '}
+                {l.sources.map((s) => (
+                  <span key={s.url}>
+                    <a className="ext-link" aria-describedby={tabSrId} href={s.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+                      {s.label}
+                      <span className="ext-mark" aria-hidden="true">
+                        {' '}
+                        {ui('enc.external')}
+                      </span>
+                    </a>{' '}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">{ADULTS.feeds.checked}</p>
           <h3>{ADULTS.help.title}</h3>
           <p>{ADULTS.help.text}</p>
           <h3>{ADULTS.legal.title}</h3>

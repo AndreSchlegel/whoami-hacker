@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
-import { RANKS } from '../engine/reducer';
+import { conditionsMet, RANKS } from '../engine/reducer';
 import { RANK_INFO } from '../content/de/ranks';
 import { NameForm } from './NameForm';
 import { Modal } from './Modal';
@@ -143,12 +143,15 @@ function RankOverlay({ rank, final = false }: { rank: number; final?: boolean })
 
 /** Texte des Abschlusses: Rückblick und Mitnehm-Text. Auch „Noch einmal lesen“ in der Auftragsmappe zeigt sie. */
 export function MissionEndText({ mission }: { mission: MissionId }) {
+  const { state } = useGame();
   const t = useT();
   const end = MISSION_ENDS[mission];
   if (!end) return null;
+  // Mit `if` nur, wenn die Bedingung gilt: Folge einer Wahl (Mission 5 D10).
+  const recap = end.recap.flatMap((r) => (typeof r === 'string' ? [r] : conditionsMet(state.flags, r.if) ? [r.text] : []));
   return (
     <>
-      {end.recap.map((k) => (
+      {recap.map((k) => (
         <p key={k}>{t(k)}</p>
       ))}
       {end.takeaway && (

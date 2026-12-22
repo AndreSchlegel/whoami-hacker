@@ -77,10 +77,16 @@ const m99Def = (sensitive: boolean): MissionDef => ({
     : {}),
 });
 
-/** Hängt `m99` (und mit `follow` die Folgemission `m98`) an. Aufruf der Rückgabe räumt auf. */
+/**
+ * Hängt `m99` (und mit `follow` die Folgemission `m98`) direkt hinter Mission 4. Spätere echte Missionen sind solange
+ * herausgenommen, damit die Tests des Schutzrahmens nicht von ihnen abhängen. Aufruf der Rückgabe räumt auf.
+ */
 export function installM99({ sensitive = true, follow = false }: { sensitive?: boolean; follow?: boolean } = {}): () => void {
-  const beats = BEATS.length;
-  const missions = MISSIONS.length;
+  const missions = MISSIONS.findIndex((m) => m.id === 'm4') + 1;
+  const next = MISSIONS[missions]?.firstBeat;
+  const beats = next ? BEATS.findIndex((b) => b.id === next) : BEATS.length;
+  const laterBeats = BEATS.splice(beats);
+  const laterMissions = MISSIONS.splice(missions);
   BEATS.push(...m99Beats(sensitive), ...(follow ? M98_BEATS : []));
   MISSIONS.push(m99Def(sensitive), ...(follow ? [m98Def] : []));
   Object.assign(TEXTS, M99_TEXTE);
@@ -88,8 +94,8 @@ export function installM99({ sensitive = true, follow = false }: { sensitive?: b
   HINTS['m99-raetsel'] = ['Tipp eins', 'Tipp zwei', 'Tipp drei'];
   MISSION_ENDS[M99] = { title: tk('m99.ende.titel'), recap: [tk('m99.ende.text')], folder: tk('m99.blatt') };
   return () => {
-    BEATS.length = beats;
-    MISSIONS.length = missions;
+    BEATS.splice(beats, BEATS.length, ...laterBeats);
+    MISSIONS.splice(missions, MISSIONS.length, ...laterMissions);
     for (const k of Object.keys(M99_TEXTE)) delete (TEXTS as Record<string, unknown>)[k];
     for (const k of Object.keys(M99_UI)) delete (UI as Record<string, unknown>)[k];
     delete HINTS['m99-raetsel'];

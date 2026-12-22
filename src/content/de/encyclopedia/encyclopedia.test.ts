@@ -34,7 +34,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4 und den zur Anmeldung', () => {
+  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung und den aus Mission 5', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -52,6 +52,7 @@ describe('Lexikon: Typ und Liste', () => {
         'wlan-heimnetz',
         'hashes-pruefsummen',
         'passwort-manager-fernzugriff',
+        'feeds-empfehlungen',
       ].sort(),
     );
   });
@@ -253,11 +254,17 @@ const REQUIRED_TERMS = [
   'verschluesselung#haeufigkeitsanalyse',
   'verschluesselung#entschluesseln',
   'hashes-pruefsummen#pruefsumme-vergleichen',
+  // add-mission-5-endlosschleife
+  'feeds-empfehlungen#algorithmus',
+  'feeds-empfehlungen#empfehlung',
+  'feeds-empfehlungen#endloses-scrollen',
+  'feeds-empfehlungen#automatisches-abspielen',
+  'feeds-empfehlungen#serie',
 ];
 const allTerms = ENCYCLOPEDIA.flatMap((a) => (a.terms ?? []).map((t) => ({ a, t, key: `${a.id}#${t.id}` })));
 
 describe('Lexikon: Begriffe (add-lexikon-verweise, 4.1–4.4)', () => {
-  it('alle 16 Pflichtbegriffe sind vorhanden', () => {
+  it('alle 21 Pflichtbegriffe sind vorhanden', () => {
     expect(allTerms.map((x) => x.key).sort()).toEqual([...REQUIRED_TERMS].sort());
   });
 

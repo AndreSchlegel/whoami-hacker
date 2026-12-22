@@ -5,6 +5,7 @@ import { M1_HINTS, M1_TEXTS } from './m1';
 import { M2_HINTS, M2_HINT_CHIPS, M2_TEXTS } from './m2';
 import { M3_HINTS, M3_HINT_CHIPS, M3_TEXTS } from './m3';
 import { M4_HINTS, M4_HINT_CHIPS, M4_TEXTS } from './m4';
+import { M5_HINTS, M5_TEXTS } from './m5';
 
 /**
  * Alle Spieltexte (Deutsch), je Mission eine Datei. Schlüssel werden aus Story, Logik und UI referenziert.
@@ -18,13 +19,14 @@ export const TEXTS = {
   ...M2_TEXTS,
   ...M3_TEXTS,
   ...M4_TEXTS,
+  ...M5_TEXTS,
 } as const;
 
 /** Gültige Textschlüssel: ein Tippfehler oder ein fehlender Schlüssel ist ein Typfehler. */
 export type TextKey = keyof typeof TEXTS;
 
 /** Hinweise je Rätsel: [Richtung, konkreter Tipp, Lösung mit Erklärung]. */
-export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS };
+export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS, ...M5_HINTS };
 
 /**
  * Eingaben, die im Stil user als anklickbare Chips neben einer Hinweisstufe stehen (Hinweisstufen für Terminal-Rätsel).
@@ -33,8 +35,8 @@ export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HIN
 export const HINT_CHIPS: Record<string, HintChips> = { ...COMMON_HINT_CHIPS, ...M2_HINT_CHIPS, ...M3_HINT_CHIPS, ...M4_HINT_CHIPS };
 
 /** Teile je Mission, nur für die Prüfung auf doppelte Schlüssel. */
-export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS];
-export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS];
+export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS, M5_TEXTS];
+export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS, M5_HINTS];
 export const HINT_CHIP_PARTS: readonly object[] = [COMMON_HINT_CHIPS, M2_HINT_CHIPS, M3_HINT_CHIPS, M4_HINT_CHIPS];
 
 /** Kartenrätsel: In der dritten Hinweisstufe zeigt im Stil user ein Knopf das Gerät in der Netzwerkkarte (hint-system). */

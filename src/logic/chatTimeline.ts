@@ -1,5 +1,5 @@
 import { BEATS } from '../content/de/story';
-import type { Beat, GameState, MissionDef } from '../engine/types';
+import type { Beat, ChatMessage, GameState, MissionDef } from '../engine/types';
 import { currentMission } from './orientation';
 
 /**
@@ -39,3 +39,15 @@ export function messageMeta(textId: string, state: Pick<GameState, 'beat'>, beat
 
 /** „Tag 3 · 16:20“ */
 export const timeLabel = (t: { day: number; at: string }) => `Tag ${t.day} · ${t.at}`;
+
+/**
+ * Wartet auf die Antwortknöpfe einer Nachricht noch jemand? Im eigenen Beat immer. Ist er vorbei (freiwillige Frage,
+ * Mission 5 D18), nur noch, wenn der aktuelle Beat auf eine der Antworten reagiert. Sonst ginge die Antwort ins Leere.
+ */
+export function choiceOpen(m: Pick<ChatMessage, 'textId' | 'choices'>, state: Pick<GameState, 'beat'>, beats: readonly Beat[] = BEATS): boolean {
+  if (!m.choices) return false;
+  const i = beatOfMessage(m.textId, beats);
+  if (i === undefined || i >= state.beat) return true;
+  const now = beats[state.beat];
+  return m.choices.some((c) => !!now?.on?.[`choice:${c}`] || !!now?.until.includes(`choice:${c}`));
+}

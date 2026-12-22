@@ -258,4 +258,34 @@ export const HANDBOOK: HandbookEntry[] = [
       'Unsicher? Zeig die Mail einer erwachsenen Person, bevor du etwas tust.',
     ],
   },
+  // ── Mission 5 „Die Endlosschleife“ ──
+  {
+    id: 'feed-sortiert',
+    encyclopedia: 'feeds-empfehlungen',
+    title: 'Wie ein Feed sortiert',
+    core: 'Ein Feed gibt jedem Beitrag Punkte. Oben steht, was die meisten Punkte hat.',
+    short:
+      'Die App merkt sich, wo du hängen bleibst, was du likst und wem du folgst. Jedes Signal hat ein Gewicht: 0 zählt nicht, 3 zählt stark. Echte Feeds nutzen viel mehr Signale, das hier ist vereinfacht.',
+    deep:
+      'Die Punkte eines Beitrags sind eine Summe: Jedes Signal wird mit seinem Gewicht malgenommen, dann wird alles zusammengezählt. Die Gewichte legt die Firma fest. Sie entscheidet damit, was oben steht. Zählt vor allem die Zeit, gewinnt, was Leute festhält, und nicht unbedingt, was ihnen gefällt oder nützt. Andere Gewichte ergeben aus denselben Beiträgen einen ganz anderen Feed.',
+  },
+  {
+    id: 'feed-einstellen',
+    encyclopedia: 'feeds-empfehlungen',
+    title: 'Feeds selbst einstellen',
+    core: 'Du darfst entscheiden, was dich erreicht und wann Schluss ist.',
+    short:
+      'Viele Apps haben Schalter, die das Aufhören leichter machen. Sie sind oft gut versteckt. Fair bauen müssten es die Firmen, und dafür gibt es Gesetze. Diese Handgriffe kannst du trotzdem selbst nutzen.',
+    deep:
+      'Endloses Scrollen, automatisches Abspielen und Nachrichten aufs Handy sind Entscheidungen beim Bauen, keine Naturgesetze. Fehlt das Ende, fehlt auch die Stelle, an der man kurz überlegt. Darum helfen kleine Bremsen: Sie bringen diese Stelle zurück.',
+    realLife: [
+      'Schalte Nachrichten von Apps aus, die nicht von Menschen kommen, die du kennst.',
+      'Schalte automatisches Abspielen aus, wenn es geht.',
+      'Sehr große Apps müssen in der EU einen Feed ohne Profil anbieten. Such in den Einstellungen nach „nicht personalisiert“.',
+      'Tipp bei Beiträgen, die du nicht magst, auf „Nicht interessiert“. Der Feed lernt auch daraus.',
+      'Leg vorher fest, wann Schluss ist, und stell dir einen Wecker.',
+      'Mach reißerische Mutproben nicht nach. Melde sie und zeig sie jemandem.',
+      'Findest du eine Einstellung nicht? Such sie mit jemandem zusammen.',
+    ],
+  },
 ];
