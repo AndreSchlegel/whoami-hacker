@@ -62,7 +62,9 @@ Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Üb
 
 > Ist jemand immer wieder gemein zu dir, und du kommst allein schwer heraus? Das kann Mobbing sein, auch bei nur einer Person und auch, wenn du dich wehrst oder mitlachst. Du bist nie schuld.  
 > Siehst du so etwas? Schreib der Person privat: „Das war nicht okay. Ich bin da.“ Hast du mitgemacht? Das war nicht okay. Hör auf und lass dir helfen, es wiedergutzumachen.  
-> Zeig es einer erwachsenen Person, der du vertraust. Das ist kein Petzen. Hört sie nicht zu, sag es der nächsten. Sichert die Texte zusammen. Nicht bei Bildern, auf denen jemand nackt oder fast nackt ist: Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
+> Zeig es einer erwachsenen Person, der du vertraust. Das ist kein Petzen. Hört sie nicht zu, sag es der nächsten. Sichert die Texte zusammen.
+>
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
 > 116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.
 
 ### Szene 1: Der Auftrag (`m7-auftrag`)

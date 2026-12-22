@@ -291,6 +291,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .mail, .handbook { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; min-height: 0; }
 .mail-list, .handbook ul { list-style: none; margin: 0; padding: 0; }
 .mail-item { width: 100%; text-align: left; display: grid; background: none; border: 1px solid transparent; border-radius: 0.5rem; color: var(--c-text); font: inherit; padding: 0.5rem; cursor: pointer; }
+.mail-item .muted { overflow-wrap: anywhere; }
 .mail-item.active { border-color: var(--c-cyan); background: var(--c-panel2); }
 .permission { white-space: pre-wrap; font-family: var(--mono); background: var(--c-bg); border: 1px solid var(--c-lime); color: var(--c-lime); padding: 0.75rem; border-radius: var(--radius); }
 .handbook-entry .core { font-size: 1.15rem; color: var(--c-cyan); font-weight: 600; }
@@ -1081,7 +1082,7 @@ ul.pruef-list { list-style: none; }
 .room-switch-state { margin-left: auto; color: var(--c-muted); }
 .room-only { border-left: 4px solid var(--c-warn); padding-left: 0.6rem; font-weight: 600; }
 .room-log { background: var(--c-term); border-radius: 0.4rem; padding: 0.5rem 0.75rem; align-self: stretch; }
-.room-log-line { width: 100%; text-align: left; background: none; color: inherit; border: 1px solid transparent; border-radius: 0.3rem; padding: 0.25rem 0.4rem; cursor: pointer; overflow-wrap: anywhere; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.room-log-line { font: inherit; width: 100%; text-align: left; background: none; color: inherit; border: 1px solid transparent; border-radius: 0.3rem; padding: 0.25rem 0.4rem; cursor: pointer; overflow-wrap: anywhere; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .room-log-line:hover { border-color: var(--c-border); }
 .room-log-line.active { border-color: var(--c-text); text-decoration: underline solid; }
 .room-closed { font-family: var(--mono); font-weight: 700; color: var(--c-lime); }

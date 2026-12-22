@@ -60,7 +60,13 @@ Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Üb
 **Nur das Wichtigste lesen** · `essentials.m8` · Schutztext
 
 > Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Achte auf Geheimnisse, Druck, Geschenke, einen anderen Kanal oder den Wunsch nach Bildern, Kamera oder einem Treffen. Ein komisches Gefühl reicht, auch wenn du die Person magst oder sie zur Familie gehört.  
-> 1. Nicht mehr antworten. Blockieren ist nie falsch, wenn du es sofort brauchst. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Nicht bei Bildern, auf denen jemand nackt oder fast nackt ist: Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
+> 1. Nicht mehr antworten. Blockieren ist nie falsch, wenn du es sofort brauchst.
+>
+> 2. Einer erwachsenen Person zeigen.
+>
+> 3. Zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach.
+>
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
 > Droht dir jemand mit Bildern? Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.  
 > Du bist nie schuld, auch nicht, wenn du geantwortet oder ein Bild von dir geschickt hast. Hört jemand nicht zu, sag es der nächsten Person.  
 > 116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.

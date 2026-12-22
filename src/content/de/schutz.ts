@@ -14,7 +14,7 @@ export const BILDER_REGEL = BILDER_REGEL_ABSAETZE.join(' ');
 
 /** Kurze Fassung: „Nur das Wichtigste lesen“. */
 export const BILDER_REGEL_KURZ =
-  'Nicht bei Bildern, auf denen jemand nackt oder fast nackt ist: Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.';
+  'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.';
 
 /** 116 111 nie ohne Zeiten und ein Angebot rund um die Uhr. */
 export const HILFE_KURZ = '116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.';

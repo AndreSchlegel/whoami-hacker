@@ -16,7 +16,7 @@
 
 ## 3. Eigener Branch
 
-- [ ] 3.1 Mission 5 und 6 sind veröffentlicht oder stehen vor 7 in der Reihenfolge.
+- [x] 3.1 Mission 5 und 6 sind veröffentlicht oder stehen vor 7 in der Reihenfolge.
 - [ ] 3.2 Auf eigenem, lokalem Branch arbeiten. Kein Push, solange die Entscheidung zum öffentlichen Repo fehlt, und kein Zusammenführen vor der Freigabe.
 - [ ] 3.3 Vorschau für die Fachstelle vorbereiten, die nicht öffentlich erreichbar ist.
 
@@ -38,7 +38,7 @@
 
 ## 6. Oberfläche
 
-- [ ] 6.1 App „Übungsraum“ mit dauerhafter Kennzeichnung, Verlaufsansicht und „Weiter“. Prüfung: Bedienung nur mit Tastatur, Ansage per Live-Region, sichtbare Rückmeldung ohne Scrollen bei 1024 × 768 und „Sehr groß“. **Umgesetzt, Tastatur und Ansage getestet. Offen: Sichtprüfung bei 1024 × 768 und „Sehr groß“ im Browser.**
+- [x] 6.1 App „Übungsraum“ mit dauerhafter Kennzeichnung, Verlaufsansicht und „Weiter“. Prüfung: Bedienung nur mit Tastatur, Ansage per Live-Region, sichtbare Rückmeldung ohne Scrollen bei 1024 × 768 und „Sehr groß“.
 - [x] 6.2 Schritte Wortfilter, Einordnen und Regel.
 - [x] 6.3 Schritt Sam mit dem gemeinsamen Baustein `SafetyEvidence`. Prüfung: „Weiter“ erscheint erst nach den beiden Hilfewegen und mit sichtbarer Ausnahme.
 - [x] 6.4 Schritte Meldestelle und Begrüßungstext. Prüfung: Der Hinweis „Hier wird nichts wirklich gemeldet“ ist immer sichtbar.
@@ -48,7 +48,7 @@
 
 - [x] 7.1 Durchspiel-Test je Stil, Direkteinstieg, Neuladen und Tab schließen in jedem Beat, Überspringen vor dem Start und „Pause / Raus hier“ in jedem Beat.
 - [x] 7.2 Datenschutztest: keine Netzwerkanfragen. Spielstände nach verschiedenen Klickwegen sind gleich.
-- [ ] 7.3 Code-, Didaktik- und Sicherheitsreview, dazu ein Durchlauf im Browser mit Tastatur und Screenreader. Zeit je Beat messen. **Die Reviews liegen vor. Offen: Durchlauf mit Screenreader, Zeitmessung und Sichtprüfung der Nachbesserungen.**
+- [ ] 7.3 Code-, Didaktik- und Sicherheitsreview, dazu ein Durchlauf im Browser mit Tastatur und Screenreader. Zeit je Beat messen. **Die Reviews liegen vor. Offen: Durchlauf mit Screenreader und Zeitmessung.**
 - [x] 7.4 Befunde aus Code-, Didaktik- und Schutz-Review eingearbeitet (Liste in design.md, „Nach den Reviews“).
 
 ## 8. Freigabe und Veröffentlichung (B4)

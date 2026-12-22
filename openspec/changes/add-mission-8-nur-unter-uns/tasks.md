@@ -32,7 +32,7 @@
 
 ## 5. Oberfläche
 
-- [ ] 5.1 Ansichten für Vergleich, Zettel und Geheimniskarten im Übungsraum. Prüfung: vollständig per Tastatur, eine Ansage je Aktion, sichtbar ohne Scrollen bei 1024 × 768. **Umgesetzt, Tastatur und Ansage getestet. Offen: Sichtprüfung bei 1024 × 768 im Browser.**
+- [x] 5.1 Ansichten für Vergleich, Zettel und Geheimniskarten im Übungsraum. Prüfung: vollständig per Tastatur, eine Ansage je Aktion, sichtbar ohne Scrollen bei 1024 × 768.
 - [x] 5.2 Ansicht für Levins Weg. Prüfung: Alle drei nächsten Personen helfen, die Ausnahme steht im selben Kasten, „Weiter“ erscheint erst nach der Schuldfrage.
 - [x] 5.3 Ansicht für die Hilfekarte. Prüfung: Alle 20 Auswahlen sind erlaubt und führen zum selben Ende.
 
@@ -40,7 +40,7 @@
 
 - [x] 6.1 Tests der Vorarbeit für heikle Missionen mit `m8` laufen lassen: gleicher Export-Code für Spielen, Lesen und Überspringen an jedem Beat, Export-Code und localStorage während der Mission wie am Tor.
 - [x] 6.2 Durchspielen in allen Stilen, Neuladen, Tab schließen und „Pause / Raus hier“ in jedem Beat, keine Netzwerkanfragen.
-- [ ] 6.3 Code-, Didaktik- und Sicherheitsreview, Durchlauf mit Screenreader, Zeit je Beat messen. **Die Reviews liegen vor. Offen: Screenreader, Zeitmessung und Sichtprüfung der Nachbesserungen.**
+- [ ] 6.3 Code-, Didaktik- und Sicherheitsreview, Durchlauf mit Screenreader, Zeit je Beat messen. **Die Reviews liegen vor. Offen: Screenreader und Zeitmessung.**
 - [x] 6.4 Befunde aus Code-, Didaktik- und Schutz-Review eingearbeitet (Liste in design.md, „Nach den Reviews“).
 
 ## 7. Freigabe und Veröffentlichung (B4)

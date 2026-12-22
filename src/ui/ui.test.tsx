@@ -60,6 +60,8 @@ describe('Startbildschirm', () => {
   it('zeigt die Seite für Erwachsene', async () => {
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Für Erwachsene' }));
+    // Beginnt oben: Startfokus auf der Überschrift, nicht auf dem ersten Link weit unten.
+    expect(within(screen.getByRole('dialog')).getAllByRole('heading')[0]).toHaveFocus();
     const dialog = screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ });
     expect(dialog).toHaveTextContent('Ab 10 Jahren');
     expect(dialog).toHaveTextContent('NEON und Nyx gibt es nur in diesem Spiel');

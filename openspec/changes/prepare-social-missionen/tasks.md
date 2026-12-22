@@ -55,7 +55,7 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 
 - [x] 7.1 `npm test`, `npm run build`, Bündel nach „m99“ und nach Hinweisen auf Mission 7 und 8 durchsuchen. Prüfung: keine Treffer
 - [ ] 7.2 Browser-Check bei 1024 × 768 und 1280 × 800: Taskleiste mit „Hilfe“, „Hilfe für dich“ und „Pause / Raus hier“, nur Tastatur, Screenreader-Stichprobe, Alt+Q auf Mac und Windows in drei Browsern. Prüfung: Protokoll in `docs/reviews/`
-- [ ] 7.3 Code-, Didaktik- und Schutz-Review. Prüfung: alle Muss-Befunde behoben
+- [x] 7.3 Code-, Didaktik- und Schutz-Review. Prüfung: alle Muss-Befunde behoben
 
 ## Workflow follow-up
 

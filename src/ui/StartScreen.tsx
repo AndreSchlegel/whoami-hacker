@@ -198,7 +198,7 @@ export function StartScreen({
       )}
 
       {panel === 'adults' && (
-        <Modal title={ADULTS.title} onClose={() => setPanel('none')}>
+        <Modal title={ADULTS.title} onClose={() => setPanel('none')} focusTitle>
           <LogoLockup />
           <p>{ADULTS.intro}</p>
           <h3>{ADULTS.learn.title}</h3>
