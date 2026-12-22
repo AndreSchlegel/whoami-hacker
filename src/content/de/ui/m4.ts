@@ -10,6 +10,9 @@ export const M4_UI = {
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
   'end.title.4': 'Mission 4 geschafft: Rang Neon 🎉',
   'end.note.4': 'Über „Mission wählen“ spielst du jede Mission noch einmal.',
+  // Nur, wenn nach Mission 4 noch etwas folgt (prepare-social-missionen D3).
+  'end.note.4.more':
+    'Neon ist der letzte Rang. Es gibt weitere Aufträge, ganz ohne Eile. Über „Mission wählen“ spielst du jede Mission noch einmal, auch in einem anderen Stil.',
   // ── App: Netzwerkkarte (Mission 3) ──
   'crypto.empty': 'Auf diesem Gerät liegen keine Dateien für das Kryptolabor.',
   // ── Terminal: Krypto-Befehle (Mission 4) ──

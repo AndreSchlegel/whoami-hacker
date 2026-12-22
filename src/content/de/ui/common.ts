@@ -195,6 +195,7 @@ export const COMMON_UI = {
   'exportOverlay.title': 'Spielstand sichern',
   'exportOverlay.text':
     'Dein Fortschritt ist in diesem Browser gespeichert. Heb dir zur Sicherheit diesen Code auf:',
+  'missionEnd.title': 'Auftrag geschafft',
   'end.pause': 'Mach in Ruhe Pause. Es gibt keinen Countdown, nichts verfällt.',
   'end.back': 'Zum Laptop zurück',
   // ── Apps: Browser, Chat, Handbuch, Mail ──

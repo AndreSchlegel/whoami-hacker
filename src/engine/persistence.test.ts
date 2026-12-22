@@ -4,6 +4,7 @@ import { InvalidCodeError, decodeCode, encodeSave } from '../logic/saveCodec';
 import { atAbschluss, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
   MAX_CODE_LENGTH,
+  TAB_KEY,
   clearLocal,
   exportCode,
   importCode,
@@ -139,6 +140,14 @@ describe('Speichern und Laden', () => {
     saveLocal(phoneStart());
     clearLocal();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('löscht auch Sicherungskopie und Tab-Stand: Danach ist kein Schlüssel des Spiels übrig', () => {
+    saveLocal(phoneStart());
+    localStorage.setItem(BACKUP_KEY, '{kaputt');
+    sessionStorage.setItem(TAB_KEY, '{}');
+    clearLocal();
+    expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
   });
 });
 

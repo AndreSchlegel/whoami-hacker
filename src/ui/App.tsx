@@ -70,7 +70,8 @@ export function App() {
     if (prevKey.current === key) return;
     prevKey.current = key;
     const scene = document.querySelector<HTMLElement>('.app > .start, .app > .setup, .app > .game');
-    if (scene) {
+    // Ein offenes Fenster hat seinen eigenen Startfokus.
+    if (scene && !document.querySelector('.modal-backdrop')) {
       scene.setAttribute('tabindex', '-1');
       // Am Handy ist die Benachrichtigung das erste Ziel: Der Fokus liegt direkt darauf statt davor.
       const first = scene.matches('.game') ? scene.querySelector<HTMLElement>('.notification') : null;

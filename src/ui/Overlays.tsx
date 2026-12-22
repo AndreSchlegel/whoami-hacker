@@ -9,9 +9,13 @@ import { useT } from './useT';
 import { ui } from '../logic/text';
 import { PROFILES } from '../content/de/world';
 import type { UiKey } from '../content/de/ui';
+import { MISSION_ENDS } from '../content/de/missionEnds';
+import type { MissionId } from '../engine/types';
+import { hasMissionsAfterNeon } from '../logic/orientation';
 
 export function Overlays() {
   const { state } = useGame();
+  const close = useClose();
   const o = state.overlay;
   if (!o) return null;
   if (o === 'name') return <NameOverlay />;
@@ -19,6 +23,8 @@ export function Overlays() {
   if (o.startsWith('rank-')) return <RankOverlay rank={Number(o.slice(5))} />;
   const end = /^mission-(\d+)-end$/.exec(o);
   if (end) return <RankOverlay rank={Number(end[1])} final />;
+  const ended = /^mission-(m\d+)-end$/.exec(o)?.[1];
+  if (ended) return <MissionEndOverlay mission={ended as MissionId} onClose={close} />;
   if (o === 'hack') return <HackOverlay />;
   if (o === 'reallife-hack') return <RealLifeHackOverlay />;
   if (o === 'check') return <CheckOverlay />;
@@ -108,7 +114,7 @@ function RankOverlay({ rank, final = false }: { rank: number; final?: boolean })
   const close = useClose();
   const { state } = useGame();
   const abschluss = final || rank === 1;
-  const note = END_NOTE[rank];
+  const note = rank === 4 && hasMissionsAfterNeon() ? 'end.note.4.more' : END_NOTE[rank];
   return (
     <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal">
       <p className={`rank-name ${state.settings.effects ? 'glow3' : ''}`}>{RANKS[rank]}</p>
@@ -130,6 +136,49 @@ function RankOverlay({ rank, final = false }: { rank: number; final?: boolean })
       )}
       <button className="btn primary" onClick={close}>
         {abschluss ? ui('end.back') : ui('common.next')}
+      </button>
+    </Modal>
+  );
+}
+
+/** Texte des Abschlusses: Rückblick und Mitnehm-Text. Auch „Noch einmal lesen“ in der Auftragsmappe zeigt sie. */
+export function MissionEndText({ mission }: { mission: MissionId }) {
+  const t = useT();
+  const end = MISSION_ENDS[mission];
+  if (!end) return null;
+  return (
+    <>
+      {end.recap.map((k) => (
+        <p key={k}>{t(k)}</p>
+      ))}
+      {end.takeaway && (
+        <>
+          {end.takeaway.title && <h3>{t(end.takeaway.title)}</h3>}
+          {end.takeaway.texts.map((k) => (
+            <p key={k}>{t(k)}</p>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
+/**
+ * Abschluss einer Mission ab Mission 5 (progression „Missionsende ohne Rangaufstieg“): Titel, Rückblick, Export-Code und
+ * Pause aus `MISSION_ENDS`. Kein Rang, keine Belohnung, kein Zähler, keine Vorschau.
+ */
+export function MissionEndOverlay({ mission, onClose }: { mission: MissionId; onClose: () => void }) {
+  const t = useT();
+  const end = MISSION_ENDS[mission];
+  return (
+    <Modal title={end ? t(end.title) : ui('missionEnd.title')} onClose={onClose} className="mission-end-modal" focusTitle>
+      <MissionEndText mission={mission} />
+      <h3>{ui('exportOverlay.title')}</h3>
+      <p>{ui('exportOverlay.text')}</p>
+      <ExportCodeBox />
+      <p className="muted">{ui('end.pause')}</p>
+      <button className="btn primary" onClick={onClose}>
+        {ui('end.back')}
       </button>
     </Modal>
   );

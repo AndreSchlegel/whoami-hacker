@@ -51,6 +51,16 @@ export function phoneGlowTarget(state: GameState, openConv: ConvId | null, beats
 /** Aufgabe des aktuellen Zustands (task-display): Schlüssel in `TEXTS`, sonst ein gemeinsamer Text aus `ui.ts`. */
 export type TaskRef = { kind: 'text'; key: TextKey } | { kind: 'ui'; key: 'task.overlay' | 'task.end' };
 
+/** Letzter Beat von Mission 4: Danach vergibt keine Mission mehr einen Rang, die Auftragsmappe beginnt. */
+const LAST_RANK_BEAT = 'm4-neon';
+
+/** Gibt es nach Mission 4 noch etwas zu spielen? */
+export const hasMissionsAfterNeon = (beats: readonly Beat[] = BEATS): boolean => beats.at(-1)?.id !== LAST_RANK_BEAT;
+
+/** Steht der Spielstand hinter Mission 4? Ab hier gibt es „Hilfe für dich“ in der Taskleiste. */
+export const isAfterNeon = (state: Pick<GameState, 'beat'>, beats: readonly Beat[] = BEATS): boolean =>
+  state.beat > beats.findIndex((b) => b.id === LAST_RANK_BEAT);
+
 /** Ist die Geschichte bis hierhin zu Ende (letzter Beat, alle Bedingungen erfüllt)? */
 export function storyFinished(state: GameState, beats: readonly Beat[] = BEATS): boolean {
   const beat = beats[state.beat];
