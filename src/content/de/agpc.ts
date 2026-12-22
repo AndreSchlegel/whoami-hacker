@@ -79,7 +79,7 @@ export const AGPC_ROOT: FsNode = dir('', [
         file('log.txt', [
           line('3 Logins gemerkt', ['logins', '3 Logins gemerkt']),
           line('Ablage: /home/lena/privat/skingen-kopie'),
-          line('Senden: fehlgeschlagen (kein Internet)'),
+          line('Senden: fehlgeschlagen (Server antwortet nicht)'),
         ]),
       ]),
       dir('.einstellungen', [
@@ -97,7 +97,7 @@ export const AGPC_ROOT: FsNode = dir('', [
               line('konto: ag-zeitung    passwort: ●●●●●●●●'),
               line('konto: lena-k        passwort: ●●●●●●'),
               line('konto: zeitung-mail  passwort: ●●●●●●●'),
-              line('Senden: fehlgeschlagen (kein Internet)'),
+              line('Senden: fehlgeschlagen (Server antwortet nicht)'),
             ]),
           ]),
         ],

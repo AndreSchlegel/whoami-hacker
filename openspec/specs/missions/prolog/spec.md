@@ -44,7 +44,7 @@ Nach dem Rätsel SHALL die Spieler:in einen Hackernamen wählen. Das Spiel MUST 
 - **THEN** geht der Prolog weiter, und ihre Figur trägt die Initiale des Namens in der Standardfarbe
 
 ### Requirement: Nyx überprüfen
-Nyx SHALL die Spieler:in in der ersten Nachricht auffordern, Nyx' Echtheit zu überprüfen. Dazu MUST die Spieler:in den Prüfcode in Nyx' Chatprofil mit dem auf der NEON-Teamseite veröffentlichten Code vergleichen.
+Nyx SHALL die Spieler:in in der ersten Nachricht auffordern, Nyx' Echtheit zu überprüfen. Dazu MUST die Spieler:in den Prüfcode in Nyx' Chatprofil mit dem auf der NEON-Teamseite veröffentlichten Code vergleichen. Danach MUST Nyx sagen, dass ein falscher Code einen Fake entlarvt, ein richtiger aber noch nichts beweist, weil jede:r einen öffentlichen Code abschreiben kann.
 
 #### Scenario: Verifikation gelingt
 - **WHEN** die Spieler:in bestätigt, dass der Code im Chatprofil mit dem auf der Teamseite übereinstimmt

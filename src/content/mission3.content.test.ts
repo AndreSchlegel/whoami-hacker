@@ -168,8 +168,8 @@ describe('4.3 nur reservierte Adressen und Namen', () => {
       // Lexikon und Elternseite: Nur die geprüften Link-Adressen (`url: '…'`) sind ausgenommen, nicht der Fließtext.
       const exempt = file.includes('/de/encyclopedia/') || file.endsWith('/de/adults.ts');
       const text = exempt ? src.replace(/url: '[^']*'/g, '').replace(/https:\/\/[^\s'"]+/g, '') : src;
-      // Elternseite: echte Beratungsstellen, einzeln freigegeben; Link-Whitelist: nur ihre eigenen Hosts.
-      const allowed = file.endsWith('/de/adults.ts') ? ['juuuport.de', 'jugendschutz.net'] : file.endsWith('/encyclopedia/links.ts') ? [...ALLOWED_HOSTS] : [];
+      // Elternseite und Notantworten von Nyx: echte Beratungsstellen, einzeln freigegeben; Link-Whitelist: nur ihre eigenen Hosts.
+      const allowed = file.endsWith('/de/adults.ts') ? ['juuuport.de', 'jugendschutz.net'] : file.endsWith('/de/ask.ts') ? ['nummergegenkummer.de', 'krisenchat.de'] : file.endsWith('/encyclopedia/links.ts') ? [...ALLOWED_HOSTS] : [];
       expect(unreserved(text, true).filter((n) => !allowed.includes(n)), file).toEqual([]);
     }
   });

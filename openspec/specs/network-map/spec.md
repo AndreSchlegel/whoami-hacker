@@ -21,7 +21,7 @@ Ein Gerät SHALL erst in der Karte erscheinen, wenn es entdeckt ist: das eigene 
 - **THEN** zeigt die Karte zuerst kiste-pc und Router und danach alle Geräte, die im aktuellen Stil sichtbar sind
 
 ### Requirement: Aktionen entsprechen Befehlen
-Ein Gerät in der Karte SHALL ein Detailfeld mit Name, Adresse, Art, Status und bekannten offenen Ports öffnen. Die Aktionen „Anpingen“, „Scannen“ und am Router „Einstellungen“ und „DNS ändern“ MUST denselben Terminal-Befehl ausführen, den die Spieler:in tippen könnte, und diesen Befehl sichtbar anzeigen. Terminal und Karte MUST dieselben Ergebnisse und Ereignisse liefern.
+Ein Gerät in der Karte SHALL ein Detailfeld mit Name, Adresse, Art, Status und bekannten offenen Ports öffnen. Die Aktionen „Anpingen“, „Scannen“ und am Router „Einstellungen“ und „DNS ändern“ MUST denselben Terminal-Befehl ausführen, den die Spieler:in tippen könnte, und diesen Befehl sichtbar anzeigen. Die Antwort auf eine Aktion SHALL im Detailfeld bei den Knöpfen stehen, ohne Scrollen sichtbar sein und beim Wechsel zu einem anderen Gerät verschwinden. Terminal und Karte MUST dieselben Ergebnisse und Ereignisse liefern.
 
 #### Scenario: Scannen per Karte
 - **WHEN** die Spieler:in in der Karte bei cam-werkstatt „Scannen“ wählt

@@ -1,4 +1,27 @@
-import { ASK_HELP_SIGNALS, ASK_KEYWORDS, ASK_QUESTION_PATTERNS, ASK_TERMS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import {
+  ASK_COLLOQUIAL,
+  ASK_DANGER,
+  ASK_DISTRESS,
+  ASK_FUZZY,
+  ASK_FUZZY_NOT,
+  ASK_GAME_NAMES,
+  ASK_GAME_WORDS,
+  ASK_GAME_WORDS_WEAK,
+  ASK_HARMLESS,
+  ASK_HELP_FILLERS,
+  ASK_HELP_SIGNALS,
+  ASK_HELP_WORDS,
+  ASK_KEYWORDS,
+  ASK_PLATFORMS,
+  ASK_PLATFORM_CONTACT,
+  ASK_PLATFORM_FACT,
+  ASK_QUESTION_PATTERNS,
+  ASK_STORY,
+  ASK_TERMS,
+  ASK_TEXTS,
+  type AskCategory,
+  type AskKey,
+} from '../content/de/ask';
 import { isTargetUnlocked } from './lexikon';
 import type { Beat, GameState, Style } from '../engine/types';
 import { BEATS } from '../content/de/story';
@@ -14,6 +37,7 @@ export interface AskPart {
 /** Klein, Umlaute vereinheitlicht, Satzzeichen zu Leerzeichen; mit Rand-Leerzeichen für Wortgrenzen. */
 export function normalize(input: string): string {
   const s = input
+    .normalize('NFC')
     .toLowerCase()
     .replace(/ä/g, 'ae')
     .replace(/ö/g, 'oe')
@@ -25,6 +49,58 @@ export function normalize(input: string): string {
 }
 
 const hasWord = (norm: string, kw: string) => norm.includes(` ${kw} `);
+
+/** Höchstens ein Tippfehler: Buchstabe fehlt, ist zu viel, falsch oder mit dem Nachbarn vertauscht. */
+function oneTypo(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+
+/**
+ * Form für die Prüfung auf Notlagen: Umgangsformen vereinheitlicht („nich“ → „nicht“, „zuhause“ → „zu hause“), gedehnte
+ * Buchstaben gekürzt, ein Tippfehler in den wichtigsten Wörtern verziehen, Harmloses aus dem Spiel entfernt.
+ */
+export function crisisForm(norm: string, forgiveTypos = true): string {
+  const words = norm
+    .trim()
+    .split(' ')
+    .map((w) => w.replace(/([a-z])\1{2,}/g, '$1'))
+    .map((w) => (Object.hasOwn(ASK_COLLOQUIAL, w) ? ASK_COLLOQUIAL[w] : w))
+    .map((w) => (!forgiveTypos || w.length < 5 || ASK_FUZZY_NOT.includes(w) ? w : (ASK_FUZZY.find((f) => f === w) ?? ASK_FUZZY.find((f) => oneTypo(w, f)) ?? w)));
+  return ASK_HARMLESS.reduce((s, re) => s.replace(re, 'spiel'), ` ${words.join(' ')} `);
+}
+
+/** Notlage in der Eingabe? Geprüft ohne und mit Tippfehler-Korrektur, damit die Korrektur nie einen Treffer kostet. */
+function crisisOf(norm: string): 'danger' | 'distress' | null {
+  const forms = [...new Set([crisisForm(norm, false), crisisForm(norm)])];
+  const hits = (list: readonly RegExp[]) => forms.some((form) => list.some((re) => re.test(form)));
+  const story = storyOf(crisisForm(norm));
+  if (hits(ASK_DANGER) || story === 'danger') return 'danger';
+  return hits(ASK_DISTRESS) ? 'distress' : story;
+}
+
+/** Auffangnetz (`ASK_STORY`): erzählt die Eingabe ohne Bezug zum Spiel von einer Belastung der eigenen Person? */
+function storyOf(form: string): 'danger' | 'distress' | null {
+  const has = (k: keyof typeof ASK_STORY) => ASK_STORY[k].test(form);
+  if (!has('self') || [...ASK_GAME_WORDS, ...ASK_GAME_NAMES].some((w) => hasWord(form, w)) || termOf(form)) return null;
+  if (has('danger')) return 'danger';
+  if (has('distress')) return 'distress';
+  if (has('friendly')) return null;
+  return (has('person') && has('object')) || (has('stranger') && hasWord(form, 'ich')) || (has('close') && has('burden')) ? 'distress' : null;
+}
+
+/**
+ * Geht es erkennbar ums Spiel? Schwache Wörter („chat“, „mail“, Namen) zählen nur, wenn die Eingabe nicht von der eigenen
+ * Person handelt. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
+ */
+function aboutGame(norm: string): boolean {
+  if (hasWord(norm, 'weiss nicht weiter')) return false;
+  if (ASK_GAME_WORDS.some((w) => hasWord(norm, w)) || termOf(norm)) return true;
+  return !/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm) && [...ASK_GAME_WORDS_WEAK, ...ASK_GAME_NAMES].some((w) => hasWord(norm, w));
+}
 
 /** Sieht die Eingabe nach persönlichen Daten aus? Mindestens fünf Ziffern in einer Folge, ein „@“ oder ein Schlüsselwort. */
 export function looksPersonal(input: string): boolean {
@@ -57,14 +133,30 @@ export function isTermQuestion(input: string): boolean {
   return input.trim().endsWith('?') && norm.trim().split(' ').length <= 3;
 }
 
+/** „Hilf mir“ allein: ein Hilfewort und sonst nur Füllwörter. */
+function isPlainHelp(norm: string): boolean {
+  const words = norm.trim().split(' ');
+  return words.some((w) => ASK_HELP_WORDS.includes(w)) && words.every((w) => ASK_HELP_WORDS.includes(w) || ASK_HELP_FILLERS.includes(w));
+}
+
+/** Kontaktversuch über eine Plattform („hast du TikTok“); reine Sachfragen („Was macht TikTok?“) zählen nicht. */
+function platformContact(norm: string): boolean {
+  if (!ASK_PLATFORMS.some((kw) => hasWord(norm, kw))) return false;
+  const fact = ASK_PLATFORM_FACT.some((kw) => norm.startsWith(` ${kw} `));
+  return !fact || ASK_PLATFORM_CONTACT.some((kw) => hasWord(norm, kw));
+}
+
 /**
- * Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
+ * Kategorie in fester Reihenfolge: Notlagen (akute Gefahr, dann große Sorgen) vor allem anderen, persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
  * „Wer bist du?“, sonst Stand. Die Schutzantworten gehen immer vor.
  */
 export function categorize(input: string): AskCategory | 'stand' {
-  if (looksPersonal(input)) return 'personal';
   const norm = normalize(input);
-  if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw))) return 'contact';
+  const crisis = crisisOf(norm);
+  if (crisis) return crisis;
+  if (looksPersonal(input)) return 'personal';
+  if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw)) || platformContact(norm)) return 'contact';
+  if (isPlainHelp(norm)) return 'help';
   if (termOf(input) && isTermQuestion(input)) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
@@ -84,8 +176,13 @@ function standParts(state: GameState, beats: readonly Beat[]): AskPart[] {
  */
 export function answerFor(input: string, state: GameState, beats: readonly Beat[] = BEATS): AskPart[] {
   const cat = categorize(input);
-  if (cat === 'stand') return standParts(state, beats);
-  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats)];
+  if (cat === 'stand' && aboutGame(normalize(input))) return standParts(state, beats);
+  if (cat === 'help' || cat === 'stand') return [...standParts(state, beats), { key: 'ask.help' }];
+  // Handelt die Eingabe von der eigenen Person und nicht vom Spiel, steht der Satz zu echten Sorgen auch bei den Schutzantworten.
+  const norm = normalize(input);
+  const care: AskPart[] = ASK_STORY.self.test(norm) && !aboutGame(norm) ? [{ key: 'ask.help' }] : [];
+  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...care];
+  if (cat === 'contact') return [{ key: 'ask.contact' }, ...care];
   if (cat === 'term') {
     const term = termOf(input);
     return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];

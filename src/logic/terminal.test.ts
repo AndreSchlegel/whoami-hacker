@@ -46,6 +46,15 @@ describe('3.5 pwd, ls, ls -a, cd, cat', () => {
     expect(out('ls Dokumente')).toEqual(['AG-Orga/', 'Artikel/', 'Fotos/']);
   });
 
+  it('ls -a ohne versteckten Eintrag: kein Lob-Ereignis, eine Zeile dazu (Spieletest F7)', () => {
+    for (const cmd of ['ls -a Downloads', 'ls -a Dokumente', 'ls -a gibtsnicht']) expect(run(cmd).events, cmd).not.toContain('terminal:ls-a');
+    expect(out('ls -a Downloads').at(-1)).toBe('(nichts Verstecktes in diesem Ordner)');
+    expect(out('ls Downloads').join()).not.toContain('Verstecktes');
+    // Mit Pipe zählt nur, was der Filter übrig lässt.
+    expect(run('ls -a | grep down', ctx({ commands: ['ls', 'grep'] })).events).not.toContain('terminal:ls-a');
+    expect(run('ls -a | grep skin', ctx({ commands: ['ls', 'grep'] })).events).toContain('terminal:ls-a');
+  });
+
   it('cat liest eine Datei und meldet file.read mit absolutem Pfad', () => {
     const r = run('cat Dokumente/AG-Orga/Probleme.txt');
     expect(r.events).toEqual(['terminal:cat', `file.read:${AGPC_PATHS.probleme}`]);

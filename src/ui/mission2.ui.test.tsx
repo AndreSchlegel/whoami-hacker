@@ -258,11 +258,14 @@ describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
     await user.click(screen.getByRole('checkbox', { name: 'SkinGen selbst löschen' }));
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent(/das Löschen übernimmt die AG/);
+    // Spieletest F3: Die Antwort steht direkt über dem Knopf, nicht unterhalb des sichtbaren Bereichs.
+    expect(screen.getByRole('status').nextElementSibling).toBe(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(document.querySelector('.bericht .error')).toBeNull();
     expect(current!.puzzle!.totalFails).toBe(fails);
     await user.click(screen.getByRole('checkbox', { name: 'Neuen Laptop kaufen' }));
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/neuer Laptop/i);
+    expect(screen.getByRole('alert').nextElementSibling).toBe(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.puzzle!.totalFails).toBe(fails + 1);
   });
 

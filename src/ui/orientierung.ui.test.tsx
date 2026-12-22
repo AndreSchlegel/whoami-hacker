@@ -755,7 +755,7 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     const s = { ...readAllBut(ALL_STATES().find((x) => beatOf(x) === 'm3-geraete')!), settings: { ...missionStart().settings, effects: false } };
     const user = await openChat(s);
     expect(field()).toHaveAttribute('maxLength', '200');
-    expect(field()).toHaveAccessibleDescription('Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.');
+    expect(field()).toHaveAccessibleDescription(`${ui('ask.hint')} ${ui('ask.care')}`);
     field().focus();
     await user.keyboard('was jetzt?{Enter}');
     expect(field()).toHaveValue('');
@@ -820,6 +820,22 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
       expect(localStorage.getItem(k) ?? '').not.toContain('Zebra123Test');
     }
     expect(document.body.textContent).not.toContain('Zebra123Test');
+  });
+
+  it('Hilfe in Not: Antwort in der Live-Region, nichts davon im Spielstand oder im localStorage', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    const strip = (x: GameState) => JSON.stringify({ ...x, puzzle: x.puzzle ? { ...x.puzzle, startedAt: 0, lastProgressAt: 0 } : null });
+    const before = strip(grab.state);
+    field().focus();
+    await user.keyboard('in der schule werde ich gemobbt{Enter}');
+    const answer = await within(chat()).findByText(/Du bist nicht schuld/, {}, { timeout: 3000 });
+    expect(answer).toHaveTextContent('116 111');
+    expect(chat().querySelector('.conv-body')!.contains(answer)).toBe(true);
+    expect(chat()).not.toHaveTextContent(/gemobbt|Gerade dran/);
+    expect(strip(grab.state)).toBe(before);
+    rtlAct(() => grab.act({ type: 'openedApp', app: 'handbook' }));
+    const stored = JSON.stringify(serialize(grab.state)) + Array.from({ length: localStorage.length }, (_, i) => localStorage.getItem(localStorage.key(i)!)).join();
+    expect(stored).not.toMatch(/mobb|distress|danger|116 111/i);
   });
 
   it('8.4 zehn Fragen ändern den Spielstand nicht (bis auf Zeitangaben)', async () => {

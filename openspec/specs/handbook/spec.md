@@ -26,7 +26,11 @@ Jeder Eintrag SHALL einen Kernsatz und eine Kurzerklärung von höchstens fünf 
 - **THEN** wird die Vertiefung unter der Kurzerklärung angezeigt
 
 ### Requirement: Übersicht mit Fortschritt
-Das Handbuch SHALL alle freigeschalteten Einträge auflisten und anzeigen, wie viele Einträge im bisherigen Spiel freischaltbar sind, ohne gesperrte Inhalte zu verraten.
+Das Handbuch SHALL alle freigeschalteten Einträge auflisten und anzeigen, wie viele Einträge im bisherigen Spiel freischaltbar sind, ohne gesperrte Inhalte zu verraten. Liste und Text MUST getrennt scrollen: Wer einen Eintrag wählt, sieht dessen Anfang, auch wenn der Eintrag weit unten in der Liste steht, das Fenster klein oder die Schrift „Sehr groß“ ist.
+
+#### Scenario: Unterster Eintrag
+- **WHEN** die Spieler:in die Liste nach unten scrollt und den letzten Eintrag wählt
+- **THEN** ist der Anfang seines Textes sofort sichtbar, und der Eintrag bleibt in der Liste zu sehen
 
 #### Scenario: Teilweise freigeschaltet
 - **WHEN** die Spieler:in zwei von vier Einträgen des Prototyps freigeschaltet hat
@@ -113,7 +117,7 @@ Der Eintrag „Schlüssel statt Geheimverfahren“ SHALL erklären, dass bei mod
 - **THEN** steht dort, dass Datei und Schlüssel nicht in derselben Nachricht reisen
 
 ### Requirement: Phishing erkennen wird gebraucht
-Der Eintrag „Phishing erkennen“ SHALL vor dem Postfach-Rätsel freigeschaltet sein und vier Warnzeichen nennen: Absenderadresse passt nicht, Linkziel passt nicht zum Linktext, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. Er MUST sagen, dass ein Zeichen allein nicht reicht. Die erste Hinweisstufe des Postfach-Rätsels MUST auf ihn verweisen.
+Der Eintrag „Phishing erkennen“ SHALL vor dem Postfach-Rätsel freigeschaltet sein und vier Warnzeichen nennen: Absenderadresse passt nicht, Linkziel passt nicht zum Linktext, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. Er MUST sagen, dass Druck allein noch nichts beweist, dass aber eine falsche Adresse, ein falsches Linkziel oder die Frage nach Passwort, Code oder Geld schon einzeln reicht, um nicht zu klicken und auf anderem Weg nachzufragen. Die erste Hinweisstufe des Postfach-Rätsels MUST auf ihn verweisen.
 
 #### Scenario: Postfach-Rätsel
 - **WHEN** das Postfach-Rätsel in Mission 4 beginnt

@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
-import { currentMission, missionShort, taskText } from '../logic/orientation';
+import { currentMission, missionShort, storyFinished, taskText } from '../logic/orientation';
+import { useMissionSelect } from './missionSelectContext';
 import { ui } from '../logic/text';
 
 /**
  * Aufgabe in der Taskleiste bzw. in der Leiste unter dem Smartphone (task-display, design.md D3): Kurzform der
  * Mission und gekürzter Aufgabentext; Klick oder Enter klappt ein Feld mit Missionstitel und vollständigem Text auf.
+ * Nach dem letzten Beat steht dort auch der Knopf „Mission wählen“, auf den der Text verweist (Spieletest F5).
  * Escape und ein Klick außerhalb schließen es, der Fokus kehrt auf den Knopf zurück. Ohne Animation, ohne Zähler.
  */
 export function TaskButton() {
   const { state } = useGame();
+  const selectMission = useMissionSelect();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -70,6 +73,11 @@ export function TaskButton() {
         <div id={popId} className="task-pop" role="region" aria-label={ui('task.bar')}>
           <strong>{title}</strong>
           <p>{text}</p>
+          {selectMission && storyFinished(state) && (
+            <button type="button" className="btn small primary" onClick={selectMission}>
+              {ui('select.title')}
+            </button>
+          )}
         </div>
       )}
     </div>

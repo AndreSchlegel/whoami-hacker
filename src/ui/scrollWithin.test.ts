@@ -1,7 +1,7 @@
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { scrollWithin } from './scrollWithin';
+import { revealWithin, scrollWithin } from './scrollWithin';
 
 describe('Befund Selbsttest: Begriff-Sprung verschiebt nicht den Desktop', () => {
   it('scrollt nur den nächsten scrollbaren Vorfahren, nicht die äußeren Rahmen', () => {
@@ -58,4 +58,27 @@ describe('Befund Selbsttest: Begriff-Sprung verschiebt nicht den Desktop', () =>
       expect(rule, sel).toContain('overflow: clip');
     }
   });
+});
+
+describe('Spieletest F3: Rückmeldung in Sicht holen', () => {
+  /** Kasten mit Sichtfenster 100–500 und einem Element von `top` bis `bottom`. */
+  function reveal(top: number, bottom: number) {
+    const box = document.createElement('div');
+    box.style.overflowY = 'auto';
+    const el = document.createElement('p');
+    box.append(el);
+    document.body.append(box);
+    Object.defineProperty(box, 'scrollHeight', { value: 2000 });
+    Object.defineProperty(box, 'clientHeight', { value: 400 });
+    box.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
+    el.getBoundingClientRect = () => ({ top, bottom }) as DOMRect;
+    box.scrollTop = 300;
+    revealWithin(el);
+    box.remove();
+    return box.scrollTop;
+  }
+  it('schon sichtbar: kein Scrollen', () => expect(reveal(200, 260)).toBe(300));
+  it('unterhalb: nur so weit wie nötig', () => expect(reveal(480, 540)).toBe(300 + 48));
+  it('oberhalb: Anfang in Sicht', () => expect(reveal(50, 90)).toBe(300 - 58));
+  it('höher als der Kasten: Anfang steht oben', () => expect(reveal(300, 1200)).toBe(300 + 192));
 });

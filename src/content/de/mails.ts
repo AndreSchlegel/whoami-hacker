@@ -41,7 +41,7 @@ export const MAILS: Record<string, MailDef> = {
         'Hi {name}!\n\nFrau Demir leitet die Schülerzeitungs-AG und bittet uns um Hilfe:\n\n„Unser AG-Laptop ist seit Tagen sehr langsam, der Lüfter rauscht, und dauernd gehen ‚Gratis-Skins!‘-Fenster auf. Meine Notizen dazu liegen irgendwo bei unseren Orga-Sachen.“\n\nDie Erlaubnis steht unten. Profis nennen das Scope: Was nicht drinsteht, machen wir nicht.',
     },
     permission:
-      'ERLAUBNIS von Frau Demir (Leitung der Schülerzeitungs-AG)\nErlaubt: dich mit dem geteilten Zugang am AG-Laptop „ag-pc“ anmelden, ihn untersuchen, Dateien und Programme ansehen, verdächtige Programme anhalten.\nNicht erlaubt: den Zugang weitergeben. Dateien löschen ohne Rücksprache. Private Ordner einzelner Mitglieder ohne deren Zustimmung öffnen.\nDie Freigabe endet mit dem Auftrag.',
+      'ERLAUBNIS von Frau Demir (Leitung der Schülerzeitungs-AG)\nErlaubt: dich mit dem geteilten Zugang am AG-Laptop „ag-pc“ anmelden, ihn untersuchen, Dateien und Programme ansehen, verdächtige Programme beenden.\nNicht erlaubt: den Zugang weitergeben. Dateien löschen ohne Rücksprache. Private Ordner einzelner Mitglieder ohne deren Zustimmung öffnen.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // Mission 3: Herr Okafor (erwachsen, leitet den Jugendtreff) bittet NEON um Hilfe; Nyx leitet weiter (design.md D1).

@@ -6,6 +6,7 @@ import { Modal } from './Modal';
 import { createPortal } from 'react-dom';
 import { PlayerLookFields } from './PlayerLookFields';
 import { useSlot } from './useSlot';
+import { useMissionSelect } from './missionSelectContext';
 import { ui } from '../logic/text';
 import { BACKGROUNDS, backgroundDef } from '../content/de/backgrounds';
 import { useReducedMotion, useSaverLevel } from './backgroundStatus';
@@ -177,6 +178,7 @@ export function SettingsButton() {
 function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { state, act } = useGame();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const selectMission = useMissionSelect();
   const update = (settings: Partial<Settings>) => act({ type: 'setSettings', settings });
 
   return (
@@ -185,6 +187,22 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
       <DisplayFields settings={state.settings} onChange={update} />
       <NotebookFields settings={state.settings} onChange={update} />
       <PlayerLookFields value={{ avatar: state.settings.avatar, color: state.settings.color }} name={state.name ?? ''} onChange={update} />
+      {selectMission && (
+        <fieldset>
+          <legend>{ui('select.list')}</legend>
+          <p className="muted">{ui('select.fromGame')}</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              onClose();
+              selectMission();
+            }}
+          >
+            {ui('select.title')}
+          </button>
+        </fieldset>
+      )}
       <fieldset>
         <legend>{ui('settings.save')}</legend>
         <ExportCodeBox />

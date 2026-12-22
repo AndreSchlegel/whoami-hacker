@@ -340,6 +340,25 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
     expect(current!.puzzle?.fails).toBe(1);
   });
 
+  it('Antwort sichtbar direkt über den Knöpfen, genau eine Meldung, beim Wechsel der Mail leer (Spieletest F2)', async () => {
+    const { user } = setup(<MailApp />, atPostfach());
+    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    await user.click(screen.getByRole('button', { name: /Rechnung/ }));
+    const meldung = () => screen.getByRole('status', { name: 'Meldung' });
+    expect(meldung()).toBeEmptyDOMElement();
+    const markBtn = screen.getByRole('button', { name: 'Als Phishing markieren' });
+    await user.click(markBtn);
+    expect(meldung()).toHaveTextContent(/Netzwelle/);
+    expect(meldung()).not.toHaveClass('sr-only');
+    expect(meldung().nextElementSibling).toContainElement(markBtn);
+    expect(screen.getAllByText(meldung().textContent!)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: /Webspeicher/ }));
+    await frame();
+    expect(meldung()).toBeEmptyDOMElement();
+    await user.click(screen.getByRole('button', { name: 'netzwelle.example/login' }));
+    expect(meldung()).toHaveTextContent('Gesperrt');
+  });
+
   it('Zähler „x von y“ nur im Stil user', async () => {
     const u = setup(<MailApp />, atPostfach({ style: 'user' }));
     await u.user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));

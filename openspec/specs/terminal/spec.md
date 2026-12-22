@@ -27,7 +27,7 @@ Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nac
 
 #### Scenario: kill vor dem Prozess-Beat
 - **WHEN** die Spieler:in in Mission 2 vor dem Prozess-Beat `kill 3170` eingibt
-- **THEN** erhält sie dieselbe freundliche Meldung, und kein Prozess wird angehalten
+- **THEN** erhält sie dieselbe freundliche Meldung, und kein Prozess wird beendet
 
 #### Scenario: grep vor dem Bericht-Beat
 - **WHEN** die Spieler:in im Prozess-Beat `ps | grep helper` eingibt
@@ -53,7 +53,7 @@ Das Terminal SHALL Groß- und Kleinschreibung von Befehlsnamen, Ordner- und Date
 - **THEN** wechselt das Terminal in den Ordner `Dokumente`
 
 ### Requirement: Komfortfunktionen
-Das Terminal SHALL eine Befehlshistorie (Pfeil hoch/runter) und eine Vervollständigung mit der Tabulator-Taste anbieten. Die Vervollständigung MUST für Befehlsnamen und für Ordner- und Dateinamen im aktuellen Pfad gelten und bei mehreren Treffern die Möglichkeiten auflisten.
+Das Terminal SHALL eine Befehlshistorie (Pfeil hoch/runter) und eine Vervollständigung mit der Tabulator-Taste anbieten. Die Vervollständigung MUST für Befehlsnamen und für Ordner- und Dateinamen im aktuellen Pfad gelten und bei mehreren Treffern die Möglichkeiten auflisten. Nach jeder Ausgabe MUST die letzte Zeile vollständig sichtbar sein und darf nicht von der Eingabezeile oder ihrem Fokusrahmen verdeckt werden.
 
 #### Scenario: Historie
 - **WHEN** die Spieler:in nach einem Befehl die Pfeil-hoch-Taste drückt
@@ -105,7 +105,12 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **THEN** erklärt das Terminal, dass `Dokumente` ein Ordner ist, und schlägt `ls Dokumente` vor
 
 ### Requirement: Versteckte Einträge
-`ls` SHALL Einträge, deren Name mit einem Punkt beginnt, nur mit der Option `-a` zeigen. Unbekannte Optionen MUST mit einem Hinweis auf `help ls` beantwortet werden.
+`ls` SHALL Einträge, deren Name mit einem Punkt beginnt, nur mit der Option `-a` zeigen. Unbekannte Optionen MUST mit einem Hinweis auf `help ls` beantwortet werden. Zeigt `ls -a` keinen versteckten Eintrag, SHALL eine Zeile sagen, dass in diesem Ordner nichts versteckt ist. Als gefunden (Lob von Nyx, „Versteckte anzeigen“ in der App „Dateien“) MUST erst zählen, wenn die Ausgabe wirklich einen versteckten Eintrag zeigt.
+
+#### Scenario: Nichts versteckt
+- **WHEN** die Spieler:in in Mission 2 `ls -a` in `~/Downloads` eingibt
+- **THEN** sagt das Terminal, dass dort nichts versteckt ist, und Nyx lobt noch nicht
+- **AND** nach `ls -a` im Home-Ordner lobt Nyx den Fund
 
 #### Scenario: Unbekannte Option
 - **WHEN** die Spieler:in `ls -x` eingibt
@@ -122,8 +127,8 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **WHEN** die Spieler:in in Mission 3 `help ping` eingibt
 - **THEN** folgt auf die Erklärung die Zeile „Mehr im Lexikon: lexikon ping“
 
-### Requirement: Prozesse anzeigen und anhalten
-`ps` SHALL die Prozesse des verbundenen Rechners als Tabelle mit PID, Name, CPU-Last und Pfad zeigen. `kill <PID>` SHALL einen Prozess nur anhalten, wenn der Auftrag es erlaubt; sonst MUST das Terminal erklären, warum der Prozess weiterläuft. Eine unbekannte PID MUST mit einem Hinweis auf `ps` beantwortet werden.
+### Requirement: Prozesse anzeigen und beenden
+`ps` SHALL die Prozesse des verbundenen Rechners als Tabelle mit PID, Name, CPU-Last und Pfad zeigen. `kill <PID>` SHALL einen Prozess nur beenden, wenn der Auftrag es erlaubt; sonst MUST das Terminal erklären, warum der Prozess weiterläuft. Eine unbekannte PID MUST mit einem Hinweis auf `ps` beantwortet werden.
 
 #### Scenario: Unbekannte PID
 - **WHEN** die Spieler:in `kill 9999` eingibt

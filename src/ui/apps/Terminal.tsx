@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { COMMAND_HELP, completeInput, hostById, lexikonArgs, promptText, renderTermLine } from '../../logic/terminal';
 import { lexikonRequest } from '../../logic/lexikon';
@@ -142,16 +142,36 @@ export function TerminalApp() {
   const [histPos, setHistPos] = useState<number | null>(null);
   const [options, setOptions] = useState<string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const outRef = useRef<HTMLDivElement>(null);
   const prompt = promptText(state.name, state.remote);
   const showChips = state.settings.style === 'user';
   const lineId = useLineIds();
   const wegOpen = wegChallengeOpen(state);
   const highlightChallenge = state.settings.style === 'root' && (wegOpen || challengeOpen(state));
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: 'end' });
+  useLayoutEffect(() => {
+    const el = outRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [lines]);
+  // Wird die Ausgabe niedriger (Auswahl zu Tab, Anmeldezeile, kleineres Fenster, größere Schrift), bleibt die letzte
+  // Zeile in Sicht, außer jemand hat nach oben gescrollt (Spieletest F6).
+  useEffect(() => {
+    const el = outRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let atEnd = true;
+    const onScroll = () => {
+      atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+    };
+    const ro = new ResizeObserver(() => {
+      if (atEnd) el.scrollTop = el.scrollHeight;
+    });
+    el.addEventListener('scroll', onScroll);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      ro.disconnect();
+    };
+  }, []);
 
   const suggest = (text: string) => {
     setInput(text);
@@ -229,13 +249,12 @@ export function TerminalApp() {
           <strong>{ui('term.challenge.label')}</strong> {ui(wegOpen ? 'term.challenge.weg' : 'term.challenge.text')}
         </p>
       )}
-      <div className="terminal-out" role="log" aria-live="polite" aria-relevant="additions">
+      <div className="terminal-out" ref={outRef} role="log" aria-live="polite" aria-relevant="additions">
         {lines.map((l) => (
           <div key={lineId(l)} className={`term-${l.kind}`}>
             <LineView l={l} state={state} suggest={suggest} />
           </div>
         ))}
-        <div ref={endRef} />
       </div>
       {options && (
         <p className="term-options" role="status">

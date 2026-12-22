@@ -86,6 +86,16 @@ describe('4.8 Story Mission 2', () => {
     expect(withC.messages.filter((m) => m.textId === 'nyx.m2.challenge.ok')).toHaveLength(1);
   });
 
+  it('ls -a in Downloads: noch kein Lob; danach im Home-Ordner kommt es, und es geht weiter (Spieletest F7)', () => {
+    const praise = (x: GameState) => x.messages.filter((m) => m.textId === 'nyx.m2.lsa').length;
+    let s = term(term(M2_STEPS.findFile(M2_STEPS.accept(fromM1())), 'cd ~/Downloads'), 'ls -a');
+    expect(praise(s)).toBe(0);
+    s = term(term(s, 'cd ~'), 'ls -a');
+    expect(praise(s)).toBe(1);
+    s = term(term(s, 'cat .skingen/config.txt'), 'cat .skingen/log.txt');
+    expect(beatId(s)).toBe('m2-grenze');
+  });
+
   it('Effekte laufen nur einmal: wiederholtes ls -a schreibt nicht erneut', () => {
     let s = M2_STEPS.findFile(M2_STEPS.accept(fromM1()));
     s = term(term(term(s, 'cd ~'), 'ls -a'), 'ls -a');

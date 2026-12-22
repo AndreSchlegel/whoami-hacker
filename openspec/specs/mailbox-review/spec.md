@@ -57,8 +57,13 @@ Das fremde Postfach SHALL weder Antworten noch Weiterleiten, Löschen oder Sende
 - **THEN** gibt es keine Knöpfe zum Antworten, Weiterleiten oder Löschen
 
 ### Requirement: Bedienung mit Tastatur und Screenreader
-Liste, Detailansicht und alle Aktionen SHALL per Tastatur erreichbar sein. Escape in der Detailansicht MUST den Fokus an den Listeneintrag zurückgeben. Der Markier-Knopf MUST seinen Zustand mit `aria-pressed` melden, und Ergebnisse gehen als ein kurzer Satz in eine höfliche Live-Region.
+Liste, Detailansicht und alle Aktionen SHALL per Tastatur erreichbar sein. Escape in der Detailansicht MUST den Fokus an den Listeneintrag zurückgeben. Der Markier-Knopf MUST seinen Zustand mit `aria-pressed` melden, und Ergebnisse gehen als ein kurzer Satz in eine höfliche Live-Region. Diese Meldung MUST zugleich sichtbar direkt bei den Knöpfen stehen, ohne dass man scrollen muss, und beim Wechsel der Mail verschwinden.
 
 #### Scenario: Markieren nur mit Tastatur
 - **WHEN** die Spieler:in nur mit Tastatur eine Mail öffnet, das Linkziel zeigt und sie markiert
 - **THEN** sagt die Live-Region „Als Phishing markiert.“, und der Fokus bleibt auf dem Markier-Knopf
+
+#### Scenario: Echte Mail markiert
+- **WHEN** die Spieler:in eine echte Mail als Phishing markieren will
+- **THEN** steht der Satz, warum die Mail echt ist, sichtbar über dem Markier-Knopf
+- **AND** nach dem Öffnen einer anderen Mail ist er weg

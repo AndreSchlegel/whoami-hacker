@@ -7,7 +7,7 @@ Legt Mission 2 „Unter der Oberfläche“ fest. Im Auftrag einer erwachsenen AG
 ## Requirements
 
 ### Requirement: Auftrag mit Scope
-Die Mission SHALL mit einer Mail beginnen, in der Nyx die Anfrage der erwachsenen AG-Leiterin Frau Demir weiterleitet. Die Mail MUST einen Erlaubnis-Block mit Erlaubtem (ag-pc untersuchen, Dateien und Programme ansehen, verdächtige Programme anhalten) und Nicht-Erlaubtem (Dateien löschen ohne Rücksprache, private Ordner ohne Zustimmung öffnen) enthalten. Ohne Annahme startet die Mission nicht.
+Die Mission SHALL mit einer Mail beginnen, in der Nyx die Anfrage der erwachsenen AG-Leiterin Frau Demir weiterleitet. Die Mail MUST einen Erlaubnis-Block mit Erlaubtem (ag-pc untersuchen, Dateien und Programme ansehen, verdächtige Programme beenden) und Nicht-Erlaubtem (Dateien löschen ohne Rücksprache, private Ordner ohne Zustimmung öffnen) enthalten. Ohne Annahme startet die Mission nicht.
 
 #### Scenario: Auftrag annehmen
 - **WHEN** die Spieler:in die Mail öffnet und „Auftrag annehmen“ wählt
@@ -118,7 +118,7 @@ Die Mission SHALL mit einem Bericht enden, in dem die Spieler:in Funde ankreuzt 
 
 #### Scenario: Selbst löschen wollen
 - **WHEN** die Spieler:in die Empfehlung „SkinGen selbst löschen“ ankreuzt
-- **THEN** erklärt Nyx freundlich, dass der Auftrag nur Finden, Anhalten und Melden erlaubt und das Löschen die AG übernimmt; das zählt nicht als Fehlversuch
+- **THEN** erklärt Nyx freundlich, dass der Auftrag nur Finden, Beenden und Melden erlaubt und das Löschen die AG übernimmt; das zählt nicht als Fehlversuch
 
 #### Scenario: Folge der Grenz-Wahl
 - **WHEN** die Spieler:in zuvor „nur melden“ gewählt hat

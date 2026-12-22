@@ -179,6 +179,7 @@ function PassphraseSection() {
             </div>
           ))}
           <p className="muted small">{ui('werk.pass.logNote')}</p>
+          <p className="small">{ui('werk.pass.hashNote')}</p>
         </div>
       )}
     </section>

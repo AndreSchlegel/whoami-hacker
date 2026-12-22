@@ -9,7 +9,7 @@ import { FileLineView } from './FileText';
 /**
  * App „Dateien“ (design.md A6): zeigt den Ordner, in dem das Terminal gerade steht. Jede Aktion schickt den
  * gleichwertigen Befehl durch denselben Terminal-Runner und zeigt ihn an, damit es nur eine Wahrheit gibt und die
- * Ereignisse identisch sind. „Versteckte anzeigen“ gibt es erst, nachdem `ls -a` benutzt wurde.
+ * Ereignisse identisch sind. „Versteckte anzeigen“ gibt es erst, nachdem `ls -a` etwas Verstecktes gezeigt hat.
  */
 export function DateienApp() {
   const { state, act } = useGame();

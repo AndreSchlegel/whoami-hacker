@@ -58,7 +58,7 @@ const MAILS: InboxMailDef[] = [
     body: 'Bitte denken Sie an die Übung. Sonst ist nichts zu tun.',
     phishing: false,
     minStyle: 'admin',
-    reason: 'Dringend, aber von einer bekannten Stelle, und niemand will etwas von dir: Ein Zeichen allein reicht nicht.',
+    reason: 'Dringend, aber die Adresse passt zur Stadt, und niemand will Daten von dir: Druck allein macht noch kein Phishing.',
     signs: ['druck'],
   },
   {

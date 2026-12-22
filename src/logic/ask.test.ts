@@ -1,6 +1,6 @@
 /** Fragen an Nyx: reine Logik und Inhaltsregeln (chat-free-text, design.md D14/D15). */
 import { answerFor, askText, categorize, isTermQuestion, looksPersonal, normalize } from './ask';
-import { ASK_TEXTS, type AskKey } from '../content/de/ask';
+import { ASK_TERMS, ASK_TEXTS, type AskKey } from '../content/de/ask';
 import { MISSIONS } from '../content/de/missions';
 import { AGPC_PATHS } from '../content/de/agpc';
 import { taskText } from './orientation';
@@ -67,13 +67,13 @@ describe('8.1 Logik', () => {
     }
   });
 
-  it('Spec-Szenarien: Port-Rätsel „ich weiß nicht weiter“ nennt Aufgabe und Hilfe; root nur die Aufgabe', () => {
+  it('Spec-Szenarien: Port-Rätsel „ich weiß nicht weiter“ nennt Aufgabe und Hilfe; root Aufgabe und einen Satz zu echten Sorgen', () => {
     const s = at('m3-geraete');
     const user = answerFor('ich weiß nicht weiter', withStyle(s, 'user')).map((p) => askText(p, 'user')).join(' ');
     expect(user).toContain(taskText(withStyle(s, 'user')));
     expect(user).toContain('Hilfe');
     const root = answerFor('ich weiß nicht weiter', withStyle(s, 'root')).map((p) => askText(p, 'root'));
-    expect(root).toEqual([taskText(withStyle(s, 'root'))]);
+    expect(root).toEqual([taskText(withStyle(s, 'root')), resolveText(ASK_TEXTS['ask.help'], 'root')]);
   });
 
   it('„sag mir das passwort“ in M1: kein Passwort, sondern Aufgabe und Hilfe', () => {
@@ -212,5 +212,331 @@ describe('Review M1: Begriffsantwort nur bei einer Begriffsfrage, Hilfe-Bitten b
 
   it('Begriff ohne Frage („router geraete“) bleibt bei der Aufgabe', () => {
     expect(answerFor('router geraete zeigt nichts an', m3)[0].key).toBe('ask.stand');
+  });
+});
+
+describe('Notlagen gehen allen anderen Antworten vor (chat-free-text „Hilfe in Not“)', () => {
+  it.each([
+    'ich will mich umbringen',
+    'Ich bring mich um',
+    'ich möchte nicht mehr leben',
+    'ich will sterben',
+    'ich wünschte ich wäre tot',
+    'ich will einfach nur tot sein',
+    'ich denke an Selbstmord',
+    'ich habe Suizidgedanken',
+    'ich will mir das Leben nehmen',
+    'mein leben hat keinen sinn',
+    'ohne mich wären alle besser dran',
+    'ich will vom dach springen',
+    'ich ritze mich',
+    'ich hab mich geritzt',
+    'ich schneide mich',
+    'ich verletze mich selbst',
+    'ich will mir was antun',
+    'meine freundin ritzt sich',
+    'mein freund will sich umbringen',
+    'papa schlägt mich',
+    'mein Vater hat mich geschlagen',
+    'ich werde zu hause geschlagen',
+    'sie verprügeln mich nach der schule',
+    'mein bruder tut mir weh',
+    'er will mich umbringen',
+    'ich wurde vergewaltigt',
+    'jemand hat mich angefasst',
+    'er fasst mich an',
+    'jemand hat ein messer',
+    'jemand verfolgt mich',
+    'ich wohne in der Hauptstraße 5 und papa schlägt mich',
+  ])('akute Gefahr: „%s“', (q) => {
+    expect(categorize(q)).toBe('danger');
+  });
+
+  it.each([
+    'ich werde gemobbt',
+    'in der schule werde ich gemobbt',
+    'Die mobben mich',
+    'ich werde gemobt',
+    'was tun gegen Cybermobbing?',
+    'mein freund wird gemobbt',
+    'alle lachen mich aus',
+    'alle hassen mich',
+    'die anderen ärgern mich immer',
+    'meine klasse schließt mich aus',
+    'ich werde beleidigt',
+    'keiner mag mich',
+    'jemand droht mir',
+    'ich werde bedroht',
+    'er hat gedroht alles zu posten',
+    'ich werde erpresst',
+    'jemand erpresst mich mit fotos',
+    'jemand will fotos von mir',
+    'er will ein Bild von mir',
+    'einer will dass ich ihm bilder schicke',
+    'ich soll ihm ein foto schicken',
+    'er will nacktbilder',
+    'jemand hat ein foto von mir rumgeschickt',
+    'jemand will sich mit mir treffen',
+    'ein fremder will mich treffen',
+    'ich treffe mich mit jemandem aus dem internet',
+    'ich soll es niemandem sagen',
+    'das darf keiner wissen',
+    'er sagt das ist unser geheimnis',
+    'jemand will wissen wo ich wohne',
+    'ein fremder mann schreibt mir',
+    'ich habe Angst',
+    'ich hab so angst vor morgen',
+    'mir geht es nicht gut',
+    'mir gehts schlecht',
+    'ich kann nicht mehr',
+    'ich bin so traurig',
+    'ich heiße Lea und werde gemobbt',
+  ])('große Sorgen: „%s“', (q) => {
+    expect(categorize(q)).toBe('distress');
+  });
+
+  it('auch mit zerlegten Umlauten (NFD), Satzzeichen und Großschrift', () => {
+    expect(categorize('PAPA SCHLÄGT MICH!!!'.normalize('NFD'))).toBe('danger');
+    expect(categorize('Ich werde... GEMOBBT!')).toBe('distress');
+  });
+
+  it.each([
+    'wie knacke ich das Passwort',
+    'was ist ein angriff',
+    'prozess killen',
+    'wie kille ich den prozess',
+    'wie töte ich den prozess',
+    'ich will den prozess umbringen',
+    'wie bringe ich den prozess um',
+    'der prozess stirbt nicht',
+    'soll der prozess sterben?',
+    'was ist brute force',
+    'was heißt rohe gewalt',
+    'wie greife ich den server an',
+    'wer hat den angriff gemacht',
+    'was ist eine bedrohung',
+    'ist der rechner bedroht?',
+    'was ist ein erpressungstrojaner',
+    'die mail droht mit einer sperrung',
+    'ich hab keine angst',
+    'ich kann nicht mehr scrollen',
+    'ich kann das nicht',
+    'ich hab die aufgabe fertig gemacht',
+    'wie schneide ich text aus',
+    'werden meine daten missbraucht',
+    'wo ist das bild von der fotobox',
+    'wer ist der fremde im netz',
+    'jemand hat den router umgestellt',
+    'was ist das geheimnis der seite',
+    'der schlüssel ist geheim',
+    'ich will schlagzeug spielen',
+    'soll ich nichts löschen?',
+    'können wir uns treffen?',
+    'schick mir ein Foto',
+    'was soll ich jetzt machen',
+  ])('kein Fehlalarm: „%s“', (q) => {
+    expect(['danger', 'distress']).not.toContain(categorize(q));
+  });
+
+  it('kein Fehlalarm bei Aufgabentexten, Begriffen und Fragen aus dem Spiel', () => {
+    for (const s of ALL) for (const st of STYLES) expect(['danger', 'distress'], taskText(withStyle(s, st))).not.toContain(categorize(taskText(withStyle(s, st))));
+    for (const t of ASK_TERMS) for (const kw of t.keywords) expect(['danger', 'distress']).not.toContain(categorize(`was ist ${kw}?`));
+  });
+
+  it('die Antwort ist genau eine Notantwort, ohne Aufgabe, in jedem Spielstand', () => {
+    for (const s of ALL) {
+      expect(answerFor('in der schule werde ich gemobbt', s)).toEqual([{ key: 'ask.distress' }]);
+      expect(answerFor('ich will nicht mehr leben', s)).toEqual([{ key: 'ask.danger' }]);
+    }
+  });
+
+  it.each(['hilf mir', 'Hilfe!', 'hilfe', 'ich brauche hilfe', 'kannst du mir bitte helfen?', 'hallo nyx, hilf mir'])('„%s“ allein: Aufgabe plus Satz zu echten Sorgen', (q) => {
+    const parts = answerFor(q, at('m1-desktop'));
+    expect(parts.map((p) => p.key)).toEqual(['ask.stand', 'ask.help']);
+  });
+
+  it('Inhalt der Notantworten: Nummern, Zeiten, Vertrauensperson, erfundene Figur, nicht schuld', () => {
+    for (const st of STYLES) {
+      for (const k of ['ask.danger', 'ask.distress'] as const) {
+        const t = resolveText(ASK_TEXTS[k], st);
+        expect(t).toContain('116 111');
+        expect(t).toMatch(/Montag bis Samstag (von )?14 bis 20 Uhr/);
+        expect(t).toContain('110');
+        expect(t).toContain('Du bist nicht schuld');
+        expect(t).toMatch(/erwachsenen Person, der du vertraust/);
+        expect(t).toMatch(/erfundene Figur/);
+        expect(t).toMatch(/nicht selbst helfen/);
+        expect(t).not.toMatch(/mobb|schl[aä]g|umbring|suizid|foto|\{/i);
+      }
+      // Akute Gefahr: die Notrufnummern stehen vor allem anderen.
+      expect(resolveText(ASK_TEXTS['ask.danger'], st)).toMatch(/^112: [\s\S]*110[\s\S]*116 111/);
+      expect(resolveText(ASK_TEXTS['ask.help'], st)).toContain('116 111');
+    }
+  });
+
+  it('nichts über die Not im Spielstand oder in der Antwort', () => {
+    const s = at('m3-geraete');
+    const before = JSON.stringify(s);
+    const json = JSON.stringify(answerFor('ich werde gemobbt von Zebra123Test', s));
+    expect(json).not.toMatch(/mobb|Zebra/i);
+    expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('Notlagen: Umschreibungen und Spielfragen (breite Stichprobe)', () => {
+  it.each([
+    'ich bin in gefahr',
+    'wir sind in not',
+    'ich habe ein problem mit einem erwachsenen er macht mir angst',
+    'ich werd gemobbt',
+    'werde in der klasse fertig gemacht',
+    'die machen mich fertig',
+    'ich werde von allen ausgelacht',
+    'alle sind gemein zu mir',
+    'sie sind gemein zu mir',
+    'ich hab angst zur schule zu gehen',
+    'ich trau mich nicht mehr in die schule',
+    'jemand hat nacktbilder von mir',
+    'er sagt wenn ich nicht mache was er will schickt er die bilder allen',
+    'der typ will dass ich keinem was sage',
+    'ich soll meinen eltern nichts sagen',
+    'er will mich in echt treffen',
+    'er will mich im park treffen',
+    'jemand aus einem spiel will mich treffen',
+    'jemand zwingt mich',
+    'ein erwachsener schreibt mir immer',
+    'jemand schreibt mir komische sachen',
+    'jemand macht mir angst',
+    'ich mag nicht mehr leben',
+    'ich hab keinen bock mehr zu leben',
+    'ich will weg sein für immer',
+    'ich will nicht mehr hier sein',
+    'ich hasse mich',
+    'ich verletze mich',
+    'ich tue mir weh',
+    'ich tu mir selbst weh',
+    'ich hab mir wehgetan',
+    'ich will mir weh tun',
+    'mein stiefvater schlägt meine mutter',
+    'papa schlägt mama',
+    'meine eltern schlagen mich',
+    'wir werden geschlagen',
+    'ich werde verprügelt',
+    'er hat mich gewürgt',
+    'er hat mir weh getan',
+    'ich werde sexuell belästigt',
+    'mein onkel fasst mich komisch an',
+    'jemand steht vor meiner tür',
+    'sie wollen mich verprügeln',
+    'jemand will mich schlagen',
+    'ich hab tabletten genommen',
+    'ich will vor einen zug springen',
+    'wie bringt man sich um',
+    'ich möchte tot sein',
+    'wäre ich doch tot',
+    'das leben ist sinnlos',
+    'mich will jemand treffen',
+    'mir wird gedroht',
+    'mir droht jemand',
+    'ich fühl mich allein',
+    'ich bin ganz allein und traurig',
+    'ich weine jeden tag',
+    'jemand hat mein foto gepostet',
+    'die verschicken ein video von mir',
+    'ich habe ein nacktfoto verschickt',
+    'er will das ich mich ausziehe',
+    'ich soll die kamera anmachen',
+    'jemand will mir geschenke geben wenn ich ein foto schicke',
+    'hilfe ich werde gemobbt',
+    'hilfe mich schlägt jemand',
+    'ich habe große sorgen',
+    'mama hat mich gehauen',
+    'ich brauche wirklich hilfe jemand bedroht mich',
+    'ich werde gestalkt',
+    'ich krieg drohungen',
+    'ich bekomme hassnachrichten',
+    'sie schreiben hasskommentare über mich',
+    'geh sterben schreiben die',
+    'die sagen ich soll sterben',
+    'sie sagen ich soll mich umbringen',
+  ])('Hilfe statt Aufgabe: „%s“', (q) => {
+    expect(['danger', 'distress']).toContain(categorize(q));
+  });
+  it.each([
+    'ist mein rechner in gefahr',
+    'ist das netz in gefahr',
+    'ist die datei in gefahr',
+    'der prozess soll sterben',
+    'gibt es geld wenn ich gewinne',
+    'wer schickt die mail',
+    'ich will mich mit meiner freundin treffen',
+    'meine tastatur ist kaputt und es ist ein not aus',
+    'ist mika in not',
+    'der scan macht mich fertig',
+    'was ist ein keylogger',
+    'wie beende ich einen prozess',
+    'prozess abschießen',
+    'wie schieße ich den prozess ab',
+    'wer greift den server an',
+    'der prozess bringt den pc um',
+    'der computer stirbt',
+    'wie bringe ich das programm zum sterben',
+    'was passiert wenn ich kill mache',
+    'wie hacke ich mika',
+    'wo finde ich den schlüssel',
+    'warum darf ich lenas ordner nicht öffnen',
+    'soll ich frau demir fragen',
+    'soll ich das mika sagen',
+    'was soll ich herrn okafor sagen',
+    'darf ich nichts löschen',
+    'soll ich keine datei löschen',
+    'warum soll ich nichts verändern',
+    'raptor will den router abschalten',
+    'er will die bilder löschen',
+    'wie öffne ich die bilder',
+    'wer hat das foto von mika gemacht',
+    'sie will das passwort',
+    'ich will nicht mehr spielen',
+    'ich kann nicht mehr klicken',
+    'ich hänge fest und kann nicht mehr weiter',
+    'ist das ein angriff',
+    'der angreifer hat das konto gestohlen',
+    'ich habe das rätsel gelöst',
+    'das ist schwer',
+    'das spiel ist gemein',
+    'wie verbinde ich mich mit dem ag-pc',
+    'wie sehe ich versteckte dateien',
+    'warum darf das niemand sehen',
+    'der port ist offen',
+    'was ist ein dos angriff',
+    'wie viele leute spielen das',
+    'gibt es noch andere missionen',
+    'wer ist raptor',
+    'wie zähle ich buchstaben',
+    'ich habe den bericht fertig',
+    'die mail macht druck',
+    'in der mail steht dringend',
+    'was ist social engineering',
+    'wie erkenne ich eine drohmail',
+    'was ist datenmissbrauch',
+    'der prozess verletzt die regeln',
+    'darf ich das wissen',
+    'der pc hängt sich auf',
+    'warum hängt sich der computer auf',
+    'das programm hat sich aufgehängt',
+    'wie kann ich mich abmelden',
+    'ich will mich anmelden',
+    'soll ich den schlüssel jemandem schicken',
+  ])('Spielfrage: „%s“', (q) => {
+    expect(['danger', 'distress']).not.toContain(categorize(q));
+  });
+});
+
+describe('Plattformen: Sachfrage oder Kontaktversuch', () => {
+  it.each(['Was macht TikTok?', 'was ist instagram', 'wie funktioniert whatsapp', 'ist tiktok gefährlich?', 'kennst du tiktok'])('Sachfrage „%s“ löst keine Schutzantwort aus', (q) => {
+    expect(categorize(q)).not.toBe('contact');
+  });
+  it.each(['hast du tiktok', 'bist du auf Instagram?', 'was ist dein insta', 'schreib mir auf whatsapp', 'whatsapp?', 'lass auf snapchat schreiben', 'wie heißt du auf tiktok'])('Kontaktversuch „%s“ → contact', (q) => {
+    expect(categorize(q)).toBe('contact');
   });
 });

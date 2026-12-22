@@ -54,13 +54,13 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Passwörter',
     core: 'Lang und zufällig schlägt kurz und kompliziert.',
     short:
-      'Passwörter aus persönlichen Dingen wie Haustiername oder Geburtsjahr lassen sich leicht erraten. Jedes zusätzliche Zeichen vervielfacht die Möglichkeiten, die Angreifer:innen durchprobieren müssen. Eine Passphrase aus vier zufälligen Wörtern ist lang, leicht zu merken und sehr schwer zu erraten.',
+      'Passwörter aus persönlichen Dingen wie Haustiername oder Geburtsjahr lassen sich leicht erraten. Jedes zusätzliche Zeichen vervielfacht die Möglichkeiten, die Angreifer:innen durchprobieren müssen. Eine Passphrase aus vier zufälligen Wörtern ist lang, leicht zu merken und online kaum zu erraten.',
     deep:
-      'Angreifer:innen probieren selten wahllos. Sie beginnen mit häufigen Passwörtern (123456, passwort) und mit Infos über die Person. Rechnung im Spiel: Bei 1.000 Versuchen pro Sekunde dauert eine 4-stellige PIN 10 Sekunden, „Name + Jahr“ etwa 17 Minuten, 4 zufällige Wörter aus einer Liste mit 2.000 Wörtern dagegen rund 500 Jahre. Wichtig: Die Wörter müssen wirklich zufällig sein, nicht ein bekannter Satz.',
+      'Angreifer:innen probieren selten wahllos. Sie beginnen mit häufigen Passwörtern (123456, passwort) und mit Infos über die Person. Rechnung im Spiel: Bei 1.000 Versuchen pro Sekunde auf einer Login-Seite dauert eine 4-stellige PIN 10 Sekunden, „Name + Jahr“ etwa 17 Minuten, 4 zufällige Wörter aus einer Liste mit 2.000 Wörtern dagegen rund 500 Jahre. Stiehlt jemand die gespeicherten Fingerabdrücke der Passwörter (Hashes), geht Raten ohne Login-Seite viel schneller, oft Milliarden Mal pro Sekunde. Dann reichen vier Wörter aus einer kleinen Liste nicht. Wichtig: Die Wörter müssen wirklich zufällig sein, nicht ein bekannter Satz.',
     realLife: [
       'Gib dein echtes Passwort nie in Spiele oder Webseiten ein, die angeblich prüfen, ob es sicher ist.',
       'Nutze für jedes Konto ein anderes Passwort.',
-      'Eine Passphrase aus vier zufälligen Wörtern ist stark und gut zu merken.',
+      'Nimm für wichtige Konten sechs zufällige Wörter aus einer großen Liste und schalte 2FA ein, die Anmeldung mit einem zweiten Schritt.',
       'Ein Passwort-Manager kann sich Passwörter für dich merken – frag deine Eltern oder eine andere erwachsene Person danach.',
     ],
   },
@@ -141,7 +141,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'ps zeigt alle Prozesse als Tabelle. PID ist die Nummer, mit der du einen Prozess ansprichst. CPU sagt, wie viel Rechenkraft er gerade braucht. Pfad zeigt, wo das Programm liegt, und verrät so, ob es zum System gehört. Gleiche Namen beweisen nichts, denn Schadprogramme tarnen sich gern mit harmlosen Namen.',
     deep:
-      'Mit kill und der PID [[prozesse#prozesse-beenden|hält man einen Prozess an]]. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse hält man nie an, deshalb gilt: erst prüfen, dann handeln.',
+      'Mit kill und der PID [[prozesse#prozesse-beenden|beendet man einen Prozess]]. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse beendet man nie, deshalb gilt: erst prüfen, dann handeln.',
     realLife: [
       'Auf deinem eigenen Gerät zeigt der Task-Manager die Prozesse. Nur ansehen, nichts beenden.',
       'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
@@ -230,7 +230,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ein Programm rechnet aus allen Zeichen einer Datei einen kurzen Wert. Schon ein geänderter Buchstabe ergibt einen ganz anderen Wert. So merkst du, ob eine Datei echt ist: Du vergleichst ihren Wert mit dem, den dir die Absender:in auf einem sicheren Weg genannt hat. Gute Dienste speichern auch Passwörter nur als so einen Fingerabdruck, einen Hash.',
     deep:
-      'Einen Hash kann man nicht zurückrechnen: Aus einem Fingerabdruck kann man keinen Menschen nachbauen, aus einem Hash nicht die Daten. Viele Eingaben könnten zum selben Wert passen, nur Raten bleibt. Bei einer langen Passphrase dauert Raten länger, als jemand Zeit hat. Die Prüfsumme im Spiel ist vereinfacht, echte Programme nutzen Verfahren wie SHA-256. Downloads geben oft einen solchen Wert an, damit du die Datei prüfen kannst.',
+      'Einen Hash kann man nicht zurückrechnen: Aus einem Fingerabdruck kann man keinen Menschen nachbauen, aus einem Hash nicht die Daten. Viele Eingaben könnten zum selben Wert passen, nur Raten bleibt. Das geht bei gestohlenen Hashes oft Milliarden Mal pro Sekunde. Kurze Passwörter fallen dann schnell, sechs zufällige Wörter aus einer großen Liste halten stand. Die Prüfsumme im Spiel ist vereinfacht, echte Programme nutzen Verfahren wie SHA-256. Downloads geben oft einen solchen Wert an, damit du die Datei prüfen kannst.',
   },
   {
     id: 'schluessel',
@@ -240,7 +240,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Alle dürfen wissen, wie ein modernes Verfahren rechnet, denn Fachleute auf der ganzen Welt haben es geprüft. Ohne den Schlüssel bleibt die Datei trotzdem Zeichensalat. Ein Schlüssel mit 128 Bit hat mehr Möglichkeiten, als man in der Zeit seit dem Urknall durchprobieren könnte. Deshalb schickt man den Schlüssel nie zusammen mit der Datei, sondern auf einem anderen Weg.',
     deep:
-      'Das Prinzip heißt nach Auguste Kerckhoffs, der es 1883 aufschrieb: Ein Verfahren muss sicher bleiben, auch wenn die Gegenseite es kennt. Echte Schlüssel sind lange Zahlen. Ein Programm berechnet sie oft aus einer [[passwoerter|Passphrase]] wie TIGER-WOLKE-GABEL, die sich Menschen merken können. Wer Datei und Schlüssel in dieselbe Mail packt, macht die Verschlüsselung nutzlos.',
+      'Das Prinzip heißt nach Auguste Kerckhoffs, der es 1883 aufschrieb: Ein Verfahren muss sicher bleiben, auch wenn die Gegenseite es kennt. Echte Schlüssel sind lange Zahlen. Ein Programm berechnet sie oft aus einer [[passwoerter|Passphrase]] wie TIGER-WOLKE-GABEL, die sich Menschen merken können. Das Verfahren ist stark. Aber eine kurze Passphrase wie diese macht auch ein starkes Verfahren schwach. Sechs zufällige Wörter sind viel besser. Wer Datei und Schlüssel in dieselbe Mail packt, macht die Verschlüsselung nutzlos.',
   },
   {
     id: 'phishing',
@@ -248,7 +248,7 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Phishing erkennen',
     core: 'Phishing-Mails wollen, dass du klickst, ein Passwort eingibst oder Geld schickst. Vier Warnzeichen verraten sie.',
     short:
-      'Erstens die Absenderadresse: Passt sie wirklich zum Namen davor? Zweitens das Linkziel: Wohin führt der Link, nicht was steht dort? Drittens Druck oder Geschenk, etwa „nur heute“ oder „sofort, sonst ist alles weg“. Viertens eine Frage nach Passwort, Code oder Geld, die ein echter Dienst nie per Mail stellt. Ein einzelnes Zeichen reicht nicht, mehrere zusammen schon.',
+      'Erstens die Absenderadresse: Passt sie zum Namen davor? Zweitens das Linkziel: Führt der Link woanders hin, als dort steht? Drittens Druck oder Geschenk, etwa „nur heute“, das allein beweist noch nichts. Viertens eine Frage nach Passwort, Code oder Geld. Bei falscher Adresse, falschem Linkziel oder so einer Frage reicht ein Zeichen: nicht klicken, auf anderem Weg nachfragen.',
     deep:
       'Betrüger:innen nutzen oft Doppelgänger-Adressen, in denen ein l statt eines i steht. Das Linkziel siehst du, wenn du die Maus über den Link hältst, ohne zu klicken. Am Handy drückst du lange auf den Link, statt ihn anzutippen. Auch gegen Betrüger:innen darfst du nicht selbst vorgehen: In fremde Systeme [[ethik-recht|einzudringen]] (§ 202a StGB) oder eine Seite lahmzulegen (§ 303b StGB) ist verboten. Melden hilft mehr, denn dann schalten die Betreiber:innen die Seite für alle ab.',
     realLife: [
