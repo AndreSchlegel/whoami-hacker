@@ -11,7 +11,8 @@ Erlaubt den Direkteinstieg in eine Mission vom Startmenü aus, etwa für den Unt
 
 #### Scenario: Aus dem laufenden Spiel
 - **WHEN** die Spieler:in in den Einstellungen „Mission wählen“ und danach „Zurück zum Spiel“ wählt
-- **THEN** ist sie wieder an derselben Stelle, und der Spielstand ist unverändert
+- **THEN** ist sie wieder am selben Story-Schritt, und der Spielstand ist unverändert
+- **AND** offene Fenster und noch nicht gesendete Berichte können geschlossen bzw. leer sein
 
 #### Scenario: Auswahl öffnen
 - **WHEN** die Spieler:in im Startmenü „Mission wählen“ wählt

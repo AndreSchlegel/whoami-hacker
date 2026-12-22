@@ -755,7 +755,7 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     const s = { ...readAllBut(ALL_STATES().find((x) => beatOf(x) === 'm3-geraete')!), settings: { ...missionStart().settings, effects: false } };
     const user = await openChat(s);
     expect(field()).toHaveAttribute('maxLength', '200');
-    expect(field()).toHaveAccessibleDescription('Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.');
+    expect(field()).toHaveAccessibleDescription(`${ui('ask.hint')} ${ui('ask.care')}`);
     field().focus();
     await user.keyboard('was jetzt?{Enter}');
     expect(field()).toHaveValue('');
@@ -828,8 +828,8 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     const before = strip(grab.state);
     field().focus();
     await user.keyboard('in der schule werde ich gemobbt{Enter}');
-    const answer = await within(chat()).findByText(/116 111/, {}, { timeout: 3000 });
-    expect(answer).toHaveTextContent('Du bist nicht schuld');
+    const answer = await within(chat()).findByText(/Du bist nicht schuld/, {}, { timeout: 3000 });
+    expect(answer).toHaveTextContent('116 111');
     expect(chat().querySelector('.conv-body')!.contains(answer)).toBe(true);
     expect(chat()).not.toHaveTextContent(/gemobbt|Gerade dran/);
     expect(strip(grab.state)).toBe(before);

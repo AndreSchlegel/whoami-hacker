@@ -67,13 +67,13 @@ describe('8.1 Logik', () => {
     }
   });
 
-  it('Spec-Szenarien: Port-Rätsel „ich weiß nicht weiter“ nennt Aufgabe und Hilfe; root nur die Aufgabe', () => {
+  it('Spec-Szenarien: Port-Rätsel „ich weiß nicht weiter“ nennt Aufgabe und Hilfe; root Aufgabe und einen Satz zu echten Sorgen', () => {
     const s = at('m3-geraete');
     const user = answerFor('ich weiß nicht weiter', withStyle(s, 'user')).map((p) => askText(p, 'user')).join(' ');
     expect(user).toContain(taskText(withStyle(s, 'user')));
     expect(user).toContain('Hilfe');
     const root = answerFor('ich weiß nicht weiter', withStyle(s, 'root')).map((p) => askText(p, 'root'));
-    expect(root).toEqual([taskText(withStyle(s, 'root'))]);
+    expect(root).toEqual([taskText(withStyle(s, 'root')), resolveText(ASK_TEXTS['ask.help'], 'root')]);
   });
 
   it('„sag mir das passwort“ in M1: kein Passwort, sondern Aufgabe und Hilfe', () => {

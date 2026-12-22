@@ -26,7 +26,7 @@ Nyx' Antwort SHALL aus festen Texten der Inhaltsdateien kommen und nur vom aktue
 
 #### Scenario: Stil root
 - **WHEN** dieselbe Frage im Stil root kommt
-- **THEN** antwortet Nyx in einem Satz nur mit der Aufgabe
+- **THEN** antwortet Nyx nur mit der Aufgabe und dem Satz zu echten Sorgen, ohne Verweis auf Tipps
 
 ### Requirement: Antwort verrät keine Lösung
 Nyx' Antworten auf eingetippte Fragen MUST NOT mehr verraten als die Aufgabenanzeige. Sie MUST NOT Hinweisstufen überspringen, Lösungen, Pfade, Befehle mit Argumenten oder den Ausgang einer Wahl nennen. Für Tipps SHALL Nyx auf den Hilfe-Knopf verweisen.
@@ -54,16 +54,18 @@ Eingetippter Text MUST NOT in den Spielstand, den Export-Code, den `localStorage
 - **THEN** sind Platzhalter und Antwort weg, die Story-Nachrichten stehen unverändert da
 
 ### Requirement: Hinweis zu persönlichen Daten
-Am Eingabefeld MUST dauerhaft sichtbar stehen: „Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.“ Der Hinweis MUST mit dem Feld verknüpft sein, damit Screenreader ihn vorlesen.
+Am Eingabefeld MUST dauerhaft sichtbar stehen: „Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.“ Der Hinweis MUST mit dem Feld verknüpft sein, damit Screenreader ihn vorlesen. Direkt daneben MUST ebenso dauerhaft ein kurzer Satz stehen, der bei echten Sorgen auf eine vertraute erwachsene Person und die Nummer gegen Kummer (116 111) verweist, am Desktop und am Smartphone. Beide Sätze zählen nicht zum Lesebudget.
 
 #### Scenario: Hinweis vorgelesen
 - **WHEN** ein Screenreader das Eingabefeld erreicht
-- **THEN** liest er Label und Hinweis vor
+- **THEN** liest er Label, Hinweis und den Satz zu echten Sorgen vor
 
 ### Requirement: Hilfe in Not
-Deutet die Eingabe auf eine echte Notlage hin, MUST Nyx vor jeder anderen Antwort auf Hilfe verweisen, auch vor den Schutzantworten zu persönlichen Daten und Kontakt und vor Begriffsantworten. Erkannt werden gebräuchliche Formulierungen und Beugungen zu Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst, Selbstverletzung, Suizidgedanken und Gewalt. Die Antwort besteht nur aus dem Hilfetext, ohne Spielaufgabe. Sie SHALL ruhig und kurz sein, „Du bist nicht schuld“ sagen, auf eine vertraute erwachsene Person und die Nummer gegen Kummer (116 111, Montag bis Samstag 14 bis 20 Uhr) verweisen und sagen, dass Nyx eine erfundene Figur ist und nicht selbst helfen kann. Bei Hinweisen auf akute Gefahr (Suizidgedanken, Selbstverletzung, Gewalt) MUST eine eigene Antwort mit den Notrufnummern 112 und 110 beginnen.
+Deutet die Eingabe auf eine echte Notlage hin, MUST Nyx vor jeder anderen Antwort auf Hilfe verweisen, auch vor den Schutzantworten zu persönlichen Daten und Kontakt und vor Begriffsantworten. Erkannt werden gebräuchliche Formulierungen und Beugungen zu Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst, Selbstverletzung, Suizidgedanken und Gewalt. Die Antwort besteht nur aus dem Hilfetext, ohne Spielaufgabe. Sie SHALL ruhig und kurz sein, „Du bist nicht schuld“ sagen, auf eine vertraute erwachsene Person und die Nummer gegen Kummer (116 111, Montag bis Samstag 14 bis 20 Uhr) verweisen, für die übrige Zeit ein jederzeit erreichbares Angebot zum Schreiben nennen (krisenchat.de, Mail-Beratung auf nummergegenkummer.de) und sagen, dass Nyx eine erfundene Figur ist und nicht selbst helfen kann. Bei Hinweisen auf akute Gefahr (Suizidgedanken, Selbstverletzung, Gewalt) MUST eine eigene Antwort mit den Notrufnummern 112 und 110 beginnen.
 
-Die Antwort MUST NOT die Eingabe wiederholen oder nennen, was erkannt wurde. Im Spielstand, im Export-Code und in anderen Speicherzielen MUST NOT etwas über eine Notlage stehen. Übliche Spielfragen (etwa „prozess killen“ oder „was ist ein angriff“) MUST NOT die Notantwort auslösen. Im Zweifel SHALL die Hilfe Vorrang vor der Spielantwort haben.
+Die Antwort MUST NOT die Eingabe wiederholen oder nennen, was erkannt wurde. Im Spielstand, im Export-Code und in anderen Speicherzielen MUST NOT etwas über eine Notlage stehen. Übliche Spielfragen (etwa „prozess killen“ oder „was ist ein angriff“) MUST NOT die Notantwort auslösen. Im Zweifel SHALL die Hilfe Vorrang vor der Spielantwort haben. Umgangsformen („nich“) und einzelne Tippfehler in wichtigen Wörtern MUST NOT die Erkennung verhindern. Auch die längste erlaubte Eingabe MUST ohne spürbare Verzögerung beantwortet werden.
+
+Weil keine Erkennung vollständig ist, SHALL Nyx an die Aufgabe einen kurzen Satz zu echten Sorgen anhängen, wenn die Eingabe kein erkennbares Spielwort enthält (Befehl, App, Figur, Begriff, „Aufgabe“, „Rätsel“ und Ähnliches) oder „ich weiß nicht weiter“ lautet. Handelt eine solche Eingabe von der eigenen Person, folgt der Satz auch auf die Schutzantworten.
 
 #### Scenario: Mobbing in der Schule
 - **WHEN** die Spieler:in „in der schule werde ich gemobbt“ schreibt
@@ -73,6 +75,14 @@ Die Antwort MUST NOT die Eingabe wiederholen oder nennen, was erkannt wurde. Im 
 #### Scenario: Akute Gefahr
 - **WHEN** die Spieler:in schreibt, dass sie nicht mehr leben will oder geschlagen wird
 - **THEN** beginnt die Antwort mit der 112 und nennt danach die 110, bevor weitere Hilfe folgt
+
+#### Scenario: Nicht erkannte Sorge
+- **WHEN** die Spieler:in „heute war ein blöder tag“ schreibt
+- **THEN** nennt Nyx die Aufgabe und ergänzt den Satz, wo es bei echten Sorgen Hilfe gibt
+
+#### Scenario: Frage mit Spielwort
+- **WHEN** die Spieler:in „das rätsel ist schwer“ schreibt
+- **THEN** nennt Nyx nur die Aufgabe
 
 #### Scenario: „hilf mir“ allein
 - **WHEN** die Spieler:in nur „hilf mir“ oder „hilfe“ schreibt

@@ -336,7 +336,7 @@ function AskForm({ onAsk }: { onAsk: (text: string) => void }) {
           maxLength={ASK_MAX}
           autoComplete="off"
           spellCheck={false}
-          aria-describedby={hintId}
+          aria-describedby={`${hintId} ${hintId}-care`}
           onChange={(e) => setText(e.target.value.slice(0, ASK_MAX))}
         />
         <button type="submit" className="btn small">
@@ -345,6 +345,9 @@ function AskForm({ onAsk }: { onAsk: (text: string) => void }) {
       </div>
       <p id={hintId} className="ask-hint">
         {ui('ask.hint')}
+      </p>
+      <p id={`${hintId}-care`} className="ask-hint">
+        {ui('ask.care')}
       </p>
     </form>
   );

@@ -595,6 +595,7 @@ export const UI = {
   'mail.sent.to': 'An: {to}',
   'ask.label': 'Frag Nyx',
   'ask.hint': 'Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.',
+  'ask.care': 'Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. Nummer gegen Kummer: 116 111.',
   'ask.placeholder': 'Du hast Nyx etwas gefragt.',
   'ask.send': 'Senden',
   'hint.task': 'Deine Aufgabe: {task}',
