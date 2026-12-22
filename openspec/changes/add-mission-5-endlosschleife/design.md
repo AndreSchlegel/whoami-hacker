@@ -510,6 +510,17 @@ Während der Runden schreibt Nyx im Stil root eine Zusatzaufgabe. Sie ist nie n�
 - Erkenntnis: Nach vier Minuten hat Mo nichts mehr ausgesucht, 20 Videos starteten von selbst. Das bereitet die Bremse „Autoplay“ im Umbau vor.
 - Die Datei liegt auf dem eigenen Laptop. Bisher lesen `cat` und `grep` nur auf fremden Geräten. Neu ist ein kleines Register `OWN_FILES` mit Datei und Flag. Ohne Anmeldung lesen `cat` und `grep` genau diese Dateien. `ls` zeigt sie, solange eine freigegeben ist. Alles andere antwortet wie bisher mit dem Hinweis zur Anmeldung. Auf einem fremden Gerät ist die Datei nicht sichtbar.
 
+### D19 Abweichungen bei der Umsetzung
+
+- Die Teamseite wird mit dem Annehmen frei (`m5-protokoll`), nicht schon in `m5-post`. So verlangt es der Test gegen Lösungsdaten beim Direkteinstieg, und Mission 2 macht es ebenso.
+- Effekte kennen die Bedingung `style`. Nur so erscheint die Zusatzaufgabe (D18) allein im Stil root.
+- Der Rückblick in `MISSION_ENDS` erlaubt Einträge mit `if`. Damit steht Lenas Satz passend zur Wahl im Abschluss.
+- Bleibt die Zusatzaufgabe offen, verschwinden ihre Antwortknöpfe mit dem Beat (`choiceOpen`). Sonst ginge eine späte Antwort ins Leere.
+- Ist ein Rätsel gelöst, speichert der Spielstand alle vier Gewichte. So bleibt der gelöste Schritt nach einem Stilwechsel stehen.
+- Was vom Stil abhängt, heißt `lab.*` und steht in `texts/m5.ts`. Die übrigen Beschriftungen heißen `feed.*` und stehen in `ui/m5.ts`.
+- Ordnen mit der Maus durch Ziehen gibt es nicht, es war nur eine Zugabe (D16).
+- `installM99` nimmt Missionen nach Mission 4 während der Tests heraus. Die Tests des Schutzrahmens hängen so nicht von ihnen ab.
+
 ## Risks / Trade-offs
 
 - [Der Nachbau wird blindes Probieren, bei user gibt es nur 16 Einstellungen] → Vorhersage, Rückmeldung je Platz, „Warum hier?“, nur zwei Regler bei user, H2 nach wenigen Runden.
