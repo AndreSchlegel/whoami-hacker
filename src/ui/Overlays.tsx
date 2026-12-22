@@ -154,7 +154,15 @@ export function MissionEndText({ mission }: { mission: MissionId }) {
       {recap.map((k) => (
         <p key={k}>{t(k)}</p>
       ))}
-      {end.takeaway && (
+      {end.takeaway?.collapsed && end.takeaway.title && (
+        <details>
+          <summary>{t(end.takeaway.title)}</summary>
+          {end.takeaway.texts.map((k) => (
+            <p key={k}>{t(k)}</p>
+          ))}
+        </details>
+      )}
+      {end.takeaway && !end.takeaway.collapsed && (
         <>
           {end.takeaway.title && <h3>{t(end.takeaway.title)}</h3>}
           {end.takeaway.texts.map((k) => (

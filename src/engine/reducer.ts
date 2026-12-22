@@ -15,6 +15,7 @@ import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
+import { pruefstandAction, type PruefstandAction } from './pruefstand';
 import { dialOf, validDial, validMarks } from '../logic/registers';
 import { allWishes, checkBox, matches, nextTry, withFixed } from '../logic/feed';
 import { BOX_SOLUTION, BOX_TASK, brakeDial, ROUND_DIAL, ROUNDS, SIGNAL_TOPIC, TOPICS, triesDial, WEIGHT_IDS, weightDial, type Brakes, type LabId, type TopicId, type Weights } from '../content/de/feed';
@@ -80,6 +81,8 @@ export type Action =
   | { type: 'feedRound'; now: number }
   /** „Kasten prüfen“: nur mit fünf verschiedenen Karten. */
   | { type: 'boxCheck'; cards: string[]; now: number }
+  /** Prüfstand (Mission 6): Karten legen, prüfen, Probelauf, Empfehlung. */
+  | PruefstandAction
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -588,6 +591,11 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return feedRound(s, beats, a.now);
       case 'boxCheck':
         return boxCheck(s, a.cards, beats, a.now);
+      case 'pruefPlace':
+      case 'pruefCheck':
+      case 'probelauf':
+      case 'pruefWahl':
+        return pruefstandAction(s, a, { emit: (x, event) => emit(x, event, beats, 'now' in a ? a.now : 0), fail });
       case 'dismissTip':
         // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
         return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };

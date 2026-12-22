@@ -70,6 +70,8 @@ export type AppId =
   | 'feedlabor'
   /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
   | 'pwmanager'
+  /** Prüfstand (Mission 6): Profil, Geldweg, Schalter und Prüfbogen; läuft auf dem eigenen Laptop. */
+  | 'pruefstand'
   /**
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
@@ -341,7 +343,7 @@ export interface NetState {
 }
 
 /** Rechner, mit denen sich das Terminal verbinden kann. */
-export type HostId = 'ag-pc' | 'kiste-pc';
+export type HostId = 'ag-pc' | 'kiste-pc' | 'test-handy';
 
 /** Ein geteilter Zugang im Passwort-Manager: Kennung aus `content/de/zugaenge.ts` und ob die Freigabe noch gilt. */
 export interface AccessState {
@@ -815,7 +817,8 @@ export interface MissionEndDef {
   /** Rückblick, ein Absatz je Schlüssel; mit `if` nur, wenn die Bedingung gilt (Folge einer Wahl). */
   recap: readonly (TextKey | (Conditional & { text: TextKey }))[];
   /** Etwas zum Mitnehmen, wahlweise mit eigener Überschrift. */
-  takeaway?: { title?: TextKey; texts: readonly TextKey[] };
+  /** `collapsed`: freiwilliger Abschnitt, anfangs zugeklappt (braucht einen Titel). */
+  takeaway?: { title?: TextKey; texts: readonly TextKey[]; collapsed?: boolean };
   /** Ein Satz auf dem Blatt in der Auftragsmappe. Heikle Missionen nehmen dafür `sensitive.folder`. */
   folder?: TextKey;
 }

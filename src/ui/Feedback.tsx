@@ -24,6 +24,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   kryptolabor: 'desktop.app.kryptolabor',
   feedlabor: 'desktop.app.feedlabor',
   pwmanager: 'desktop.app.pwmanager',
+  pruefstand: 'desktop.app.pruefstand',
   lexikon: 'desktop.app.lexikon',
 };
 

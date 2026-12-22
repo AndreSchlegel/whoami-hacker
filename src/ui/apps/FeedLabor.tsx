@@ -126,8 +126,9 @@ function WeightSlider({ id, value, onChange }: { id: WeightId; value: number; on
         className="feed-slider"
         onKeyDown={onKey}
       >
-        {[0, 1, 2, 3].map((n) => (
-          <span key={n} className={`feed-level ${n <= value ? 'on' : ''}`} onClick={() => set(n)} />
+        {/* Drei Kästchen für 1 bis 3; bei „zählt nicht“ ist keines gefüllt. Ein Klick auf den höchsten gefüllten nimmt ihn weg. */}
+        {[1, 2, 3].map((n) => (
+          <span key={n} className={`feed-level ${n <= value ? 'on' : ''}`} onClick={() => set(n === value ? n - 1 : n)} />
         ))}
       </div>
       <button type="button" className="btn small feed-step" aria-label={ui('feed.more', { name })} aria-disabled={value === MAX_WEIGHT} onClick={() => set(value + 1)}>

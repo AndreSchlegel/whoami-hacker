@@ -1,4 +1,5 @@
 import type { TextDef } from '../../engine/types';
+import { EMPFEHLUNGEN } from './planino';
 import { TEXTS } from './texts';
 
 export interface MailDef {
@@ -116,6 +117,22 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Danke!',
     body: TEXTS['bericht.botschaften.reply'],
   },
+  // ── Mission 6: Frau Demir fragt nach „Planino“; nach der Empfehlung kommt genau eine der drei Folge-Mails ──
+  'planino-anfrage': {
+    id: 'planino-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Ist diese App okay?',
+    body: 'Hi {name}, Frau Demir schreibt:\n\n„Viele wollen die Gratis-App Planino für ihren Stundenplan. Bevor ich sie empfehle, frage ich mich: Wer bezahlt das? Unser Datenschutzbeauftragter Herr Nowak hat ein Test-Handy fünf Tage nach einem ausgedachten Plan herumgetragen. Toni Test gibt es nicht.“\n\nPixel hilft dir.\nNyx',
+    permission:
+      'Erlaubt: das test-handy ansehen, seinen Mitschnitt lesen, die Schalter für Planino darauf ändern.\nNicht erlaubt: Server von Planino oder anderen Firmen betreten, Handys oder Konten von Schüler:innen ansehen, echte Daten eingeben.\nDie Freigabe endet mit dem Auftrag.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  ...Object.fromEntries(
+    EMPFEHLUNGEN.map((e): [string, MailDef] => [
+      `planino-folge-${e}`,
+      { id: `planino-folge-${e}`, from: 'Frau Demir <demir@ag-zeitung.example>', subject: 'Aushang', body: TEXTS[`mail.m6.folge.${e}`] },
+    ]),
+  ),
 };
 
 /**

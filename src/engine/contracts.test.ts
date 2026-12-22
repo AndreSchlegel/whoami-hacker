@@ -1,4 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { M6, wahlEvent } from '../content/de/planino';
+import type { PruefstandAction } from './pruefstand';
 import {
   CRYPTO_EVENTS,
   CRYPTO_FAIL_EVENTS,
@@ -171,5 +173,26 @@ describe('Verträge Mission 4', () => {
     expect(CRYPTO_FAIL_EVENTS).toEqual(['decrypt.wrong', 'mail.kept:']);
     expect(new Set(CRYPTO_LINE_KEYS).size).toBe(CRYPTO_LINE_KEYS.length);
     expect(CRYPTO_LINE_KEYS).toEqual(expect.arrayContaining(['caesar.line', 'hash.match', 'decrypt.ok', 'crypto.hack']));
+  });
+});
+
+describe('Verträge Mission 6', () => {
+  it('Werte und Aktionen des Prüfstands', () => {
+    expectTypeOf<'pruefstand'>().toMatchTypeOf<AppId>();
+    expectTypeOf<'test-handy'>().toMatchTypeOf<HostId>();
+    expectTypeOf<'m6'>().toMatchTypeOf<MissionId>();
+    const actions: PruefstandAction[] = [
+      { type: 'pruefPlace', task: 'm6-profil', slot: 'wohnort1', card: 'z07' },
+      { type: 'pruefCheck', task: 'm6-geldweg', now: 1 },
+      { type: 'probelauf', now: 1 },
+      { type: 'pruefWahl', app: 'offenplan', now: 1 },
+    ];
+    expect(actions).toHaveLength(4);
+  });
+
+  it('Ereignisnamen nach design.md D14', () => {
+    expect([M6.ort, M6.profil, M6.irrtum, M6.herkunft, M6.geldweg, M6.probelauf, M6.abfluss, M6.bogen, wahlEvent('planino'), M6.abgemeldet]).toEqual([
+      'choice:m6-ort-glanzwerbung', 'm6.profil.ok', 'm6.irrtum.ok', 'm6.herkunft.ok', 'm6.geldweg.ok', 'm6.probelauf', 'm6.abfluss.ok', 'm6.bogen.ok', 'choice:m6-wahl-planino', 'm6.abgemeldet',
+    ]);
   });
 });

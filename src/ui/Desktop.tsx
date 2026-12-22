@@ -22,6 +22,7 @@ import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
 import { KryptolaborApp } from './apps/Kryptolabor';
 import { FeedLaborApp } from './apps/FeedLabor';
+import { PruefstandApp } from './apps/Pruefstand';
 import { PasswortManagerApp } from './apps/PasswortManager';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
@@ -49,6 +50,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
   { id: 'netzkarte', label: ui('desktop.app.netzkarte') },
   { id: 'kryptolabor', label: ui('desktop.app.kryptolabor') },
   { id: 'feedlabor', label: ui('desktop.app.feedlabor') },
+  { id: 'pruefstand', label: ui('desktop.app.pruefstand') },
   { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
 ];
 
@@ -79,6 +81,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <KryptolaborApp />;
     case 'feedlabor':
       return <FeedLaborApp />;
+    case 'pruefstand':
+      return <PruefstandApp />;
     case 'pwmanager':
       return <PasswortManagerApp />;
     default:

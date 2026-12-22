@@ -1,3 +1,4 @@
+import { HANDBOOK } from '../content/de/handbook';
 import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -5,7 +6,6 @@ import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
 import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
-import { HANDBOOK } from '../content/de/handbook';
 import { MISSIONS } from '../content/de/missions';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';

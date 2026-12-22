@@ -6,6 +6,7 @@ import { M2_HINTS, M2_HINT_CHIPS, M2_TEXTS } from './m2';
 import { M3_HINTS, M3_HINT_CHIPS, M3_TEXTS } from './m3';
 import { M4_HINTS, M4_HINT_CHIPS, M4_TEXTS } from './m4';
 import { M5_HINTS, M5_TEXTS } from './m5';
+import { M6_HINTS, M6_HINT_CHIPS, M6_TEXTS } from './m6';
 
 /**
  * Alle Spieltexte (Deutsch), je Mission eine Datei. Schlüssel werden aus Story, Logik und UI referenziert.
@@ -20,33 +21,34 @@ export const TEXTS = {
   ...M3_TEXTS,
   ...M4_TEXTS,
   ...M5_TEXTS,
+  ...M6_TEXTS,
 } as const;
 
 /** Gültige Textschlüssel: ein Tippfehler oder ein fehlender Schlüssel ist ein Typfehler. */
 export type TextKey = keyof typeof TEXTS;
 
 /** Hinweise je Rätsel: [Richtung, konkreter Tipp, Lösung mit Erklärung]. */
-export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS, ...M5_HINTS };
+export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS, ...M5_HINTS, ...M6_HINTS };
 
 /**
  * Eingaben, die im Stil user als anklickbare Chips neben einer Hinweisstufe stehen (Hinweisstufen für Terminal-Rätsel).
  * Ein Chip schreibt nur in die Eingabezeile des Terminals; ausgeführt wird erst mit Enter.
  */
-export const HINT_CHIPS: Record<string, HintChips> = { ...COMMON_HINT_CHIPS, ...M2_HINT_CHIPS, ...M3_HINT_CHIPS, ...M4_HINT_CHIPS };
+export const HINT_CHIPS: Record<string, HintChips> = { ...COMMON_HINT_CHIPS, ...M2_HINT_CHIPS, ...M3_HINT_CHIPS, ...M4_HINT_CHIPS, ...M6_HINT_CHIPS };
 
 /** Teile je Mission, nur für die Prüfung auf doppelte Schlüssel. */
-export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS, M5_TEXTS];
-export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS, M5_HINTS];
-export const HINT_CHIP_PARTS: readonly object[] = [COMMON_HINT_CHIPS, M2_HINT_CHIPS, M3_HINT_CHIPS, M4_HINT_CHIPS];
+export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS, M5_TEXTS, M6_TEXTS];
+export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS, M5_HINTS, M6_HINTS];
+export const HINT_CHIP_PARTS: readonly object[] = [COMMON_HINT_CHIPS, M2_HINT_CHIPS, M3_HINT_CHIPS, M4_HINT_CHIPS, M6_HINT_CHIPS];
 
 /** Kartenrätsel: In der dritten Hinweisstufe zeigt im Stil user ein Knopf das Gerät in der Netzwerkkarte (hint-system). */
 export const HINT_MAP_DEVICE: Record<string, string> = { ports: 'cam' };
 
 /** Rätsel ohne Hinweisstufen (Ethik-Wahl, hint-system): Der Hilfe-Knopf zeigt stattdessen diesen Text. */
-export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze', 'grenze-m3': 'hint.grenze.m3', 'grenze-m4': 'hint.grenze.m4' };
+export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze', 'grenze-m3': 'hint.grenze.m3', 'grenze-m4': 'hint.grenze.m4', 'm6-wahl': 'hint.wahl.m6' };
 
 /** Rätsel, deren letzte Hinweisstufe im Stil user einen Knopf „Passwort-Manager öffnen“ hat (hint-system). */
-export const HINT_OPEN_MANAGER: readonly string[] = ['pwsetup', 'login-ag', 'login-kiste'];
+export const HINT_OPEN_MANAGER: readonly string[] = ['pwsetup', 'login-ag', 'login-kiste', 'login-test-handy'];
 
 /** Rätsel, deren dritte Hinweisstufe im Stil user einen Knopf „Mail zeigen“ hat (Postfach der Kiste, Mission 4). */
 export const HINT_SHOW_MAIL: readonly string[] = ['phishing'];
