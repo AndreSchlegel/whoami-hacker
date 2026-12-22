@@ -24,6 +24,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-wortfilter',
     task: 'task.m7-wortfilter',
+    time: { day: 13, at: '15:20' },
     focus: 'uebungsraum',
     enter: [{ type: 'message', conv: 'nyx', textId: 'nyx.m7.start' }, { type: 'puzzle', id: 'm7-frei' }],
     until: ['m7.filter.done'],
@@ -31,6 +32,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-hinschauen',
     task: 'task.m7-hinschauen',
+    time: { day: 13, at: '15:23' },
     focus: 'uebungsraum',
     enter: [{ type: 'message', conv: 'nyx', textId: 'pixel.m7.filter', from: 'pixel' }, { type: 'puzzle', id: 'm7-frei' }],
     until: ['m7.gruppen.done'],
@@ -38,6 +40,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-regel',
     task: 'task.m7-regel',
+    time: { day: 13, at: '15:33' },
     focus: 'uebungsraum',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m7.regel' },
@@ -48,6 +51,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-beistehen',
     task: 'task.m7-beistehen',
+    time: { day: 13, at: '15:39' },
     focus: 'uebungsraum',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m7.fehlalarm' },
@@ -58,6 +62,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-leck',
     task: 'task.m7-leck',
+    time: { day: 13, at: '15:48' },
     focus: 'uebungsraum',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'pixel.m7.tante', from: 'pixel' },
@@ -69,6 +74,7 @@ export const M7_BEATS: Beat[] = [
   {
     id: 'm7-begruessung',
     task: 'task.m7-begruessung',
+    time: { day: 13, at: '15:59' },
     focus: 'uebungsraum',
     enter: [
       { type: 'message', conv: 'nyx', textId: 'nyx.m7.leck.ok' },

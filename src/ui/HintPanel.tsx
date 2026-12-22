@@ -154,9 +154,11 @@ export function HintPanel() {
             // Grenze: nichts zu erraten; sagt, wo die Frage wartet, und verweist auf den Auftrag (hint-system, design.md D8).
             <>
               <p>{t(noHint)}</p>
-              <button className="btn small" onClick={() => requestOpenApp('chat')}>
-                {ui('hint.openChat')}
-              </button>{' '}
+              {state.apps.includes('chat') && (
+                <button className="btn small" onClick={() => requestOpenApp('chat')}>
+                  {ui('hint.openChat')}
+                </button>
+              )}{' '}
               <button className="btn small" onClick={() => requestOpenApp('mail')}>
                 {ui('hint.openMission')}
               </button>

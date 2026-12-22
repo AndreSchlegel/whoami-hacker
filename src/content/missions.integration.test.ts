@@ -112,6 +112,9 @@ const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
   m3: [TEAM[0].code],
   // m4: Teamseite (Kiwi prüfen), wie in Mission 3.
   m4: [TEAM[0].code],
+  // m7, m8: Teamseite, damit sich Nyx und Pixel auch beim Direkteinstieg prüfen lassen.
+  m7: [TEAM[0].code],
+  m8: [TEAM[0].code],
 };
 
 /**
@@ -124,6 +127,8 @@ const TO_FIRST_PUZZLE: Partial<Record<MissionId, string[]>> = {
   m2: ['mail.action:ag-anfrage'],
   m3: ['mail.action:kiste-anfrage'],
   m4: ['mail.action:kiste-uebergabe'],
+  m7: ['gate.play:m7'],
+  m8: ['gate.play:m8'],
 };
 
 describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {

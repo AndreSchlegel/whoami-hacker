@@ -1151,7 +1151,9 @@ describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
       expect(s.clues, m.id).toEqual([]);
       const { unmount } = setup(<PinnwandApp />, s);
       const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
-      expect(titles, m.id).toEqual([`${ui(`mission.${m.id}.title` as UiKey).split(':')[0]} (0)`]);
+      // Am Tor eines Auftrags mit Vorwarnung steht noch die Mission davor (`shownMission`), das Thema bleibt verborgen.
+      const shown = m.sensitive ? MISSIONS[MISSIONS.indexOf(m) - 1] : m;
+      expect(titles, m.id).toEqual([`${ui(`mission.${shown.id}.title` as UiKey).split(':')[0]} (0)`]);
       // B3: „Noch keine Hinweise“ genau einmal (allgemeiner Hinweis oben).
       expect(screen.getAllByText(/^Noch keine Hinweise/), m.id).toHaveLength(1);
       unmount();

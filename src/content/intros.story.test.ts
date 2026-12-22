@@ -78,7 +78,8 @@ describe('1.5 Karten an ihrer Stelle in der Story', () => {
 
   it('Startprofile von Mission 2 bis 4 enthalten „Terminal“, Mission 1 nicht (dort kommt er mit dem Terminal)', () => {
     for (const m of MISSIONS) {
-      if (!m.start) continue;
+      // Ab Mission 5 legt jede Mission selbst fest, ob sie das Terminal braucht (Mission 7 und 8 brauchen es nicht).
+      if (!m.start || !['m1', 'm2', 'm3', 'm4'].includes(m.id)) continue;
       expect(m.start.handbook.includes('terminal'), m.id).toBe(m.id !== 'm1');
     }
   });

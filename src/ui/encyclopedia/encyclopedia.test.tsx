@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENCYCLOPEDIA, findArticle } from '../../content/de/encyclopedia';
+import { HANDBOOK } from '../../content/de/handbook';
 import { GameProvider } from '../../engine/GameContext';
 import { exportCode, saveLocal, STORAGE_KEY } from '../../engine/persistence';
 import type { GameState, Style } from '../../engine/types';
@@ -43,7 +44,7 @@ describe('Lexikon: Übersicht und Suche (ArticleList)', () => {
     renderList('verschluesselung');
     expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Terminal/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/1 von 15 Artikeln/)).toBeInTheDocument();
+    expect(screen.getByText(`1 von ${ENCYCLOPEDIA.length} Artikeln`)).toBeInTheDocument();
   });
 
   it('ohne Treffer: freundlicher Hinweis und „Suche leeren“', async () => {
@@ -183,8 +184,7 @@ describe('Lexikon-Fenster und Handbuch ohne Reiter (3.2–3.6)', () => {
   it('Handbuch-App hat keine Reiter mehr; die Zählung bezieht sich auf das Handbuch', () => {
     setup(<HandbookApp />, desktopStart());
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
-    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
-    expect(screen.getByText('2 von 18 entdeckt')).toBeInTheDocument();
+    expect(screen.getByText(`2 von ${HANDBOOK.length} entdeckt`)).toBeInTheDocument();
   });
 
   it('Symbol „Lexikon“ ab dem ersten Desktop: ohne „Neu“, ohne Leuchten, nicht im Spielstand', async () => {
