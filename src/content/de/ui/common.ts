@@ -342,7 +342,7 @@ export const COMMON_UI = {
   'video.loadFailed': 'Das Video konnte nicht geladen werden. Lade die Seite neu.',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
-  'term.care': `Das klingt ernst. Das Terminal kann dir nicht helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ}`,
+  'term.care': `Das klingt ernst. Das Terminal kann dir nicht helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ} Bei Lebensgefahr: 112.`,
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',

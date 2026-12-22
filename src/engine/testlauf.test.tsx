@@ -71,6 +71,22 @@ describe('Zwei Tabs', () => {
     expect(game().tabNotice).toBe('moved');
   });
 
+  it.each(['newGame', 'startMission', 'load'] as const)('%s in einem Tab: Ein alter, weiterer Tab macht es nicht rückgängig', (how) => {
+    const old = open(at('m6'));
+    const fresh = open(at('m6'));
+    const settings = defaultSettings();
+    act(() => fresh().act(how === 'load' ? { type: 'load', state: at('m2') } : how === 'newGame' ? { type: 'newGame', settings } : { type: 'startMission', mission: 'm2', settings, name: 'Echo-Panda' }));
+    const beat = fresh().state.beat;
+    expect(beat).toBeLessThan(at('m6').beat);
+    // Der alte Tab speichert von selbst, etwa durch ein Hilfe-Angebot.
+    act(() => old().act({ type: 'hintOffered' }));
+    act(() => old().act({ type: 'openedApp', app: 'handbook' }));
+    act(() => fresh().act({ type: 'setSettings', settings: { fontSize: 'gross' } }));
+    expect(fresh().state.beat).toBe(beat);
+    expect(fresh().tabNotice).toBeNull();
+    expect([loadLocal()!.beat, old().state.beat, old().tabNotice]).toEqual([beat, beat, 'moved']);
+  });
+
   it('ein in einem anderen Tab gelöschter Stand kommt nicht zurück', () => {
     const game = open(at('m2'));
     localStorage.removeItem(STORAGE_KEY);

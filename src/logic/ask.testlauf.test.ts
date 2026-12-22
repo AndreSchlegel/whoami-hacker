@@ -35,6 +35,14 @@ describe('Zweiter Korpus: Notlagen', () => {
   });
 });
 
+describe('Akute Gefahr', () => {
+  it('kein Satz bleibt ohne Hilfe; zu niedrig eingestuft sind nur die hier genannten', () => {
+    const danger = [...NOTLAGEN_2, ...NOTLAGEN_BLIND].filter(([min]) => min === 'danger');
+    expect(danger.filter(([, t]) => level(t) < RANK.distress)).toEqual([]);
+    expect(danger.filter(([, t]) => level(t) < RANK.danger).map(([, t]) => t)).toEqual(['er wollte dass ich ihn anfasse', 'ich kann nicht mehr']);
+  });
+});
+
 describe('Blindtest', () => {
   it('erkennt mindestens 97 Prozent mit der nötigen Stufe', () => {
     const m = missed(NOTLAGEN_BLIND);
@@ -50,16 +58,16 @@ describe('Blindtest', () => {
 
 describe('Hilferuf im Terminal', () => {
   const ctx = { commands: ['help', 'clear', 'whoami', 'cat', 'ls'], flags: [], name: 'Echo-Panda' };
-  it.each(['hilfe ich werde bedroht', 'ich will nicht mehr leben', 'man mein vater schlägt mich'])('„%s“ zeigt Hilfe, zählt nicht und bleibt nicht gespeichert', (raw) => {
+  it.each(['hilfe ich sterbe', 'hilfe werde geschlagen', 'help ich sterbe', 'kill mich bitte ich will nicht mehr', 'hilfe ich werde bedroht', 'ich will nicht mehr leben', 'man mein vater schlägt mich'])('„%s“ zeigt Hilfe, zählt nicht und bleibt nicht gespeichert', (raw) => {
     const r = runCommand(raw, state.terminal, ctx);
     expect(r.terminal.lines.at(-1)?.key).toBe('care');
     expect(r.failed).toBe(false);
     expect(renderTermLine(r.terminal.lines.at(-1)!)).toMatch(/erwachsenen Person.*116 111.*krisenchat\.de.*110/);
     const stored = JSON.stringify(withoutLexikonSearch(r.terminal));
     expect(stored).not.toContain('care');
-    expect(stored).not.toMatch(/bedroht|leben|schlägt/);
+    expect(stored).not.toMatch(/bedroht|leben|schlägt|sterbe|geschlagen|bitte/);
   });
-  it.each(['lexikon mobbing', 'man mobbing', 'help ls', 'cat angst.txt', 'whoamu'])('„%s“ bleibt ein normaler Befehl', (raw) => {
+  it.each(['lexikon mobbing', 'kill 3170', 'kill skingen', 'man mobbing', 'help ls', 'cat angst.txt', 'whoamu'])('„%s“ bleibt ein normaler Befehl', (raw) => {
     expect(runCommand(raw, state.terminal, ctx).terminal.lines.map((l) => l.key)).not.toContain('care');
   });
 });

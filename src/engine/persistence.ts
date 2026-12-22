@@ -700,6 +700,29 @@ export function readLocalRaw(storage?: Storage): string | null | undefined {
   }
 }
 
+/**
+ * Kennung des laufenden Spiels, neben dem Spielstand: Sie wechselt mit „Neues Spiel“, „Mission wählen“ und „Code laden“.
+ * Daran merkt ein alter Tab, dass sein Spiel ersetzt wurde, auch wenn das neue weniger weit ist. Zufällig, sagt nichts aus.
+ */
+export const GAME_KEY = 'whoami-hacker.game';
+export function readGameId(): string | null {
+  try {
+    return localStorage.getItem(GAME_KEY);
+  } catch {
+    return null;
+  }
+}
+/** Neue Kennung vergeben; `null`, wenn sie sich nicht speichern lässt. */
+export function newGameId(): string | null {
+  const id = Math.random().toString(36).slice(2);
+  try {
+    localStorage.setItem(GAME_KEY, id);
+    return id;
+  } catch {
+    return readGameId();
+  }
+}
+
 export interface LoadResult {
   state: GameState | null;
   /** true, wenn ein Spielstand da war, aber nicht gelesen werden konnte (Rohdaten liegen dann unter `BACKUP_KEY`). */
@@ -743,6 +766,7 @@ export function clearLocal(storage?: Storage): void {
   for (const remove of [
     () => (storage ?? localStorage).removeItem(STORAGE_KEY),
     () => (storage ?? localStorage).removeItem(BACKUP_KEY),
+    () => (storage ?? localStorage).removeItem(GAME_KEY),
     () => sessionStorage.removeItem(TAB_KEY),
   ])
     try {

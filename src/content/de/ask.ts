@@ -112,6 +112,9 @@ export const ASK_HARMLESS: readonly RegExp[] = [
   /(?<= )(?:mobber|erpresser|taeter) in (?:der )?mission(?: [0-9])?(?= )/g,
   /(?<= )(?:akku|handy) (?:(?:ist|war|schon|wieder|echt|voll) )*tot(?= )/g,
   /(?<= )hausaufgaben (?:machen|macht) mich (?:(?:echt|voll|total) )?fertig(?= )/g,
+  /(?<= )(?:muss|soll) (?:ich )?(?:(?:noch|mehr|alle|jetzt) )*bilder suchen(?= )/g,
+  /(?<= )(?:seite|ordner|datei|fenster|chat|postfach) (?:ist )?leer (?:alles (?:ist )?leer)?(?= )/g,
+  /(?<= )(?:nyx|raptor|pixel|kiwi) wartet auf mich(?= )/g,
 ];
 
 /** Akute Gefahr: Suizidgedanken, Selbstverletzung, Gewalt. Antwort mit 112/110 zuerst. */

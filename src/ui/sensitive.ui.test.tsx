@@ -709,6 +709,16 @@ describe('Notausstieg', () => {
     expect(screen.getByText(/^Pause\. Solange/)).toBeInTheDocument();
   });
 
+  it('„Mission wählen“ behält Stil und Schriftgröße', async () => {
+    const t = atM99();
+    const { user } = open({ ...t, settings: { ...t.settings, style: 'user', fontSize: 'sehrgross' } });
+    await click(user, 'Mission wählen');
+    await click(user, /^Mission 2/);
+    await click(user, 'Ja, Spielstand ersetzen');
+    expect(screen.getByRole('radio', { name: /^user/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Sehr groß' })).toBeChecked();
+  });
+
   it('ohne Sitzung hat die Missionsauswahl keine Schutzknöpfe', async () => {
     const { user } = open(atM99());
     await click(user, 'Mission wählen');

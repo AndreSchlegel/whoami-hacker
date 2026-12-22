@@ -33,6 +33,10 @@ Die Blindtest-Sätze entstanden, ohne die Muster zu kennen. Danach flossen sie i
 
 „Was ist Mobbing?“ zeigt bewusst weiter Hilfe: Wer so fragt, fragt vielleicht für sich.
 
+## Review der Korrekturen
+
+Unabhängiges Review: 1 Muss, 2 Soll, 4 Kann. Behoben: Ein alter Tab konnte ein neues Spiel rückgängig machen (durch den ersten Speicherschutz entstanden, nie veröffentlicht); jetzt trägt jedes Spiel eine zufällige Kennung neben dem Spielstand. Dazu kurze Hilferufe im Terminal, das Lexikon über der Hilfe, neue Fehlalarme, 112 im Terminal und fehlende Tests. Bewusst so: Stehen zwei Tabs im selben Schritt, gilt die letzte Aktion.
+
 ## Offen
 
 - **Paket B:** Fenster ohne Ziehen verschieben (WCAG 2.5.7), Enge in Taskleiste und Chat bei kleinem Bildschirm und Schrift „Sehr groß“; dort verdecken Fenster weiterhin Symbole.

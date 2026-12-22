@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { BEATS } from '../content/de/story';
 import { clearTab, closeSensitive, durable, endBeat, loadTab, openSensitive, saveTab, storedClosed, storedGate, waitingGate, type Session } from '../logic/sensitive';
 import { createReducer, initialState, type Action } from './reducer';
-import { loadLocal, loadLocalResult, readLocalRaw, saveLocal } from './persistence';
+import { loadLocal, loadLocalResult, newGameId, readGameId, readLocalRaw, saveLocal } from './persistence';
 import type { GameState, MissionId, Settings } from './types';
 
 type Payload<T> = T extends { now: number } ? Omit<T, 'now'> : T;
@@ -101,6 +101,9 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
   const localOk = useRef(true);
   /** Zuletzt von diesem Tab gespeicherter Rohstand. Steht dort etwas anderes, hat ein anderer Tab gespeichert. */
   const written = useRef<string | null | undefined>(undefined);
+  /** Zu welchem Spiel dieser Tab gehört (`GAME_KEY`). */
+  const [startId] = useState(readGameId);
+  const gameId = useRef(startId);
   /** Einstellungen aus der Sitzung, die sich nicht speichern ließen: Sie gelten vor denen des gespeicherten T. */
   const unsavedSettings = useRef(false);
 
@@ -116,12 +119,21 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       if (ok) written.current = readLocalRaw();
       return ok;
     };
-    /** Hat ein anderer Tab weitergespielt oder den Stand gelöscht? Dann darf dieser Tab nichts überschreiben. */
+    /** Wie `save`, aber für ein neues Spiel: Andere Tabs merken daran, dass ihres ersetzt wurde. */
+    const saveNewGame = (state: GameState) => {
+      const ok = save(state);
+      if (ok && state.beat >= 0) gameId.current = newGameId();
+      return ok;
+    };
+    /**
+     * Hat ein anderer Tab ein anderes Spiel begonnen, weitergespielt oder den Stand gelöscht? Dann überschreibt dieser Tab
+     * nichts. Stehen beide im selben Beat, gilt die letzte Aktion.
+     */
     const overtaken = (own: GameState): boolean => {
       if (own.beat < 0 || !localOk.current || written.current === undefined) return false;
       const raw = readLocalRaw();
       if (raw === undefined || raw === written.current) return false;
-      if (raw === null) return true;
+      if (raw === null || readGameId() !== gameId.current) return true;
       const stored = loadLocal();
       return stored !== null && stored.beat > own.beat;
     };
@@ -137,6 +149,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       unsavedSettings.current = false;
       const stored = loadLocal();
       written.current = readLocalRaw();
+      gameId.current = readGameId();
       return {
         ...r,
         state: stored ?? initialState(r.state.settings),
@@ -174,7 +187,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
           const changed = gameReducer(next.state, action);
           return show({ ...next, state: changed, localStored: save(changed) });
         }
-        const localStored = save(state);
+        const localStored = replaces ? saveNewGame(state) : save(state);
         if (localStored || r.session) clearTab();
         unsavedSettings.current = false;
         return show({
@@ -222,7 +235,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       playSensitive: (id: MissionId, direct?: GameState) => {
         const { root: r, gate } = direct ? { root: current.current, gate: direct } : gateFor(current.current, id);
         if (!gate) return show(r);
-        if (direct) save(direct);
+        if (direct) saveNewGame(direct);
         const session = { id, gate };
         const state = openSensitive(gate, id);
         show({ ...r, state, session, tabStored: saveTab(session, state), ended: null, epoch: r.epoch + 1, tabNotice: null });

@@ -976,12 +976,27 @@ const TIPS: Readonly<Record<string, string>> = { truncated: 'grep', 'net.unknown
 const withoutLockedTips = (lines: readonly TermLine[], commands: readonly string[]): TermLine[] =>
   lines.map((l) => (Object.hasOwn(TIPS, l.key) && !commands.includes(TIPS[l.key]) ? { ...l, params: { ...l.params, kurz: '1' } } : l));
 
+/** „kill“ ohne Prozessnummer („kill mich bitte“) kann ein Hilferuf sein. */
+const killCry = (raw: string): boolean => /^\s*kill\s+(?!\d+\s*$)\S/i.test(raw) && soundsLikeCrisis(raw);
+
 const isCommand = (raw: string): boolean =>
+  !killCry(raw) &&
   raw.split('|').every((part) => {
     const word = (part.trim().split(/\s+/)[0] ?? '').toLowerCase();
     const cmd = ALIASES.get(word) ?? word;
     return (GAME_COMMANDS as readonly string[]).includes(cmd) || LEXIKON_WORDS.includes(word) || BLOCKED.has(word);
   });
+
+/**
+ * Klingt eine Eingabe im Terminal nach einer Notlage? Echte Befehle nie; hinter `help`, `lexikon` und `man` erst ein
+ * ganzer Satz, damit „man mobbing“ den Artikel öffnet.
+ */
+export function isCryForHelp(raw: string, commands: readonly string[]): boolean {
+  const text = raw.trim();
+  const words = text.split(/\s+/).length;
+  const asks = lexikonArgs(text, commands) !== null ? words > 3 : /^help\s/i.test(text) ? words > 2 : !isCommand(text);
+  return asks && soundsLikeCrisis(text);
+}
 
 /** Eingabezeile, wie sie gespeichert wird. */
 const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw.trim() === '' || isCommand(raw) ? raw : HIDDEN_INPUT);
@@ -1063,9 +1078,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
   // Ein Hilferuf im Terminal ist kein Tippfehler: Es zeigt den Weg zu echten Menschen und zählt nichts. Davon bleibt nichts gespeichert.
-  const words = text.trim().split(/\s+/).length;
-  const lexikon = lexikonArgs(text, ctx.commands) !== null || /^(help|hilfe)\s/i.test(text.trim());
-  const out: Output = (lexikon ? words > 3 : !isCommand(text)) && soundsLikeCrisis(text) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
+  const out: Output = isCryForHelp(text, ctx.commands) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
   const cleared = out.events[0] === EV.command('clear');
   const lines = cleared ? [] : [...term.lines, echo, ...withoutLockedTips(truncate(out.lines), ctx.commands)];
   return {
