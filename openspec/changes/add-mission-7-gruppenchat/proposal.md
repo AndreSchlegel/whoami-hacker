@@ -6,7 +6,7 @@ Gruppenchats gehören zum Alltag der Zielgruppe, und Mobbing darin ist häufig. 
 
 ## What Changes
 
-- **Mission 7 „Der Gruppenchat“:** rund 30 Minuten, 8 Beats und ein wartender Auftrag in der Mappe, 899 Wörter Pflichttext im Stil admin. Frau Petrovic (Schulsozialarbeit) lässt NEON eine Meldestelle mit nachgestellten Gruppen testen. Das Kind steht immer außerhalb des Falls und berät eine zuschauende Figur.
+- **Mission 7 „Der Gruppenchat“:** rund 30 Minuten, 8 Beats und ein wartender Auftrag in der Mappe, 949 Wörter Pflichttext im Stil admin. Frau Petrovic (Schulsozialarbeit) lässt NEON eine Meldestelle mit nachgestellten Gruppen testen. Das Kind steht immer außerhalb des Falls und berät eine zuschauende Figur.
 - **Neue App „Übungsraum“:** die einzige neue App für Mission 7 und 8. Sie zeigt nur markierte, erfundene Verläufe und die Test-Meldestelle. Es gibt kein Textfeld und keine Verbindung nach außen.
 - **Hack-Moment:** Eine Testmeldung zeigt, dass die Gruppe erfährt, wer gemeldet hat. Lücke finden, schließen, nachtesten.
 - **Anderes Ende (S9):** kein Ankreuzbericht. Das Kind stellt den Text zusammen, den Hilfesuchende zuerst lesen. Danach berichtet Frau Petrovic, was sie tut. Es wird besser, aber nicht perfekt.

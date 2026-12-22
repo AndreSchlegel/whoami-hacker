@@ -31,7 +31,7 @@
 
 - [x] 5.1 Texte aus `fachstelle.md` wörtlich übernehmen, dazu Mail, Antwort-Mail, Aufgabenzeile, Tipps, Vorwarnung, Schutzkarte, Lesetext und Abschluss. Prüfung: Ein Test vergleicht die Schutztexte in allen drei Stilen auf Gleichheit.
 - [x] 5.2 Beats `m7-tor` bis `m7-ende` nach D3. Prüfung: Story-Test in allen Stilen. Jede Aktion vor ihrem Beat bleibt ohne Wirkung.
-- [ ] 5.3 Missionsauswahl mit Startprofil nach D2. Prüfung: Direkteinstieg hat Chat, Teamseite und Übungsraum, auch bei der Kette „Direktstart Mission 6, dann 7“. Er enthält kein `start.direct:m7`, zeigt die Vorwarnung und setzt kein Wissen aus Mission 5 oder 6 voraus. **Umgesetzt und geprüft bis auf die Kette „Direktstart Mission 6, dann 7“: Der Test ist da und läuft, sobald Mission 6 eingebunden ist.**
+- [x] 5.3 Missionsauswahl mit Startprofil nach D2. Prüfung: Direkteinstieg hat Chat, Teamseite und Übungsraum, auch bei der Kette „Direktstart Mission 6, dann 7“. Er enthält kein `start.direct:m7`, zeigt die Vorwarnung und setzt kein Wissen aus Mission 5 oder 6 voraus.
 - [x] 5.4 Blatt für die Auftragsmappe, Handbuch „Mobbing in Gruppen“ und Lexikon „Cybermobbing“ mit neu geprüften Links. Beide sind auch nach dem Überspringen lesbar.
 - [x] 5.5 Elternseite mit den Texten aus `fachstelle.md`, dazu die Zahl der Missionen in der Überschrift anpassen.
 - [x] 5.6 Inhaltstests: Lesebudget nach D13, Satz- und Zeichengrenzen nach D13, Bilderregel und Zeiten der 116 111 nach D10, keine Definition von Mobbing nur mit „viele“ oder „mehrere“, keine Beschämung („hättest“, „selbst schuld“, „petz“ nur in „kein Petzen“), keine echten Marken, nie „deine Eltern“ allein als Vertrauensperson.
@@ -48,7 +48,8 @@
 
 - [x] 7.1 Durchspiel-Test je Stil, Direkteinstieg, Neuladen und Tab schließen in jedem Beat, Überspringen vor dem Start und „Pause / Raus hier“ in jedem Beat.
 - [x] 7.2 Datenschutztest: keine Netzwerkanfragen. Spielstände nach verschiedenen Klickwegen sind gleich.
-- [ ] 7.3 Code-, Didaktik- und Sicherheitsreview, dazu ein Durchlauf im Browser mit Tastatur und Screenreader. Zeit je Beat messen.
+- [ ] 7.3 Code-, Didaktik- und Sicherheitsreview, dazu ein Durchlauf im Browser mit Tastatur und Screenreader. Zeit je Beat messen. **Die Reviews liegen vor. Offen: Durchlauf mit Screenreader, Zeitmessung und Sichtprüfung der Nachbesserungen.**
+- [x] 7.4 Befunde aus Code-, Didaktik- und Schutz-Review eingearbeitet (Liste in design.md, „Nach den Reviews“).
 
 ## 8. Freigabe und Veröffentlichung (B4)
 

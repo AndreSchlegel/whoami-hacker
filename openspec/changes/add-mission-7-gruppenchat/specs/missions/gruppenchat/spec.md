@@ -22,6 +22,7 @@ Die Spieler:in SHALL drei Gruppen als Spaß, Streit oder Mobbing einordnen. Mobb
 #### Scenario: Andere Einordnung
 - **WHEN** die Spieler:in bei „Klasse 7b“ „Streit“ wählt
 - **THEN** erklärt der Übungsraum, dass Robin seit Wochen allein dasteht und es Mobbing bleibt, auch wenn Robin sich wehrt, und die anderen Antworten bleiben wählbar
+- **AND** es steht sichtbar da, welche Gruppe noch offen ist, und es wird angesagt
 
 ### Requirement: Muster statt Wortfilter
 Die Mission SHALL zeigen, dass ein Schimpfwort-Filter das Mobbing übersieht. Die Spieler:in baut eine Regel aus Merkmalen. Jede Regel, die Robins Gruppe findet, MUST auch die harmlose Überraschungsparty melden, damit klar wird, dass Menschen entscheiden müssen.
@@ -30,12 +31,16 @@ Die Mission SHALL zeigen, dass ein Schimpfwort-Filter das Mobbing übersieht. Di
 - **WHEN** die Spieler:in nur „nur in eine Richtung“ wählt und die Regel testet
 - **THEN** werden „Klasse 7b“ und „Psst, Ela!“ gemeldet, und die Spieler:in liest nach, was bei Ela los ist
 
+#### Scenario: Regel meldet zu viel
+- **WHEN** die Spieler:in nur „immer wieder“ wählt und die Regel testet
+- **THEN** nennt die Rückmeldung „Klasse 7b“ und „Kicken am Samstag“ und fragt nach dem Unterschied
+
 ### Requirement: Sichere Hilfe als Pflichtweg
 Der Schritt mit Sam SHALL enden, wenn die Hilfe für Robin und das Ansprechen einer erwachsenen Person angesehen sind. Verlockende Wege wie Abwarten oder Bloßstellen MUST ohne Vorwurf erklärt werden. Der Satz „Sag es der nächsten Person, bis dir jemand hilft.“ MUST im Pflichttext stehen.
 
 #### Scenario: Abwarten gewählt
 - **WHEN** die Spieler:in „Abwarten“ wählt
-- **THEN** nennt die Erklärung die Angst verständlich, sagt ohne Vorwurf, dass Robin Sams Mitgefühl nicht sehen kann, und bietet weitere Möglichkeiten an
+- **THEN** nennt die Erklärung die Angst verständlich, sagt ohne Vorwurf, dass Robin Sams Mitgefühl nicht sehen kann, und nennt die wichtigen Wege, die noch offen sind
 
 #### Scenario: Die erste Person hilft
 - **WHEN** die Spieler:in „Einer erwachsenen Person zeigen“ wählt
@@ -50,7 +55,7 @@ Jede Stelle von Mission 7, die zu Screenshots oder zum Sichern rät, SHALL im se
 - **THEN** steht die Ausnahme im selben Kasten, in allen drei Stilen mit gleichem Wortlaut
 
 ### Requirement: Bilderregel entlastet und grenzt ab
-Zur langen Fassung der Bilderregel SHALL gehören, dass Kinder nicht schuld sind, die so ein Bild bekommen oder eins von sich geschickt haben. Wer ein Bild von jemand anderem weitergeschickt hat, MUST zum Aufhören und Hilfeholen angehalten und nicht freigesprochen werden. Der Wortlaut MUST an allen Stellen gleich sein.
+Zur langen Fassung der Bilderregel SHALL gehören, dass Kinder nicht schuld sind, die so ein Bild bekommen oder eins von sich geschickt haben. Wer ein Bild von jemand anderem weitergeschickt hat, MUST zum Aufhören und Hilfeholen angehalten und nicht freigesprochen werden. Sie MUST sagen, dass Weitergeben auch in guter Absicht verboten sein kann. Der Wortlaut MUST an allen Stellen gleich sein.
 
 #### Scenario: Wortlaut verglichen
 - **WHEN** der Inhaltstest die Bilderregel in Mission, Handbuch und Lexikon vergleicht
@@ -91,7 +96,7 @@ Der Verlauf mit Mobbing MUST höchstens sechs verletzende Stellen enthalten, ohn
 - **THEN** findet er keine dieser Angaben und höchstens sechs als verletzend gekennzeichnete Zeilen
 
 ### Requirement: Umfang und gleiche Schutztexte
-Der Pflichttext SHALL im Stil admin höchstens 900 Wörter umfassen, ohne Vorwarnung, Schutzkarte und Hilfebereich. Schutzaussagen und Hilfewege MUST in user, admin und root wortgleich sein. Es MUST NOT eine schwierigere Fassung oder Challenge in root geben.
+Der Pflichttext SHALL im Stil admin höchstens 950 Wörter umfassen, ohne Vorwarnung, Schutzkarte und Hilfebereich. Schutzaussagen und Hilfewege MUST in user, admin und root wortgleich sein. Es MUST NOT eine schwierigere Fassung oder Challenge in root geben.
 
 #### Scenario: Stilwechsel
 - **WHEN** die Spieler:in den Stil wechselt

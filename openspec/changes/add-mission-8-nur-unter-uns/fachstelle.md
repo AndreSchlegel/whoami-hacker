@@ -493,7 +493,7 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 - **Keine Anleitung:** Die Ausschnitte sind einzelne Sätze, gemischt und ohne Levins Antworten. Das Spiel zeigt nicht, wie Kinder gefunden, ausgewählt oder von anderen getrennt werden.
 - **Kein Klischee:** Der Betroffene ist ein Junge. Über Wolke77 sagen wir nichts zu Alter, Geschlecht oder Herkunft.
 - **Die Spielfigur Nyx ist keine Vertrauensperson** und sagt das ausdrücklich.
-- **Umfang:** 748 Wörter Pflichttext im Stil admin, dazu 252 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
+- **Umfang:** 846 Wörter Pflichttext im Stil admin, dazu 311 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
 
 ## Prüffragen
 

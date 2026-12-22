@@ -28,7 +28,7 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 ## 4. Auftragsmappe und Hilfe
 
 - [x] 4.1 Abschnitt „Auftragsmappe“ in `RankOverview.tsx`. Prüfung: fehlt ohne Blatt, kein Zähler, Tastatur
-- [x] 4.2 `content/de/help.ts` mit Text aus D5. Prüfung: höchstens 190 Wörter, in allen Stilen und Missionen gleich, Hilfe-Telefon mit freien Tagen, „anonym“ nur einmal
+- [x] 4.2 `content/de/help.ts` mit Text aus D5. Prüfung: höchstens 250 Wörter (zuerst 190, siehe D5), in allen Stilen und Missionen gleich, Hilfe-Telefon mit freien Tagen, „anonym“ nur einmal
 - [x] 4.3 `PersonalHelp.tsx` und Knopf in der System-Zone und auf dem Startbildschirm. Prüfung: Speicher und Export-Code vor und nach dem Öffnen gleich, erreichbar über offenem Overlay, bei 1024 × 768 „Sehr groß“ sichtbar
 - [x] 4.4 Nummern und Zeiten bei den Anbietern erneut prüfen, Datum setzen. Prüfung: Quelle und Datum in `docs/ENZYKLOPAEDIE-PFLEGE.md`, dort auch der Halbjahres-Rhythmus
 

@@ -6,7 +6,7 @@ Cybergrooming trifft viele Kinder und beginnt oft langsam und freundlich. Der Pr
 
 ## What Changes
 
-- **Mission 8 „Nur unter uns“:** 15 bis 20 Minuten, 6 kurze Beats, 748 Wörter Pflichttext im Stil admin, jederzeit überspringbar. Das Kind hilft Herrn Okafor, eine Hilfekarte für den Jugendtreff „Die Kiste“ zu schreiben.
+- **Mission 8 „Nur unter uns“:** 15 bis 20 Minuten, 6 kurze Beats, 846 Wörter Pflichttext im Stil admin, jederzeit überspringbar. Das Kind hilft Herrn Okafor, eine Hilfekarte für den Jugendtreff „Die Kiste“ zu schreiben.
 - **Abgeschlossener, erfundener Fall:** Levin geht es gut, das steht im ersten Absatz. Zu sehen sind sechs einzelne, gemischte Sätze ohne seine Antworten. Kein Chat mit einer Täterfigur, keine Falle, nichts Sexuelles, kein Bild.
 - **Keine Prüfung:** kein Rätsel, kein richtig oder falsch, keine Hinweisstufen, keine Fassung für Fortgeschrittene.
 - **Handlungsfähiges Ende:** Das Kind wählt drei Sätze für die Karte. Levin spielt wieder und redet mit jemandem, wenn er noch daran denkt.

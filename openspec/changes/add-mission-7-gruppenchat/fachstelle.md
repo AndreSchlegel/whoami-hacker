@@ -689,7 +689,7 @@ Vor jeder Veröffentlichung wird neu geprüft.
 - **Keine Vorlage:** fünf verletzende Stellen, ohne Bezug auf Aussehen, Herkunft, Religion, Behinderung, Geschlecht oder Sexualität. Es wird kein Grund genannt, warum es Robin trifft.
 - **Keine Monster:** Jule, Mats und Ole bekommen klare Grenzen und eine Chance, etwas gutzumachen. Robin muss nicht verzeihen.
 - **Selbstverletzung und Suizid** kommen in der Geschichte nicht vor. „Hilfe für dich“ spricht schwere Not trotzdem an.
-- **Umfang:** 899 Wörter Pflichttext im Stil admin, dazu 250 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
+- **Umfang:** 949 Wörter Pflichttext im Stil admin, dazu 255 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
 
 ## Prüffragen
 

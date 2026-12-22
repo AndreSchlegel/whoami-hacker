@@ -22,7 +22,7 @@ Ab dem ersten Schritt von Mission 5 SHALL die Taskleiste den Knopf „Hilfe für
 - **THEN** steht „Hilfe für dich“ auf dem Startbildschirm und öffnet dasselbe Panel
 
 ### Requirement: Inhalt des Hilfe-Panels
-Das Panel SHALL in dieser Reihenfolge nennen: Notruf bei Gefahr, eine Vertrauensperson mit dem Rat, weiterzusuchen, bis jemand hilft, einen Satz zum Anfangen, dann Beratungsangebote mit Kontakt und Erreichbarkeit. Es MUST in allen Stilen denselben Text haben, höchstens 190 Wörter, und das Datum der letzten Prüfung zeigen. Es MUST sagen, dass das Kind keine Schuld hat und auch ohne Eltern dort anrufen oder schreiben kann.
+Das Panel SHALL in dieser Reihenfolge nennen: Notruf bei Gefahr, eine Vertrauensperson mit dem Rat, weiterzusuchen, bis jemand hilft, einen Satz zum Anfangen, dann Beratungsangebote mit Kontakt und Erreichbarkeit. Es MUST in allen Stilen denselben Text haben, höchstens 250 Wörter, und das Datum der letzten Prüfung zeigen. Es MUST sagen, dass das Kind keine Schuld hat und auch ohne Eltern dort anrufen oder schreiben kann.
 
 #### Scenario: Angebote mit Zeiten
 - **WHEN** die Spieler:in das Panel öffnet
@@ -35,6 +35,13 @@ Das Panel SHALL in dieser Reihenfolge nennen: Notruf bei Gefahr, eine Vertrauens
 #### Scenario: Alle Stile gleich
 - **WHEN** der automatische Test das Panel in den Stilen user, admin und root rendert
 - **THEN** ist der Text dreimal gleich
+
+### Requirement: Rat für schwierige Lagen im Hilfe-Panel
+Das Panel SHALL vor den Angeboten sagen, was hilft, wenn die Vertrauensperson selbst Angst macht oder Schweigen verlangt, und was bei Drohungen mit Bildern zu tun ist. Nach den Angeboten MUST stehen, dass eine besetzte Leitung nicht am Kind liegt und wohin es stattdessen schreiben kann.
+
+#### Scenario: Drohung mit Bildern
+- **WHEN** ein bedrohtes Kind das Panel öffnet
+- **THEN** liest es, dass es nicht schuld ist, nichts zahlen und nichts mehr schicken soll und dass es einen Weg heraus gibt
 
 ### Requirement: Hilfe-Telefon Sexueller Missbrauch immer im Panel
 Das Panel SHALL das Hilfe-Telefon Sexueller Missbrauch mit 0800 22 55 530 und allen Zeiten zeigen, von Anfang an und unabhängig vom Spielstand. Es MUST nennen, dass es an Feiertagen, am 24. und am 31. Dezember nicht besetzt ist.

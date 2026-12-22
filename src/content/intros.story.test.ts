@@ -76,11 +76,11 @@ describe('1.5 Karten an ihrer Stelle in der Story', () => {
     }
   });
 
-  it('Startprofile von Mission 2 bis 4 enthalten „Terminal“, Mission 1 nicht (dort kommt er mit dem Terminal)', () => {
+  it('Startprofile mit Befehlen enthalten „Terminal“, die übrigen nicht (in Mission 1 kommt er mit dem Terminal)', () => {
     for (const m of MISSIONS) {
-      // Ab Mission 5 legt jede Mission selbst fest, ob sie das Terminal braucht (Mission 7 und 8 brauchen es nicht).
-      if (!m.start || !['m1', 'm2', 'm3', 'm4'].includes(m.id)) continue;
-      expect(m.start.handbook.includes('terminal'), m.id).toBe(m.id !== 'm1');
+      if (!m.start) continue;
+      // Ohne Befehle gibt es beim Einstieg kein Terminal (Mission 1, 7 und 8), also auch keinen Eintrag dazu.
+      expect(m.start.handbook.includes('terminal'), m.id).toBe(m.start.commands.length > 0);
     }
   });
 });
