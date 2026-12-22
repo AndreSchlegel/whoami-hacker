@@ -44,10 +44,16 @@ export interface BackgroundDef {
 /** Text in Kurz- (user), Standard- (admin) und Langfassung (root). Fehlende Fassungen fallen auf admin zurück. */
 export type TextDef = string | { user?: string; admin: string; root?: string };
 
+/** Hinweise eines Rätsels: Richtung, konkreter Tipp, Lösung mit Erklärung. */
+export type HintSteps = [TextDef, TextDef, TextDef];
+/** Eingaben als Chips je Hinweisstufe (Stil user). */
+export type HintChips = Partial<Record<1 | 2 | 3, string[]>>;
+
 export type Scene = 'phone' | 'desktop';
 
 /** Smartphone-Apps: messages, phoneBrowser, neon. Laptop-Apps: alle übrigen. */
 export type AppId =
+  | 'uebungsraum'
   | 'messages'
   | 'phoneBrowser'
   | 'neon'
@@ -61,8 +67,12 @@ export type AppId =
   | 'dateien'
   | 'netzkarte'
   | 'kryptolabor'
+  /** Feed-Labor (Mission 5): läuft auf dem eigenen Laptop, ohne Anmeldung. */
+  | 'feedlabor'
   /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
   | 'pwmanager'
+  /** Prüfstand (Mission 6): Profil, Geldweg, Schalter und Prüfbogen; läuft auf dem eigenen Laptop. */
+  | 'pruefstand'
   /**
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
@@ -131,8 +141,9 @@ export interface PuzzleState {
 /**
  * Bedingung eines Effekts: Flag gesetzt (bzw. mit `not` nicht gesetzt) oder Sitzung (remote-login, design.md D6):
  * `{ session: host }` gilt, wenn die Spieler:in an diesem Gerät angemeldet ist, `{ session: 'own' }` ohne Sitzung.
+ * `{ style }` gilt im Spielstil beim Auslösen (freiwillige root-Aufgabe, Mission 5 D18); nur für Effekte, nicht für `task`/`focus`.
  */
-export type EffectCondition = { flag: string; not?: boolean } | { session: HostId | 'own'; not?: boolean };
+export type EffectCondition = { flag: string; not?: boolean } | { session: HostId | 'own'; not?: boolean } | { style: Style; not?: boolean };
 
 /** Ein Effekt läuft nur, wenn alle Bedingungen gelten (design.md A1; mehrere Bedingungen nach D7.3 der Missionsauswahl). */
 export interface Conditional {
@@ -170,6 +181,12 @@ export type Effect = Conditional &
     | { type: 'report'; id: string }
     /** Legt eine Pinnwand-Karte aus den Inhaltsdaten an (`CLUES`), idempotent; unbekannte IDs werden ignoriert (Mission 4). */
     | { type: 'clue'; id: string }
+    /**
+     * Ende einer Mission ohne Rangaufstieg (ab Mission 5, prepare-social-missionen D1): öffnet `mission-<id>-end` mit
+     * dem Inhalt aus `MISSION_ENDS`. Beim Schließen entsteht `mission.closed:<id>`; darauf wartet der letzte Beat. In
+     * einer heiklen Mission öffnet er kein Overlay, der Abschluss läuft dort über `logic/sensitive.ts`.
+     */
+    | { type: 'missionEnd'; mission: MissionId }
   );
 
 /** Wert, der innerhalb eines Beats nach Flags wechseln kann: einfach oder Liste, es gilt der erste passende Eintrag. */
@@ -195,7 +212,7 @@ export interface Beat {
 }
 
 /** Aktuelles Speicherformat (Migrationen: `persistence.ts`). */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** Eine Terminal-Zeile als Textschlüssel plus Parameter (Anzeige: `renderTermLine` in `logic/terminal.ts`). */
 export interface TermLine {
@@ -275,6 +292,31 @@ export interface GameState {
   net: NetState | null;
   /** Krypto-Zustand (Mission 4): geprüfte, entschlüsselte Dateien und markierte Mails; null = noch nicht begonnen. */
   crypto: CryptoState | null;
+  /**
+   * Markierte oder geordnete Kennungen je Aufgabe (Spielstand v12, Register `MARK_TASKS`). Die Reihenfolge ist Teil des
+   * Werts. Nur Kennungen aus den Inhaltsdaten, nie Eingaben.
+   */
+  marks: Record<TaskId, string[]>;
+  /** Ganzzahlige Einstellungen je Regler oder Schalter (Spielstand v12, Register `DIALS`; Schalter: 0 oder 1). Fehlt ein Eintrag, gilt der Startwert. */
+  dials: Record<DialId, number>;
+}
+
+/** Kennung einer Aufgabe mit Markierungen, `<mission>-<aufgabe>`, z. B. `m5-kasten`. */
+export type TaskId = string;
+/** Kennung eines Reglers oder Schalters, `<mission>-<aufgabe>-<teil>`, z. B. `m5-nachbau-like`. */
+export type DialId = string;
+
+/** Erlaubte Kennungen einer Aufgabe und wie viele davon zugleich markiert sein dürfen. */
+export interface MarkTaskDef {
+  items: readonly string[];
+  max: number;
+}
+
+/** Grenzen und Startwert eines Reglers (ganze Zahlen). */
+export interface DialDef {
+  min: number;
+  max: number;
+  start: number;
 }
 
 /**
@@ -302,7 +344,7 @@ export interface NetState {
 }
 
 /** Rechner, mit denen sich das Terminal verbinden kann. */
-export type HostId = 'ag-pc' | 'kiste-pc';
+export type HostId = 'ag-pc' | 'kiste-pc' | 'test-handy';
 
 /** Ein geteilter Zugang im Passwort-Manager: Kennung aus `content/de/zugaenge.ts` und ob die Freigabe noch gilt. */
 export interface AccessState {
@@ -529,6 +571,11 @@ export const LOGIN_EVENTS = {
   logout: (host: HostId) => `logout:${host}`,
 } as const;
 
+/** Heikle Mission begonnen („Spielen“ in der Vorwarnung). Steht nur im laufenden Stand des Tabs, nie im dauerhaften. */
+export const GATE_PLAY_EVENT = (id: MissionId) => `gate.play:${id}`;
+/** Mission ab Mission 5 abgeschlossen; einzige Quelle für die Auftragsmappe. */
+export const MISSION_CLOSED_EVENT = (id: MissionId) => `mission.closed:${id}`;
+
 /** Flag nach der ersten gelungenen Anmeldung: Nyx erklärt die Anmeldung danach nur noch in einem Satz. */
 export const LOGIN_LEARNED_FLAG = 'login.learned';
 
@@ -639,6 +686,22 @@ export const CRYPTO_FAIL_EVENTS: readonly string[] = [CRYPTO_EVENTS.decryptWrong
 export const isCryptoFailEvent = (event: string): boolean =>
   CRYPTO_FAIL_EVENTS.some((f) => (f.endsWith(':') ? event.startsWith(f) : event === f));
 
+/**
+ * Ereignisse aus dem Feed-Labor (Mission 5, D17). Fehlversuch: `signalWrong` und `kastenWrong` immer, `miss` und `open`
+ * nur bei jeder vierten Berechnung (Zähler in `dials`).
+ */
+export const FEED_EVENTS = {
+  signal: 'feed.signal',
+  signalWrong: 'feed.signal.wrong',
+  match: 'feed.match',
+  miss: 'feed.miss',
+  loop: 'feed.loop',
+  better: 'feed.better',
+  open: 'feed.open',
+  kasten: 'feed.kasten',
+  kastenWrong: 'feed.kasten.wrong',
+} as const;
+
 /** Neue Zeilenschlüssel des Terminals für Krypto-Befehle (Parameter: `logic/terminal.ts`, `LINE_PARAMS`). */
 export const CRYPTO_LINE_KEYS = [
   'crypto.usage',
@@ -697,7 +760,7 @@ export interface MailboxDef {
 }
 
 /** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
-export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3' | 'm4';
+export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7' | 'm8';
 
 /**
  * Festgelegter Startzustand einer direkt gewählten Mission (design.md D6). Enthält nur, was die Mission voraussetzt,
@@ -710,7 +773,7 @@ export interface StartProfile {
   commands: string[];
   handbook: string[];
   pages: PageId[];
-  /** Immer inklusive `start.direct` und `start.direct:<id>`. */
+  /** Immer inklusive `start.direct` und `start.direct:<id>`; heikle Missionen nur `start.direct` (sensitive-missions). */
   flags: string[];
 }
 
@@ -725,6 +788,40 @@ export interface MissionDef {
   start: StartProfile | null;
   /** Lösungsdaten dieser Mission; sie dürfen in Startzuständen späterer Missionen nicht vorkommen. */
   solutionMarkers: string[];
+  /** Nur heikle Missionen (Vorwarnung, eingefrorener Spielstand, Überspringen): siehe `logic/sensitive.ts`. */
+  sensitive?: SensitiveDef;
+}
+
+/**
+ * Was eine heikle Mission für den Schutzrahmen liefert (prepare-social-missionen, „Schnittstelle für heikle
+ * Missionen“). Ihr erster Beat heißt `<id>-tor` (`enter: []`, `until: ['gate.play:<id>']`), ihr letzter `<id>-ende`
+ * (nur `missionEnd`, `until: ['mission.closed:<id>']`).
+ */
+export interface SensitiveDef {
+  /** Thema für die Vorwarnung: „In diesem Auftrag geht es um …“. */
+  topic: TextKey;
+  /** Ein Zusatzsatz in der Vorwarnung. */
+  note?: TextKey;
+  /** „Nur das Wichtigste lesen“: eigener Text, höchstens 150 Wörter. */
+  essentials: TextKey;
+  /** Schutzkarte beim Überspringen, höchstens 60 Wörter. */
+  card: TextKey;
+  /** Ein allgemeiner Satz auf dem Mappenblatt. */
+  folder: TextKey;
+  /** Handbuch-Einträge, die nach jedem Weg freigeschaltet sind. */
+  handbook: string[];
+}
+
+/** Abschluss einer Mission ab Mission 5 (`content/de/missionEnds.ts`): ohne Rang, Belohnung, Zähler oder Vorschau. */
+export interface MissionEndDef {
+  title: TextKey;
+  /** Rückblick, ein Absatz je Schlüssel; mit `if` nur, wenn die Bedingung gilt (Folge einer Wahl). */
+  recap: readonly (TextKey | (Conditional & { text: TextKey }))[];
+  /** Etwas zum Mitnehmen, wahlweise mit eigener Überschrift. */
+  /** `collapsed`: freiwilliger Abschnitt, anfangs zugeklappt (braucht einen Titel). */
+  takeaway?: { title?: TextKey; texts: readonly TextKey[]; collapsed?: boolean };
+  /** Ein Satz auf dem Blatt in der Auftragsmappe. Heikle Missionen nehmen dafür `sensitive.folder`. */
+  folder?: TextKey;
 }
 
 /** Rangdaten aus einer Quelle für Aufstiegs-Anzeige und Rangübersicht (design.md D5). */

@@ -7,7 +7,7 @@ import { AGPC_PATHS, AGPC_PROCESSES } from './de/agpc';
 import { NOTE_SHIFT, GRUSS_SHIFT, BACKUP_KEY, SECRET_MASK, NOTE_CHECKSUM } from './de/uebergabe';
 import { resolveText } from '../logic/text';
 import { currentMission, currentTask, missionShort, storyFinished, taskText } from '../logic/orientation';
-import { playAll, beatOf } from '../test/story';
+import { atStoryEnd, playAll, beatOf } from '../test/story';
 import type { GameState, Style } from '../engine/types';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -29,7 +29,7 @@ describe('5.1 currentTask und currentMission', () => {
 
   it('Overlay-Beat → task.overlay, nach dem letzten Beat → task.end', () => {
     expect(currentTask(at('m7-hack'))).toEqual({ kind: 'ui', key: 'task.overlay' });
-    const last = ALL[ALL.length - 1];
+    const last = atStoryEnd(ALL[ALL.length - 1]);
     expect(storyFinished(last)).toBe(true);
     expect(currentTask(last)).toEqual({ kind: 'ui', key: 'task.end' });
     expect(storyFinished(at('m4-neon'))).toBe(false);
@@ -40,13 +40,13 @@ describe('5.1 currentTask und currentMission', () => {
     expect(missionShort(currentMission(at('m4-board')))).toBe('M1');
     expect(missionShort(currentMission(at('m2-grenze')))).toBe('M2');
     expect(currentMission(at('m3-dns')).id).toBe('m3');
-    expect(currentMission(ALL[ALL.length - 1]).id).toBe('m4');
+    expect(currentMission(at('m4-neon')).id).toBe('m4');
   });
 });
 
 describe('5.2 ein Aufgabentext je Beat und Stil', () => {
-  it('jeder Beat ohne eigenen Text besteht nur aus einem Overlay (Overlay oder Rang)', () => {
-    for (const b of BEATS.filter((x) => !x.task)) expect(enterTypes(b.id).some((t) => t === 'overlay' || t === 'rank'), b.id).toBe(true);
+  it('jeder Beat ohne eigenen Text besteht nur aus einem Overlay (Overlay, Rang oder Missionsende) oder ist ein Tor', () => {
+    for (const b of BEATS.filter((x) => !x.task)) expect(enterTypes(b.id).some((t) => t === 'overlay' || t === 'rank' || t === 'missionEnd') || MISSIONS.some((m) => m.sensitive && b.id === `${m.id}-tor`), b.id).toBe(true);
   });
 
   it('jeder Zwischenstand der Story liefert in jedem Stil einen nicht leeren Text', () => {

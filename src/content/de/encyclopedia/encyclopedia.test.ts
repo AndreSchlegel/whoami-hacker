@@ -34,7 +34,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4 und den zur Anmeldung', () => {
+  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung und je einen zu Mission 5 bis 8', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -52,6 +52,10 @@ describe('Lexikon: Typ und Liste', () => {
         'wlan-heimnetz',
         'hashes-pruefsummen',
         'passwort-manager-fernzugriff',
+        'feeds-empfehlungen',
+        'daten-werbung',
+        'cybermobbing',
+        'cybergrooming',
       ].sort(),
     );
   });
@@ -170,12 +174,15 @@ const ATTACK_EXCEPTIONS: Record<string, string> = {
 };
 
 /** Figuren und Missionsnamen des Spiels: Artikel bleiben spielunabhängig. */
-const FIGURES = ['Friedrich', 'Nyx', 'Ayla', 'Pixel', 'Kiwi', 'Raptor', 'Sonnberg'];
+const FIGURES = ['Friedrich', 'Nyx', 'Ayla', 'Pixel', 'Kiwi', 'Raptor', 'Sonnberg', 'Toni', 'Nowak'];
 const MISSION_NAMES = [/\bMission\b/, /\bProlog\b/, /Aufnahmetest/, /„Der Test“/, /Unter der Oberfläche/];
+
+/** Artikel im Block „Gesellschaft & Ethik“, in denen es nicht ums Eindringen in fremde Systeme geht. */
+const KEIN_HACKING = ['daten-werbung'];
 
 describe('Lexikon: Sicherheit und Sprache', () => {
   it('Hacking-Artikel nennen Erlaubnis und § 202a', () => {
-    const hacking = ENCYCLOPEDIA.filter((a) => a.block === 'gesellschaft' || a.keywords.some((k) => /^hacker/i.test(k)));
+    const hacking = ENCYCLOPEDIA.filter((a) => (a.block === 'gesellschaft' && !KEIN_HACKING.includes(a.id)) || a.keywords.some((k) => /^hacker/i.test(k)));
     expect(hacking.length).toBeGreaterThan(0);
     for (const a of hacking) {
       expect(prose(a), a.id).toContain('Erlaubnis');
@@ -253,11 +260,17 @@ const REQUIRED_TERMS = [
   'verschluesselung#haeufigkeitsanalyse',
   'verschluesselung#entschluesseln',
   'hashes-pruefsummen#pruefsumme-vergleichen',
+  // add-mission-5-endlosschleife
+  'feeds-empfehlungen#algorithmus',
+  'feeds-empfehlungen#empfehlung',
+  'feeds-empfehlungen#endloses-scrollen',
+  'feeds-empfehlungen#automatisches-abspielen',
+  'feeds-empfehlungen#serie',
 ];
 const allTerms = ENCYCLOPEDIA.flatMap((a) => (a.terms ?? []).map((t) => ({ a, t, key: `${a.id}#${t.id}` })));
 
 describe('Lexikon: Begriffe (add-lexikon-verweise, 4.1–4.4)', () => {
-  it('alle 16 Pflichtbegriffe sind vorhanden', () => {
+  it('alle 21 Pflichtbegriffe sind vorhanden', () => {
     expect(allTerms.map((x) => x.key).sort()).toEqual([...REQUIRED_TERMS].sort());
   });
 

@@ -39,7 +39,7 @@ Solange eine heikle Mission läuft, ist der dauerhafte Spielstand **eingefroren*
 interface SensitiveDef {
   topic: TextKey;      // Thema für die Vorwarnung, „In diesem Auftrag geht es um …“
   note?: TextKey;      // ein Zusatzsatz in der Vorwarnung, z. B. „Wenn du magst, spiel zusammen mit …“
-  essentials: TextKey; // „Nur das Wichtigste lesen“, eigener Text, höchstens 150 Wörter
+  essentials: TextKey; // „Nur das Wichtigste lesen“, eigener Text, höchstens 150 Wörter (Mission 8: 190)
   card: TextKey;       // Schutzkarte beim Überspringen, höchstens 60 Wörter
   folder: TextKey;     // ein allgemeiner Satz auf dem Mappenblatt, ohne Schutzkarte
   handbook: string[];  // Einträge, die nach jedem Weg freigeschaltet sind
@@ -100,8 +100,9 @@ R ist kein Parameter. Deshalb kann der Weg das Ergebnis nicht beeinflussen. Folg
 | **Tab geschlossen** | R ist weg. Beim nächsten Öffnen liegt der Auftrag wieder bereit, mit Vorwarnung |
 | **Tab wiederhergestellt** | Manche Browser stellen dabei auch den sessionStorage wieder her. Dann geht es weiter wie nach dem Neuladen. Die Texte versprechen deshalb nicht „unwiederbringlich gelöscht“ |
 | **Zweiter Tab** | Er liest T und zeigt den bereitliegenden Auftrag. Von der laufenden Mission im ersten Tab weiß er nichts |
-| **Beide Tabs spielen** | Vor dem Fortsetzen aus dem sessionStorage und vor dem Speichern von E oder geänderten Einstellungen vergleicht das Spiel den localStorage mit `gate`, ohne Einstellungen. Weicht er ab, gilt der localStorage. Die Sitzung wird verworfen, nichts wird überschrieben |
-| **Stand in einem anderen Tab gelöscht** | wie eine Abweichung: Sitzung verwerfen, Startbildschirm |
+| **Beide Tabs spielen** | Vor dem Fortsetzen und vor dem Speichern von E oder geänderten Einstellungen liest das Spiel den localStorage. Steht dieser Stand noch am selben Tor, gilt er als aktuelles T: Die Mission läuft weiter, und E entsteht aus ihm. Steht er woanders, gilt der localStorage. Die Sitzung wird verworfen, nichts wird überschrieben, und ein neutraler Hinweis sagt: „In einem anderen Tab wurde weitergespielt. Hier gilt jetzt dieser Stand.“ |
+| **Dieser Tab wartet noch am Tor, der andere hat die Mission abgeschlossen** | Vor jedem Speichern am Tor einer heiklen Mission prüft das Spiel, ob der gespeicherte Stand schon `mission.closed:<id>` enthält. Dann gilt der gespeicherte, mit demselben Hinweis. Nur eine geänderte Einstellung kommt dazu |
+| **Stand in einem anderen Tab gelöscht** | Sitzung verwerfen, Startbildschirm mit dem Hinweis „Hier ist kein Spielstand mehr gespeichert.“ |
 | **sessionStorage gesperrt oder voll** | R bleibt im Arbeitsspeicher, die Mission ist normal spielbar. Nach dem Neuladen beginnt sie am Tor. Der Pausentext sagt das (Variante unten) |
 | **localStorage gesperrt** | wie bisher: Spielen geht, Speichern nicht. Auch eine Sitzung wird dann nicht fortgesetzt |
 | **sessionStorage beschädigt oder aus alter Fassung** | Sitzung ohne Meldung verwerfen, es gilt T |
@@ -129,7 +130,7 @@ Beim Direkteinstieg mit vorhandenem Stand ändert Lesen oder Überspringen nicht
 
 Der Knopf „Pause / Raus hier“ steht während der Sitzung in der System-Zone. Alt+Q tut dasselbe.
 
-- Der Tastendruck wird am Fenster in der Capture-Phase geprüft: `event.altKey && event.code === 'KeyQ'`, nicht `event.key`. Auf dem Mac erzeugt die Kombination sonst „œ“. `preventDefault` verhindert das Zeichen im Eingabefeld. `code` meint die Tastenposition, auf einer französischen Tastatur liegt dort „A“. Der Knopf bleibt deshalb immer sichtbar.
+- Der Tastendruck wird am Fenster in der Capture-Phase geprüft: `event.altKey && event.code === 'KeyQ'`, nicht `event.key`. Mit `ctrlKey`, `metaKey` oder `getModifierState('AltGraph')` zählt er nicht: AltGr+Q ist auf deutschen Windows-Tastaturen das „@“. Auf dem Mac bleibt `AltGraph` außer Acht, weil Firefox dort auch die Wahltaste so meldet. Auf dem Mac erzeugt die Kombination sonst „œ“. `preventDefault` verhindert das Zeichen im Eingabefeld. `code` meint die Tastenposition, auf einer französischen Tastatur liegt dort „A“. Der Knopf bleibt deshalb immer sichtbar.
 - Er wirkt auch in Eingabefeldern, im Terminal, bei offenem Overlay, in der Vorwarnung und bei offenem Hilfe-Panel.
 - Danach ist sofort der **normale Startbildschirm** zu sehen, mit denselben Knöpfen wie immer. Er nennt weder Mission noch Thema und bietet kein Überspringen an, damit einer mitlesenden Person nichts auffällt. Offene Fenster und Dialoge sind aus dem DOM entfernt, der Seitentitel ist der übliche.
 - Darunter steht klein der Pausentext:
@@ -189,7 +190,7 @@ Beat `m4-neon` und Overlay `mission-4-end` bleiben unverändert, deshalb braucht
 
 | Lage | Text |
 |---|---|
-| Mission 5 ist im Spiel | „Neon ist der letzte Rang. Es gibt weitere Aufträge, ganz ohne Eile. Über „Mission wählen“ spielst du jede Mission noch einmal, auch in einem anderen Stil.“ |
+| Mission 5 ist im Spiel | „Neon ist der letzte Rang. Weitere Aufträge haben keine Eile.“ (gekürzt, sonst überschreitet Mission 4 das Lesebudget) |
 | Mission 4 ist die letzte | Text wie bisher |
 
 Der Abschlusstext der Taskleiste („Geschichte bis hierhin geschafft …“) wandert durch `storyFinished` ans jeweils letzte Ende.
@@ -236,13 +237,17 @@ Ein Knopf mit Herz-Symbol und Text in der System-Zone der Taskleiste, ab dem ers
 - Bei Platzmangel bleibt der Knopf als Symbol mit zugänglichem Namen stehen und wandert nie in „+N“.
 - Die Einträge liegen in `content/de/help.ts` mit `id`, `name`, `contact`, `hours`, `note`, dazu ein gemeinsames `checkedOn`.
 
-**Text, in allen drei Stilen gleich (178 Wörter, Grenze 190):**
+**Text, in allen drei Stilen gleich (247 Wörter, Grenze 250, nach dem Schutz-Review zu Mission 7 und 8 von 190 angehoben):**
 
 > **Hilfe für dich**
 >
 > **Bist du in Gefahr oder geht es dir sehr schlecht?** Hol sofort jemanden dazu oder ruf an: 110 (Polizei) oder 112 (Rettung).
 >
-> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Du bist nicht schuld.
+> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Macht dir genau so eine Person Angst oder will sie, dass du schweigst? Dann sag es jemand anderem, zum Beispiel in der Schule oder unten am Telefon. Du bist nicht schuld.
+>
+> **Droht dir jemand mit Bildern?** Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.
+>
+> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
 >
 > **Kostenlos mit jemandem reden oder schreiben, auch ohne deine Eltern:**
 >
@@ -251,7 +256,7 @@ Ein Knopf mit Herz-Symbol und Text in der System-Zone der Taskleiste, ab dem ers
 > - juuuport.de/beratung: Antwort innerhalb von zwei Tagen
 > - Hilfe-Telefon Sexueller Missbrauch: 0800 22 55 530, Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr. Nicht an Feiertagen, am 24. und 31. Dezember
 >
-> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
+> Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.
 >
 > Geprüft am 22.12.2026. Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.
 
@@ -354,3 +359,17 @@ Zurück geht es nur vor der Veröffentlichung, danach gibt es Stände der Versio
 ## Open Questions
 
 Keine, die den Beginn blockieren. Die Fachstelle prüft vor Mission 7 auch die Texte in D5, D6 und zum Notausstieg.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **`durable` liefert nie `null`.** Beim Direkteinstieg liegt T vor „Spielen“ nur im Anzeigezustand von `App.tsx` und erreicht `GameContext` gar nicht. Es gibt deshalb nichts, was geschrieben werden könnte.
+- **Reihenfolge im Hilfe-Panel:** Der Satz „Ein Anfang kann sein“ steht vor den Angeboten, wie es die Spec `personal-help` verlangt. D5 hatte ihn danach.
+- **Migration und Missionsende** (3.1 bis 3.3) kamen schon mit den Verträgen, weil Typen und Version sonst nicht grün waren. Der Schnappschuss aus 1.1 ist nach dem Aufteilen wieder entfernt: Er hätte jede neue Mission als Fehler gemeldet.
+- **Vergleich zweier Tabs:** Es zählt nur, ob der gespeicherte Stand noch am selben Tor steht, nicht ob er gleich ist. So verwirft eine Kleinigkeit im zweiten Tab keine laufende Mission. Der Vergleich gilt auch, wenn in der Sitzung ein Speichern gescheitert ist.
+- **Aufgabe am Tor** ergibt sich automatisch (`task.tor`). `<id>-tor` braucht keinen eigenen Aufgabentext. Das Aufgabenfeld bekam den Knopf „Auftragsmappe öffnen“, weil die Mappe hinter der Rang-Anzeige sonst schwer zu finden ist.
+- **Schutzknöpfe in jedem Fenster:** Ein offenes Fenster macht den Hintergrund samt Taskleiste unbedienbar. `Modal` zeigt „Pause / Raus hier“ und „Hilfe für dich“ deshalb zusätzlich am eigenen Ende.
+- **Alt+Q** wirkt auch im Abschlussfenster und bei „Noch einmal lesen“, denn auch dort steht Text der Mission.
+- **Lesebudget Mission 4:** Der Ausblick steht nur noch in der kurzen Fassung mit zehn Wörtern im Spiel. Der Pflichtweg von Mission 4 bleibt damit auch mit Mission 5 innerhalb der Grenze von 900 Wörtern.
+- **Manipulierte Stände:** `restoreState` prüft jeden dauerhaften Stand und jeden Code. `gate.play:<id>` am oder vor dem Tor wird entfernt, dann wartet dort die Vorwarnung. Steht ein Stand zwischen Tor und Abschluss oder trägt er das Flag dahinter, wird er abgelehnt: Was aus der Mission stammt, lässt sich nicht mehr sauber trennen. Nur `loadTab` liest den laufenden Stand mit `restoreRun` ohne diese Prüfung.
+- **E lässt sich nicht speichern:** Die Sitzung im sessionStorage bleibt liegen, bis ein späteres Speichern gelingt. Das Abschlussfenster sagt, dass der Browser nicht speichern konnte, und bietet den Code an.
+- **Suchwörter im Terminal** verschwinden beim Speichern auch bei `help <unbekanntes Wort>`, `help lexikon <wort>`, `"lexikon" <wort>` und `man; lexikon <wort>`, samt der Meldung darunter.

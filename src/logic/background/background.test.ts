@@ -106,16 +106,16 @@ describe('netz: Partikel-Netz', () => {
 
   it('hält Höchstgeschwindigkeit und Fläche ein und prallt am Rand ab', () => {
     let s = netz.init(W, H, 5, 60);
+    const bad: object[] = [];
     for (let i = 0; i < 2_000; i++) {
       s = netz.step(s, i % 50 === 0 ? 5_000 : FPS30, null); // auch lange Pausen springen nicht
+      // Nur Verstöße sammeln: `expect` je Punkt (600 000 Aufrufe) lief unter Last ins Zeitlimit.
       for (const p of s.points) {
-        expect(Math.hypot(p.vx, p.vy)).toBeLessThanOrEqual(netz.NETZ.maxSpeed + 1e-9);
-        expect(p.x).toBeGreaterThanOrEqual(0);
-        expect(p.x).toBeLessThanOrEqual(W);
-        expect(p.y).toBeGreaterThanOrEqual(0);
-        expect(p.y).toBeLessThanOrEqual(H);
+        const ok = Math.hypot(p.vx, p.vy) <= netz.NETZ.maxSpeed + 1e-9 && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H;
+        if (!ok) bad.push({ i, ...p });
       }
     }
+    expect(bad).toEqual([]);
   });
 
   it('kein Alpha über dem Grenzwert, Linien nur zwischen nahen Punkten', () => {

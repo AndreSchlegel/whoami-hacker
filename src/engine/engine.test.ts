@@ -3,6 +3,7 @@ import { loginWith } from '../test/login';
 import { unreadConvs, unreadCount } from './selectors';
 import { createReducer, initialState, DEFAULT_SETTINGS, type Action } from './reducer';
 import type { Beat, ChoiceId, GameState, MissionDef, MissionId } from './types';
+import { beatsOf } from '../test/story';
 import { BEATS } from '../content/de/story';
 
 const T = 1_000;
@@ -227,7 +228,7 @@ describe('Echte Story', () => {
     // Ein einziges Abschluss-Overlay: danach nichts mehr zum Weiterklicken, nur eine ungelesene Mail (Mission 2).
     expect(s.overlay).toBeNull();
     expect(BEATS[s.beat].id).toBe('m2-post');
-    expect(BEATS.at(-1)!.id).toBe('m4-neon');
+    expect(beatsOf('m4').at(-1)!.id).toBe('m4-neon');
   });
 
   it('verwendet nur Texte und Hinweise, die es gibt', async () => {

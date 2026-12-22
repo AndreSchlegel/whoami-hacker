@@ -13,7 +13,7 @@ import { taskText } from '../logic/orientation';
 
 /** Hilfe-Knopf und gestaffelte Hinweise; Nyx bietet je nach Spielstil von sich aus Hilfe an. */
 export function HintPanel() {
-  const { state, act } = useGame();
+  const { state, act, session } = useGame();
   const t = useT();
   const [open, setOpen] = useState(false);
   const helpBtn = useRef<HTMLButtonElement>(null);
@@ -35,7 +35,8 @@ export function HintPanel() {
   // Proaktive Angebote prüfen (jede Sekunde, solange ein Rätsel aktiv ist).
   useEffect(() => {
     // Rätsel ohne Hinweisstufen (Ethik-Wahl): keine Angebote, keine Stilwechsel.
-    if (!puzzle || state.overlay || NO_HINT_PUZZLES[puzzle.id]) return;
+    // Heikle Mission: Nichts wird gemessen, Tipps gibt es nur auf Nachfrage.
+    if (!puzzle || state.overlay || session || NO_HINT_PUZZLES[puzzle.id]) return;
     const check = () => {
       // Das Stilwechsel-Angebot gilt erst als gemacht, wenn es beantwortet wurde (siehe `answerStyle`).
       if (shouldSuggestStyle(style, puzzle, state.flags)) {
@@ -49,7 +50,7 @@ export function HintPanel() {
     check();
     const id = setInterval(check, 1000);
     return () => clearInterval(id);
-  }, [puzzle, style, act, state.overlay, state.flags]);
+  }, [puzzle, style, act, session, state.overlay, state.flags]);
 
   // Verschwindet der „Nächster Tipp“-Knopf, bleibt der Fokus im Panel.
   const level = puzzle?.level;
@@ -153,9 +154,11 @@ export function HintPanel() {
             // Grenze: nichts zu erraten; sagt, wo die Frage wartet, und verweist auf den Auftrag (hint-system, design.md D8).
             <>
               <p>{t(noHint)}</p>
-              <button className="btn small" onClick={() => requestOpenApp('chat')}>
-                {ui('hint.openChat')}
-              </button>{' '}
+              {state.apps.includes('chat') && (
+                <button className="btn small" onClick={() => requestOpenApp('chat')}>
+                  {ui('hint.openChat')}
+                </button>
+              )}{' '}
               <button className="btn small" onClick={() => requestOpenApp('mail')}>
                 {ui('hint.openMission')}
               </button>

@@ -192,7 +192,7 @@ Pausenpunkte liegen nach `m5-schleife` und `m5-umbau`. Dort endet ein Schritt si
 
 - H1: „Nimm dir einen Wunsch nach dem anderen vor. Welcher Regler gehört dazu?“
 - H2: „Folgen hoch, Hinschauen runter. Aufreger braucht Mo nicht.“
-- H3: „Folgen auf stark, Hinschauen auf wenig, Aufreger auf zählt nicht. Ende an, Autoplay aus.“
+- H3: „Folgen auf stark, Hinschauen auf wenig, Aufreger auf zählt nicht. Häkchen an bei „Ende nach zehn Karten“, Häkchen weg bei „Nächstes Video startet von selbst“.“
 
 **R4 Erklärkasten.** Fünf Plätze, sechs Karten, eine passt nicht.
 
@@ -285,7 +285,7 @@ Verbindliche Vorlage für `texts.ts`, `ui.ts` und `mails.ts`. „wie admin“ he
 
 | Schlüssel | user | admin | root |
 |---|---|---|---|
-| `nyx.m5.log` | – | – | Freiwillig, falls du magst: Mos Freitag liegt als mo-freitag.log auf deinem Laptop. Wann hat Mo zum letzten Mal selbst etwas angetippt? Mit cat siehst du nicht alles, grep hilft. |
+| `nyx.m5.log` | – | – | Freiwillig, offen bis zur dritten Runde: Mos Freitag liegt als mo-freitag.log auf deinem Laptop. Wann hat Mo zum letzten Mal selbst etwas angetippt? Mit cat siehst du nicht alles, grep hilft. |
 | `choice.m5-log-1703` | – | – | 17:03 Uhr |
 | `choice.m5-log-1720` | – | – | 17:20 Uhr |
 | `choice.m5-log-1745` | – | – | 17:45 Uhr |
@@ -319,6 +319,7 @@ Verbindliche Vorlage für `texts.ts`, `ui.ts` und `mails.ts`. „wie admin“ he
 | `lab.rechnen` | Neu berechnen | wie user | wie user |
 | `lab.tipp.ergebnis` | Dein Tipp: {tipp}. Jetzt oben: {oben}. | wie user | wie user |
 | `lab.plaetze` | Platz 1 und 2 stimmen, 3 und 4 noch nicht. | wie user | wie user |
+| `lab.passt` (nur nach einem Stilwechsel) | Alles passt. Berechne noch einmal. (Umbau: Alles passt. Prüf noch einmal.) | wie user | wie user |
 | `lab.alle` | Alle vier Plätze stimmen. So sortiert Swyp für Mo. | wie user | wie user |
 | `lab.warum` | Warum hier? | wie user | wie user |
 | `lab.marke` | folgt Mo · etwas reißerisch · sehr reißerisch | wie user | wie user |
@@ -358,6 +359,7 @@ Im Stil root heißt der Erfolgstext „Alle fünf Plätze stimmen. So sortiert S
 | `lab.kasten.pruefen` | Kasten prüfen | wie user | wie user |
 | `lab.kasten.ok` | Stimmt. Mo ist nicht zu schwach. Profis bauen Feeds so, dass man bleibt. | Stimmt. „Zu schwach“ gehört nicht hinein: An Feeds arbeiten Profis. Dass sie wirken, liegt nicht an Mo. | Stimmt. Mit Willenskraft hat das wenig zu tun: Ganze Teams testen, was Leute länger hält. Dass es wirkt, liegt nicht an Mo. |
 | `lab.kasten.falsch` | Platz {n} passt noch nicht. Was muss vorher passiert sein? | wie user | wie user |
+| `lab.kasten.falsch` (Platz 1) | Platz 1 passt noch nicht. Womit fängt alles an? | wie user | wie user |
 | `lab.kasten.schuld` | Diese Karte gibt Mo die Schuld. Passt sie in eine Erklärung, wie der Feed funktioniert? | wie user | wie user |
 | `lab.kasten.knoepfe` | in die Kette · nach oben · nach unten · zurück auf den Stapel | wie user | wie user |
 
@@ -509,6 +511,21 @@ Während der Runden schreibt Nyx im Stil root eine Zusatzaufgabe. Sie ist nie n�
 - Frage im Chat: 17:03, 17:20 oder 17:45. Falsch ist kein Fehlversuch.
 - Erkenntnis: Nach vier Minuten hat Mo nichts mehr ausgesucht, 20 Videos starteten von selbst. Das bereitet die Bremse „Autoplay“ im Umbau vor.
 - Die Datei liegt auf dem eigenen Laptop. Bisher lesen `cat` und `grep` nur auf fremden Geräten. Neu ist ein kleines Register `OWN_FILES` mit Datei und Flag. Ohne Anmeldung lesen `cat` und `grep` genau diese Dateien. `ls` zeigt sie, solange eine freigegeben ist. Alles andere antwortet wie bisher mit dem Hinweis zur Anmeldung. Auf einem fremden Gerät ist die Datei nicht sichtbar.
+
+### D19 Abweichungen bei der Umsetzung
+
+- Die Teamseite wird mit dem Annehmen frei (`m5-protokoll`), nicht schon in `m5-post`. So verlangt es der Test gegen Lösungsdaten beim Direkteinstieg, und Mission 2 macht es ebenso.
+- Effekte kennen die Bedingung `style`. Nur so erscheint die Zusatzaufgabe (D18) allein im Stil root.
+- Der Rückblick in `MISSION_ENDS` erlaubt Einträge mit `if`. Damit steht Lenas Satz passend zur Wahl im Abschluss.
+- Bleibt die Zusatzaufgabe offen, verschwinden ihre Antwortknöpfe mit dem Beat (`choiceOpen`). Sonst ginge eine späte Antwort ins Leere.
+- Ist ein Rätsel gelöst, speichert der Spielstand alle vier Gewichte. So bleibt der gelöste Schritt nach einem Stilwechsel stehen.
+- Was vom Stil abhängt, heißt `lab.*` und steht in `texts/m5.ts`. Die übrigen Beschriftungen heißen `feed.*` und stehen in `ui/m5.ts`.
+- Nach einem Stilwechsel können die zuletzt berechneten Werte schon passen, ohne dass das Rätsel gelöst ist. Dann steht ein eigener Satz da („Alles passt. Berechne noch einmal.“). Der Wechsel allein löst nichts.
+- Ein Stand mit drei Runden ohne `feed.loop` wird beim Laden auf Runde 2 gesetzt. Sonst fehlt der Knopf für die nächste Runde.
+- Gelegte Karten im Erklärkasten überstehen einen Reiterwechsel, solange das Fenster offen ist. Gespeichert werden sie erst mit „Kasten prüfen“.
+- `cat` und `grep` zeigen ihre Benutzungshilfe auch ohne Anmeldung, solange eine Labor-Datei frei ist.
+- Ordnen mit der Maus durch Ziehen gibt es nicht, es war nur eine Zugabe (D16).
+- `installM99` nimmt Missionen nach Mission 4 während der Tests heraus. Die Tests des Schutzrahmens hängen so nicht von ihnen ab.
 
 ## Risks / Trade-offs
 

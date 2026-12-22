@@ -49,5 +49,7 @@ export function initialState(settings: Settings = DEFAULT_SETTINGS): GameState {
     login: null,
     net: null,
     crypto: null,
+    marks: {},
+    dials: {},
   };
 }

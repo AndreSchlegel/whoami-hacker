@@ -18,7 +18,7 @@ Am Text geprüft: Der Prolog erklärt nach dem Fake-Konto „Echte Freund:innen 
 
 ### D1 Eine Karte statt einer Ermittlung
 
-NEON ermittelt nicht. Herr Okafor möchte eine Hilfekarte, eine Beratungsstelle hat Levins Geschichte dafür erfunden. So hat das Kind eine freundliche Aufgabe, und das Ergebnis hilft anderen. Eine Ermittlung würde Kinder ermuntern, selbst Täter:innen zu suchen.
+NEON ermittelt nicht. Herr Okafor möchte eine Hilfekarte, Levins Geschichte ist dafür ausgedacht. Das Spiel behauptet nirgends, eine Beratungsstelle habe mitgewirkt. So hat das Kind eine freundliche Aufgabe, und das Ergebnis hilft anderen. Eine Ermittlung würde Kinder ermuntern, selbst Täter:innen zu suchen.
 
 Nyx schreibt nur die Mail und sagt: „Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.“ Danach schweigt der Chat. Auch Herr Okafor schreibt nie allein mit dem Kind. „Das ist kein Geheimnis, zeig es gern herum“ setzt den Gegensatz zum Titel gleich am Anfang.
 
@@ -29,7 +29,7 @@ Nyx schreibt nur die Mail und sagt: „Ich bin nur eine Spielfigur. Hol dir eine
 | 0 | `m8-tor` | – | Auftrag liegt in der Mappe, Vorwarnung | `gate.play:m8` |
 | 1 | `m8-anfang` | 2 | Mail lesen, mithelfen, Übungsraum öffnen | `m8.raum.offen` |
 | 2 | `m8-langsam` | 3 | zwei Zettel vergleichen, Begriff lesen | `m8.langsam.done` |
-| 3 | `m8-zeichen` | 5 | sechs Zetteln einen Namen geben | `m8.zeichen.done` |
+| 3 | `m8-zeichen` | 5 | in sechs Zetteln das Zeichen finden | `m8.zeichen.done` |
 | 4 | `m8-geheimnis` | 2 | drei Karten umdrehen | `m8.geheimnis.done` |
 | 5 | `m8-hilfe` | 4 | Levins drei Schritte mitgehen | `m8.hilfe.done` |
 | 6 | `m8-karte` | 2 | drei Sätze wählen, Ende lesen | `m8.karte.done` |
@@ -43,7 +43,7 @@ Für die Schnittstelle der Vorarbeit liefert Mission 8:
 |---|---|
 | `topic` | „Menschen, die im Netz das Vertrauen von Kindern ausnutzen, auch sexuell“ |
 | `note` | „Sexuelles wird nicht gezeigt oder genau beschrieben. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust.“ |
-| `essentials` | `essentials.m8`, 133 Wörter, eigener Text mit Warnzeichen, Schritten und Bilderregel |
+| `essentials` | `essentials.m8`, 187 Wörter, eigener Text mit Warnzeichen, Schritten, Bilderregel und Rat bei Drohungen |
 | `card` | `schutzkarte.m8`, 57 Wörter |
 | `folder` | ein allgemeiner Satz zu Geheimnissen, ohne Bilder zu erwähnen |
 | `handbook` | `vertrauen` |
@@ -65,9 +65,9 @@ Für die Schnittstelle der Vorarbeit liefert Mission 8:
 
 ### D5 Hilfe, die auch beim zweiten Mal klappt
 
-Reihenfolge: nicht mehr antworten, zeigen, zusammen sichern, melden, blockieren. „Blockieren ist nie falsch, wenn du es sofort brauchst“ nimmt den Druck, erst Beweise sammeln zu müssen.
+Reihenfolge nach polizei-beratung.de: nicht mehr antworten, zeigen, zusammen sichern und Hilfe holen (Beratung, Polizei), erst danach das Konto melden und blockieren. Der Chat wird nicht gelöscht, denn eine Meldung oder ein gelöschter Chat kann Beweise verschwinden lassen. „Blockieren ist nie falsch, wenn du es sofort brauchst“ nimmt den Druck, erst Beweise sammeln zu müssen, und wer schon blockiert oder gelöscht hat, liest, dass das nicht schlimm ist.
 
-Der Trainer winkt ab. Das passiert Kindern wirklich, und wer es nicht kennt, gibt danach auf. Drei nächste Wege helfen alle: Oma, Schulsozialarbeit oder ein Beratungsangebot. Die 116 111 steht mit ihren Zeiten da und krisenchat daneben, weil sie nachts und sonntags nicht besetzt ist. Weil eine anonyme Beratung nicht beim Sichern helfen kann, geht Levin danach mit seiner Tante weiter. Levin entscheidet mit, wie es weitergeht. „Zu Hause“ ist nie der einzige Weg. Im Handbuch steht, was geht, wenn es dort nicht sicher ist.
+Der Trainer winkt ab. Das passiert Kindern wirklich, und wer es nicht kennt, gibt danach auf. Drei nächste Wege helfen alle: Oma, Schulsozialarbeit oder ein Beratungsangebot. Die 116 111 steht mit ihren Zeiten da und krisenchat daneben, weil sie nachts und sonntags nicht besetzt ist. Weil eine anonyme Beratung nicht beim Sichern helfen kann, geht Levin danach mit seiner Tante weiter. Levin sagt, was ihm wichtig ist. „Zu Hause“ ist nie der einzige Weg. Ist eine Vertrauensperson selbst das Problem, sagt die Geheimnis-Regel: Das gilt auch, wenn du die Person magst oder sie zur Familie gehört. Im Handbuch steht, was geht, wenn es dort nicht sicher ist.
 
 Die Schuldfrage beantwortet das Spiel ohne Bedingung. Sie schließt Antworten, Geschenke, ein Treffen und ein eigenes Bild ein. Verboten sind Formulierungen wie „hättest du“, „leichtsinnig“, „selbst schuld“ und „warum hast du nicht“.
 
@@ -91,7 +91,7 @@ Das ist hier besonders wichtig. Auf einem geteilten Gerät könnte jemand mitles
 
 ### D9 Umfang und Stile
 
-Pflichttext im Stil admin: **748 Wörter** (user 743, root 748), dazu 64 nur nach Klick und 252 für Vorwarnung, Schutzkarte und Lesetext. Testgrenze: 750. Mehr als die anfangs angepeilten 600 sind es wegen der Schutztexte: Allein die Ausnahme für intime Bilder braucht rund 100 Wörter. Bei gut 100 gelesenen Wörtern je Minute bleiben die 15 bis 20 Minuten realistisch, gemessen wird das in der Abnahme.
+Pflichttext im Stil admin: **846 Wörter** (user 841, root 846), dazu 67 nur nach Klick und 311 für Vorwarnung, Schutzkarte und Lesetext. Testgrenze: 850, nach dem Schutz-Review von 750 angehoben. Der Lesetext darf 190 statt 150 Wörter haben, weil Drohungen mit Bildern und die Reihenfolge der Schritte dazugekommen sind. Mehr als die anfangs angepeilten 600 sind es wegen der Schutztexte: Allein die Ausnahme für intime Bilder braucht rund 100 Wörter. Bei gut 100 gelesenen Wörtern je Minute bleiben die 15 bis 20 Minuten realistisch, gemessen wird das in der Abnahme.
 
 Kurzfassungen im Handbuch haben höchstens 5 Sätze, Aufgaben höchstens 50 Zeichen, weil sie in allen Stilen gleich sind.
 
@@ -116,8 +116,23 @@ Die Mission erscheint nach dem internen Code-, Didaktik- und Schutz-Review, nach
 
 ## Migration Plan
 
-Keine Migration und keine neue Version. Reihenfolge: Prolog-Korrektur, dann Fachstelle, dann Umsetzung und Freigabe von Mission 8.
+Keine Migration und keine neue Version. Reihenfolge: Prolog-Korrektur, Umsetzung, internes Review, Veröffentlichung. Die Fachstelle prüft im Anschluss (B8).
 
 ## Open Questions
 
 Keine, die die Umsetzung aufhalten. Wahl der Fachstelle und Umfang der Prüfung entscheidet die projektverantwortliche Person.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **`m8-frei`:** Die Beats tragen doch ein `puzzle`, aber ohne Tipps, Stufen und Angebote. Nur dadurch erscheint der Knopf „Hilfe“ mit dem festen Satz `hint.m8.frei`.
+- **Handbuch „vertrauen“ ohne Vertiefung:** `fachstelle.md` enthält keine. Das Handbuch blendet den Abschnitt dann aus.
+- **Lexikon-Links:** `www.polizeifuerdich.de` ist nicht aufgenommen. Die Seite rät bei Annäherungsversuchen zu Screenshots. Ob das zu unserer Bilderregel passt, müsste erst ein Review des neuen Hosts klären. Verlinkt sind Internet-ABC und klicksafe.
+- **Levins Weg:** Gezeigte Schritte bleiben stehen, damit die Ausnahme für Bilder bis zum „Weiter“ sichtbar ist.
+- **Eigene Beschriftungen:** Überschriften der Schritte, „Zettel 1“ bis „Zettel 6“, „Nächster Zettel“, „Nächster Schritt“ und der Zähler der gewählten Sätze stehen nicht in `fachstelle.md`. Sie zählen nicht im Lesebudget.
+
+## Nach den Reviews (2026-12-22)
+
+- **Fertige Karte:** Nach der Wahl zeigt der Übungsraum die Karte mit den drei Sätzen und fest den Hilfsangeboten. Sie entsteht aus den Marken des Tabs. Gespeichert oder exportiert wird sie nicht.
+- **„Zeichen“ statt „Name“:** Aufgabe, Beschriftung und Text fragen nach dem Zeichen im Zettel. Jede Wahl bleibt erlaubt, danach heißt es „Auf der Karte heißt es …“.
+- **Kodex-Punkt 5** wird zitiert, statt nur die Nummer zu nennen.
+- **Aufgabe im Raum:** Unter jeder Überschrift steht die Aufgabe des Beats, nach „Mithelfen“ heißt sie „Öffne den Übungsraum.“

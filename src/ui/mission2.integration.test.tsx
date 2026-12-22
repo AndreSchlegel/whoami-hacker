@@ -6,10 +6,10 @@ import { exportCode, importCode, restoreState, serialize } from '../engine/persi
 import { decodeCode } from '../logic/saveCodec';
 import { visibleProcesses } from '../logic/processes';
 import { AGPC_PROCESSES, AGPC_ROOT } from '../content/de/agpc';
-import { BEATS } from '../content/de/story';
 import type { GameState, Style } from '../engine/types';
 import { SAVE_V6, SAVE_V6_GROUP } from '../engine/fixtures/saveV6';
 import { M2_STEPS, beatId, m2Reducer, term } from '../test/m2';
+import { endOf } from '../test/story';
 import { Desktop } from './Desktop';
 
 const NOW = 1_000;
@@ -52,8 +52,7 @@ describe('6.1 Durchspiel Mission 2 je Stil ab dem v6-Stand vom Ende von Mission 
     expect(s.rank).toBe(2);
     expect(s.overlay).toBe('mission-2-end');
     expect(beatId(s)).toBe('m2-glow');
-    // Danach folgen Mission 3 und 4 (Ende `m4-neon`); Mission 2 endet auf `m2-glow`.
-    expect(BEATS.at(-1)!.id).toBe('m4-neon');
+    expect(endOf('m2')).toBe('m2-glow');
     // Nach dem Laden bleibt der Prozess gestoppt (save-system).
     // Nach dem Abmelden liegt der Stand des ag-pc im Gerätestand (remote-login).
     const again = restoreState(serialize(s), NOW);

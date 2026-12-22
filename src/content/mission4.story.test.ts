@@ -1,13 +1,13 @@
 import { reportFormActive } from '../logic/report';
 import { describe, expect, it } from 'vitest';
-import { BEATS } from './de/story';
 import { restoreState } from '../engine/persistence';
 import { SAVE_V8_AUSHANG, SAVE_V8_MELDEN, SAVE_V8_SCAN } from '../engine/fixtures/saveV8';
 import { BACKUP_KEY, NOTE_CHECKSUM } from './de/uebergabe';
 import type { GameState } from '../engine/types';
+import { afterEnd, beatsOf } from '../test/story';
 import { beat4, choose4, directM4, emit4, fails4, M4_INPUT, M4_STEPS, m4Reducer, mark4, playM4, term4, type Grenze4 } from '../test/m4';
 
-const M4 = BEATS.slice(BEATS.findIndex((b) => b.id === 'm4-post'));
+const M4 = beatsOf('m4');
 const isOverlayBeat = (id: string | undefined) => !!M4.find((b) => b.id === id)?.enter.some((e) => e.type === 'overlay' || e.type === 'rank');
 const texts = (s: GameState) => s.messages.map((m) => m.textId);
 const fromV8 = (raw: unknown) => m4Reducer(restoreState(raw, 1_000), { type: 'closeOverlay', now: 1_000 });
@@ -210,10 +210,10 @@ describe('Grenze, Schlüssel und Challenge', () => {
     expect(NOTE_CHECKSUM).toMatch(/-/);
   });
 
-  it('nach dem Overlay bleibt m4-neon, kein weiterer Beat', () => {
+  it('nach dem Overlay geht es in den nächsten Beat; ohne weitere Mission bleibt m4-neon', () => {
     const end = M4_STEPS.close(playM4(directM4()).at(-1)!);
-    expect(beat4(end)).toBe('m4-neon');
+    expect(beat4(end)).toBe(afterEnd('m4'));
     expect(end.overlay).toBeNull();
-    expect(M4.at(-1)!.id).toBe(BEATS.at(-1)!.id);
+    expect(M4.at(-1)!.id).toBe('m4-neon');
   });
 });

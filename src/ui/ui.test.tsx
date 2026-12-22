@@ -1,3 +1,4 @@
+import { HANDBOOK } from '../content/de/handbook';
 import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -5,6 +6,7 @@ import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
 import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
+import { MISSIONS } from '../content/de/missions';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
 import { HintPanel } from './HintPanel';
@@ -58,6 +60,8 @@ describe('Startbildschirm', () => {
   it('zeigt die Seite für Erwachsene', async () => {
     const { user } = setup(<App />);
     await user.click(screen.getByRole('button', { name: 'Für Erwachsene' }));
+    // Beginnt oben: Startfokus auf der Überschrift, nicht auf dem ersten Link weit unten.
+    expect(within(screen.getByRole('dialog')).getAllByRole('heading')[0]).toHaveFocus();
     const dialog = screen.getByRole('dialog', { name: /Eltern und Lehrkräfte/ });
     expect(dialog).toHaveTextContent('Ab 10 Jahren');
     expect(dialog).toHaveTextContent('NEON und Nyx gibt es nur in diesem Spiel');
@@ -123,7 +127,9 @@ describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
     expect(screen.getByText(/zum Nacheinander-Spielen gedacht/)).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Missionen' });
     const items = within(list).getAllByRole('button');
-    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual([
+    const titles = items.map((b) => b.querySelector('strong')?.textContent);
+    expect(titles).toHaveLength(MISSIONS.length);
+    expect(titles.slice(0, 5)).toEqual([
       'Prolog: Die Nachricht',
       'Mission 1: Der Test',
       'Mission 2: Unter der Oberfläche',
@@ -655,15 +661,14 @@ describe('Apps', () => {
 
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
-    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
-    expect(screen.getByText(/4 von 18 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`4 von ${HANDBOOK.length} entdeckt`))).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');
   });
 
   it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
     setup(<HandbookApp />, desktopStart());
-    expect(screen.getByText(/2 von 18 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`2 von ${HANDBOOK.length} entdeckt`))).toBeInTheDocument();
     expect(document.querySelector('details')).not.toHaveAttribute('open');
   });
 });

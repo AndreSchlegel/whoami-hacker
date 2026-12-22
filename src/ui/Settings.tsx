@@ -117,7 +117,8 @@ export function NotebookFields({ settings, onChange }: { settings: Settings; onC
 }
 
 export function ExportCodeBox() {
-  const { state } = useGame();
+  // In einer heiklen Mission ist das der Stand am Tor (sensitive-missions).
+  const { saved: state } = useGame();
   const [copied, setCopied] = useState(false);
   // Der Code gehört zu genau einem Zustand; nach einem Zustandswechsel gilt er als veraltet, bis der neue da ist.
   const [made, setMade] = useState<{ for: typeof state; code: string } | null>(null);

@@ -18,7 +18,9 @@ export type MetaphorId =
   | 'verschluesselung'
   | 'schluessel'
   | 'terminal'
-  | 'passwort-manager';
+  | 'passwort-manager'
+  | 'profil'
+  | 'werbeplatz';
 
 export interface MetaphorDef {
   /** Fachbegriff, wie er im Spiel heißt. */
@@ -93,6 +95,20 @@ export const METAPHERN: Record<MetaphorId, MetaphorDef> = {
     bild: 'Tresor',
     formel: 'Im Kinder-Playtest beobachten: „Tresor“ ist auch ein Rätselwort in Mission 4.',
     fremd: [],
+  },
+  profil: {
+    begriff: 'Profil',
+    erkennen: ['Werbeprofil'],
+    bild: 'Steckbrief, den andere über dich schreiben',
+    formel: 'Ein Profil ist ein Steckbrief, den andere über dich schreiben: Es kann falsch sein. Nicht das eigene Chat- oder Kontoprofil.',
+    fremd: ['Fingerabdruck', 'Ausweis'],
+  },
+  werbeplatz: {
+    begriff: 'Werbeplatz',
+    erkennen: ['Werbeplatz', 'Werbeplätze'],
+    bild: 'Plakatwand, die man mietet',
+    formel: 'Firmen mieten einen Werbeplatz wie eine Plakatwand. Verkauft wird Platz und Aufmerksamkeit, nie ein Mensch.',
+    fremd: ['Ware', 'Produkt'],
   },
 };
 

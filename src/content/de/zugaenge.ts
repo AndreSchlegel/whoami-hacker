@@ -26,6 +26,13 @@ export const ACCESS: Readonly<Record<string, AccessDef>> = {
     purpose: 'Übergabe der Technik-AG',
     endedBy: 'Herrn Okafor',
   },
+  'm6-test-handy': {
+    host: 'test-handy',
+    account: 'test',
+    sharedBy: 'Frau Demir',
+    purpose: 'Planino prüfen',
+    endedBy: 'Frau Demir',
+  },
 };
 
 /** Zugang zu einer Kennung, nur über eigene Schlüssel (kein `__proto__` und Co.). */

@@ -7,4 +7,8 @@ export const LIMITS = {
   name: 16,
   terminalLines: 200,
   terminalHistory: 50,
+  /** Höchstzahl der Markierungen je Aufgabe (`MARK_TASKS`). */
+  marks: 60,
+  /** Größter Betrag eines Reglerwerts (`DIALS`). */
+  dial: 1000,
 } as const;

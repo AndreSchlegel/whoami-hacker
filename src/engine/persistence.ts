@@ -1,5 +1,6 @@
 import { BEATS } from '../content/de/story';
 import { HANDBOOK } from '../content/de/handbook';
+import { MISSIONS } from '../content/de/missions';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
@@ -13,14 +14,17 @@ import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
-import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
-import { advance, finalOverlayId, RANKS } from './reducer';
+import { withoutLexikonSearch, initialTerminal, sanitizeTermLine } from '../logic/terminal';
+import { advance, overlayOf, RANKS } from './reducer';
+import { validDial, validMarks } from '../logic/registers';
 import { HOSTS } from '../content/de/agpc';
+import { ROUND_DIAL, ROUNDS } from '../content/de/feed';
+import { FEED_EVENTS } from './types';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
 import { accessById } from '../content/de/zugaenge';
-import { SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { GATE_PLAY_EVENT, MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -35,7 +39,7 @@ const MAX_STRING: number = LIMITS.string;
 /** Gespeicherte App-IDs (ohne das abgeleitete `lexikon`). Exportiert für den Symboltest (add-neon-optik 2.3). */
 export const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
-  'kryptolabor', 'pwmanager',
+  'kryptolabor', 'pwmanager', 'feedlabor', 'pruefstand', 'uebungsraum',
 ];
 const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];
@@ -104,8 +108,8 @@ function allEffects(beats: Beat[]) {
 function overlayIds(beats: Beat[]): Set<string> {
   const ids = new Set<string>();
   for (const e of allEffects(beats)) {
-    if (e.type === 'overlay') ids.add(e.id);
-    if (e.type === 'rank') ids.add(e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`);
+    const id = overlayOf(e);
+    if (id) ids.add(id);
   }
   return ids;
 }
@@ -182,6 +186,18 @@ function cryptoState(x: unknown): CryptoState | null {
   return validCryptoState(state) ? state : bad('crypto');
 }
 
+/** Markierungen (v12): nur Aufgaben und Kennungen aus `MARK_TASKS`, keine Doppelten, höchstens `max`. */
+function marksState(x: unknown): GameState['marks'] {
+  if (!isRecord(x)) return bad('marks');
+  return Object.fromEntries(Object.entries(x).map(([task, items]) => (validMarks(task, items) ? [task, [...items]] : bad('marks'))));
+}
+
+/** Regler (v12): nur Kennungen aus `DIALS`, ganze Zahlen innerhalb der Grenzen. */
+function dialsState(x: unknown): GameState['dials'] {
+  if (!isRecord(x)) return bad('dials');
+  return Object.fromEntries(Object.entries(x).map(([dial, value]) => (validDial(dial, value) ? [dial, value] : bad('dials'))));
+}
+
 function attempt(x: unknown): Attempt {
   if (!isRecord(x)) return bad('attempts');
   return {
@@ -209,14 +225,14 @@ function termLine(x: unknown): TermLine {
 function terminal(x: unknown): TerminalState {
   if (x === undefined) return initialTerminal();
   if (!isRecord(x) || !Array.isArray(x.lines) || !Array.isArray(x.history)) return bad('terminal');
-  return {
+  return withoutLexikonSearch({
     // Unbekannte oder manipulierte Zeilen entfallen still, statt das Spiel beim Anzeigen abstürzen zu lassen.
     lines: x.lines
       .slice(-LIMITS.terminalLines)
       .map(termLine)
       .flatMap((l) => sanitizeTermLine(l) ?? []),
     history: x.history.slice(-LIMITS.terminalHistory).map((h) => str(h, 'terminal')),
-  };
+  });
 }
 
 function puzzle(x: unknown, now: number): PuzzleState | null {
@@ -295,6 +311,9 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   9: (raw) => migrateV9(raw),
   // v10 → v11: Anmeldung an fremden Geräten (design.md D11). Zugänge, Gerätestand, Passwort-Manager.
   10: (raw, beats) => migrateV10(raw, beats),
+  // v11 → v12: Markierungen und Regler für die Missionen ab 5 (prepare-social-missionen D4). Ältere Stände haben keine.
+  // Neue Missionen erhöhen die Version nicht: Ihre Kennungen stehen in den Registern, nicht in der Struktur.
+  11: (raw) => ({ ...raw, version: 12, marks: {}, dials: {} }),
 };
 
 /** Zugang je Mission (design.md D11): Jede Mission mit Fernanmeldung hat genau ein Gerät und einen Zugang. */
@@ -522,7 +541,11 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     login: null,
     net: null,
     crypto: cryptoState(raw.crypto),
+    marks: marksState(raw.marks),
+    dials: dialsState(raw.dials),
   };
+  // Alle Runden gelaufen, aber ohne ihr Ereignis: Die letzte Runde noch einmal anbieten, sonst fehlt der Knopf (Mission 5).
+  if (state.dials[ROUND_DIAL] >= ROUNDS && !state.flags.includes(FEED_EVENTS.loop)) state.dials = { ...state.dials, [ROUND_DIAL]: ROUNDS - 1 };
   const remote = remoteState(raw.remote, beats, state.flags);
   const devices = deviceList(raw.devices, beats, state.flags);
   // Eine Sitzung gibt es nur mit einem aktiven Zugang für ihr Gerät (design.md D11).
@@ -596,18 +619,43 @@ function restoreOverlay(s: GameState, beats: Beat[]): GameState {
   if (!beat || s.overlay || beat.until.length === 0) return s;
   if (beat.until.every((f) => s.flags.includes(f))) return s;
   for (const e of beat.enter) {
-    const id = e.type === 'overlay' ? e.id : e.type === 'rank' ? (e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`) : null;
+    const id = overlayOf(e);
     if (!id) continue;
-    const closes = beat.until.includes(`overlay.closed:${id}`) || (id === 'name' && beat.until.includes('name.chosen'));
+    const closes =
+      beat.until.includes(`overlay.closed:${id}`) || (e.type === 'missionEnd' && beat.until.includes(MISSION_CLOSED_EVENT(e.mission))) || (id === 'name' && beat.until.includes('name.chosen'));
     if (closes) return { ...s, overlay: id };
   }
   return s;
 }
 
+/**
+ * Schutzrahmen: Ein dauerhafter Stand oder Code steht nie in einer heiklen Mission. Das Freigabe-Flag allein lässt sich am
+ * oder vor dem Tor sauber entfernen, dort wartet dann die Vorwarnung. Dahinter ist nicht mehr zu trennen, was aus der
+ * Mission stammt (Nachrichten, Karten, Regler, Terminal), deshalb wird der Stand abgelehnt.
+ */
+function outsideSensitive(s: GameState, beats: Beat[]): GameState {
+  for (const m of MISSIONS) {
+    if (!m.sensitive) continue;
+    const gate = beats.findIndex((b) => b.id === `${m.id}-tor`);
+    const end = beats.findIndex((b) => b.id === `${m.id}-ende`);
+    if (gate < 0 || end < 0 || s.beat <= gate) continue;
+    const open = s.beat < end || (s.beat === end && !s.flags.includes(MISSION_CLOSED_EVENT(m.id)));
+    if (open || s.flags.includes(GATE_PLAY_EVENT(m.id))) return bad('sensitive');
+  }
+  const flags = s.flags.filter((f) => !f.startsWith('gate.play:'));
+  return flags.length === s.flags.length ? s : { ...s, flags };
+}
+
+const settle = (s: GameState, now: number, beats: Beat[]) => advance(restoreOverlay(s, beats), beats, now);
+
 /** Ein Pfad für Laden und Import: migrieren, prüfen, Sitzungsdaten zurücksetzen, ggf. in neue Inhalte weiterschalten. */
 export function restoreState(raw: unknown, now: number = Date.now(), beats: Beat[] = BEATS): GameState {
-  const state = normalize(migrate(raw, beats), now, beats);
-  return advance(restoreOverlay(state, beats), beats, now);
+  return settle(outsideSensitive(normalize(migrate(raw, beats), now, beats), beats), now, beats);
+}
+
+/** Wie `restoreState`, aber für den laufenden Stand einer heiklen Mission aus dem sessionStorage (nur `loadTab`). */
+export function restoreRun(raw: unknown, now: number = Date.now(), beats: Beat[] = BEATS): GameState {
+  return settle(normalize(migrate(raw, beats), now, beats), now, beats);
 }
 
 /** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
@@ -616,6 +664,8 @@ export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
   const { beat, version: _version, attempts, login: _login, ...rest } = state;
   return {
     ...rest,
+    // Suchwörter aus dem Lexikon werden nie gespeichert (prepare-social-missionen D7).
+    terminal: withoutLexikonSearch(rest.terminal),
     // Klartext der Eingaben (`key`) bleibt im Arbeitsspeicher.
     attempts: attempts.map(({ result, code }) => ({ result, code })),
     version: SAVE_VERSION, beatId: beat < 0 ? null : (beats[beat]?.id ?? null),
@@ -624,14 +674,18 @@ export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
 
 // ---- localStorage und Export-Code -----------------------------------------
 
-export function saveLocal(state: GameState, storage: Storage = localStorage): void {
+/** Speichert den Stand. `false`: Speicher voll oder gesperrt (z. B. privater Modus), das Spiel läuft ohne Speichern weiter. */
+export function saveLocal(state: GameState, storage?: Storage): boolean {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(serialize(state)));
+    (storage ?? localStorage).setItem(STORAGE_KEY, JSON.stringify(serialize(state)));
+    return true;
   } catch {
-    // Speicher voll oder gesperrt (z. B. privater Modus): Spiel läuft ohne Speichern weiter.
+    return false;
   }
 }
 
+/** Laufende heikle Mission, nur im sessionStorage dieses Tabs (`logic/sensitive.ts`). */
+export const TAB_KEY = 'whoami-hacker.tab';
 export const BACKUP_KEY = `${STORAGE_KEY}:backup`;
 
 export interface LoadResult {
@@ -672,12 +726,18 @@ export function readBackup(storage: Storage = localStorage): string | null {
   }
 }
 
-export function clearLocal(storage: Storage = localStorage): void {
-  try {
-    storage.removeItem(STORAGE_KEY);
-  } catch {
-    // Gesperrter Speicher: nichts zu löschen.
-  }
+/** Löscht alles, was das Spiel gespeichert hat: Spielstand, Sicherungskopie und die laufende heikle Mission im Tab. */
+export function clearLocal(storage?: Storage): void {
+  for (const remove of [
+    () => (storage ?? localStorage).removeItem(STORAGE_KEY),
+    () => (storage ?? localStorage).removeItem(BACKUP_KEY),
+    () => sessionStorage.removeItem(TAB_KEY),
+  ])
+    try {
+      remove();
+    } catch {
+      // Gesperrter Speicher: nichts zu löschen.
+    }
 }
 
 /** Export-Code (Format 2, komprimiert). Ohne den Terminal-Verlauf: Er ist kein Fortschritt und würde den Code verlängern. */

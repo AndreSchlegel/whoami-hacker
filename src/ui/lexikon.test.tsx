@@ -232,7 +232,7 @@ describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', ()
 });
 
 describe('7.1 Lexikon ändert keinen Spielstand', () => {
-  it('Verweise, Handbuch-Brücke und „lexikon ping“: Export-Code identisch, keine neuen Flags, SAVE_VERSION 11', async () => {
+  it('Verweise, Handbuch-Brücke und „lexikon ping“: Export-Code identisch, keine neuen Flags, keine neue Version', async () => {
     const { exportCode, SAVE_VERSION } = await import('../engine/persistence');
     const { useGame } = await import('../engine/GameContext');
     const { M3_STEPS, directM3 } = await import('../test/m3');
@@ -272,6 +272,6 @@ describe('7.1 Lexikon ändert keinen Spielstand', () => {
     expect(current.puzzle).toEqual(start.puzzle);
     // Der Terminal-Verlauf gehört nicht zum Export-Code: weiterhin identisch.
     expect(await exportCode(current)).toBe(before);
-    expect(SAVE_VERSION).toBe(11);
+    expect(SAVE_VERSION).toBe(current.version);
   });
 });

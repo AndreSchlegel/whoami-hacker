@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Abgeschlossener Fall mit gutem Ausgang
-Mission 8 SHALL nach der Vorwarnung mit der Bitte beginnen, eine Hilfekarte zu schreiben. Dass der Fall erfunden ist und es Levin gut geht, MUST im ersten Inhalt der Mission stehen. Nyx MUST sagen, eine Spielfigur zu sein und keinen echten Menschen zu ersetzen.
+Mission 8 SHALL nach der Vorwarnung mit der Bitte beginnen, eine Hilfekarte zu schreiben. Dass der Fall erfunden ist und es Levin besser geht, MUST im ersten Inhalt der Mission stehen. Der Text MUST NOT behaupten, eine Beratungsstelle habe mitgewirkt. Nyx MUST sagen, eine Spielfigur zu sein und keinen echten Menschen zu ersetzen.
 
 #### Scenario: Erste Mail
 - **WHEN** die Spieler:in die Mail von Mission 8 öffnet
@@ -24,21 +24,21 @@ Die Mission SHALL das laute Fake-Konto aus dem Prolog mit einem lange freundlich
 - **THEN** erklärt der Text Nyx_offiziell als Fake-Konto, sodass der Prolog nicht bekannt sein muss
 
 ### Requirement: Warnzeichen ohne Prüfung
-Die Spieler:in SHALL sechs Zetteln einen Namen geben. Jede Wahl MUST zur Erklärung führen und MUST NOT als falsch gelten. Fotos, Kamera und Treffen MUST im Pflichtweg genannt sein, zusammen mit dem Satz, dass man auch dann nicht schuld ist, wenn man nicht Nein sagen konnte. Die Namen MUST NOT in einer Reihenfolge stehen, die einen Ablauf ergibt. Danach MUST stehen, dass ein komisches Gefühl reicht, um Hilfe zu holen.
+Die Spieler:in SHALL in sechs Zetteln das Zeichen suchen. Jede Wahl MUST zur Erklärung führen und MUST NOT als falsch gelten. Fotos, Kamera und Treffen MUST im Pflichtweg genannt sein, zusammen mit dem Satz, dass man auch dann nicht schuld ist, wenn man nicht Nein sagen konnte. Die Zeichen MUST NOT in einer Reihenfolge stehen, die einen Ablauf ergibt. Danach MUST stehen, dass ein komisches Gefühl reicht, um Hilfe zu holen.
 
-#### Scenario: Anderer Name gewählt
-- **WHEN** die Spieler:in den Zettel „Schreib mir lieber woanders.“ „Geheimnis“ nennt
+#### Scenario: Anderes Zeichen gewählt
+- **WHEN** die Spieler:in beim Zettel „Schreib mir lieber woanders.“ das Zeichen „Geheimnis“ wählt
 - **THEN** sagt das Spiel, dass man es auch so sehen kann, und zeigt dieselbe Erklärung
 
 ### Requirement: Geheimnisse unterscheiden
-Die Mission SHALL eine schöne Überraschung von Geheimnissen unterscheiden, die Bauchweh machen oder von anderen trennen, und sagen, dass man diese immer einer erwachsenen Person sagen darf, der man vertraut. Jeder Rat zum Erzählen MUST nennen, wem. Sie MUST klarstellen, dass Vertrauenspersonen nicht jede Nachricht lesen müssen.
+Die Mission SHALL eine schöne Überraschung von Geheimnissen unterscheiden, die Bauchweh machen oder von anderen trennen, und sagen, dass man diese immer einer erwachsenen Person sagen darf, der man vertraut. Das MUST auch gelten, wenn das Kind die Person mag oder sie zur Familie gehört. Jeder Rat zum Erzählen MUST nennen, wem. Sie MUST klarstellen, dass Vertrauenspersonen nicht jede Nachricht lesen müssen.
 
 #### Scenario: Geheimnis einer Freundin oder eines Freundes
 - **WHEN** die Spieler:in die Karte „Mir geht es schlecht. Erzähl es keinem.“ umdreht
 - **THEN** steht dort, dass man es einer erwachsenen Vertrauensperson erzählt und nicht der Klasse, und dass das kein Verrat ist
 
 ### Requirement: Hilfeweg mit zweitem Anlauf
-Levins Weg SHALL aus Aufhören zu antworten, Zeigen und gemeinsamem Sichern, Melden und Blockieren bestehen. Levin MUST mitentscheiden. Die erste angesprochene Person SHALL abwinken, jede danach wählbare Person MUST gut reagieren. Der Satz „Sag es der nächsten Person, bis dir jemand hilft.“ MUST im Pflichttext stehen, und Eltern MUST NOT als einziger Weg erscheinen.
+Levins Weg SHALL aus Aufhören zu antworten, Zeigen und gemeinsamem Sichern und Hilfeholen bestehen. Levin MUST mitentscheiden. Die erste angesprochene Person SHALL abwinken, jede danach wählbare Person MUST gut reagieren. Der Satz „Sag es der nächsten Person, bis dir jemand hilft.“ MUST im Pflichttext stehen, und Eltern MUST NOT als einziger Weg erscheinen.
 
 #### Scenario: Trainer winkt ab
 - **WHEN** der Trainer nicht zuhört
@@ -47,6 +47,13 @@ Levins Weg SHALL aus Aufhören zu antworten, Zeigen und gemeinsamem Sichern, Mel
 #### Scenario: Beratung gewählt
 - **WHEN** die Spieler:in die Beratung wählt
 - **THEN** findet Levin dort Rat und geht den dritten Schritt mit seiner Tante
+
+### Requirement: Erst sichern und beraten, dann melden
+In Levins drittem Schritt MUST Beratung und Polizei vor dem Melden des Kontos stehen, und der Chat MUST NOT gelöscht werden. Sofort zu blockieren MUST erlaubt bleiben, und wer schon blockiert oder gelöscht hat, MUST entlastet werden.
+
+#### Scenario: Dritter Schritt
+- **WHEN** die Spieler:in den dritten Schritt öffnet
+- **THEN** sichern Levin und seine Vertrauensperson zuerst den Text und gehen zur Polizei, danach melden und blockieren sie das Konto
 
 ### Requirement: Niemals schuld
 Die Mission SHALL ohne Bedingung sagen, dass das Kind nie schuld ist, auch nicht nach einer Antwort, einem angenommenen Geschenk, einem Treffen oder einem verschickten Bild von sich selbst. Die Texte MUST NOT Vorwürfe oder Ratschläge im Rückblick enthalten.
@@ -64,14 +71,15 @@ Jeder Rat zum Sichern in Mission 8 SHALL im selben Kasten bzw. Eintrag die Ausna
 - **AND** wer ein eigenes Bild geschickt hat, liest, nicht schuld zu sein, und wer ein fremdes weitergeschickt hat, liest, damit aufzuhören und sich Hilfe zu holen
 
 ### Requirement: Hoffnungsvolles Ende
-Die Mission SHALL damit enden, dass die Spieler:in drei von sechs Sätzen für die Hilfekarte wählt und liest, wie es Levin geht: Es geht ihm wieder gut, manchmal denkt er noch daran und redet dann mit jemandem. Jede Auswahl MUST zum selben Ende führen. Es gibt keinen Rang, keine Punkte, keine Zusammenfassung zum Abhaken und keinen Jubel-Effekt.
+Die Mission SHALL damit enden, dass die Spieler:in drei von sechs Sätzen für die Hilfekarte wählt und liest, wie es Levin geht: Es geht ihm besser, manchmal denkt er noch daran und redet dann mit jemandem. Jede Auswahl MUST zum selben Ende führen. Es gibt keinen Rang, keine Punkte, keine Zusammenfassung zum Abhaken und keinen Jubel-Effekt. Die fertige Karte SHALL die gewählten Sätze und fest die Hilfsangebote zeigen und MUST NOT gespeichert werden.
 
 #### Scenario: Karte fertig
 - **WHEN** die Spieler:in drei Sätze gewählt hat
-- **THEN** hängt Herr Okafor die Karte auf, Levin spielt wieder mit Menschen, die er sich aussucht, und „Hilfe für dich“ bleibt erreichbar
+- **THEN** sieht sie die fertige Karte mit ihren Sätzen, 116 111 mit Zeiten, krisenchat und 110
+- **AND** Herr Okafor hängt die Karte auf, Levin spielt wieder mit Menschen, die er sich aussucht, und „Hilfe für dich“ bleibt erreichbar
 
 ### Requirement: Ehrliche Vorwarnung und eigener Lesetext
-Die Vorwarnung von Mission 8 SHALL sagen, dass es auch um sexuelles Ausnutzen geht und dass nichts davon gezeigt wird. „Nur das Wichtigste lesen“ MUST einen eigenen Text mit Warnzeichen, drei Schritten, Bilderregel, Schuldfreiheit und Hilfe mit Zeiten zeigen, höchstens 150 Wörter.
+Die Vorwarnung von Mission 8 SHALL sagen, dass es auch um sexuelles Ausnutzen geht und dass nichts davon gezeigt wird. „Nur das Wichtigste lesen“ MUST einen eigenen Text mit Warnzeichen, drei Schritten, Bilderregel, Rat bei Drohungen mit Bildern, Schuldfreiheit und Hilfe mit Zeiten zeigen, höchstens 190 Wörter.
 
 #### Scenario: Vor dem Start
 - **WHEN** die Vorwarnung erscheint
@@ -82,7 +90,7 @@ Die Vorwarnung von Mission 8 SHALL sagen, dass es auch um sexuelles Ausnutzen ge
 - **THEN** erfährt sie Warnzeichen und Schritte, die auf der kurzen Schutzkarte nicht stehen
 
 ### Requirement: Kurz und in allen Stilen gleich
-Die Mission SHALL höchstens 20 Minuten und im Stil admin höchstens 750 Wörter Pflichttext umfassen, ohne Vorwarnung, Schutzkarte und Hilfebereich. Alle Schutztexte MUST in user, admin und root wortgleich sein, nur Mail und Vorwarnung dürfen in user kürzer sein.
+Die Mission SHALL höchstens 20 Minuten und im Stil admin höchstens 850 Wörter Pflichttext umfassen, ohne Vorwarnung, Schutzkarte und Hilfebereich. Alle Schutztexte MUST in user, admin und root wortgleich sein, nur Mail und Vorwarnung dürfen in user kürzer sein.
 
 #### Scenario: Stil root
 - **WHEN** jemand Mission 8 im Stil root spielt
@@ -95,9 +103,9 @@ Die Seite „Für Eltern und Lehrkräfte“ SHALL zusammen mit Mission 8 Inhalt 
 - **WHEN** eine erwachsene Person zum Umgang mit Beweisen nachliest
 - **THEN** findet sie den Rat, intime Bilder nicht zu kopieren oder weiterzuleiten und die Polizei zu fragen
 
-### Requirement: Veröffentlichung erst nach Freigabe
-Mission 8 und ihre Texte in Handbuch, Lexikon und Elternseite MUST NOT im veröffentlichten Spiel erscheinen, bevor eine Fachstelle zugestimmt hat und die Freigabe dokumentiert ist. Die Korrektur im Prolog ist davon ausgenommen.
+### Requirement: Stand der Fachprüfung offen nennen
+Mission 8 MAY erscheinen, bevor eine Fachstelle geprüft hat (Entscheidung B8). Solange diese Prüfung aussteht, MUST die Seite „Für Eltern und Lehrkräfte“ das sagen und zu Hinweisen über GitHub einladen. Vor der Veröffentlichung MUST das interne Code-, Didaktik- und Schutz-Review abgeschlossen sein.
 
-#### Scenario: Prolog-Korrektur vorab
-- **WHEN** die Prolog-Korrektur ohne Freigabe von Mission 8 veröffentlicht wird
-- **THEN** verweist kein Text auf Mission 8 oder ihren Lexikon-Artikel
+#### Scenario: Prüfung steht aus
+- **WHEN** eine erwachsene Person die Seite öffnet, bevor eine Fachstelle geprüft hat
+- **THEN** liest sie, dass die Prüfung noch aussteht und Hinweise über GitHub willkommen sind

@@ -24,10 +24,10 @@ Mit Neon SHALL die Rangübersicht alle fünf Ränge als erreicht zeigen und in n
 - **THEN** ist Neon mit „Dein Rang“ markiert, alle Ränge zeigen ihre Freischaltungen, und es gibt keinen Hinweis auf weitere Ränge oder Belohnungen
 
 ### Requirement: Ausblick nach dem MVP ohne Druck
-Das Abschluss-Overlay von Mission 4 SHALL sagen, dass jede Mission über „Mission wählen“ wiederholt werden kann, auch in einem anderen Stil. Es MUST zur Lage passen: Nur wenn keine Mission folgt, endet die Geschichte hier. Es MUST NOT ein Datum, das Wort „bald“, Titel oder Inhalte weiterer Missionen oder einen Countdown enthalten.
+Das Abschluss-Overlay von Mission 4 SHALL zur Lage passen: Folgt keine Mission, endet die Geschichte hier, und es sagt, dass jede Mission über „Mission wählen“ wiederholt werden kann. Folgt eine, sagt es kurz, dass Neon der letzte Rang ist und weitere Aufträge keine Eile haben. Es MUST NOT ein Datum, das Wort „bald“, Titel oder Inhalte weiterer Missionen oder einen Countdown enthalten.
 
 #### Scenario: Ausblick lesen
-- **WHEN** das Abschluss-Overlay von Mission 4 erscheint
+- **WHEN** das Abschluss-Overlay von Mission 4 erscheint und keine Mission folgt
 - **THEN** enthält es den Hinweis auf „Mission wählen“ und keines der Wörter „bald“ oder „demnächst“
 
 #### Scenario: Mission 5 ist im Spiel

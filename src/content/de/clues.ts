@@ -1,4 +1,5 @@
 import type { MissionId } from '../../engine/types';
+import { cardLabel, clueOf, SAMMELBAR } from './planino';
 import { BACKUP_KEY, CLUE_CHECKSUM, CLUE_KEY, CLUE_TRESOR, NOTE_CHECKSUM } from './uebergabe';
 
 export interface ClueDef {
@@ -52,4 +53,9 @@ export const CLUES: Record<string, ClueDef> = {
   [CLUE_CHECKSUM]: { id: CLUE_CHECKSUM, label: `Prüfsumme des echten Backups: ${NOTE_CHECKSUM}`, token: NOTE_CHECKSUM, source: '~/Uebergabe/notiz-technik-ag.txt (entschlüsselt)', mission: 'm4' },
   [CLUE_TRESOR]: { id: CLUE_TRESOR, label: 'Schlüssel: bei Herrn Okafor im Tresor', token: 'Tresor', source: '~/Uebergabe/notiz-technik-ag.txt (entschlüsselt)', mission: 'm4' },
   [CLUE_KEY]: { id: CLUE_KEY, label: `Schlüssel (per Telefon): ${BACKUP_KEY}`, token: BACKUP_KEY, source: 'Telefonat von Herrn Okafor mit Nyx', mission: 'm4' },
+
+  // ── Mission 6: die sammelbaren Zeilen aus dem Mitschnitt des test-handy ──
+  ...Object.fromEntries(
+    SAMMELBAR.map((l): [string, ClueDef] => [clueOf(l.id), { id: clueOf(l.id), label: cardLabel(l), token: l.card ?? '', source: '~/mitschnitt.log', mission: 'm6' }]),
+  ),
 };

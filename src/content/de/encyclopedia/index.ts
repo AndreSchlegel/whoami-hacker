@@ -1,8 +1,12 @@
 import type { UiKey } from '../ui';
 import type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm } from './types';
+import { datenWerbung } from './daten-werbung';
+import { cybergrooming } from './cybergrooming';
+import { cybermobbing } from './cybermobbing';
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
 import { ethikRecht } from './ethik-recht';
+import { feedsEmpfehlungen } from './feeds-empfehlungen';
 import { hashesPruefsummen } from './hashes-pruefsummen';
 import { ipDns } from './ip-dns';
 import { netzwerkInternet } from './netzwerk-internet';
@@ -24,6 +28,7 @@ export const ENCYCLOPEDIA_BLOCKS: ReadonlyArray<{ id: ArticleBlock; title: UiKey
   { id: 'netz', title: 'enc.block.netz' },
   { id: 'krypto', title: 'enc.block.krypto' },
   { id: 'gesellschaft', title: 'enc.block.gesellschaft' },
+  { id: 'sicher', title: 'enc.block.sicher' },
 ];
 
 /** Alle Artikel des Lexikons; innerhalb eines Themenblocks in dieser Reihenfolge angezeigt. */
@@ -36,12 +41,16 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   ipDns,
   portsDienste,
   wlanHeimnetz,
+  feedsEmpfehlungen,
   passwoerter,
   passwortManagerFernzugriff,
   verschluesselung,
   hashesPruefsummen,
   phishingSocialEngineering,
+  cybermobbing,
+  cybergrooming,
   osint,
+  datenWerbung,
   ethikRecht,
 ];
 

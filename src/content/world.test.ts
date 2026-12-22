@@ -34,7 +34,9 @@ describe('Missionen und Lösungsmarker (mission-select)', () => {
     expect(byId.prolog.solutionMarkers).toEqual([TEAM[0].code, FAKE_NYX_CODE]);
     expect(byId.m1.solutionMarkers).toEqual([FRIEDRICH_PASSWORD, 'Krümel', '2014']);
     for (const m of MISSIONS) {
-      expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
+      // Heikle Missionen hinterlassen nichts im Spielstand, also auch keine Lösung (Schutzrahmen).
+      if (m.sensitive) expect(m.solutionMarkers, m.id).toEqual([]);
+      else expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
       for (const marker of m.solutionMarkers) expect(marker.trim().length, m.id).toBeGreaterThan(2);
     }
   });
@@ -45,9 +47,13 @@ describe('Missionen und Lösungsmarker (mission-select)', () => {
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });
 
-  it('Startprofile tragen die Flags start.direct und start.direct:<id>, der Prolog hat keins', () => {
+  it('Startprofile tragen die Flags start.direct und start.direct:<id> (heikle Missionen nur das erste), der Prolog hat keins', () => {
     for (const m of MISSIONS) {
       if (m.id === 'prolog') expect(m.start).toBeNull();
+      else if (m.sensitive) {
+        expect(m.start?.flags).toEqual(expect.arrayContaining(['start.direct', 'pwmanager.setup']));
+        expect(m.start?.flags.some((f) => f.startsWith('start.direct:')), m.id).toBe(false);
+      }
       else expect(m.start?.flags).toEqual(expect.arrayContaining(['start.direct', `start.direct:${m.id}`]));
     }
   });

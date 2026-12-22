@@ -18,7 +18,7 @@ import { Phone } from './Phone';
 import { colors, contrastRatio } from './theme';
 import { atNyx, missionStart, phoneStart, readAllBut } from '../test/states';
 import { M4_INPUT, M4_STEPS, directM4 } from '../test/m4';
-import { playAll, beatOf } from '../test/story';
+import { atStoryEnd, beatOf, endOf, lastBeat, playAll } from '../test/story';
 import { restoreState, saveLocal } from '../engine/persistence';
 import { SAVE_V9_M3 } from '../engine/fixtures/saveV9M3';
 import { MAILS } from '../content/de/mails';
@@ -391,7 +391,7 @@ describe('5 Aufgabenanzeige (task-display)', () => {
     expect(within(bar).getByRole('button', { name: /^Aufgabe:/ })).toHaveAccessibleName(/Nachricht oben/);
   });
 
-  it('5.7 Abschluss-Overlay offen → Anzeige liegt im inerten Hintergrund; nach dem Schließen von M4 gilt task.end', async () => {
+  it('5.7 Abschluss-Overlay offen → Anzeige liegt im inerten Hintergrund; nach dem Schließen gilt am Ende der Geschichte task.end', async () => {
     const root = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'root' }));
     const end = at('m4-neon');
     const user = userEvent.setup();
@@ -409,9 +409,17 @@ describe('5 Aufgabenanzeige (task-display)', () => {
     await user.click(closeBtn);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(taskBtn().closest('[inert]')).toBeNull();
-    expect(taskBtn()).toHaveAccessibleName(/Geschichte bis hierhin geschafft/);
+    if (endOf('m4') === lastBeat()) expect(taskBtn()).toHaveAccessibleName(/Geschichte bis hierhin geschafft/);
+    else expect(taskBtn()).not.toHaveAccessibleName(/Geschichte bis hierhin geschafft/);
     expect(taskBtn().textContent).not.toMatch(/bald|demnächst/);
     r.unmount();
+    const last = render(
+      <GameProvider initial={atStoryEnd(end)}>
+        <Desktop />
+      </GameProvider>,
+    );
+    expect(taskBtn()).toHaveAccessibleName(/Geschichte bis hierhin geschafft/);
+    last.unmount();
     root.remove();
   });
 });
@@ -1143,7 +1151,9 @@ describe('11 Pinnwand nach Missionen (clue-board, design.md D18)', () => {
       expect(s.clues, m.id).toEqual([]);
       const { unmount } = setup(<PinnwandApp />, s);
       const titles = [...document.querySelectorAll('.mission-group-title')].map((h) => h.textContent);
-      expect(titles, m.id).toEqual([`${ui(`mission.${m.id}.title` as UiKey).split(':')[0]} (0)`]);
+      // Am Tor eines Auftrags mit Vorwarnung steht noch die Mission davor (`shownMission`), das Thema bleibt verborgen.
+      const shown = m.sensitive ? MISSIONS[MISSIONS.indexOf(m) - 1] : m;
+      expect(titles, m.id).toEqual([`${ui(`mission.${shown.id}.title` as UiKey).split(':')[0]} (0)`]);
       // B3: „Noch keine Hinweise“ genau einmal (allgemeiner Hinweis oben).
       expect(screen.getAllByText(/^Noch keine Hinweise/), m.id).toHaveLength(1);
       unmount();

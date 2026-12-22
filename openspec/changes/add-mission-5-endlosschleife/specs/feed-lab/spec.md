@@ -55,3 +55,7 @@ Das Labor MUST NOT speichern oder anzeigen, wie lange die Spieler:in schaut, was
 #### Scenario: Stilwechsel im Nachbau
 - **WHEN** die Spieler:in mitten im Nachbau von root zu user wechselt
 - **THEN** zeigt das Labor die Regler und festen Werte des neuen Stils, und das Rätsel bleibt lösbar
+
+#### Scenario: Nach dem Stilwechsel passt schon alles
+- **WHEN** die zuletzt berechneten Werte im neuen Stil alle geprüften Plätze oder Wünsche treffen, das Rätsel aber noch offen ist
+- **THEN** sagt die Live-Region, dass alles passt und die Spieler:in noch einmal berechnen oder prüfen soll

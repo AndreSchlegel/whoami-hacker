@@ -27,6 +27,15 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - Keine Geheimnisse, Tokens oder persönlichen Daten ins Repo oder in Agent-Briefs.
 - Nichts pushen, veröffentlichen oder bei GitHub anlegen ohne ausdrückliche Zustimmung der Projektverantwortlichen.
 
+## Neue Missionen ab Mission 5
+
+- **Reihenfolge:** 5, 6, 7, 8, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
+- **Dateien:** je eine in `src/content/de/story/`, `texts/` und `ui/`, eingetragen in der jeweiligen `index.ts`. Doppelte Schlüssel meldet ein Test.
+- **Ende:** letzter Beat mit `missionEnd` und `until: ['mission.closed:<id>']`, Inhalt in `missionEnds.ts`. Kein Rang.
+- **Spielstand:** keine neue Version. Markierungen und Regler heißen `<mission>-<aufgabe>` bzw. `<mission>-<aufgabe>-<teil>` und stehen in `registers.ts`. Einträge dort nie entfernen oder enger fassen.
+- **Heikle Missionen:** `sensitive` in `MISSIONS`, Beats `<id>-tor` und `<id>-ende`, nie `start.direct:<id>`. Vorbild ist die Test-Mission in `src/test/m99.ts`.
+- **Tests für jede Mission:** Satz- und Zeichengrenzen der Texte, dazu der Kettentest „Direktstart, dann nächste Mission“. Durchspiel in `src/test/plays.ts` eintragen.
+
 ## Vom Befund zum Merge
 
 1. Befunde aus Reviews werden zu Tasks mit Priorität **Muss / Soll / Kann** und werden einem Schreiber zugeteilt.
@@ -64,3 +73,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-13: `add-anmeldung-fremde-geraete` umgesetzt (verbinde/trennen, Passwort-Manager ab Ende M1, Freigabe endet mit dem Auftrag), reviewt (4 Muss, u. a. Passwort-Argument im Klartext und Deadlock an der M2-Grenze, behoben), im Browser geprüft, gemergt, archiviert. Spielstand v11, 1538 Tests, 27 Specs. Lesebudgets admin: M1 877 (Zählung korrigiert), M2 900, M3 900, M4 899. Offen: M1-Einrichtung und M3/M4 im Browser, Didaktik/Lektorat → Kinder-Playtest.
 - 2026-12-13: `add-lexikon-verweise` umgesetzt (16 Begriffe, Lexikon-Fenster, Verweise in Chat/Mail/Handbuch, `lexikon`/`man`, Nyx-Begriffsfragen), reviewt (1 Muss: Begriffsantwort nur bei Fragemuster; Wikipedia-Ping-Link gestrichen), Taskleiste mit Symbol-Modus und „+N“-Überlauf, im Browser geprüft, gemergt, archiviert. 1655 Tests, 28 Specs. Lesebudgets admin: M1 877, M2 899, M3 900, M4 899. Offen: Smartphone-Dialog, VoiceOver, Lektorat („Laptop“ vs. „Notebook“) → Kinder-Playtest.
 - 2026-12-13: `add-neon-optik` umgesetzt (15 eigene Linien-Symbole als Inline-SVG, 5 Farbgruppen, ruhiger Linien-Glow getrennt vom Hinweis-Rahmen, Notebook-Rahmen mit Außenabstand), reviewt (0 Muss, 7 Soll behoben), im Browser geprüft, gemergt, archiviert. Alle vier Changes aus dem Selbsttest abgeschlossen. 1754 Tests, 29 Specs. Offen: forced-colors/reduced-motion im Browser, Farbabnahme → Kinder-Playtest.
+- 2026-12-22: Missionen 5 bis 8 samt Vorarbeit (Auftragsmappe, Schutzrahmen, „Hilfe für dich“) umgesetzt, unabhängig geprüft und im Browser gespielt, Berichte unter [reviews/2026-12-22-ausbau](reviews/2026-12-22-ausbau/README.md). Notlagen-Erkennung in „Frag Nyx“ verbessert (Figurennamen schwächten sie ab). Offen: Fachstelle zu Mission 7 und 8 (B8: nach der Veröffentlichung), Kinder-Playtest, Screenreader, EU-Aussagen am Veröffentlichungstag. Die Changes bleiben bis dahin offen.

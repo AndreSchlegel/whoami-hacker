@@ -17,6 +17,10 @@ Befehle und Apps, die auf einem fremden Gerät arbeiten (Dateibefehle, Prozesse,
 - **WHEN** die Spieler:in in Mission 5 im Stil root ohne Anmeldung `grep getippt mo-freitag.log` eingibt
 - **THEN** zeigt das Terminal die vier passenden Zeilen
 
+#### Scenario: Labor-Datei vergessen
+- **WHEN** die Spieler:in ohne Anmeldung `cat` oder `grep getippt` ohne Datei eingibt, solange eine Labor-Datei frei ist
+- **THEN** zeigt das Terminal die Benutzungshilfe des Befehls
+
 #### Scenario: Andere Datei ohne Anmeldung
 - **WHEN** die Spieler:in ohne Anmeldung `cat notiz.txt` eingibt
 - **THEN** antwortet das Terminal wie bisher mit dem Hinweis zur Anmeldung

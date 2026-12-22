@@ -478,7 +478,7 @@ describe('5.10 Abschluss und Rangübersicht', () => {
     expect(dialog).toHaveTextContent('Rang Neon');
     expect(dialog).toHaveTextContent('Kryptolabor');
     expect(dialog).toHaveTextContent('Geheimbotschaften gelesen');
-    expect(dialog).toHaveTextContent('Mission wählen');
+    expect(dialog).toHaveTextContent('Weitere Aufträge haben keine Eile');
     expect(dialog.textContent).not.toMatch(/bald|demnächst/i);
     await frame();
     expect(dialog.contains(document.activeElement)).toBe(true);
@@ -604,9 +604,15 @@ describe('Review Kann 1 und 8: Postfach', () => {
     await user.click(markBtn);
     await frame();
     expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
+    // Geleert wird sie nur bis zum nächsten Bild: beobachten statt danach hinsehen (sonst unter Last zufällig rot).
+    const seen: string[] = [];
+    const region = screen.getByRole('status', { name: 'Meldung' });
+    const observer = new MutationObserver(() => seen.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
     await user.click(markBtn);
-    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent('');
     await frame();
+    observer.disconnect();
+    expect(seen).toContain('');
     expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
     expect(current!.puzzle?.fails).toBe(1);
   });

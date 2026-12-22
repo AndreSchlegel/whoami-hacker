@@ -1,6 +1,6 @@
 # Prüfunterlage: Mission 7 „Der Gruppenchat“ (Mobbing)
 
-Für die Fachstelle. Stand: 22.12.2026, Entwurf. Die Mission ist noch nicht programmiert und erscheint erst nach Ihrer Prüfung.
+Für die Fachstelle. Stand: 22.12.2026. Die Mission ist umgesetzt und wird schon vor Ihrer Prüfung veröffentlicht. Ihre Rückmeldung nutzen wir, um sie zu überarbeiten.
 
 ## Das Wichtigste in Kürze
 
@@ -46,11 +46,11 @@ Nach der Mission kann das Kind
 
 *admin und root:*
 
-> In diesem Auftrag geht es um Mobbing in einer Gruppe. Alle Figuren und Nachrichten sind erfunden. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.
+> In diesem Auftrag geht es um Mobbing in einer Gruppe. Alle Figuren und Nachrichten sind erfunden. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Allein ist auch in Ordnung. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.
 
 *user:*
 
-> In diesem Auftrag geht es um Mobbing in einer Gruppe. Alles ist erfunden. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Hilfe findest du unter „Hilfe für dich“.
+> In diesem Auftrag geht es um Mobbing in einer Gruppe. Alles ist erfunden. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Allein ist auch in Ordnung. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Hilfe findest du unter „Hilfe für dich“.
 
 Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Überspringen**. „Überspringen“ zeigt die Schutzkarte, „Nur das Wichtigste lesen“ den längeren Text danach:
 
@@ -62,7 +62,9 @@ Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Üb
 
 > Ist jemand immer wieder gemein zu dir, und du kommst allein schwer heraus? Das kann Mobbing sein, auch bei nur einer Person und auch, wenn du dich wehrst oder mitlachst. Du bist nie schuld.  
 > Siehst du so etwas? Schreib der Person privat: „Das war nicht okay. Ich bin da.“ Hast du mitgemacht? Das war nicht okay. Hör auf und lass dir helfen, es wiedergutzumachen.  
-> Zeig es einer erwachsenen Person, der du vertraust. Das ist kein Petzen. Hört sie nicht zu, sag es der nächsten. Sichert die Texte zusammen. Nicht bei Bildern, auf denen jemand nackt oder fast nackt ist: Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
+> Zeig es einer erwachsenen Person, der du vertraust. Das ist kein Petzen. Hört sie nicht zu, sag es der nächsten. Sichert die Texte zusammen.
+>
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
 > 116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.
 
 ### Szene 1: Der Auftrag (`m7-auftrag`)
@@ -107,11 +109,15 @@ Nach „Spielen“ liegt die Mail im Postfach, ohne Zeitdruck. Nyx leitet sie we
 
 **Nyx** · `nyx.m7.start` · Pflicht
 
-> Öffne den Übungsraum und starte den Wortfilter. Er sucht nur nach Schimpfwörtern.
+> Starte den Wortfilter. Er sucht nur nach Schimpfwörtern.
 
 **Übungsraum, steht dauerhaft oben** · `room.banner` · Pflicht
 
 > Nachgestellt. Alle Personen sind erfunden.
+
+**Übungsraum** · `room.m7.filter.info` · Pflicht
+
+> Er sucht nur nach Schimpfwörtern.
 
 **Knopf** · `room.m7.filter` · Pflicht
 
@@ -119,7 +125,7 @@ Nach „Spielen“ liegt die Mail im Postfach, ohne Zeitdruck. Nyx leitet sie we
 
 **Ergebnis** · `room.m7.filter.result` · Pflicht
 
-> Treffer: „Kicken am Samstag“, „Referat Bio“.  
+> Treffer: „Kicken am Samstag“ (Gurke), „Referat Bio“ (blöd, Blödmann).  
 > Kein Treffer: „Klasse 7b“, „Psst, Ela!“.
 
 **Pixel** · `pixel.m7.filter` · Pflicht
@@ -166,7 +172,7 @@ Drei Gruppen, eine Frage. Jede Antwort bekommt eine Erklärung, keine wird gezä
 
 **nach „Spaß“** · `gruppe.referat.spass` · nur nach Klick
 
-> Lustig findet das gerade keiner von beiden.
+> Lustig findet das gerade niemand von beiden.
 
 **nach „Mobbing“** · `gruppe.referat.mobbing` · nur nach Klick
 
@@ -183,7 +189,7 @@ Drei Gruppen, eine Frage. Jede Antwort bekommt eine Erklärung, keine wird gezä
 > Robin: könnt ihr das bitte lassen  
 > Jule: jetzt kommt das wieder  
 > 4. Woche  
-> Jule nennt die Gruppe „7b ohne R.“  
+> Jule macht eine neue Gruppe auf. Robin fehlt.  
 > Sam hat alles gelesen
 
 **nach „Mobbing“** · `gruppe.klasse.mobbing` · Pflicht
@@ -198,28 +204,36 @@ Drei Gruppen, eine Frage. Jede Antwort bekommt eine Erklärung, keine wird gezä
 
 > Bei einem Streit sind beide etwa gleich stark. Hier steht Robin seit Wochen allein da. Auch wenn Robin sich wehrt, bleibt es Mobbing.
 
-### Szene 4: Eine bessere Regel (`m7-regel`)
+**noch keine passende Antwort bei einer Gruppe** · `room.m7.offen.anders` · nur nach Klick
+
+> Noch offen: „{gruppe}“. Probier dort eine andere Antwort.
+
+**eine Gruppe noch gar nicht angesehen** · `room.m7.offen` · Pflicht
+
+> Noch offen: {gruppen}.
+
+### Szene 4: Bessere Regel (`m7-regel`)
 
 Das Kind schaltet Merkmale an und lässt die Regel laufen. Ziel: Robins Gruppe finden, ohne Spaß und Streit zu melden. Ausprobieren ist die Methode und zählt nie als Fehlversuch.
 
-**Nyx** · `nyx.m7.regel` · Pflicht
+**Übungsraum, über den Merkmalen** · `room.m7.regel.info` · Pflicht
 
 *admin:*
 
-> Bau eine bessere Regel: Was passt zu Robins Gruppe?
+> Die Regel meldet nur Gruppen, auf die alles Angekreuzte passt.
 
 *user:*
 
-> Bau eine bessere Regel: Klick an, was zu Robins Gruppe passt. Dann drück „Regel testen“.
+> Klick an, was zu Robins Gruppe passt. Die Regel meldet nur Gruppen, auf die alles Angekreuzte passt.
 
 *root:*
 
-> Bau eine Regel, die Robins Gruppe findet und Spaß und Streit in Ruhe lässt.
+> Bau eine Regel, die Robins Gruppe findet und Spaß und Streit in Ruhe lässt. Wie wenige Merkmale reichen? Die Regel meldet nur Gruppen, auf die alles Angekreuzte passt.
 
 **Merkmale und Knopf** · `room.m7.merkmale` · Pflicht
 
 > Schimpfwort  
-> viele gegen eine Person  
+> viele schreiben über eine Person  
 > nur in eine Richtung  
 > immer wieder  
 > Regel testen
@@ -230,7 +244,7 @@ Das Kind schaltet Merkmale an und lässt die Regel laufen. Ziel: Robins Gruppe f
 
 **Spaß oder Streit dabei** · `room.m7.regel.zuviel` · nur nach Klick
 
-> Robins Gruppe ist dabei, Spaß oder Streit aber auch. Was unterscheidet sie?
+> Gefunden: „Klasse 7b“, aber auch „{gruppe}“. Was unterscheidet die beiden?
 
 **kein Merkmal gewählt** · `room.m7.regel.leer` · nur nach Klick
 
@@ -246,7 +260,7 @@ Das Kind schaltet Merkmale an und lässt die Regel laufen. Ziel: Robins Gruppe f
 > Ole: Sie fragt schon wieder, was los ist 🙈  
 > Mia: Freitag singen wir alle 🎂
 
-**Nyx** · `nyx.m7.fehlalarm` · Pflicht
+**Übungsraum, unter dem Verlauf** · `room.m7.fehlalarm` · Pflicht
 
 > Eine Überraschungsparty! Programme helfen beim Suchen, aber verstehen müssen Menschen.
 
@@ -256,7 +270,7 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 
 **Übungsraum** · `room.m7.sam` · Pflicht
 
-> Sam hat alles gelesen und nichts geschrieben. Was kann Sam tun?
+> Sam hat alles gelesen und nichts geschrieben.
 
 **Möglichkeiten** · `room.m7.optionen` · Pflicht
 
@@ -272,7 +286,7 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 
 > Sam: „Das war nicht okay. Ich bin da.“  
 > Robin: „Danke. Ich dachte, alle finden das gut.“  
-> Robin darf stummschalten und blockieren. Und Robin muss damit nicht allein bleiben.
+> Robin darf stummschalten und blockieren.
 
 **nach „Einer erwachsenen Person zeigen“** · `sam.zeigen` · Pflicht
 
@@ -299,6 +313,10 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 
 > Das darfst du immer. Erzähl trotzdem jemandem, was dort passiert. Für Robin läuft es sonst weiter.
 
+**solange einer der beiden wichtigen Wege fehlt** · `room.m7.sam.offen` · Pflicht
+
+> Schau dir auch {wege} an.
+
 **Beweise sichern** · `room.beweise` · Pflicht
 
 > Dann sichern Sam und Frau Petrovic zusammen die Texte: Screenshots mit Namen, Datum und Uhrzeit, nur für die Schule.  
@@ -306,7 +324,7 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 
 **Ausnahme, im selben Kasten** · `room.ausnahme` · Pflicht
 
-> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.  
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.  
 > Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen.  
 > Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.
 
@@ -343,14 +361,14 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 **Protokoll** · `room.m7.log1` · Pflicht
 
 > 15:52 Testmeldung 1 von Sam  
-> an Frau Petrovic: zugestellt  
-> an Vertretung: zugestellt  
+> an Frau Petrovic: angekommen  
+> an Vertretung: angekommen  
 > an Sam: „Deine Meldung ist da.“  
 > an Gruppe „Klasse 7b“: „Sam hat euch gemeldet.“
 
 **Frage** · `room.m7.zeile` · Pflicht
 
-> Welche Zeile schadet Sam?
+> Welche Zeile schadet Sam? Klick sie an.
 
 **nach Zeile „Frau Petrovic“** · `room.m7.zeile.petrovic` · nur nach Klick
 
@@ -398,7 +416,7 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 **zweiter Test** · `room.m7.log2` · Pflicht
 
 > 15:58 Testmeldung 2 von Sam  
-> an Frau Petrovic, Vertretung und Sam: zugestellt  
+> an Frau Petrovic, Vertretung und Sam: angekommen  
 > LÜCKE GESCHLOSSEN
 
 **Übungsraum, darunter** · `room.m7.leck.danach` · Pflicht
@@ -407,7 +425,13 @@ Das Kind berät Sam, die zuschauende Person. Es klickt Möglichkeiten an und sie
 
 **Nyx** · `nyx.m7.leck.ok` · Pflicht
 
-> Gefunden, bevor es jemandem schadet. Frag auch im echten Leben: Wer sieht meine Meldung?
+*admin und user:*
+
+> Gefunden, bevor es jemandem schadet. Auch eine Meldung besteht aus Daten: Frag immer, wer sie sieht.
+
+*root:*
+
+> Gefunden, bevor es jemandem schadet. Auch eine Meldung besteht aus Daten: Frag immer, wer sie sieht. Auch „Jemand hat euch gemeldet“ wäre riskant: In kleinen Gruppen errät man schnell, wer es war.
 
 ### Szene 7: Der erste Satz (`m7-begruessung`)
 
@@ -434,11 +458,13 @@ Statt eines Ankreuzberichts baut das Kind den Text, den ein Kind in Not zuerst l
 
 **Zeile 3, steht fest** · `room.m7.text.c` · Pflicht
 
-> Hilft dir hier jemand nicht weiter? Sag es der nächsten Person, bis dir jemand hilft.
+> Hilft dir hier jemand nicht weiter? Sag es der nächsten Person.
 
 **Knopf** · `room.m7.text.ok` · Pflicht
 
 > Text übernehmen
+
+Danach zeigt der Übungsraum den fertigen Text noch einmal, solange die Mail offen ist.
 
 ### Szene 8: Wie es weitergeht (`m7-antwort`, `m7-ende`)
 
@@ -446,7 +472,7 @@ Statt eines Ankreuzberichts baut das Kind den Text, den ein Kind in Not zuerst l
 
 > Danke für euren Text!
 >
-> So endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, später mit der Klasse. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.
+> So endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, und mit der Klasse, wenn Robin das möchte. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.
 >
 > Nach einigen Wochen ist nicht alles gut. Die Sprüche sind seltener, und ich frage weiter nach. Robin war mit Sam im Kino.
 
@@ -460,13 +486,13 @@ Statt eines Ankreuzberichts baut das Kind den Text, den ein Kind in Not zuerst l
 
 **Abschluss, für alle drei Lagen** · `end.m7.lagen` · Pflicht
 
-> Wenn dir so etwas passiert: Du hast das nicht verdient und musst es nicht allein lösen.  
-> Wenn du mitgemacht hast: Das war nicht okay. Du kannst heute aufhören und dir dabei helfen lassen. Überleg mit einer erwachsenen Person, wie du dich entschuldigst. Die andere Person muss nicht antworten. Lösch nichts heimlich. Geht es um Nacktbilder, fragt zuerst die Polizei.  
+> Wenn dir so etwas passiert: Du hast das nicht verdient und musst es nicht allein lösen. Such dir heute eine Person aus, der du es erzählst. Du kannst sagen: „Ich brauche Hilfe, hör mir bitte erst mal zu.“  
+> Wenn du mitgemacht hast: Das war nicht okay. Du kannst heute aufhören und dir dabei helfen lassen. Überleg mit einer erwachsenen Person, wie du dich entschuldigst. Die andere Person muss nicht antworten. Lösch nichts heimlich. Geht es um Nacktbilder? Schick nichts weiter und hol sofort eine erwachsene Person dazu. Sie klärt mit dir, wie es weitergeht.  
 > Wenn du zugeschaut hast: Auch später ist Zeit für eine Nachricht, und du kannst Hilfe holen.
 
 **Abschluss, letzter Satz** · `end.m7.pause` · Pflicht
 
-> Mach in Ruhe Pause. „Hilfe für dich“ bleibt da.
+> „Hilfe für dich“ bleibt da.
 
 ### Auswahl und Auftragsmappe
 
@@ -483,11 +509,12 @@ Das Blatt sieht nach Spielen, Lesen und Überspringen gleich aus. Der Knopf „N
 
 ### Aufgabenzeile und Tipps
 
-Die Aufgabenzeile zeigt den nächsten Schritt. Sie zählt wie in den anderen Missionen nicht zum Lesebudget. Tipps erscheinen nur auf Wunsch. Nyx bietet in dieser Mission nie von sich aus Hilfe oder einen Stilwechsel an.
+Die Aufgabenzeile zeigt den nächsten Schritt. Im Übungsraum steht derselbe Satz unter der Überschrift. Sie zählt wie in den anderen Missionen nicht zum Lesebudget. Tipps erscheinen nur auf Wunsch. Nyx bietet in dieser Mission nie von sich aus Hilfe oder einen Stilwechsel an.
 
 | Szene | user | admin | root |
 |---|---|---|---|
-| 1 | Lies die neue Mail und entscheide über den Auftrag. | wie user | Entscheide über den neuen Auftrag. |
+| 1 | Lies die neue Mail und nimm den Auftrag an. | wie user | Entscheide über den neuen Auftrag. |
+| 1, nach „Auftrag annehmen“ | Öffne den Übungsraum. | wie user | wie user |
 | 2 | Starte im Übungsraum den Wortfilter. | wie user | Teste den Wortfilter. |
 | 3 | Lies im Übungsraum die drei Gruppen und sag, was passiert. | Lies im Übungsraum die drei Gruppen. | Lies die drei Gruppen. |
 | 4 | Bau im Übungsraum eine Regel, die Robins Gruppe findet. | wie user | Bau eine bessere Regel. |
@@ -506,7 +533,7 @@ Die Aufgabenzeile zeigt den nächsten Schritt. Sie zählt wie in den anderen Mis
 
 **Tipp 3, Regel** · `hint.m7-regel.3` · freiwillig
 
-> Schalte „Schimpfwort“ aus und „nur in eine Richtung“ an. „Viele gegen eine Person“ und „immer wieder“ passen auch.
+> Lass „Schimpfwort“ weg und kreuz „nur in eine Richtung“ an.
 
 **Tipp 1, Lücke** · `hint.m7-leck.1` · freiwillig
 
@@ -519,6 +546,14 @@ Die Aufgabenzeile zeigt den nächsten Schritt. Sie zählt wie in den anderen Mis
 **Tipp 3, Lücke** · `hint.m7-leck.3` · freiwillig
 
 > Markier die Zeile „an Gruppe“. Schalte dann „Gruppe informieren“ aus und schick eine zweite Testmeldung.
+
+**Tipp, Hinschauen** · `hint.m7.gruppen` · freiwillig
+
+> Wähl bei jeder Gruppe eine Antwort und lies die Erklärung. Steht dort „Noch offen“? Dann probier eine andere Antwort.
+
+**Tipp, Sam** · `hint.m7.sam` · freiwillig
+
+> Klick an, was Sam tun könnte. Zwei Wege solltest du auf jeden Fall lesen: „Robin privat schreiben“ und „Einer erwachsenen Person zeigen“.
 
 **Tipp in allen anderen Szenen** · `hint.m7.frei` · freiwillig
 
@@ -546,7 +581,7 @@ Die Aufgabenzeile zeigt den nächsten Schritt. Sie zählt wie in den anderen Mis
 > • Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“  
 > • Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.  
 > • Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit. Peinliche Fotos ohne Nacktheit: nicht weiterschicken, zeigen und zusammen sichern.  
-> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
+> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
 > • Du hast zugeschaut? Schreib der Person privat: „Das war nicht okay. Ich bin da.“ Leite nichts weiter und lach nicht mit. „Stopp“ in der Gruppe nur, wenn du dich sicher fühlst.  
 > • Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.
 
@@ -570,7 +605,7 @@ Die Aufgabenzeile zeigt den nächsten Schritt. Sie zählt wie in den anderen Mis
 
 > • Du bist betroffen: Du musst nicht antworten. Stummschalten und blockieren ist erlaubt. Bleib damit nicht allein und zeig es einer erwachsenen Person.  
 > • Sichert zusammen gemeine Texte, mit Namen, Datum und Uhrzeit.  
-> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
+> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
 > • Du hast mitgemacht: Das war nicht okay. Hör auf, entschuldige dich ohne Ausrede und lass dir dabei helfen.  
 > • Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr. Bei Gefahr: 110.
 
@@ -584,7 +619,11 @@ Der Knopf „Hilfe für dich“ steht in jeder Szene an derselben Stelle, getren
 >
 > **Bist du in Gefahr oder geht es dir sehr schlecht?** Hol sofort jemanden dazu oder ruf an: 110 (Polizei) oder 112 (Rettung).
 >
-> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Du bist nicht schuld.
+> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Macht dir genau so eine Person Angst oder will sie, dass du schweigst? Dann sag es jemand anderem, zum Beispiel in der Schule oder unten am Telefon. Du bist nicht schuld.
+>
+> **Droht dir jemand mit Bildern?** Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.
+>
+> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
 >
 > **Kostenlos mit jemandem reden oder schreiben, auch ohne deine Eltern:**
 >
@@ -593,7 +632,7 @@ Der Knopf „Hilfe für dich“ steht in jeder Szene an derselben Stelle, getren
 > - juuuport.de/beratung: Antwort innerhalb von zwei Tagen
 > - Hilfe-Telefon Sexueller Missbrauch: 0800 22 55 530, Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr. Nicht an Feiertagen, am 24. und 31. Dezember
 >
-> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
+> Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.
 >
 > Geprüft am 22.12.2026. Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.
 
@@ -612,7 +651,7 @@ Vor jeder Veröffentlichung wird neu geprüft.
 
 **Beweise sichern, und wann nicht**
 
-> Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach.
+> Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach. Bei Verdacht auf Cybergrooming fragen Sie erst die Polizei oder eine Fachberatungsstelle, bevor Sie das Konto melden. Braucht Ihr Kind sofort Ruhe, blockieren Sie gleich.
 >
 > Ausnahme: Bilder, auf denen Minderjährige nackt oder fast nackt sind. Fotografieren Sie nichts ab, speichern Sie nichts, zeigen Sie nichts herum und leiten Sie nichts weiter, auch nicht an sich selbst, die Schule oder eine Beratungsstelle. Verbreitung und Besitz können strafbar sein (§§ 184b, 184c StGB), auch wenn Sie nur Beweise sichern wollen. Lassen Sie das Gerät, wie es ist, und fragen Sie die Polizei, was mit dem Bild passieren soll. Schreiben Sie die verdächtige Person nicht selbst an.
 
@@ -626,7 +665,7 @@ Vor jeder Veröffentlichung wird neu geprüft.
 
 **Wenn Ihr Kind mitgemacht hat**
 
-> Bleiben Sie auch dann ruhig. Sagen Sie klar, was nicht in Ordnung war, ohne Ihr Kind abzuwerten. Helfen Sie ihm, aufzuhören, sich zu entschuldigen und etwas wiedergutzumachen. Die andere Person muss nicht verzeihen.
+> Bleiben Sie auch dann ruhig. Sagen Sie klar, was nicht in Ordnung war, ohne Ihr Kind abzuwerten. Helfen Sie ihm, aufzuhören, sich zu entschuldigen und etwas wiedergutzumachen. Die andere Person muss nicht verzeihen. Hat Ihr Kind ein Nacktbild anderer Minderjähriger weitergeleitet, kann das strafbar sein. Lassen Sie sich rechtlich beraten, bevor Ihr Kind Angaben macht. Leiten Sie das Bild nicht weiter.
 
 **Für Lehrkräfte**
 
@@ -652,11 +691,11 @@ Vor jeder Veröffentlichung wird neu geprüft.
 - **Keine Vorlage:** fünf verletzende Stellen, ohne Bezug auf Aussehen, Herkunft, Religion, Behinderung, Geschlecht oder Sexualität. Es wird kein Grund genannt, warum es Robin trifft.
 - **Keine Monster:** Jule, Mats und Ole bekommen klare Grenzen und eine Chance, etwas gutzumachen. Robin muss nicht verzeihen.
 - **Selbstverletzung und Suizid** kommen in der Geschichte nicht vor. „Hilfe für dich“ spricht schwere Not trotzdem an.
-- **Umfang:** 899 Wörter Pflichttext im Stil admin, dazu 250 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
+- **Umfang:** 949 Wörter Pflichttext im Stil admin, dazu 255 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
 
 ## Prüffragen
 
-1. **Verlauf „Klasse 7b“:** Ist er deutlich genug, ohne zu verletzen? Sollte das Umbenennen der Gruppe („7b ohne R.“) bleiben, oder lädt es zum Nachmachen ein?
+1. **Verlauf „Klasse 7b“:** Ist er deutlich genug, ohne zu verletzen? Ist die neue Gruppe ohne Robin als Beispiel für Ausgrenzung in Ordnung, oder lädt sie zum Nachmachen ein?
 2. **Definition und Unterscheidung:** Wir sagen, dass auch eine einzelne Person mobben kann und dass Mitlachen oder Wehren nichts daran ändert. Ist das fachlich richtig und verständlich? Sind die Erklärungen zu Spaß, Streit und Mobbing fachlich richtig? Könnte ein betroffenes Kind daraus lesen „Bei mir ist es nur Streit“?
 3. **Sams Möglichkeiten:** Stimmt die Gewichtung? Ist der Rat zu „Stopp“ in der Gruppe vorsichtig genug? Entlastet „Verständlich, viele haben Angst, die Nächsten zu sein“ Kinder, die geschwiegen haben?
 4. **Hilfe holen:** Hier hilft gleich die erste erwachsene Person. Dass jemand nicht zuhört, steht nur als Satz da und wird erst in Mission 8 gezeigt. Ist das die richtige Verteilung?
@@ -672,5 +711,5 @@ Vor jeder Veröffentlichung wird neu geprüft.
 
 ## Rückmeldung
 
-Uns hilft je Prüffrage: **in Ordnung**, **ändern** (mit Vorschlag) oder **so nicht**. Dazu ein Gesamturteil: *kann erscheinen*, *kann nach Änderungen erscheinen*, *sollte nicht erscheinen*. Ohne ein positives Gesamturteil erscheint die Mission nicht. Der Name der Stelle wird nur mit ausdrücklicher Zustimmung genannt.
+Uns hilft je Prüffrage: **in Ordnung**, **ändern** (mit Vorschlag) oder **so nicht**. Dazu ein Gesamturteil: *kann so bleiben*, *sollte geändert werden*, *sollte nicht verfügbar sein*. Die Mission ist umgesetzt und wird schon vor Ihrer Prüfung veröffentlicht. Ihre Rückmeldung nutzen wir, um sie zu überarbeiten. Was aus dem Gesamturteil folgt, entscheidet die projektverantwortliche Person. Der Name der Stelle wird nur mit ausdrücklicher Zustimmung genannt.
 

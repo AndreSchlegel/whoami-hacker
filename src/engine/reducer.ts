@@ -15,9 +15,13 @@ import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
+import { pruefstandAction, type PruefstandAction } from './pruefstand';
+import { dialOf, validDial, validMarks } from '../logic/registers';
+import { allWishes, checkBox, matches, nextTry, withFixed } from '../logic/feed';
+import { BOX_SOLUTION, BOX_TASK, brakeDial, ROUND_DIAL, ROUNDS, SIGNAL_TOPIC, TOPICS, triesDial, WEIGHT_IDS, weightDial, type Brakes, type LabId, type TopicId, type Weights } from '../content/de/feed';
 import { accessById } from '../content/de/zugaenge';
 import { activeAccessFor, activeHost } from '../logic/login';
-import { CRYPTO_EVENTS, isCryptoFailEvent, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
+import { CRYPTO_EVENTS, FEED_EVENTS, GATE_PLAY_EVENT, isCryptoFailEvent, MISSION_CLOSED_EVENT, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type DialId, type NetState, type RemoteState, type Settings, type Style, type TaskId } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -66,6 +70,19 @@ export type Action =
   | { type: 'loginTyped' }
   /** Wartende Anmeldung abbrechen (Escape, Strg+C, „Abbrechen“). */
   | { type: 'loginAbort' }
+  /** Markierungen einer Aufgabe ersetzen (Register `MARK_TASKS`); Unzulässiges ändert nichts. */
+  | { type: 'setMarks'; task: TaskId; items: string[] }
+  /** Regler oder Schalter stellen (Register `DIALS`); Unzulässiges ändert nichts. */
+  | { type: 'setDial'; dial: DialId; value: number }
+  /** Feed-Labor (Mission 5, design.md D17): wirkt nur im passenden Beat; Unzulässiges ändert nichts. */
+  | { type: 'feedAnswer'; topic: TopicId; now: number }
+  /** „Neu berechnen“ bzw. „Umbau prüfen“. Feste Gewichte des Stils gewinnen; `brakes` gehört nur zum Umbau. */
+  | { type: 'feedApply'; lab: LabId; weights: Weights; brakes?: Brakes; now: number }
+  | { type: 'feedRound'; now: number }
+  /** „Kasten prüfen“: nur mit fünf verschiedenen Karten. */
+  | { type: 'boxCheck'; cards: string[]; now: number }
+  /** Prüfstand (Mission 6): Karten legen, prüfen, Probelauf, Empfehlung. */
+  | PruefstandAction
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -77,16 +94,26 @@ const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list :
 /** Overlay-ID des kombinierten Abschlusses einer Mission (`rank` mit `final`, design.md A8). */
 export const finalOverlayId = (rank: number) => `mission-${rank}-end`;
 
+/** Overlay-ID am Ende einer Mission ohne Rang (Effekt `missionEnd`, ab Mission 5). */
+export const missionEndOverlayId = (mission: MissionId) => `mission-${mission}-end`;
+
+/** Overlay, das ein Effekt öffnet, sonst `null`. */
+export function overlayOf(e: Effect): string | null {
+  if (e.type === 'overlay') return e.id;
+  if (e.type === 'rank') return e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`;
+  return e.type === 'missionEnd' ? missionEndOverlayId(e.mission) : null;
+}
+
 /** Gilt eine einzelne Bedingung? `session` vergleicht mit dem Gerät der aktiven Sitzung (remote-login, design.md D6). */
-function conditionMet(flags: readonly string[], c: EffectCondition, session: HostId | null): boolean {
-  const hit = 'flag' in c ? flags.includes(c.flag) : c.session === 'own' ? session === null : session === c.session;
+function conditionMet(flags: readonly string[], c: EffectCondition, session: HostId | null, style: Style | null): boolean {
+  const hit = 'flag' in c ? flags.includes(c.flag) : 'style' in c ? style === c.style : c.session === 'own' ? session === null : session === c.session;
   return hit !== !!c.not;
 }
 
-/** Gelten alle Bedingungen eines Effekts? (design.md A1) `session` ist das Gerät der aktiven Sitzung oder `null`. */
-export function conditionsMet(flags: readonly string[], cond: Conditional['if'], session: HostId | null = null): boolean {
+/** Gelten alle Bedingungen eines Effekts? (design.md A1) `session` ist das Gerät der aktiven Sitzung oder `null`, `style` der Spielstil. */
+export function conditionsMet(flags: readonly string[], cond: Conditional['if'], session: HostId | null = null, style: Style | null = null): boolean {
   if (!cond) return true;
-  return (Array.isArray(cond) ? cond : [cond]).every((c) => conditionMet(flags, c, session));
+  return (Array.isArray(cond) ? cond : [cond]).every((c) => conditionMet(flags, c, session, style));
 }
 
 const appendLines = (s: GameState, lines: GameState['terminal']['lines']): GameState => ({
@@ -251,8 +278,57 @@ function mapFlag(s: GameState, id: string, beats: Beat[], now: number): GameStat
   return emit(flagged, NET_EVENTS.mapFlagged(dev.id), beats, now);
 }
 
+const setDials = (s: GameState, values: Record<DialId, number>): GameState => ({ ...s, dials: { ...s.dials, ...values } });
+const inBeat = (s: GameState, beats: Beat[], id: string) => beats[s.beat]?.id === id;
+
+/** Frage zum Protokoll: falsch ist ein Fehlversuch wie bei jeder Wissensfrage. */
+function feedAnswer(s: GameState, topic: TopicId, beats: Beat[], now: number): GameState {
+  if (!inBeat(s, beats, 'm5-protokoll') || !TOPICS.some((t) => t.id === topic)) return s;
+  return topic === SIGNAL_TOPIC ? emit(s, FEED_EVENTS.signal, beats, now) : fail(emit(s, FEED_EVENTS.signalWrong, beats, now));
+}
+
+/**
+ * Nachbau oder Umbau berechnen: Gespeichert werden die angewendeten freien Werte; mit der Lösung alle vier, damit der
+ * gelöste Schritt auch nach einem Stilwechsel so stehen bleibt. Ohne Lösung zählt jede vierte Berechnung als Fehlversuch.
+ */
+function feedApply(s: GameState, a: Extract<Action, { type: 'feedApply' }>, beats: Beat[], now: number): GameState {
+  const { lab, brakes } = a;
+  if ((lab !== 'nachbau' && lab !== 'umbau') || !inBeat(s, beats, `m5-${lab}`)) return s;
+  const style = s.settings.style;
+  const w = withFixed(lab, style, a.weights);
+  if (!WEIGHT_IDS.every((id) => validDial(weightDial(lab, id), w[id]))) return s;
+  const values: Record<DialId, number> = {};
+  if (lab === 'umbau') {
+    if (!brakes) return s;
+    for (const b of ['ende', 'autoplay', 'push'] as const) {
+      if (!validDial(brakeDial(b), brakes[b])) return s;
+      values[brakeDial(b)] = brakes[b];
+    }
+  }
+  const solved = lab === 'nachbau' ? matches(style, w) : allWishes(style, w, brakes!);
+  const free = withFixed(lab, style, { look: -1, like: -1, follow: -1, hype: -1 });
+  for (const id of WEIGHT_IDS) if (solved || free[id] === -1) values[weightDial(lab, id)] = w[id];
+  if (solved) return emit(setDials(s, values), lab === 'nachbau' ? FEED_EVENTS.match : FEED_EVENTS.better, beats, now);
+  const next = nextTry(dialOf(s, triesDial(lab)));
+  const missed = emit(setDials(s, { ...values, [triesDial(lab)]: next.tries }), lab === 'nachbau' ? FEED_EVENTS.miss : FEED_EVENTS.open, beats, now);
+  return next.fail ? fail(missed) : missed;
+}
+
+function feedRound(s: GameState, beats: Beat[], now: number): GameState {
+  const n = dialOf(s, ROUND_DIAL);
+  if (!inBeat(s, beats, 'm5-schleife') || n >= ROUNDS) return s;
+  const next = setDials(s, { [ROUND_DIAL]: n + 1 });
+  return n + 1 === ROUNDS ? emit(next, FEED_EVENTS.loop, beats, now) : next;
+}
+
+function boxCheck(s: GameState, cards: string[], beats: Beat[], now: number): GameState {
+  if (!inBeat(s, beats, 'm5-kasten') || !validMarks(BOX_TASK, cards) || cards.length !== BOX_SOLUTION.length) return s;
+  const next = { ...s, marks: { ...s.marks, [BOX_TASK]: [...cards] } };
+  return checkBox(cards).ok ? emit(next, FEED_EVENTS.kasten, beats, now) : fail(emit(next, FEED_EVENTS.kastenWrong, beats, now));
+}
+
 function applyEffect(s: GameState, e: Effect, now: number): GameState {
-  if (!conditionsMet(s.flags, e.if, s.remote?.host ?? null)) return s;
+  if (!conditionsMet(s.flags, e.if, s.remote?.host ?? null, s.settings.style)) return s;
   switch (e.type) {
     case 'scene':
       return { ...s, scene: e.scene };
@@ -280,9 +356,12 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       };
     }
     case 'rank':
-      return { ...s, rank: e.rank, overlay: e.final ? finalOverlayId(e.rank) : `rank-${e.rank}` };
+      return { ...s, rank: e.rank, overlay: overlayOf(e) };
     case 'overlay':
       return { ...s, overlay: e.id };
+    case 'missionEnd':
+      // Heikle Mission: kein Overlay im Stand; `GameContext` schließt sie ab, sobald dieser Beat erreicht ist.
+      return s.flags.includes(GATE_PLAY_EVENT(e.mission)) ? s : { ...s, overlay: overlayOf(e) };
     case 'tip':
       return { ...s, tip: e.textId };
     case 'puzzle':
@@ -348,6 +427,8 @@ function emit(s: GameState, event: string, beats: Beat[], now: number): GameStat
 }
 
 function fail(s: GameState): GameState {
+  // In einer heiklen Mission wird kein Versuch gezählt (hint-system „Keine Leistungsmessung“).
+  if (s.flags.some((f) => f.startsWith('gate.play:'))) return s;
   return s.puzzle ? { ...s, puzzle: registerFail(s.puzzle) } : s;
 }
 
@@ -455,7 +536,9 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'closeOverlay': {
         if (!s.overlay) return s;
         const id = s.overlay;
-        return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+        const closed = emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+        const mission = /^mission-(m\d+)-end$/.exec(id)?.[1];
+        return mission ? emit(closed, MISSION_CLOSED_EVENT(mission as MissionId), beats, a.now) : closed;
       }
       case 'terminalRun': {
         // Wartet das Terminal auf einen Zugang, endet das Warten still: Eine Eingabe hier ist nie ein Zugang (design.md D2).
@@ -496,6 +579,23 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return s.login ? appendLines(s, [{ kind: 'err', key: 'login.typed' }]) : s;
       case 'loginAbort':
         return s.login ? appendLines({ ...s, login: null, tip: s.tip === LOGIN_TIP ? null : s.tip }, [{ kind: 'out', key: 'login.aborted' }]) : s;
+      case 'setMarks':
+        return validMarks(a.task, a.items) ? { ...s, marks: { ...s.marks, [a.task]: [...a.items] } } : s;
+      case 'setDial':
+        return validDial(a.dial, a.value) ? { ...s, dials: { ...s.dials, [a.dial]: a.value } } : s;
+      case 'feedAnswer':
+        return feedAnswer(s, a.topic, beats, a.now);
+      case 'feedApply':
+        return feedApply(s, a, beats, a.now);
+      case 'feedRound':
+        return feedRound(s, beats, a.now);
+      case 'boxCheck':
+        return boxCheck(s, a.cards, beats, a.now);
+      case 'pruefPlace':
+      case 'pruefCheck':
+      case 'probelauf':
+      case 'pruefWahl':
+        return pruefstandAction(s, a, { emit: (x, event) => emit(x, event, beats, 'now' in a ? a.now : 0), fail });
       case 'dismissTip':
         // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
         return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };

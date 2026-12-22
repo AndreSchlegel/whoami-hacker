@@ -4,6 +4,7 @@ import { InvalidCodeError, decodeCode, encodeSave } from '../logic/saveCodec';
 import { atAbschluss, atTerminal, desktopStart, missionStart, phoneStart } from '../test/states';
 import {
   MAX_CODE_LENGTH,
+  TAB_KEY,
   clearLocal,
   exportCode,
   importCode,
@@ -117,7 +118,6 @@ describe('Speichern und Laden', () => {
   it('Direkteinstieg: Stand läuft unverändert durch Speichern, Laden und Export/Import (kein neues Format)', async () => {
     const s = reducer(initialState(), { type: 'startMission', mission: 'm1', settings: DEFAULT_SETTINGS, name: 'Nova-Fuchs', now: 1 });
     expect(s.flags).toEqual(['start.direct', 'start.direct:m1']);
-    expect(SAVE_VERSION).toBe(11);
     expect(serialize(s).version).toBe(SAVE_VERSION);
     saveLocal(s);
     expect(loadLocal(localStorage, NOW)).toEqual(loaded(s));
@@ -140,6 +140,14 @@ describe('Speichern und Laden', () => {
     saveLocal(phoneStart());
     clearLocal();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('löscht auch Sicherungskopie und Tab-Stand: Danach ist kein Schlüssel des Spiels übrig', () => {
+    saveLocal(phoneStart());
+    localStorage.setItem(BACKUP_KEY, '{kaputt');
+    sessionStorage.setItem(TAB_KEY, '{}');
+    clearLocal();
+    expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
   });
 });
 

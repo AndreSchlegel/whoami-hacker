@@ -1,10 +1,10 @@
 import { plainText } from '../logic/lexikon';
 import { describe, expect, it } from 'vitest';
+import { beatsOf } from '../test/story';
 import type { Style, TextDef } from '../engine/types';
 import { fillParams, resolveText } from '../logic/text';
 import { caesarShift, frequencies, practiceChecksum, visibleInbox } from '../logic/crypto';
 import { findNode } from '../logic/fs';
-import { BEATS } from './de/story';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
 import { MAILS, SENT_MAIL } from './de/mails';
 import { HANDBOOK } from './de/handbook';
@@ -38,7 +38,7 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 
 /** Beats und Chat-Texte von Mission 4. */
-const M4_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm4-post'));
+const M4_BEATS = beatsOf('m4');
 const m4Effects = M4_BEATS.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
 const M4_MESSAGE_KEYS = [...new Set(m4Effects.flatMap((e) => (e.type === 'message' ? [e.textId] : [])))];
 
@@ -86,7 +86,7 @@ function mandatoryM4(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...r.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[r.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4'], UI['end.back']].join(' '),
+      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4.more'], UI['end.back']].join(' '),
     },
   ];
 }
@@ -100,7 +100,8 @@ describe('4.1 Lesebudget Mission 4 (Stil admin, Pflichtweg)', () => {
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Verschlüsselung“ (+3), Kiwis Gruß ohne „und mag
     // Geheimschriften“ (−3, das sagt schon Nyx), daher weiter 899.
-    expect(total).toBe(899);
+    // prepare-social-missionen: Ausblick mit weiteren Aufträgen (+1), gezählt wird die längere Fassung, daher 900.
+    expect(total).toBe(900);
   });
 
   it('Nachrichten von Nyx, Kiwi, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

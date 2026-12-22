@@ -6,6 +6,8 @@ import { buildStartState, findSolutionLeaks } from '../logic/missionStart';
 import { missingMissionEntries, selectableMissions } from '../logic/missions';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import { initialTerminal } from '../logic/terminal';
+import { DIRECT_MISSIONS, endOf } from '../test/story';
+import { DIRECT_PLAYS } from '../test/plays';
 import type { Beat, GameState, MissionDef, MissionId, StartProfile } from '../engine/types';
 import { atAbschluss } from '../test/states';
 import { beatId, directM2, playM2 } from '../test/m2';
@@ -110,6 +112,13 @@ const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
   m3: [TEAM[0].code],
   // m4: Teamseite (Kiwi prüfen), wie in Mission 3.
   m4: [TEAM[0].code],
+  // m5: Teamseite (Nyx und Raptor prüfen), wie in Mission 2.
+  m5: [TEAM[0].code],
+  // m6: Teamseite (Pixel und Raptor prüfen), wie in Mission 3 und 4.
+  m6: [TEAM[0].code],
+  // m7, m8: Teamseite, damit sich Nyx und Pixel auch beim Direkteinstieg prüfen lassen.
+  m7: [TEAM[0].code],
+  m8: [TEAM[0].code],
 };
 
 /**
@@ -122,6 +131,10 @@ const TO_FIRST_PUZZLE: Partial<Record<MissionId, string[]>> = {
   m2: ['mail.action:ag-anfrage'],
   m3: ['mail.action:kiste-anfrage'],
   m4: ['mail.action:kiste-uebergabe'],
+  m5: ['mail.action:feed-anfrage'],
+  m6: ['mail.action:planino-anfrage'],
+  m7: ['gate.play:m7'],
+  m8: ['gate.play:m8'],
 };
 
 describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
@@ -166,12 +179,18 @@ describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
 });
 
 describe('6.3 Abdeckung: jede Mission in BEATS hat einen Eintrag in MISSIONS', () => {
+  it('jeder Direktstart ab Mission 2 hat ein Durchspiel in `test/plays.ts`', () => {
+    for (const id of DIRECT_MISSIONS.filter((m) => m !== 'm1')) expect(DIRECT_PLAYS[id], id).toBeDefined();
+  });
+
   it('auf dem aktuellen Stand fehlt nichts', () => {
     expect(missingMissionEntries(BEATS, MISSIONS)).toEqual([]);
   });
 
   it('eine Test-Story mit m2-x ohne Eintrag schlägt an', () => {
-    const story = [...BEATS, { id: 'm2-x', enter: [], until: [] } as Beat];
+    // Hinter das Ende von Mission 4, wo eine Mission aufhört (Rang); so hängt der Test nicht an der letzten Mission.
+    const upTo4 = BEATS.slice(0, BEATS.findIndex((b) => b.id === endOf('m4')) + 1);
+    const story = [...upTo4, { id: 'm2-x', enter: [], until: [] } as Beat];
     expect(missingMissionEntries(story, MISSIONS)).toEqual(['m2']);
   });
 
@@ -197,7 +216,7 @@ describe('2.8 Mission 2 in der Missionsauswahl', () => {
     const m2 = MISSIONS.find((m) => m.id === 'm2')!;
     expect(m2.firstBeat).toBe('m2-post');
     expect(m2.start).toEqual(M2_TEMPLATE);
-    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(['prolog', 'm1', 'm2', 'm3', 'm4']);
+    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(MISSIONS.map((m) => m.id));
   });
 
   it('der erste Beat schaltet Chat, Browser und Pinnwand frei, idempotent und ohne Fotobox', () => {

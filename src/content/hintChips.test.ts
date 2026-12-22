@@ -4,9 +4,8 @@ import { HINTS, HINT_CHIPS } from './de/texts';
 import { resolveText } from '../logic/text';
 import { createReducer } from '../engine/reducer';
 import type { GameState } from '../engine/types';
-import { directM2, playM2 } from '../test/m2';
-import { directM3, playM3 } from '../test/m3';
-import { directM4, playM4 } from '../test/m4';
+import { playM4 } from '../test/m4';
+import { DIRECT_PLAY_LIST } from '../test/plays';
 import { restoreState } from '../engine/persistence';
 import { SAVE_V8_SCAN } from '../engine/fixtures/saveV8';
 
@@ -25,9 +24,7 @@ function puzzleStarts(states: GameState[], into: Map<string, GameState>) {
 
 function collect(): Map<string, GameState> {
   const starts = new Map<string, GameState>();
-  puzzleStarts(playM2(directM2({ style: 'user' })), starts);
-  puzzleStarts(playM3(directM3({ style: 'user' })), starts);
-  puzzleStarts(playM4(directM4({ style: 'user' })), starts);
+  for (const [, play] of DIRECT_PLAY_LIST) puzzleStarts(play!({ style: 'user' }), starts);
   return starts;
 }
 

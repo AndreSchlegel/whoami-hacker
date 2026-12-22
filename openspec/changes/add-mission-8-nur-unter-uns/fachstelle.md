@@ -1,6 +1,6 @@
 # Prüfunterlage: Mission 8 „Nur unter uns“ (Cybergrooming)
 
-Für die Fachstelle. Stand: 22.12.2026, Entwurf. Die Mission ist noch nicht programmiert und erscheint erst nach Ihrer Prüfung.
+Für die Fachstelle. Stand: 22.12.2026. Die Mission ist umgesetzt und wird schon vor Ihrer Prüfung veröffentlicht. Ihre Rückmeldung nutzen wir, um sie zu überarbeiten.
 
 ## Das Wichtigste in Kürze
 
@@ -32,9 +32,9 @@ Nach der Mission kann das Kind
 |---|---|---|
 | 1 Anfang | 2 | Herr Okafor bittet um Hilfe bei der Karte. Levin geht es gut |
 | 2 Laut und leise | 3 | Das Fake-Konto aus dem Prolog war laut, Wolke77 war leise und nett |
-| 3 Zettel | 5 | sechs markierte Ausschnitte bekommen einen Namen und eine Erklärung |
+| 3 Zettel | 5 | sechs markierte Ausschnitte bekommen ein Zeichen und eine Erklärung |
 | 4 Geheimnisse | 2 | schönes Geheimnis oder einer Vertrauensperson sagen |
-| 5 Levins Weg | 4 | aufhören, zeigen (die erste Person hört nicht zu), gemeinsam sichern und melden |
+| 5 Levins Weg | 4 | aufhören, zeigen (die erste Person hört nicht zu), gemeinsam sichern und Hilfe holen, danach melden |
 | 6 Karte | 2 | drei Sätze für die Hilfekarte, Levins gutes Ende |
 
 ## Alle Texte
@@ -45,11 +45,11 @@ Nach der Mission kann das Kind
 
 *admin und root:*
 
-> In diesem Auftrag geht es um Menschen, die im Netz das Vertrauen von Kindern ausnutzen, auch sexuell. Alle Figuren und Nachrichten sind erfunden. Sexuelles wird nicht gezeigt oder genau beschrieben. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.
+> In diesem Auftrag geht es um Menschen, die im Netz das Vertrauen von Kindern ausnutzen, auch sexuell. Alle Figuren und Nachrichten sind erfunden. Sexuelles wird nicht gezeigt oder genau beschrieben. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Allein ist auch in Ordnung. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.
 
 *user:*
 
-> In diesem Auftrag geht es um Menschen, die im Netz das Vertrauen von Kindern ausnutzen, auch sexuell. Alles ist erfunden. Sexuelles wird nicht gezeigt oder genau beschrieben. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Hilfe findest du unter „Hilfe für dich“.
+> In diesem Auftrag geht es um Menschen, die im Netz das Vertrauen von Kindern ausnutzen, auch sexuell. Alles ist erfunden. Sexuelles wird nicht gezeigt oder genau beschrieben. Wenn du magst, spiel zusammen mit einer erwachsenen Person, der du vertraust. Allein ist auch in Ordnung. Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Hilfe findest du unter „Hilfe für dich“.
 
 Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Überspringen**. „Überspringen“ zeigt die Schutzkarte, „Nur das Wichtigste lesen“ den längeren Text danach:
 
@@ -59,8 +59,15 @@ Drei gleich große Knöpfe: **Spielen** · **Nur das Wichtigste lesen** · **Üb
 
 **Nur das Wichtigste lesen** · `essentials.m8` · Schutztext
 
-> Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Achte auf Geheimnisse, Druck, Geschenke, einen anderen Kanal oder den Wunsch nach Bildern, Kamera oder einem Treffen. Ein komisches Gefühl reicht.  
-> 1. Nicht mehr antworten. Blockieren ist nie falsch. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern und melden. Nicht bei Bildern, auf denen jemand nackt oder fast nackt ist: Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
+> Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Achte auf Geheimnisse, Druck, Geschenke, einen anderen Kanal oder den Wunsch nach Bildern, Kamera oder einem Treffen. Ein komisches Gefühl reicht, auch wenn du die Person magst oder sie zur Familie gehört.  
+> 1. Nicht mehr antworten. Blockieren ist nie falsch, wenn du es sofort brauchst.
+>
+> 2. Einer erwachsenen Person zeigen.
+>
+> 3. Zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach.
+>
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach keinen Screenshot, speichere nichts, zeig sie nicht herum und schick sie niemandem, auch nicht als Beweis. Hol sofort eine erwachsene Person dazu und fragt zusammen die Polizei.  
+> Droht dir jemand mit Bildern? Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.  
 > Du bist nie schuld, auch nicht, wenn du geantwortet oder ein Bild von dir geschickt hast. Hört jemand nicht zu, sag es der nächsten Person.  
 > 116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.
 
@@ -78,13 +85,13 @@ Herr Okafor leitet den Jugendtreff „Die Kiste“. Dass es Levin gut geht, steh
 
 > Hi {name}!
 >
-> Herr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Eine Beratungsstelle hat dafür die Geschichte von Levin erfunden. Levin hat sich Hilfe geholt, und es geht ihm wieder gut. Helft ihr mir mit der Karte?“
+> Herr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Helft ihr mir mit der Karte?“
 >
 > Das ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.
 
 *user:*
 
-> Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Eine Beratungsstelle hat dafür die Geschichte von Levin erfunden. Levin hat sich Hilfe geholt, und es geht ihm wieder gut. Hilfst du mit?
+> Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Hilfst du mit?
 >
 > Das ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.
 
@@ -111,7 +118,7 @@ Zwei Zettel nebeneinander, danach erscheint die Erklärung. Keine Frage, nichts 
 
 **Erklärung** · `room.m8.langsam` · Pflicht
 
-> Nyx_offiziell, ein Fake-Konto, war leicht zu erkennen: laut und eilig. Wolke77 war wochenlang nett zu Levin. Nett sein ist kein Warnzeichen, aber auch kein Beweis. Auch ein echter Name heißt nicht: sicher.  
+> Nyx_offiziell, ein Fake-Konto, war leicht zu erkennen: laut und eilig. Wolke77 war wochenlang nett zu Levin. Nett sein ist kein Warnzeichen. Es beweist aber auch nicht, dass jemand es gut meint. Auch ein echter Name heißt nicht: sicher.  
 > Beide wollten dasselbe: dass niemand davon erfährt.
 
 **Begriff** · `room.m8.begriff` · Pflicht
@@ -120,13 +127,13 @@ Zwei Zettel nebeneinander, danach erscheint die Erklärung. Keine Frage, nichts 
 
 ### Szene 3: Die Zettel (`m8-zeichen`)
 
-Sechs Zettel, gemischt, bewusst nicht in einer Reihenfolge und ohne Levins Antworten. Das Kind wählt zu jedem einen Namen. Jede Wahl führt zur selben Erklärung.
+Sechs Zettel, gemischt, bewusst nicht in einer Reihenfolge und ohne Levins Antworten. Das Kind wählt zu jedem ein Zeichen. Jede Wahl führt zur selben Erklärung.
 
 **Übungsraum** · `room.m8.zeichen` · Pflicht
 
-> Diese Zettel stammen aus vielen Wochen und sind gemischt. Gib jedem einen Namen. Du kannst nichts falsch machen.
+> Diese Zettel stammen aus vielen Wochen und sind gemischt. Welches Zeichen steckt in jedem? Du kannst nichts falsch machen.
 
-**Namen zur Auswahl** · `room.m8.namen` · Pflicht
+**Zeichen zur Auswahl** · `room.m8.namen` · Pflicht
 
 > Anderer Kanal  
 > Bilder oder Treffen  
@@ -153,7 +160,7 @@ Sechs Zettel, gemischt, bewusst nicht in einer Reihenfolge und ohne Levins Antwo
 **Zettel „Geheimnis“** · `zettel.geheimnis` · Pflicht
 
 > „Das bleibt unter uns, ok?“  
-> Das wichtigste Zeichen. Levin darf es immer jemandem sagen, dem er vertraut.
+> Das wichtigste Zeichen. Levin darf es immer einer erwachsenen Person sagen, der er vertraut.
 
 **Zettel „Druck“** · `zettel.druck` · Pflicht
 
@@ -163,11 +170,11 @@ Sechs Zettel, gemischt, bewusst nicht in einer Reihenfolge und ohne Levins Antwo
 **Zettel „Bilder oder Treffen“ (keine Nachricht, ein Satz)** · `zettel.bilder` · Pflicht
 
 > Wolke77 wollte Fotos, die Kamera an und ein Treffen. Levin wollte das nicht.  
-> Du darfst immer Nein sagen, auch nach einem Ja. Und wenn du es nicht sagen konntest: Du bist nicht schuld.
+> Du darfst immer Nein sagen, auch nach einem Ja. Und wenn du es nicht sagen konntest: Du bist nicht schuld. Auch wenn du die Person mochtest oder zuerst mitgemacht hast: Du bist nicht schuld.
 
 **andere Wahl, vor der Erklärung** · `room.m8.anders` · nur nach Klick
 
-> So kann man es auch sehen. Die Beratungsstelle nennt es „{zeichen}“.
+> So kann man es auch sehen. Auf der Karte heißt es „{zeichen}“. Lies, warum.
 
 **danach** · `room.m8.gefuehl` · Pflicht
 
@@ -176,6 +183,10 @@ Sechs Zettel, gemischt, bewusst nicht in einer Reihenfolge und ohne Levins Antwo
 ### Szene 4: Welche Geheimnisse sind okay? (`m8-geheimnis`)
 
 Drei Karten zum Umdrehen.
+
+**Übungsraum** · `room.m8.umdrehen` · Pflicht
+
+> Überleg erst selbst, dann dreh um.
 
 **Karte 1** · `geheimnis.party` · Pflicht
 
@@ -194,11 +205,11 @@ Drei Karten zum Umdrehen.
 
 **Regel** · `room.m8.regel` · Pflicht
 
-> Ein Geheimnis, das dir Bauchweh macht oder das du niemandem sagen darfst, darfst du immer einer erwachsenen Person sagen, der du vertraust.
+> Ein Geheimnis, das dir Bauchweh macht oder das du niemandem sagen darfst, darfst du immer einer erwachsenen Person sagen, der du vertraust. Das gilt auch, wenn du die Person magst oder sie zur Familie gehört.
 
 **Zum Kodex** · `room.m8.kodex` · Pflicht
 
-> Kodex-Punkt 5 meint Menschen, bei denen du dich sicher fühlst und die nicht wollen, dass du etwas verheimlichst. Sie müssen nicht jede Nachricht lesen.
+> Im Kodex steht: keine Geheimnisse vor den Menschen, die auf uns aufpassen. Gemeint sind Menschen, bei denen du dich sicher fühlst. Sie müssen nicht jede Nachricht lesen.
 
 ### Szene 5: Levins Weg (`m8-hilfe`)
 
@@ -206,7 +217,7 @@ Drei Schritte nacheinander. Bei Schritt 2 entscheidet das Kind, zu wem Levin als
 
 **Schritt 1** · `weg.1` · Pflicht
 
-> 1. Nicht mehr antworten. Blockieren ist nie falsch, wenn du es sofort brauchst.
+> 1. Nicht mehr antworten. Blockieren ist nie falsch, wenn du es sofort brauchst. Hast du schon blockiert oder gelöscht? Das ist nicht schlimm.
 
 **Schritt 2** · `weg.2` · Pflicht
 
@@ -231,11 +242,11 @@ Drei Schritte nacheinander. Bei Schritt 2 entscheidet das Kind, zu wem Levin als
 
 **Schritt 3** · `weg.3` · Pflicht
 
-> 3. Zusammen sichern, melden, blockieren. Levin entscheidet mit, wie es weitergeht. Sie machen Screenshots vom Text, mit Namen, Datum und Uhrzeit. Dann melden sie das Konto in der App, gehen zur Polizei und blockieren.
+> 3. Zusammen sichern und Hilfe holen. Sie löschen den Chat nicht. Sie machen Screenshots vom Text, mit Namen, Datum und Uhrzeit. Eine Beratungsstelle erklärt, was bei der Polizei passiert. Levin sagt, was ihm wichtig ist. Danach gehen sie zur Polizei, melden das Konto in der App und blockieren es.
 
 **Ausnahme, im selben Kasten** · `room.ausnahme.m8` · Pflicht
 
-> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.  
+> Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.  
 > Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen.  
 > Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.
 
@@ -257,9 +268,17 @@ Das Kind wählt drei von sechs Sätzen für die Hilfekarte. Jede Auswahl ist gut
 > Du bist nie schuld.  
 > Ein komisches Gefühl reicht.  
 > Du darfst jederzeit aufhören zu antworten.  
-> Sag solche Geheimnisse jemandem, dem du vertraust.  
+> Geheimnisse, die Bauchweh machen, darfst du einer erwachsenen Person sagen, der du vertraust.  
 > Hol auch für Freund:innen Hilfe.  
 > Jemand hört nicht zu? Frag die nächste Person.
+
+Danach zeigt der Übungsraum die fertige Karte mit den drei gewählten Sätzen. Fest darunter steht:
+
+**Hilfe auf der Karte** · `room.m8.karte.hilfe` · Pflicht
+
+> 116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.
+
+Die Karte steht nur im Übungsraum. Sie wird nicht gespeichert.
 
 **Ende** · `room.m8.ende` · Pflicht
 
@@ -272,7 +291,7 @@ Das Kind wählt drei von sechs Sätzen für die Hilfekarte. Jede Auswahl ist gut
 
 **Abschluss** · `end.m8.text` · Pflicht
 
-> Du weißt jetzt, wie man Hilfe holt. Mach in Ruhe Pause. „Hilfe für dich“ bleibt da.
+> Du weißt jetzt, wie man Hilfe holt. „Hilfe für dich“ bleibt da.
 
 ### Auswahl und Auftragsmappe
 
@@ -289,13 +308,14 @@ Das Blatt sieht nach Spielen, Lesen und Überspringen gleich aus. Der Knopf „N
 
 ### Aufgabenzeile und Tipp
 
-In allen drei Stilen gleich. Es gibt keine Hinweisstufen, weil es kein Rätsel gibt.
+In allen drei Stilen gleich. Im Übungsraum steht derselbe Satz unter der Überschrift. Es gibt keine Hinweisstufen, weil es kein Rätsel gibt.
 
 | Szene | Aufgabe |
 |---|---|
 | 1 | Lies die neue Mail und hilf mit, wenn du magst. |
+| 1, nach „Mithelfen“ | Öffne den Übungsraum. |
 | 2 | Vergleich im Übungsraum die zwei Zettel. |
-| 3 | Gib im Übungsraum jedem Zettel einen Namen. |
+| 3 | Finde im Übungsraum zu jedem Zettel das Zeichen. |
 | 4 | Dreh im Übungsraum die drei Karten um. |
 | 5 | Geh im Übungsraum Levins drei Schritte mit. |
 | 6 | Such im Übungsraum drei Sätze für die Karte aus. |
@@ -312,7 +332,7 @@ In allen drei Stilen gleich. Es gibt keine Hinweisstufen, weil es kein Rätsel g
 
 **Kurz** · `handbuch.vertrauen.short` · freiwillig
 
-> Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen melden und blockieren.
+> Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach.
 
 **Im echten Leben** · `handbuch.vertrauen.realLife` · freiwillig
 
@@ -320,7 +340,7 @@ In allen drei Stilen gleich. Es gibt keine Hinweisstufen, weil es kein Rätsel g
 > • Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“ Du kannst vorher fragen, was mit dem passiert, was du erzählst.  
 > • Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.  
 > • Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit.  
-> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
+> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
 > • Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Das passiert vielen. Du bist nicht schuld.  
 > • Ist es zu Hause nicht sicher? Es gibt Wege ohne deine Eltern: die Schulsozialarbeit oder das Jugendamt, das Kindern und Familien hilft. Oder das Hilfe-Telefon Sexueller Missbrauch, 0800 22 55 530: Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr, nicht an Feiertagen, am 24. und 31. Dezember. Bei Gefahr ruf 110 an.  
 > • Vertraut dir eine Freundin oder ein Freund so etwas an? Hör zu und glaub es. Versprich nicht, es geheim zu halten, sondern holt zusammen Hilfe.  
@@ -345,8 +365,8 @@ In allen drei Stilen gleich. Es gibt keine Hinweisstufen, weil es kein Rätsel g
 
 **Im echten Leben** · `lexikon.cybergrooming.realLife` · freiwillig
 
-> • 1. Nicht mehr antworten. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.  
-> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
+> • 1. Nicht mehr antworten. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Blockieren ist nie falsch, wenn du es sofort brauchst.  
+> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.  
 > • Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Du bist nicht schuld.  
 > • Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr. Bei Gefahr: 110.
 
@@ -360,7 +380,11 @@ Der Knopf „Hilfe für dich“ steht in jeder Szene an derselben Stelle, getren
 >
 > **Bist du in Gefahr oder geht es dir sehr schlecht?** Hol sofort jemanden dazu oder ruf an: 110 (Polizei) oder 112 (Rettung).
 >
-> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Du bist nicht schuld.
+> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Macht dir genau so eine Person Angst oder will sie, dass du schweigst? Dann sag es jemand anderem, zum Beispiel in der Schule oder unten am Telefon. Du bist nicht schuld.
+>
+> **Droht dir jemand mit Bildern?** Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.
+>
+> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
 >
 > **Kostenlos mit jemandem reden oder schreiben, auch ohne deine Eltern:**
 >
@@ -369,7 +393,7 @@ Der Knopf „Hilfe für dich“ steht in jeder Szene an derselben Stelle, getren
 > - juuuport.de/beratung: Antwort innerhalb von zwei Tagen
 > - Hilfe-Telefon Sexueller Missbrauch: 0800 22 55 530, Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr. Nicht an Feiertagen, am 24. und 31. Dezember
 >
-> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
+> Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.
 >
 > Geprüft am 22.12.2026. Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.
 
@@ -413,8 +437,8 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 
 **Handbuch „Fake-Kontakte“, Im echten Leben, ersetzt „Blockieren und melden ist immer erlaubt.“** · `handbuch.fake-kontakte.realLife.5` · freiwillig
 
-> • Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.  
-> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.
+> • Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Blockieren ist nie falsch, wenn du es sofort brauchst.  
+> • Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.
 
 **Hilfe mit Zeiten, ersetzt im Prolog `reallife.5` (zweiter Satz), im Handbuch „Fake-Kontakte“ und im Lexikon „Phishing“ jeweils die Zeile zur 116 111** · `hilfe.zeile` · freiwillig
 
@@ -432,7 +456,7 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 
 **Gut zu wissen**
 
-> Cybergrooming ist nicht selten: In einer Befragung der Landesanstalt für Medien NRW berichteten 2026 19 Prozent der 8- bis 17-Jährigen davon. Täter:innen sind nicht immer fremde Erwachsene. Gegenüber Kindern unter 14 Jahren ist Cybergrooming nach § 176b StGB strafbar. Bei Älteren können andere Vorschriften greifen. Drohungen mit Bildern sind ein Grund für sofortige Hilfe: nicht zahlen, nichts mehr schicken, zur Polizei gehen. Sonst sprechen Sie vor einer Anzeige am besten erst mit einer Fachberatungsstelle und mit Ihrem Kind.
+> Cybergrooming ist nicht selten: In einer Befragung der Landesanstalt für Medien NRW von 2026 haben 19 Prozent der 8- bis 17-Jährigen mindestens eine der abgefragten Formen erlebt. Täter:innen sind nicht immer fremde Erwachsene. Gegenüber Kindern unter 14 Jahren ist Cybergrooming nach § 176b StGB strafbar. Bei Älteren können andere Vorschriften greifen. Drohungen mit Bildern sind ein Grund für sofortige Hilfe: nicht zahlen, nichts mehr schicken, zur Polizei gehen. Sonst sprechen Sie vor einer Anzeige am besten erst mit einer Fachberatungsstelle und mit Ihrem Kind.
 
 **Wenn Ihr Kind etwas erzählt**
 
@@ -440,7 +464,7 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 
 **Beweise sichern, und wann nicht**
 
-> Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach.
+> Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach. Bei Verdacht auf Cybergrooming fragen Sie erst die Polizei oder eine Fachberatungsstelle, bevor Sie das Konto melden. Braucht Ihr Kind sofort Ruhe, blockieren Sie gleich.
 >
 > Ausnahme: Bilder, auf denen Minderjährige nackt oder fast nackt sind. Fotografieren Sie nichts ab, speichern Sie nichts, zeigen Sie nichts herum und leiten Sie nichts weiter, auch nicht an sich selbst, die Schule oder eine Beratungsstelle. Verbreitung und Besitz können strafbar sein (§§ 184b, 184c StGB), auch wenn Sie nur Beweise sichern wollen. Lassen Sie das Gerät, wie es ist, und fragen Sie die Polizei, was mit dem Bild passieren soll. Schreiben Sie die verdächtige Person nicht selbst an.
 
@@ -475,7 +499,7 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 - **Keine Anleitung:** Die Ausschnitte sind einzelne Sätze, gemischt und ohne Levins Antworten. Das Spiel zeigt nicht, wie Kinder gefunden, ausgewählt oder von anderen getrennt werden.
 - **Kein Klischee:** Der Betroffene ist ein Junge. Über Wolke77 sagen wir nichts zu Alter, Geschlecht oder Herkunft.
 - **Die Spielfigur Nyx ist keine Vertrauensperson** und sagt das ausdrücklich.
-- **Umfang:** 748 Wörter Pflichttext im Stil admin, dazu 252 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
+- **Umfang:** 846 Wörter Pflichttext im Stil admin, dazu 311 Wörter Vorwarnung, Schutzkarte und Lesetext. „Hilfe für dich“ ist nicht mitgezählt.
 
 ## Prüffragen
 
@@ -485,7 +509,7 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 4. **„Nett sein ist kein Warnzeichen“:** Bleibt die Botschaft klar, ohne Misstrauen gegen alle netten Menschen zu wecken?
 5. **Schuld:** Entlasten die Texte auch Kinder, die geantwortet, Geschenke angenommen, jemanden getroffen oder Bilder geschickt haben? Hilft „Und wenn du es nicht sagen konntest“? Klingt irgendwo ein Vorwurf mit?
 6. **Der Trainer winkt ab:** Hilft diese Szene, oder schreckt sie ab? In Mission 7 hilft dagegen gleich die erste Person.
-7. **Reihenfolge der Schritte:** Nicht antworten, zeigen, zusammen sichern, melden, blockieren. Levin entscheidet mit. Stimmt sie mit Ihrer Praxis überein?
+7. **Reihenfolge der Schritte:** Nicht antworten, zeigen, zusammen sichern, Beratung und Polizei, danach melden und blockieren. Sofort blockieren bleibt erlaubt. Levin entscheidet mit. Stimmt sie mit Ihrer Praxis überein?
 8. **Intime Bilder:** Offizielle Quellen sind bei Sichern und Löschen nicht einheitlich. Ist unsere Fassung richtig, vollständig und verständlich? Verstehen Kinder „Hol eine erwachsene Person dazu“ ohne Widerspruch zu „zeig es nicht herum“? Trennt sie gut zwischen eigenen und fremden, weitergeleiteten Bildern?
 9. **Gefahr zu Hause:** Reichen die Hinweise für Kinder, bei denen eine Vertrauensperson selbst das Problem ist?
 10. **Das Ende:** Ist Levins gutes Ende hoffnungsvoll, ohne echte Folgen kleinzureden?
@@ -496,5 +520,5 @@ Neue Fassungen (ersetzen die alten vollständig, `reallife.2` und die Handbuch-Z
 
 ## Rückmeldung
 
-Uns hilft je Prüffrage: **in Ordnung**, **ändern** (mit Vorschlag) oder **so nicht**. Dazu ein Gesamturteil: *kann erscheinen*, *kann nach Änderungen erscheinen*, *sollte nicht erscheinen*. Ohne ein positives Gesamturteil erscheint die Mission nicht. Der Name der Stelle wird nur mit ausdrücklicher Zustimmung genannt.
+Uns hilft je Prüffrage: **in Ordnung**, **ändern** (mit Vorschlag) oder **so nicht**. Dazu ein Gesamturteil: *kann so bleiben*, *sollte geändert werden*, *sollte nicht verfügbar sein*. Die Mission ist umgesetzt und wird schon vor Ihrer Prüfung veröffentlicht. Ihre Rückmeldung nutzen wir, um sie zu überarbeiten. Was aus dem Gesamturteil folgt, entscheidet die projektverantwortliche Person. Der Name der Stelle wird nur mit ausdrücklicher Zustimmung genannt.
 

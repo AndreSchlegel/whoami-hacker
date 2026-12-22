@@ -69,22 +69,24 @@ Summe 30 Minuten, geschätzt. Ruhige Pausenpunkte liegen nach Beat 4 und 6. Jede
 
 ### D4 Mustererkennung
 
-| Gruppe | Schimpfwort | viele gegen eine Person | nur in eine Richtung | immer wieder | tatsächlich |
+| Gruppe | Schimpfwort | viele schreiben über eine Person | nur in eine Richtung | immer wieder | tatsächlich |
 |---|---|---|---|---|---|
-| Kicken am Samstag | ja | ja | nein | ja | Spaß |
+| Kicken am Samstag | ja | nein | nein | ja | Spaß |
 | Referat Bio | ja | nein | nein | nein | Streit |
 | Klasse 7b | nein | ja | ja | ja | Mobbing |
 | Psst, Ela! | nein | ja | ja | ja | Überraschungsparty |
 
-Eine Regel meldet eine Gruppe, wenn alle gewählten Merkmale zutreffen. Durchgerechnet: Von 15 möglichen Regeln passen vier, nämlich jede mit „nur in eine Richtung“ und ohne „Schimpfwort“. **Jede** Regel, die Robins Gruppe findet, meldet auch die Überraschungsparty. Das ist Absicht: Programme suchen, Menschen verstehen.
+Eine Regel meldet eine Gruppe, wenn alle gewählten Merkmale zutreffen. Durchgerechnet: Von 15 möglichen Regeln passen sechs, nämlich jede ohne „Schimpfwort“, die „viele schreiben über eine Person“ oder „nur in eine Richtung“ enthält. „Immer wieder“ allein meldet auch „Kicken am Samstag“, und jede Regel mit „Schimpfwort“ übersieht Robins Gruppe. **Jede** Regel, die Robins Gruppe findet, meldet auch die Überraschungsparty. Das ist Absicht: Programme suchen, Menschen verstehen.
 
-Das Merkmal „viele gegen eine Person“ beschreibt nur diese Gruppen und ist keine Definition. Mobben kann auch eine einzelne Person, das steht direkt bei der Erklärung zu Klasse 7b.
+Über den Merkmalen steht, wie die Regel arbeitet: „Die Regel meldet nur Gruppen, auf die alles Angekreuzte passt.“ Meldet sie zu viel, nennt die Rückmeldung die Gruppe beim Namen.
+
+Das Merkmal „viele schreiben über eine Person“ beschreibt nur diese Gruppen und ist keine Definition. Mobben kann auch eine einzelne Person, das steht direkt bei der Erklärung zu Klasse 7b.
 
 Das Rätsel ist leicht. Ein kniffligeres würde den Blick von Robin auf das Optimieren lenken. Es gibt keinen Zähler „gefundene Fälle“ und keinen Effekt.
 
 ### D5 Einordnen ohne Prüfung
 
-Zu jeder Gruppe wählt das Kind „Spaß“, „Streit“ oder „Mobbing“. Jede Antwort bekommt eine Erklärung, ohne ✖, Fehlerfarbe oder „falsch“. Danach bleiben die anderen Antworten wählbar. Der Schritt ist fertig, wenn zu allen drei Gruppen die passende Erklärung gelesen ist.
+Zu jeder Gruppe wählt das Kind „Spaß“, „Streit“ oder „Mobbing“. Jede Antwort bekommt eine Erklärung, ohne ✖, Fehlerfarbe oder „falsch“. Danach bleiben die anderen Antworten wählbar. Der Schritt ist fertig, wenn zu allen drei Gruppen die passende Erklärung gelesen ist. Solange nach der ersten Antwort noch etwas fehlt, steht sichtbar da, was („Noch offen: …“). Ein fehlendes „Weiter“ bleibt so nie unerklärt. Dasselbe gilt für die beiden wichtigen Wege im Schritt mit Sam.
 
 Für alle Texte gilt dieselbe Definition: immer wieder gegen dieselbe Person, die allein schwer herauskommt, durch eine Gruppe **oder** eine einzelne Person. Mitlachen und Sichwehren schließen niemanden aus. Der Verlauf „Klasse 7b“ geht über vier Wochen, weil Mobbing kein einzelner schlechter Tag ist.
 
@@ -102,7 +104,7 @@ Der Effekt „LÜCKE GESCHLOSSEN“ gilt der Technik, nicht dem Fall. Er ist abs
 
 ### D8 Ende ohne Ankreuzbericht
 
-Der Begrüßungstext hat drei Zeilen: zwei mit Auswahl, eine feste („Sag es der nächsten Person, bis dir jemand hilft.“). „Niemand erfährt je davon“ klingt verlockend und wird mit dem ehrlichen Grund erklärt (MUSS 55). Danach zeigt Frau Petrovics Mail eine verlässliche Erwachsene: Sie spricht zuerst mit Robin, Robin entscheidet mit, auch über das Gespräch mit den Eltern, Mats entschuldigt sich, niemand muss verzeihen, und nach einigen Wochen ist es besser, aber nicht gut (MUSS 18, 24, SOLL 8). Der Abschluss spricht Betroffene, Beteiligte und Zuschauende gleichwertig mit „Wenn …“ an, ohne zu fragen, wer das Kind ist (MUSS 23). Wer mitgemacht hat, liest klar „Das war nicht okay“ und einen Weg heraus, aber kein Urteil über die Person.
+Der Begrüßungstext hat drei Zeilen: zwei mit Auswahl, eine feste („Hilft dir hier jemand nicht weiter? Sag es der nächsten Person.“). „Niemand erfährt je davon“ klingt verlockend und wird mit dem ehrlichen Grund erklärt (MUSS 55). Danach zeigt Frau Petrovics Mail eine verlässliche Erwachsene: Sie spricht zuerst mit Robin, Robin entscheidet mit, auch über das Gespräch mit den Eltern, Mats entschuldigt sich, niemand muss verzeihen, und nach einigen Wochen ist es besser, aber nicht gut (MUSS 18, 24, SOLL 8). Der Abschluss spricht Betroffene, Beteiligte und Zuschauende gleichwertig mit „Wenn …“ an, ohne zu fragen, wer das Kind ist (MUSS 23). Wer mitgemacht hat, liest klar „Das war nicht okay“ und einen Weg heraus, aber kein Urteil über die Person.
 
 ### D9 Übungsraum und Zustand
 
@@ -130,7 +132,7 @@ Ein Inhaltstest vergleicht den Wortlaut an allen Stellen und sucht „Screenshot
 
 ### D11 Hinweise
 
-`m7-regel` und `m7-leck` haben drei Stufen, abrufbar über den Hilfe-Knopf. Die anderen Schritte zeigen einen festen Satz („Hier gibt es nichts zu erraten“). Angebote von selbst gibt es nicht, das regelt die Vorarbeit.
+`m7-regel` und `m7-leck` haben drei Stufen, abrufbar über den Hilfe-Knopf. Hinschauen und Sam haben je einen eigenen festen Satz, weil dort etwas Bestimmtes gelesen sein muss (`m7-gruppen`, `m7-sam`). Die übrigen Schritte zeigen „Hier gibt es nichts zu erraten“. Angebote von selbst gibt es nicht, das regelt die Vorarbeit.
 
 ### D12 Freigabe
 
@@ -140,7 +142,9 @@ Die Reihenfolge ist fest: 5, 6, 7, 8. Mission 8 erscheint nie vor Mission 7, die
 
 ### D13 Lesebudget
 
-Pflichttext im Stil admin: **899 Wörter** (user 898, root 911), gezählt nach der Regel aus `src/test/budget.ts`. Dazu kommen 317 Wörter, die nur nach einem Klick auf eine andere Möglichkeit erscheinen, und 250 Wörter Vorwarnung, Schutzkarte und Lesetext mit eigenen Grenzen. Der Test prüft getrennt: Pflicht höchstens 900 in admin, nur nach Klick höchstens 330. Allgemeine Knöpfe der Vorarbeit wie „Weiter“ und der Export-Hinweis zählen dort.
+Pflichttext im Stil admin: **949 Wörter** (user 949, root 990), gezählt nach der Regel aus `src/test/budget.ts`. Dazu kommen 323 Wörter, die nur nach einem Klick auf eine andere Möglichkeit erscheinen, und 255 Wörter Vorwarnung, Schutzkarte und Lesetext mit eigenen Grenzen. Der Test prüft getrennt: Pflicht höchstens 950 in admin, nur nach Klick höchstens 330. Allgemeine Knöpfe der Vorarbeit wie „Weiter“ und der Export-Hinweis zählen dort.
+
+Die Grenze lag zuerst bei 900. Sie steigt auf 950, weil das Schutz- und Didaktik-Review Sätze ergänzt hat, die Vorrang haben: der Grund zur Bilderregel, der Weg für Kinder, die ein Bild weitergeschickt haben, der erste Satz zum Anvertrauen und die sichtbaren Hinweise auf Offenes. Rund 30 Wörter wurden dafür an anderer Stelle gestrichen. Wiederholte Namen von Gruppen und Knöpfen in „Noch offen“ und „Schau dir auch … an“ zählen nicht mit.
 
 Das Budget ist damit ausgeschöpft. Will die Fachstelle etwas ergänzen, wird bei Wortfilter, Regel oder Meldestelle gekürzt, nie bei Schutztexten.
 
@@ -156,7 +160,7 @@ Verläufe sind Listen, jede Zeile nennt die Person. Merkmale sind Kontrollkästc
 - [Betroffene lesen „nur Streit“ über ihren eigenen Fall] → Definition nach D5, Erklärungen beschreiben die Übungsgruppe, und der Spaß-Text nennt das Mitlachen.
 - [Der Verlauf dient als Vorlage] → fünf kurze Stellen, ohne Schimpfwort und Merkmal der Person.
 - [Der Testrahmen wirkt kalt] → leichtes Rätsel, Pixels Zeilen, Robins Antwort, kein Jubel.
-- [Die Fachstelle antwortet spät oder lehnt ab] → Mission 7 bleibt lokal. Wegen der festen Reihenfolge warten dann auch Mission 8 und alle späteren.
+- [Die Fachstelle antwortet spät oder rät ab] → Die Mission ist schon veröffentlicht (B8). Rückmeldungen fließen in die Überarbeitung ein, über Weiteres entscheidet die projektverantwortliche Person.
 - [Offizielle Quellen sind bei intimen Bildern uneinheitlich] → vorsichtigste gemeinsame Fassung und Prüffrage 6.
 - [Hilfsangebote ändern sich] → Prüfdatum und Kontrolle vor jeder Veröffentlichung.
 
@@ -167,3 +171,26 @@ Keine Migration und keine neue Version. Wer am Ende von Mission 6 steht, findet 
 ## Open Questions
 
 Keine, die die Umsetzung aufhalten. Wahl der Fachstelle und Umfang der Prüfung entscheidet die projektverantwortliche Person.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **Reaktionen einen Beat später:** `pixel.m7.filter`, `pixel.m7.tante` und `nyx.m7.leck.ok` kommen als Chat-Nachricht zu Beginn des nächsten Beats, also nach „Weiter“. Der Übungsraum selbst meldet nur ein Ereignis je Schritt.
+- **Begrüßungstext:** „Text übernehmen“ beendet den Schritt selbst. Der fertige Text bleibt im Übungsraum stehen, solange die Mail von Frau Petrovic offen ist.
+- **Regel:** Die drei Gruppen lassen sich im selben Schritt noch einmal aufklappen. Sonst müsste man sie auswendig wissen.
+- **Hilfe-Knopf:** Schritte ohne Rätsel tragen die Kennung `m7-frei`, damit „Hilfe“ den festen Satz `hint.m7.frei` zeigt. Den Knopf zum Chat zeigt das Panel nur, wenn es den Chat schon gibt.
+- **Protokoll:** Jede Meldung nach der ersten heißt „Testmeldung 2“, damit nichts hochzählt.
+- **Eigene Beschriftungen:** Überschriften der Schritte, Namen von Listen und Knopfzustände, der Betreff „Wie es weitergeht“ und die Zustände „Auftrag angenommen“ und „Auftrag abgeschlossen“ stehen nicht in `fachstelle.md`. Sie zählen nicht im Lesebudget.
+- **Bausteine:** Der Rückblick `end.m7.lagen` ist in drei Schlüssel geteilt, je Absatz einer. Der Wortlaut ist gleich.
+- **Lösungsmarker:** Heikle Missionen haben keine, weil nichts aus ihnen im Spielstand landet.
+- **Elternseite:** Eigener Abschnitt „Mission 7 und 8“ mit dem Stand der Prüfung.
+- **Links:** klicksafe ist als Seite für Erwachsene gekennzeichnet, weil sich die Artikel vor allem an Eltern richten.
+
+## Nach den Reviews (2026-12-22)
+
+- **Anleitung und Kernsatz im Übungsraum:** `nyx.m7.regel` und `nyx.m7.fehlalarm` sind keine Chat-Nachrichten mehr, sondern `room.m7.regel.info` über den Merkmalen und `room.m7.fehlalarm` unter dem Party-Verlauf. So steht beides dort, wo das Kind gerade arbeitet. Die Anleitung ist der einzige Raumtext, der sich je Stil unterscheidet. Sie ist kein Schutztext.
+- **Aufgabe im Raum:** Unter jeder Überschrift steht die Aufgabe des Beats. Nach „Auftrag annehmen“ heißt sie „Öffne den Übungsraum.“
+- **Rückmeldung:** `Answer` ist immer eingehängt, damit schon das erste Ergebnis ins Bild kommt. Gleiche Ansagen werden kurz geleert und neu gesetzt, sonst bleiben sie stumm.
+- **Protokoll:** Die Zeilen sind gepunktet unterstrichen wie andere Fundstellen im Spiel, die Frage sagt „Klick sie an.“
+- **Robins Ausgrenzung:** Statt eines umbenannten Gruppennamens macht Jule eine neue Gruppe auf, in der Robin fehlt. Das ist weniger Vorlage.
+- **Lexikon:** „Cybermobbing“ und „Cybergrooming“ stehen in einem eigenen Block „Sicher im Netz“.
+- **Bilderregel mit Grund:** „Das kann verboten sein, auch wenn du nur helfen willst.“ steht in der langen Fassung direkt nach dem Verbot. Die Entlastung ist der nächste Absatz.

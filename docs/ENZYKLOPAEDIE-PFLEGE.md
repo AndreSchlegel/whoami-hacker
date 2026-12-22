@@ -30,9 +30,24 @@ Fällt ein Link durch: Ersatz aus `openspec/changes/add-enzyklopaedie/inhalte/QU
 - **Terminal:** `COMMAND_TERMS` ordnet jedem Spielbefehl (samt Aliassen) ein Ziel für `lexikon <befehl>`, `man <befehl>` und die Zeile unter `help <befehl>` zu. Ein neuer Spielbefehl braucht hier einen Eintrag (Test).
 - **Tests:** `src/logic/lexikon.test.ts` (Parser, Auflösung, Brücke), `src/content/lexikon-verweise.content.test.ts` (Felder, Dichte, erstes Vorkommen, Freischaltung in allen Durchspielen), Begriffs-Tests in `encyclopedia.test.ts`.
 
+## „Hilfe für dich“ (Nummern und Zeiten)
+
+Die Angebote stehen in `src/content/de/help.ts`. Sie werden **alle sechs Monate** und **vor jeder Veröffentlichung** an den Originalseiten geprüft, danach `HELP_CHECKED_ON` setzen und hier eintragen. Nächste Prüfung spätestens am 2027-06-22. „Anonym“ nur schreiben, wo es der Anbieter für genau diesen Weg sagt.
+
+| Datum | Angebot | Quelle | Ergebnis |
+|---|---|---|---|
+| 2026-12-22 | Nummer gegen Kummer 116 111 | https://www.nummergegenkummer.de/kinder-und-jugendberatung/kinder-und-jugendtelefon/ | bestätigt: Mo bis Sa 14 bis 20 Uhr, kostenlos, anonym |
+| 2026-12-22 | Chat und Mail dort | https://www.nummergegenkummer.de/kinder-und-jugendberatung/online-beratung/ | bestätigt: Chat Mo bis Sa 14 bis 20 Uhr, Mail jederzeit, Anmeldung ohne echten Namen |
+| 2026-12-22 | krisenchat.de | https://krisenchat.de/ | bestätigt: rund um die Uhr, unter 25, kostenlos. Zur Anonymität steht dort keine lesbare Antwort |
+| 2026-12-22 | juuuport.de/beratung | https://www.juuuport.de/beratung | bestätigt: Antwort innerhalb von zwei Tagen, kostenlos, „vertraulich“ |
+| 2026-12-22 | Hilfe-Telefon Sexueller Missbrauch 0800 22 55 530 | https://www.hilfe-portal-missbrauch.de/hilfe-telefon | bestätigt: Mo, Mi, Fr 9 bis 14 Uhr, Di, Do 15 bis 20 Uhr, nicht an bundesweiten Feiertagen, am 24. und 31. Dezember. Laut Seite auch anonym |
+
 ## Prüfprotokoll
 
 | Datum | Umfang | Ergebnis |
 |---|---|---|
 | 2026-12-12 | alle 36 URLs der 11 Artikel (Abruf, HTTP-Status) | alle erreichbar (200); Inhalte und Zielgruppen siehe `QUELLEN.md` |
 | 2026-12-13 | geprüft: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Kandidat für „IP-Adresse und DNS“) | **abgelehnt**: für 10-Jährige zu technisch, Weblinks führen zu Online-Ping-Diensten für echte Ziele; der Begriff „Ping“ deckt das Thema ab |
+| 2026-12-22 | „Feeds und Empfehlungen“: `klexikon.zum.de/wiki/Soziale_Medien`, `de.wikipedia.org/wiki/Empfehlungsdienst` (Abruf und Inhalt) | beide erreichbar und passend; der Wikipedia-Artikel ist für Erwachsene gekennzeichnet, Klexikon nennt echte App-Namen |
+| 2026-12-22 | Artikel „Cybermobbing“ und „Cybergrooming“: Klexikon Mobbing, klicksafe Cybermobbing und Cybergrooming, Internet-ABC Cybergrooming | alle erreichbar und passend. klicksafe richtet sich vor allem an Erwachsene. Klexikon erklärt Mobbing als „mehrere gegen einen“, das Spiel nennt auch einzelne Personen |
+| 2026-12-22 | geprüft: `www.polizeifuerdich.de` (Kandidat für „Cybergrooming“) | **nicht aufgenommen**: rät zu Screenshots und hätte einen neuen Host gebraucht, dafür klicksafe |

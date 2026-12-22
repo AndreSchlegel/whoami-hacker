@@ -3,12 +3,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameProvider } from '../engine/GameContext';
 import { loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
-import { createReducer } from '../engine/reducer';
 import type { GameState } from '../engine/types';
 import { storyFinished } from '../logic/orientation';
 import { atNyx, missionStart } from '../test/states';
-import { beatOf, playAll } from '../test/story';
-import { BEATS } from '../content/de/story';
+import { atStoryEnd, beatOf, playAll } from '../test/story';
 import { App } from './App';
 import { Phone } from './Phone';
 import { TerminalApp } from './apps/Terminal';
@@ -20,7 +18,7 @@ const rule = (sel: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
 
 /** Ende der Geschichte: letztes Overlay geschlossen. */
 const finished = (): GameState => {
-  const s = createReducer(BEATS)(playAll().find((x) => beatOf(x) === 'm4-neon')!, { type: 'closeOverlay', now: 1 });
+  const s = atStoryEnd(playAll().at(-1)!);
   expect(storyFinished(s)).toBe(true);
   return s;
 };

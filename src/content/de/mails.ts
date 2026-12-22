@@ -1,4 +1,5 @@
 import type { TextDef } from '../../engine/types';
+import { EMPFEHLUNGEN } from './planino';
 import { TEXTS } from './texts';
 
 export interface MailDef {
@@ -83,6 +84,44 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Kann man da etwas tun?',
     body: 'Danke! Das ärgert mich sehr. Kann man gegen die Absender:innen etwas tun?',
   },
+  // ── Mission 5 „Die Endlosschleife“ ──
+  'feed-anfrage': {
+    id: 'feed-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Der Feed ohne Ende',
+    body: {
+      user: 'Hi {name}!\n\nFrau Demirs AG will wissen, warum man in der Video-App Swyp so schwer aufhört. Feedcorp hat ihr dafür ein Testkonto geschickt. Die AG hat damit eine Woche lang Mo gespielt, eine ausgedachte Person. Geplant waren fünf Minuten, am Freitag wurden es 47.\n\nWir bauen den Feed nach und finden heraus, warum.',
+      admin:
+        'Hi {name}!\n\nFrau Demir schreibt: „Unsere AG will erklären, warum man in der Video-App Swyp so schwer aufhört. Feedcorp hat uns für die Recherche ein Testkonto geschickt. Damit haben wir eine Woche lang Mo gespielt, eine ausgedachte Person. Geplant waren fünf Minuten am Tag, am Freitag wurden es 47. Wie der Feed sortiert, verrät Feedcorp nicht.“\n\nDas finden wir heraus, mit einem Nachbau in unserem Labor.',
+    },
+    permission:
+      'ERLAUBNIS\nVon Frau Demir (Leitung der AG): Mos Protokoll lesen.\nVon Nyx (NEON): im eigenen Testlabor einen Feed nachbauen und umbauen.\nNicht erlaubt: Swyp selbst, die Server von Feedcorp oder echte Konten anfassen.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  // ── Mission 7 „Der Gruppenchat“ (Texte wörtlich aus `fachstelle.md`) ──
+  'm7-anfrage': {
+    id: 'm7-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Eine Meldestelle testen',
+    body: { user: 'Hi {name}! Frau Petrovic hilft an ihrer Schule, wenn es Ärger gibt. Die Schule bekommt eine Meldestelle für Gruppen-Chats. Wir testen sie vorher, mit erfundenen Übungsgruppen.', admin: 'Hi {name}!\n\nFrau Petrovic, Schulsozialarbeiterin, schreibt: „Unsere Schule bekommt eine Meldestelle für Ärger in Gruppen. Bitte testet sie, bevor ein Kind sie braucht. Unsere Theater-AG hat Übungsgruppen dafür geschrieben.“', root: 'Hi {name}!\n\nFrau Petrovic, Schulsozialarbeiterin, schreibt: „Unsere Schule bekommt eine Meldestelle für Ärger in Gruppen. Bitte testet sie, bevor ein Kind sie braucht. Unsere Theater-AG hat Übungsgruppen dafür geschrieben.“\n\nMit erfundenen Daten testen auch Profis.' },
+    permission: 'ERLAUBNIS von Frau Petrovic (Schulsozialarbeit)\nErlaubt: nachgestellte Gruppen lesen, die Test-Meldestelle ändern, Testmeldungen schicken.\nNicht erlaubt: echte Chats lesen, echte Namen eintragen.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  'm7-antwort': {
+    id: 'm7-antwort',
+    from: 'Frau Petrovic <petrovic@schule.example>',
+    subject: 'Wie es weitergeht',
+    body: 'Danke für euren Text!\n\nSo endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, und mit der Klasse, wenn Robin das möchte. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.\n\nNach einigen Wochen ist nicht alles gut. Die Sprüche sind seltener, und ich frage weiter nach. Robin war mit Sam im Kino.',
+    action: { label: 'Auftrag abschließen', doneLabel: 'Auftrag abgeschlossen ✔' },
+  },
+  // ── Mission 8 „Nur unter uns“ (Texte wörtlich aus `fachstelle.md`) ──
+  'm8-anfrage': {
+    id: 'm8-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Eine Hilfekarte für die Kiste',
+    body: { user: 'Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Hilfst du mit?\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.', admin: 'Hi {name}!\n\nHerr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Helft ihr mir mit der Karte?“\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.' },
+    action: { label: 'Mithelfen', doneLabel: 'Du hilfst mit ✔' },
+  },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──
   'reply-ag': {
     id: 'reply-ag',
@@ -102,6 +141,22 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Danke!',
     body: TEXTS['bericht.botschaften.reply'],
   },
+  // ── Mission 6: Frau Demir fragt nach „Planino“; nach der Empfehlung kommt genau eine der drei Folge-Mails ──
+  'planino-anfrage': {
+    id: 'planino-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Ist diese App okay?',
+    body: 'Hi {name}, Frau Demir schreibt:\n\n„Viele wollen die Gratis-App Planino für ihren Stundenplan. Bevor ich sie empfehle, frage ich mich: Wer bezahlt das? Unser Datenschutzbeauftragter Herr Nowak hat ein Test-Handy fünf Tage nach einem ausgedachten Plan herumgetragen. Toni Test gibt es nicht.“\n\nPixel hilft dir.\nNyx',
+    permission:
+      'Erlaubt: das test-handy ansehen, seinen Mitschnitt lesen, die Schalter für Planino darauf ändern.\nNicht erlaubt: Server von Planino oder anderen Firmen betreten, Handys oder Konten von Schüler:innen ansehen, echte Daten eingeben.\nDie Freigabe endet mit dem Auftrag.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  ...Object.fromEntries(
+    EMPFEHLUNGEN.map((e): [string, MailDef] => [
+      `planino-folge-${e}`,
+      { id: `planino-folge-${e}`, from: 'Frau Demir <demir@ag-zeitung.example>', subject: 'Aushang', body: TEXTS[`mail.m6.folge.${e}`], action: { label: 'Gelesen', doneLabel: 'Gelesen ✔' } },
+    ]),
+  ),
 };
 
 /**

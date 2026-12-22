@@ -1,4 +1,5 @@
 import { KODEX_NUMBERED } from './kodex';
+import { BILDER_REGEL, HILFE_ZEILE } from './schutz';
 import type { VideoId } from './videos';
 
 export interface HandbookEntry {
@@ -8,7 +9,7 @@ export interface HandbookEntry {
   core: string;
   /** Kurzerklärung, höchstens fünf Sätze. */
   short: string;
-  /** Vertiefung (aufklappbar). */
+  /** Vertiefung (aufklappbar); leer, wenn der Eintrag keine hat („Wenn jemand dein Vertrauen ausnutzt“). */
   deep: string;
   /** Abschnitt „Im echten Leben“, falls die eigene Sicherheit betroffen ist. */
   realLife?: string[];
@@ -44,9 +45,9 @@ export const HANDBOOK: HandbookEntry[] = [
       'Lass dich nicht unter Druck setzen. Auch wer lange nett ist, kann dich ausnutzen wollen. Nett sein ist kein Warnzeichen, Geheimhaltung schon.',
       'Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust.',
       'Will jemand, dass du etwas vor deinen Eltern geheim hältst? Das ist ein Warnzeichen – erzähl es einer erwachsenen Person.',
-      'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.',
-      'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.',
-      'Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.',
+      'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Blockieren ist nie falsch, wenn du es sofort brauchst.',
+      BILDER_REGEL,
+      HILFE_ZEILE,
     ],
   },
   {
@@ -256,6 +257,112 @@ export const HANDBOOK: HandbookEntry[] = [
       'Klick bei verdächtigen Mails auf nichts und öffne keine Anhänge.',
       'Gib dein Passwort nur auf der Seite ein, die du selbst aufgerufen hast, nie über einen Link aus einer Mail.',
       'Unsicher? Zeig die Mail einer erwachsenen Person, bevor du etwas tust.',
+    ],
+  },
+  // ── Mission 5 „Die Endlosschleife“ ──
+  {
+    id: 'feed-sortiert',
+    encyclopedia: 'feeds-empfehlungen',
+    title: 'Wie ein Feed sortiert',
+    core: 'Ein Feed gibt jedem Beitrag Punkte. Oben steht, was die meisten Punkte hat.',
+    short:
+      'Die App merkt sich, wo du hängen bleibst, was du likst und wem du folgst. Jedes Signal hat ein Gewicht: 0 zählt nicht, 3 zählt stark. Echte Feeds nutzen viel mehr Signale, das hier ist vereinfacht.',
+    deep:
+      'Die Punkte eines Beitrags sind eine Summe: Jedes Signal wird mit seinem Gewicht malgenommen, dann wird alles zusammengezählt. Die Gewichte legt die Firma fest. Sie entscheidet damit, was oben steht. Zählt vor allem die Zeit, gewinnt, was Leute festhält, und nicht unbedingt, was ihnen gefällt oder nützt. Andere Gewichte ergeben aus denselben Beiträgen einen ganz anderen Feed.',
+  },
+  {
+    id: 'feed-einstellen',
+    encyclopedia: 'feeds-empfehlungen',
+    title: 'Feeds selbst einstellen',
+    core: 'Du darfst entscheiden, was dich erreicht und wann Schluss ist.',
+    short:
+      'Viele Apps haben Schalter, die das Aufhören leichter machen. Sie sind oft gut versteckt. Fair bauen müssten es die Firmen, und dafür gibt es Gesetze. Diese Handgriffe kannst du trotzdem selbst nutzen.',
+    deep:
+      'Endloses Scrollen, automatisches Abspielen und Nachrichten aufs Handy sind Entscheidungen beim Bauen, keine Naturgesetze. Fehlt das Ende, fehlt auch die Stelle, an der man kurz überlegt. Darum helfen kleine Bremsen: Sie bringen diese Stelle zurück.',
+    realLife: [
+      'Schalte Nachrichten von Apps aus, die nicht von Menschen kommen, die du kennst.',
+      'Schalte automatisches Abspielen aus, wenn es geht.',
+      'Sehr große Apps müssen in der EU einen Feed ohne Profil anbieten. Such in den Einstellungen nach „nicht personalisiert“.',
+      'Tipp bei Beiträgen, die du nicht magst, auf „Nicht interessiert“. Der Feed lernt auch daraus.',
+      'Leg vorher fest, wann Schluss ist, und stell dir einen Wecker.',
+      'Mach reißerische Mutproben nicht nach. Melde sie und zeig sie jemandem.',
+      'Findest du eine Einstellung nicht? Such sie mit jemandem zusammen.',
+    ],
+  },
+  // ── Mission 6 „Der Preis von gratis“ (design.md D16) ──
+  {
+    id: 'datenspuren',
+    encyclopedia: 'daten-werbung',
+    title: 'Eingetippt, nebenbei, vermutet',
+    core: 'Manche Daten tippst du ein, etwa deinen Namen. Andere entstehen nebenbei: Ort, Uhrzeit, Bildschirm an.',
+    short: 'Daraus zieht ein Programm Schlüsse. Die können stimmen oder falsch sein.',
+    deep:
+      'Alles zusammen ergibt ein Werbeprofil. Das ist wie ein Steckbrief, den andere über dich schreiben. Eine Messung sagt nur, was das Gerät gemerkt hat. Warum das so war, steht nicht dabei. Geht nachts ein Bildschirm an, kann ein Mensch wach sein. Vielleicht hat aber auch nur eine App das Handy geweckt.',
+  },
+  {
+    id: 'gratis-geld',
+    encyclopedia: 'daten-werbung',
+    title: 'Wer bezahlt gratis?',
+    core: 'Kostet nichts? Dann frag: Wer bezahlt das hier, und wofür?',
+    short: 'Oft sind es Firmen, die Werbeplätze kaufen. Es können auch Spenden, Steuern oder Freiwillige sein.',
+    deep:
+      'Ein Werbeplatz ist wie eine Plakatwand, die man mietet. Manche Firmen handeln zusätzlich mit Daten. Auch Apps, die Geld kosten, können Daten auswerten. Du darfst fragen, was eine Firma über dich gespeichert hat, und verlangen, dass sie es löscht. Manches darf oder muss sie behalten. Für Kinder gelten strengere Regeln: In Deutschland müssen unter 16 meist Eltern oder Sorgeberechtigte zustimmen, wenn ein Online-Dienst eine Einwilligung braucht (geprüft am 22.12.2026).',
+  },
+  {
+    id: 'app-check',
+    encyclopedia: 'daten-werbung',
+    title: 'Vier Fragen an jede App',
+    core: 'Vier Fragen helfen dir, eine App einzuschätzen.',
+    short: 'Erstens: Womit verdient die App Geld? Zweitens: Was will sie wissen, und braucht sie das? Drittens: Was macht das Aufhören schwer? Viertens: Kann ich melden, blockieren, löschen?',
+    deep: 'Sterne und Preis beantworten diese Fragen nicht. Schau lieber in die Einstellungen, in die Beschreibung der App und auf das, was sie dir schickt. Kaum eine App ist in allem perfekt. Es geht darum, dass du den Haken kennst und selbst entscheiden kannst.',
+    realLife: [
+      'Geh die Fragen im Kopf oder auf Papier durch, gern mit einer erwachsenen Person, der du vertraust.',
+      'Fenster mit „Alle akzeptieren“: Der bunte Knopf ist oft der, den die Firma will. Such „Ablehnen“ oder „Einstellungen“. Das ist erlaubt.',
+      'Einstellungen helfen. Fair bauen müssen es die Firmen, und dafür gibt es Gesetze.',
+    ],
+  },
+  // ── Mission 7 „Der Gruppenchat“ (Texte wörtlich aus `fachstelle.md`) ──
+  {
+    id: 'mobbing-gruppen',
+    encyclopedia: 'cybermobbing',
+    title: 'Mobbing in Gruppen',
+    core:
+      'Immer wieder gegen dieselbe Person: Das kann Mobbing sein, und Hilfe holen ist kein Petzen.',
+    short:
+      'Spaß ist es nur, wenn es sich für alle gut anfühlt, und manche lachen mit, obwohl es wehtut. Beim Streit sind beide etwa gleich stark. Beim Mobbing ist eine Person oder eine Gruppe immer wieder gegen jemanden, und die Person kommt allein schwer heraus, auch wenn sie sich wehrt. Schuld ist sie nie. Hol auch dann Hilfe, wenn du unsicher bist.',
+    deep:
+      'Drei Wege haben drei verschiedene Ziele. Die Meldung in der App soll den Inhalt entfernen. Die Schule klärt, wie es in der Klasse weitergeht. Die Polizei kümmert sich, wenn etwas strafbar sein könnte, zum Beispiel eine Drohung. Welche Wege passen, überlegst du mit einer erwachsenen Person.\n\nWiedergutmachen heißt: aufhören, sagen, was man getan hat, ohne Ausrede um Entschuldigung bitten und fragen, was hilft. Die andere Person muss nicht verzeihen.',
+    realLife: [
+      'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',
+      'Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“',
+      'Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.',
+      'Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit. Peinliche Fotos ohne Nacktheit: nicht weiterschicken, zeigen und zusammen sichern.',
+      BILDER_REGEL,
+      'Du hast zugeschaut? Schreib der Person privat: „Das war nicht okay. Ich bin da.“ Leite nichts weiter und lach nicht mit. „Stopp“ in der Gruppe nur, wenn du dich sicher fühlst.',
+      HILFE_ZEILE,
+    ],
+  },
+  // ── Mission 8 „Nur unter uns“ (Texte wörtlich aus `fachstelle.md`) ──
+  {
+    id: 'vertrauen',
+    encyclopedia: 'cybergrooming',
+    title: 'Wenn jemand dein Vertrauen ausnutzt',
+    core:
+      'Ein komisches Gefühl reicht, um Hilfe zu holen. Du bist nie schuld.',
+    short:
+      'Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach.',
+    deep: '',
+    realLife: [
+      'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',
+      'Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“ Du kannst vorher fragen, was mit dem passiert, was du erzählst.',
+      'Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.',
+      'Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit.',
+      BILDER_REGEL,
+      'Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Das passiert vielen. Du bist nicht schuld.',
+      'Ist es zu Hause nicht sicher? Es gibt Wege ohne deine Eltern: die Schulsozialarbeit oder das Jugendamt, das Kindern und Familien hilft. Oder das Hilfe-Telefon Sexueller Missbrauch, 0800 22 55 530: Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr, nicht an Feiertagen, am 24. und 31. Dezember. Bei Gefahr ruf 110 an.',
+      'Vertraut dir eine Freundin oder ein Freund so etwas an? Hör zu und glaub es. Versprich nicht, es geheim zu halten, sondern holt zusammen Hilfe.',
+      'Du musst niemanden treffen, den du nur aus dem Netz kennst. Will jemand ein Treffen, erzähl es einer erwachsenen Person.',
+      HILFE_ZEILE,
     ],
   },
 ];

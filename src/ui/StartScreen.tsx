@@ -4,9 +4,9 @@ import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
-import type { GameState } from '../engine/types';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
+import { UiIcon } from './AppIcon';
 import { ISSUES_URL, REPO_URL } from '../content/project';
 import { LeaveDialog } from './LeaveDialog';
 import { LogoLockup, Wordmark } from './GameLogo';
@@ -37,12 +37,18 @@ export function StartScreen({
   onContinue,
   onSelect,
   onLoaded,
+  onHelp,
+  pauseNote,
 }: {
   onNew: () => void;
   onContinue: () => void;
   onSelect: () => void;
-  /** Spielstand per Code geladen (z. B. um die „Gesehen“-Marke der Chat-Nachrichten neu zu setzen). */
-  onLoaded?: (state: GameState) => void;
+  /** Spielstand per Code geladen: direkt ins Spiel, auch wenn vorher eine heikle Mission pausiert war. Sonst `onContinue`. */
+  onLoaded?: () => void;
+  /** „Hilfe für dich“ öffnen. */
+  onHelp?: (opener: HTMLElement) => void;
+  /** Klein unter dem Menü nach „Pause / Raus hier“. */
+  pauseNote?: string;
 }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
@@ -66,9 +72,9 @@ export function StartScreen({
     try {
       const imported = await importCode(code);
       act({ type: 'load', state: imported });
-      onLoaded?.(imported);
       setError(null);
-      onContinue();
+      if (onLoaded) onLoaded();
+      else onContinue();
     } catch (e) {
       const detail = e instanceof InvalidCodeError && e.userFacing ? `${e.message} ` : '';
       setError(ui('start.code.error', { detail }));
@@ -138,6 +144,13 @@ export function StartScreen({
           {ui('start.adults')}
         </button>
       </nav>
+      {onHelp && (
+        <button type="button" className="btn small personal-help-btn" aria-haspopup="dialog" onClick={(e) => onHelp(e.currentTarget)}>
+          <UiIcon name="heart" />
+          {ui('guard.help')}
+        </button>
+      )}
+      {pauseNote && <p className="muted small">{pauseNote}</p>}
       {/* Unscheinbar oben rechts, wie auf vielen Projektseiten üblich. Der echte Link steht erst im Hinweis. */}
       <button
         ref={repoButton}
@@ -185,7 +198,7 @@ export function StartScreen({
       )}
 
       {panel === 'adults' && (
-        <Modal title={ADULTS.title} onClose={() => setPanel('none')}>
+        <Modal title={ADULTS.title} onClose={() => setPanel('none')} focusTitle>
           <LogoLockup />
           <p>{ADULTS.intro}</p>
           <h3>{ADULTS.learn.title}</h3>
@@ -206,6 +219,18 @@ export function StartScreen({
           <p>
             <strong>{ADULTS.fiction}</strong>
           </p>
+          <h3>{ADULTS.sensitive.title}</h3>
+          <p>
+            <strong>{ADULTS.sensitive.review}</strong>
+          </p>
+          {ADULTS.sensitive.sections.map((s) => (
+            <section key={s.title}>
+              <h4>{s.title}</h4>
+              {s.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </section>
+          ))}
           <h3>{ADULTS.age.title}</h3>
           <p>{ADULTS.age.text}</p>
           <h3>{ADULTS.talk.title}</h3>
@@ -215,6 +240,16 @@ export function StartScreen({
             ))}
           </ul>
           <p>{ui('enc.adultsNote')}</p>
+          <h3>{ADULTS.feeds.title}</h3>
+          <p>{ADULTS.feeds.intro}</p>
+          <ul>
+            <Sourced items={ADULTS.feeds.settings} tabSrId={tabSrId} />
+          </ul>
+          <h4>{ADULTS.feeds.lawTitle}</h4>
+          <ul>
+            <Sourced items={ADULTS.feeds.law} tabSrId={tabSrId} />
+          </ul>
+          <p className="muted">{ADULTS.feeds.checked}</p>
           <h3>{ADULTS.help.title}</h3>
           <p>{ADULTS.help.text}</p>
           <h3>{ADULTS.legal.title}</h3>
@@ -251,4 +286,24 @@ export function StartScreen({
       )}
     </section>
   );
+}
+
+/** Aussagen der Elternseite mit ihren Quellen als Links in einem neuen Tab. */
+function Sourced({ items, tabSrId }: { items: typeof ADULTS.feeds.law; tabSrId: string }) {
+  return items.map((x) => (
+    <li key={x.text}>
+      {x.text}{' '}
+      {x.sources.map((s) => (
+        <span key={s.url}>
+          <a className="ext-link" aria-describedby={tabSrId} href={s.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+            {s.label}
+            <span className="ext-mark" aria-hidden="true">
+              {' '}
+              {ui('enc.external')}
+            </span>
+          </a>{' '}
+        </span>
+      ))}
+    </li>
+  ));
 }
