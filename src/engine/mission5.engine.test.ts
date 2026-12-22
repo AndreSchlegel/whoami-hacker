@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BOX_SOLUTION, MO_LOG, SWYP, type Weights } from '../content/de/feed';
 import { appliedBrakes, appliedWeights, withFixed } from '../logic/feed';
 import { renderTermLine } from '../logic/terminal';
+import { ui } from '../logic/text';
 import { answer5, beat5, box5, directM5, fails5, GOOD_BRAKES, m5Reducer, M5_STEPS, nachbau5, playM5, round5, term5, umbau5, UMBAU_SOLUTION } from '../test/m5';
 import { exportCode, importCode, loadLocal, saveLocal } from './persistence';
 import type { GameState, Style } from './types';
@@ -100,6 +101,19 @@ describe('Runden und Kasten', () => {
   });
 });
 
+it('Stand mit drei Runden, aber ohne feed.loop: Laden bietet die letzte Runde wieder an', async () => {
+  const s = at('m5-schleife');
+  const stuck: GameState = { ...s, dials: { ...s.dials, 'm5-runde': 3 } };
+  saveLocal(stuck);
+  for (const back of [loadLocal()!, await importCode(await exportCode(stuck))]) {
+    expect(back.dials['m5-runde']).toBe(2);
+    expect(beat5(round5(back))).toBe('m5-umbau');
+  }
+  // Mit dem Ereignis bleibt der Wert stehen.
+  saveLocal(at('m5-umbau'));
+  expect(loadLocal()!.dials['m5-runde']).toBe(3);
+});
+
 describe('Eigene Datei im Terminal (D18)', () => {
   const s = at('m5-schleife', 'root');
 
@@ -122,6 +136,14 @@ describe('Eigene Datei im Terminal (D18)', () => {
       const text = out(term5(admin, cmd)).join('\n');
       expect(text, cmd).toMatch(/auf deinem Laptop/);
       expect(text, cmd).not.toMatch(/getippt \d+s/);
+    }
+  });
+
+  it('ohne Datei, ohne Muster oder mit Option kommt die Benutzungshilfe, solange die Datei frei ist', () => {
+    const admin = at('m5-schleife', 'admin');
+    for (const cmd of ['cat', 'grep', 'grep getippt', 'grep -i getippt mo-freitag.log']) {
+      expect(out(term5(s, cmd)), cmd).toEqual([ui(cmd === 'cat' ? 'term.catUsage' : 'term.grepUsage')]);
+      expect(out(term5(admin, cmd)).join(' '), cmd).toMatch(/auf deinem Laptop/);
     }
   });
 

@@ -17,11 +17,12 @@ import { withoutLexikonSearch, initialTerminal, sanitizeTermLine } from '../logi
 import { advance, overlayOf, RANKS } from './reducer';
 import { validDial, validMarks } from '../logic/registers';
 import { HOSTS } from '../content/de/agpc';
+import { ROUND_DIAL, ROUNDS } from '../content/de/feed';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
 import { accessById } from '../content/de/zugaenge';
-import { MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { FEED_EVENTS, MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -541,6 +542,8 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     marks: marksState(raw.marks),
     dials: dialsState(raw.dials),
   };
+  // Alle Runden gelaufen, aber ohne ihr Ereignis: Die letzte Runde noch einmal anbieten, sonst fehlt der Knopf (Mission 5).
+  if (state.dials[ROUND_DIAL] >= ROUNDS && !state.flags.includes(FEED_EVENTS.loop)) state.dials = { ...state.dials, [ROUND_DIAL]: ROUNDS - 1 };
   const remote = remoteState(raw.remote, beats, state.flags);
   const devices = deviceList(raw.devices, beats, state.flags);
   // Eine Sitzung gibt es nur mit einem aktiven Zugang für ihr Gerät (design.md D11).

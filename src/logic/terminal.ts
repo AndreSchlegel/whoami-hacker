@@ -832,6 +832,7 @@ const HANDLERS: Record<string, Handler> = {
     return { lines: [], events: [], remote: { ...env.remote, cwd: r.path } };
   }),
   cat: ownOrRemote((args, files) => {
+    if (!args[0]) return [errLine('cat.usage')];
     const f = ownFile(files, args[0]);
     return f ? ownLines(f) : null;
   }, (args, env) => {
@@ -868,8 +869,9 @@ const HANDLERS: Record<string, Handler> = {
     }
   }),
   grep: ownOrRemote((args, files) => {
+    if (args.length < 2 || args[0].startsWith('-')) return [errLine('grep.usage')];
     const f = ownFile(files, args[1]);
-    if (!f || !args[0]) return null;
+    if (!f) return null;
     const lines = ownLines(f, (t) => t.toLowerCase().includes(args[0].toLowerCase()));
     return lines.length ? lines : [outLine('grep.none', { pattern: args[0] })];
   }, (args, env) => {

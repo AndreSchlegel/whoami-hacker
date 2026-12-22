@@ -2,11 +2,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOX_SOLUTION, POSTS } from '../content/de/feed';
+import { BOX_SOLUTION, POSTS, type Weights } from '../content/de/feed';
 import { GameProvider, useGame } from '../engine/GameContext';
 import type { GameState, Settings, Style } from '../engine/types';
 import { ui } from '../logic/text';
-import { beat5, directM5, M5_STEPS, playM5, umbau5, UMBAU_SOLUTION, type Serie5 } from '../test/m5';
+import { beat5, directM5, M5_STEPS, nachbau5, playM5, umbau5, UMBAU_SOLUTION, type Serie5 } from '../test/m5';
 import { FeedLaborApp, placesText } from './apps/FeedLabor';
 import { FOLDER_SHEETS } from './folderSheets';
 import { MissionFolder } from './MissionFolder';
@@ -136,7 +136,22 @@ describe('4.2 Nachbau', () => {
     expect(btn('Like: weniger')).toHaveFocus();
   });
 
+  it.each<[Style, Weights, Style]>([
+    ['admin', { look: 3, like: 0, follow: 0, hype: 2 }, 'user'],
+    ['root', { look: 3, like: 1, follow: 1, hype: 2 }, 'admin'],
+  ])('Stilwechsel nach dem Berechnen (%s): Passt alles, sagt es das Labor, und Berechnen löst', async (from, w, to) => {
+    const s = nachbau5(at('m5-nachbau', { style: from }), w);
+    expect(beat5(s)).toBe('m5-nachbau');
+    const { user } = open({ ...s, settings: { ...s.settings, style: to } });
+    expect(live()).toEqual(['Alles passt. Berechne noch einmal.']);
+    await user.click(btn('Neu berechnen'));
+    const skip = screen.queryByRole('button', { name: 'Weiß ich nicht' });
+    if (skip) await user.click(skip);
+    expect(beat5(game.state)).toBe('m5-schleife');
+  });
+
   it('Satz zu den Plätzen', () => {
+    expect(placesText([true, true, true, true])).toBe('Alles passt. Berechne noch einmal.');
     expect(placesText([true, true, false, false])).toBe('Platz 1 und 2 stimmen, 3 und 4 noch nicht.');
     expect(placesText([false, true, false, false, false])).toBe('Platz 2 stimmt, 1, 3, 4 und 5 noch nicht.');
     expect(placesText([false, false, false, false])).toBe('Noch stimmt kein Platz.');
@@ -192,6 +207,15 @@ describe('4.3 Runden und Umbau', () => {
     expect(screen.getByText(/trotzdem wissen, was ich mag/)).toHaveTextContent('Noch offen');
   });
 
+  it('Stilwechsel nach dem Prüfen: Sind alle Wünsche erfüllt, sagt es das Labor, und Prüfen löst', async () => {
+    const s = umbau5(at('m5-umbau', { style: 'root' }), { look: 0, like: 1, follow: 3, hype: 0 }, { ende: 1, autoplay: 0, push: 0 });
+    expect(beat5(s)).toBe('m5-umbau');
+    const { user } = open({ ...s, settings: { ...s.settings, style: 'admin' } });
+    expect(live()).toEqual(['Alles passt. Prüf noch einmal.']);
+    await user.click(btn('Umbau prüfen'));
+    expect(beat5(game.state)).toBe('m5-serie');
+  });
+
   it('ein gelöster Umbau zeigt nach dem Wechsel zu root keinen offenen Wunsch', () => {
     const s = umbau5(at('m5-umbau', { style: 'user' }), { look: 0, like: 1, follow: 2, hype: 0 }, { ende: 1, autoplay: 0, push: 0 });
     expect(beat5(s)).toBe('m5-serie');
@@ -212,7 +236,7 @@ describe('4.4 Erklärkasten und Zeitungsseite', () => {
       expect(document.activeElement?.closest('[data-card]')).toHaveAttribute('data-card', c);
     }
     await user.click(btn('Kasten prüfen'));
-    expect(live()).toEqual(['Platz 1 passt noch nicht. Was muss vorher passiert sein?']);
+    expect(live()).toEqual(['Platz 1 passt noch nicht. Womit fängt alles an?']);
     btn(`${label('haengen')} nach oben`).focus();
     await user.keyboard('{Enter}');
     expect(document.activeElement?.closest('[data-card]')).toHaveAttribute('data-card', 'haengen');
@@ -221,6 +245,18 @@ describe('4.4 Erklärkasten und Zeitungsseite', () => {
     expect(game.state.overlay).toBe('mission-m5-end');
     expect(screen.getByRole('article', { name: 'Warum hört der Feed nicht auf?' })).toHaveTextContent('Es kommen weniger Leute als gedacht');
     expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('gelegte Karten überstehen den Reiterwechsel, stehen aber nicht im Spielstand', async () => {
+    const { user } = open(at('m5-kasten', { style: 'admin' }));
+    await user.click(btn(`${label('merkt')} in die Kette`));
+    await user.click(btn(`${label('haengen')} in die Kette`));
+    await user.click(screen.getByRole('tab', { name: 'Umbau' }));
+    await user.click(screen.getByRole('tab', { name: 'Zeitungsseite' }));
+    const chain = within(screen.getByRole('region', { name: 'Kette' })).getAllByRole('listitem');
+    expect(chain[0]).toHaveTextContent(label('merkt'));
+    expect(chain[1]).toHaveTextContent(label('haengen'));
+    expect(game.state.marks).not.toHaveProperty('m5-kasten');
   });
 
   it('user: Anfang und Ende liegen schon; die Schuld-Karte bekommt eine Rückmeldung ohne Tadel', async () => {
