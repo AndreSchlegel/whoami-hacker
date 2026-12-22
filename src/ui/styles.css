@@ -240,6 +240,8 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .window.active .window-title { color: var(--c-cyan); }
 .window-close { flex: none; background: none; border: 1px solid transparent; color: var(--c-text); font-size: 1rem; cursor: pointer; border-radius: 0.3rem; width: 2.2rem; height: 2.2rem; }
 .window-close:hover { border-color: var(--c-danger); color: var(--c-danger); }
+/* Tastaturfokus auf einem Symbol: Die Leiste liegt dann über den Fenstern, sonst wäre der Fokus unsichtbar (WCAG 2.4.11). */
+.desktop-icons:has(:focus-visible) { z-index: 1000; background: var(--c-bg); border-radius: var(--radius); }
 .window-body { flex: 1; overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; min-height: 0; }
 .taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: flex; flex-wrap: nowrap; gap: 0; align-items: center; padding: 0.3rem 0.6rem; background: var(--c-panel); border-top: 1px solid var(--c-line); }
 /* Zonen (design.md D20): Trenner als Rand an der Zone, 1 px in --c-line mit 0,5 rem Abstand. Gekürzt wird zuerst der
@@ -253,6 +255,7 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
    Beschriftung bis aufs Symbol (min-width 2.6rem). Nie ein Scrollbalken. */
 .taskbar-task { flex: 1 1 0; min-width: 4.5rem; max-width: max-content; }
 .taskbar-windows { flex: 0 1000 auto; min-width: 0; overflow: hidden; }
+.taskbar-windows :focus-visible { outline-offset: -3px; }
 .taskbar-system { flex: none; margin-left: auto; }
 .taskbar-help:empty, .taskbar-settings:empty { display: none; }
 /* Gemeinsame Grundform aller Einträge; die Art bestimmt Rahmen und Fläche. */

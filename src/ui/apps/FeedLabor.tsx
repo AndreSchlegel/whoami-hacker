@@ -684,6 +684,9 @@ export function FeedLaborApp() {
   const [jump, setJump] = useState(0);
   // „Weiter zu …“ setzt den Fokus auf den neuen Reiter, weil der gedrückte Knopf verschwindet.
   useEffect(() => {
+    // Der neue Reiter beginnt oben, auch wenn der alte weit nach unten gescrollt war.
+    const body = root.current?.closest('.window-body');
+    if (jump && body) body.scrollTop = 0;
     if (jump) root.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
   }, [jump]);
   const go = (t: Tab) => {

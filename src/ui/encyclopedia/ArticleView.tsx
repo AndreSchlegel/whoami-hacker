@@ -44,7 +44,11 @@ export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, 
       // Sprung zum Begriff: sichtbar machen (ohne weiches Scrollen bei „Bewegung reduzieren“) und Überschrift fokussieren.
       scrollWithin(section, !reduced);
       section.querySelector<HTMLElement>('[data-term-heading]')?.focus({ preventScroll: true });
-    } else heading.current?.focus({ preventScroll: true });
+    } else {
+      // Im Vollbild rollt die ganze Seite: Der Artikel beginnt oben, auch wenn man in der Liste weit unten war.
+      if (level === 2) heading.current?.closest('article')?.scrollIntoView?.({ block: 'start' });
+      heading.current?.focus({ preventScroll: true });
+    }
     // Bewusst ohne `reduced`: Ein Wechsel der Systemeinstellung löst keinen neuen Sprung aus.
   }, [autoFocus, article.id, termId, focusSignal]);
 

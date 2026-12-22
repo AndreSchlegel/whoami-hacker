@@ -58,6 +58,11 @@ export function HintPanel() {
     if (panelRef.current && document.activeElement === document.body) panelRef.current.focus();
   }, [level]);
 
+  // Geöffnet: Der Fokus geht ins Panel, damit die Hilfe mit Tastatur und Screenreader gleich da ist.
+  useEffect(() => {
+    if (open) panelRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
   if (!puzzle || state.overlay) return null;
   // Der Knopf sitzt per Portal in der Taskleiste bzw. der Leiste unter dem Smartphone (design.md D9); Panel und
   // Angebote bleiben in `.hint-area` über dem Knopf. Ohne Platz bleibt alles an der festen Stelle.
@@ -166,7 +171,7 @@ export function HintPanel() {
           ) : (
             <>
               {shown.length === 0 && <p className="muted">{ui('hint.none')}</p>}
-              <ol>
+              <ol aria-live="polite">
                 {shown.map((h, i) => (
                   <li key={i} className={i === MAX_HINT_LEVEL - 1 ? 'solution' : ''}>
                     {i === MAX_HINT_LEVEL - 1 && <strong>{ui('hint.solution')}</strong>}
