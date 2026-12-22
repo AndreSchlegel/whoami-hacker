@@ -103,10 +103,14 @@ In einer heiklen Mission SHALL ein Knopf „Pause / Raus hier“ dauerhaft sicht
 - **THEN** fragt ein Fenster ohne Thema, ob sie weiterspielen, den Auftrag überspringen oder zum Start zurück möchte
 
 ### Requirement: Freigabe vor Veröffentlichung
-Eine heikle Mission MUST NOT im veröffentlichten Spiel oder im öffentlichen Repo enthalten sein, bevor die Prüfung durch eine Fachstelle dokumentiert ist, es sei denn, die Veröffentlichung der Entwürfe ist ausdrücklich entschieden. Missionen SHALL in der Reihenfolge 5, 6, 7, 8 erscheinen. Bis dahin MUST kein Text im Spiel auf fehlende Missionen hindeuten.
+Eine heikle Mission SHALL erst erscheinen, wenn das interne Code-, Didaktik- und Schutz-Review ohne offene Muss-Befunde dokumentiert ist. Solange keine Fachstelle sie geprüft hat, MUST die Seite für Eltern und Lehrkräfte das offen sagen und den Weg für Rückmeldungen nennen. Missionen SHALL in der Reihenfolge 5, 6, 7, 8 erscheinen. Bis dahin MUST kein Text im Spiel auf fehlende Missionen hindeuten.
 
-#### Scenario: Veröffentlichung mit Mission 5
-- **WHEN** das Spiel ohne geprüfte Missionen 7 und 8 gebaut wird
+#### Scenario: Noch nicht extern geprüft
+- **WHEN** eine erwachsene Person die Seite für Eltern und Lehrkräfte öffnet, bevor eine Fachstelle Mission 7 und 8 geprüft hat
+- **THEN** steht dort, dass die Prüfung noch aussteht und Hinweise über GitHub willkommen sind
+
+#### Scenario: Fehlende Mission
+- **WHEN** das Spiel ohne Mission 7 oder 8 gebaut wird
 - **THEN** erscheinen sie weder in der Missionsauswahl noch in der Auftragsmappe, auch nicht gesperrt oder angekündigt
 
 #### Scenario: Reihenfolge

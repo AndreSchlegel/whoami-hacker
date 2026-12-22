@@ -210,7 +210,7 @@ describe('Echte Story', () => {
     expect(s.apps).toContain('pwmanager');
     s = go(s, emit('pwmanager.setup'));
     expect(s.beat).toBe(BEATS.findIndex((b) => b.id === 'm10-report'));
-    // E5: die Wahl „Mika direkt anschreiben“ ist kein Fehlversuch, sondern bleibt als Flag gespeichert.
+    // E5: die Wahl „Friedrich direkt anschreiben“ ist kein Fehlversuch, sondern bleibt als Flag gespeichert.
     const failsBefore = s.puzzle!.totalFails;
     s = go(s, emit('report.group'));
     expect(s.puzzle!.totalFails).toBe(failsBefore);

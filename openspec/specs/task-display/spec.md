@@ -41,7 +41,7 @@ Ein Aufgabentext MUST sagen, was zu tun ist, und SHALL im Stil user und admin di
 
 #### Scenario: Passwort-Rätsel
 - **WHEN** die Spieler:in in Mission 1 das Passwort sucht
-- **THEN** sagt die Aufgabe sinngemäß „Finde Mikas Passwort mit Hinweisen von der Pinnwand“ und nennt kein Wort aus dem Passwort
+- **THEN** sagt die Aufgabe sinngemäß „Finde Friedrichs Passwort mit Hinweisen von der Pinnwand“ und nennt kein Wort aus dem Passwort
 
 #### Scenario: Port-Rätsel
 - **WHEN** die Spieler:in in Mission 3 das auffällige Gerät sucht

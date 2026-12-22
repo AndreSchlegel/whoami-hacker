@@ -300,8 +300,8 @@ Während der Sitzung wirken `fail` und Fehlversuchs-Ereignisse nicht. Es gibt ke
 ### D9 Freigabe und Reihenfolge
 
 - **Reihenfolge der Veröffentlichung: 5, 6, 7, 8.** Keine spätere Mission erscheint vor 7 und 8. Ein Beat, der nachträglich vor dem Stand laufender Spiele eingefügt wird, würde dort nie angeboten.
-- Mission 5 und 6 brauchen keine Fachstelle. 7 und 8 erscheinen erst, wenn die Freigabe in ENTSCHEIDUNGEN.md steht (B4).
-- Bis dahin liegen ihre Beats und Texte weder auf dem Hauptzweig noch in einem gepushten Branch. Das Repo ist öffentlich lesbar. Die Entwürfe bleiben lokal, bis über das öffentliche Repo entschieden ist (Festlegung 10).
+- Mission 5 und 6 brauchen keine Fachstelle. 7 und 8 erscheinen nach dem internen Review, die Fachstelle prüft im Anschluss (B8).
+- Texte und Code dürfen im öffentlichen Repo liegen (B8). Rückmeldungen kommen über GitHub.
 - Ein Test prüft, dass `MISSIONS` lückenlos in der Reihenfolge 5, 6, 7, 8, dann alle weiteren steht.
 
 *Verworfen:* ein Schalter im Code. Repo und Bündel wären trotzdem lesbar.

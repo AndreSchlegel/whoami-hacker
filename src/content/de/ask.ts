@@ -283,7 +283,7 @@ export const ASK_GAME_WORDS: readonly string[] = [
   'pinnwand', 'werkstatt', 'handbuch', 'lexikon', 'browser', 'dateien', 'datei', 'ordner', 'netzwerkkarte', 'karte', 'kryptolabor', 'einstellungen', 'postfach', 'passwort manager', 'teamseite', 'pruefcode', 'fotobox', 'bericht', 'desktop', 'fenster', 'laptop',
   'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'adresse', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste',
 ];
-export const ASK_GAME_NAMES: readonly string[] = ['neon', 'nyx', 'mika', 'mikas', 'raptor', 'raptors', 'pixel', 'kiwi', 'kiwis', 'ayla', 'lena', 'lenas', 'demir', 'demirs', 'okafor', 'okafors', 'kruemel'];
+export const ASK_GAME_NAMES: readonly string[] = ['neon', 'nyx', 'friedrich', 'friedrichs', 'mika', 'mikas', 'raptor', 'raptors', 'pixel', 'kiwi', 'kiwis', 'ayla', 'lena', 'lenas', 'demir', 'demirs', 'okafor', 'okafors', 'kruemel'];
 export const ASK_GAME_WORDS_WEAK: readonly string[] = ['mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
 
 export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'danger' | 'distress' | 'help';

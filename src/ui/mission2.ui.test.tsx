@@ -224,20 +224,20 @@ describe('5.7 NEON-Chat mit mehreren Mitgliedern', () => {
 });
 
 describe('5.8 Bericht verfassen (Mail-App) aus ReportDef', () => {
-  it('Mission 1 unverändert: Pizza ist ein Fehlversuch, „Mika direkt anschreiben“ eine Ethik-Wahl', async () => {
+  it('Mission 1 unverändert: Pizza ist ein Fehlversuch, „Friedrich direkt anschreiben“ eine Ethik-Wahl', async () => {
     const ev = (x: GameState, event: string) => m2Reducer(x, { type: 'emit', event, now: 1 });
     const s = ev(ev(ev(afterHack(), 'workshop.sorted'), 'workshop.passphrase'), 'pwmanager.setup');
     const { user } = setup(<MailApp />, s);
     await user.click(screen.getByRole('checkbox', { name: /Schwaches Passwort/ }));
-    await user.click(screen.getByRole('radio', { name: /Mika direkt anschreiben/ }));
+    await user.click(screen.getByRole('radio', { name: /Friedrich direkt anschreiben/ }));
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('status')).toHaveTextContent('Nyx:');
     expect(current!.flags).toContain('report.group');
-    await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Friedrich mag Pizza' }));
     await user.click(screen.getByRole('radio', { name: /An Nyx/ }));
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/Pizza/);
-    await user.click(screen.getByRole('checkbox', { name: 'Mika mag Pizza' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Friedrich mag Pizza' }));
     await user.click(screen.getByRole('checkbox', { name: /Profil verrät/ }));
     await user.click(screen.getByRole('button', { name: 'Bericht senden' }));
     expect(current!.flags).toContain('report.sent');
@@ -375,7 +375,7 @@ describe('Direkteinstieg Mission 2: Browser ohne Fotobox', () => {
     const s = M2_STEPS.accept(directM2());
     const { user } = setup(<Desktop />, s);
     await user.click(screen.getByRole('button', { name: /^Browser/ }));
-    expect(screen.queryByText(/Mika/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Friedrich/)).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Browser' })).toHaveTextContent(/Team/);
   });
 });

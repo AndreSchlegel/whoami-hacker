@@ -166,11 +166,11 @@ Der Startzustand einer direkt gewählten Mission MUST NOT geteilte Zugänge, ein
 - **THEN** erklärt Nyx in höchstens drei Sätzen, dass Herr Okafor einen Zugang in den Passwort-Manager geteilt hat und wie man sich anmeldet
 
 ### Requirement: Passwort-Manager im Startzustand ab Mission 2
-Der Startzustand von Mission 2, 3 und 4 SHALL den Passwort-Manager eingerichtet, leer und ohne „Neu“-Markierung enthalten, dazu den Handbuch-Eintrag „Passwort-Manager und geteilte Zugänge“. Beides MUST NOT einen Lösungsmarker aus Mission 1 enthalten, etwa `Krümel`, `2014` oder Mikas Kontonamen. Der Startzustand von Mission 1 MUST weder Passwort-Manager noch diesen Eintrag enthalten.
+Der Startzustand von Mission 2, 3 und 4 SHALL den Passwort-Manager eingerichtet, leer und ohne „Neu“-Markierung enthalten, dazu den Handbuch-Eintrag „Passwort-Manager und geteilte Zugänge“. Beides MUST NOT einen Lösungsmarker aus Mission 1 enthalten, etwa `Krümel`, `2014` oder Friedrichs Kontonamen. Der Startzustand von Mission 1 MUST weder Passwort-Manager noch diesen Eintrag enthalten.
 
 #### Scenario: Start von Mission 2
 - **WHEN** die Spieler:in Mission 2 direkt startet
-- **THEN** ist der Passwort-Manager eingerichtet und leer, und weder Spielstand noch Handbuch-Eintrag enthalten `Krümel`, `2014` oder `mika.sonnberg`
+- **THEN** ist der Passwort-Manager eingerichtet und leer, und weder Spielstand noch Handbuch-Eintrag enthalten `Krümel`, `2014` oder `friedrich.sonnberg`
 
 #### Scenario: Mission 1 erneut starten
 - **WHEN** die Spieler:in nach Mission 3 in der Missionsauswahl Mission 1 startet und bestätigt

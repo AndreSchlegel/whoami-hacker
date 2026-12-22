@@ -188,3 +188,10 @@ Grundlage: Berichte und Zusammenführung in `docs/reviews/2026-12-22-ausbau/`. F
 - B5: Der Rahmen „Whistleblower:in“ entfällt als Erlaubnis zum Hacken, weil er dem Kodex widerspricht.
 - B6: Neon bleibt der letzte Rang. Die neuen Missionen stehen in einer „Auftragsmappe“.
 - B7: „Glitzerkristalle“ und die folgenden geplanten Missionen rücken hinter Mission 8.
+
+**Nach Vorlage der Pläne (2026-12-22):**
+- B8: Texte und Umsetzung von Mission 7 und 8 dürfen öffentlich sein. Die Prüfung durch eine Fachstelle folgt im Anschluss, Rückmeldungen kommen auch über GitHub. Das ersetzt B4. Vor der Veröffentlichung steht weiterhin das interne Code-, Didaktik- und Schutz-Review, und die Elternseite nennt die ausstehende Prüfung.
+- B9: Alle vier Missionen samt Vorarbeit werden umgesetzt.
+- B10: „Sexuell“ steht in Mission 8 sachlich im Text.
+- B11: Der Prolog wird vorab ergänzt: Auch wer lange nett ist, kann gefährlich sein.
+- B12: Die erfundene Person im Testkonto von Mission 1 heißt Friedrich statt Mika, damit sich seltener ein Kind mit demselben Namen gemeint fühlt. Interne Kennungen (`mika`, `fotobox-mika`) bleiben, weil sie in Spielständen stehen.

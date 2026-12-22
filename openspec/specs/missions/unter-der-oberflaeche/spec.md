@@ -176,7 +176,7 @@ Texte, die auf frühere Wahlen oder Fehlgriffe Bezug nehmen, MUST NOT die Wörte
 
 #### Scenario: Erinnerung an die Gruppe
 - **WHEN** Nyx an die Bericht-Wahl aus Mission 1 mit `report.group` erinnert
-- **THEN** lautet die Zeile sinngemäß „Letztes Mal wolltest du Mika gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir's heute wieder.“ und enthält keines der ausgeschlossenen Wörter
+- **THEN** lautet die Zeile sinngemäß „Letztes Mal wolltest du Friedrich gleich warnen und hast dann doch an mich gemeldet. Genau so machen wir's heute wieder.“ und enthält keines der ausgeschlossenen Wörter
 
 ### Requirement: Zugang im Erlaubnis-Block
 Der Erlaubnis-Block der Auftrags-Mail SHALL zusätzlich erlauben, sich mit dem geteilten Zugang am ag-pc anzumelden, und verbieten, den Zugang weiterzugeben. Er MUST sagen, dass die Freigabe mit dem Auftrag endet.

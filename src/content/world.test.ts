@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAKE_NYX_CODE, MIKA_PASSWORD, PROFILES, TEAM } from './de/world';
+import { FAKE_NYX_CODE, FRIEDRICH_PASSWORD, PROFILES, TEAM } from './de/world';
 import { MISSIONS } from './de/missions';
 import { BEATS } from './de/story';
 
@@ -15,7 +15,7 @@ describe('Weltdaten', () => {
   });
 
   it('Prüfcodes und Passwort stehen nur in content/de/world.ts', () => {
-    const facts = [TEAM[0].code, FAKE_NYX_CODE, MIKA_PASSWORD];
+    const facts = [TEAM[0].code, FAKE_NYX_CODE, FRIEDRICH_PASSWORD];
     for (const [file, text] of Object.entries(sources)) {
       if (file.endsWith('/content/de/world.ts')) continue;
       for (const fact of facts) expect(text, `${file} enthält ${fact}`).not.toContain(fact);
@@ -32,7 +32,7 @@ describe('Missionen und Lösungsmarker (mission-select)', () => {
   it('leitet die Marker aus world.ts ab: Prüfcodes im Prolog, Passwort und Bestandteile in Mission 1', () => {
     const byId = Object.fromEntries(MISSIONS.map((m) => [m.id, m]));
     expect(byId.prolog.solutionMarkers).toEqual([TEAM[0].code, FAKE_NYX_CODE]);
-    expect(byId.m1.solutionMarkers).toEqual([MIKA_PASSWORD, 'Krümel', '2014']);
+    expect(byId.m1.solutionMarkers).toEqual([FRIEDRICH_PASSWORD, 'Krümel', '2014']);
     for (const m of MISSIONS) {
       expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
       for (const marker of m.solutionMarkers) expect(marker.trim().length, m.id).toBeGreaterThan(2);

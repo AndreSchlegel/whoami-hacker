@@ -1,6 +1,6 @@
 # Festlegungen nach der Gegenprüfung der Pläne (Orchestrator, 2026-12-22)
 
-Grundlage: [pruefung-technik](pruefung-technik.md) (dort M1–M6, S1–S11, Kann) und `pruefung-jugendschutz.md` (liegt wegen der zitierten Texte nur auf dem lokalen Branch `lokal/missionen-7-8`) (U1–U12, S1–S25, K1–K5). Alle Muss- und Soll-Punkte werden eingearbeitet. Wo Befunde sich überschneiden oder widersprechen, gilt:
+Grundlage: [pruefung-technik](pruefung-technik.md) (dort M1–M6, S1–S11, Kann) und [pruefung-jugendschutz](pruefung-jugendschutz.md) (U1–U12, S1–S25, K1–K5). Alle Muss- und Soll-Punkte werden eingearbeitet. Wo Befunde sich überschneiden oder widersprechen, gilt:
 
 1. **Eingefrorener Stand statt Aufräumen (löst Technik M1–M3 und Jugendschutz U1, U2.1).** Solange eine heikle Mission läuft, bleibt der dauerhafte Spielstand auf dem Stand am Tor der Mission. Export-Code und localStorage enthalten nur diesen Stand. Der laufende Stand liegt im sessionStorage und endet mit dem Tab. Am Ende gilt auf allen Wegen (spielen, lesen, überspringen): Stand am Tor plus dieselben festen Effekte (`mission.closed:<id>`, Handbuch-Einträge, Blatt in der Mappe). Einstellungen wie Schriftgröße werden übernommen. Kein Aufräumen nach Präfix. Beim Direkteinstieg entsteht kein `start.direct:<id>`. Schließt man den Tab, beginnt die Mission wieder am Tor; das sagt der Pausentext.
 2. **Letzte Mission:** Jede Mission endet auf einem Beat mit `until: mission.closed:<id>`. Das Ende ist auch dann sauber, wenn danach keine Mission folgt, und eine später ergänzte Mission wird angeboten.
@@ -11,7 +11,7 @@ Grundlage: [pruefung-technik](pruefung-technik.md) (dort M1–M6, S1–S11, Kann
 7. **Mission 5:** Vor dem Berechnen eine kurze Vorhersage ohne Strafe. Freiwillige root-Aufgabe im Terminal.
 8. **Mission 7:** Die erste erwachsene Person hilft (U9). Mission 8 behält den Trainer, der abwinkt.
 9. **Übertrag ins echte Leben (S18, S19):** Der freiwillige Schritt am eigenen Gerät und „Alle akzeptieren“ gehören zu Mission 6.
-10. **Texte von Mission 7 und 8 bleiben lokal**, bis die Nutzerin bzw. der Nutzer über das öffentliche Repo entschieden hat.
+10. **Texte von Mission 7 und 8** dürfen ins öffentliche Repo (Entscheidung B8 vom 2026-12-22).
 11. Reicht das Lesebudget nicht, wird anderer Text gekürzt, nie Schutztext. Mission 7 darf bis 900, Mission 8 bis 750 Wörter Pflichttext haben.
 12. **Schnittstelle, Restpunkte:** Das Abschlussfenster erscheint nur nach dem Spielen. „Noch einmal lesen“ zeigt auf jedem Weg Lesetext, Schutzkarte und Abschlusstext. Lesen oder Überspringen beim Direkteinstieg ändert einen vorhandenen Stand nicht.
 13. **Entschieden vom Orchestrator:** Mission 6 bekommt die App „Prüfstand“. Der Knopf „Hilfe“ behält bis zum Kinder-Playtest seinen Namen. Adressen in „Hilfe für dich“ sind Text, keine Links; die Fachstelle wird dazu gefragt. Das Testkonto in Mission 5 stellt Feedcorp der AG für die Recherche.

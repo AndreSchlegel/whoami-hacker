@@ -82,7 +82,7 @@ describe('findSolutionLeaks', () => {
     expect(findSolutionLeaks(inHandbook, ['HAUSTIERNAME'])).toEqual(['HAUSTIERNAME']);
   });
 
-  it('findet Lösungsdaten in einer App (Werkstatt zeigt Mikas Passwort) und auf Seiten (Teamseite zeigt Codes)', () => {
+  it('findet Lösungsdaten in einer App (Werkstatt zeigt Friedrichs Passwort) und auf Seiten (Teamseite zeigt Codes)', () => {
     expect(findSolutionLeaks({ ...clean, apps: [...clean.apps, 'werkstatt'] }, ['2014'])).toEqual(['2014']);
     expect(findSolutionLeaks({ ...clean, pages: ['neon-team'] }, ['NX-7-LUX'])).toEqual(['NX-7-LUX']);
   });

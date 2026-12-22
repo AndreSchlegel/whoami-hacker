@@ -13,7 +13,7 @@ export interface ClueDef {
   mission: MissionId;
 }
 
-/** Hinweise in Mikas Profil. Lösungsrelevant: kruemel, einzug. Alle anderen sind Ablenker. */
+/** Hinweise in Friedrichs Profil. Lösungsrelevant: kruemel, einzug. Alle anderen sind Ablenker. */
 export const CLUES: Record<string, ClueDef> = {
   kruemel: { id: 'kruemel', label: 'Hund: Krümel', token: 'Krümel', source: 'Post „Mein Krümel pennt schon wieder“', mission: 'm1' },
   einzug: {

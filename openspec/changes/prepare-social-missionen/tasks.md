@@ -49,7 +49,7 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 ## 6. Dokumente
 
 - [ ] 6.1 `openspec/config.yaml` und `KONZEPT.md` nach D12. Prüfung: „Whistleblower“ kommt in beiden nicht mehr als Hack-Erlaubnis vor, Missionstabelle entspricht B2 und B7
-- [ ] 6.2 Regeln für Folgemissionen in `docs/ARBEITSWEISE.md`: Kennungen nach D4, keine neue Spielstandversion, Reihenfolge 5 bis 8, keine Inhalte von 7 und 8 in gepushten Branches vor der Entscheidung. Jede Mission ab 5 bekommt den Test der Satz- und Zeichengrenzen und den Kettentest „Direktstart, dann nächste Mission“. Prüfung: Review
+- [ ] 6.2 Regeln für Folgemissionen in `docs/ARBEITSWEISE.md`: Kennungen nach D4, keine neue Spielstandversion, Reihenfolge 5 bis 8. Jede Mission ab 5 bekommt den Test der Satz- und Zeichengrenzen und den Kettentest „Direktstart, dann nächste Mission“. Prüfung: Review
 
 ## 7. Integration
 

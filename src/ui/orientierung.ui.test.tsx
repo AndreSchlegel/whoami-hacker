@@ -1042,7 +1042,7 @@ describe('10 Bericht in der Mail-App (report-mail, design.md D17)', () => {
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: 'Gesendet', selected: true })).toHaveFocus();
     const items = within(screen.getByRole('list', { name: 'Gesendete Mails' })).getAllByRole('button');
-    expect(items.map((b) => b.querySelector('strong')!.textContent)).toEqual(['Bericht zum AG-Laptop', 'Bericht zu Mikas Testkonto']);
+    expect(items.map((b) => b.querySelector('strong')!.textContent)).toEqual(['Bericht zum AG-Laptop', 'Bericht zu Friedrichs Testkonto']);
     expect(screen.queryByRole('textbox')).toBeNull();
     unmount();
     const { user: u2 } = setup(<MailApp />, { ...at('m3-post'), sentReports: [] });

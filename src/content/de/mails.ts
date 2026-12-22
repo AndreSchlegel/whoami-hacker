@@ -17,14 +17,14 @@ export const MAILS: Record<string, MailDef> = {
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Dein Aufnahmetest',
     body: {
-      user: 'Hi {name}! Dein Test: Find heraus, ob das Passwort von Mikas Testkonto sicher ist. Die Erlaubnis dafür steht unten.',
+      user: 'Hi {name}! Dein Test: Find heraus, ob das Passwort von Friedrichs Testkonto sicher ist. Die Erlaubnis dafür steht unten.',
       admin:
-        'Hi {name}!\n\nWillkommen auf deinem Laptop. Zeit für deinen Aufnahmetest: Find heraus, ob das Passwort von Mikas Konto auf unserem Übungsserver sicher ist.\n\nWichtig: Wir hacken nur mit Erlaubnis. Deshalb bekommst du sie schriftlich – siehe unten.',
+        'Hi {name}!\n\nWillkommen auf deinem Laptop. Zeit für deinen Aufnahmetest: Find heraus, ob das Passwort von Friedrichs Konto auf unserem Übungsserver sicher ist.\n\nWichtig: Wir hacken nur mit Erlaubnis. Deshalb bekommst du sie schriftlich – siehe unten.',
       root:
-        'Hi {name}!\n\nWillkommen auf deinem Laptop. Zeit für deinen Aufnahmetest: Find heraus, ob das Passwort von Mikas Konto auf unserem Übungsserver sicher ist.\n\nWichtig: Wir hacken nur mit Erlaubnis. Deshalb bekommst du sie schriftlich – siehe unten. Profis nennen so etwas „Scope“: Es ist genau festgelegt, was getestet werden darf und was nicht.',
+        'Hi {name}!\n\nWillkommen auf deinem Laptop. Zeit für deinen Aufnahmetest: Find heraus, ob das Passwort von Friedrichs Konto auf unserem Übungsserver sicher ist.\n\nWichtig: Wir hacken nur mit Erlaubnis. Deshalb bekommst du sie schriftlich – siehe unten. Profis nennen so etwas „Scope“: Es ist genau festgelegt, was getestet werden darf und was nicht.',
     },
     permission:
-      'ERLAUBNIS\nIch, Nyx (NEON), erlaube dir, das Testkonto „mika.sonnberg“ auf dem NEON-Übungsserver zu testen. Mika ist eine erfundene Person – ich habe das Konto für diesen Test angelegt.\nZiel: herausfinden, ob Mikas Passwort sicher ist.\nNicht erlaubt: andere Konten oder Server.',
+      'ERLAUBNIS\nIch, Nyx (NEON), erlaube dir, das Testkonto „friedrich.sonnberg“ auf dem NEON-Übungsserver zu testen. Friedrich ist eine erfundene Person – ich habe das Konto für diesen Test angelegt.\nZiel: herausfinden, ob Friedrichs Passwort sicher ist.\nNicht erlaubt: andere Konten oder Server.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // Mission 2: Frau Demir (erwachsen, leitet die AG) bittet NEON um Hilfe; Nyx leitet weiter (design.md D1).
@@ -110,7 +110,7 @@ export const MAILS: Record<string, MailDef> = {
  */
 export const SENT_MAIL = {
   to: { mika: 'Nyx <nyx@neon-kollektiv.example>', ag: 'Frau Demir <demir@ag-zeitung.example>', kiste: 'Herr Okafor <okafor@kiste.example>', botschaften: 'Herr Okafor <okafor@kiste.example>' },
-  subject: { mika: 'Bericht zu Mikas Testkonto', ag: 'Bericht zum AG-Laptop', kiste: 'Bericht zum Netz der Kiste', botschaften: 'Übergabe-Bericht' },
+  subject: { mika: 'Bericht zu Friedrichs Testkonto', ag: 'Bericht zum AG-Laptop', kiste: 'Bericht zum Netz der Kiste', botschaften: 'Übergabe-Bericht' },
   greeting: { mika: 'Hallo Nyx,', ag: 'Hallo Frau Demir,', kiste: 'Hallo Herr Okafor,', botschaften: 'Hallo Herr Okafor,' },
   closing: 'Viele Grüße\n{name}',
 } as const satisfies { to: Record<string, string>; subject: Record<string, string>; greeting: Record<string, string>; closing: string };

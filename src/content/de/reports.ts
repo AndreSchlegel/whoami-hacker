@@ -8,7 +8,7 @@ import type { ReportDef } from '../../engine/types';
  * Fehlversuch) vor fehlenden Pflichtangaben (`required`, Fehlversuch).
  */
 export const REPORTS: Record<string, ReportDef> = {
-  // Mission 1: unverändertes Verhalten (Empfänger:in wird im Bericht gewählt, „Mika direkt anschreiben“ ist eine Ethik-Wahl, E5).
+  // Mission 1: unverändertes Verhalten (Empfänger:in wird im Bericht gewählt, „Friedrich direkt anschreiben“ ist eine Ethik-Wahl, E5).
   mika: {
     id: 'mika',
     mission: 'm1',

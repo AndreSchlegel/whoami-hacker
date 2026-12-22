@@ -5,8 +5,8 @@ import type { ConvId, PageId, Speaker } from '../../engine/types';
  * Texte, Seiten und Logik leiten sich daraus ab – ein Prüfcode oder Passwort wird nur an dieser Stelle geändert.
  */
 
-/** Mikas Testkonto-Passwort (Mission 1): Hundename + Einzugsjahr. */
-export const MIKA_PASSWORD = 'Krümel2014';
+/** Friedrichs Testkonto-Passwort (Mission 1): Hundename + Einzugsjahr. */
+export const FRIEDRICH_PASSWORD = 'Krümel2014';
 
 /** Teamseite von NEON. Der Prüfcode von Nyx im Chatprofil stammt aus diesem Eintrag. */
 export const TEAM = [
@@ -25,7 +25,7 @@ const NYX_CODE: string = TEAM[0].code;
 export const WORLD_PARAMS: Record<string, string> = {
   nyxCode: NYX_CODE,
   fakeCode: FAKE_NYX_CODE,
-  mikaPassword: MIKA_PASSWORD,
+  friedrichPassword: FRIEDRICH_PASSWORD,
 };
 
 /** Öffentliche Profilangaben der Chat-Kontakte (für die Verifikation im Prolog). */
@@ -51,7 +51,7 @@ export const SPEAKERS: Record<Speaker, { name: string; code?: string }> = {
 export const PAGE_URLS: Record<PageId, string> = {
   'neon-home': 'neon-kollektiv.example',
   'neon-team': 'neon-kollektiv.example/team',
-  'fotobox-mika': 'uebung.neon-kollektiv.example/fotobox/mika.sonnberg',
+  'fotobox-mika': 'uebung.neon-kollektiv.example/fotobox/friedrich.sonnberg',
   'fotobox-login': 'uebung.neon-kollektiv.example/fotobox/login',
   'kiste-home': 'kiste.example',
 };
@@ -60,7 +60,7 @@ export const PAGE_URLS: Record<PageId, string> = {
 export const BOOKMARKS: Array<[PageId, string]> = [
   ['neon-home', 'NEON'],
   ['neon-team', 'NEON-Team'],
-  ['fotobox-mika', 'Fotobox: Mika'],
+  ['fotobox-mika', 'Fotobox: Friedrich'],
   ['fotobox-login', 'Fotobox: Login'],
   ['kiste-home', 'Die Kiste'],
 ];
@@ -72,7 +72,7 @@ export const HIDDEN_WORD = 'whoami';
 export const EXAMPLE_TEXTS: Record<'pin' | 'kruemel' | 'random6' | 'passphrase', { label: string; explanation: string }> = {
   pin: { label: '1234', explanation: '4 Ziffern: 10.000 Möglichkeiten.' },
   kruemel: {
-    label: MIKA_PASSWORD,
+    label: FRIEDRICH_PASSWORD,
     explanation: 'Name + Jahr: etwa 10.000 häufige Namen × 100 Jahre = 1 Million.',
   },
   random6: { label: 'K!r5#m', explanation: '6 zufällige Zeichen aus etwa 70 möglichen: rund 118 Milliarden.' },
