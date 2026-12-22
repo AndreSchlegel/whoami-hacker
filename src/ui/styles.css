@@ -1053,6 +1053,8 @@ ul.pruef-list { list-style: none; }
 @container taskbar (max-width: 56em) {
   .taskbar-system .personal-help-label { display: none; }
   .taskbar-system:has(.pause-btn) .taskbar-item { padding: 0 0.4rem; }
+  /* Mit „Pause / Raus hier“ wird es eng: lieber der Fensterknopf als der eigene Name (Review 22.12.). */
+  .taskbar:has(.pause-btn) .taskbar-user { display: none; }
 }
 
 /* ── Übungsraum (Missionen 7 und 8): ruhig, ohne Farbe als Bedeutung ── */
