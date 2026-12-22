@@ -1,5 +1,11 @@
 import { KODEX } from './kodex';
 
+/** Aussage mit ihren Quellen. */
+interface SourcedText {
+  text: string;
+  sources: { label: string; url: string }[];
+}
+
 /** Seite „Für Erwachsene“ (Eltern und Lehrkräfte). Du-/Sie-Form: Sie, weil sich die Seite an Erwachsene richtet. */
 export interface AdultsContent {
   title: string;
@@ -13,7 +19,7 @@ export interface AdultsContent {
   age: { title: string; text: string };
   talk: { title: string; items: string[] };
   /** Feeds in echten Apps (Mission 5): Einstellungen und Stand der EU-Verfahren, je Aussage mit Quelle und Prüfdatum. */
-  feeds: { title: string; intro: string; settings: string[]; lawTitle: string; law: { text: string; sources: { label: string; url: string }[] }[]; checked: string };
+  feeds: { title: string; intro: string; settings: SourcedText[]; lawTitle: string; law: SourcedText[]; checked: string };
   help: { title: string; text: string };
   legal: { title: string; text: string };
   feedback: { title: string; text: string; repoLabel: string; issuesLabel: string };
@@ -132,10 +138,25 @@ export const ADULTS: AdultsContent = {
     intro:
       'Hier stehen, anders als im Spiel, echte App-Namen. Menüs ändern sich oft, die Angaben sind deshalb nur ungefähr. Suchen Sie am besten gemeinsam.',
     settings: [
-      'TikTok: In der EU lassen sich personalisierte Feeds in den Einstellungen abschalten. „Für dich“ zeigt dann allgemein beliebte Videos.',
-      'Instagram: Die Ansicht „Gefolgt“ zeigt Beiträge der Konten, denen man folgt, der Reihe nach.',
-      'YouTube: Der Schalter für Autoplay sitzt direkt am Video und in den Einstellungen. Bei Konten von 13- bis 17-Jährigen ist Autoplay zu Beginn aus.',
-      'In jeder App und im Handy selbst: Benachrichtigungen lassen sich einzeln ausschalten.',
+      {
+        text: 'TikTok: In der EU lassen sich personalisierte Feeds in den Einstellungen abschalten. Statt „Für dich“ gibt es dann allgemein beliebte Inhalte.',
+        sources: [{ label: 'TikTok-Hilfe', url: 'https://www.tiktok.com/support/faq_detail?id=7655285288050104852' }],
+      },
+      {
+        text: 'Instagram: Die Ansicht „Gefolgt“ zeigt Beiträge der Konten, denen man folgt, die neueren zuerst.',
+        sources: [{ label: 'Instagram-Hilfebereich', url: 'https://help.instagram.com/505299634436870' }],
+      },
+      {
+        text: 'YouTube: Der Schalter für Autoplay sitzt am Handy und am Computer direkt im Videoplayer. Bei 13- bis 17-Jährigen ist Autoplay zu Beginn aus.',
+        sources: [{ label: 'YouTube-Hilfe', url: 'https://support.google.com/youtube/answer/6327615?hl=de' }],
+      },
+      {
+        text: 'Benachrichtigungen: Auf Android-Handys und iPhones lassen sie sich für jede App einzeln ausschalten.',
+        sources: [
+          { label: 'Android-Hilfe', url: 'https://support.google.com/android/answer/9079661?hl=de' },
+          { label: 'Apple Support', url: 'https://support.apple.com/de-de/108781' },
+        ],
+      },
     ],
     lawTitle: 'Was die EU dazu sagt',
     law: [
@@ -144,14 +165,14 @@ export const ADULTS: AdultsContent = {
         sources: [{ label: 'Art. 38 DSA (dejure.org)', url: 'https://dejure.org/gesetze/DSA/38.html' }],
       },
       {
-        text: 'TikTok: Am 17.12.2026 hat die EU-Kommission entschieden, dass das Design der App gegen den DSA verstößt, und 1,91 Milliarden Euro Geldbuße verhängt. Genannt sind unter anderem endloses Scrollen, Autoplay und stark personalisierte Empfehlungen. TikTok widerspricht und hat angekündigt, vor den EU-Gerichten zu klagen. Die Entscheidung ist nicht rechtskräftig.',
+        text: 'TikTok: Am 17.12.2026 hat die EU-Kommission 1,91 Milliarden Euro Geldbuße verhängt. Sie stellt fest, dass TikTok die Risiken seines Designs nicht ausreichend geprüft und nicht wirksam verringert hat (Art. 34 und 35 DSA). Es geht unter anderem um endloses Scrollen, Autoplay und stark personalisierte Feeds. Bis Ende Mai 2027 muss TikTok einen Maßnahmenplan vorlegen. TikTok widerspricht und hat angekündigt, vor den EU-Gerichten zu klagen. Die Entscheidung ist nicht rechtskräftig.',
         sources: [
-          { label: 'EU-Kommission, 17.12.2026 (englisch)', url: 'https://digital-strategy.ec.europa.eu/en/news/commission-fines-tiktok-eur191-billion-breaching-digital-services-act' },
+          { label: 'EU-Kommission, Pressemitteilung IP/26/2854 (englisch)', url: 'https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2854' },
           { label: 'Agence Europe (englisch)', url: 'https://agenceurope.eu/en/bulletin/article/14006/14/european-commission-fines-tiktok-a-record-eur191-billion-for-its-addictive-features-a-landmark-decision' },
         ],
       },
       {
-        text: 'Instagram und Facebook (Meta): Am 10.07.2026 hat die Kommission vorläufig festgestellt, dass das Design gegen den DSA verstößt. Das ist keine endgültige Entscheidung, das Verfahren ist nicht rechtskräftig abgeschlossen.',
+        text: 'Instagram und Facebook (Meta): Am 10.07.2026 hat die Kommission vorläufig festgestellt, dass Meta die Risiken des Designs nicht ausreichend geprüft und nicht wirksam verringert hat. Das ist keine endgültige Entscheidung, das Verfahren ist nicht rechtskräftig abgeschlossen.',
         sources: [{ label: 'EU-Kommission, 10.07.2026 (englisch)', url: 'https://digital-strategy.ec.europa.eu/en/news/commission-preliminarily-finds-addictive-design-instagram-and-facebook-breach-digital-services-act' }],
       },
     ],

@@ -56,7 +56,7 @@ export const M5_TEXTS = {
     admin: 'Fehlt noch der Erklärkasten für die Zeitung. Du findest ihn im Feed-Labor unter „Zeitungsseite“.',
   },
   // ── Freiwillige Terminal-Aufgabe, nur im Stil root (D18) ──
-  'nyx.m5.log': 'Freiwillig, falls du magst: Mos Freitag liegt als mo-freitag.log auf deinem Laptop. Wann hat Mo zum letzten Mal selbst etwas angetippt? Mit cat siehst du nicht alles, grep hilft.',
+  'nyx.m5.log': 'Freiwillig, offen bis zur dritten Runde: Mos Freitag liegt als mo-freitag.log auf deinem Laptop. Wann hat Mo zum letzten Mal selbst etwas angetippt? Mit cat siehst du nicht alles, grep hilft.',
   'choice.m5-log-1703': '17:03 Uhr',
   'choice.m5-log-1720': '17:20 Uhr',
   'choice.m5-log-1745': '17:45 Uhr',
@@ -119,9 +119,9 @@ export const M5_HINTS = {
     'Nimm dir einen Wunsch nach dem anderen vor. Welcher Regler gehört dazu?',
     { user: 'Folgen hoch, Hinschauen runter.', admin: 'Folgen hoch, Hinschauen runter. Aufreger braucht Mo nicht.' },
     {
-      user: 'Folgen auf stark, Hinschauen auf wenig. Ende an, Autoplay aus. Dann „Umbau prüfen“.',
-      admin: 'Folgen auf stark, Hinschauen auf wenig, Aufreger auf zählt nicht. Ende an, Autoplay aus.',
-      root: 'Folgen auf stark, Hinschauen auf wenig, Like auf wenig, Aufreger auf zählt nicht. Ende an, Autoplay aus.',
+      user: 'Folgen auf stark, Hinschauen auf wenig. Häkchen an bei „Ende nach zehn Karten“, Häkchen weg bei „Nächstes Video startet von selbst“. Dann „Umbau prüfen“.',
+      admin: 'Folgen auf stark, Hinschauen auf wenig, Aufreger auf zählt nicht. Häkchen an bei „Ende nach zehn Karten“, Häkchen weg bei „Nächstes Video startet von selbst“.',
+      root: 'Folgen auf stark, Hinschauen auf wenig, Like auf wenig, Aufreger auf zählt nicht. Häkchen an bei „Ende nach zehn Karten“, Häkchen weg bei „Nächstes Video startet von selbst“.',
     },
   ],
   'feed-kasten': [

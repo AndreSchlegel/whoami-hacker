@@ -96,7 +96,7 @@ describe('3.2 Hinweise', () => {
       // Was der Hinweis nicht nennt, ist im Stil fest vorgegeben.
       expect(matches(st, read(nachbau)), `Nachbau ${st}: ${nachbau}`).toBe(true);
       const umbau = say(M5_HINTS['feed-umbau'][2], st);
-      expect(umbau).toMatch(/Ende an, Autoplay aus/);
+      for (const k of ['feed.brake.ende', 'feed.brake.auto'] as const) expect(umbau).toContain(`„${UI[k]}“`);
       expect(allWishes(st, read(umbau), GOOD_BRAKES), `Umbau ${st}: ${umbau}`).toBe(true);
     }
   });
@@ -152,8 +152,8 @@ describe('3.1 Erlaubnis', () => {
 });
 
 describe('3.5 Elternseite', () => {
-  it('jede rechtliche Aussage hat eine Quelle, das Prüfdatum steht dabei', () => {
-    for (const l of ADULTS.feeds.law) {
+  it('jede Aussage zu Einstellungen und Recht hat eine Quelle, das Prüfdatum steht dabei', () => {
+    for (const l of [...ADULTS.feeds.settings, ...ADULTS.feeds.law]) {
       expect(l.sources.length).toBeGreaterThan(0);
       for (const s of l.sources) expect(s.url).toMatch(/^https:\/\//);
     }
@@ -163,8 +163,8 @@ describe('3.5 Elternseite', () => {
   it('Verfahren: Datum und „nicht rechtskräftig“; Art. 38 nur für sehr große Plattformen', () => {
     const [art38, tiktok, meta] = ADULTS.feeds.law.map((l) => l.text);
     expect(art38).toMatch(/Sehr große Plattformen.*Art\. 38.*kleinere Apps gilt das nicht/s);
-    expect(tiktok).toMatch(/17\.12\.2026.*nicht rechtskräftig/s);
-    expect(meta).toMatch(/10\.07\.2026.*vorläufig.*nicht rechtskräftig/s);
+    expect(tiktok).toMatch(/17\.12\.2026.*nicht ausreichend geprüft.*Art\. 34 und 35 DSA.*Ende Mai 2027.*nicht rechtskräftig/s);
+    expect(meta).toMatch(/10\.07\.2026.*vorläufig.*nicht ausreichend geprüft.*nicht rechtskräftig/s);
   });
 
   it('sagt, dass das Modell vereinfacht ist und nichts über die eigene Nutzung gespeichert wird', () => {

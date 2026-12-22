@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { FEED_EVENTS, type GameState } from '../../engine/types';
+import { FEED_EVENTS, type GameState, type Style } from '../../engine/types';
 import {
   BOX_CARDS, BOX_SOLUTION, BOX_TASK, MAX_WEIGHT, ROUND_DIAL, ROUNDS, SWYP, TOPICS, WEIGHT_IDS, triesDial,
   type BoxCard, type Brakes, type FeedPost, type LabId, type TopicId, type WeightId, type Weights,
@@ -61,6 +61,8 @@ export function placesText(hits: readonly boolean[]): string {
   const at = (v: boolean) => hits.flatMap((h, i) => (h === v ? [i + 1] : []));
   const ok = at(true);
   if (ok.length === 0) return ui('feed.places.none');
+  // Nach einem Stilwechsel kann schon alles passen, obwohl das Rätsel noch offen ist: Erst Berechnen löst es.
+  if (ok.length === hits.length) return ui('feed.places.all');
   return ui(ok.length === 1 ? 'feed.places.one' : 'feed.places.some', { ok: list(ok), no: list(at(false)) });
 }
 
@@ -446,7 +448,9 @@ function Umbau({ go }: { go: (t: Tab) => void }) {
   // Gelöst bleibt gelöst: Ein Wunsch, den erst ein anderer Stil mitbringt, taucht danach nicht mehr offen auf.
   const list = wishes(state.settings.style, lab.applied, appliedBrakes(state)).filter((w) => !solved || w.ok);
   const ok = list.filter((w) => w.ok).length;
-  const text = solved ? ui('feed.better') : lab.calculated ? ui('feed.wishes.left', { ok: String(ok), total: String(list.length) }) : '';
+  // Alles erfüllt und doch offen gibt es nur nach einem Stilwechsel: Dann fehlt noch „Umbau prüfen“.
+  const open = ok === list.length ? ui('feed.wishes.all') : ui('feed.wishes.left', { ok: String(ok), total: String(list.length) });
+  const text = solved ? ui('feed.better') : lab.calculated ? open : '';
   return (
     <div className="feed-panel">
       <section aria-label={ui('feed.wish.head')}>
@@ -497,15 +501,25 @@ const FIXED: readonly BoxCard[] = [BOX_SOLUTION[0], BOX_SOLUTION[BOX_SOLUTION.le
 
 type BoxAct = 'in' | 'up' | 'down' | 'out';
 
+/** Gelegte Karten, solange das Fenster offen ist: Sie überstehen einen Reiterwechsel, stehen aber nicht im Spielstand. */
+interface BoxDraft {
+  style: Style;
+  chain: BoxCard[];
+}
+
 /** Erklärkasten: Ordnen nur mit Knöpfen, der Fokus bleibt bei der bewegten Karte. */
-function Box() {
+function Box({ draft }: { draft: RefObject<BoxDraft | null> }) {
   const { state, act } = useGame();
   const t = useT();
   const user = state.settings.style === 'user';
   const movable = BOX_CARDS.filter((c) => !user || !FIXED.includes(c));
   const slots = BOX_SOLUTION.length - (user ? 2 : 0);
   const offset = user ? 2 : 1;
-  const [chain, setChain] = useState<BoxCard[]>(() => movable.filter((c) => marksOf(state, BOX_TASK).includes(c)).sort((a, b) => marksOf(state, BOX_TASK).indexOf(a) - marksOf(state, BOX_TASK).indexOf(b)).slice(0, slots));
+  const [chain, setChain] = useState<BoxCard[]>(() => {
+    if (draft.current?.style === state.settings.style) return draft.current.chain;
+    const saved = marksOf(state, BOX_TASK);
+    return movable.filter((c) => saved.includes(c)).sort((a, b) => saved.indexOf(a) - saved.indexOf(b)).slice(0, slots);
+  });
   const [status, setStatus] = useState<{ text: string; n: number }>({ text: '', n: 0 });
   const root = useRef<HTMLDivElement>(null);
   const moved = useRef<{ card: BoxCard; act: BoxAct } | null>(null);
@@ -527,12 +541,13 @@ function Box() {
     if (how === 'down') next.splice(i + 1, 0, card);
     moved.current = { card, act: how };
     setChain(next);
+    draft.current = { style: state.settings.style, chain: next };
     say(how === 'out' ? ui('feed.box.back', { card: cardText(card) }) : ui('feed.box.moved', { n: String(next.indexOf(card) + offset), card: cardText(card) }));
   };
   const check = () => {
     const cards = user ? [FIXED[0], ...chain, FIXED[1]] : chain;
     const r = checkBox(cards);
-    if (!r.ok) say([ui('feed.box.wrong', { n: String(r.wrong) }), ...(r.blame ? [ui('feed.box.blame')] : [])].join(' '));
+    if (!r.ok) say([r.wrong === 1 ? ui('feed.box.wrongFirst') : ui('feed.box.wrong', { n: String(r.wrong) }), ...(r.blame ? [ui('feed.box.blame')] : [])].join(' '));
     act({ type: 'boxCheck', cards });
   };
   const btn = (card: BoxCard, how: BoxAct, disabled = false) => (
@@ -643,13 +658,13 @@ export function NewspaperPage({ state }: { state: GameState }) {
   );
 }
 
-function Seite() {
+function Seite({ draft }: { draft: RefObject<BoxDraft | null> }) {
   const { state } = useGame();
   const t = useT();
   const done = state.flags.includes(FEED_EVENTS.kasten);
   const doneRef = useRef<HTMLDivElement>(null);
   useFocusWhen(done, doneRef);
-  if (!done) return <Box key={state.settings.style} />;
+  if (!done) return <Box key={state.settings.style} draft={draft} />;
   return (
     <div className="feed-panel feed-done" ref={doneRef} tabIndex={-1}>
       <p className="success">{t('lab.kasten.ok')}</p>
@@ -665,6 +680,7 @@ export function FeedLaborApp() {
   // Geöffnet wird der jüngste Reiter; danach wechselt nur die Spieler:in, damit der Fokus beim Lösen bleibt.
   const [tab, setTab] = useState<Tab>(tabs[tabs.length - 1]);
   const root = useRef<HTMLDivElement>(null);
+  const boxDraft = useRef<BoxDraft | null>(null);
   const [jump, setJump] = useState(0);
   // „Weiter zu …“ setzt den Fokus auf den neuen Reiter, weil der gedrückte Knopf verschwindet.
   useEffect(() => {
@@ -679,7 +695,7 @@ export function FeedLaborApp() {
     protokoll: () => <Protokoll go={go} />,
     nachbau: () => <Nachbau key={style} go={go} />,
     umbau: () => <Umbau key={style} go={go} />,
-    seite: () => <Seite />,
+    seite: () => <Seite draft={boxDraft} />,
   };
   return (
     <div className="krypto feed" ref={root}>

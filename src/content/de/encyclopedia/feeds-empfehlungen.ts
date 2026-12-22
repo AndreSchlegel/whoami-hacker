@@ -27,7 +27,7 @@ export const feedsEmpfehlungen: EncyclopediaArticle = {
       id: 'algorithmus',
       title: 'Algorithmus',
       keywords: ['Algorithmus', 'Rechenregel', 'Sortieren'],
-      text: 'Ein Algorithmus ist eine genaue Anleitung in einzelnen Schritten. Ein Kochrezept ist so ähnlich. Computer arbeiten solche Anleitungen sehr schnell ab. Beim Feed heißt die Anleitung vereinfacht: Sammle Signale, rechne Punkte aus, sortiere nach Punkten. Ein Algorithmus denkt nicht und will nichts. Menschen haben ihn geschrieben und entschieden, was zählt. Wer sagt „Das war der Algorithmus“, meint also eine Regel, die sich jemand ausgedacht hat.',
+      text: 'Ein Algorithmus ist eine genaue Anleitung in einzelnen Schritten. Ein Kochrezept ist so ähnlich. Computer arbeiten solche Anleitungen sehr schnell ab. Beim Feed heißt die Anleitung vereinfacht: Sammle Signale, rechne Punkte aus, sortiere nach Punkten. Ein Algorithmus denkt nicht und will nichts. Menschen haben ihn geschrieben und entschieden, was zählt. Echte Feeds lernen viele Gewichte aus Daten, das Ziel legen aber Menschen fest. Wer sagt „Das war der Algorithmus“, meint also eine Regel, die sich jemand ausgedacht hat.',
     },
     {
       id: 'empfehlung',

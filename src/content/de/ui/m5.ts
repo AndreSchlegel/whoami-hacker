@@ -53,6 +53,7 @@ export const M5_UI = {
   'feed.calc': 'Neu berechnen',
   'feed.places.some': 'Platz {ok} stimmen, {no} noch nicht.',
   'feed.places.one': 'Platz {ok} stimmt, {no} noch nicht.',
+  'feed.places.all': 'Alles passt. Berechne noch einmal.',
   'feed.places.none': 'Noch stimmt kein Platz.',
   'feed.place.ok': '✔ stimmt',
   'feed.place.no': 'noch anders',
@@ -108,6 +109,7 @@ export const M5_UI = {
   'feed.check': 'Umbau prüfen',
   'feed.mos': 'Mos neuer Feed',
   'feed.better': 'Alle Wünsche erfüllt. Das ist Mos Feed, nicht der von Feedcorp.',
+  'feed.wishes.all': 'Alles passt. Prüf noch einmal.',
   'feed.wishes.left': 'Erfüllt: {ok} von {total} Wünschen.',
   // ── Erklärkasten ──
   'feed.box.head': 'Erklärkasten: Warum hört der Feed nicht auf?',
@@ -125,6 +127,7 @@ export const M5_UI = {
   'feed.box.back': 'Wieder auf dem Stapel: {card}',
   'feed.box.check': 'Kasten prüfen',
   'feed.box.wrong': 'Platz {n} passt noch nicht. Was muss vorher passiert sein?',
+  'feed.box.wrongFirst': 'Platz 1 passt noch nicht. Womit fängt alles an?',
   'feed.box.blame': 'Diese Karte gibt Mo die Schuld. Passt sie in eine Erklärung, wie der Feed funktioniert?',
   'feed.box.haengen': 'Mo bleibt bei einem Beitrag hängen.',
   'feed.box.merkt': 'Die App merkt sich das.',

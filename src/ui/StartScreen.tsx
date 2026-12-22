@@ -243,28 +243,11 @@ export function StartScreen({
           <h3>{ADULTS.feeds.title}</h3>
           <p>{ADULTS.feeds.intro}</p>
           <ul>
-            {ADULTS.feeds.settings.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
+            <Sourced items={ADULTS.feeds.settings} tabSrId={tabSrId} />
           </ul>
           <h4>{ADULTS.feeds.lawTitle}</h4>
           <ul>
-            {ADULTS.feeds.law.map((l) => (
-              <li key={l.text}>
-                {l.text}{' '}
-                {l.sources.map((s) => (
-                  <span key={s.url}>
-                    <a className="ext-link" aria-describedby={tabSrId} href={s.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-                      {s.label}
-                      <span className="ext-mark" aria-hidden="true">
-                        {' '}
-                        {ui('enc.external')}
-                      </span>
-                    </a>{' '}
-                  </span>
-                ))}
-              </li>
-            ))}
+            <Sourced items={ADULTS.feeds.law} tabSrId={tabSrId} />
           </ul>
           <p className="muted">{ADULTS.feeds.checked}</p>
           <h3>{ADULTS.help.title}</h3>
@@ -303,4 +286,24 @@ export function StartScreen({
       )}
     </section>
   );
+}
+
+/** Aussagen der Elternseite mit ihren Quellen als Links in einem neuen Tab. */
+function Sourced({ items, tabSrId }: { items: typeof ADULTS.feeds.law; tabSrId: string }) {
+  return items.map((x) => (
+    <li key={x.text}>
+      {x.text}{' '}
+      {x.sources.map((s) => (
+        <span key={s.url}>
+          <a className="ext-link" aria-describedby={tabSrId} href={s.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+            {s.label}
+            <span className="ext-mark" aria-hidden="true">
+              {' '}
+              {ui('enc.external')}
+            </span>
+          </a>{' '}
+        </span>
+      ))}
+    </li>
+  ));
 }
