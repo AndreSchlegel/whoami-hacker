@@ -17,7 +17,7 @@ export const M6_TEXTS = {
   },
   'pixel.m6.mitschnitt': {
     user: 'Lies erst adressen.txt, dann tipp: grep Ort mitschnitt.log. Der Mitschnitt ist vereinfacht: Wer bekommt den Ort?',
-    admin: 'Dieser Mitschnitt ist vereinfacht, echte sind meist verschlüsselt. In adressen.txt steht, wem welche Nummer gehört. Also: Wer bekommt den Ort?',
+    admin: 'Dieser Mitschnitt ist vereinfacht, echte sind meist verschlüsselt. In adressen.txt steht, wem welche Nummer gehört. Wer bekommt den Ort?',
     root: 'Vereinfachter Mitschnitt, echte sind meist verschlüsselt. Wer bekommt den Ort?',
   },
   'choice.m6-ort-planino': 'Planino',
