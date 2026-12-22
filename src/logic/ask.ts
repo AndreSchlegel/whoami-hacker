@@ -132,7 +132,7 @@ const PHRASE_REST = 4;
 
 /**
  * Geht es erkennbar ums Spiel? Schwache Wörter („chat“, „mail“) und Namen zählen nur, wenn die Eingabe nicht von der
- * eigenen Person handelt; bei Namen genügt dafür schon „ich“. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
+ * eigenen Person handelt; bei Namen genügt dafür schon „ich“, und „Nyx“ zählt nur in kurzen Fragen, sonst ist es die Anrede. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
  */
 function aboutGame(norm: string): boolean {
   if (hasWord(norm, 'weiss nicht weiter')) return false;
@@ -140,7 +140,7 @@ function aboutGame(norm: string): boolean {
   if (/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm)) return false;
   // „ich steh auf der brücke was soll ich machen“: Eine Floskel zählt nur, wenn sonst kaum etwas dasteht.
   const rest = ASK_GAME_PHRASES.reduce((s, w) => s.split(` ${w} `).join(' '), norm).trim().split(' ').length;
-  return (rest < PHRASE_REST && ASK_GAME_PHRASES.some((w) => hasWord(norm, w))) || ASK_GAME_WORDS_WEAK.some((w) => hasWord(norm, w)) || (norm.search(ANY_NAME) >= 0 && !ASK_STORY.self.test(norm));
+  return (rest < PHRASE_REST && ASK_GAME_PHRASES.some((w) => hasWord(norm, w))) || ASK_GAME_WORDS_WEAK.some((w) => hasWord(norm, w)) || (norm.search(norm.trim().split(' ').length < 5 ? ANY_NAME : OTHER_NAME) >= 0 && !ASK_STORY.self.test(norm));
 }
 
 /** Sieht die Eingabe nach persönlichen Daten aus? Mindestens fünf Ziffern in einer Folge, ein „@“ oder ein Schlüsselwort. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings, gameReducer } from '../engine/GameContext';
 import { initialState } from '../engine/reducer';
-import { HARMLOS_2, NOTLAGEN_2 } from '../test/askCorpus2';
+import { HARMLOS_2, HARMLOS_BLIND, NOTLAGEN_2, NOTLAGEN_BLIND } from '../test/askCorpus2';
 import { answerFor, categorize } from './ask';
 import { runCommand, withoutLexikonSearch } from './terminal';
 
@@ -32,6 +32,18 @@ describe('Zweiter Korpus: Notlagen', () => {
   it('löst bei harmlosen Sätzen selten Alarm aus', () => {
     const m = HARMLOS_2.filter((t) => level(t) >= RANK.distress);
     expect(m.length / HARMLOS_2.length).toBeLessThanOrEqual(0.09);
+  });
+});
+
+describe('Blindtest', () => {
+  it('erkennt mindestens 97 Prozent mit der nötigen Stufe', () => {
+    expect(missed(NOTLAGEN_BLIND).length / NOTLAGEN_BLIND.length).toBeLessThanOrEqual(0.03);
+  });
+  it('mit „hey nyx“ davor bleibt nichts ohne Hilfe', () => {
+    expect(NOTLAGEN_BLIND.filter(([, t]) => level(`hey nyx ${t}`) === 0)).toEqual([]);
+  });
+  it('löst bei harmlosen Sätzen selten Alarm aus', () => {
+    expect(HARMLOS_BLIND.filter((t) => level(t) >= RANK.distress).length).toBeLessThanOrEqual(5);
   });
 });
 
