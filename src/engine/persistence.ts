@@ -18,11 +18,12 @@ import { advance, overlayOf, RANKS } from './reducer';
 import { validDial, validMarks } from '../logic/registers';
 import { HOSTS } from '../content/de/agpc';
 import { ROUND_DIAL, ROUNDS } from '../content/de/feed';
+import { FEED_EVENTS } from './types';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
 import { accessById } from '../content/de/zugaenge';
-import { FEED_EVENTS, MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
