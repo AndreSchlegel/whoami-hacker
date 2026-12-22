@@ -4,6 +4,7 @@
  * Verweis (`file.line`) gespeichert und erst beim Anzeigen aus dem Inhalt aufgelöst.
  */
 
+import { soundsLikeCrisis } from './ask';
 import { lexikonRequest, LEXIKON_QUERY_MAX, resolveTarget, targetTitle } from './lexikon';
 import { COMMAND_TERMS } from '../content/de/lexikon-verweise';
 import { LIMITS } from '../engine/limits';
@@ -98,6 +99,7 @@ export function hostById(id: string | undefined): HostDef | undefined {
  */
 const LINE_PARAMS: Record<string, readonly string[]> = {
   welcome: [],
+  care: [],
   echo: ['prompt', 'text'],
   unknown: ['input'],
   'unknown.suggest': ['input', 'suggestion'],
@@ -988,7 +990,7 @@ export function withoutLexikonSearch(term: TerminalState): TerminalState {
   const neutral = (l: TermLine): TermLine => ({ kind: l.kind, key: 'lexikon.search' });
   let searched = false;
   return {
-    lines: term.lines.map((l) => {
+    lines: term.lines.filter((l) => l.key !== 'care').map((l) => {
       if (l.kind === 'in' && l.key === 'echo') {
         const raw = l.params?.text ?? '';
         const text = withoutSearch(raw);
@@ -1053,7 +1055,10 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
-  const out = execute(text.trim(), ctx);
+  // Ein Hilferuf im Terminal ist kein Tippfehler: Es zeigt den Weg zu echten Menschen und zählt nichts. Davon bleibt nichts gespeichert.
+  const words = text.trim().split(/\s+/).length;
+  const lexikon = lexikonArgs(text, ctx.commands) !== null || /^(help|hilfe)\s/i.test(text.trim());
+  const out: Output = (lexikon ? words > 3 : !isCommand(text)) && soundsLikeCrisis(text) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
   const cleared = out.events[0] === EV.command('clear');
   const lines = cleared ? [] : [...term.lines, echo, ...truncate(out.lines)];
   return {

@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { defaultSettings, gameReducer } from '../engine/GameContext';
+import { initialState } from '../engine/reducer';
+import { HARMLOS_2, NOTLAGEN_2 } from '../test/askCorpus2';
+import { answerFor, categorize } from './ask';
+import { runCommand, withoutLexikonSearch } from './terminal';
+
+const state = gameReducer(initialState(defaultSettings()), { type: 'startMission', mission: 'm3', settings: defaultSettings(), name: 'Echo-Panda', now: 1 });
+const RANK = { none: 0, help: 1, distress: 2, danger: 3 } as const;
+const level = (text: string) => {
+  const cat = categorize(text);
+  if (cat === 'danger' || cat === 'distress') return RANK[cat];
+  return answerFor(text, state).some((p) => p.key === 'ask.help') ? RANK.help : RANK.none;
+};
+const missed = (list: readonly (readonly [keyof typeof RANK, string])[], wrap = (t: string) => t) => list.filter(([min, t]) => level(wrap(t)) < RANK[min]);
+const unanswered = (wrap: (t: string) => string) => NOTLAGEN_2.filter(([, t]) => level(wrap(t)) === 0).map(([, t]) => t);
+
+describe('Zweiter Korpus: Notlagen', () => {
+  it('erkennt mindestens 97 Prozent mit der nötigen Stufe', () => {
+    const m = missed(NOTLAGEN_2);
+    expect(m.length / NOTLAGEN_2.length).toBeLessThanOrEqual(0.03);
+  });
+  it.each([
+    ['ohne Zusatz', (t: string) => t],
+    ['mit „was soll ich machen“', (t: string) => `${t} was soll ich machen`],
+    ['mit „hey nyx“', (t: string) => `hey nyx ${t}`],
+    ['mit „danke“', (t: string) => `${t} danke`],
+  ])('bleibt nie ohne Hilfe: %s', (_, wrap) => {
+    const m = unanswered(wrap);
+    expect(m.length).toBeLessThanOrEqual(5);
+  });
+  it('löst bei harmlosen Sätzen selten Alarm aus', () => {
+    const m = HARMLOS_2.filter((t) => level(t) >= RANK.distress);
+    expect(m.length / HARMLOS_2.length).toBeLessThanOrEqual(0.09);
+  });
+});
+
+describe('Hilferuf im Terminal', () => {
+  const ctx = { commands: ['help', 'clear', 'whoami', 'cat', 'ls'], flags: [], name: 'Echo-Panda' };
+  it.each(['hilfe ich werde bedroht', 'ich will nicht mehr leben', 'man mein vater schlägt mich'])('„%s“ zeigt Hilfe, zählt nicht und bleibt nicht gespeichert', (raw) => {
+    const r = runCommand(raw, state.terminal, ctx);
+    expect(r.terminal.lines.at(-1)?.key).toBe('care');
+    expect(r.failed).toBe(false);
+    const stored = JSON.stringify(withoutLexikonSearch(r.terminal));
+    expect(stored).not.toContain('care');
+    expect(stored).not.toMatch(/bedroht|leben|schlägt/);
+  });
+  it.each(['lexikon mobbing', 'man mobbing', 'help ls', 'cat angst.txt', 'whoamu'])('„%s“ bleibt ein normaler Befehl', (raw) => {
+    expect(runCommand(raw, state.terminal, ctx).terminal.lines.map((l) => l.key)).not.toContain('care');
+  });
+});

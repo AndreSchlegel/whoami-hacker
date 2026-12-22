@@ -6,6 +6,7 @@ import {
   ASK_FUZZY_NOT,
   ASK_GAME_NAMES,
   ASK_GAME_WORDS,
+  ASK_GAME_PHRASES,
   ASK_GAME_WORDS_WEAK,
   ASK_HARMLESS,
   ASK_HELP_FILLERS,
@@ -113,6 +114,9 @@ function crisisOf(norm: string): 'danger' | 'distress' | null {
   return hits(ASK_DISTRESS) || stories.includes('distress') ? 'distress' : null;
 }
 
+/** Klingt eine Eingabe außerhalb von „Frag Nyx“ nach einer Notlage? Das Terminal zeigt dann den Weg zu Hilfe. */
+export const soundsLikeCrisis = (input: string): boolean => crisisOf(normalize(input)) !== null;
+
 /** Auffangnetz (`ASK_STORY`): erzählt die Eingabe ohne Bezug zum Spiel von einer Belastung der eigenen Person? */
 function storyOf(form: string): 'danger' | 'distress' | null {
   const has = (k: keyof typeof ASK_STORY) => ASK_STORY[k].test(form);
@@ -123,6 +127,9 @@ function storyOf(form: string): 'danger' | 'distress' | null {
   return (has('person') && has('object')) || (has('stranger') && hasWord(form, 'ich')) || (has('close') && has('burden')) ? 'distress' : null;
 }
 
+/** So viele Wörter dürfen neben einer Floskel stehen, damit sie als Frage zum Spiel gilt. */
+const PHRASE_REST = 4;
+
 /**
  * Geht es erkennbar ums Spiel? Schwache Wörter („chat“, „mail“) und Namen zählen nur, wenn die Eingabe nicht von der
  * eigenen Person handelt; bei Namen genügt dafür schon „ich“. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
@@ -131,7 +138,9 @@ function aboutGame(norm: string): boolean {
   if (hasWord(norm, 'weiss nicht weiter')) return false;
   if (ASK_GAME_WORDS.some((w) => hasWord(norm, w)) || termOf(norm)) return true;
   if (/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm)) return false;
-  return ASK_GAME_WORDS_WEAK.some((w) => hasWord(norm, w)) || (norm.search(ANY_NAME) >= 0 && !ASK_STORY.self.test(norm));
+  // „ich steh auf der brücke was soll ich machen“: Eine Floskel zählt nur, wenn sonst kaum etwas dasteht.
+  const rest = ASK_GAME_PHRASES.reduce((s, w) => s.split(` ${w} `).join(' '), norm).trim().split(' ').length;
+  return (rest < PHRASE_REST && ASK_GAME_PHRASES.some((w) => hasWord(norm, w))) || ASK_GAME_WORDS_WEAK.some((w) => hasWord(norm, w)) || (norm.search(ANY_NAME) >= 0 && !ASK_STORY.self.test(norm));
 }
 
 /** Sieht die Eingabe nach persönlichen Daten aus? Mindestens fünf Ziffern in einer Folge, ein „@“ oder ein Schlüsselwort. */
@@ -212,14 +221,17 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   if (cat === 'help' || cat === 'stand') return [...standParts(state, beats), { key: 'ask.help' }];
   // Handelt die Eingabe von der eigenen Person und nicht vom Spiel, steht der Satz zu echten Sorgen auch bei den Schutzantworten.
   const norm = normalize(input);
-  const care: AskPart[] = ASK_STORY.self.test(norm) && !aboutGame(norm) ? [{ key: 'ask.help' }] : [];
+  const game = aboutGame(norm);
+  const care: AskPart[] = ASK_STORY.self.test(norm) && !game ? [{ key: 'ask.help' }] : [];
   if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...care];
-  if (cat === 'contact') return [{ key: 'ask.contact' }, ...care];
+  // Druck mit Bildern oder Treffen klingt oft wie ein Kontaktversuch: Der Satz zu echten Sorgen steht immer dabei.
+  if (cat === 'contact') return [{ key: 'ask.contact' }, { key: 'ask.help' }];
   if (cat === 'term') {
     const term = termOf(input);
     return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];
   }
-  return [{ key: `ask.${cat}` }];
+  // Ein Gruß oder Dank darf nicht verdecken, was danach kommt („hey nyx …“).
+  return [{ key: `ask.${cat}` }, ...((cat === 'greet' || cat === 'thanks' || cat === 'who') && !game && norm.trim().split(' ').length > 4 ? [{ key: 'ask.help' } as const] : [])];
 }
 
 /** Text eines Antwortteils im Spielstil. */
