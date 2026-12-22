@@ -58,9 +58,9 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | 3 | Wege durchs Netz | Auftrag | IP, Router, DNS, Ports, Netzwerk-Scan | Was verrät mein WLAN? |
 | 4 | Geheimbotschaften | Auftrag | Caesar → moderne Verschlüsselung, Hashes | Phishing erkennen |
 | 5 | Die Endlosschleife | Auftrag der Schülerzeitungs-AG | Wie ein Feed-Algorithmus funktioniert | Endlose Feeds, Apps, die das Aufhören schwer machen |
-| 6 | Der Preis von gratis | Auftrag | Welche Daten Apps sammeln und weitergeben | Tracking, Profile, Werbung |
-| 7 | Der Gruppenchat | Auftrag mit Vorwarnung | – | Mobbing in Gruppen, Hilfe holen |
-| 8 | Nur unter uns | Auftrag mit Vorwarnung | – | Cybergrooming, Warnzeichen, Hilfe holen |
+| 6 | Der Preis von gratis | Auftrag von Frau Demir (Test-Handy) | Datenabflüsse finden, Berechtigungen | Wie Gratis-Apps mit Daten Geld verdienen |
+| 7 | Der Gruppenchat | Auftrag mit Vorwarnung (nachgestellte Gruppen) | Mustererkennung, sicherer Meldeweg | Mobbing in Gruppen, Hilfe holen |
+| 8 | Nur unter uns | Auftrag mit Vorwarnung (Jugendtreff) | – | Cybergrooming, Warnzeichen, Hilfe holen |
 | 9 | Glitzerkristalle | Bug-Bounty von Feedcorp | Wahrscheinlichkeiten, Datenanalyse | Lootboxen, Dark Patterns |
 | 10 | Automatisieren | Auftrag | Skripte, Schleifen | – |
 | 11 | Die Assistenz | Auftrag | Wie Sprach-KIs funktionieren, Prompt Injection (simuliert) | KI-Verantwortung |
