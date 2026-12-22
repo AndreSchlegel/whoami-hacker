@@ -71,10 +71,10 @@ Offen fragen, nicht abfragen. Notieren, ob das Lernziel **erreicht**, **teilweis
 
 | Lernziel | Frage |
 |---|---|
-| Passwörter aus persönlichen Infos sind leicht zu erraten | „Warum konntest du Mikas Passwort herausfinden?“ |
-| Öffentliche Profilinfos werden genutzt (OSINT) | „Welche Infos aus dem Profil haben dir geholfen? Was sollte Mika lieber nicht posten?“ |
+| Passwörter aus persönlichen Infos sind leicht zu erraten | „Warum konntest du Friedrichs Passwort herausfinden?“ |
+| Öffentliche Profilinfos werden genutzt (OSINT) | „Welche Infos aus dem Profil haben dir geholfen? Was sollte Friedrich lieber nicht posten?“ |
 | Passphrase aus Zufallswörtern bilden und begründen | „Wie würdest du jetzt ein starkes Passwort bauen? Warum ist das besser?“ |
-| Hacken nur mit Erlaubnis, Funde melden | „Warum durftest du Mikas Konto knacken? Was wäre ohne die Mail?“ und „Warum nicht in die Klassengruppe?“ |
+| Hacken nur mit Erlaubnis, Funde melden | „Warum durftest du Friedrichs Konto knacken? Was wäre ohne die Mail?“ und „Warum nicht in die Klassengruppe?“ |
 
 ### Transfer
 

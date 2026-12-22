@@ -25,11 +25,11 @@ Die Einrichtung SHALL ohne Eingabefeld auskommen. Das Hauptpasswort MUST nur erk
 - **THEN** gibt es kein Eingabefeld, nur die Erklärung und „Weiter“
 
 ### Requirement: Leer bis zum ersten Auftrag
-Nach der Einrichtung SHALL der Passwort-Manager leer sein und erklären, dass hier Zugänge landen, die jemand für einen Auftrag teilt. Zugangsdaten aus Mission 1, etwa Mikas Testkonto, MUST NOT als Eintrag erscheinen.
+Nach der Einrichtung SHALL der Passwort-Manager leer sein und erklären, dass hier Zugänge landen, die jemand für einen Auftrag teilt. Zugangsdaten aus Mission 1, etwa Friedrichs Testkonto, MUST NOT als Eintrag erscheinen.
 
 #### Scenario: Ende von Mission 1
 - **WHEN** die Spieler:in Mission 1 abgeschlossen hat und den Passwort-Manager öffnet
-- **THEN** zeigt er „Noch keine Zugänge“ und den erklärenden Satz, und nirgends steht Mikas Konto oder Passwort
+- **THEN** zeigt er „Noch keine Zugänge“ und den erklärenden Satz, und nirgends steht Friedrichs Konto oder Passwort
 
 ### Requirement: Eingerichtet ab Mission 2
 Beim Direkteinstieg in Mission 2, 3 oder 4 SHALL der Passwort-Manager schon eingerichtet, leer und ohne „Neu“-Markierung im Startzustand sein. Wird Mission 1 erneut gestartet, MUST die Einrichtung frisch beginnen.

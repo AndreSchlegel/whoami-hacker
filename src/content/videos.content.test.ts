@@ -192,7 +192,7 @@ describe('Spoiler-Schutz und Leitplanken (D5)', () => {
       ...TEAM.map((t) => t.name),
       ...Object.values(SPEAKERS).map((s) => s.name),
       ...Object.values(PROFILES).map((p) => p.name),
-      'Mika',
+      'Friedrich',
       'Okafor',
       'Ayla',
       'Demir',

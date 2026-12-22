@@ -195,7 +195,7 @@ describe('4.4 Texte: Raptor, Erinnerung, Grenze, entschärfte Wortwahl', () => {
       'choice.grenze-fragen', 'choice.grenze-melden', 'bericht.ag.fb.loeschen', 'hint.grenze',
     ];
     for (const k of keys) for (const st of STYLES) expect(say(TEXTS[k], st), k).not.toMatch(/falsch|fehler|schlecht|enttäuscht|hättest/i);
-    expect(say(TEXTS['nyx.m2.memory.group'])).toMatch(/wolltest du Mika gleich warnen und hast dann doch an mich gemeldet/);
+    expect(say(TEXTS['nyx.m2.memory.group'])).toMatch(/wolltest du Friedrich gleich warnen und hast dann doch an mich gemeldet/);
     expect(say(TEXTS['nyx.m2.trick'])).toMatch(/Kein Grund zur Eile/);
   });
 

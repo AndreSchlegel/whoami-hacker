@@ -1,8 +1,8 @@
-import { MIKA_PASSWORD } from '../content/de/world';
+import { FRIEDRICH_PASSWORD } from '../content/de/world';
 
-/** Bewertet Passwort-Versuche für Mikas Testkonto (Mission 1). */
+/** Bewertet Passwort-Versuche für Friedrichs Testkonto (Mission 1). */
 
-export { MIKA_PASSWORD };
+export { FRIEDRICH_PASSWORD };
 
 export const PASSWORD_CODES = ['success', 'near-case', 'near-ue', 'near-space', 'near-extra', 'name-only', 'name-post-year', 'name-wrong-number', 'year-only', 'distractor', 'empty', 'generic'] as const;
 export type PasswordCode = (typeof PASSWORD_CODES)[number];
@@ -12,10 +12,10 @@ export interface PasswordResult {
   code: PasswordCode;
 }
 
-const DISTRACTORS = ['neonstadt', 'fcneonstadt', 'fc', 'lichtenberg', 'pizza', '0209', '2009', '15', 'hundebesitzer', 'mika', 'sonnberg'];
+const DISTRACTORS = ['neonstadt', 'fcneonstadt', 'fc', 'lichtenberg', 'pizza', '0209', '2009', '15', 'hundebesitzer', 'friedrich', 'mika', 'sonnberg'];
 
 /** Richtige Eingaben. „Kruemel2014“ zählt mit, damit niemand ohne ü-Taste (z. B. am Chromebook) hängen bleibt. */
-const ACCEPTED = [MIKA_PASSWORD, 'Kruemel2014'];
+const ACCEPTED = [FRIEDRICH_PASSWORD, 'Kruemel2014'];
 
 const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/ü/g, 'ue').replace(/\s+/g, '');
 /** Noch gröber: auch „Krumel“ (ü einfach weggelassen) wird als Namen erkannt. */
@@ -28,8 +28,8 @@ export function evaluatePassword(input: string): PasswordResult {
 
   const compact = candidate.replace(/\s+/g, '');
   if (ACCEPTED.includes(compact)) return { result: 'near', code: 'near-space' };
-  if (norm(candidate) === norm(MIKA_PASSWORD)) return { result: 'near', code: compact !== candidate ? 'near-space' : 'near-case' };
-  if (loose(candidate) === loose(MIKA_PASSWORD)) return { result: 'near', code: 'near-ue' };
+  if (norm(candidate) === norm(FRIEDRICH_PASSWORD)) return { result: 'near', code: compact !== candidate ? 'near-space' : 'near-case' };
+  if (loose(candidate) === loose(FRIEDRICH_PASSWORD)) return { result: 'near', code: 'near-ue' };
 
   const n = norm(candidate);
   const digits = n.replace(/\D/g, '');

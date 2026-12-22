@@ -170,7 +170,7 @@ const ATTACK_EXCEPTIONS: Record<string, string> = {
 };
 
 /** Figuren und Missionsnamen des Spiels: Artikel bleiben spielunabhängig. */
-const FIGURES = ['Mika', 'Nyx', 'Ayla', 'Pixel', 'Kiwi', 'Raptor', 'Sonnberg'];
+const FIGURES = ['Friedrich', 'Nyx', 'Ayla', 'Pixel', 'Kiwi', 'Raptor', 'Sonnberg'];
 const MISSION_NAMES = [/\bMission\b/, /\bProlog\b/, /Aufnahmetest/, /„Der Test“/, /Unter der Oberfläche/];
 
 describe('Lexikon: Sicherheit und Sprache', () => {

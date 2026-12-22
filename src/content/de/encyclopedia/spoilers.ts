@@ -3,14 +3,14 @@
  * Automatisch aus den Weltdaten plus eine handgepflegte Liste für Missionen, deren Inhalte (noch) nicht exportiert sind.
  * Neue Missions-Changes ergänzen hier ihre Lösungen (Passwörter, Codes, Pfade, Prozessnamen, PIDs, Befehlsfolgen).
  */
-import { FAKE_NYX_CODE, MIKA_PASSWORD, PAGE_URLS, TEAM } from '../world';
+import { FAKE_NYX_CODE, FRIEDRICH_PASSWORD, PAGE_URLS, TEAM } from '../world';
 import { normalize } from './index';
 import { AGPC_PATHS, AGPC_PROCESSES } from '../agpc';
 import { KISTE_SOLUTION_MARKERS } from '../kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from '../uebergabe';
 
 /** Token aus den Inhaltsdateien: Passwort-Antwort, Prüfcodes, fiktive Adressen. */
-const FROM_CONTENT: string[] = [MIKA_PASSWORD, FAKE_NYX_CODE, ...TEAM.map((t) => t.code), ...Object.values(PAGE_URLS)];
+const FROM_CONTENT: string[] = [FRIEDRICH_PASSWORD, FAKE_NYX_CODE, ...TEAM.map((t) => t.code), ...Object.values(PAGE_URLS)];
 
 /** Mission 2 aus dem Dateibaum: Lösungspfade und ihre Dateinamen, Ziel-Prozess (PID, Name, Ordner). */
 const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;

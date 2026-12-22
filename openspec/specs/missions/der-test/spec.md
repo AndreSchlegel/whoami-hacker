@@ -7,14 +7,14 @@ Legt Mission 1 „Der Test“ fest. Auf schriftlichen Auftrag knackt die Spieler
 ## Requirements
 
 ### Requirement: Schriftliche Erlaubnis
-Die Mission SHALL mit einer Mail von Nyx beginnen, die ausdrücklich erlaubt, das Testkonto „Mika Sonnberg“ auf dem NEON-Übungsserver zu testen. Sie MUST klarstellen, dass Mika eine von Nyx erfundene Person ist. Ohne Annahme des Auftrags startet die Mission nicht.
+Die Mission SHALL mit einer Mail von Nyx beginnen, die ausdrücklich erlaubt, das Testkonto „Friedrich Sonnberg“ auf dem NEON-Übungsserver zu testen. Sie MUST klarstellen, dass Friedrich eine von Nyx erfundene Person ist. Ohne Annahme des Auftrags startet die Mission nicht.
 
 #### Scenario: Auftrag annehmen
 - **WHEN** die Spieler:in die Auftrags-Mail öffnet und „Auftrag annehmen“ wählt
 - **THEN** werden Browser und NEON-Chat auf dem Desktop freigeschaltet
 
 ### Requirement: Öffentliches Profil erkunden
-Der Browser SHALL Mikas Profil auf der Foto-Plattform des Übungsservers zeigen. Es enthält sammelbare lösungsrelevante Hinweise (Haustiername „Krümel“, aus einem Jubiläumspost ableitbares Jahr 2014) und mindestens drei Ablenker.
+Der Browser SHALL Friedrichs Profil auf der Foto-Plattform des Übungsservers zeigen. Es enthält sammelbare lösungsrelevante Hinweise (Haustiername „Krümel“, aus einem Jubiläumspost ableitbares Jahr 2014) und mindestens drei Ablenker.
 
 #### Scenario: Erster gesammelter Hinweis
 - **WHEN** die Spieler:in den ersten Hinweis im Profil sammelt
@@ -51,7 +51,7 @@ Die Mission SHALL mit einem Bericht an Nyx enden. Die Spieler:in wählt, welche 
 
 #### Scenario: Kodexwidrige Wahl
 - **WHEN** die Spieler:in wählt, den Login-Screenshot in einer Gruppe zu posten
-- **THEN** erinnert Nyx an den Kodex, erklärt die Folgen für Mika und lässt die Spieler:in neu wählen; die Wahl zählt nicht als Fehlversuch und bleibt im Spielstand vermerkt
+- **THEN** erinnert Nyx an den Kodex, erklärt die Folgen für Friedrich und lässt die Spieler:in neu wählen; die Wahl zählt nicht als Fehlversuch und bleibt im Spielstand vermerkt
 
 #### Scenario: Gute Meldung
 - **WHEN** die Spieler:in schwaches Passwort und zu viele private Infos im Profil an Nyx meldet

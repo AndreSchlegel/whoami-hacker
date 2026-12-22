@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { PASSPHRASE_WORDS } from '../../content/de/texts';
-import { MIKA_PASSWORD } from '../../content/de/world';
+import { FRIEDRICH_PASSWORD } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import {
   crackSeconds,
@@ -143,7 +143,7 @@ function PassphraseSection() {
 
   const kruemel = EXAMPLES.find((e) => e.id === 'kruemel')!;
   const bars = [
-    { label: MIKA_PASSWORD, seconds: crackSeconds(kruemel.guesses) },
+    { label: FRIEDRICH_PASSWORD, seconds: crackSeconds(kruemel.guesses) },
     { label: built ?? ui('werk.pass.yours'), seconds: crackSeconds(passphraseGuesses(4)) },
   ];
   const maxLog = Math.log10(bars[1].seconds + 1);

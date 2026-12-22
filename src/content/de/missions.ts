@@ -1,5 +1,5 @@
 import type { MissionDef } from '../../engine/types';
-import { FAKE_NYX_CODE, MIKA_PASSWORD, TEAM } from './world';
+import { FAKE_NYX_CODE, FRIEDRICH_PASSWORD, TEAM } from './world';
 import { AGPC_PATHS, AGPC_PROCESSES } from './agpc';
 import { KISTE_SOLUTION_MARKERS } from './kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from './uebergabe';
@@ -9,7 +9,7 @@ const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
 /** Dateinamen auf dem Lösungsweg von Mission 2, die kein Allgemeinwort sind. */
 const SOLUTION_FILES = [AGPC_PATHS.probleme, AGPC_PATHS.kopie].map((p) => p.split('/').pop()!);
 
-/** Bestandteile von Mikas Passwort (Hundename und Jahr), aus `world.ts` abgeleitet statt abgeschrieben. */
+/** Bestandteile von Friedrichs Passwort (Hundename und Jahr), aus `world.ts` abgeleitet statt abgeschrieben. */
 function passwordParts(pw: string): string[] {
   const m = /^(\D+)(\d+)$/.exec(pw);
   return m ? [m[1], m[2]] : [];
@@ -45,7 +45,7 @@ export const MISSIONS: MissionDef[] = [
       pages: [],
       flags: ['start.direct', 'start.direct:m1'],
     },
-    solutionMarkers: [MIKA_PASSWORD, ...passwordParts(MIKA_PASSWORD)],
+    solutionMarkers: [FRIEDRICH_PASSWORD, ...passwordParts(FRIEDRICH_PASSWORD)],
   },
   {
     id: 'm2',

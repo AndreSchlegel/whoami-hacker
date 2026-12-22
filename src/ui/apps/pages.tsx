@@ -160,7 +160,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
           🧑
         </div>
         <div>
-          <h1>mika.sonnberg</h1>
+          <h1>friedrich.sonnberg</h1>
           <p>
             {ui('site.foto.bio1')}
             <Clue id="verein">{ui('site.foto.club')}</Clue>
@@ -245,7 +245,7 @@ function FotoboxLogin({ navigate }: { navigate: (p: PageId) => void }) {
         >
           <label>
             {ui('site.login.user')}
-            <input value="mika.sonnberg" readOnly />
+            <input value="friedrich.sonnberg" readOnly />
           </label>
           <label>
             {ui('site.login.pass')}
