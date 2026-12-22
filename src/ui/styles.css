@@ -999,3 +999,19 @@ ul.pruef-list { list-style: none; }
 .pruef-choice .btn { margin-top: auto; text-align: left; white-space: normal; }
 .aushang { border: 2px dashed var(--c-border); border-radius: 0.4rem; padding: 0.6rem 0.8rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .aushang p, .aushang ol { margin: 0; }
+
+/* ── Schutzrahmen: Vorwarnung, Auftragsmappe, „Hilfe für dich“, Notausstieg (prepare-social-missionen) ── */
+.gate-ways { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.gate-way { width: 100%; min-height: 2.8rem; }
+.folder-list { list-style: none; padding: 0; margin: 0.5rem 0 1rem; display: grid; gap: 0.5rem; }
+.folder-list > li { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.4rem 0.75rem; }
+.folder-list p { margin: 0.3rem 0; }
+.modal-guard { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--c-line); }
+.personal-help-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
+.start > .personal-help-btn { margin-top: 1.25rem; }
+.pause-btn { font-weight: 700; }
+/* Platzmangel: „Hilfe für dich“ zeigt nur das Herz, der zugängliche Name bleibt. „Pause / Raus hier“ bleibt ausgeschrieben. */
+@container taskbar (max-width: 56em) {
+  .taskbar-system .personal-help-label { display: none; }
+  .taskbar-system:has(.pause-btn) .taskbar-item { padding: 0 0.4rem; }
+}

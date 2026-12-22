@@ -27,6 +27,15 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - Keine Geheimnisse, Tokens oder persönlichen Daten ins Repo oder in Agent-Briefs.
 - Nichts pushen, veröffentlichen oder bei GitHub anlegen ohne ausdrückliche Zustimmung der Projektverantwortlichen.
 
+## Neue Missionen ab Mission 5
+
+- **Reihenfolge:** 5, 6, 7, 8, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
+- **Dateien:** je eine in `src/content/de/story/`, `texts/` und `ui/`, eingetragen in der jeweiligen `index.ts`. Doppelte Schlüssel meldet ein Test.
+- **Ende:** letzter Beat mit `missionEnd` und `until: ['mission.closed:<id>']`, Inhalt in `missionEnds.ts`. Kein Rang.
+- **Spielstand:** keine neue Version. Markierungen und Regler heißen `<mission>-<aufgabe>` bzw. `<mission>-<aufgabe>-<teil>` und stehen in `registers.ts`. Einträge dort nie entfernen oder enger fassen.
+- **Heikle Missionen:** `sensitive` in `MISSIONS`, Beats `<id>-tor` und `<id>-ende`, nie `start.direct:<id>`. Vorbild ist die Test-Mission in `src/test/m99.ts`.
+- **Tests für jede Mission:** Satz- und Zeichengrenzen der Texte, dazu der Kettentest „Direktstart, dann nächste Mission“. Durchspiel in `src/test/plays.ts` eintragen.
+
 ## Vom Befund zum Merge
 
 1. Befunde aus Reviews werden zu Tasks mit Priorität **Muss / Soll / Kann** und werden einem Schreiber zugeteilt.

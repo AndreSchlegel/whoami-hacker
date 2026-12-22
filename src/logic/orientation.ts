@@ -2,6 +2,7 @@ import type { AppId, Beat, ConvId, GameState, MissionDef, Stepped } from '../eng
 import { TEXTS, type TextKey } from '../content/de/texts';
 import { MISSIONS } from '../content/de/missions';
 import { resolveText, ui } from './text';
+import { waitingGate } from './sensitive';
 import { conditionsMet } from '../engine/reducer';
 import { unreadConvs, unreadCount, unreadMailCount } from '../engine/selectors';
 import { BEATS } from '../content/de/story';
@@ -51,6 +52,16 @@ export function phoneGlowTarget(state: GameState, openConv: ConvId | null, beats
 /** Aufgabe des aktuellen Zustands (task-display): Schlüssel in `TEXTS`, sonst ein gemeinsamer Text aus `ui.ts`. */
 export type TaskRef = { kind: 'text'; key: TextKey } | { kind: 'ui'; key: 'task.overlay' | 'task.end' };
 
+/** Letzter Beat von Mission 4: Danach vergibt keine Mission mehr einen Rang, die Auftragsmappe beginnt. */
+const LAST_RANK_BEAT = 'm4-neon';
+
+/** Gibt es nach Mission 4 noch etwas zu spielen? */
+export const hasMissionsAfterNeon = (beats: readonly Beat[] = BEATS): boolean => beats.at(-1)?.id !== LAST_RANK_BEAT;
+
+/** Steht der Spielstand hinter Mission 4? Ab hier gibt es „Hilfe für dich“ in der Taskleiste. */
+export const isAfterNeon = (state: Pick<GameState, 'beat'>, beats: readonly Beat[] = BEATS): boolean =>
+  state.beat > beats.findIndex((b) => b.id === LAST_RANK_BEAT);
+
 /** Ist die Geschichte bis hierhin zu Ende (letzter Beat, alle Bedingungen erfüllt)? */
 export function storyFinished(state: GameState, beats: readonly Beat[] = BEATS): boolean {
   const beat = beats[state.beat];
@@ -63,6 +74,7 @@ export function storyFinished(state: GameState, beats: readonly Beat[] = BEATS):
  */
 export function currentTask(state: GameState, beats: readonly Beat[] = BEATS): TaskRef {
   if (storyFinished(state, beats)) return { kind: 'ui', key: 'task.end' };
+  if (waitingGate(state)) return { kind: 'text', key: 'task.tor' };
   const key = stepValue(beats[state.beat]?.task, 'text', state.flags);
   return key ? { kind: 'text', key } : { kind: 'ui', key: 'task.overlay' };
 }
@@ -75,6 +87,15 @@ export function currentMission(state: GameState, beats: readonly Beat[] = BEATS)
     if (i >= 0 && i <= state.beat) found = m;
   }
   return found;
+}
+
+/**
+ * Mission, unter der Pinnwand und Chat gerade einordnen: Am Tor eines Auftrags mit Vorwarnung ist es noch die davor,
+ * damit weder Nummer noch Titel vor der Vorwarnung erscheinen.
+ */
+export function shownMission(state: GameState, beats: readonly Beat[] = BEATS): MissionDef {
+  const m = currentMission(state, beats);
+  return waitingGate(state) ? (MISSIONS[MISSIONS.indexOf(m) - 1] ?? m) : m;
 }
 
 /** Kurzform der Mission für die Taskleiste: „Prolog“ oder „M2“. */

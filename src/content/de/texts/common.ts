@@ -27,6 +27,18 @@ export const COMMON_TEXTS = {
   'hint.style.yes.admin': 'Ja, zu „user“ wechseln',
   'hint.style.no': 'Nein, ich bleib dran',
   // ── Aufgaben (task-display, design.md D1/D2): was zu tun ist, nie wie; user/admin mit App-Name, root nur das Ziel. ──
+  // Bereitliegender Auftrag mit Vorwarnung: nennt weder Titel noch Thema (task-display).
+  'task.tor': {
+    user: 'In deiner Auftragsmappe liegt ein Auftrag. Öffne ihn, wenn du magst.',
+    admin: 'In deiner Auftragsmappe liegt ein Auftrag. Öffne ihn, wenn du magst.',
+    root: 'Ein Auftrag liegt in deiner Auftragsmappe.',
+  },
+  // Vorwarnung (sensitive-missions, design.md D6): {thema} und {zusatz} kommen aus der Mission.
+  'gate.text': {
+    user: 'In diesem Auftrag geht es um {thema}. Alles ist erfunden. {zusatz} Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Hilfe findest du unter „Hilfe für dich“.',
+    admin:
+      'In diesem Auftrag geht es um {thema}. Alle Figuren und Nachrichten sind erfunden. {zusatz} Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.',
+  },
   'task.bericht': { user: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', admin: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', root: 'Schreib deinen Bericht.' },
   'task.post': { user: 'Lies die neue Mail und entscheide über den Auftrag.', admin: 'Lies die neue Mail und entscheide über den Auftrag.', root: 'Entscheide über den neuen Auftrag.' },
 } as const satisfies Record<string, TextDef>;

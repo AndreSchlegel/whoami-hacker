@@ -13,7 +13,7 @@ import { BACKGROUND_IDS, DEFAULT_BACKGROUND } from '../content/de/backgrounds';
 import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
-import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
+import { withoutLexikonSearch, initialTerminal, sanitizeTermLine } from '../logic/terminal';
 import { advance, overlayOf, RANKS } from './reducer';
 import { validDial, validMarks } from '../logic/registers';
 import { HOSTS } from '../content/de/agpc';
@@ -222,14 +222,14 @@ function termLine(x: unknown): TermLine {
 function terminal(x: unknown): TerminalState {
   if (x === undefined) return initialTerminal();
   if (!isRecord(x) || !Array.isArray(x.lines) || !Array.isArray(x.history)) return bad('terminal');
-  return {
+  return withoutLexikonSearch({
     // Unbekannte oder manipulierte Zeilen entfallen still, statt das Spiel beim Anzeigen abstürzen zu lassen.
     lines: x.lines
       .slice(-LIMITS.terminalLines)
       .map(termLine)
       .flatMap((l) => sanitizeTermLine(l) ?? []),
     history: x.history.slice(-LIMITS.terminalHistory).map((h) => str(h, 'terminal')),
-  };
+  });
 }
 
 function puzzle(x: unknown, now: number): PuzzleState | null {
@@ -635,6 +635,8 @@ export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
   const { beat, version: _version, attempts, login: _login, ...rest } = state;
   return {
     ...rest,
+    // Suchwörter aus dem Lexikon werden nie gespeichert (prepare-social-missionen D7).
+    terminal: withoutLexikonSearch(rest.terminal),
     // Klartext der Eingaben (`key`) bleibt im Arbeitsspeicher.
     attempts: attempts.map(({ result, code }) => ({ result, code })),
     version: SAVE_VERSION, beatId: beat < 0 ? null : (beats[beat]?.id ?? null),
@@ -643,14 +645,18 @@ export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
 
 // ---- localStorage und Export-Code -----------------------------------------
 
-export function saveLocal(state: GameState, storage: Storage = localStorage): void {
+/** Speichert den Stand. `false`: Speicher voll oder gesperrt (z. B. privater Modus), das Spiel läuft ohne Speichern weiter. */
+export function saveLocal(state: GameState, storage?: Storage): boolean {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(serialize(state)));
+    (storage ?? localStorage).setItem(STORAGE_KEY, JSON.stringify(serialize(state)));
+    return true;
   } catch {
-    // Speicher voll oder gesperrt (z. B. privater Modus): Spiel läuft ohne Speichern weiter.
+    return false;
   }
 }
 
+/** Laufende heikle Mission, nur im sessionStorage dieses Tabs (`logic/sensitive.ts`). */
+export const TAB_KEY = 'whoami-hacker.tab';
 export const BACKUP_KEY = `${STORAGE_KEY}:backup`;
 
 export interface LoadResult {
@@ -691,12 +697,18 @@ export function readBackup(storage: Storage = localStorage): string | null {
   }
 }
 
-export function clearLocal(storage: Storage = localStorage): void {
-  try {
-    storage.removeItem(STORAGE_KEY);
-  } catch {
-    // Gesperrter Speicher: nichts zu löschen.
-  }
+/** Löscht alles, was das Spiel gespeichert hat: Spielstand, Sicherungskopie und die laufende heikle Mission im Tab. */
+export function clearLocal(storage?: Storage): void {
+  for (const remove of [
+    () => (storage ?? localStorage).removeItem(STORAGE_KEY),
+    () => (storage ?? localStorage).removeItem(BACKUP_KEY),
+    () => sessionStorage.removeItem(TAB_KEY),
+  ])
+    try {
+      remove();
+    } catch {
+      // Gesperrter Speicher: nichts zu löschen.
+    }
 }
 
 /** Export-Code (Format 2, komprimiert). Ohne den Terminal-Verlauf: Er ist kein Fortschritt und würde den Code verlängern. */

@@ -447,7 +447,7 @@ function BogenView() {
               </article>
             ))}
           </div>
-          <div role="status">{chosen && <AushangM6 flags={state.flags} />}</div>
+          <div role="status">{chosen && <AushangM6 />}</div>
         </section>
       )}
     </div>
