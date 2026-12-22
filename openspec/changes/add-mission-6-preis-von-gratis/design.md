@@ -53,7 +53,7 @@ Gegen Gleichförmigkeit: Der frühere Zuordnungsschritt „Empfänger“ ist jet
 **Abmelden:** Die Wahl löst Mail und `nyx.m6.abmelden` aus. Wer dann schon abgemeldet ist, erhält das Flag sofort und die Nachricht nicht. `m6-ende` entzieht den Zugang, löst `missionEnd` aus und endet mit `until: ['mission.closed:m6']`. So ist das Ende auch dann sauber, wenn danach keine Mission folgt, und eine später ergänzte Mission wird angeboten.
 
 ### D3: Eine neue App statt drei Umbauten
-Profil, Geldweg, Schalter und Prüfbogen brauchen Darstellungen, die weder Pinnwand noch Mail heute können. Alternative ohne neue App: drei Sonderansichten in Pinnwand, Mail und Dateien. Das verteilt eine Aufgabe auf drei Orte und ändert drei fertige Apps. Gewählt ist deshalb eine App „Prüfstand“ mit vier Ansichten, die erst in ihrem Beat erscheinen. Sie läuft auf dem eigenen Laptop; nur die Ansicht „Schalter“ braucht die Anmeldung am test-handy. Regler und Probelauf aus dem Feed-Labor (Mission 5) werden als UI-Baustein wiederverwendet, wo sie passen.
+Profil, Geldweg, Schalter und Prüfbogen brauchen Darstellungen, die weder Pinnwand noch Mail heute können. Alternative ohne neue App: drei Sonderansichten in Pinnwand, Mail und Dateien. Das verteilt eine Aufgabe auf drei Orte und ändert drei fertige Apps. Gewählt ist deshalb eine App „Prüfstand“ mit vier Ansichten, die erst in ihrem Beat erscheinen. Sie läuft auf dem eigenen Laptop; nur die Ansicht „Schalter“ braucht die Anmeldung am test-handy. Entscheidung zu 1.2: Der Prüfstand nutzt keine Bausteine aus dem Feed-Labor (Mission 5). Mission 5 entsteht parallel, und die Schalter haben zwei oder drei benannte Stellungen statt eines Reglers. Verwendet werden einfache eigene Bedienelemente: Auswahllisten, Optionsgruppen und eine Ergebnisliste.
 
 ### D4: Mitschnitt
 `adressen.txt` ordnet den Nummern Namen zu (Anknüpfung an DNS aus Mission 3, ohne `nslookup` und ohne Vorwissen). Alle Adressen stammen aus 203.0.113.0/24, alle Namen enden auf `.example`. Pixel sagt, dass der Mitschnitt vereinfacht ist und echte meist verschlüsselt sind.
@@ -449,6 +449,16 @@ OK   Umfrage: einzeln je 3 Zeilen, zusammen nur Zeile 3
 ```
 
 „ohne Ziel“ zeigt, wie viele Lösungen es ohne das jeweilige Ziel gäbe. Ziel 1 ist immer erfüllt und beruhigt nur, die anderen fünf sind für die Eindeutigkeit nötig. Herkunft, Leistungskarten und Prüfbogen sind festgelegte Zuordnungen; ob Kinder sie ebenso eindeutig finden, zeigt erst der Playtest. Die Prüfungen werden als Inhaltstests übernommen (tasks.md, 3.4).
+
+### D19: Abweichungen der Umsetzung
+
+- Abgleich mit `prepare-social-missionen` (1.1): `missionEnd`, `MISSION_ENDS`, `marks`, `dials` und die Dateiaufteilung passen wie in D13. Das Mappenblatt trägt sich in `FOLDER_SHEETS` ein.
+- Offen (5.6): `MissionEndText` aus der Vorarbeit zeigt `takeaway` immer ausgeklappt. „Für dein eigenes Handy“ steht deshalb als freiwillig bezeichneter Abschnitt offen im Abschluss. Zugeklappt geht es erst, wenn die Vorarbeit das unterstützt.
+- Zwei Rückmeldungen mehr als in D9: „Keine der beiden Zeilen liegt im Zeitfenster“ und „Die Regel braucht zwei verschiedene Tage“, weil die Sätze aus D9 dort falsch wären.
+- Pixels Frage zur Umfrage nennt die Datei beim Namen. Eigene Ergänzungen sind die Begrüßung am Gerät, der Betreff „Aushang“ und die Hilfsbeschriftungen `pruef.*`.
+- Lexikon: Dass das Klexikon ohne Werbung ist, ließ sich nicht bestätigen. Dort steht jetzt, dass Menschen ehrenamtlich daran schreiben.
+- Lesebudget (admin): 899 Wörter bei Planino, 895 und 894 bei den anderen Empfehlungen. Gegenüber D17 kamen Dateiausgaben und Beschriftungen dazu; Pixels Frage nach dem Ort ist dafür um ein Wort kürzer. Der ausgeklappte freiwillige Abschnitt zählt nicht mit.
+- Die Teamseite wird erst in `m6-anmelden` freigeschaltet, wie in Mission 4.
 
 ## Risks / Trade-offs
 
