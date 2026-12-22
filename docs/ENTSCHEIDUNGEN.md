@@ -176,3 +176,15 @@ Change `add-themen-einfuehrungen-und-erklaervideos`. Alle Empfehlungen sind übe
 - F8: Ob es weitere Karten (Prozesse, Passwort-Manager, Phishing) gibt, wird erst nach dem Kinder-Playtest entschieden.
 - F9: Ein Video „Versteckte Dateien“ ist eine Kann-Aufgabe nach dem Video zu Dateien und Ordnern.
 - Zusätzlicher Wunsch: Videos erklären allgemeine Informatik-Themen mit einer durchgehenden, kindgerechten Metapher. Jedes Video endet mit „Wo der Vergleich hinkt“, ein Spielbezug kommt höchstens am Ende. Ein Begriff hat im ganzen Spiel dasselbe Bild (Bilderliste `metaphern.ts`, D15). Szenentexte werden fachlich geprüft und didaktisch abgenommen.
+
+## Nachtrag: Bewertung und Social-Missionen (2026-12-22)
+
+Grundlage: Berichte und Zusammenführung in `docs/reviews/2026-12-22-ausbau/`. Freigegeben sind die Umsetzung von Paket A und die **Planung** der vier Missionen. Gebaut werden die Missionen erst, wenn die Pläne vorgelegt und bestätigt sind.
+
+- B1: Paket A (Fehler und falsche Aussagen) wird sofort umgesetzt, Paket B (Spielgefühl) und C (Inhalte) folgen später.
+- B2: Es gibt vier Social-Missionen: 5 „Die Endlosschleife“ (Feed), 6 „Der Preis von gratis“ (Daten), 7 „Der Gruppenchat“ (Mobbing), 8 „Nur unter uns“ (Grooming). Mobbing und Grooming stehen nie in einer Mission.
+- B3: Reihenfolge der Umsetzung: Vorarbeit, dann Mission 5, 6, 7, 8.
+- B4: Mission 7 und 8 werden erst nach Prüfung durch eine Fachstelle veröffentlicht.
+- B5: Der Rahmen „Whistleblower:in“ entfällt als Erlaubnis zum Hacken, weil er dem Kodex widerspricht.
+- B6: Neon bleibt der letzte Rang. Die neuen Missionen stehen in einer „Auftragsmappe“.
+- B7: „Glitzerkristalle“ und die folgenden geplanten Missionen rücken hinter Mission 8.
