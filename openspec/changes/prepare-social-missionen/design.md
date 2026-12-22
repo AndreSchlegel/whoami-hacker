@@ -39,7 +39,7 @@ Solange eine heikle Mission läuft, ist der dauerhafte Spielstand **eingefroren*
 interface SensitiveDef {
   topic: TextKey;      // Thema für die Vorwarnung, „In diesem Auftrag geht es um …“
   note?: TextKey;      // ein Zusatzsatz in der Vorwarnung, z. B. „Wenn du magst, spiel zusammen mit …“
-  essentials: TextKey; // „Nur das Wichtigste lesen“, eigener Text, höchstens 150 Wörter
+  essentials: TextKey; // „Nur das Wichtigste lesen“, eigener Text, höchstens 150 Wörter (Mission 8: 190)
   card: TextKey;       // Schutzkarte beim Überspringen, höchstens 60 Wörter
   folder: TextKey;     // ein allgemeiner Satz auf dem Mappenblatt, ohne Schutzkarte
   handbook: string[];  // Einträge, die nach jedem Weg freigeschaltet sind
@@ -237,13 +237,17 @@ Ein Knopf mit Herz-Symbol und Text in der System-Zone der Taskleiste, ab dem ers
 - Bei Platzmangel bleibt der Knopf als Symbol mit zugänglichem Namen stehen und wandert nie in „+N“.
 - Die Einträge liegen in `content/de/help.ts` mit `id`, `name`, `contact`, `hours`, `note`, dazu ein gemeinsames `checkedOn`.
 
-**Text, in allen drei Stilen gleich (178 Wörter, Grenze 190):**
+**Text, in allen drei Stilen gleich (247 Wörter, Grenze 250, nach dem Schutz-Review zu Mission 7 und 8 von 190 angehoben):**
 
 > **Hilfe für dich**
 >
 > **Bist du in Gefahr oder geht es dir sehr schlecht?** Hol sofort jemanden dazu oder ruf an: 110 (Polizei) oder 112 (Rettung).
 >
-> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Du bist nicht schuld.
+> **Macht dir etwas im Netz Angst oder Stress?** Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Macht dir genau so eine Person Angst oder will sie, dass du schweigst? Dann sag es jemand anderem, zum Beispiel in der Schule oder unten am Telefon. Du bist nicht schuld.
+>
+> **Droht dir jemand mit Bildern?** Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.
+>
+> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
 >
 > **Kostenlos mit jemandem reden oder schreiben, auch ohne deine Eltern:**
 >
@@ -252,7 +256,7 @@ Ein Knopf mit Herz-Symbol und Text in der System-Zone der Taskleiste, ab dem ers
 > - juuuport.de/beratung: Antwort innerhalb von zwei Tagen
 > - Hilfe-Telefon Sexueller Missbrauch: 0800 22 55 530, Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr. Nicht an Feiertagen, am 24. und 31. Dezember
 >
-> **Ein Anfang kann sein:** „Mir ist etwas passiert, und ich weiß nicht weiter.“
+> Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.
 >
 > Geprüft am 22.12.2026. Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.
 

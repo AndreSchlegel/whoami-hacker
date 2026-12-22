@@ -20,15 +20,15 @@ const mandatory = (style: Style) => [mail.subject, resolveText(mail.body, style)
 const everything = STYLES.flatMap((s) => [...KEYS.map((k) => say(k, s)), ...mandatory(s)]);
 
 describe('Umfang (D9)', () => {
-  it('Pflichttext höchstens 750 Wörter in jedem Stil', () => {
+  it('Pflichttext höchstens 850 Wörter in jedem Stil', () => {
     const n = STYLES.map((s) => sum(mandatory(s)));
     console.info(`Lesebudget Mission 8: Pflicht user/admin/root ${n.join('/')}, nur nach Klick ${sum(CLICK.map((k) => say(k)))}`);
-    for (const x of n) expect(x).toBeLessThanOrEqual(750);
+    for (const x of n) expect(x).toBeLessThanOrEqual(850);
   });
 
-  it('Schutzkarte höchstens 60, Lesetext höchstens 150 Wörter; Aufgaben höchstens 50 Zeichen; Handbuch höchstens 5 Sätze', () => {
+  it('Schutzkarte höchstens 60, Lesetext höchstens 190 Wörter; Aufgaben höchstens 50 Zeichen; Handbuch höchstens 5 Sätze', () => {
     expect(words(say('schutzkarte.m8'))).toBeLessThanOrEqual(60);
-    expect(words(say('essentials.m8'))).toBeLessThanOrEqual(150);
+    expect(words(say('essentials.m8'))).toBeLessThanOrEqual(190);
     for (const k of KEYS.filter((x) => x.startsWith('task.'))) expect(say(k).length, k).toBeLessThanOrEqual(50);
     expect(sentences(HANDBOOK.find((h) => h.id === 'vertrauen')!.short)).toBeLessThanOrEqual(5);
   });
@@ -72,10 +72,20 @@ describe('Haltung', () => {
   });
 
   it('Nett ist kein Beweis, ein Gefühl reicht, Eltern sind nie die einzige Vertrauensperson', () => {
-    expect(say('room.m8.langsam')).toContain('Nett sein ist kein Warnzeichen, aber auch kein Beweis.');
+    expect(say('room.m8.langsam')).toContain('Nett sein ist kein Warnzeichen. Es beweist aber auch nicht, dass jemand es gut meint.');
     expect(say('room.m8.gefuehl')).toContain('Ein komisches Gefühl reicht');
     // Die Ausnahme nennt Eltern nur unter denen, die so ein Bild nicht geschickt bekommen sollen.
     for (const t of everything.filter((x) => x !== say('room.ausnahme'))) expect(t).not.toMatch(/\bEltern\b/);
+  });
+
+  it('Vertrauensperson als Problem, Drohung mit Bildern und die Reihenfolge der Schritte (Schutz-Review)', () => {
+    for (const k of ['room.m8.regel', 'essentials.m8'] as const) expect(say(k), k).toContain('wenn du die Person magst oder sie zur Familie gehört');
+    expect(say('essentials.m8')).toContain('Droht dir jemand mit Bildern?');
+    const order = ['löschen den Chat nicht', 'Screenshots', 'Beratungsstelle', 'Polizei, melden', 'blockieren'].map((x) => say('weg.3').indexOf(x));
+    expect(order.every((x, i) => x > (order[i - 1] ?? -1))).toBe(true);
+    // Keine erfundene Fachherkunft: Keine Stelle hat an Karte oder Geschichte mitgewirkt.
+    for (const t of everything) expect(t).not.toMatch(/Beratungsstelle (hat|nennt)/);
+    expect(resolveText(mail.body, 'user')).toContain('haben wir uns dafür ausgedacht');
   });
 
   it('Handbuch: Drohung mit Bildern und „zu Hause nicht sicher“ stehen in „Im echten Leben“', () => {

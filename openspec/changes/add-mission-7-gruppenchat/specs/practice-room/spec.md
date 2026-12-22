@@ -23,6 +23,13 @@ Jeder Schritt SHALL erst nach „Weiter“ enden. Es MUST NOT Zeitdruck, Zufall,
 - **WHEN** die Bedingung eines Schritts erfüllt ist
 - **THEN** bleibt die Erklärung stehen, bis die Spieler:in „Weiter“ wählt
 
+### Requirement: Nächster Schritt erkennbar
+Unter der Überschrift jedes Schritts SHALL die aktuelle Aufgabe stehen. Fehlt nach der ersten Wahl noch etwas für „Weiter“, MUST der Übungsraum sichtbar und als Ansage nennen, was offen ist. Anklickbare Textzeilen MUST als solche erkennbar sein.
+
+#### Scenario: Eine Gruppe ist noch offen
+- **WHEN** die Spieler:in bei „Kicken am Samstag“ „Streit“ wählt
+- **THEN** steht dort „Noch offen: „Kicken am Samstag“. Probier dort eine andere Antwort.“
+
 ### Requirement: Keine Spur im dauerhaften Spielstand
 Welche Einordnungen, Möglichkeiten, Zeilen, Merkmale, Schalter oder Sätze ein Kind im Übungsraum wählt, MUST NOT in den dauerhaften Spielstand, den Export-Code oder den localStorage gelangen. Der Stand eines Schritts SHALL das Schließen des Fensters und das Neuladen im selben Tab überstehen und mit dem Tab enden.
 
@@ -42,7 +49,7 @@ Der Übungsraum SHALL den Rat, Texte zu sichern, nur über einen gemeinsamen Bau
 - **THEN** ist die Ausnahme ohne weiteren Klick im selben Kasten lesbar
 
 ### Requirement: Tastatur und Screenreader
-Alle Schritte SHALL vollständig per Tastatur bedienbar sein. Jede Zeile eines Verlaufs MUST ihre Person nennen, Zustände MUST als Text oder Rolle erkennbar sein. Ergebnisse MUST sichtbar neben der Aktion stehen und einmal höflich angesagt werden.
+Alle Schritte SHALL vollständig per Tastatur bedienbar sein. Jede Zeile eines Verlaufs MUST ihre Person nennen, Zustände MUST als Text oder Rolle erkennbar sein. Ergebnisse MUST sichtbar neben der Aktion stehen, auch das erste ins Bild geholt werden und je Aktion einmal höflich angesagt werden, auch wenn zweimal hintereinander dasselbe herauskommt.
 
 #### Scenario: Regel nur mit Tastatur
 - **WHEN** die Spieler:in Merkmale mit der Leertaste wählt und „Regel testen“ mit Enter auslöst

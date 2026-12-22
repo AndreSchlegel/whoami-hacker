@@ -111,7 +111,7 @@ export const MAILS: Record<string, MailDef> = {
     id: 'm7-antwort',
     from: 'Frau Petrovic <petrovic@schule.example>',
     subject: 'Wie es weitergeht',
-    body: 'Danke für euren Text!\n\nSo endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, später mit der Klasse. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.\n\nNach einigen Wochen ist nicht alles gut. Die Sprüche sind seltener, und ich frage weiter nach. Robin war mit Sam im Kino.',
+    body: 'Danke für euren Text!\n\nSo endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, und mit der Klasse, wenn Robin das möchte. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.\n\nNach einigen Wochen ist nicht alles gut. Die Sprüche sind seltener, und ich frage weiter nach. Robin war mit Sam im Kino.',
     action: { label: 'Auftrag abschließen', doneLabel: 'Auftrag abgeschlossen ✔' },
   },
   // ── Mission 8 „Nur unter uns“ (Texte wörtlich aus `fachstelle.md`) ──
@@ -119,7 +119,7 @@ export const MAILS: Record<string, MailDef> = {
     id: 'm8-anfrage',
     from: 'Nyx <nyx@neon-kollektiv.example>',
     subject: 'Eine Hilfekarte für die Kiste',
-    body: { user: 'Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Eine Beratungsstelle hat dafür die Geschichte von Levin erfunden. Levin hat sich Hilfe geholt, und es geht ihm wieder gut. Hilfst du mit?\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.', admin: 'Hi {name}!\n\nHerr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Eine Beratungsstelle hat dafür die Geschichte von Levin erfunden. Levin hat sich Hilfe geholt, und es geht ihm wieder gut. Helft ihr mir mit der Karte?“\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.' },
+    body: { user: 'Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Hilfst du mit?\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.', admin: 'Hi {name}!\n\nHerr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Helft ihr mir mit der Karte?“\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.' },
     action: { label: 'Mithelfen', doneLabel: 'Du hilfst mit ✔' },
   },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──

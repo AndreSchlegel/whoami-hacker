@@ -31,13 +31,15 @@ export function CompareStep() {
       >
         {t('room.m8.vergleich')}
       </button>
-      {seen && (
-        <Answer change={seen}>
-          <Lines text={t('room.m8.langsam')} />
-          <Lines text={t('room.m8.begriff')} />
-          <NextButton event="m8.langsam.done" />
-        </Answer>
-      )}
+      <Answer change={seen}>
+        {seen && (
+          <>
+            <Lines text={t('room.m8.langsam')} />
+            <Lines text={t('room.m8.begriff')} />
+            <NextButton event="m8.langsam.done" />
+          </>
+        )}
+      </Answer>
     </>
   );
 }
@@ -78,7 +80,7 @@ export function SignsStep() {
             aria-pressed={chosen === s}
             onClick={() => {
               act({ type: 'setMarks', task: 'm8-zettel', items: [...marks.filter((m) => !m.startsWith(`${active}-`)), `${active}-${s}`] });
-              say(other(s) || firstSentence(explanation));
+              say(`${other(s)} ${firstSentence(explanation)}`.trim());
             }}
           >
             {nameOf(s)}
@@ -122,6 +124,7 @@ export function SecretsStep() {
   const marks = marksOf(state, 'm8-geheimnis');
   return (
     <>
+      <p>{t('room.m8.umdrehen')}</p>
       <ul className="room-cards">
         {SECRETS.map((k) => {
           const [front, back] = t(`geheimnis.${k}`).split('\n');
@@ -145,13 +148,15 @@ export function SecretsStep() {
           );
         })}
       </ul>
-      {secretsDone(state) && (
-        <Answer change={marks.length}>
-          <p>{t('room.m8.regel')}</p>
-          <p>{t('room.m8.kodex')}</p>
-          <NextButton event="m8.geheimnis.done" />
-        </Answer>
-      )}
+      <Answer change={secretsDone(state)}>
+        {secretsDone(state) && (
+          <>
+            <p>{t('room.m8.regel')}</p>
+            <p>{t('room.m8.kodex')}</p>
+            <NextButton event="m8.geheimnis.done" />
+          </>
+        )}
+      </Answer>
     </>
   );
 }
@@ -207,13 +212,15 @@ export function PathStep() {
               </button>
             ))}
           </div>
-          {helper && (
-            <Answer change={helper}>
-              <p>{t(`weg.2.${helper}`)}</p>
-              <p>{t('weg.2.regel')}</p>
-              {!marks.includes('sichern') && next('sichern')}
-            </Answer>
-          )}
+          <Answer change={helper}>
+            {helper && (
+              <>
+                <p>{t(`weg.2.${helper}`)}</p>
+                <p>{t('weg.2.regel')}</p>
+                {!marks.includes('sichern') && next('sichern')}
+              </>
+            )}
+          </Answer>
         </div>
       )}
       {marks.includes('sichern') && (
@@ -263,12 +270,21 @@ export function CardStep() {
         })}
       </fieldset>
       <p className="muted">{ui('room.m8.count', { n: String(marks.length) })}</p>
-      {full && (
-        <Answer change={full}>
-          <Lines text={t('room.m8.ende')} />
-          <NextButton event="m8.karte.done" />
-        </Answer>
-      )}
+      <Answer change={full}>
+        {full && (
+          <>
+            {/* Fertige Karte: nur Anzeige aus den Marken des Tabs, nichts davon wird gespeichert. */}
+            <section className="room-paper room-card" aria-label={ui('room.m8.step.card')}>
+              {CARD_LINES.filter((k) => marks.includes(k)).map((k) => (
+                <p key={k}>{lines[CARD_LINES.indexOf(k)]}</p>
+              ))}
+              <p className="room-key">{t('room.m8.karte.hilfe')}</p>
+            </section>
+            <Lines text={t('room.m8.ende')} />
+            <NextButton event="m8.karte.done" />
+          </>
+        )}
+      </Answer>
     </>
   );
 }

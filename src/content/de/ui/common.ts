@@ -260,6 +260,7 @@ export const COMMON_UI = {
   'enc.block.netz': 'Netzwerke & Internet',
   'enc.block.krypto': 'Passwörter & Kryptografie',
   'enc.block.gesellschaft': 'Gesellschaft & Ethik',
+  'enc.block.sicher': 'Sicher im Netz',
   'enc.toOverview': '← Zur Übersicht',
   'enc.more': 'Mehr',
   'enc.realLife': '🌍 Im echten Leben',

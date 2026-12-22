@@ -1,5 +1,5 @@
 import { FEATURES, SWITCHES, type FeatureId } from '../content/de/uebungsraum';
-import { greetingDone, leakDone, protocol, ruleHits, ruleResult, type SwitchState } from './uebungsraum';
+import { greetingDone, leakDone, protocol, groupsOpen, ruleExtra, ruleHits, ruleResult, type SwitchState } from './uebungsraum';
 
 const subsets = <T,>(all: readonly T[]): T[][] => all.reduce<T[][]>((acc, x) => [...acc, ...acc.map((s) => [...s, x])], [[]]);
 
@@ -10,19 +10,24 @@ describe('Regel (add-mission-7-gruppenchat D4)', () => {
     expect(ruleHits(['schimpfwort'])).toEqual(['kicken', 'referat']);
   });
 
-  it('von 15 Regeln passen genau vier: „Richtung“ an, „Schimpfwort“ aus', () => {
+  it('von 15 Regeln passen genau sechs: „Schimpfwort“ aus und nicht nur „immer wieder“', () => {
     expect(rules).toHaveLength(15);
     const ok = rules.filter((r) => ruleResult(r) === 'ok');
-    expect(ok).toHaveLength(4);
-    for (const r of rules) expect(ruleResult(r) === 'ok', r.join('+')).toBe(r.includes('richtung') && !r.includes('schimpfwort'));
+    expect(ok).toHaveLength(6);
+    for (const r of rules) expect(ruleResult(r) === 'ok', r.join('+')).toBe(!r.includes('schimpfwort') && (r.includes('richtung') || r.includes('viele')));
   });
 
   it('alle 15 Ergebnisse', () => {
     for (const r of rules) {
-      const expected = r.includes('schimpfwort') ? 'fehlt' : r.includes('richtung') ? 'ok' : 'zuviel';
+      const expected = r.includes('schimpfwort') ? 'fehlt' : r.join() === 'immer' ? 'zuviel' : 'ok';
       expect(ruleResult(r), r.join('+')).toBe(expected);
     }
     expect(ruleResult([])).toBe('leer');
+    expect(ruleExtra(['immer'])).toBe('kicken');
+  });
+
+  it('jede passende Regel meldet genau Robins Gruppe und die Überraschungsparty', () => {
+    for (const r of rules.filter((x) => ruleResult(x) === 'ok')) expect(ruleHits(r), r.join('+')).toEqual(['klasse', 'party']);
   });
 
   it('jede Regel, die Robins Gruppe findet, meldet auch die Überraschungsparty', () => {
@@ -60,4 +65,10 @@ describe('Protokoll der Meldestelle (D7)', () => {
 it('Begrüßungstext: „Niemand erfährt je davon.“ lässt sich nicht übernehmen', () => {
   const g = (a: number, b: number) => greetingDone({ marks: {}, dials: { 'm7-text-a': a, 'm7-text-b': b } });
   expect([g(1, 1), g(2, 2), g(1, 3), g(0, 1), g(1, 0)]).toEqual([true, true, false, false, false]);
+});
+
+it('Hinschauen: zuerst die Gruppe mit anderer Antwort nennen, sonst die noch nicht angesehenen', () => {
+  expect(groupsOpen(['kicken-streit'])).toEqual({ retry: 'kicken', open: ['kicken', 'referat', 'klasse'] });
+  expect(groupsOpen(['kicken-spass'])).toEqual({ retry: undefined, open: ['referat', 'klasse'] });
+  expect(groupsOpen(['kicken-spass', 'referat-streit', 'klasse-mobbing']).open).toEqual([]);
 });

@@ -28,6 +28,7 @@ export const ENCYCLOPEDIA_BLOCKS: ReadonlyArray<{ id: ArticleBlock; title: UiKey
   { id: 'netz', title: 'enc.block.netz' },
   { id: 'krypto', title: 'enc.block.krypto' },
   { id: 'gesellschaft', title: 'enc.block.gesellschaft' },
+  { id: 'sicher', title: 'enc.block.sicher' },
 ];
 
 /** Alle Artikel des Lexikons; innerhalb eines Themenblocks in dieser Reihenfolge angezeigt. */

@@ -4,7 +4,7 @@
  * vergleicht den Wortlaut an allen Stellen. Quelle: `fachstelle.md` der Missionen 7 und 8, Zeiten geprüft am 22.12.2026.
  */
 export const BILDER_REGEL_ABSAETZE = [
-  'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.',
+  'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Das kann verboten sein, auch wenn du nur helfen willst. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei.',
   'Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen.',
   'Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.',
 ] as const;

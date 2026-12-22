@@ -11,7 +11,7 @@ const checked = HELP_CHECKED_ON.split('-').reverse().join('.');
 export function PersonalHelp({ onClose, returnFocus }: { onClose: () => void; returnFocus?: HTMLElement | null }) {
   return (
     <Modal title={HELP.title} onClose={onClose} returnFocus={returnFocus} focusTitle inHelp className="personal-help">
-      {[HELP.danger, HELP.trust, HELP.begin].map((p) => (
+      {[HELP.danger, HELP.trust, HELP.threat, HELP.begin].map((p) => (
         <p key={p.lead}>
           <strong>{p.lead}</strong> {p.text}
         </p>
@@ -26,6 +26,7 @@ export function PersonalHelp({ onClose, returnFocus }: { onClose: () => void; re
           </li>
         ))}
       </ul>
+      <p>{HELP.busy}</p>
       <p className="muted">
         {ui('guard.checked', { date: checked })} {HELP.trace}
       </p>

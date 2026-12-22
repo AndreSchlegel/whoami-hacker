@@ -28,7 +28,7 @@
 - [x] 4.3 Missionsauswahl mit Startprofil nach D2. Prüfung: Direkteinstieg führt zur Vorwarnung, setzt keine frühere Mission voraus, zeigt die Teamseite und enthält kein `start.direct:m8`. Dazu die Kette „Direktstart Mission 7, dann 8“.
 - [x] 4.4 Handbuch und Lexikon mit neu geprüften Links. Prüfung: Drohung mit Bildern und „zu Hause nicht sicher“ stehen in „Im echten Leben“, ohne neues Feld in `HandbookEntry`.
 - [x] 4.5 Elternseite mit den Texten aus `fachstelle.md`.
-- [x] 4.6 Inhaltstests: Lesebudget höchstens 750 Wörter, Satz- und Zeichengrenzen nach D9, Bilderregel im gemeinsamen Wortlaut neben jedem Rat zum Sichern, 116 111 nie ohne Zeiten und Angebot rund um die Uhr, „ein Bild geschickt“ nie ohne „von dir“ oder „von sich“, Zeichen nirgends in der Reihenfolge Lob, Geschenk, Kanal, Geheimnis, Druck, Bilder, keine verbotenen Formulierungen aus D5, „sexuell“ genau einmal im Pflichttext, keine echten Marken, nie nur Eltern als Vertrauenspersonen.
+- [x] 4.6 Inhaltstests: Lesebudget höchstens 850 Wörter, Satz- und Zeichengrenzen nach D9, Bilderregel im gemeinsamen Wortlaut neben jedem Rat zum Sichern, 116 111 nie ohne Zeiten und Angebot rund um die Uhr, „ein Bild geschickt“ nie ohne „von dir“ oder „von sich“, Zeichen nirgends in der Reihenfolge Lob, Geschenk, Kanal, Geheimnis, Druck, Bilder, keine verbotenen Formulierungen aus D5, „sexuell“ genau einmal im Pflichttext, keine echten Marken, nie nur Eltern als Vertrauenspersonen.
 
 ## 5. Oberfläche
 
@@ -40,7 +40,8 @@
 
 - [x] 6.1 Tests der Vorarbeit für heikle Missionen mit `m8` laufen lassen: gleicher Export-Code für Spielen, Lesen und Überspringen an jedem Beat, Export-Code und localStorage während der Mission wie am Tor.
 - [x] 6.2 Durchspielen in allen Stilen, Neuladen, Tab schließen und „Pause / Raus hier“ in jedem Beat, keine Netzwerkanfragen.
-- [ ] 6.3 Code-, Didaktik- und Sicherheitsreview, Durchlauf mit Screenreader, Zeit je Beat messen.
+- [ ] 6.3 Code-, Didaktik- und Sicherheitsreview, Durchlauf mit Screenreader, Zeit je Beat messen. **Die Reviews liegen vor. Offen: Screenreader, Zeitmessung und Sichtprüfung der Nachbesserungen.**
+- [x] 6.4 Befunde aus Code-, Didaktik- und Schutz-Review eingearbeitet (Liste in design.md, „Nach den Reviews“).
 
 ## 7. Freigabe und Veröffentlichung (B4)
 

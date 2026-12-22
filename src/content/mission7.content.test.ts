@@ -13,7 +13,7 @@ import type { Style } from '../engine/types';
 const KEYS = Object.keys(M7_TEXTS) as TextKey[];
 /** Erscheint nur, wenn das Kind genau diese Möglichkeit anklickt (`fachstelle.md`, „nur nach Klick“). */
 const CLICK = KEYS.filter((k) =>
-  /^gruppe\.kicken\.(streit|mobbing)$|^gruppe\.referat\.(spass|mobbing)$|^gruppe\.klasse\.(spass|streit)$|^room\.m7\.regel\.(fehlt|zuviel|leer)$|^sam\.(nicht|stopp|warten|jule|raus)$|^room\.m7\.zeile\.(petrovic|vertretung|sam|kopf)$|^room\.m7\.aus\.|^room\.m7\.text\.b\.nie$/.test(k),
+  /^gruppe\.kicken\.(streit|mobbing)$|^gruppe\.referat\.(spass|mobbing)$|^gruppe\.klasse\.(spass|streit)$|^room\.m7\.regel\.(fehlt|zuviel|leer)$|^sam\.(nicht|stopp|warten|jule|raus)$|^room\.m7\.zeile\.(petrovic|vertretung|sam|kopf)$|^room\.m7\.aus\.|^room\.m7\.(text\.b\.nie|offen\.anders)$/.test(k),
 );
 const FRAME = KEYS.filter((k) => /^(warn|schutzkarte|essentials|folder|task|hint)\./.test(k));
 const MANDATORY = KEYS.filter((k) => !CLICK.includes(k) && !FRAME.includes(k));
@@ -22,11 +22,11 @@ const mandatory = (style: Style) => [MAILS['m7-anfrage'].subject, MAILS['m7-anfr
 const everything = STYLES.flatMap((s) => [...KEYS.map((k) => say(k, s)), ...mandatory(s)]);
 
 describe('Umfang (D13)', () => {
-  it('Pflichttext höchstens 900 Wörter in admin, nur nach Klick höchstens 330', () => {
+  it('Pflichttext höchstens 950 Wörter in admin (900 plus Schutztexte aus dem Review), nur nach Klick höchstens 330', () => {
     const n = STYLES.map((s) => sum(mandatory(s)));
     console.info(`Lesebudget Mission 7: Pflicht user/admin/root ${n.join('/')}, nur nach Klick ${sum(CLICK.map((k) => say(k)))}`);
-    expect(CLICK).toHaveLength(23);
-    expect(n[1]).toBeLessThanOrEqual(900);
+    expect(CLICK).toHaveLength(24);
+    expect(n[1]).toBeLessThanOrEqual(950);
     expect(sum(CLICK.map((k) => say(k)))).toBeLessThanOrEqual(330);
   });
 
@@ -37,7 +37,7 @@ describe('Umfang (D13)', () => {
 
   it('Chat: höchstens 3 Sätze, in user höchstens 2; Aufgaben höchstens 70 Zeichen, root 50; Handbuch höchstens 5 Sätze', () => {
     const msgs = messageKeys('m7');
-    expect(msgs.length).toBe(8);
+    expect(msgs.length).toBe(6);
     for (const k of msgs) for (const s of STYLES) expect(sentences(say(k, s)), `${k} (${s})`).toBeLessThanOrEqual(s === 'user' ? 2 : 3);
     for (const k of KEYS.filter((x) => x.startsWith('task.'))) {
       for (const s of STYLES) expect(say(k, s).length, `${k} (${s})`).toBeLessThanOrEqual(s === 'root' ? 50 : 70);
@@ -48,7 +48,8 @@ describe('Umfang (D13)', () => {
 
 describe('Haltung', () => {
   it('Schutztexte haben in allen drei Stilen denselben Wortlaut', () => {
-    for (const k of KEYS.filter((x) => /^(schutzkarte|essentials|room|gruppe|sam|end|folder|hint)\./.test(x))) expect(new Set(STYLES.map((s) => say(k, s))).size, k).toBe(1);
+    // Die Anleitung zum Regelrätsel ist kein Schutztext: user bekommt einen Bedienhinweis, root eine schwerere Frage.
+    for (const k of KEYS.filter((x) => /^(schutzkarte|essentials|room|gruppe|sam|end|folder|hint)\./.test(x) && x !== 'room.m7.regel.info')) expect(new Set(STYLES.map((s) => say(k, s))).size, k).toBe(1);
   });
 
   it('keine Beschämung, kein „richtig“ oder „falsch“, „Petzen“ nur in „kein Petzen“', () => {
@@ -78,7 +79,7 @@ describe('Haltung', () => {
 
   it('die Lösungen der Tipps passen zur Oberfläche', () => {
     expect(Object.keys(M7_HINTS)).toEqual(['m7-regel', 'm7-leck']);
-    expect(resolveText(M7_HINTS['m7-regel'][2], 'user')).toContain('Schalte „Schimpfwort“ aus und „nur in eine Richtung“ an.');
+    expect(resolveText(M7_HINTS['m7-regel'][2], 'user')).toContain('Lass „Schimpfwort“ weg und kreuz „nur in eine Richtung“ an.');
     for (const [, steps] of Object.entries(M7_HINTS)) expect(steps).toHaveLength(3);
   });
 });

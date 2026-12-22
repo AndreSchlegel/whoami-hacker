@@ -5,8 +5,7 @@ import { BILDER_REGEL, HILFE_ZEILE } from '../schutz';
 export const cybermobbing: EncyclopediaArticle = {
   id: 'cybermobbing',
   title: 'Cybermobbing',
-  // Neben „Phishing und Social Engineering“: Der Block „Gesellschaft & Ethik“ ist den Hacking-Themen mit § 202a vorbehalten.
-  block: 'krypto',
+  block: 'sicher',
   keywords: ['Mobbing', 'Ausgrenzung', 'Gruppenchat', 'ausgeschlossen', 'gemein'],
   core:
     'Cybermobbing ist Mobbing mit Handy, Chat oder Spiel: immer wieder gegen dieselbe Person.',

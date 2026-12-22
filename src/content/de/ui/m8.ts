@@ -11,7 +11,7 @@ export const M8_UI = {
   'room.m8.note': 'Zettel {n}',
   'room.m8.noteNamed': 'Zettel {n}: {zeichen}',
   'room.m8.nextNote': 'Nächster Zettel',
-  'room.m8.names': 'Namen',
+  'room.m8.names': 'Zeichen',
   'room.m8.people': 'Zu wem geht Levin?',
   'room.m8.lines': 'Sätze',
   'room.m8.count': '{n} von 3 gewählt',
