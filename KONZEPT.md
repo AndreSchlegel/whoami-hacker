@@ -22,12 +22,12 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | Struktur | **Prolog + in sich abgeschlossene Missionen** mit eigenem Fall und Rahmen. NEON und Nyx verbinden sie; ein durchgehender Gegenspieler ist nicht nötig |
 | Kollektiv | **NEON** – eine Gruppe junger White-Hat-Hacker:innen |
 | Mentor:in | **Nyx**, selbst Jugendliche:r (im Spiel ohne Altersangabe, siehe `docs/ENTSCHEIDUNGEN.md` E8), geschlechtsneutral. Gleich zu Beginn sagt Nyx sinngemäß: „Trau Fremden im Netz nicht – auch mir nicht. Überprüf mich.“ Die erste Aufgabe ist, Nyx und NEON zu verifizieren. Damit wird das Grooming-Muster (anonyme Person lockt Kind in geheime Gruppe) nicht reproduziert, sondern zum Lerninhalt |
-| Erlaubnis zum Hacken | **NEON hackt nur mit Erlaubnis** (Kodex-Grundsatz, Abgrenzung zu § 202a StGB). Mission 1 = Training an Nyx' eigenen Testsystemen. Später: Aufträge, Whistleblower:innen, Bug-Bounty-Programme; Lücken werden verantwortungsvoll gemeldet (Responsible Disclosure) |
+| Erlaubnis zum Hacken | **NEON hackt nur mit Erlaubnis** (Kodex-Grundsatz, Abgrenzung zu § 202a StGB). Mission 1 = Training an Nyx' eigenen Testsystemen. Später: Aufträge, Bug-Bounty-Programme. Ein Hinweis ist ein Anlass, nie eine Erlaubnis. Lücken werden verantwortungsvoll gemeldet (Responsible Disclosure) |
 | Feedcorp | Fiktiver Tech-Konzern, **nur in den Missionen zu Social Media, Suchtspielen und Datensammelei**. Produkte: Social-Media-App **Swyp** (endloser Feed) und Spiel **Crystal Clash** (Kristalle als Ingame-Währung, Lootboxen) |
 | Vermittlung | Nyx erklärt knapp im Chat; Details landen in einem freischaltbaren „Hacker-Handbuch“ |
 | Ethik | Kodex von NEON (5 Punkte, Punkt 5: keine Geheimnisse vor den Menschen, die auf uns aufpassen) + Entscheidungen an Schlüsselstellen mit spürbaren Story-Folgen |
 | Fiktion | Das Spiel sagt ausdrücklich, dass NEON und Nyx erfunden sind; fiktive Domain `neon-kollektiv.example` |
-| Fortschritt | Ränge in NEON: **Signal → Spark → Glow → Flare → Neon** + Freischalten neuer Tools/Befehle im Fake-Desktop |
+| Fortschritt | Ränge in NEON: **Signal → Spark → Glow → Flare → Neon** + Freischalten neuer Tools/Befehle im Fake-Desktop. Neon ist der letzte Rang; abgeschlossene Aufträge danach liegen in der **Auftragsmappe** |
 | Erster Hack | Schwaches Passwort knacken – an einem Testkonto von Nyx (Hinweise aus Mails/Social Media sammeln) |
 | Look | Neon-Cyberpunk, dunkel, aber freundlich und zugänglich |
 | Speichern | Nur lokal im Browser, kein Account, keine Daten von Kindern auf Servern; Export-Code prominent anbieten (localStorage geht leicht verloren) |
@@ -57,11 +57,14 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | 2 | Unter der Oberfläche | Trainingsumgebung / Auftrag | Dateisystem, Terminal, versteckte Dateien, Prozesse | – |
 | 3 | Wege durchs Netz | Auftrag | IP, Router, DNS, Ports, Netzwerk-Scan | Was verrät mein WLAN? |
 | 4 | Geheimbotschaften | Auftrag | Caesar → moderne Verschlüsselung, Hashes | Phishing erkennen |
-| 5 | Die Endlosschleife | Whistleblower:in bei Feedcorp | Wie ein Feed-Algorithmus funktioniert | Sucht-Algorithmen, gefährliche Challenges, Tracking |
-| 6 | Glitzerkristalle | Bug-Bounty von Feedcorp | Wahrscheinlichkeiten, Datenanalyse | Lootboxen, Dark Patterns |
-| 7 | Automatisieren | Auftrag | Skripte, Schleifen | – |
-| 8 | Die Assistenz | Auftrag | Wie Sprach-KIs funktionieren, Prompt Injection (simuliert) | KI-Verantwortung |
-| 9 | Finale | offen | Alles zusammen | Entscheidung: verantwortungsvoll melden vs. Rache/Leak |
+| 5 | Die Endlosschleife | Auftrag der Schülerzeitungs-AG | Wie ein Feed-Algorithmus funktioniert | Endlose Feeds, Apps, die das Aufhören schwer machen |
+| 6 | Der Preis von gratis | Auftrag | Welche Daten Apps sammeln und weitergeben | Tracking, Profile, Werbung |
+| 7 | Der Gruppenchat | Auftrag mit Vorwarnung | – | Mobbing in Gruppen, Hilfe holen |
+| 8 | Nur unter uns | Auftrag mit Vorwarnung | – | Cybergrooming, Warnzeichen, Hilfe holen |
+| 9 | Glitzerkristalle | Bug-Bounty von Feedcorp | Wahrscheinlichkeiten, Datenanalyse | Lootboxen, Dark Patterns |
+| 10 | Automatisieren | Auftrag | Skripte, Schleifen | – |
+| 11 | Die Assistenz | Auftrag | Wie Sprach-KIs funktionieren, Prompt Injection (simuliert) | KI-Verantwortung |
+| 12 | Finale | offen | Alles zusammen | Entscheidung: verantwortungsvoll melden vs. Rache/Leak |
 
 ## Vor dem Prototyp noch zu klären (aus dem Review)
 

@@ -27,29 +27,29 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 
 ## 4. Auftragsmappe und Hilfe
 
-- [ ] 4.1 Abschnitt „Auftragsmappe“ in `RankOverview.tsx`. Prüfung: fehlt ohne Blatt, kein Zähler, Tastatur
-- [ ] 4.2 `content/de/help.ts` mit Text aus D5. Prüfung: höchstens 190 Wörter, in allen Stilen und Missionen gleich, Hilfe-Telefon mit freien Tagen, „anonym“ nur einmal
-- [ ] 4.3 `PersonalHelp.tsx` und Knopf in der System-Zone und auf dem Startbildschirm. Prüfung: Speicher und Export-Code vor und nach dem Öffnen gleich, erreichbar über offenem Overlay, bei 1024 × 768 „Sehr groß“ sichtbar
-- [ ] 4.4 Nummern und Zeiten bei den Anbietern erneut prüfen, Datum setzen. Prüfung: Quelle und Datum in `docs/ENZYKLOPAEDIE-PFLEGE.md`, dort auch der Halbjahres-Rhythmus
+- [x] 4.1 Abschnitt „Auftragsmappe“ in `RankOverview.tsx`. Prüfung: fehlt ohne Blatt, kein Zähler, Tastatur
+- [x] 4.2 `content/de/help.ts` mit Text aus D5. Prüfung: höchstens 190 Wörter, in allen Stilen und Missionen gleich, Hilfe-Telefon mit freien Tagen, „anonym“ nur einmal
+- [x] 4.3 `PersonalHelp.tsx` und Knopf in der System-Zone und auf dem Startbildschirm. Prüfung: Speicher und Export-Code vor und nach dem Öffnen gleich, erreichbar über offenem Overlay, bei 1024 × 768 „Sehr groß“ sichtbar
+- [x] 4.4 Nummern und Zeiten bei den Anbietern erneut prüfen, Datum setzen. Prüfung: Quelle und Datum in `docs/ENZYKLOPAEDIE-PFLEGE.md`, dort auch der Halbjahres-Rhythmus
 
 ## 5. Schutzrahmen (design.md „Schnittstelle für heikle Missionen“)
 
-- [ ] 5.1 Test-Mission `m99` mit vier Beats und Folgemission, nur in `src/test/`. Prüfung: nicht im Produktionsbündel, als mittlere und als letzte Mission einsetzbar
-- [ ] 5.2 `logic/sensitive.ts` mit `openSensitive`, `closeSensitive`, `durable`. Prüfung: `closeSensitive` hängt nur von T und der Mission ab, Vergleich mit T Feld für Feld
-- [ ] 5.3 Sitzung in `GameContext`: `saveLocal` und `exportCode` nur über `durable`, laufender Stand im sessionStorage, Einstellungen in beide Stände. Prüfung: nach jeder Aktion der Test-Mission sind localStorage und Export-Code gleich dem Tor
-- [ ] 5.4 Neuladen, geschlossener Tab, zweiter Tab, gelöschter Stand, gesperrter oder beschädigter sessionStorage. Prüfung: je ein Test zu jeder Zeile der Tabelle „Sonderfälle“
-- [ ] 5.5 Drei Wege, an jedem Beat übersprungen. Prüfung: dekodierte Export-Codes gleich, bei fester Uhrzeit
-- [ ] 5.6 Test-Mission als letzte Mission, dann mit später ergänzter Mission. Prüfung: `storyFinished`, keine Szene startet neu, neue Mission wird angeboten
-- [ ] 5.7 `MissionGate.tsx` mit drei gleichrangigen Knöpfen, Lesetext, Schutzkarte und Zusatzsatz. Prüfung: gleiche Klasse, Fokus auf der Überschrift, Wortgrenzen 60 und 150, beide Texte verschieden
-- [ ] 5.8 Notausstieg mit Knopf und `event.code`, Pausentext in zwei Fassungen, `ReturnDialog.tsx`. Prüfung: wirkt im Terminal, bei offenem Overlay, in der Vorwarnung und im Hilfe-Panel; DOM und Titel ohne Text der Mission
-- [ ] 5.9 Fehlversuche, Hilfe-Angebot und Stilwechsel-Vorschlag während der Sitzung abschalten. Prüfung: Test mit `m99`
-- [ ] 5.10 Direkteinstieg: Stand erst mit „Spielen“ ersetzen, kein `start.direct:<id>`. Prüfung: vorhandener Stand nach Lesen und Überspringen Byte für Byte gleich
-- [ ] 5.11 Wartender Auftrag in der Mappe, neutrale Taskleiste, Test der Missionsreihenfolge (D9). Prüfung: Vorwarnung öffnet sich nicht von selbst
+- [x] 5.1 Test-Mission `m99` mit vier Beats und Folgemission, nur in `src/test/`. Prüfung: nicht im Produktionsbündel, als mittlere und als letzte Mission einsetzbar
+- [x] 5.2 `logic/sensitive.ts` mit `openSensitive`, `closeSensitive`, `durable`. Prüfung: `closeSensitive` hängt nur von T und der Mission ab, Vergleich mit T Feld für Feld
+- [x] 5.3 Sitzung in `GameContext`: `saveLocal` und `exportCode` nur über `durable`, laufender Stand im sessionStorage, Einstellungen in beide Stände. Prüfung: nach jeder Aktion der Test-Mission sind localStorage und Export-Code gleich dem Tor
+- [x] 5.4 Neuladen, geschlossener Tab, zweiter Tab, gelöschter Stand, gesperrter oder beschädigter sessionStorage. Prüfung: je ein Test zu jeder Zeile der Tabelle „Sonderfälle“
+- [x] 5.5 Drei Wege, an jedem Beat übersprungen. Prüfung: dekodierte Export-Codes gleich, bei fester Uhrzeit
+- [x] 5.6 Test-Mission als letzte Mission, dann mit später ergänzter Mission. Prüfung: `storyFinished`, keine Szene startet neu, neue Mission wird angeboten
+- [x] 5.7 `MissionGate.tsx` mit drei gleichrangigen Knöpfen, Lesetext, Schutzkarte und Zusatzsatz. Prüfung: gleiche Klasse, Fokus auf der Überschrift, Wortgrenzen 60 und 150, beide Texte verschieden
+- [x] 5.8 Notausstieg mit Knopf und `event.code`, Pausentext in zwei Fassungen, `ReturnDialog.tsx`. Prüfung: wirkt im Terminal, bei offenem Overlay, in der Vorwarnung und im Hilfe-Panel; DOM und Titel ohne Text der Mission
+- [x] 5.9 Fehlversuche, Hilfe-Angebot und Stilwechsel-Vorschlag während der Sitzung abschalten. Prüfung: Test mit `m99`
+- [x] 5.10 Direkteinstieg: Stand erst mit „Spielen“ ersetzen, kein `start.direct:<id>`. Prüfung: vorhandener Stand nach Lesen und Überspringen Byte für Byte gleich
+- [x] 5.11 Wartender Auftrag in der Mappe, neutrale Taskleiste, Test der Missionsreihenfolge (D9). Prüfung: Vorwarnung öffnet sich nicht von selbst
 
 ## 6. Dokumente
 
-- [ ] 6.1 `openspec/config.yaml` und `KONZEPT.md` nach D12. Prüfung: „Whistleblower“ kommt in beiden nicht mehr als Hack-Erlaubnis vor, Missionstabelle entspricht B2 und B7
-- [ ] 6.2 Regeln für Folgemissionen in `docs/ARBEITSWEISE.md`: Kennungen nach D4, keine neue Spielstandversion, Reihenfolge 5 bis 8. Jede Mission ab 5 bekommt den Test der Satz- und Zeichengrenzen und den Kettentest „Direktstart, dann nächste Mission“. Prüfung: Review
+- [x] 6.1 `openspec/config.yaml` und `KONZEPT.md` nach D12. Prüfung: „Whistleblower“ kommt in beiden nicht mehr als Hack-Erlaubnis vor, Missionstabelle entspricht B2 und B7
+- [x] 6.2 Regeln für Folgemissionen in `docs/ARBEITSWEISE.md`: Kennungen nach D4, keine neue Spielstandversion, Reihenfolge 5 bis 8. Jede Mission ab 5 bekommt den Test der Satz- und Zeichengrenzen und den Kettentest „Direktstart, dann nächste Mission“. Prüfung: Review
 
 ## 7. Integration
 
