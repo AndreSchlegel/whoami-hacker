@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BEATS } from './de/story';
 import { MISSIONS } from './de/missions';
 import { createReducer, DEFAULT_SETTINGS } from '../engine/reducer';
-import { restoreState, serialize } from '../engine/persistence';
+import { restoreRun, serialize } from '../engine/persistence';
 import type { GameState, MissionId } from '../engine/types';
 import { closeSensitive, openSensitive, waitingGate } from '../logic/sensitive';
 import { taskText } from '../logic/orientation';
@@ -43,7 +43,7 @@ describe.each(WAYS)('%s', (id, way) => {
 
   it('Neuladen setzt an jeder Stelle denselben Stand fort', () => {
     for (const s of playSensitive(directSensitive(id), id, way).slice(1)) {
-      const back = restoreState(JSON.parse(JSON.stringify(serialize(s))), NOW);
+      const back = restoreRun(JSON.parse(JSON.stringify(serialize(s))), NOW);
       expect([beatOf(back), back.marks, back.dials, back.apps, back.mails]).toEqual([beatOf(s), s.marks, s.dials, s.apps, s.mails]);
     }
   });
