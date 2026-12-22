@@ -558,6 +558,7 @@ export const UI = {
   'term.notDir': '{name} ist eine Datei, kein Ordner. Probier: cat {name}',
   'term.catUsage': 'Welche Datei? Zum Beispiel: cat notiz.txt',
   'term.empty': '(leer)',
+  'term.noHidden': '(nichts Verstecktes in diesem Ordner)',
   'term.locked': '🔒',
   'term.truncated': '… gekürzt: Die Ausgabe hat {total} Zeilen, gezeigt werden 20. Nur passende Zeilen zeigt dir grep, zum Beispiel: grep wort datei',
   'term.ps.pid': 'PID',

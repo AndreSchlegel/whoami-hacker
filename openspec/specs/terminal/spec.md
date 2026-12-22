@@ -105,7 +105,12 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **THEN** erklärt das Terminal, dass `Dokumente` ein Ordner ist, und schlägt `ls Dokumente` vor
 
 ### Requirement: Versteckte Einträge
-`ls` SHALL Einträge, deren Name mit einem Punkt beginnt, nur mit der Option `-a` zeigen. Unbekannte Optionen MUST mit einem Hinweis auf `help ls` beantwortet werden.
+`ls` SHALL Einträge, deren Name mit einem Punkt beginnt, nur mit der Option `-a` zeigen. Unbekannte Optionen MUST mit einem Hinweis auf `help ls` beantwortet werden. Zeigt `ls -a` keinen versteckten Eintrag, SHALL eine Zeile sagen, dass in diesem Ordner nichts versteckt ist. Als gefunden (Lob von Nyx, „Versteckte anzeigen“ in der App „Dateien“) MUST erst zählen, wenn die Ausgabe wirklich einen versteckten Eintrag zeigt.
+
+#### Scenario: Nichts versteckt
+- **WHEN** die Spieler:in in Mission 2 `ls -a` in `~/Downloads` eingibt
+- **THEN** sagt das Terminal, dass dort nichts versteckt ist, und Nyx lobt noch nicht
+- **AND** nach `ls -a` im Home-Ordner lobt Nyx den Fund
 
 #### Scenario: Unbekannte Option
 - **WHEN** die Spieler:in `ls -x` eingibt

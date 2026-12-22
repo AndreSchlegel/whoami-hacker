@@ -144,6 +144,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   pwd: ['path'],
   'ls.entry': ['name', 'type', 'path'],
   'ls.empty': [],
+  'ls.noHidden': [],
   'file.line': ['host', 'file', 'n', 'num'],
   truncated: ['total'],
   'ps.head': [],
@@ -371,6 +372,8 @@ export function renderTermLine(l: TermLine): string {
       return p.type === 'file' ? (p.name ?? '') : `${p.name ?? ''}/${p.type === 'locked' ? ` ${ui('term.locked')}` : ''}`;
     case 'ls.empty':
       return ui('term.empty');
+    case 'ls.noHidden':
+      return ui('term.noHidden');
     case 'file.line': {
       const text = fileLineText(l) ?? '';
       return p.num ? `${p.num}: ${text}` : text;
@@ -777,15 +780,15 @@ const HANDLERS: Record<string, Handler> = {
     const all = opts.includes('-a');
     const target = args.find((a) => !a.startsWith('-')) ?? '.';
     const r = resolveIn(env, target);
-    const events = all ? [EV.lsAll] : [];
-    if (!r.ok) {
-      const e = pathError(r);
-      return { ...e, events: [...events, ...e.events] };
-    }
-    if (!isDir(r.node)) return { lines: [outLine('ls.entry', { name: r.node.name, type: 'file', path: r.path })], events };
+    if (!r.ok) return pathError(r);
+    if (!isDir(r.node)) return { lines: [outLine('ls.entry', { name: r.node.name, type: 'file', path: r.path })], events: [] };
     const entries = listDir(env.host.root, r.path, env.remote.granted, all, env.ctx.flags);
-    if (entries.length === 0) return { lines: [outLine('ls.empty')], events };
-    return { lines: entries.map((e) => outLine('ls.entry', { name: e.name, type: e.type, path: e.path })), events };
+    if (entries.length === 0) return { lines: [outLine('ls.empty')], events: [] };
+    const lines = entries.map((e) => outLine('ls.entry', { name: e.name, type: e.type, path: e.path }));
+    // `terminal:ls-a` heißt „Verstecktes gesehen“: Nur dann lobt Nyx (Spieletest F7). Sonst sagt eine Zeile, dass hier
+    // nichts versteckt ist, damit niemand am falschen Ordner hängen bleibt.
+    if (all && !showsHidden(lines)) return { lines: [...lines, outLine('ls.noHidden')], events: [] };
+    return { lines, events: all ? [EV.lsAll] : [] };
   }),
   cd: needsRemote((args, env) => {
     const r = resolveIn(env, args[0] ?? '~');
@@ -849,12 +852,18 @@ const HANDLERS: Record<string, Handler> = {
   entschluessele: crypto('entschluessele'),
 };
 
+/** Ist unter den Zeilen ein versteckter Eintrag (Name mit Punkt am Anfang)? */
+const showsHidden = (lines: readonly TermLine[]) => lines.some((l) => l.key === 'ls.entry' && !!l.params?.name?.startsWith('.'));
+
 /** Filtert die Ausgabe eines Befehls wie `grep` (Kopfzeile von `ps` bleibt). */
-function pipeToGrep(left: Output, pattern: string): Output {
+function pipeToGrep(out: Output, pattern: string): Output {
   const needle = pattern.toLowerCase();
+  // Hat der Filter alles Versteckte entfernt, wurde es nicht gesehen.
+  const left = { ...out, lines: out.lines.filter((l) => l.key !== 'ls.noHidden') };
   const kept = left.lines.filter((l) => HEAD_KEYS.includes(l.key) || (l.kind === 'out' && renderTermLine(l).toLowerCase().includes(needle)));
   const lines = kept.map((l) => (l.key === 'file.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
+  if (!showsHidden(lines)) left.events = left.events.filter((e) => e !== EV.lsAll);
   if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout };
   return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout, failed: left.failed };
 }
