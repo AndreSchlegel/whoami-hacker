@@ -1,0 +1,35 @@
+/** Beschriftungen Mission 7 „Der Gruppenchat“ und der gemeinsamen App „Übungsraum“. Inhalte stehen in `texts/m7.ts`. */
+export const M7_UI = {
+  'mission.m7.title': 'Mission 7: Der Gruppenchat',
+  'mission.m7.teaser': 'Ein Auftrag über Gruppen-Chats und Mobbing.',
+  // ── Übungsraum: Rahmen (auch Mission 8) ──
+  'room.result': 'Ergebnis',
+  'room.idle': 'Hier gibt es gerade nichts zu tun. Deine Aufgabe steht in der Taskleiste.',
+  'room.on': 'an',
+  'room.off': 'aus',
+  'room.nextStep': 'Nächster Schritt',
+  // ── Mission 7 ──
+  'room.m7.step.filter': 'Wortfilter',
+  'room.m7.step.groups': 'Drei Übungsgruppen',
+  'room.m7.step.rule': 'Eine bessere Regel',
+  'room.m7.step.sam': 'Was kann Sam tun?',
+  'room.m7.step.leak': 'Meldestelle (Test)',
+  'room.m7.step.text': 'Begrüßungstext',
+  'room.m7.group': 'Gruppe „{title}“',
+  'room.m7.read': 'gelesen',
+  'room.m7.reread': 'Übungsgruppen noch einmal lesen',
+  'room.m7.groups': 'Übungsgruppen',
+  'room.m7.features': 'Merkmale',
+  'room.m7.options': 'Möglichkeiten',
+  'room.m7.log': 'Protokoll',
+  'room.m7.switches': 'Einstellungen',
+  'room.m7.text.line1': 'Zeile 1',
+  'room.m7.text.line2': 'Zeile 2',
+  'room.m7.text.line3': 'Zeile 3 steht fest',
+  // ── Textnamen der Emojis in den Verläufen ──
+  'emoji.grinst': 'grinst',
+  'emoji.lacht': 'lacht Tränen',
+  'emoji.augen': 'verdreht die Augen',
+  'emoji.affe': 'hält sich die Augen zu',
+  'emoji.torte': 'Geburtstagstorte',
+} as const;

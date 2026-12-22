@@ -114,12 +114,14 @@ export function HandbookApp() {
                 requested={requested}
               />
             )}
-            <details open={root}>
-              <summary>{ui('handbook.more')}</summary>
-              <p className="pre">
-                <GameText text={entry.deep} />
-              </p>
-            </details>
+            {entry.deep && (
+              <details open={root}>
+                <summary>{ui('handbook.more')}</summary>
+                <p className="pre">
+                  <GameText text={entry.deep} />
+                </p>
+              </details>
+            )}
             {entry.realLife && (
               <section className="real-life">
                 <h4>{ui('handbook.realLife')}</h4>

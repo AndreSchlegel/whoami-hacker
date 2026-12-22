@@ -8,6 +8,8 @@ export interface AdultsContent {
   kodex: { title: string; items: string[]; note: string };
   privacy: { title: string; text: string };
   fiction: string;
+  /** Missionen 7 und 8 (Mobbing, Cybergrooming): Stand der Prüfung und Rat für Erwachsene, wörtlich aus `fachstelle.md`. */
+  sensitive: { title: string; review: string; sections: { title: string; paragraphs: string[] }[] };
   age: { title: string; text: string };
   talk: { title: string; items: string[] };
   help: { title: string; text: string };
@@ -20,12 +22,14 @@ export const ADULTS: AdultsContent = {
   intro:
     'whoami: Hacker ist ein kostenloses Browserspiel für Kinder und Jugendliche von 10 bis 16 Jahren. Die Spieler:innen schlüpfen in die Rolle von „White-Hat-Hacker:innen“: Sie verstehen Technik so gut, dass sie Schwachstellen finden, und nutzen dieses Wissen, um andere zu schützen. Auf einem simulierten Smartphone und Laptop lösen sie Rätsel, sammeln Hinweise und lernen nebenbei, wie Computer, Netze und Passwörter funktionieren. Alles ist erfunden: die Gruppe NEON, die Figur Nyx, alle Konten und Webseiten.',
   learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und vier Missionen, je etwa eine halbe Stunde)',
+    title: 'Was lernt Ihr Kind? (Prolog und acht Missionen, je etwa eine halbe Stunde)',
     items: [
       'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten, wie man eine starke Passphrase aus zufälligen Wörtern bildet und warum eine Zwei-Faktor-Anmeldung zusätzlich schützt.',
       'Mission 2 „Unter der Oberfläche“: Ihr Kind sieht, wie Dateien, Ordner und laufende Programme zusammenhängen, und beendet ein schädliches Programm, ohne etwas zu löschen. Es erfährt, warum „Gratis“-Generatoren für Skins, Münzen oder Cheats oft selbst das Schadprogramm sind. Private Ordner bleiben tabu, solange die Person, der sie gehören, nicht zugestimmt hat.',
       'Mission 3 „Wege durchs Netz“: Ihr Kind lernt, wie Geräte über IP-Adressen, Router, Ports und DNS miteinander sprechen. DNS ist wie ein Telefonbuch (wie die Kontakte im Handy): Zum Namen einer Webseite schlägt es die Adresse des Geräts nach. Vergessene Geräte im Netz sind ein Risiko. Fremde Geräte untersucht man nur mit Erlaubnis (Strafgesetzbuch § 202a und § 202c: Eindringen in fremde Systeme und das Vorbereiten dazu).',
       'Mission 4 „Geheimbotschaften“: Ihr Kind entschlüsselt Geheimschriften und lernt Prüfsummen kennen, eine Art digitaler Fingerabdruck, der zeigt, ob eine Datei verändert wurde. Es erfährt, warum man einen Schlüssel auf einem zweiten Weg weitergibt, und erkennt Phishing-Mails an der Absenderadresse und daran, wohin ein Link wirklich führt, ohne etwas anzuklicken. Auch gegen Betrüger:innen schlägt man nicht zurück, sondern meldet sie.',
+      'Mission 7 „Der Gruppenchat“: Ihr Kind lernt, Spaß, Streit und Mobbing zu unterscheiden, und berät eine Figur, die alles mitliest. Es testet außerdem eine erfundene Meldestelle und findet einen Fehler: Sie verrät, wer Hilfe geholt hat. Mobbing kann von einer Gruppe oder einer einzelnen Person ausgehen. Es kommen Ausgrenzung und Spott vor, aber keine schlimmen Schimpfwörter, keine Bilder und keine Gewalt. Ihr Kind sieht vorher, worum es geht, und kann jederzeit aufhören oder überspringen. Für 10- bis 12-Jährige empfehlen wir, gemeinsam zu spielen.',
+      'Mission 8 „Nur unter uns“ ist kurz und handelt von Menschen, die im Netz das Vertrauen von Kindern ausnutzen, um sie sexuell auszunutzen (Cybergrooming). Ihr Kind lernt Warnzeichen kennen und sieht, wie sich eine erfundene Figur Hilfe holt. Das Wort „sexuell“ kommt in der Vorwarnung und in einer sachlichen Erklärung vor. Es gibt keine sexuellen Inhalte, keine Bilder, keinen Chat mit einer Täterfigur und keine Schockmomente. Ihr Kind kann jederzeit aufhören oder überspringen. Für 10- bis 12-Jährige empfehlen wir, gemeinsam zu spielen.',
       'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll. Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats. Fremde Geräte betritt man nur mit einem Zugang, den die Besitzer:in für den Auftrag freigibt, und meldet sich danach wieder ab. Nach den Missionen 2 bis 4 kann Ihr Kind freiwillig am eigenen Gerät nachsehen: laufende Programme, WLAN-Namen und Gerätename, das eigene Postfach. Der Schritt lässt sich überspringen, und nichts davon wird gespeichert.',
     ],
   },
@@ -40,6 +44,62 @@ export const ADULTS: AdultsContent = {
   },
   fiction:
     'Wichtig: NEON und Nyx gibt es nur in diesem Spiel. Meldet sich jemand im echten Leben als ‚Nyx‘ oder ‚NEON‘, ist das ein Fake: blockieren und einer erwachsenen Person zeigen.',
+  sensitive: {
+    title: 'Mission 7 und 8: Mobbing und Cybergrooming',
+    review:
+      'Stand der Prüfung: Die Texte dieser beiden Missionen haben wir selbst geprüft. Die Prüfung durch eine Fachstelle steht noch aus. Fällt Ihnen etwas auf, freuen wir uns über Hinweise auf GitHub (Link unten).',
+    sections: [
+      {
+        title: 'Wenn Ihr Kind etwas erzählt',
+        paragraphs: [
+          'Bleiben Sie ruhig, hören Sie zu und glauben Sie Ihrem Kind. Danken Sie ihm für das Vertrauen und sagen Sie, dass es nicht schuld ist. Entscheiden Sie die nächsten Schritte gemeinsam. Nehmen Sie ihm nicht als Erstes das Handy weg: Die Angst davor lässt viele Kinder schweigen. Lesen Sie nicht heimlich mit. Klare Absprachen helfen mehr als Überwachung.',
+        ],
+      },
+      {
+        title: 'Beweise sichern, und wann nicht',
+        paragraphs: [
+          'Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach.',
+          'Ausnahme: Bilder, auf denen Minderjährige nackt oder fast nackt sind. Fotografieren Sie nichts ab, speichern Sie nichts, zeigen Sie nichts herum und leiten Sie nichts weiter, auch nicht an sich selbst, die Schule oder eine Beratungsstelle. Verbreitung und Besitz können strafbar sein (§§ 184b, 184c StGB), auch wenn Sie nur Beweise sichern wollen. Lassen Sie das Gerät, wie es ist, und fragen Sie die Polizei, was mit dem Bild passieren soll. Schreiben Sie die verdächtige Person nicht selbst an.',
+        ],
+      },
+      {
+        title: 'Wenn Ihr Kind mitgemacht hat',
+        paragraphs: [
+          'Bleiben Sie auch dann ruhig. Sagen Sie klar, was nicht in Ordnung war, ohne Ihr Kind abzuwerten. Helfen Sie ihm, aufzuhören, sich zu entschuldigen und etwas wiedergutzumachen. Die andere Person muss nicht verzeihen.',
+        ],
+      },
+      {
+        title: 'Gut zu wissen: Cybergrooming',
+        paragraphs: [
+          'Cybergrooming ist nicht selten: In einer Befragung der Landesanstalt für Medien NRW berichteten 2026 19 Prozent der 8- bis 17-Jährigen davon. Täter:innen sind nicht immer fremde Erwachsene. Gegenüber Kindern unter 14 Jahren ist Cybergrooming nach § 176b StGB strafbar. Bei Älteren können andere Vorschriften greifen. Drohungen mit Bildern sind ein Grund für sofortige Hilfe: nicht zahlen, nichts mehr schicken, zur Polizei gehen. Sonst sprechen Sie vor einer Anzeige am besten erst mit einer Fachberatungsstelle und mit Ihrem Kind.',
+        ],
+      },
+      {
+        title: 'Für Lehrkräfte: Mission 7',
+        paragraphs: [
+          'Setzen Sie die Mission nicht unvorbereitet in der Klasse ein. Betroffene und Beteiligte sitzen womöglich im selben Raum. Beziehen Sie vorher die Schulsozialarbeit ein, erlauben Sie das Überspringen offen und fragen Sie niemanden nach eigenen Erfahrungen. Einzelne Handlungen können strafbar sein, etwa Beleidigung (§ 185 StGB) oder Bedrohung (§ 241 StGB). Einen eigenen Straftatbestand „Cybermobbing“ gibt es nicht.',
+        ],
+      },
+      {
+        title: 'Für Lehrkräfte: Mission 8',
+        paragraphs: [
+          'Setzen Sie die Mission nur mit Vorbereitung ein, am besten zusammen mit der Schulsozialarbeit oder einer Fachberatungsstelle. Klären Sie vorher, wer ansprechbar ist und was Ihr Schutzkonzept vorsieht. Erlauben Sie das Überspringen offen und fragen Sie niemanden nach eigenen Erfahrungen.',
+        ],
+      },
+      {
+        title: 'Grenzen des Spiels',
+        paragraphs: [
+          'Das Spiel ersetzt keine Beratung. Es erfährt nichts, meldet nichts und speichert nicht, ob Ihr Kind eine Mission übersprungen oder die Hilfe geöffnet hat. Solange eine der Missionen 7 oder 8 läuft, kennt nur der offene Browser-Tab den Stand. Danach beginnt der Auftrag von vorn. Besuchte Webseiten merkt sich der Browser selbst.',
+        ],
+      },
+      {
+        title: 'Hilfe für Erwachsene',
+        paragraphs: [
+          'Fachberatungsstelle in Ihrer Nähe (zu finden über hilfe-portal-missbrauch.de), Hilfe-Telefon Sexueller Missbrauch 0800 22 55 530 (Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr, nicht an Feiertagen, am 24. und 31. Dezember), auch für Angehörige und Fachkräfte. Elterntelefon 0800 111 0 550 (Montag, Mittwoch, Freitag 9 bis 17 Uhr, Dienstag und Donnerstag 9 bis 19 Uhr), Polizei 110 bei Gefahr, Meldestellen für Inhalte: jugendschutz.net und internet-beschwerdestelle.de. Stand: 22.12.2026.',
+        ],
+      },
+    ],
+  },
   age: {
     title: 'Altersempfehlung',
     text: 'Ab 10 Jahren, wenn Ihr Kind sicher liest. Wir empfehlen, den Einstieg (Prolog) gemeinsam mit einer erwachsenen Person zu spielen. Nötig sind ein PC oder Laptop mit Tastatur.',
@@ -53,11 +113,16 @@ export const ADULTS: AdultsContent = {
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
       '„Magst du mir an einer Mail zeigen, wie man prüft, wohin ein Link wirklich führt? Du suchst die Mail aus.“ Und dazu: „Falls du mal draufklickst, sag es mir. Dann ändern wir zusammen das Passwort. Ärger gibt es dafür nicht.“',
       '„Wollen wir zusammen im Router nachsehen, welche Geräte bei uns im WLAN hängen? Erkennst du alle? Und wie heißt eigentlich dein Handy dort?“',
+      '„Woran merkst du, ob etwas noch Spaß ist?“',
+      '„Was könnte jemand tun, der nur mitliest?“',
+      '„Wen würdest du ansprechen, wenn ich gerade nicht die Richtige oder der Richtige bin?“',
+      '„Welche Geheimnisse sind schön, und welche fühlen sich komisch an?“',
+      '„Was müsste ich tun, damit du mir so etwas erzählen magst?“',
     ],
   },
   help: {
     title: 'Hilfe bei Problemen im Netz',
-    text: 'Nummer gegen Kummer 116 111 (für Kinder und Jugendliche) und 0800 111 0 550 (für Eltern), juuuport.de, jugendschutz.net.',
+    text: 'Nummer gegen Kummer 116 111 (für Kinder und Jugendliche, Montag bis Samstag 14 bis 20 Uhr) und 0800 111 0 550 (für Eltern), krisenchat.de (Chat rund um die Uhr, für alle unter 25), juuuport.de, jugendschutz.net.',
   },
   legal: {
     title: 'Über dieses Projekt',

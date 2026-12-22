@@ -1,4 +1,5 @@
 import type { EncyclopediaArticle } from './types';
+import { HILFE_ZEILE } from '../schutz';
 
 /** Lexikon-Artikel „Phishing und Social Engineering“ (Entwurf: openspec/changes/add-enzyklopaedie/inhalte/phishing-social-engineering.md). */
 export const phishingSocialEngineering: EncyclopediaArticle = {
@@ -24,7 +25,7 @@ export const phishingSocialEngineering: EncyclopediaArticle = {
     'Klick nicht auf Links in überraschenden Nachrichten – öffne die Seite oder App lieber selbst.',
     'Gib Passwörter und Codes nie weiter, auch nicht an angebliche Mitarbeiter:innen oder Freund:innen.',
     'Will jemand, dass du etwas geheim hältst? Erzähl es sofort einer erwachsenen Person, der du vertraust.',
-    'Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.',
+    HILFE_ZEILE,
   ],
   links: [
     {
@@ -39,7 +40,7 @@ export const phishingSocialEngineering: EncyclopediaArticle = {
       label: 'Cybergrooming',
       source: 'Internet-ABC',
       audience: 'kinder',
-      checkedAt: '2026-12-13',
+      checkedAt: '2026-12-22',
     },
     {
       url: 'https://www.bsi.bund.de/DE/Themen/Verbraucherinnen-und-Verbraucher/Cyber-Sicherheitslage/Methoden-der-Cyber-Kriminalitaet/Spam-Phishing-Co/Passwortdiebstahl-durch-Phishing/passwortdiebstahl-durch-phishing_node.html',

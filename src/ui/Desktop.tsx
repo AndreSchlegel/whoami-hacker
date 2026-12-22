@@ -22,6 +22,7 @@ import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
 import { KryptolaborApp } from './apps/Kryptolabor';
 import { PasswortManagerApp } from './apps/PasswortManager';
+import { UebungsraumApp } from './apps/Uebungsraum';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
 import { TaskbarWindows } from './TaskbarWindows';
@@ -45,6 +46,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
   { id: 'netzkarte', label: ui('desktop.app.netzkarte') },
   { id: 'kryptolabor', label: ui('desktop.app.kryptolabor') },
   { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
+  { id: 'uebungsraum', label: ui('desktop.app.uebungsraum') },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
@@ -74,6 +76,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <KryptolaborApp />;
     case 'pwmanager':
       return <PasswortManagerApp />;
+    case 'uebungsraum':
+      return <UebungsraumApp />;
     default:
       return null;
   }

@@ -107,4 +107,30 @@ export const MISSIONS: MissionDef[] = [
     },
     solutionMarkers: UEBERGABE_SOLUTION_MARKERS,
   },
+  {
+    id: 'm7',
+    title: 'mission.m7.title',
+    teaser: 'mission.m7.teaser',
+    firstBeat: 'm7-tor',
+    // Startprofil (add-mission-7-gruppenchat D2): Rang Neon, kein Terminal, nichts aus früheren Missionen. Kein
+    // `start.direct:<id>`, denn der Endstand soll nicht verraten, welche heikle Mission gewählt wurde.
+    start: {
+      rank: 4,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'pwmanager'],
+      commands: [],
+      handbook: ['kodex', 'fake-kontakte'],
+      pages: [],
+      flags: ['start.direct', 'pwmanager.setup'],
+    },
+    solutionMarkers: [],
+    sensitive: {
+      topic: 'warn.m7.topic',
+      note: 'warn.m7.note',
+      essentials: 'essentials.m7',
+      card: 'schutzkarte.m7',
+      folder: 'folder.m7',
+      handbook: ['mobbing-gruppen'],
+    },
+  },
 ];

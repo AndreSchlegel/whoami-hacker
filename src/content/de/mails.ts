@@ -83,6 +83,22 @@ export const MAILS: Record<string, MailDef> = {
     subject: 'Kann man da etwas tun?',
     body: 'Danke! Das ärgert mich sehr. Kann man gegen die Absender:innen etwas tun?',
   },
+  // ── Mission 7 „Der Gruppenchat“ (Texte wörtlich aus `fachstelle.md`) ──
+  'm7-anfrage': {
+    id: 'm7-anfrage',
+    from: 'Nyx <nyx@neon-kollektiv.example>',
+    subject: 'Eine Meldestelle testen',
+    body: { user: 'Hi {name}! Frau Petrovic hilft an ihrer Schule, wenn es Ärger gibt. Die Schule bekommt eine Meldestelle für Gruppen-Chats. Wir testen sie vorher, mit erfundenen Übungsgruppen.', admin: 'Hi {name}!\n\nFrau Petrovic, Schulsozialarbeiterin, schreibt: „Unsere Schule bekommt eine Meldestelle für Ärger in Gruppen. Bitte testet sie, bevor ein Kind sie braucht. Unsere Theater-AG hat Übungsgruppen dafür geschrieben.“', root: 'Hi {name}!\n\nFrau Petrovic, Schulsozialarbeiterin, schreibt: „Unsere Schule bekommt eine Meldestelle für Ärger in Gruppen. Bitte testet sie, bevor ein Kind sie braucht. Unsere Theater-AG hat Übungsgruppen dafür geschrieben.“\n\nMit erfundenen Daten testen auch Profis.' },
+    permission: 'ERLAUBNIS von Frau Petrovic (Schulsozialarbeit)\nErlaubt: nachgestellte Gruppen lesen, die Test-Meldestelle ändern, Testmeldungen schicken.\nNicht erlaubt: echte Chats lesen, echte Namen eintragen.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
+  'm7-antwort': {
+    id: 'm7-antwort',
+    from: 'Frau Petrovic <petrovic@schule.example>',
+    subject: 'Wie es weitergeht',
+    body: 'Danke für euren Text!\n\nSo endet die Übungsgeschichte: Ich rede zuerst mit Robin. Robin entscheidet mit, auch wann wir die Eltern dazuholen. Dann spreche ich einzeln mit Jule, Mats und Ole, später mit der Klasse. Mats schreibt Robin: „Ich hab mitgelacht. Das war gemein. Es tut mir leid.“ Robin muss nicht antworten.\n\nNach einigen Wochen ist nicht alles gut. Die Sprüche sind seltener, und ich frage weiter nach. Robin war mit Sam im Kino.',
+    action: { label: 'Auftrag abschließen', doneLabel: 'Auftrag abgeschlossen ✔' },
+  },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──
   'reply-ag': {
     id: 'reply-ag',

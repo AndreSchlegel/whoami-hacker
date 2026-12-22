@@ -53,6 +53,7 @@ export type Scene = 'phone' | 'desktop';
 
 /** Smartphone-Apps: messages, phoneBrowser, neon. Laptop-Apps: alle übrigen. */
 export type AppId =
+  | 'uebungsraum'
   | 'messages'
   | 'phoneBrowser'
   | 'neon'

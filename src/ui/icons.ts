@@ -44,6 +44,8 @@ export const ICONS: Record<AppId, AppIconDef> = {
   terminal: { group: 'werkzeug', paths: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M7 9l3 3-3 3', 'M12.5 15h4.5'] },
   dateien: { group: 'werkzeug', paths: ['M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M3 10h18'] },
   netzkarte: { group: 'werkzeug', paths: [circle(5.5, 6, 2.5), circle(18.5, 6, 2.5), circle(12, 18, 2.5), 'M8 6h8', 'M6.8 8.2l3.9 7.6', 'M17.2 8.2l-3.9 7.6'] },
+  // Tafel auf zwei Beinen: neutral, kein Hinweis auf das Thema (Missionen 7 und 8)
+  uebungsraum: { group: 'wissen', paths: ['M4 4h16v11H4z', 'M8 8h8', 'M8 11h5', 'M9 15l-2 6', 'M15 15l2 6'] },
   // Sicherheit (Violett)
   werkstatt: {
     group: 'sicherheit',

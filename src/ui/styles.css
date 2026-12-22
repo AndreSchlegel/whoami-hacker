@@ -972,3 +972,36 @@ a.btn { display: inline-block; text-decoration: none; }
   .video-tree-line.is-path, .video-drawer-frame.is-path, .video-drawer.is-path, .video-file.is-path { stroke: Highlight; }
   .video-controls .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
+
+/* ── Übungsraum (Missionen 7 und 8): ruhig, ohne Farbe als Bedeutung ── */
+.room { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.room p, .room h3, .room h4 { margin: 0; overflow-wrap: anywhere; }
+.room h3:focus:not(:focus-visible), .room-part:focus:not(:focus-visible), .room-paper:focus:not(:focus-visible) { outline: none; }
+.room-banner { position: sticky; top: 0; z-index: 1; background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; padding: 0.3rem 0.6rem; font-weight: 600; }
+.room-history, .room-log, .room-notes, .room-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.room-history li { display: flex; gap: 0.5rem; align-items: flex-start; overflow-wrap: anywhere; }
+.room-initial { flex: none; width: 1.6em; height: 1.6em; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--c-border); background: var(--c-panel2); font-size: 0.85em; }
+.room-history .room-week { font-weight: 700; margin-top: 0.3rem; }
+.room-history .room-note { color: var(--c-muted); font-style: italic; }
+.room-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.room .btn.active { border-width: 2px; font-weight: 700; }
+.room-read { font-weight: 400; }
+.room-answer, .room-part { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; min-width: 0; }
+.room-answer:empty { display: none; }
+.room-checks { display: flex; flex-direction: column; gap: 0.3rem; border: 1px solid var(--c-border); border-radius: 0.4rem; padding: 0.4rem 0.7rem; margin: 0; min-width: 0; }
+.room-checks label { display: flex; gap: 0.5rem; align-items: baseline; min-height: 1.8rem; }
+.room-switch-state { margin-left: auto; color: var(--c-muted); }
+.room-only { border-left: 4px solid var(--c-warn); padding-left: 0.6rem; font-weight: 600; }
+.room-log { background: var(--c-term); border-radius: 0.4rem; padding: 0.5rem 0.75rem; align-self: stretch; }
+.room-log-line { width: 100%; text-align: left; background: none; color: inherit; border: 1px solid transparent; border-radius: 0.3rem; padding: 0.25rem 0.4rem; cursor: pointer; overflow-wrap: anywhere; }
+.room-log-line:hover { border-color: var(--c-border); }
+.room-log-line.active { border-color: var(--c-text); text-decoration: underline; }
+.room-closed { font-family: var(--mono); font-weight: 700; color: var(--c-lime); }
+.room-closed-effect { animation: glow 0.8s ease-in-out 3; }
+.no-effects .room-closed-effect { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room-closed-effect { animation: none; } }
+.room-paper { background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; padding: 0.5rem 0.7rem; }
+.room-cards .room-paper { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.room-cards .btn { text-align: left; }
+.room-evidence { display: flex; flex-direction: column; gap: 0.5rem; border: 2px solid var(--c-text); border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
+.room-exception { display: flex; flex-direction: column; gap: 0.4rem; border-top: 1px solid var(--c-border); padding-top: 0.5rem; }
