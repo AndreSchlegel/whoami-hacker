@@ -35,6 +35,10 @@ Solange eine heikle Mission läuft, SHALL der dauerhafte Spielstand unverändert
 - **WHEN** die Spieler:in mitten in einer heiklen Mission einen Export-Code erzeugt
 - **THEN** ist er gleich dem Code, den sie vor „Spielen“ erzeugt hätte
 
+#### Scenario: Manipulierter Stand
+- **WHEN** ein gespeicherter Stand oder Export-Code die Freigabe einer heiklen Mission enthält oder mitten in ihr steht
+- **THEN** wartet der Auftrag mit Vorwarnung am Tor, oder der Stand wird abgelehnt, und kein Inhalt der Mission erscheint
+
 #### Scenario: Schrift größer stellen
 - **WHEN** die Spieler:in in der Mission die Schrift auf „Sehr groß“ stellt und danach den Tab schließt
 - **THEN** ist die Schrift beim nächsten Öffnen „Sehr groß“, und der Auftrag liegt wieder bereit
@@ -55,11 +59,19 @@ Nach dem Neuladen desselben Tabs SHALL die Mission an derselben Stelle weitergeh
 - **THEN** sagt der Pausentext, dass der Auftrag nach dem Neuladen von vorn beginnt
 
 ### Requirement: Zwei Tabs überschreiben sich nicht
-Weicht der lokal gespeicherte Stand vom Tor der laufenden Mission ab, SHALL der gespeicherte Stand gelten und die laufende Mission verworfen werden. Das Spiel MUST NOT einen weiteren Fortschritt aus einem anderen Tab überschreiben.
+Steht der lokal gespeicherte Stand noch am Tor der laufenden Mission, SHALL er als aktueller Torstand gelten: Die Mission läuft weiter, und der Endstand entsteht aus ihm. Steht er nicht mehr an diesem Tor oder fehlt er, SHALL der gespeicherte Stand gelten, die laufende Mission verworfen werden und ein kurzer Hinweis ohne Thema erscheinen. Das Spiel MUST NOT einen weiteren Fortschritt aus einem anderen Tab überschreiben, auch nicht aus einem Tab, der selbst noch am Tor wartet.
 
 #### Scenario: Zweiter Tab ist weiter
 - **WHEN** in Tab 1 eine heikle Mission läuft, in Tab 2 dieselbe Mission übersprungen und weitergespielt wird und Tab 1 die Mission beendet
 - **THEN** bleibt der Stand aus Tab 2 erhalten
+
+#### Scenario: Kleinigkeit im zweiten Tab
+- **WHEN** in Tab 1 eine heikle Mission läuft, in Tab 2 am selben Tor nur eine App geöffnet oder die Schrift geändert wird und Tab 1 weiterspielt
+- **THEN** läuft die Mission in Tab 1 weiter, und der Endstand enthält die Änderung aus Tab 2
+
+#### Scenario: Tab am Tor ist veraltet
+- **WHEN** Tab 1 eine heikle Mission abgeschlossen hat und Tab 2, der noch am Tor steht, etwas speichern will
+- **THEN** bleibt der Abschluss aus Tab 1 erhalten, und Tab 2 zeigt ihn mit dem Hinweis
 
 #### Scenario: Zweiter Tab liest nur
 - **WHEN** in Tab 1 eine heikle Mission läuft und das Spiel in Tab 2 geöffnet wird
@@ -97,6 +109,14 @@ In einer heiklen Mission SHALL ein Knopf „Pause / Raus hier“ dauerhaft sicht
 #### Scenario: Mac-Tastatur
 - **WHEN** im Terminal ein Tastendruck mit `altKey`, `code` „KeyQ“ und `key` „œ“ ankommt
 - **THEN** wirkt der Ausstieg, und im Eingabefeld steht kein „œ“
+
+#### Scenario: Deutsche Windows-Tastatur
+- **WHEN** die Spieler:in in einer heiklen Mission mit AltGr+Q ein „@“ tippt
+- **THEN** steht das Zeichen im Eingabefeld, und die Mission läuft weiter
+
+#### Scenario: Missionsauswahl während der Mission
+- **WHEN** die Spieler:in bei laufender heikler Mission die Missionsauswahl öffnet
+- **THEN** stehen dort „Pause / Raus hier“ und „Hilfe für dich“
 
 #### Scenario: Zurückkommen
 - **WHEN** die Spieler:in danach „Weiterspielen“ wählt

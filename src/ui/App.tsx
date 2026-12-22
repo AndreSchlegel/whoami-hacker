@@ -27,6 +27,15 @@ import { focusWithPulse } from './focus';
 /** Ablauf: start → setup → game; Direkteinstieg: start → select → setup → intro (Kodex, Name) → game. */
 type Screen = 'start' | 'select' | 'setup' | 'intro' | 'gate' | 'game';
 
+/**
+ * Alt+Q, aber nicht AltGr+Q: Das ist auf deutschen Windows-Tastaturen das „@“ und kommt als Strg+Alt an. Firefox meldet auf
+ * dem Mac auch die Wahltaste als `AltGraph`, dort zählt dieses Merkmal deshalb nicht.
+ */
+function isExitKey(e: KeyboardEvent): boolean {
+  if (!e.altKey || e.code !== 'KeyQ' || e.ctrlKey || e.metaKey) return false;
+  return /Mac/.test(navigator.userAgent) || !e.getModifierState('AltGraph');
+}
+
 /** Erstes Tab-Ziel im Spiel: springt zum aktiven Fenster, sonst zum Spielbereich (Handy bzw. Desktop). */
 function SkipLink() {
   const go = (e: React.MouseEvent) => {
@@ -50,7 +59,7 @@ function SkipLink() {
 }
 
 export function App() {
-  const { state, act, session, tabStored, ended, closeEnded, epoch, playSensitive, finishSensitive, resumeSensitive } = useGame();
+  const { state, act, session, tabStored, tabNotice, dismissTabNotice, ended, closeEnded, epoch, playSensitive, finishSensitive, resumeSensitive } = useGame();
   const [screen, setScreen] = useState<Screen>('start');
   // Direkteinstieg: gewählte Mission (null = Prolog bzw. „Neues Spiel“) und die im Setup gewählten Einstellungen.
   const [direct, setDirect] = useState<{ mission: MissionDef; settings: Settings | null } | null>(null);
@@ -87,7 +96,7 @@ export function App() {
   const guarded = session !== null || gate !== null || ended !== null;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || e.code !== 'KeyQ') return;
+      if (!isExitKey(e)) return;
       // Auch „Noch einmal lesen“ in der Auftragsmappe zeigt Text einer heiklen Mission.
       if (!guarded && !document.querySelector('.read-again')) return;
       e.preventDefault();
@@ -102,7 +111,7 @@ export function App() {
   const guard = useMemo<Guard>(
     () => ({
       openHelp: showHelp ? (opener) => setHelp({ opener }) : null,
-      pause: session && screen === 'game' ? leave : null,
+      pause: session && (screen === 'game' || screen === 'select') ? leave : null,
       openGate: (id) => setGate({ id }),
     }),
     [showHelp, session, screen, leave],
@@ -151,6 +160,14 @@ export function App() {
     <div className="app">
       {screen === 'game' && state.beat >= 0 && <SkipLink />}
       <SmallScreenNotice />
+      {tabNotice && (
+        <div className="tip tab-notice" role="status">
+          <p>{ui(tabNotice === 'moved' ? 'tabs.moved' : 'tabs.deleted')}</p>
+          <button type="button" className="btn small" onClick={dismissTabNotice}>
+            {ui('common.understood')}
+          </button>
+        </div>
+      )}
       {screen === 'start' && (
         <StartScreen
           key={exits}
@@ -161,6 +178,7 @@ export function App() {
             setFromSelect(false);
             setScreen('setup');
           }}
+          onLoaded={toGame}
           onContinue={() => (session ? setReturning(true) : setScreen('game'))}
           onSelect={() => {
             setFromGame(false);

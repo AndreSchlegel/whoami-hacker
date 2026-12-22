@@ -6,7 +6,7 @@
 import { BEATS } from '../content/de/story';
 import { MISSIONS } from '../content/de/missions';
 import { advance } from '../engine/reducer';
-import { restoreState, serialize, STORAGE_KEY, TAB_KEY } from '../engine/persistence';
+import { restoreRun, restoreState, serialize, STORAGE_KEY, TAB_KEY } from '../engine/persistence';
 import { GATE_PLAY_EVENT, MISSION_CLOSED_EVENT, type GameState, type MissionDef, type MissionId, type SensitiveDef } from '../engine/types';
 
 /** Laufende heikle Mission. Steht nie in `GameState`; „in einer heiklen Mission“ heißt immer `session !== null`. */
@@ -54,26 +54,32 @@ export function closeSensitive(gate: GameState, id: MissionId, now: number = Dat
 /** Was gespeichert und exportiert wird: das Tor, solange eine heikle Mission läuft. */
 export const durable = (state: GameState, session: Session | null): GameState => session?.gate ?? state;
 
-/** Vergleichbare Fassung eines Stands: ohne Einstellungen und kurze Einblendungen, mit fester Uhrzeit. */
-function comparable(raw: unknown): string {
-  const { settings: _s, toast: _t, tip: _p, ...rest } = serialize(restoreState(raw, 0));
-  return JSON.stringify(rest);
-}
-
 /**
- * Steht im localStorage noch der Stand am Tor? `false` heißt: Ein anderer Tab hat weitergespielt oder gelöscht.
- * Ist der Speicher gesperrt, gibt es nichts zu überschreiben, dann gilt `true`.
+ * Aktueller Torstand T im localStorage: Er kann aus einem anderen Tab stammen, in dem jemand etwas verändert hat.
+ * `null` heißt: Der gespeicherte Stand steht nicht mehr an diesem Tor oder fehlt, ein anderer Tab hat weitergespielt oder
+ * gelöscht. Ist der Speicher gesperrt, gilt der eigene Stand.
  */
-export function gateStored(gate: GameState): boolean {
+export function storedGate(id: MissionId, own: GameState): GameState | null {
   let raw: string | null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return true;
+    return own;
   }
-  if (!raw) return false;
+  if (!raw) return null;
   try {
-    return comparable(JSON.parse(raw)) === comparable(serialize(gate));
+    const stored = restoreState(JSON.parse(raw));
+    return waitingGate(stored)?.id === id ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Hat der gespeicherte Stand diese Mission schon hinter sich? */
+export function storedClosed(id: MissionId): boolean {
+  try {
+    const flags = (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { flags?: unknown } | null)?.flags;
+    return Array.isArray(flags) && flags.includes(MISSION_CLOSED_EVENT(id));
   } catch {
     return false;
   }
@@ -101,9 +107,10 @@ export function clearTab(): void {
 
 /**
  * Laufende Mission nach dem Neuladen. Sie gilt nur, wenn sie lesbar ist, wirklich mitten in der Mission steht und der
- * gespeicherte Stand noch ihr Tor ist. Sonst wird sie ohne Meldung verworfen.
+ * gespeicherte Stand noch an ihrem Tor steht; der ist dann T. `'moved'`: Ein anderer Tab hat weitergespielt oder gelöscht.
+ * Beschädigtes wird ohne Meldung verworfen.
  */
-export function loadTab(saved: GameState | null, now: number = Date.now()): { session: Session; run: GameState } | null {
+export function loadTab(saved: GameState | null, now: number = Date.now()): { session: Session; run: GameState } | 'moved' | null {
   let raw: string | null = null;
   try {
     raw = sessionStorage.getItem(TAB_KEY);
@@ -111,19 +118,22 @@ export function loadTab(saved: GameState | null, now: number = Date.now()): { se
     return null;
   }
   if (!raw) return null;
+  let result: 'moved' | null = null;
   try {
-    const tab = JSON.parse(raw) as { id: string; gate: unknown; run: unknown };
+    const tab = JSON.parse(raw) as { id: string; run: unknown };
     const mission = sensitiveMission(tab.id);
-    if (mission && saved && waitingGate(saved)?.id === mission.id && comparable(serialize(saved)) === comparable(tab.gate)) {
-      const run = restoreState(tab.run, now);
+    if (mission) {
+      const run = restoreRun(tab.run, now);
       const at = (id: string) => BEATS.findIndex((b) => b.id === id);
-      if (run.flags.includes(GATE_PLAY_EVENT(mission.id)) && run.beat > at(gateBeat(mission.id)) && run.beat < at(endBeat(mission.id)))
+      if (run.flags.includes(GATE_PLAY_EVENT(mission.id)) && run.beat > at(gateBeat(mission.id)) && run.beat < at(endBeat(mission.id))) {
         // Einstellungen gelten sofort dauerhaft: Der gespeicherte Stand hat die neuesten.
-        return { session: { id: mission.id, gate: saved }, run: { ...run, settings: saved.settings } };
+        if (saved && waitingGate(saved)?.id === mission.id) return { session: { id: mission.id, gate: saved }, run: { ...run, settings: saved.settings } };
+        result = 'moved';
+      }
     }
   } catch {
     // Beschädigt oder aus einer alten Fassung: verwerfen.
   }
   clearTab();
-  return null;
+  return result;
 }

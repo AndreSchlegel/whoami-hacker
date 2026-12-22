@@ -92,6 +92,30 @@ describe('Suchwörter aus dem Lexikon', () => {
     expect(JSON.stringify(await importCode(await exportCode(s)))).not.toMatch(/mobbing/);
   });
 
+  it.each(['help lexikon mobbing', 'help man mobbing', 'help mobbing', 'hilfe', '"lexikon" mobbing', "'man' mobbing", '"lexikon mobbing"', 'lexikon;mobbing', 'man; lexikon mobbing', 'whoami && man mobbing', 'lexikon ping | grep mobbing', 'mobbing | lexikon', 'HELP Mobbing'])(
+    '%s hinterlässt kein Suchwort',
+    async (raw) => {
+      const s = gameReducer({ ...desktopStart(), commands: ['help', 'whoami', 'clear', 'grep'] }, { type: 'terminalRun', raw, now: 1 });
+      saveLocal(s);
+      expect(localStorage.getItem(STORAGE_KEY)).not.toMatch(/mobbing/i);
+      const back = loadLocal()!;
+      expect(back.terminal.history.join()).not.toMatch(/mobbing/i);
+      // Zweimal speichern ändert nichts mehr.
+      const once = localStorage.getItem(STORAGE_KEY);
+      saveLocal(back);
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).terminal).toEqual(JSON.parse(once!).terminal);
+    },
+  );
+
+  it('gewöhnliche Eingaben bleiben, auch help mit bekanntem Befehl', () => {
+    const cmds = ['help whoami', 'whoami', 'cat manual.txt', 'help lexikon'];
+    const s = cmds.reduce((x, raw) => gameReducer(x, { type: 'terminalRun', raw, now: 1 }), { ...desktopStart(), commands: ['help', 'whoami', 'cat'] });
+    saveLocal(s);
+    const back = loadLocal()!.terminal;
+    expect(back.history).toEqual(cmds);
+    expect(back.lines).toEqual(s.terminal.lines);
+  });
+
   it('ein alter Stand mit Suchwort wird beim Laden bereinigt', () => {
     const raw = { ...JSON.parse(JSON.stringify(SAVE_V11_M4_OFFEN)), terminal: withSearch().terminal };
     expect(JSON.stringify(raw)).toMatch(/mobbing/);

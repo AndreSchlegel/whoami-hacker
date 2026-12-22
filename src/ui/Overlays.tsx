@@ -180,12 +180,13 @@ export function MissionEndText({ mission }: { mission: MissionId }) {
  */
 export function MissionEndOverlay({ mission, onClose }: { mission: MissionId; onClose: () => void }) {
   const t = useT();
+  const { localStored } = useGame();
   const end = MISSION_ENDS[mission];
   return (
     <Modal title={end ? t(end.title) : ui('missionEnd.title')} onClose={onClose} className="mission-end-modal" focusTitle>
       <MissionEndText mission={mission} />
       <h3>{ui('exportOverlay.title')}</h3>
-      <p>{ui('exportOverlay.text')}</p>
+      <p>{ui(localStored ? 'exportOverlay.text' : 'exportOverlay.failed')}</p>
       <ExportCodeBox />
       <p className="muted">{ui('end.pause')}</p>
       <button className="btn primary" onClick={onClose}>

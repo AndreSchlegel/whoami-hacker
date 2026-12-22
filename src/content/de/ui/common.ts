@@ -196,6 +196,7 @@ export const COMMON_UI = {
   'exportOverlay.title': 'Spielstand sichern',
   'exportOverlay.text':
     'Dein Fortschritt ist in diesem Browser gespeichert. Heb dir zur Sicherheit diesen Code auf:',
+  'exportOverlay.failed': 'Dein Browser konnte den Stand gerade nicht speichern. Lass diesen Tab offen und kopier dir diesen Code:',
   // ── Auftragsmappe, Vorwarnung, Notausstieg, „Hilfe für dich“ (prepare-social-missionen) ──
   'folder.title': 'Auftragsmappe',
   'folder.intro': 'Neon ist der letzte Rang. Hier liegen deine Aufträge danach.',
@@ -216,6 +217,8 @@ export const COMMON_UI = {
   'return.skip': 'Auftrag überspringen',
   'pause.kept': 'Pause. Solange dieser Tab offen ist, geht es hier weiter. Danach beginnt der Auftrag von vorn.',
   'pause.lost': 'Pause. Lass diesen Tab offen und lade nicht neu. Sonst beginnt der Auftrag von vorn.',
+  'tabs.moved': 'In einem anderen Tab wurde weitergespielt. Hier gilt jetzt dieser Stand.',
+  'tabs.deleted': 'Hier ist kein Spielstand mehr gespeichert.',
   'guard.pause': 'Pause / Raus hier',
   'guard.help': 'Hilfe für dich',
   'guard.checked': 'Geprüft am {date}.',

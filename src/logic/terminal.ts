@@ -947,23 +947,49 @@ export function lexikonArgs(raw: string, commands: readonly string[]): string[] 
   return LEXIKON_WORDS.includes((first ?? '').toLowerCase()) ? args : null;
 }
 
-/** Ruft ein Teil der Eingabe (auch hinter einer Pipe) das Lexikon auf? */
-const asksLexikon = (raw: string) => raw.split('|').some((part) => LEXIKON_WORDS.includes((part.trim().split(/\s+/)[0] ?? '').toLowerCase()));
+/** Anführungszeichen und andere Zeichen am Rand eines Worts. */
+const bare = (word: string | undefined) => (word ?? '').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
+/** Rief die Eingabe das Lexikon auf, auch vertippt mit Anführungszeichen, `;`, `&&` oder hinter einer Pipe? */
+const asksLexikon = (raw: string) => /lexikon/i.test(raw) || raw.split(/[|;&]/).some((part) => LEXIKON_WORDS.includes(bare(part.trim().split(/\s+/)[0])));
+
+/** `help <wort>` ohne Suchwort: Nur ein bekannter Befehl bleibt stehen. `null`, wenn die Eingabe kein `help` ist. */
+function helpText(raw: string): string | null {
+  const [first, ...args] = raw.trim().split(/\s+/);
+  if (first.toLowerCase() !== 'help' || raw.includes('|')) return null;
+  if (args.length === 0) return raw;
+  const word = args[0].toLowerCase();
+  if (!isHelpCommand(word) && !LEXIKON_WORDS.includes(word)) return first;
+  return args.length === 1 ? raw : `${first} ${args[0]}`;
+}
+
+/** Eingabezeile, wie sie gespeichert wird. */
+const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw);
 
 /**
  * Was im Lexikon gesucht wurde, bleibt privat (prepare-social-missionen D7): Die Eingabezeile wird zu `lexikon` ohne
- * Wort, die Ausgabezeile verliert Ziel und Suchwort, `history` den ganzen Eintrag. Läuft beim Speichern und beim Laden,
- * damit auch ältere Stände sauber werden. Im offenen Terminal bleibt alles bis zum Neuladen sichtbar.
+ * Wort, die Ausgabe darunter verliert Ziel und Suchwort, `history` den ganzen Eintrag. Das gilt auch für `help <wort>` mit
+ * unbekanntem Wort. Läuft beim Speichern und beim Laden, damit auch ältere Stände sauber werden. Im offenen Terminal
+ * bleibt alles bis zum Neuladen sichtbar.
  */
 export function withoutLexikonSearch(term: TerminalState): TerminalState {
+  // Ohne Suchwort zeigt `lexikon.search` den neutralen Satz „Lexikon geöffnet“.
+  const neutral = (l: TermLine): TermLine => ({ kind: l.kind, key: 'lexikon.search' });
+  let searched = false;
   return {
     lines: term.lines.map((l) => {
-      if (l.kind === 'in' && l.key === 'echo' && asksLexikon(l.params?.text ?? '')) return { ...l, params: { ...l.params, text: LEXIKON_COMMAND } };
-      // Ohne Suchwort zeigt `lexikon.search` den neutralen Satz „Lexikon geöffnet“.
-      if (l.key === 'lexikon.open' || l.key === 'lexikon.search') return { kind: l.kind, key: 'lexikon.search' };
-      return l;
+      if (l.kind === 'in' && l.key === 'echo') {
+        const raw = l.params?.text ?? '';
+        const text = withoutSearch(raw);
+        searched = text === LEXIKON_COMMAND;
+        return text === raw ? l : { ...l, params: { ...l.params, text } };
+      }
+      if (l.key === 'help.unknown') return { ...l, params: { cmd: '…' } };
+      if (l.key === 'lexikon.open' || l.key === 'lexikon.search') return neutral(l);
+      // Meldungen unter einer solchen Eingabe können das Wort wiederholen („Diesen Befehl kenne ich nicht: …“).
+      const repeats = l.kind === 'err' || l.key === 'grep.none';
+      return l.params && repeats && (searched || asksLexikon(l.params.input ?? '')) ? neutral(l) : l;
     }),
-    history: term.history.filter((h) => !asksLexikon(h)),
+    history: term.history.filter((h) => withoutSearch(h) === h && (helpText(h) !== null || !asksLexikon(h))),
   };
 }
 

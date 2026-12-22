@@ -100,8 +100,9 @@ R ist kein Parameter. Deshalb kann der Weg das Ergebnis nicht beeinflussen. Folg
 | **Tab geschlossen** | R ist weg. Beim nächsten Öffnen liegt der Auftrag wieder bereit, mit Vorwarnung |
 | **Tab wiederhergestellt** | Manche Browser stellen dabei auch den sessionStorage wieder her. Dann geht es weiter wie nach dem Neuladen. Die Texte versprechen deshalb nicht „unwiederbringlich gelöscht“ |
 | **Zweiter Tab** | Er liest T und zeigt den bereitliegenden Auftrag. Von der laufenden Mission im ersten Tab weiß er nichts |
-| **Beide Tabs spielen** | Vor dem Fortsetzen aus dem sessionStorage und vor dem Speichern von E oder geänderten Einstellungen vergleicht das Spiel den localStorage mit `gate`, ohne Einstellungen. Weicht er ab, gilt der localStorage. Die Sitzung wird verworfen, nichts wird überschrieben |
-| **Stand in einem anderen Tab gelöscht** | wie eine Abweichung: Sitzung verwerfen, Startbildschirm |
+| **Beide Tabs spielen** | Vor dem Fortsetzen und vor dem Speichern von E oder geänderten Einstellungen liest das Spiel den localStorage. Steht dieser Stand noch am selben Tor, gilt er als aktuelles T: Die Mission läuft weiter, und E entsteht aus ihm. Steht er woanders, gilt der localStorage. Die Sitzung wird verworfen, nichts wird überschrieben, und ein neutraler Hinweis sagt: „In einem anderen Tab wurde weitergespielt. Hier gilt jetzt dieser Stand.“ |
+| **Dieser Tab wartet noch am Tor, der andere hat die Mission abgeschlossen** | Vor jedem Speichern am Tor einer heiklen Mission prüft das Spiel, ob der gespeicherte Stand schon `mission.closed:<id>` enthält. Dann gilt der gespeicherte, mit demselben Hinweis. Nur eine geänderte Einstellung kommt dazu |
+| **Stand in einem anderen Tab gelöscht** | Sitzung verwerfen, Startbildschirm mit dem Hinweis „Hier ist kein Spielstand mehr gespeichert.“ |
 | **sessionStorage gesperrt oder voll** | R bleibt im Arbeitsspeicher, die Mission ist normal spielbar. Nach dem Neuladen beginnt sie am Tor. Der Pausentext sagt das (Variante unten) |
 | **localStorage gesperrt** | wie bisher: Spielen geht, Speichern nicht. Auch eine Sitzung wird dann nicht fortgesetzt |
 | **sessionStorage beschädigt oder aus alter Fassung** | Sitzung ohne Meldung verwerfen, es gilt T |
@@ -129,7 +130,7 @@ Beim Direkteinstieg mit vorhandenem Stand ändert Lesen oder Überspringen nicht
 
 Der Knopf „Pause / Raus hier“ steht während der Sitzung in der System-Zone. Alt+Q tut dasselbe.
 
-- Der Tastendruck wird am Fenster in der Capture-Phase geprüft: `event.altKey && event.code === 'KeyQ'`, nicht `event.key`. Auf dem Mac erzeugt die Kombination sonst „œ“. `preventDefault` verhindert das Zeichen im Eingabefeld. `code` meint die Tastenposition, auf einer französischen Tastatur liegt dort „A“. Der Knopf bleibt deshalb immer sichtbar.
+- Der Tastendruck wird am Fenster in der Capture-Phase geprüft: `event.altKey && event.code === 'KeyQ'`, nicht `event.key`. Mit `ctrlKey`, `metaKey` oder `getModifierState('AltGraph')` zählt er nicht: AltGr+Q ist auf deutschen Windows-Tastaturen das „@“. Auf dem Mac bleibt `AltGraph` außer Acht, weil Firefox dort auch die Wahltaste so meldet. Auf dem Mac erzeugt die Kombination sonst „œ“. `preventDefault` verhindert das Zeichen im Eingabefeld. `code` meint die Tastenposition, auf einer französischen Tastatur liegt dort „A“. Der Knopf bleibt deshalb immer sichtbar.
 - Er wirkt auch in Eingabefeldern, im Terminal, bei offenem Overlay, in der Vorwarnung und bei offenem Hilfe-Panel.
 - Danach ist sofort der **normale Startbildschirm** zu sehen, mit denselben Knöpfen wie immer. Er nennt weder Mission noch Thema und bietet kein Überspringen an, damit einer mitlesenden Person nichts auffällt. Offene Fenster und Dialoge sind aus dem DOM entfernt, der Seitentitel ist der übliche.
 - Darunter steht klein der Pausentext:
@@ -360,8 +361,11 @@ Keine, die den Beginn blockieren. Die Fachstelle prüft vor Mission 7 auch die T
 - **`durable` liefert nie `null`.** Beim Direkteinstieg liegt T vor „Spielen“ nur im Anzeigezustand von `App.tsx` und erreicht `GameContext` gar nicht. Es gibt deshalb nichts, was geschrieben werden könnte.
 - **Reihenfolge im Hilfe-Panel:** Der Satz „Ein Anfang kann sein“ steht vor den Angeboten, wie es die Spec `personal-help` verlangt. D5 hatte ihn danach.
 - **Migration und Missionsende** (3.1 bis 3.3) kamen schon mit den Verträgen, weil Typen und Version sonst nicht grün waren. Der Schnappschuss aus 1.1 ist nach dem Aufteilen wieder entfernt: Er hätte jede neue Mission als Fehler gemeldet.
-- **Vergleich zweier Tabs** lässt neben den Einstellungen auch Toast und Tipp außer Acht. Sie ändern sich von selbst. Weicht der gespeicherte Stand ab, bevor eine Mission läuft, steht aber noch am selben Tor, gilt er als T.
+- **Vergleich zweier Tabs:** Es zählt nur, ob der gespeicherte Stand noch am selben Tor steht, nicht ob er gleich ist. So verwirft eine Kleinigkeit im zweiten Tab keine laufende Mission. Der Vergleich gilt auch, wenn in der Sitzung ein Speichern gescheitert ist.
 - **Aufgabe am Tor** ergibt sich automatisch (`task.tor`). `<id>-tor` braucht keinen eigenen Aufgabentext. Das Aufgabenfeld bekam den Knopf „Auftragsmappe öffnen“, weil die Mappe hinter der Rang-Anzeige sonst schwer zu finden ist.
 - **Schutzknöpfe in jedem Fenster:** Ein offenes Fenster macht den Hintergrund samt Taskleiste unbedienbar. `Modal` zeigt „Pause / Raus hier“ und „Hilfe für dich“ deshalb zusätzlich am eigenen Ende.
 - **Alt+Q** wirkt auch im Abschlussfenster und bei „Noch einmal lesen“, denn auch dort steht Text der Mission.
-- **Lesebudget Mission 4:** Der Ausblick aus D3 ist 17 Wörter länger als der bisherige. Sobald Mission 5 im Spiel ist, zählt der Pflichtweg von Mission 4 damit 916 statt 899 Wörter, Grenze 900. Der Budget-Test zählt weiter die kurze Fassung. Kürzen oder die Grenze anheben muss jemand entscheiden.
+- **Lesebudget Mission 4:** Der Ausblick steht nur noch in der kurzen Fassung mit zehn Wörtern im Spiel. Der Pflichtweg von Mission 4 bleibt damit auch mit Mission 5 innerhalb der Grenze von 900 Wörtern.
+- **Manipulierte Stände:** `restoreState` prüft jeden dauerhaften Stand und jeden Code. `gate.play:<id>` am oder vor dem Tor wird entfernt, dann wartet dort die Vorwarnung. Steht ein Stand zwischen Tor und Abschluss oder trägt er das Flag dahinter, wird er abgelehnt: Was aus der Mission stammt, lässt sich nicht mehr sauber trennen. Nur `loadTab` liest den laufenden Stand mit `restoreRun` ohne diese Prüfung.
+- **E lässt sich nicht speichern:** Die Sitzung im sessionStorage bleibt liegen, bis ein späteres Speichern gelingt. Das Abschlussfenster sagt, dass der Browser nicht speichern konnte, und bietet den Code an.
+- **Suchwörter im Terminal** verschwinden beim Speichern auch bei `help <unbekanntes Wort>`, `help lexikon <wort>`, `"lexikon" <wort>` und `man; lexikon <wort>`, samt der Meldung darunter.
