@@ -17,3 +17,22 @@ export function scrollWithin(el: HTMLElement, smooth: boolean): void {
   if (typeof box.scrollTo === 'function') box.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
   else box.scrollTop = top;
 }
+
+/**
+ * Holt eine Rückmeldung in den sichtbaren Bereich (Spieletest F3): scrollt nur, wenn `el` nicht ganz zu sehen ist, und
+ * nur so weit wie nötig. Ist `el` höher als der Container, steht sein Anfang oben. Ohne Animation, damit die Antwort
+ * sofort da ist.
+ */
+export function revealWithin(el: HTMLElement): void {
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    const oy = getComputedStyle(box).overflowY;
+    if ((oy !== 'auto' && oy !== 'scroll') || box.scrollHeight <= box.clientHeight) continue;
+    const view = box.getBoundingClientRect().top + box.clientTop;
+    const r = el.getBoundingClientRect();
+    const top = r.top - view - REVEAL_GAP;
+    const bottom = r.bottom - view - box.clientHeight + REVEAL_GAP;
+    if (top < 0 || bottom > 0) box.scrollTop += top < 0 ? top : Math.min(top, bottom);
+    return;
+  }
+}
+const REVEAL_GAP = 8;

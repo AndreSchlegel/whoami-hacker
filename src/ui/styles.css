@@ -654,7 +654,9 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .map-dns { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .map-dns input { min-width: 0; width: 11rem; }
-.map-live:empty { display: none; }
+.map-live p { margin: 0; }
+.map-live:not(:empty) { padding: 0.4rem 0.6rem; background: var(--c-panel); border-left: 4px solid var(--c-cyan); border-radius: 0.3rem; }
+.map-answer { display: flex; flex-direction: column; gap: 0.4rem; }
 .map-output { background: var(--c-term); color: var(--c-lime); padding: 0.4rem 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .map-output .term-err { color: var(--c-warn); }
 .page-unreachable { padding: 1rem; }
@@ -704,6 +706,9 @@ a.btn { display: inline-block; text-decoration: none; }
 .mail-link, .mail-attachment { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .mail-link p, .mail-attachment { margin: 0; }
 .mail-view { min-width: 0; }
+/* Leer bleibt die Meldung im Baum (Live-Region), braucht aber keinen Platz. */
+.mail-feedback { margin: 0; }
+.mail-feedback:not(:empty) { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--c-panel2); border-left: 4px solid var(--c-cyan); border-radius: var(--radius); }
 @media (max-width: 64rem) { .mail-boxes .mail { grid-template-columns: minmax(9rem, 35%) minmax(0, 1fr); } }
 
 /* ── Aufgabenanzeige (task-display, design.md D3/D10): ruhig, ohne Animation, ohne Zähler ── */

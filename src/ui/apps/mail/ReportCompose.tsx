@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { revealWithin } from '../../scrollWithin';
 import { useGame } from '../../../engine/GameContext';
 import { useT } from '../../useT';
 import { ui } from '../../../logic/text';
@@ -27,6 +28,11 @@ function ReportForm({ def }: { def: ReportDef }) {
   const visible = (o: ReportOption) => !o.flag || state.flags.includes(o.flag);
   const [checked, setChecked] = useState<string[]>(() => def.sections.flatMap((s) => s.options.filter((o) => o.flag && visible(o)).map((o) => o.id)));
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
+  // Jede Antwort ist ein neues Objekt: Auch dieselbe Meldung wird wieder in Sicht geholt (Spieletest F3).
+  useLayoutEffect(() => {
+    if (feedback && feedbackRef.current) revealWithin(feedbackRef.current);
+  }, [feedback]);
 
   const options = def.sections.flatMap((s) => s.options.filter(visible));
   const selected = options.filter((o) => checked.includes(o.id));
@@ -114,21 +120,22 @@ function ReportForm({ def }: { def: ReportDef }) {
           </fieldset>
         );
       })}
-      <button className="btn primary" type="submit" disabled={!ready}>
-        {t('bericht.send')}
-      </button>
+      {/* Antwort über dem Knopf: genau dort, wohin gerade geklickt wurde. */}
       {feedback &&
         (feedback.from ? (
           // Ethik-/Haltungsfrage: Nyx erklärt im Chat-Ton, es ist kein Fehler (kein ✖).
-          <p className="tip-box" role="status">
+          <p ref={feedbackRef} className="tip-box" role="status">
             💬 <strong>{feedback.from}: </strong>
             {feedback.text}
           </p>
         ) : (
-          <p className="error" role="alert">
+          <p ref={feedbackRef} className="error" role="alert">
             ✖ {feedback.text}
           </p>
         ))}
+      <button className="btn primary" type="submit" disabled={!ready}>
+        {t('bericht.send')}
+      </button>
     </form>
   );
 }

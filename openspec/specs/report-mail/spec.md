@@ -7,7 +7,7 @@ Aufträge kommen per Mail, deshalb wird auch jeder Bericht in der Mail-App verfa
 ## Requirements
 
 ### Requirement: Bericht verfassen in der Mail-App
-Die Mail-App SHALL einen Reiter „Bericht verfassen“ anbieten, sobald die Story ein Berichtsformular freigibt, und ihn bis zum Ende der Mission behalten. Er zeigt das Formular mit Mail-Kopf (An, Betreff), die Abschnitte zum Ankreuzen und den Knopf „Bericht senden“, nach dem Senden die Bestätigung und den „Check für dich“. Ohne freigegebenes Formular MUST der Reiter fehlen. Eine eigene App „Bericht“ MUST es nicht geben, weder als Symbol auf dem Desktop noch als Fensterknopf in der Taskleiste.
+Die Mail-App SHALL einen Reiter „Bericht verfassen“ anbieten, sobald die Story ein Berichtsformular freigibt, und ihn bis zum Ende der Mission behalten. Er zeigt das Formular mit Mail-Kopf (An, Betreff), die Abschnitte zum Ankreuzen und den Knopf „Bericht senden“, nach dem Senden die Bestätigung und den „Check für dich“. Eine Antwort auf einen unpassenden Bericht SHALL direkt beim Knopf „Bericht senden“ stehen und ohne Scrollen sichtbar sein. Ohne freigegebenes Formular MUST der Reiter fehlen. Eine eigene App „Bericht“ MUST es nicht geben, weder als Symbol auf dem Desktop noch als Fensterknopf in der Taskleiste.
 
 #### Scenario: Bericht in Mission 2
 - **WHEN** die Spieler:in in Mission 2 den Prozess gestoppt hat und das Formular für Frau Demir freigegeben ist

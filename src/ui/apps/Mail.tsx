@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { MAILS } from '../../content/de/mails';
 import { KISTE_INBOX } from '../../content/de/postfach';
@@ -8,6 +8,7 @@ import { GameText } from '../lexikon';
 import { ui } from '../../logic/text';
 import { Tabs } from '../Tabs';
 import { onMailBox } from '../bridge';
+import { revealWithin } from '../scrollWithin';
 import { UiIcon } from '../AppIcon';
 import { REPORTS } from '../../content/de/reports';
 import { reportFormActive, sentReportMail } from '../../logic/report';
@@ -78,21 +79,37 @@ function KisteInbox() {
   const [live, setLive] = useState('');
   const itemRefs = useRef(new Map<string, HTMLButtonElement>());
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const liveRef = useRef<HTMLParagraphElement>(null);
+  const liveFrame = useRef(0);
   const marked = state.crypto?.marked ?? [];
   const mail = mails.find((m) => m.id === openId) ?? null;
   const isMarked = mail ? marked.includes(mail.id) : false;
   const total = mails.filter((m) => m.phishing).length;
 
+  // Die Antwort steht sichtbar direkt über den Knöpfen (Spieletest F2) und wird bei Bedarf in Sicht geholt.
+  useLayoutEffect(() => {
+    if (live && liveRef.current) revealWithin(liveRef.current);
+  }, [live]);
+  useEffect(() => () => cancelAnimationFrame(liveFrame.current), []);
+  /** Derselbe Satz noch einmal: erst leeren, dann setzen, sonst wird er nicht wieder angesagt (Review Kann 1). */
+  const say = (text: string) => {
+    cancelAnimationFrame(liveFrame.current);
+    const again = !!text && text === live;
+    setLive(again ? '' : text);
+    if (again) liveFrame.current = requestAnimationFrame(() => setLive(text));
+  };
+
   const open = (id: string) => {
     setOpenId(id);
     setLinkShown(null);
-    setLive('');
+    say('');
     // Fokus in die Detailansicht, damit niemand durch die ganze Liste tabben muss (Review Kann 7).
     requestAnimationFrame(() => headingRef.current?.focus());
   };
   const back = () => {
     const id = openId;
     setOpenId(null);
+    say('');
     if (id) requestAnimationFrame(() => itemRefs.current.get(id)?.focus());
   };
   const onKey = (e: KeyboardEvent) => {
@@ -104,14 +121,11 @@ function KisteInbox() {
   const mark = () => {
     if (!mail || isMarked) return;
     act({ type: 'mailMark', id: mail.id });
-    // Erst leeren, dann setzen: Derselbe Satz wird bei einem zweiten Versuch wieder angesagt (Review Kann 1).
-    const text = mail.phishing ? ui('mail.kiste.liveMarked') : (mail.reason ?? '');
-    setLive('');
-    requestAnimationFrame(() => setLive(text));
+    say(mail.phishing ? ui('mail.kiste.liveMarked') : (mail.reason ?? ''));
   };
   const blocked = () => {
     emit('mail.blocked');
-    setLive(ui('mail.kiste.blocked'));
+    say(ui('mail.kiste.blocked'));
   };
 
   return (
@@ -167,6 +181,10 @@ function KisteInbox() {
               </button>
             </p>
           )}
+          {/* Einzige Meldung für Markieren, Link und Anhang: sichtbar und zugleich Live-Region, beim Wechsel der Mail leer. */}
+          <p ref={liveRef} className="mail-feedback" role="status" aria-live="polite" aria-label={ui('mail.kiste.live')}>
+            {live}
+          </p>
           <div className="krypto-actions">
             <button type="button" className={`btn primary ${isMarked ? 'done' : ''}`} aria-pressed={isMarked} onClick={mark}>
               {isMarked ? ui('mail.kiste.isMarked') : ui('mail.kiste.mark')}
@@ -177,9 +195,6 @@ function KisteInbox() {
           </div>
         </article>
       )}
-      <p className="sr-only" role="status" aria-live="polite" aria-label={ui('mail.kiste.live')}>
-        {live}
-      </p>
     </div>
   );
 }

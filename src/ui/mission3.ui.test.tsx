@@ -173,6 +173,21 @@ describe('5.4 Detailfeld und Aktionen', () => {
     expect(current!.flags).toContain('map.kept:drucker');
   });
 
+  it('Antwort steht im Detailfeld bei den Knöpfen und verschwindet beim Gerätewechsel (Spieletest F3)', async () => {
+    const { user } = setup(<NetzkarteApp />, term3(atGeraete(), 'router geraete'));
+    await user.click(screen.getByRole('button', { name: /^drucker-buero/ }));
+    await user.click(screen.getByRole('button', { name: 'Scannen' }));
+    expect(output()).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Als auffällig markieren' }));
+    const details = screen.getByRole('region', { name: 'Details zu drucker-buero' });
+    expect(details).toContainElement(live());
+    expect(live()).toHaveTextContent('631 ist der Port zum Drucken');
+    await user.click(screen.getByRole('button', { name: /^cam-werkstatt/ }));
+    expect(live()).toBeEmptyDOMElement();
+    expect(screen.queryByText(/631 ist der Port/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Ausgabe' })).toBeNull();
+  });
+
   it('Router: Einstellungen mit sammelbarer Zeile und DNS ändern', async () => {
     const { user } = setup(<NetzkarteApp />, term3(atDns(), 'ipconfig'));
     await user.click(screen.getByRole('button', { name: /^kiste-router/ }));

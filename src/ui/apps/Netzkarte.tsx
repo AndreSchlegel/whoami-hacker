@@ -1,6 +1,6 @@
 import { LexButton } from '../lexikon';
 import { MAP_ACTION_TERMS } from '../../content/de/lexikon-verweise';
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
@@ -13,6 +13,7 @@ import { useId } from 'react';
 import type { UiKey } from '../../content/de/ui';
 import { LineView } from './Terminal';
 import { onMapDevice, suggestToTerminal } from '../bridge';
+import { revealWithin } from '../scrollWithin';
 import { renderTermLine } from '../../logic/terminal';
 
 /** Gruppen der Liste und der Tastaturbedienung: Internet › Router › Geräte (design.md D2). */
@@ -84,17 +85,26 @@ function actionsFor(d: DeviceDef, def: NetDef, s: GameState): Action[] {
 /**
  * App „Netzwerkkarte“ (Mission 3, K6). Reiter „Karte“: Linien als `aria-hidden`-SVG, darüber echte Knöpfe je Gerät
  * mit einem einzigen Tab-Stopp (Pfeiltasten entlang der Verbindungen, Pos1 zum eigenen Gerät, Enter für Details,
- * Escape schließt sie). Reiter „Liste“: dieselben Geräte und Aktionen als gegliederte Liste. Ergebnisse stehen in
- * einer `aria-live`-Region. Jede Aktion schickt den gleichwertigen Befehl durch den Terminal-Runner.
+ * Escape schließt sie). Reiter „Liste“: dieselben Geräte und Aktionen als gegliederte Liste. Ergebnisse stehen im
+ * Detailfeld direkt unter den Knöpfen in einer `aria-live`-Region, werden in Sicht geholt und gehören zu genau einem
+ * Gerät: Beim Wechsel zu einem anderen sind sie weg (Spieletest F3). Jede Aktion schickt den gleichwertigen Befehl durch den Terminal-Runner.
  */
 export function NetzkarteApp() {
   const { state, act } = useGame();
   const t = useT();
   const [tab, setTab] = useState<'map' | 'list'>('map');
   const [active, setActive] = useState<string>('self');
-  const [open, setOpen] = useState<string | null>(null);
-  const [last, setLast] = useState<{ cmd: string; from: number } | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [open, setOpenId] = useState<string | null>(null);
+  /** Antwort auf die letzte Aktion: Text (Markieren) oder ausgeführter Befehl, immer mit ihrem Gerät. */
+  const [answer, setAnswer] = useState<({ device: string } & ({ note: string } | { cmd: string; from: number })) | null>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const setOpen = (id: string | null) => {
+    setOpenId(id);
+    if (id) setAnswer((a) => (a && a.device !== id ? null : a));
+  };
+  useLayoutEffect(() => {
+    if (answer && answerRef.current) revealWithin(answerRef.current);
+  }, [answer]);
   const [dnsInput, setDnsInput] = useState('');
   const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
   const entryRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -111,7 +121,8 @@ export function NetzkarteApp() {
       onMapDevice((id) => {
         setTab('map');
         setActive(id);
-        setOpen(id);
+        setOpenId(id);
+        setAnswer((a) => (a && a.device !== id ? null : a));
       }),
     [],
   );
@@ -127,17 +138,16 @@ export function NetzkarteApp() {
   const band = mapBand(shown);
   const ty = (y: number) => ((y - band.top) / band.span) * 100;
 
-  const run = (cmd: string) => {
-    setNote(null);
+  const run = (d: DeviceDef, cmd: string) => {
     // Nur der Block dieses Befehls zählt (Echo-Zeile an Position `from`), nie spätere Terminal-Eingaben.
-    setLast({ cmd, from: state.terminal.lines.length });
+    setAnswer({ device: d.id, cmd, from: state.terminal.lines.length });
     act({ type: 'terminalRun', raw: cmd });
   };
 
   const flag = (d: DeviceDef) => {
-    setLast(null);
     act({ type: 'mapFlag', id: d.id });
-    setNote(d.target ? ui('map.flagged', { name: d.name }) : d.flagReason ? t(d.flagReason) : null);
+    const note = d.target ? ui('map.flagged', { name: d.name }) : d.flagReason ? t(d.flagReason) : null;
+    setAnswer(note ? { device: d.id, note } : null);
     // Der Knopf „Markieren“ verschwindet; der Fokus bleibt im Detailfeld.
     requestAnimationFrame(() => closeRef.current?.focus());
   };
@@ -360,7 +370,7 @@ export function NetzkarteApp() {
                 const term = LEX_ACTION[a.id];
                 return (
                   <Fragment key={a.id}>
-                    <button type="button" className="btn small" onClick={() => run(a.cmd)}>
+                    <button type="button" className="btn small" onClick={() => run(detail, a.cmd)}>
                       {ui(a.label)}
                     </button>
                     {/* Lexikon zur Aktion (add-lexikon-verweise D8), in Karte und Liste gleich. */}
@@ -380,7 +390,7 @@ export function NetzkarteApp() {
               className="map-dns"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (dnsInput.trim()) run(`router dns ${dnsInput.trim()}`);
+                if (dnsInput.trim()) run(detail, `router dns ${dnsInput.trim()}`);
               }}
             >
               <label htmlFor="map-dns-input">{ui('map.dnsField')}</label>
@@ -391,6 +401,13 @@ export function NetzkarteApp() {
               <LexButton target={MAP_ACTION_TERMS.dns} label={ui('map.action.dns')} />
             </form>
           )}
+          <div className="map-answer" ref={answerRef}>
+            {/* Live-Region: nur eine kurze Zusammenfassung des eigenen Kartenbefehls; die volle Ausgabe steht darunter. */}
+            <div className="map-live" role="status" aria-live="polite" aria-label={ui('map.live')}>
+              {answer?.device === detail.id && <p>{'note' in answer ? answer.note : summary(state, answer.from)}</p>}
+            </div>
+            {answer?.device === detail.id && 'cmd' in answer && <LastOutput state={state} cmd={answer.cmd} from={answer.from} />}
+          </div>
           {/* Erklärt nur den Markieren-Knopf (Befund Selbsttest: stand nach jedem Scan und wirkte wie eine Scan-Meldung). */}
           {detail.kind !== 'guest' && net.scanned.includes(detail.id) && !net.flagged.includes(detail.id) && (
             <p className="muted small" id={`${detailsId}-flagnote`}>
@@ -402,13 +419,6 @@ export function NetzkarteApp() {
           </button>
         </section>
       )}
-
-      {/* Live-Region: nur eine kurze Zusammenfassung des eigenen Kartenbefehls; die volle Ausgabe steht darunter. */}
-      <div className="map-live" role="status" aria-live="polite" aria-label={ui('map.live')}>
-        {note && <p>{note}</p>}
-        {last && <p>{summary(state, last.from)}</p>}
-      </div>
-      {last && <LastOutput state={state} cmd={last.cmd} from={last.from} />}
     </div>
   );
 }
