@@ -76,7 +76,7 @@ Die Spieler:in SHALL mit der Prüfsumme aus der Notiz zeigen, dass das Backup im
 - **THEN** meldet das Spiel „stimmt nicht überein“, und Kiwi erklärt in einem Satz, dass die Datei verändert oder gefälscht ist
 
 ### Requirement: Phishing im Postfach erkennen
-Die Spieler:in SHALL im Postfach der Kiste alle verdächtigen Mails als Phishing markieren. Das Postfach MUST je Stil echte und gefälschte Mails mischen. Mindestens eine echte Mail MUST ein einzelnes Warnzeichen tragen, etwa Dringlichkeit, damit ein Zeichen allein nicht reicht. Das Rätsel endet, wenn alle im aktuellen Stil sichtbaren Phishing-Mails markiert sind.
+Die Spieler:in SHALL im Postfach der Kiste alle verdächtigen Mails als Phishing markieren. Das Postfach MUST je Stil echte und gefälschte Mails mischen. Mindestens eine echte Mail MUST ein einzelnes Warnzeichen tragen, etwa Dringlichkeit, damit Druck allein nicht als Beweis gilt. Das Rätsel endet, wenn alle im aktuellen Stil sichtbaren Phishing-Mails markiert sind.
 
 #### Scenario: Speicher-Mail markiert
 - **WHEN** die Spieler:in in der Mail „Ihr Webspeicher wird in 24 Stunden gelöscht!“ das Linkziel ansieht und sie als Phishing markiert

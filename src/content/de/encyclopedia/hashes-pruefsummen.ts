@@ -14,11 +14,11 @@ export const hashesPruefsummen: EncyclopediaArticle = {
   short:
     'Stell dir vor, ein Programm liest eine Datei Zeichen für Zeichen. Aus allem rechnet es einen kurzen Wert, zum Beispiel aus Ziffern und Buchstaben. Das ist der Hash, auch Prüfsumme genannt. Gleiche Datei, gleicher Wert. Ändert sich nur ein einziger Buchstabe, kommt ein ganz anderer Wert heraus. So kannst du prüfen, ob eine Datei echt ist. Viele Downloads nennen dafür ihren Wert. Auch Passwörter speichern gute Dienste nur als Hash. Sie kennen dein Passwort also selbst nicht. Ein echter Dienst fragt trotzdem nie per Mail danach. Einen Hash kann man nicht zurückrechnen. Aus einem Fingerabdruck kann man keinen Menschen nachbauen, aus einem Hash nicht die Daten.',
   deep:
-    'Ein Hash ist kein Verschlüsseln: Es gibt keinen Schlüssel, mit dem man die Daten zurückholt. Viele verschiedene Eingaben könnten sogar zum selben Wert führen, man findet sie nur nicht.\n\nWer ein Passwort herausfinden will, kann deshalb nur raten und jedes geratene Wort selbst hashen. Bei kurzen Passwörtern geht das schnell. Bei einer langen Passphrase aus mehreren Wörtern dauert es länger, als irgendwer Zeit hat.\n\nIm Spiel ist die Prüfsumme vereinfacht. Echte Programme nutzen Verfahren wie SHA-256. Dessen Wert ist 64 Zeichen lang.',
+    'Ein Hash ist kein Verschlüsseln: Es gibt keinen Schlüssel, mit dem man die Daten zurückholt. Viele verschiedene Eingaben könnten sogar zum selben Wert führen, man findet sie nur nicht.\n\nWer ein Passwort herausfinden will, kann deshalb nur raten und jedes geratene Wort selbst hashen. Bei kurzen Passwörtern geht das schnell. Wie gut eine Passphrase nach einem Diebstahl schützt, hängt von ihrer Länge und vom Verfahren des Dienstes ab. Bei schnellen Verfahren sind Milliarden Versuche pro Sekunde möglich. Gute Dienste nutzen für Passwörter deshalb absichtlich langsame Verfahren. Außerdem mischen sie in jeden Hash einen eigenen Zufallswert, das Salt. So haben gleiche Passwörter verschiedene Hashes.\n\nIm Spiel ist die Prüfsumme vereinfacht. Echte Programme nutzen Verfahren wie SHA-256. Dessen Wert ist 64 Zeichen lang.',
   realLife: [
     'Steht bei einem Download eine Prüfsumme, kann eine erwachsene Person sie mit dir vergleichen.',
     'Fragt dich eine Mail nach deinem Passwort, ist sie gefälscht: Kein echter Dienst braucht es.',
-    'Lange Passphrasen schützen auch dann, wenn ein Dienst einmal Hashes verliert.',
+    'Hat ein Dienst Hashes verloren? Ändere dort dein Passwort. Sechs zufällige Wörter aus einer großen Liste schützen besser als vier.',
   ],
   links: [
     {

@@ -32,15 +32,15 @@ export const TEXTS = {
   'nyx.verify': {
     user: 'Aber Achtung: Trau Fremden im Netz nicht blind – auch mir nicht! Überprüf mich: Klick oben auf meinen Namen, da steht mein Prüfcode. Steht derselbe Code auf der Teamseite von NEON?',
     admin: 'Bevor wir weiterreden: Woher weißt du, dass ich echt bin? Trau Fremden im Netz nicht blind – auch mir nicht. Klick oben auf meinen Namen, dort steht mein Prüfcode. Vergleich ihn mit dem auf unserer öffentlichen Teamseite.',
-    root: 'Bevor wir weiterreden: Woher weißt du, dass ich echt bin? Trau Fremden im Netz nicht blind – auch mir nicht. Klick oben auf meinen Namen, dort steht mein Prüfcode. Vergleich ihn mit dem auf unserer öffentlichen Teamseite. Das nennt man Prüfung über einen zweiten Kanal: Du checkst eine Behauptung an einer Quelle, die der andere nicht einfach fälschen kann.',
+    root: 'Bevor wir weiterreden: Woher weißt du, dass ich echt bin? Trau Fremden im Netz nicht blind – auch mir nicht. Klick oben auf meinen Namen, dort steht mein Prüfcode. Vergleich ihn mit dem auf unserer öffentlichen Teamseite. Das nennt man Prüfung über einen zweiten Kanal: Du checkst eine Behauptung an einer anderen Quelle.',
   },
   'choice.verify-match': 'Die Codes stimmen überein ✔',
   'choice.verify-mismatch': 'Die Codes sind verschieden ✖',
   'nyx.verify.retry': 'Hm, schau noch mal genau hin – Zeichen für Zeichen. Mein Prüfcode und der auf der Teamseite.',
   'nyx.verify.ok': {
-    user: 'Genau! Gut, dass du nachgeprüft hast. Aber ehrlich: Im echten Leben kann man so etwas fälschen. Frag bei Fremden im Netz immer eine erwachsene Person.',
+    user: 'Genau! Gut, dass du nachgeprüft hast. Aber ehrlich: Ein falscher Code entlarvt einen Fake, ein richtiger beweist noch nichts. Einen öffentlichen Code kann jede:r abschreiben. Frag bei Fremden im Netz immer eine erwachsene Person.',
     admin:
-      'Genau! Gut, dass du nachgeprüft hast, statt mir einfach zu glauben. Aber ehrlich: Auch eine Webseite und ein Code lassen sich im echten Leben fälschen. Bei Menschen, die du nur aus dem Netz kennst, hilft dir keine Prüfung sicher. Frag eine erwachsene Person, bevor du jemandem vertraust.',
+      'Genau! Gut, dass du nachgeprüft hast, statt mir einfach zu glauben. Aber ehrlich: Einen öffentlichen Code kann jede:r abschreiben. Ein falscher entlarvt einen Fake, ein richtiger beweist noch nichts. Bei Menschen, die du nur aus dem Netz kennst, hilft dir keine Prüfung sicher. Frag eine erwachsene Person, bevor du jemandem vertraust.',
   },
   'fake.1': 'Hey!! Hier ist der ECHTE Account von Nyx. Das andere Konto ist ein Fake!!',
   'fake.2':
@@ -183,11 +183,11 @@ export const TEXTS = {
   'nyx.m2.kopie': 'Danke fürs Fragen. Jetzt wissen wir, welche Konten betroffen sind.',
   'nyx.m2.melden': 'Einverstanden. Das kommt in den Bericht, und Lena schaut selbst nach.',
   'nyx.m2.prozess': {
-    user: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Im Handbuch unter „Prozesse“ steht, was ps dir zeigt.',
-    admin: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Was ps zeigt, steht im Handbuch unter „Prozesse“.',
-    root: 'Jetzt halten wir das [[prozesse#prozesse-beenden|Programm]] an. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
+    user: 'Jetzt beenden wir das [[prozesse#prozesse-beenden|Programm]]. Im Handbuch unter „Prozesse“ steht, was ps dir zeigt.',
+    admin: 'Jetzt beenden wir das [[prozesse#prozesse-beenden|Programm]]. Was ps zeigt, steht im Handbuch unter „Prozesse“.',
+    root: 'Jetzt beenden wir das [[prozesse#prozesse-beenden|Programm]]. Was die Spalten von ps bedeuten, steht im Handbuch unter „Prozesse“.',
   },
-  'nyx.m2.gestoppt': 'Geschafft: Lüfter leise, Fenster weg. Angehalten ist nicht gelöscht, das Entfernen übernimmt die AG.',
+  'nyx.m2.gestoppt': 'Geschafft: Lüfter leise, Fenster weg. Beendet ist nicht gelöscht, das Entfernen übernimmt die AG.',
   'raptor.m2.jubel': 'Stark, das ging fix!',
   'nyx.m2.bericht': 'Fehlt nur noch der Bericht an Frau Demir: Mail, dann „Bericht verfassen“.',
   'nyx.m2.challenge': {
@@ -225,8 +225,8 @@ export const TEXTS = {
   'bericht.ag.fb.alt': 'Langsam wurde der Laptop erst mit SkinGen, sein Alter ist nicht das Problem.',
   'bericht.ag.fb.laptop': 'Ein neuer Laptop hilft nicht, wenn wieder so ein Programm draufkommt.',
   'bericht.ag.fb.loeschen': {
-    user: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG.',
-    admin: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Anhalten und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
+    user: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Beenden und Melden, das Löschen übernimmt die AG.',
+    admin: 'Gut gemeint! Unser Auftrag erlaubt nur Finden, Beenden und Melden, das Löschen übernimmt die AG. Nicht umsonst ist rm gesperrt.',
   },
   'bericht.ag.missing': 'Fehlt noch etwas? Schau auf deine Pinnwand: Was hast du gefunden, und was sollte die AG jetzt tun?',
   'bericht.ag.done': '✔ Gesendet. Antwort im Posteingang.',
@@ -375,14 +375,14 @@ export const TEXTS = {
   'choice.m4-schluessel-telefon': 'Er liest ihn Nyx am Telefon vor',
   'choice.m4-schluessel-alle': 'Wir probieren alle Schlüssel durch',
   'kiwi.m4.schluessel.mail': 'Wer die Mails der Kiste abfängt, hätte dann den Schlüssel. Sicherer ist ein zweiter Weg.',
-  'kiwi.m4.schluessel.alle': 'Bei Caesar sind es 25. Hier sind es mehr, als es Sandkörner auf der Erde gibt.',
+  'kiwi.m4.schluessel.alle': 'Bei Caesar sind es 25. Bei einem modernen Schlüssel mit 128 Bit sind es mehr, als es Sandkörner auf der Erde gibt.',
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
     user: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
     admin: 'Herr Okafor hat ihn mir am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
   },
   'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war sicher, weil der Schlüssel getrennt lag.',
-  'kiwi.m4.decrypt': 'Genau so!',
+  'kiwi.m4.decrypt': { admin: 'Genau so!', root: 'Genau so! Eine längere Passphrase wäre noch besser: Eine kurze macht auch ein starkes Verfahren schwach.' },
   'nyx.m4.bericht': 'Fehlt noch der Bericht: Mail, dann „Bericht verfassen“.',
   'nyx.m4.challenge': {
     user: 'Für Profis, freiwillig: Kiwi hat dir etwas geschrieben, ohne Schlüssel. Es liegt im Ordner Uebergabe.',
@@ -428,7 +428,7 @@ export const TEXTS = {
   'check.botschaften.seen': 'Ich habe mir eine Mail angesehen und nichts angeklickt.',
 
   // ── Scan-Ausgabe: Bedeutung der Ports je Stil (root: nur Port und Dienst, design.md D5/R2) ──
-  'port.23': { user: '⚠ Achtung: alter Fernzugang, unverschlüsselt', admin: 'Login: Werkseinstellung', root: '' },
+  'port.23': { user: '⚠ Achtung: alter Fernzugang, unverschlüsselt', admin: 'Fernzugang, unverschlüsselt', root: '' },
   'port.22': { user: 'Fernzugang, verschlüsselt', admin: 'Fernzugang', root: '' },
   'port.445': { admin: 'Dateifreigabe', root: '' },
   'port.631': { admin: 'Drucken', root: '' },
@@ -559,7 +559,7 @@ export const TEXTS = {
   'task.m2-versteckt': { user: 'Such im Terminal nach dem, was man nicht gleich sieht.', admin: 'Such auf dem ag-pc nach dem, was man nicht gleich sieht.', root: 'Such, was man nicht gleich sieht.' },
   'task.m2-grenze': { user: 'Antworte im NEON-Chat: Was passiert mit Lenas Ordner?', admin: 'Antworte im NEON-Chat: Was passiert mit Lenas Ordner?', root: 'Antworte im NEON-Chat zu Lenas Ordner.' },
   'task.m2-grenze.lesen': { user: 'Lies im Terminal die Datei, die Lena freigegeben hat.', admin: 'Lies im Terminal die Datei, die Lena freigegeben hat.', root: 'Lies, was Lena freigegeben hat.' },
-  'task.m2-prozess': { user: 'Halte im Terminal das Programm an, das den Laptop bremst.', admin: 'Halte im Terminal das Programm an, das den Laptop bremst.', root: 'Halte das Programm an, das bremst.' },
+  'task.m2-prozess': { user: 'Beende im Terminal das Programm, das den Laptop bremst.', admin: 'Beende im Terminal das Programm, das den Laptop bremst.', root: 'Beende das Programm, das bremst.' },
   'task.m3-auftrag': { user: 'Lies im NEON-Chat, wer dir heute hilft.', admin: 'Lies im NEON-Chat, wer dir heute hilft.', root: 'Lies, wer dir heute hilft.' },
   'task.m3-orientieren': { user: 'Finde im Terminal heraus, wie der kiste-pc ins Netz kommt.', admin: 'Finde im Terminal heraus, wie der kiste-pc ins Netz kommt.', root: 'Finde heraus, wie der kiste-pc ins Netz kommt.' },
   'task.m3-geraete': { user: 'Finde das auffällige Gerät und markiere es in der Netzwerkkarte.', admin: 'Finde das auffällige Gerät und markiere es in der Karte.', root: 'Finde und markiere das auffällige Gerät.' },
@@ -657,8 +657,8 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   ],
   process: [
     'Im Handbuch unter „Prozesse“ steht, was die Spalten bedeuten. Welche Spur aus .skingen passt dazu?',
-    'In config.txt steht der Tarnname. Gibt es zwei Prozesse mit dem Namen, vergleich die Spalte Pfad. Angehalten wird mit kill und einer PID.',
-    'Der systemhelper im Pfad ~/.skingen ist der getarnte, PID 3170. kill 3170 hält ihn an. Der andere systemhelper liegt in /system und gehört zum Rechner.',
+    'In config.txt steht der Tarnname. Gibt es zwei Prozesse mit dem Namen, vergleich die Spalte Pfad. kill mit einer PID beendet einen Prozess.',
+    'Der systemhelper im Pfad ~/.skingen ist der getarnte, PID 3170. kill 3170 beendet ihn. Der andere systemhelper liegt in /system und gehört zum Rechner.',
   ],
   'report-ag': [
     'Was hast du heute gefunden? Schau auf deine Pinnwand.',
@@ -714,7 +714,7 @@ export const HINTS: Record<string, [TextDef, TextDef, TextDef]> = {
   ],
   schluessel: [
     'Im Handbuch unter „Schlüssel statt Geheimverfahren“ steht, woher ein Schlüssel sicher kommt.',
-    'Durchprobieren ist aussichtslos. Der Schlüssel liegt bei Herrn Okafor und sollte auf einem anderen Weg kommen als die Datei.',
+    'Durchprobieren ist hier nicht der Weg. Der Schlüssel liegt bei Herrn Okafor und sollte auf einem anderen Weg kommen als die Datei.',
     'Wähl „am Telefon vorlesen“. Dann entschluessele ~/Uebergabe/webseite-backup.kiste mit dem Schlüssel von der Pinnwand, im Kryptolabor heißt das „Schlüssel von der Pinnwand einsetzen“.',
   ],
   'report-botschaften': [

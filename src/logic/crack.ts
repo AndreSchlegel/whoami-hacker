@@ -1,8 +1,9 @@
 import { EXAMPLE_TEXTS } from '../content/de/world';
 
 /**
- * Ratezeiten als Größenordnungen. Annahme (im Handbuch genannt): Ein Angreifer probiert
- * 1.000 Passwörter pro Sekunde auf einer Login-Seite.
+ * Ratezeiten als Größenordnungen. Annahme (in Werkstatt und Handbuch genannt): Jemand probiert 1.000 Passwörter pro
+ * Sekunde auf einer Login-Seite. Für gestohlene Hashes gilt das nicht: Bei schnellen Verfahren sind es Milliarden pro
+ * Sekunde, dann fallen vier Wörter aus 2.000 in unter einer Stunde (2.000⁴ / 10¹⁰ ≈ 27 Minuten).
  */
 export const GUESSES_PER_SECOND = 1000;
 

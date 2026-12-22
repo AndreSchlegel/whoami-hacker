@@ -117,7 +117,7 @@ Der Eintrag „Schlüssel statt Geheimverfahren“ SHALL erklären, dass bei mod
 - **THEN** steht dort, dass Datei und Schlüssel nicht in derselben Nachricht reisen
 
 ### Requirement: Phishing erkennen wird gebraucht
-Der Eintrag „Phishing erkennen“ SHALL vor dem Postfach-Rätsel freigeschaltet sein und vier Warnzeichen nennen: Absenderadresse passt nicht, Linkziel passt nicht zum Linktext, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. Er MUST sagen, dass ein Zeichen allein nicht reicht. Die erste Hinweisstufe des Postfach-Rätsels MUST auf ihn verweisen.
+Der Eintrag „Phishing erkennen“ SHALL vor dem Postfach-Rätsel freigeschaltet sein und vier Warnzeichen nennen: Absenderadresse passt nicht, Linkziel passt nicht zum Linktext, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. Er MUST sagen, dass Druck allein noch nichts beweist, dass aber eine falsche Adresse, ein falsches Linkziel oder die Frage nach Passwort, Code oder Geld schon einzeln reicht, um nicht zu klicken und auf anderem Weg nachzufragen. Die erste Hinweisstufe des Postfach-Rätsels MUST auf ihn verweisen.
 
 #### Scenario: Postfach-Rätsel
 - **WHEN** das Postfach-Rätsel in Mission 4 beginnt

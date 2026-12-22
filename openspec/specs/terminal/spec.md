@@ -27,7 +27,7 @@ Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nac
 
 #### Scenario: kill vor dem Prozess-Beat
 - **WHEN** die Spieler:in in Mission 2 vor dem Prozess-Beat `kill 3170` eingibt
-- **THEN** erhält sie dieselbe freundliche Meldung, und kein Prozess wird angehalten
+- **THEN** erhält sie dieselbe freundliche Meldung, und kein Prozess wird beendet
 
 #### Scenario: grep vor dem Bericht-Beat
 - **WHEN** die Spieler:in im Prozess-Beat `ps | grep helper` eingibt
@@ -127,8 +127,8 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **WHEN** die Spieler:in in Mission 3 `help ping` eingibt
 - **THEN** folgt auf die Erklärung die Zeile „Mehr im Lexikon: lexikon ping“
 
-### Requirement: Prozesse anzeigen und anhalten
-`ps` SHALL die Prozesse des verbundenen Rechners als Tabelle mit PID, Name, CPU-Last und Pfad zeigen. `kill <PID>` SHALL einen Prozess nur anhalten, wenn der Auftrag es erlaubt; sonst MUST das Terminal erklären, warum der Prozess weiterläuft. Eine unbekannte PID MUST mit einem Hinweis auf `ps` beantwortet werden.
+### Requirement: Prozesse anzeigen und beenden
+`ps` SHALL die Prozesse des verbundenen Rechners als Tabelle mit PID, Name, CPU-Last und Pfad zeigen. `kill <PID>` SHALL einen Prozess nur beenden, wenn der Auftrag es erlaubt; sonst MUST das Terminal erklären, warum der Prozess weiterläuft. Eine unbekannte PID MUST mit einem Hinweis auf `ps` beantwortet werden.
 
 #### Scenario: Unbekannte PID
 - **WHEN** die Spieler:in `kill 9999` eingibt

@@ -75,7 +75,8 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     // „Mehr im Lexikon: lexikon ls“ mit; term.example.ls ist dafür kürzer (Review S3: „Punkt-Dateien“), daher 899.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Dateien und Ordner“ (+5), Raptors Gruß ohne den
     // doppelten Prüfcode-Satz (−6), daher 898.
-    expect(total).toBe(898);
+    // Paket A: „beenden“ statt „anhalten“ und „Server antwortet nicht“ statt „kein Internet“, daher 899.
+    expect(total).toBe(899);
   });
 
   it('auch die Stile user und root bleiben unter dem Budget von admin', () => {
@@ -160,9 +161,9 @@ describe('4.2 ag-pc: Dateibaum und Prozesse', () => {
 
 describe('4.3 Mail mit Erlaubnis-Block', () => {
   const mail = MAILS['ag-anfrage'];
-  it('„löschen“ und „private Ordner“ stehen im Nicht-Erlaubt-Teil, anhalten im Erlaubt-Teil', () => {
+  it('„löschen“ und „private Ordner“ stehen im Nicht-Erlaubt-Teil, beenden im Erlaubt-Teil', () => {
     const [allowed, forbidden] = mail.permission!.split('Nicht erlaubt:');
-    expect(allowed).toMatch(/Erlaubt:.*untersuchen.*ansehen.*anhalten/s);
+    expect(allowed).toMatch(/Erlaubt:.*untersuchen.*ansehen.*beenden/s);
     expect(forbidden.toLowerCase()).toContain('löschen');
     expect(forbidden.toLowerCase()).toContain('private ordner');
     expect(mail.action?.label).toBe('Auftrag annehmen');

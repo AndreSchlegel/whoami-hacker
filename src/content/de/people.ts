@@ -3,7 +3,7 @@ import type { ConvId, PlayerAvatarId, PlayerColorId, Speaker } from '../../engin
 /**
  * Figuren im Chat (chat-presentation, design.md D19): Avatar und Akzentfarbe. Avatare sind eingebettete Symbole oder
  * Initialen (keine Gesichter, keine externen Dateien), Farben stehen als Token `--c-p-<id>` im Theme (`ui/theme.ts`).
- * Das Fake-Konto nutzt bewusst Nyx' Avatar und Farbe: Bilder beweisen nichts, der Prüfcode schon.
+ * Das Fake-Konto nutzt bewusst Nyx' Avatar und Farbe: Bilder beweisen nichts, und der falsche Prüfcode entlarvt es.
  */
 export type PersonId = 'nyx' | 'raptor' | 'pixel' | 'kiwi' | 'ayla' | 'demir' | 'okafor';
 export type FigureAvatar = 'raute' | 'zacken' | 'pixel' | 'schluessel' | { initials: string };

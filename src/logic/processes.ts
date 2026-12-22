@@ -14,7 +14,7 @@ export type KillDecision =
   | { kind: 'kept'; proc: ProcessDef }
   | { kind: 'unknown' };
 
-/** Was `kill <pid>` bewirkt: Nur das Ziel wird angehalten (der Auftrag erlaubt nichts anderes). Unabhängig vom Stil. */
+/** Was `kill <pid>` bewirkt: Nur das Ziel wird beendet (der Auftrag erlaubt nichts anderes). Unabhängig vom Stil. */
 export function decideKill(procs: readonly ProcessDef[], pid: number, killed: readonly string[]): KillDecision {
   const proc = procs.find((p) => p.pid === pid);
   if (!proc) return { kind: 'unknown' };

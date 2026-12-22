@@ -85,7 +85,7 @@ describe('3.2 Sichtbarkeit und Scope', () => {
 describe('3.3 ipconfig und ping', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it.each(['ipconfig', 'ip', 'ifconfig'])('%s zeigt Adresse, Gateway, DNS und entdeckt Router', (cmd) => {
+  it.each(['ipconfig', 'ip', 'ip addr', 'ifconfig'])('%s zeigt Adresse, Gateway, DNS und entdeckt Router', (cmd) => {
     const r = run(cmd);
     expect(r.text).toContain('10.0.0.23');
     expect(r.text).toContain('Gateway:     10.0.0.1');
@@ -177,8 +177,8 @@ describe('3.5 scan', () => {
 
   it('Bedeutung je Stil: user warnt, root nur Port und Dienst', () => {
     expect(run(`scan ${KISTE.targetIp}`, { style: 'user' }).text).toMatch(/Achtung/);
-    expect(run(`scan ${KISTE.targetIp}`, { style: 'admin' }).text).toMatch(/Werkseinstellung/);
-    expect(run(`scan ${KISTE.targetIp}`, { style: 'root' }).text).not.toMatch(/Achtung|Werkseinstellung/);
+    expect(run(`scan ${KISTE.targetIp}`, { style: 'admin' }).text).toMatch(/23\D.*Fernzugang, unverschlüsselt/);
+    expect(run(`scan ${KISTE.targetIp}`, { style: 'root' }).text).not.toMatch(/Achtung|Fernzugang/);
   });
 
   it('Drucker, NAS (Port 22 in root), Gast, Internet-Station, scan constructor', () => {

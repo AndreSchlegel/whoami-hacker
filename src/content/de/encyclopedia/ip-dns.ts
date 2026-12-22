@@ -51,7 +51,7 @@ export const ipDns: EncyclopediaArticle = {
       id: 'traceroute',
       title: 'Traceroute',
       keywords: ['Traceroute', 'Stationen', 'Lebensdauer', 'Weg eines Pakets'],
-      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie eine Postkarte über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete los, die nur 1 Station weit kommen dürfen, dann 2, dann 3. Diese Zahl heißt Lebensdauer (TTL). Jeder Router zieht davon eins ab. Ist sie null, wirft er das Paket weg und meldet sich zurück. So erfährt man Station für Station, wer auf dem Weg liegt und wie lange jede Etappe dauert. Fachleute finden damit heraus, wo eine Verbindung hängt.',
+      text: 'Ein Paket reist selten direkt ans Ziel. Es springt von Router zu Router, wie eine Postkarte über mehrere Postämter. Traceroute zeigt diese Stationen der Reihe nach. Dazu schickt es Pakete los, die nur 1 Station weit kommen dürfen, dann 2, dann 3. Diese Zahl heißt Lebensdauer (TTL). Jeder Router zieht davon eins ab. Ist sie null, wirft er das Paket weg und meldet sich zurück. So erfährt man Station für Station, wer auf dem Weg liegt. Die gemessene Zeit gilt vom Start bis zu dieser Station und zurück. Fachleute finden damit heraus, wo eine Verbindung hängt.',
     },
     {
       id: 'nslookup',
@@ -63,7 +63,7 @@ export const ipDns: EncyclopediaArticle = {
       id: 'eigene-adresse',
       title: 'Eigene Adresse und Gateway',
       keywords: ['ipconfig', 'ifconfig', 'Gateway', 'eigene IP-Adresse', 'Standardgateway'],
-      text: 'Jedes Gerät kann dir sagen, welche IP-Adresse es im Netz hat. Unter Windows heißt der Befehl dafür ipconfig, unter Linux und macOS ip oder ifconfig. Die Ausgabe nennt meist drei Dinge: die eigene Adresse, die Adressen des eigenen Netzes und das Gateway. Das Gateway ist der Router, das Postamt des eigenen Netzes. Alles, was nicht im eigenen Netz liegt, schickt das Gerät dorthin. Adressen, die mit 192.168. oder 10. beginnen, sind privat und gelten nur im eigenen Netz. Im Internet tauchen alle Geräte eines Hauses mit der öffentlichen Adresse des Routers auf.',
+      text: 'Jedes Gerät kann dir sagen, welche IP-Adresse es im Netz hat. Unter Windows heißt der Befehl dafür ipconfig, unter Linux ip addr und auf dem Mac ifconfig. Die Ausgabe nennt die eigene Adresse und das eigene Netz, unter Windows auch das Gateway. Das Gateway ist der Router, das Postamt des eigenen Netzes. Alles, was nicht im eigenen Netz liegt, schickt das Gerät dorthin. Adressen, die mit 192.168. oder 10. beginnen, sind privat und gelten nur im eigenen Netz. Im Internet tauchen alle Geräte eines Hauses mit der öffentlichen Adresse des Routers auf.',
     },
   ],
 };
