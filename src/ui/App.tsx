@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MissionDef, Settings } from '../engine/types';
 import { MissionSelect } from './MissionSelect';
+import { MissionSelectContext } from './missionSelectContext';
 import { DirectIntro } from './DirectIntro';
 import { useGame } from '../engine/GameContext';
 import { StartScreen } from './StartScreen';
@@ -47,6 +48,12 @@ export function App() {
   // Direkteinstieg: gewählte Mission (null = Prolog bzw. „Neues Spiel“) und die im Setup gewählten Einstellungen.
   const [direct, setDirect] = useState<{ mission: MissionDef; settings: Settings | null } | null>(null);
   const [fromSelect, setFromSelect] = useState(false);
+  // Auswahl aus dem laufenden Spiel geöffnet: „Zurück“ führt wieder dorthin (Spieletest F5).
+  const [fromGame, setFromGame] = useState(false);
+  const [openSelect] = useState(() => () => {
+    setFromGame(true);
+    setScreen('select');
+  });
   const { fontSize, effects } = state.settings;
 
   useEffect(() => {
@@ -89,12 +96,16 @@ export function App() {
             setScreen('setup');
           }}
           onContinue={() => setScreen('game')}
-          onSelect={() => setScreen('select')}
+          onSelect={() => {
+            setFromGame(false);
+            setScreen('select');
+          }}
         />
       )}
       {screen === 'select' && (
         <MissionSelect
-          onBack={() => setScreen('start')}
+          inGame={fromGame}
+          onBack={() => setScreen(fromGame ? 'game' : 'start')}
           onPick={(mission) => {
             // Der Prolog vermittelt Fiktion, Kodex und Vertrauen selbst: Start wie „Neues Spiel“, ohne Einstieg.
             setDirect(mission.start ? { mission, settings: null } : null);
@@ -132,15 +143,17 @@ export function App() {
         />
       )}
       {screen === 'game' && state.beat >= 0 && (
-        <main id="spiel" className={`game scene-${state.scene}`}>
-          <NotebookFrame active={state.scene === 'desktop'}>
-            {state.scene === 'phone' ? <Phone /> : <Desktop />}
-            <SettingsButton />
-            <HintPanel />
-            <Feedback />
-            <Overlays />
-          </NotebookFrame>
-        </main>
+        <MissionSelectContext.Provider value={openSelect}>
+          <main id="spiel" className={`game scene-${state.scene}`}>
+            <NotebookFrame active={state.scene === 'desktop'}>
+              {state.scene === 'phone' ? <Phone /> : <Desktop />}
+              <SettingsButton />
+              <HintPanel />
+              <Feedback />
+              <Overlays />
+            </NotebookFrame>
+          </main>
+        </MissionSelectContext.Provider>
       )}
     </div>
   );

@@ -26,7 +26,11 @@ Jeder Eintrag SHALL einen Kernsatz und eine Kurzerklärung von höchstens fünf 
 - **THEN** wird die Vertiefung unter der Kurzerklärung angezeigt
 
 ### Requirement: Übersicht mit Fortschritt
-Das Handbuch SHALL alle freigeschalteten Einträge auflisten und anzeigen, wie viele Einträge im bisherigen Spiel freischaltbar sind, ohne gesperrte Inhalte zu verraten.
+Das Handbuch SHALL alle freigeschalteten Einträge auflisten und anzeigen, wie viele Einträge im bisherigen Spiel freischaltbar sind, ohne gesperrte Inhalte zu verraten. Liste und Text MUST getrennt scrollen: Wer einen Eintrag wählt, sieht dessen Anfang, auch wenn der Eintrag weit unten in der Liste steht, das Fenster klein oder die Schrift „Sehr groß“ ist.
+
+#### Scenario: Unterster Eintrag
+- **WHEN** die Spieler:in die Liste nach unten scrollt und den letzten Eintrag wählt
+- **THEN** ist der Anfang seines Textes sofort sichtbar, und der Eintrag bleibt in der Liste zu sehen
 
 #### Scenario: Teilweise freigeschaltet
 - **WHEN** die Spieler:in zwei von vier Einträgen des Prototyps freigeschaltet hat

@@ -56,6 +56,8 @@ export const UI = {
     'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen.',
   'select.list': 'Missionen',
   'select.back': 'Zurück zum Start',
+  'select.backGame': 'Zurück zum Spiel',
+  'select.fromGame': 'Dein Spielstand bleibt, bis du eine neue Mission bestätigst.',
   'select.confirm.title': 'Mission starten?',
   'select.confirm.yes': 'Ja, Spielstand ersetzen',
   'task.short.prolog': 'Prolog',

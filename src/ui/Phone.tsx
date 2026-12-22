@@ -57,6 +57,12 @@ export function Phone() {
     else setView({ app: 'messages' });
   };
 
+  /** Link aus einem Chat (Nachricht oder „Auf der Teamseite prüfen“): Handy-Browser mit dieser Seite (Spieletest F1). */
+  const openPage = (page: PageId) => {
+    act({ type: 'openedApp', app: 'phoneBrowser' });
+    setView({ app: 'phoneBrowser', page });
+  };
+
   // Benachrichtigung für die neueste ungelesene Unterhaltung, die gerade nicht offen ist.
   /** Zahl an den Nachrichten-Apps: Ayla in „Nachrichten“, Nyx und das Fake-Konto in „NEON“ (blockiert zählt nicht). */
   const phoneCount = (app: AppId) => (app === 'messages' ? unreadCount(state, 'ayla') : app === 'neon' ? unreadCount(state, 'nyx') + unreadCount(state, 'fake') : 0);
@@ -133,11 +139,11 @@ export function Phone() {
               ))}
             </div>
           )}
-          {view.app === 'messages' && <ConvView conv="ayla" onLink={(page) => setView({ app: 'phoneBrowser', page })} />}
+          {view.app === 'messages' && <ConvView conv="ayla" onLink={openPage} />}
           {view.app === 'phoneBrowser' && <Browser allowed={['neon-home', 'neon-team']} initial={view.page} />}
           {view.app === 'neon' &&
             (view.conv ? (
-              <ConvView key={view.conv} conv={view.conv} />
+              <ConvView key={view.conv} conv={view.conv} onLink={openPage} />
             ) : (
               <ConvList
                 convs={(['nyx', 'fake'] as ConvId[]).filter((c) => state.messages.some((m) => m.conv === c))}

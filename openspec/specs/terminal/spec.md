@@ -53,7 +53,7 @@ Das Terminal SHALL Groß- und Kleinschreibung von Befehlsnamen, Ordner- und Date
 - **THEN** wechselt das Terminal in den Ordner `Dokumente`
 
 ### Requirement: Komfortfunktionen
-Das Terminal SHALL eine Befehlshistorie (Pfeil hoch/runter) und eine Vervollständigung mit der Tabulator-Taste anbieten. Die Vervollständigung MUST für Befehlsnamen und für Ordner- und Dateinamen im aktuellen Pfad gelten und bei mehreren Treffern die Möglichkeiten auflisten.
+Das Terminal SHALL eine Befehlshistorie (Pfeil hoch/runter) und eine Vervollständigung mit der Tabulator-Taste anbieten. Die Vervollständigung MUST für Befehlsnamen und für Ordner- und Dateinamen im aktuellen Pfad gelten und bei mehreren Treffern die Möglichkeiten auflisten. Nach jeder Ausgabe MUST die letzte Zeile vollständig sichtbar sein und darf nicht von der Eingabezeile oder ihrem Fokusrahmen verdeckt werden.
 
 #### Scenario: Historie
 - **WHEN** die Spieler:in nach einem Befehl die Pfeil-hoch-Taste drückt

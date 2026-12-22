@@ -55,7 +55,7 @@ Ein Aufgabentext MUST höchstens 70 Zeichen lang sein, im Stil root höchstens 5
 - **THEN** hat keiner mehr als 70 Zeichen und keiner im Stil root mehr als 50
 
 ### Requirement: Aufgabe während Overlays und am Ende
-Solange ein Overlay offen ist, SHALL die Anzeige hinter dem Overlay bleiben und nicht bedienbar sein. Beats, die nur aus einem Overlay bestehen, zeigen einen gemeinsamen Text wie „Lies das Fenster und schließ es, wenn du fertig bist.“ Nach dem letzten Beat MUST die Anzeige ruhig sagen, dass die Geschichte bis hierhin zu Ende ist und jede Mission über „Mission wählen“ wieder spielbar ist.
+Solange ein Overlay offen ist, SHALL die Anzeige hinter dem Overlay bleiben und nicht bedienbar sein. Beats, die nur aus einem Overlay bestehen, zeigen einen gemeinsamen Text wie „Lies das Fenster und schließ es, wenn du fertig bist.“ Nach dem letzten Beat MUST die Anzeige ruhig sagen, dass die Geschichte bis hierhin zu Ende ist und jede Mission über „Mission wählen“ wieder spielbar ist. Das aufgeklappte Feld MUST dann einen Knopf „Mission wählen“ enthalten, der die Missionsauswahl öffnet. Vor dem Ende steht dieser Knopf dort nicht.
 
 #### Scenario: Abschluss von Mission 4 geschlossen
 - **WHEN** die Spieler:in das Abschluss-Overlay von Mission 4 schließt

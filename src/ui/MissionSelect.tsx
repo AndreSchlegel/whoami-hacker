@@ -11,7 +11,7 @@ import { ConfirmReplace } from './StartScreen';
  * Missionsauswahl (Capability `mission-select`): alle Missionen mit vorhandenen Story-Schritten in Story-Reihenfolge,
  * mit neutralem Hinweis zur Reihenfolge. Mit Spielstand wird vor dem Start bestätigt.
  */
-export function MissionSelect({ onPick, onBack }: { onPick: (m: MissionDef) => void; onBack: () => void }) {
+export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: MissionDef) => void; onBack: () => void; /** Aus dem laufenden Spiel geöffnet: „Zurück“ führt ins Spiel. */ inGame?: boolean }) {
   const { state } = useGame();
   const hasSave = state.beat >= 0;
   const [pending, setPending] = useState<MissionDef | null>(null);
@@ -32,7 +32,7 @@ export function MissionSelect({ onPick, onBack }: { onPick: (m: MissionDef) => v
         ))}
       </ul>
       <button className="btn" onClick={onBack}>
-        {ui('select.back')}
+        {ui(inGame ? 'select.backGame' : 'select.back')}
       </button>
       {pending && (
         <ConfirmReplace
