@@ -58,7 +58,7 @@ describe('3.1 Profil, Irrtum, Herkunft, Prüfbogen', () => {
 
   it('Profil: leer, doppelte Zeile, vertauschte Belege, falsch', () => {
     expect(checkProfile([])).toMatchObject({ status: 'offen', notes: { length: 6 } });
-    expect(checkProfile(items({ ...PROFIL_LOESUNG, hobby2: 'z04' }))).toEqual({ status: 'offen', notes: [{ key: 'pruef.fb.leer', slot: 'hobby2' }] });
+    expect(checkProfile(items({ ...PROFIL_LOESUNG, hobby2: 'z04' }))).toEqual({ status: 'offen', notes: [{ key: 'pruef.fb.profil.doppelt', slot: 'hobby' }] });
     expect(checkProfile(items({ ...PROFIL_LOESUNG, hobby1: 'z14', hobby2: 'z04' })).status).toBe('ok');
     expect(checkProfile(items({ ...PROFIL_LOESUNG, hobby2: 'z24' }))).toEqual({ status: 'falsch', notes: [{ key: 'pruef.fb.profil.ort', slot: 'hobby' }] });
   });
@@ -113,7 +113,9 @@ describe('3.2 Geldweg', () => {
     expect(bad({ kringel: '20' })).toEqual([{ key: 'pruef.fb.geld.betrag', slot: 'kringel' }]);
     expect(bad({ ohne: '20' })).toEqual([{ key: 'pruef.fb.geld.ohne' }]);
     expect(bad({ 'kringel-wofuer': 'namen' })).toEqual([{ key: 'pruef.fb.geld.namen' }]);
-    expect(bad({ 'planino-wofuer': 'aufmerksamkeit' })).toEqual([{ key: 'pruef.fb.geld.leistung', slot: 'planino-wofuer' }]);
+    expect(bad({ 'planino-wofuer': 'aufmerksamkeit' })).toEqual([{ key: 'pruef.fb.geld.planino' }]);
+    expect(bad({ 'kringel-wofuer': 'platz' })).toEqual([{ key: 'pruef.fb.geld.kringel' }]);
+    expect(bad({ 'toni-gibt': 'platz' })).toEqual([{ key: 'pruef.fb.geld.toni' }]);
   });
 });
 

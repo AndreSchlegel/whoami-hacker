@@ -56,6 +56,7 @@ export const M6_STEPS = {
   umfrage: (s: GameState) => choose6(s, 'm6-umfrage-3'),
   bogen: (s: GameState) => solve6(s, 'm6-bogen', BOGEN),
   wahl: (s: GameState, app: Empfehlung) => act6(s, { type: 'pruefWahl', app }),
+  antwort: (s: GameState) => emit6(s, `mail.action:${s.mails.find((m) => m.startsWith('planino-folge-'))}`),
   logout: (s: GameState) => logout(m6Reducer, s),
   close: (s: GameState) => act6(s, { type: 'closeOverlay' }),
 };
@@ -69,6 +70,7 @@ export function playM6(start: GameState, opts: { app?: Empfehlung; challenge?: b
   step(M6_STEPS.bogen);
   if (opts.early) step(M6_STEPS.logout);
   step((s) => M6_STEPS.wahl(s, opts.app ?? 'planino'));
+  step(M6_STEPS.antwort);
   if (!opts.early) step(M6_STEPS.logout);
   return states;
 }

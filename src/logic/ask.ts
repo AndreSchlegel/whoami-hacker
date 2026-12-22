@@ -12,6 +12,7 @@ import {
   ASK_HELP_SIGNALS,
   ASK_HELP_WORDS,
   ASK_KEYWORDS,
+  ASK_NAME_HARMLESS_WORDS,
   ASK_PLATFORMS,
   ASK_PLATFORM_CONTACT,
   ASK_PLATFORM_FACT,
@@ -73,19 +74,49 @@ export function crisisForm(norm: string, forgiveTypos = true): string {
   return ASK_HARMLESS.reduce((s, re) => s.replace(re, 'spiel'), ` ${words.join(' ')} `);
 }
 
+/** Name einer Figur, auch mit Anrede und Genitiv-s („Frau Demir“, „Lenas“). */
+const names = (list: readonly string[]) => new RegExp(`(?<= )(?:(?:herrn?|frau) )?(?:${list.join('|')})s?(?= )`, 'g');
+const ANY_NAME = names(ASK_GAME_NAMES);
+/** „…, sagt Toni“ am Ende: Manche Muster gelten nur am Satzende. */
+const SAID_BY = new RegExp(`(?<= )(?:sagt|meint|schreibt|sagte) (?:(?:herrn?|frau) )?(?:${ASK_GAME_NAMES.join('|')})(?= $)`);
+const OTHER_NAME = names(ASK_GAME_NAMES.filter((n) => n !== 'nyx'));
+/** Nyx wird meist angeredet („Nyx, ich …“); erst mit einem Verb dahinter ist von Nyx die Rede. */
+const NYX_ACTS = /(?<= )nyx(?= (?:hat|sagt|sagte|will|wollte|moechte|meint|meinte|schreibt|schrieb|fragt|verlangt|kommt|macht) )/g;
+const squeeze = (s: string) => ` ${s.trim().replace(/ +/g, ' ')} `;
+
+/**
+ * Lesarten einer Eingabe mit Namen: wie getippt, ohne den Namen (er stört dann kein Muster) und mit „jemand“ statt des
+ * Namens. Es gilt die schwerste. So schwächt ein Name die Erkennung von Notlagen nie ab.
+ */
+function nameReadings(norm: string): string[] {
+  const other = norm.replace(OTHER_NAME, 'jemand').replace(NYX_ACTS, 'jemand');
+  return [norm, squeeze(norm.replace(SAID_BY, '').replace(ANY_NAME, '')), other];
+}
+
+/** Nur eine kurze Frage oder Aussage zu einer Figur, in der jedes übrige Wort harmlos ist? */
+const harmlessAboutFigure = (norm: string) =>
+  norm.search(ANY_NAME) >= 0 &&
+  crisisForm(squeeze(norm.replace(ANY_NAME, '')), false)
+    .trim()
+    .split(' ')
+    .every((w) => ASK_NAME_HARMLESS_WORDS.includes(w));
+
 /** Notlage in der Eingabe? Geprüft ohne und mit Tippfehler-Korrektur, damit die Korrektur nie einen Treffer kostet. */
 function crisisOf(norm: string): 'danger' | 'distress' | null {
-  const forms = [...new Set([crisisForm(norm, false), crisisForm(norm)])];
+  const readings = nameReadings(norm);
+  const forms = [...new Set(readings.flatMap((r) => [crisisForm(r, false), crisisForm(r)]))];
   const hits = (list: readonly RegExp[]) => forms.some((form) => list.some((re) => re.test(form)));
-  const story = storyOf(crisisForm(norm));
-  if (hits(ASK_DANGER) || story === 'danger') return 'danger';
-  return hits(ASK_DISTRESS) ? 'distress' : story;
+  // Das Auffangnetz liest „jemand“ mit „ich“ als Notlage; bei einem harmlosen Satz über eine Figur wäre das falsch.
+  const calm = harmlessAboutFigure(norm);
+  const stories = readings.filter((_, i) => i < 2 || !calm).map((r) => storyOf(crisisForm(r)));
+  if (hits(ASK_DANGER) || stories.includes('danger')) return 'danger';
+  return hits(ASK_DISTRESS) || stories.includes('distress') ? 'distress' : null;
 }
 
 /** Auffangnetz (`ASK_STORY`): erzählt die Eingabe ohne Bezug zum Spiel von einer Belastung der eigenen Person? */
 function storyOf(form: string): 'danger' | 'distress' | null {
   const has = (k: keyof typeof ASK_STORY) => ASK_STORY[k].test(form);
-  if (!has('self') || [...ASK_GAME_WORDS, ...ASK_GAME_NAMES].some((w) => hasWord(form, w)) || termOf(form)) return null;
+  if (!has('self') || ASK_GAME_WORDS.some((w) => hasWord(form, w)) || termOf(form)) return null;
   if (has('danger')) return 'danger';
   if (has('distress')) return 'distress';
   if (has('friendly')) return null;
@@ -93,13 +124,14 @@ function storyOf(form: string): 'danger' | 'distress' | null {
 }
 
 /**
- * Geht es erkennbar ums Spiel? Schwache Wörter („chat“, „mail“, Namen) zählen nur, wenn die Eingabe nicht von der eigenen
- * Person handelt. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
+ * Geht es erkennbar ums Spiel? Schwache Wörter („chat“, „mail“) und Namen zählen nur, wenn die Eingabe nicht von der
+ * eigenen Person handelt; bei Namen genügt dafür schon „ich“. Sonst hängt an der Aufgabe der Satz zu echten Sorgen (Sicherheitsnetz: Die Muster sind nie vollständig).
  */
 function aboutGame(norm: string): boolean {
   if (hasWord(norm, 'weiss nicht weiter')) return false;
   if (ASK_GAME_WORDS.some((w) => hasWord(norm, w)) || termOf(norm)) return true;
-  return !/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm) && [...ASK_GAME_WORDS_WEAK, ...ASK_GAME_NAMES].some((w) => hasWord(norm, w));
+  if (/ (?:mich|mir|uns|mein[a-z]*|jemand|einer|typ|mann|er) /.test(norm)) return false;
+  return ASK_GAME_WORDS_WEAK.some((w) => hasWord(norm, w)) || (norm.search(ANY_NAME) >= 0 && !ASK_STORY.self.test(norm));
 }
 
 /** Sieht die Eingabe nach persönlichen Daten aus? Mindestens fünf Ziffern in einer Folge, ein „@“ oder ein Schlüsselwort. */

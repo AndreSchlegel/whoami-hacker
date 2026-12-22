@@ -6,6 +6,8 @@ import { beatsOf } from '../test/story';
 import { createReducer } from '../engine/reducer';
 import { exportCode, importCode, restoreState, serialize } from '../engine/persistence';
 import type { Beat, GameState, MissionDef, Style } from '../engine/types';
+import { taskText } from '../logic/orientation';
+import { choiceOpen } from '../logic/chatTimeline';
 import { EMPFEHLUNGEN, wahlEvent } from './de/planino';
 import { BEATS } from './de/story';
 import { MISSIONS } from './de/missions';
@@ -30,15 +32,17 @@ describe('Durchspiel von der Mail bis zum Abschluss', () => {
   it('alle drei Empfehlungen führen zu demselben Stand, bis auf Wahl und Mail', () => {
     const strip = (app: (typeof EMPFEHLUNGEN)[number]) => {
       const s = M6_STEPS.close(playM6(directM6(), { app }).at(-1)!);
-      return { beat: s.beat, rank: s.rank, apps: s.apps, handbook: s.handbook, chat: texts(s), flags: s.flags.filter((f) => f !== wahlEvent(app)), mails: s.mails.length };
+      return { beat: s.beat, rank: s.rank, apps: s.apps, handbook: s.handbook, chat: texts(s), flags: s.flags.filter((f) => f !== wahlEvent(app) && f !== `mail.action:planino-folge-${app}`), mails: s.mails.length };
     };
     expect(strip('stundenfix')).toEqual(strip('planino'));
     expect(strip('offenplan')).toEqual(strip('planino'));
   });
 
-  it('Abmelden vor der Wahl: Nach der Wahl ist sofort Schluss, ohne Aufforderung zum Abmelden', () => {
+  it('Abmelden vor der Wahl: Nach der Wahl fehlt nur Frau Demirs Antwort, ohne Aufforderung zum Abmelden', () => {
     const early = playM6(directM6(), { early: true });
     expect(beat6(early.at(-2)!)).toBe('m6-empfehlung');
+    expect(early.at(-2)!.overlay).toBeNull();
+    expect(taskText(early.at(-2)!)).toMatch(/Lies Frau Demirs Antwort in der Mail/);
     expect(early.at(-1)!.overlay).toBe('mission-m6-end');
     expect(texts(early.at(-1)!)).not.toContain('nyx.m6.abmelden');
     const late = playM6(directM6()).at(-1)!;
@@ -66,7 +70,7 @@ describe('Durchspiel von der Mail bis zum Abschluss', () => {
       s = act6(s, { type: 'setSettings', settings: { style: STYLES[i % 3] } });
       s = M6_STEPS[k](s);
     });
-    expect(M6_STEPS.logout(M6_STEPS.wahl(s, 'planino')).overlay).toBe('mission-m6-end');
+    expect(M6_STEPS.antwort(M6_STEPS.logout(M6_STEPS.wahl(s, 'planino'))).overlay).toBe('mission-m6-end');
   });
 
   it('freiwillig „Ohne Namen“: Eine falsche Zeile zählt nicht und lässt noch einmal wählen', () => {
@@ -76,6 +80,19 @@ describe('Durchspiel von der Mail bis zum Abschluss', () => {
     expect(fails6(wrong)).toBe(0);
     expect(wrong.messages.at(-1)).toMatchObject({ textId: 'pixel.m6.umfrage.nein', choices: ['m6-umfrage-2', 'm6-umfrage-3', 'm6-umfrage-5'] });
     expect(texts(M6_STEPS.umfrage(wrong))).toContain('pixel.m6.umfrage.ja');
+    // Jede falsche Zeile fällt weg: nach drei Versuchen bleibt nur die richtige, mehr Nachfragen gibt es nicht.
+    const pick = (s: GameState, id: 'm6-umfrage-2' | 'm6-umfrage-5') => act6(s, { type: 'choose', messageId: s.messages.at(-1)!.id, choiceId: id });
+    const last = pick(pick(wrong, 'm6-umfrage-5'), 'm6-umfrage-2');
+    expect(last.messages.at(-1)!.choices).toEqual(['m6-umfrage-3']);
+    expect(texts(last).filter((t) => t === 'pixel.m6.umfrage.nein')).toHaveLength(3);
+  });
+
+  it('offene Knöpfe der Umfrage verschwinden mit dem Missionsende', () => {
+    const states = playM6(directM6());
+    const frage = states.at(-1)!.messages.find((m) => m.textId === 'pixel.m6.umfrage')!;
+    expect(choiceOpen(frage, states.find((s) => beat6(s) === 'm6-empfehlung')!)).toBe(true);
+    expect(choiceOpen(frage, states.at(-1)!)).toBe(false);
+    expect(choiceOpen(frage, M6_STEPS.close(states.at(-1)!))).toBe(false);
   });
 });
 

@@ -72,7 +72,7 @@ describe('4.3 Texte', () => {
 
   it('Aufgaben höchstens 70 Zeichen, in root 50', () => {
     const tasks = Object.keys(TEXT).filter((k) => k.startsWith('task.'));
-    expect(tasks).toHaveLength(10);
+    expect(tasks).toHaveLength(11);
     for (const k of tasks) for (const st of STYLES) expect(say(TEXT[k], st).length, `${k} ${st}`).toBeLessThanOrEqual(st === 'root' ? 50 : 70);
   });
 
@@ -122,7 +122,7 @@ function mandatory(app: (typeof EMPFEHLUNGEN)[number]) {
     {
       part: 'Prüfstand',
       text: [
-        U('pruef.profil.titel', 'pruef.profil.wohnort', 'pruef.profil.hobby', 'pruef.profil.schlaf', 'pruef.irrtum.titel', 'pruef.irrtum.weil', 'pruef.herkunft.titel'),
+        U('pruef.profil.titel', 'pruef.profil.wohnort', 'pruef.profil.hobby', 'pruef.profil.schlaf', 'pruef.irrtum.titel', 'pruef.irrtum.sammeln', 'pruef.irrtum.weil', 'pruef.herkunft.titel'),
         ...HERKUNFT.map((h) => M6_UI[`pruef.herkunft.${h}`]),
         ...(Object.keys(HERKUNFT_KARTEN) as (keyof typeof HERKUNFT_KARTEN)[]).map((k) => M6_UI[`pruef.karte.${k}`]),
         U('pruef.geld.beispiel', 'pruef.geld.kringel', 'pruef.geld.behaelt', 'pruef.geld.planino', 'pruef.geld.toni', 'pruef.geld.ohne', 'pruef.geld.werbeplaetze', 'pruef.geld.platz', 'pruef.geld.aufmerksamkeit', 'pruef.geld.namen'),
@@ -135,7 +135,7 @@ function mandatory(app: (typeof EMPFEHLUNGEN)[number]) {
     },
     { part: 'Handbuch', text: [spuren.title, spuren.core, spuren.short].join(' ') },
     { part: 'Wahl', text: EMPFEHLUNGEN.map((e) => T(`choice.m6-wahl-${e}`)).join(' ') },
-    { part: 'Folge', text: [folge.subject, say(folge.body)].join(' ') },
+    { part: 'Folge', text: [folge.subject, say(folge.body), folge.action!.label].join(' ') },
     { part: 'Abschluss', text: [T('end.m6.title'), T('end.m6.recap'), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' ') },
   ];
 }

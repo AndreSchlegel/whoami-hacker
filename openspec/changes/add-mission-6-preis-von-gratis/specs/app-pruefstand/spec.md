@@ -55,6 +55,10 @@ Alle Zuordnungen und Schalter SHALL ohne Ziehen und vollständig per Tastatur be
 - **WHEN** ein Probelauf mit fünf erfüllten Zielen und drei abfließenden Zeilen endet
 - **THEN** sagt die Live-Region „5 von 6 Zielen erfüllt. 3 Zeilen fließen noch ab.“
 
+#### Scenario: Fokus nach dem Lösen
+- **WHEN** die Spieler:in mit „Prüfen“ oder „Probelauf“ eine Ansicht löst und der Knopf verschwindet
+- **THEN** liegt der Fokus auf dem Ergebnis
+
 #### Scenario: Schalter per Tastatur
 - **WHEN** die Spieler:in den Standort-Schalter fokussiert und die Pfeiltasten drückt
 - **THEN** wechselt die Stellung zwischen „immer“, „beim Benutzen“ und „aus“, und die Stellung steht als Text da

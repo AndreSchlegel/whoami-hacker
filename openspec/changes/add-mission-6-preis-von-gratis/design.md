@@ -41,7 +41,7 @@ Planino ist ein kleines Team, das Server bezahlen muss und offen antwortet. Das 
 | `m6-irrtum` | 3,5 min | falsche Vermutung streichen, danach vier Angaben nach Herkunft ordnen | widerlegen | beides richtig |
 | `m6-geldweg` | 5 min | Geldkette zusammensetzen, danach Herr Nowaks Satz | rechnen und zuordnen | Geldweg richtig |
 | `m6-schalter` | 4 min | sechs Schalter, Probelauf, „ABFLUSS GESTOPPT“ | ausprobieren | sechs Ziele erfüllt |
-| `m6-empfehlung` | 3,5 min | zwei offene Fragen im Prüfbogen, Empfehlung, Antwort lesen, abmelden | entscheiden | gewählt und abgemeldet |
+| `m6-empfehlung` | 3,5 min | zwei offene Fragen im Prüfbogen, Empfehlung, Antwort lesen, abmelden | entscheiden | gewählt, abgemeldet und Antwort gelesen |
 | `m6-ende` | 1 min | Abschluss, freiwillig: Blick aufs eigene Handy | – | `mission.closed:m6` |
 
 Summe 28,5 Minuten, geschätzt und im Playtest zu prüfen. Natürliche Pause nach `m6-geldweg`.
@@ -201,14 +201,14 @@ Chat:
 | `nyx.m6.verbergen` | Du darfst die App mögen. Wir schauen nach, wer sie bezahlt. | Mögen darfst du es. Wir schauen nach, wer dafür bezahlt. | Mögen: klar. Nachsehen, wer zahlt: auch. |
 | `nyx.m6.anmelden` | Frau Demir hat einen Zugang zum test-handy geteilt. Tipp im Terminal: verbinde test-handy | Frau Demir hat einen Zugang zum test-handy geteilt: verbinde test-handy. | Zugang fürs test-handy liegt im Passwort-Manager. |
 | `pixel.m6.mitschnitt` | Lies erst adressen.txt, dann tipp: grep Ort mitschnitt.log. Der Mitschnitt ist vereinfacht: Wer bekommt den Ort? | Dieser Mitschnitt ist vereinfacht, echte sind meist verschlüsselt. In adressen.txt steht, wem welche Nummer gehört. Also: Wer bekommt den Ort? | Vereinfachter Mitschnitt, echte sind meist verschlüsselt. Wer bekommt den Ort? |
-| `pixel.m6.ort.ok` | wie admin | Genau, eine Werbefirma. Und Planino hat 84 Kontakte hochgeladen: 84 Menschen, ungefragt. | wie admin |
-| `pixel.m6.profil` | Öffne regeln.txt und klick im Mitschnitt passende Zeilen an. Im Prüfstand fehlt zu jeder Vermutung noch ein Beleg. | Jetzt denk wie Glanzwerbung. In regeln.txt steht, wie aus Zeilen Vermutungen werden. Bau das Profil mit Belegen. | Denk wie Glanzwerbung: Regeln lesen, Belege sammeln, Profil bauen. |
-| `nyx.m6.irrtum` | Eine der drei Vermutungen ist falsch. Schau nach, was in derselben Minute noch passiert ist, und streich sie durch. | Eine dieser Vermutungen ist falsch, und der Mitschnitt zeigt, warum. Streich sie durch. | Eine Vermutung ist falsch. Streich sie, mit Beleg. |
+| `pixel.m6.ort.ok` | wie admin | Genau, eine Werbefirma. Und Planino hat 84 Kontakte hochgeladen: hier erfunden, sonst 84 Menschen, ungefragt. | wie admin |
+| `pixel.m6.profil` | Öffne regeln.txt und klick im Mitschnitt passende Zeilen an. Im Prüfstand fehlt zu jeder Vermutung noch ein Beleg. | Denk wie Glanzwerbung. In regeln.txt steht, wie aus Zeilen Vermutungen werden. Bau das Profil mit Belegen. | Denk wie Glanzwerbung: Regeln lesen, Belege sammeln, Profil bauen. |
+| `nyx.m6.irrtum` | Eine der drei Vermutungen ist falsch. Schau nach, was in derselben Minute noch passiert ist, und streich sie durch. | Eine dieser Vermutungen ist falsch, und der Mitschnitt zeigt, warum. | Eine Vermutung ist falsch. Streich sie, mit Beleg. |
 | `nyx.m6.irrtum.ok` | Planino hat das Handy nachts selbst geweckt. „Schläft schlecht“ stimmt also nicht, und Toni würde das nie erfahren. | Planino hat das Handy nachts selbst geweckt. Im Profil steht trotzdem: schläft schlecht. Solche Fehler sieht man fast nie. | Planino weckt das Handy, Glanzwerbung schließt auf schlechten Schlaf. Falsch, und für Betroffene meist unsichtbar. |
-| `nyx.m6.geldweg` | Wer bezahlt nun? Öffne den Ordner Geldweg und ordne im Prüfstand zu, wer wofür zahlt. | Und wer bezahlt nun? Folge dem Geld, die Unterlagen liegen im Ordner Geldweg. | Rechnung, Preisliste, Antwort: Folge dem Geld. |
+| `nyx.m6.geldweg` | Wer bezahlt nun? Öffne den Ordner Geldweg und ordne im Prüfstand zu, wer wofür zahlt. | Wer bezahlt nun? Die Unterlagen liegen im Ordner Geldweg. | Rechnung, Preisliste, Antwort: Folge dem Geld. |
 | `nyx.m6.geldweg.ok` | Kringel kauft keine Namen, sondern Platz für Werbung. Bezahlt wird für Tonis Aufmerksamkeit, aber ein Mensch ist keine Ware. | Kringel kauft keine Namen, sondern Werbeplätze. Verkauft wird Tonis Aufmerksamkeit, und das Profil macht sie teurer: 50 statt 20 Euro. Ein Mensch ist trotzdem keine Ware. | Verkauft werden Werbeplätze, keine Namen. Das Profil hebt den Preis von 20 auf 50 Euro. Ein Mensch ist keine Ware. |
 | `nyx.m6.nowak` | Herr Nowak schreibt: „Für Daten von Kindern gelten strengere Regeln, und meist müssen Eltern oder Sorgeberechtigte zustimmen. Planino hat nicht danach gefragt: Das ist nicht in Ordnung, und das schreibe ich der Firma.“ | Herr Nowak schreibt: „Für Daten von Kindern gelten strengere Regeln. Bei Jüngeren müssen meist Eltern oder Sorgeberechtigte zustimmen. Planino hat beim Einrichten nicht danach gefragt: Das ist nicht in Ordnung, und das schreibe ich der Firma.“ | wie admin |
-| `pixel.m6.schalter` | Stell im Prüfstand die Schalter um und starte den Probelauf. Du darfst so oft probieren, wie du willst. | Jetzt kappen wir den Abfluss. Den Probelauf darfst du beliebig oft starten. | Abfluss kappen, App am Leben lassen. Probelauf so oft du willst. |
+| `pixel.m6.schalter` | Stell im Prüfstand die Schalter um und starte den Probelauf. Du darfst so oft probieren, wie du willst. | Jetzt kappen wir den Abfluss. Der Probelauf geht beliebig oft. | Abfluss kappen, App am Leben lassen. Probelauf so oft du willst. |
 | `nyx.m6.weg` | Vom Handy geht jetzt nichts mehr an Glanzwerbung, aber was schon weg ist oder was Planino selbst weitergibt, stoppt kein Schalter. Man darf verlangen, dass es gelöscht wird, am besten zusammen mit einer erwachsenen Person. | Vom Handy geht nichts mehr an Glanzwerbung. Was schon weg ist oder was Planino selbst weitergibt, stoppt kein Schalter. Aber man darf fragen, was gespeichert ist, und Löschung verlangen. | Handy dicht. Was schon weg ist oder was Planino selbst weitergibt, stoppt das nicht. Dafür gibt es Auskunft und das Recht, Löschung zu verlangen. |
 | `nyx.m6.empfehlung` | Zwei der vier Fragen hast du schon beantwortet, ergänz die anderen. Dann wähl eine Empfehlung: Alle drei Wege gehen, jeder hat einen Haken. | Frau Demir braucht einen Aushang. Ergänz die zwei offenen Fragen und wähl eine Empfehlung. Alle drei Wege gehen, jeder hat einen Haken. | Zwei Fragen offen, dann deine Empfehlung. Drei Wege gehen, jeder hat einen Haken. |
 | `nyx.m6.abmelden` | Tipp im Terminal: trennen | Melde dich mit trennen ab. | wie admin |
@@ -277,6 +277,7 @@ Aufgaben in der Taskleiste (höchstens 70 Zeichen, root 50):
 | `m6-schalter` | Stell die Schalter so, dass nur Nötiges rausgeht. | Kapp den Abfluss, ohne die App lahmzulegen. | Kapp den Abfluss. Die App muss laufen. |
 | `m6-empfehlung` | Ergänze den Prüfbogen und wähl eine Empfehlung. | Ergänze den Prüfbogen und wähl eine Empfehlung. | Ergänze den Prüfbogen. Wähl eine Empfehlung. |
 | `m6-empfehlung` (danach) | Lies Frau Demirs Antwort und melde dich ab. | Lies Frau Demirs Antwort und melde dich ab. | Lies die Antwort und melde dich ab. |
+| `m6-empfehlung` (schon abgemeldet) | Lies Frau Demirs Antwort in der Mail. | Lies Frau Demirs Antwort in der Mail. | Lies Frau Demirs Antwort. |
 
 Rückmeldungen (freiwilliger Lesestoff, in allen Stilen gleich):
 
@@ -291,7 +292,10 @@ Rückmeldungen (freiwilliger Lesestoff, in allen Stilen gleich):
 | Irrtum: falsche Zeile | Diese Zeile erklärt nicht, warum der Bildschirm anging. |
 | Herkunft | {Karte}: Hat Toni das getippt, das Handy gemessen oder jemand daraus geschlossen? |
 | Geldweg: Liste mit Namen | Lies den letzten Satz der Preisliste: Namen gibt Glanzwerbung nicht heraus. |
-| Geldweg: andere Leistung | {Platz}: Was bekommt diese Seite für das Geld? Die Rechnung hilft. |
+| Geldweg: andere Leistung, Kringel | Kringel: Was hat der Sportladen bestellt? Das steht in der Rechnung. |
+| Geldweg: andere Leistung, Planino | Planino: Wo laufen die Anzeigen, und woher kennt Glanzwerbung die Gruppe „macht Sport“? |
+| Geldweg: andere Leistung, Toni | Toni bekommt kein Geld und zahlt keins. Was gibt Toni trotzdem her? |
+| Profil: zweimal dieselbe Zeile | {Platz}: Zweimal dieselbe Zeile ist nur ein Beleg. |
 | Geldweg: Betrag | {Platz}: Rechne mit der Preisliste nach. Behalten und Bekommen ergeben zusammen den Rechnungsbetrag. |
 | Geldweg: ohne Gruppe | Nimm den Preis für Anzeigen vor allen und davon 7 von je 10 Euro. |
 | Prüfbogen: Sterne | Sterne zeigen, ob eine App gefällt. Die Frage beantworten sie nicht. |
@@ -299,14 +303,14 @@ Rückmeldungen (freiwilliger Lesestoff, in allen Stilen gleich):
 | Prüfbogen: vertauscht | Der Beleg ist gut, aber für die andere Frage. |
 | Platz leer | {Platz} ist noch leer. |
 | Probelauf | {n} von 6 Zielen erfüllt. {z} Zeilen fließen noch ab. |
-| Mikrofon (nach dem Lösen) | Im Mitschnitt war das Mikrofon nie an. Aus ist es trotzdem richtig, denn Planino braucht es nicht. |
+| Mikrofon (nach dem Lösen) | Im Mitschnitt steht keine Tonaufnahme. Das Mikrofon bleibt trotzdem aus, denn Planino braucht es nicht. |
 
 ### D10: Übertrag aufs eigene Handy
 Im Abschluss-Overlay steht zugeklappt „Für dein eigenes Handy (freiwillig)“. Es gibt keine Eingabe, keine Frage nach dem Ergebnis, und das Aufklappen wird nicht gespeichert:
 
 > Nimm dein Handy, wenn du magst, und such dir eine App aus.
 > 1. Darf sie deinen Standort sehen? Braucht sie das?
-> 2. Darf sie deine Kontakte lesen? Dann gehen auch Daten von anderen raus.
+> 2. Darf sie deine Kontakte lesen? Dann können auch Daten von anderen rausgehen.
 > 3. Schickt sie Nachrichten, die nicht von Menschen kommen?
 > 4. Findest du „melden“ und „Konto löschen“?
 >
@@ -320,7 +324,7 @@ Das Panel „Hilfe für dich“ bleibt daneben erreichbar und unverändert.
 |---|---|---|---|
 | Ort | Vergleich die Nummer vor „Ort“ mit `adressen.txt`. | Tipp: `grep Ort mitschnitt.log` | Es ist die 203.0.113.66, also Glanzwerbung. |
 | Profil | Lies die Zeitfenster in `regeln.txt` genau. Zweimal derselbe Ort reicht nicht. | Wohnort: nur Zeilen nach 21 Uhr. Hobby: nur 14 bis 18 Uhr. Schlaf: Filter nach „Bildschirm“. | Lindenweg Mo und Mi, Sporthalle Mo und Mi, Bildschirm Di 03:12 und Do 02:58. |
-| Irrtum | Handbuch „Eingetippt, nebenbei, vermutet“: Was könnte den Bildschirm sonst einschalten? | Tipp: `grep 03:12 mitschnitt.log`. Wer war in derselben Minute noch aktiv? | „Schläft schlecht“ ist falsch, wegen der Mitteilung von Planino um 03:12. |
+| Irrtum | Handbuch „Eingetippt, nebenbei, vermutet“: Was könnte den Bildschirm sonst einschalten? | Tipp: `grep 03:12 mitschnitt.log`. Wer war in derselben Minute noch aktiv? Klick diese Zeile an, dann steht sie im Prüfstand zur Wahl. | „Schläft schlecht“ ist falsch, wegen der Mitteilung von Planino um 03:12. Klick sie im Mitschnitt an und wähl sie im Prüfstand aus. |
 | Herkunft | Frag bei jeder Karte: Hat Toni das getippt? | Eine einzelne Messung ist nebenbei entstanden. Ein Schluss daraus ist vermutet. | Getippt: Klasse. Nebenbei: Ort, Bildschirm. Vermutet: Sport. |
 | Geldweg (user) | Fang bei der Rechnung an: Was hat Kringel bestellt? | Die Preisliste sagt, was es nicht gibt: Namen. | Kringel: Werbeplätze. Planino: Platz und Angaben. Toni: Aufmerksamkeit und Daten. |
 | Geldweg (admin, root) | Fang bei der Rechnung an und teil den Betrag mit der Preisliste auf. | 50 Euro sind fünfmal 10 Euro. Von je 10 gehen 7 an die App. | 50, 15, 35 und ohne Gruppe 14 Euro. Leistungen wie bei user. |
@@ -453,11 +457,16 @@ OK   Umfrage: einzeln je 3 Zeilen, zusammen nur Zeile 3
 ### D19: Abweichungen der Umsetzung
 
 - Abgleich mit `prepare-social-missionen` (1.1): `missionEnd`, `MISSION_ENDS`, `marks`, `dials` und die Dateiaufteilung passen wie in D13. Das Mappenblatt trägt sich in `FOLDER_SHEETS` ein.
-- Offen (5.6): `MissionEndText` aus der Vorarbeit zeigt `takeaway` immer ausgeklappt. „Für dein eigenes Handy“ steht deshalb als freiwillig bezeichneter Abschnitt offen im Abschluss. Zugeklappt geht es erst, wenn die Vorarbeit das unterstützt.
+- 5.6: „Für dein eigenes Handy“ ist über `takeaway.collapsed` in `MissionEndDef` anfangs zugeklappt (`<details>`). Das Aufklappen hinterlässt keine Spur im Spielstand.
 - Zwei Rückmeldungen mehr als in D9: „Keine der beiden Zeilen liegt im Zeitfenster“ und „Die Regel braucht zwei verschiedene Tage“, weil die Sätze aus D9 dort falsch wären.
 - Pixels Frage zur Umfrage nennt die Datei beim Namen. Eigene Ergänzungen sind die Begrüßung am Gerät, der Betreff „Aushang“ und die Hilfsbeschriftungen `pruef.*`.
 - Lexikon: Dass das Klexikon ohne Werbung ist, ließ sich nicht bestätigen. Dort steht jetzt, dass Menschen ehrenamtlich daran schreiben.
 - Lesebudget (admin): 899 Wörter bei Planino, 895 und 894 bei den anderen Empfehlungen. Gegenüber D17 kamen Dateiausgaben und Beschriftungen dazu; Pixels Frage nach dem Ort ist dafür um ein Wort kürzer. Der ausgeklappte freiwillige Abschnitt zählt nicht mit.
+- Frau Demirs Antwort hat einen Knopf „Gelesen“, und der Abschluss wartet darauf. Sonst sah sie niemand, der sich schon vor der Wahl abgemeldet hatte.
+- Umfrage „Ohne Namen“: Falsche Zeilen fallen dauerhaft weg, es kommen also höchstens drei Nachfragen. Nach dem Missionsende blendet `choiceOpen` aus Mission 5 die Knöpfe aus.
+- Beim Irrtum steht in der Ansicht „Fehlt eine Zeile? Klick sie im Mitschnitt an.“, solange keine widerlegende Zeile gesammelt ist.
+- Nach dem Lösen liegt der Fokus auf dem Ergebnis, weil der Knopf verschwindet.
+- „Frag Nyx“: Mission 6 bringt Namen, die Kinder wirklich tragen (Toni). Deshalb gilt ein Figurenname bei Notlagen als „jemand“ und schaltet nichts mehr ab. Der Preis sind einzelne Fehlalarme wie „ich glaube Toni mag Sport“.
 - Die Teamseite wird erst in `m6-anmelden` freigeschaltet, wie in Mission 4.
 
 ## Risks / Trade-offs

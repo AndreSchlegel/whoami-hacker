@@ -77,6 +77,7 @@ describe('5.1 Profil', () => {
   it('Irrtum: Vermutung und Zeile wählen; durchgestrichen steht zusätzlich „falsch“ da; danach die Herkunft', async () => {
     const { user } = setup(<PruefstandApp />, { ...after(4), clues: [...after(4).clues, 'm6-z08'] });
     expect(screen.queryByText('Woher kommt das?')).toBeNull();
+    expect(screen.queryByText(/Fehlt eine Zeile/)).toBeNull();
     await user.click(screen.getByRole('radio', { name: /Schläft schlecht/ }));
     await user.selectOptions(select('Stimmt nicht, weil'), 'z08');
     await user.click(check());
@@ -85,10 +86,18 @@ describe('5.1 Profil', () => {
     for (const [name, value] of [['Klasse 7b', 'getippt'], ['Ort: Sporthalle, 16:10', 'nebenbei'], ['Bildschirm an, 03:12', 'nebenbei'], ['Macht gern Sport', 'vermutet']]) await user.selectOptions(select(name), value);
     await user.click(check());
     expect(beat6(latest)).toBe('m6-geldweg');
+    // Der Knopf ist weg, der Fokus liegt auf dem Ergebnis.
+    expect(screen.getAllByRole('status').at(-1)).toHaveFocus();
+    expect(document.activeElement).toHaveTextContent('Gelöst ✔');
     // Die neue Ansicht trägt „Neu“, bis man sie öffnet.
     expect(tabs()).toEqual(['Profil', 'Geldweg Neu']);
     await user.click(screen.getByRole('tab', { name: /Geldweg/ }));
     expect(tabs()).toEqual(['Profil', 'Geldweg']);
+  });
+
+  it('Irrtum: Solange keine widerlegende Zeile gesammelt ist, steht da, wie man sie bekommt', () => {
+    setup(<PruefstandApp />, after(4));
+    expect(screen.getByText('Fehlt eine Zeile? Klick sie im Mitschnitt an.')).toBeInTheDocument();
   });
 
   it('das Symbol erscheint erst mit dem Schritt „Profil“ und trägt „Neu“', () => {
@@ -167,7 +176,8 @@ describe('5.4 Schalter und Probelauf', () => {
     expect(status()).toBe('Du hast umgestellt. Starte den Probelauf neu.');
     await user.click(screen.getByRole('button', { name: 'Probelauf' }));
     expect(status()).toBe('ABFLUSS GESTOPPT. 6 von 6 Zielen erfüllt. 0 Zeilen fließen noch ab.');
-    expect(screen.getByText(/Mikrofon nie an/)).toBeInTheDocument();
+    expect(document.activeElement).toHaveTextContent(/^ABFLUSS GESTOPPT/);
+    expect(screen.getByText(/keine Tonaufnahme/)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).toBeNull();
   });
 

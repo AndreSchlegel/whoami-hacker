@@ -283,8 +283,22 @@ export const ASK_GAME_WORDS: readonly string[] = [
   'pinnwand', 'werkstatt', 'handbuch', 'lexikon', 'browser', 'dateien', 'datei', 'ordner', 'netzwerkkarte', 'karte', 'kryptolabor', 'einstellungen', 'postfach', 'passwort manager', 'teamseite', 'pruefcode', 'fotobox', 'bericht', 'desktop', 'fenster', 'laptop',
   'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'adresse', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste', 'test handy', 'planino', 'pruefstand', 'probelauf', 'mitschnitt', 'geldweg', 'pruefbogen', 'glanzwerbung', 'stundenfix', 'offenplan',
 ];
-export const ASK_GAME_NAMES: readonly string[] = ['neon', 'nyx', 'friedrich', 'friedrichs', 'mika', 'mikas', 'raptor', 'raptors', 'pixel', 'kiwi', 'kiwis', 'ayla', 'lena', 'lenas', 'demir', 'demirs', 'okafor', 'okafors', 'kruemel', 'nowak', 'nowaks', 'toni', 'tonis'];
-export const ASK_GAME_WORDS_WEAK: readonly string[] = ['mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
+/**
+ * Namen der Figuren (Grundform; das Genitiv-s ergänzt `logic/ask.ts`). Kinder können so heißen, und sie können von echten
+ * Menschen mit diesen Namen erzählen: Ein Name schwächt die Erkennung von Notlagen deshalb nie ab, er gilt dort als
+ * „jemand“. Neue Figuren hier eintragen.
+ */
+export const ASK_GAME_NAMES: readonly string[] = ['nyx', 'friedrich', 'mika', 'raptor', 'pixel', 'kiwi', 'ayla', 'lena', 'demir', 'okafor', 'kruemel', 'nowak', 'toni', 'petrovic'];
+/**
+ * Harmlose Sätze über Figuren („soll ich das Lena sagen“, „wie hacke ich Mika“): Nur wenn jedes übrige Wort hier steht,
+ * bleibt das Auffangnetz „fremde Person + ich“ still; die Muster für Notlagen prüfen auch diese Sätze. Bewusst eng, im Zweifel gewinnt die Hilfe.
+ */
+export const ASK_NAME_HARMLESS_WORDS: readonly string[] = [
+  'was', 'wie', 'wo', 'wann', 'warum', 'wer', 'soll', 'sollte', 'darf', 'muss', 'kann', 'habe', 'ich', 'das', 'es', 'denn', 'jetzt', 'nun', 'mal', 'auch', 'noch', 'schon', 'und', 'oder',
+  'hacke', 'gehackt', 'finde', 'gefunden', 'frage', 'fragen', 'gefragt', 'sage', 'sagen', 'antworte', 'antworten', 'geantwortet', 'erreiche', 'erreichen', 'spiele', 'schreibe', 'schreiben',
+  'mag', 'nicht', 'glaube', 'war', 'will', 'um', 'erlaubnis', 'bitten', 'trick', 'nehmen', 'vertrauen',
+];
+export const ASK_GAME_WORDS_WEAK: readonly string[] = ['neon', 'mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
 
 export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'danger' | 'distress' | 'help';
 

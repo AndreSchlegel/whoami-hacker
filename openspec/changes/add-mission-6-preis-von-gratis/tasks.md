@@ -29,21 +29,29 @@ Arbeitsweise: test-first. Jede Aufgabe schreibt zuerst den fehlschlagenden Test.
 - [x] 4.4 Lesebudget. Prüfung: Inhaltstest zählt höchstens 900 Wörter im Stil admin bei jeder der drei Empfehlungen; ein zweiter Test verlangt Herrn Nowaks Satz in allen Stilen.
 - [x] 4.5 Neun Beats nach D2 mit eigenem Freischalten in `m6-auftrag`. Prüfung: Story-Test für alle drei Empfehlungen, für Abmelden vor und nach der Wahl und für Mission 6 als letzte und als mittlere Mission.
 - [x] 4.6 Handbuch und Lexikon nach D16, Links, Rechtsstand und Finanzierungsangaben erneut prüfen. Prüfung: Inhaltstests für Länge, Hosts und fehlenden Vorgriff, Prüfdatum aktuell.
-- [ ] 4.7 Startprofil, Lösungsmerkmale, Missionsauswahl, Erwachsenenseite und die von Hand gepflegten Listen. Prüfung: Spoiler-Test grün, Kettentests „Direktstart Mission 5, dann 6“ und „Direktstart Mission 6, dann nächste Mission“. Offen: Der Kettentest „Mission 5, dann 6“ ist geschrieben und wird übersprungen, bis Mission 5 da ist.
+- [x] 4.7 Startprofil, Lösungsmerkmale, Missionsauswahl, Erwachsenenseite und die von Hand gepflegten Listen. Prüfung: Spoiler-Test grün, Kettentests „Direktstart Mission 5, dann 6“ und „Direktstart Mission 6, dann nächste Mission“.
 
 ## 5. Oberfläche (`src/ui`)
 
-- [ ] 5.1 App Prüfstand mit Symbol, Ansicht Profil samt Durchstreichen und Herkunft. Prüfung: UI-Tests per Tastatur, nur freigeschaltete Ansichten sichtbar, Symbol bei 1280 × 800 ohne Überlappung. Offen: Das Symbol bei 1280 × 800 muss im Browser geprüft werden; der Rest ist fertig und getestet.
+- [x] 5.1 App Prüfstand mit Symbol, Ansicht Profil samt Durchstreichen und Herkunft. Prüfung: UI-Tests per Tastatur, nur freigeschaltete Ansichten sichtbar, Symbol bei 1280 × 800 ohne Überlappung.
 - [x] 5.2 Karten des Mitschnitts in der Pinnwand-Gruppe „Mission 6“ (Gruppierung aus der Vorarbeit). Prüfung: UI-Test, keine leeren Gruppen anderer Missionen.
 - [x] 5.3 Geldweg als geordnete Liste mit „Erfundenes Beispiel“, in user mit fertigen Beträgen. Prüfung: UI-Tests über Rollen und zugängliche Namen in user und admin.
 - [x] 5.4 Schalter und Probelauf mit sechs einzeln genannten Zielen, Live-Region, Hinweis ohne Sitzung, Effekt „ABFLUSS GESTOPPT“. Prüfung: UI-Tests, Effekt folgt der Bewegungs-Einstellung.
 - [x] 5.5 Prüfbogen, Steckbriefe, Wahl mit drei gleich gestalteten Knöpfen, Aushang in der Auftragsmappe. Prüfung: UI-Tests für alle drei Fassungen, auch nach dem Neuladen.
-- [ ] 5.6 „Für dein eigenes Handy“ im Abschluss-Overlay. Prüfung: UI-Test, dass kein Eingabefeld da ist und das Aufklappen den Spielstand nicht ändert. Offen: Der Abschnitt ist da, ohne Eingabe und ohne Spur, aber nicht zugeklappt (design.md D19).
+- [x] 5.6 „Für dein eigenes Handy“ im Abschluss-Overlay. Prüfung: UI-Test, dass kein Eingabefeld da ist und das Aufklappen den Spielstand nicht ändert.
 
 ## 6. Integration
 
-- [ ] 6.1 Durchspielen von der Auftrags-Mail bis zum Abschluss, nach Mission 5 und per Direkteinstieg, in allen drei Stilen. Prüfung: Integrationstests grün. Offen: Direkteinstieg in allen Stilen ist grün; nach Mission 5 erst nach dem Zusammenführen.
+- [x] 6.1 Durchspielen von der Auftrags-Mail bis zum Abschluss, nach Mission 5 und per Direkteinstieg, in allen drei Stilen. Prüfung: Integrationstests grün.
 - [ ] 6.2 Durchgang nur mit Tastatur und mit Screenreader, bei 1280 × 800 und großer Schrift. Prüfung: Protokoll ohne offene Blocker.
 - [x] 6.3 Fachliche Gegenprüfung aller Aussagen zu Werbung, Datenhandel, Einwilligung, Auskunft und Löschung. Prüfung: keine pauschale Aussage, kein Löschversprechen, kein Geldwert je Kind.
 - [ ] 6.4 Playtest mit Kindern: Geldweg und Zeitfenster verständlich, Dauer je Beat, Stimmung nach dem Profil. Prüfung: Befunde abgelegt, Zeiten in design.md angepasst.
 - [x] 6.5 Gesamtlauf. Prüfung: Tests, Build und `openspec validate --strict` grün, keine Netzwerkanfragen.
+
+## 7. Befunde aus dem Review
+
+- [x] 7.1 „Frag Nyx“: Personennamen schwächen die Erkennung von Notlagen nicht ab. Prüfung: Notlagen-Korpus mit jedem Namen des Spiels und Gegenprobe mit harmlosen Fragen (`ask.namen.test.ts`).
+- [x] 7.2 Irrtum: Hinweise und Ansicht sagen, dass man die Zeile im Mitschnitt anklickt. Prüfung: UI-Test.
+- [x] 7.3 Fokus nach dem Lösen auf dem Ergebnis. Prüfung: UI-Test für „Prüfen“ und „Probelauf“.
+- [x] 7.4 Rückmeldungen im Geldweg je Seite, eigener Satz für zweimal dieselbe Zeile, Texte zu Mikrofon und Kontakten. Prüfung: Logik- und Inhaltstests, Lesebudget.
+- [x] 7.5 Umfrage ohne wachsende Nachfragen und ohne Knöpfe nach dem Ende; Frau Demirs Antwort vor dem Abschluss. Prüfung: Story-Tests.
