@@ -12,6 +12,7 @@ export function AushangM6() {
       <p>
         <strong>{ui('aushang.titel')}</strong>
       </p>
+      <p>{ui('aushang.pruefung')}</p>
       <ol>
         {(['geld', 'wissen'] as const).map((q) => (
           <li key={q}>

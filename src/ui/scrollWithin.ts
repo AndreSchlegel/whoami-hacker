@@ -29,7 +29,8 @@ export function revealWithin(el: HTMLElement): void {
     if ((oy !== 'auto' && oy !== 'scroll') || box.scrollHeight <= box.clientHeight) continue;
     const view = box.getBoundingClientRect().top + box.clientTop;
     const r = el.getBoundingClientRect();
-    const top = r.top - view - REVEAL_GAP;
+    // Ein klebendes Banner am oberen Rand meldet seine Höhe als `scroll-padding-top` (Übungsraum).
+    const top = r.top - view - Math.max(REVEAL_GAP, parseFloat(getComputedStyle(box).scrollPaddingTop) || 0);
     const bottom = r.bottom - view - box.clientHeight + REVEAL_GAP;
     if (top < 0 || bottom > 0) box.scrollTop += top < 0 ? top : Math.min(top, bottom);
     return;

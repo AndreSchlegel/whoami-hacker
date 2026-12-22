@@ -110,6 +110,7 @@ export const M6_UI = {
 
   // ── Aushang (Blatt in der Auftragsmappe) ──
   'aushang.titel': 'Geprüft von der Schülerzeitungs-AG und NEON',
+  'aushang.pruefung': 'Das haben wir bei Planino gefunden:',
   'aushang.planino': 'Wir empfehlen Planino, aber nur mit diesen Schaltern: Mitteilungen tagsüber, Hintergrund an, alles andere aus. Wer nichts umstellt, gibt Ort und Kontakte ab. Hilfe gibt es in der AG.',
   'aushang.stundenfix': 'Wir empfehlen Stundenfix. Es kostet 2 Euro im Jahr und zeigt keine Werbung. Wenn das zu viel ist, zahlt der Förderverein. Stellt das Mitzählen in den Einstellungen aus.',
   'aushang.offenplan': 'Wir empfehlen Offenplan. Es ist gratis, weil Leute spenden und mitbauen. Es erinnert euch nicht, darum steht die Hausaufgabe an der Tafel. Wer mag, hilft beim Übersetzen.',

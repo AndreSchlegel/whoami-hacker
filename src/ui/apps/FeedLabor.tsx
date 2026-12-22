@@ -14,6 +14,7 @@ import { dialOf, marksOf } from '../../logic/registers';
 import { ui } from '../../logic/text';
 import { Svg } from '../AppIcon';
 import { Tabs } from '../Tabs';
+import { revealWithin } from '../scrollWithin';
 import { useT } from '../useT';
 
 /**
@@ -81,7 +82,10 @@ export function whyText(post: FeedPost, w: Weights): string[] {
 function useFocusWhen(done: boolean, ref: RefObject<HTMLElement | null>) {
   const before = useRef(done);
   useEffect(() => {
-    if (done && !before.current) ref.current?.focus({ preventScroll: true });
+    if (done && !before.current && ref.current) {
+      ref.current.focus({ preventScroll: true });
+      revealWithin(ref.current);
+    }
     before.current = done;
   }, [done, ref]);
 }
@@ -274,7 +278,10 @@ function Protokoll({ go }: { go: (t: Tab) => void }) {
 /** Frage „Was steht gleich ganz oben?“ (D4): ohne Wertung, ohne Speicherung. */
 function Guess({ options, onPick }: { options: FeedPost[]; onPick: (tip: string | null) => void }) {
   const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+    if (ref.current?.parentElement) revealWithin(ref.current.parentElement);
+  }, []);
   return (
     <div role="group" aria-label={ui('feed.guess.ask')} className="feed-guess">
       <p ref={ref} tabIndex={-1}>
@@ -292,12 +299,20 @@ function Guess({ options, onPick }: { options: FeedPost[]; onPick: (tip: string 
   );
 }
 
+/** Eingestellte, noch nicht berechnete Regler und Bremsen: Sie überstehen einen Reiterwechsel, stehen aber nicht im Spielstand. */
+type LabDrafts = Partial<Record<LabId, { style: Style; weights: Weights; brakes: Brakes }>>;
+
 /** Gemeinsamer Ablauf von Nachbau und Umbau: Entwurf, Vorhersage, Anwenden. */
-function useLab(lab: LabId, solved: boolean) {
+function useLab(lab: LabId, solved: boolean, drafts: RefObject<LabDrafts>) {
   const { state, act } = useGame();
   const applied = appliedWeights(state, lab);
-  const [weights, setWeights] = useState(applied);
-  const [brakes, setBrakes] = useState<Brakes>(() => appliedBrakes(state));
+  const style = state.settings.style;
+  const draft = drafts.current[lab]?.style === style ? drafts.current[lab] : undefined;
+  const [weights, setWeights] = useState(draft?.weights ?? applied);
+  const [brakes, setBrakes] = useState<Brakes>(() => draft?.brakes ?? appliedBrakes(state));
+  useEffect(() => {
+    drafts.current[lab] = { style, weights, brakes };
+  }, [drafts, lab, style, weights, brakes]);
   const [asking, setAsking] = useState(false);
   const [guess, setGuess] = useState<{ tip: string | null; top: string } | null>(null);
   const [n, setN] = useState(0);
@@ -311,6 +326,10 @@ function useLab(lab: LabId, solved: boolean) {
     if (asked) resultRef.current?.focus({ preventScroll: true });
   };
   useFocusWhen(solved, resultRef);
+  // Die Rückmeldung zu „Berechnen“ und „Prüfen“ kommt ins Bild, auch wenn sie unter der Kante läge.
+  useEffect(() => {
+    if (n > 0 && resultRef.current) revealWithin(resultRef.current);
+  }, [n]);
   return {
     state, applied, weights, brakes, asking, guess, n, resultRef, apply,
     calculated: solved || Object.hasOwn(state.dials, triesDial(lab)),
@@ -384,11 +403,11 @@ function Rounds({ go }: { go: (t: Tab) => void }) {
   );
 }
 
-function Nachbau({ go }: { go: (t: Tab) => void }) {
+function Nachbau({ go, drafts }: { go: (t: Tab) => void; drafts: RefObject<LabDrafts> }) {
   const { state } = useGame();
   const t = useT();
   const solved = state.flags.includes(FEED_EVENTS.match);
-  const lab = useLab('nachbau', solved);
+  const lab = useLab('nachbau', solved, drafts);
   const style = state.settings.style;
   const hits = placeHits(style, lab.applied);
   return (
@@ -440,10 +459,10 @@ function BrakeFields({ brakes, onChange }: { brakes: Brakes; onChange: (b: Parti
   );
 }
 
-function Umbau({ go }: { go: (t: Tab) => void }) {
+function Umbau({ go, drafts }: { go: (t: Tab) => void; drafts: RefObject<LabDrafts> }) {
   const { state } = useGame();
   const solved = state.flags.includes(FEED_EVENTS.better);
-  const lab = useLab('umbau', solved);
+  const lab = useLab('umbau', solved, drafts);
   const [own, setOwn] = useState(false);
   // Gelöst bleibt gelöst: Ein Wunsch, den erst ein anderer Stil mitbringt, taucht danach nicht mehr offen auf.
   const list = wishes(state.settings.style, lab.applied, appliedBrakes(state)).filter((w) => !solved || w.ok);
@@ -646,7 +665,8 @@ export function NewspaperPage({ state }: { state: GameState }) {
       <ul>
         <li>{ui('feed.page.ende')}</li>
         <li>{ui('feed.page.auto')}</li>
-        <li>{ui('feed.page.push', { push: ui(`feed.push.${brakes.push}` as UiKey) })}</li>
+        {/* „alle“ ist keine Bremse. */}
+        {brakes.push > 0 && <li>{ui('feed.page.push', { push: ui(`feed.push.${brakes.push}` as UiKey) })}</li>}
       </ul>
       {lena && (
         <>
@@ -681,6 +701,7 @@ export function FeedLaborApp() {
   const [tab, setTab] = useState<Tab>(tabs[tabs.length - 1]);
   const root = useRef<HTMLDivElement>(null);
   const boxDraft = useRef<BoxDraft | null>(null);
+  const labDrafts = useRef<LabDrafts>({});
   const [jump, setJump] = useState(0);
   // „Weiter zu …“ setzt den Fokus auf den neuen Reiter, weil der gedrückte Knopf verschwindet.
   useEffect(() => {
@@ -696,8 +717,8 @@ export function FeedLaborApp() {
   const current: Tab = tabs.includes(tab) ? tab : tabs[tabs.length - 1];
   const panel: Record<Tab, () => ReactNode> = {
     protokoll: () => <Protokoll go={go} />,
-    nachbau: () => <Nachbau key={style} go={go} />,
-    umbau: () => <Umbau key={style} go={go} />,
+    nachbau: () => <Nachbau key={style} go={go} drafts={labDrafts} />,
+    umbau: () => <Umbau key={style} go={go} drafts={labDrafts} />,
     seite: () => <Seite draft={boxDraft} />,
   };
   return (
