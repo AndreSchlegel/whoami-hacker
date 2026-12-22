@@ -54,13 +54,14 @@ export function NameForm({
             autoComplete="off"
             autoFocus={autoFocus}
             aria-invalid={touched && !valid}
+            aria-describedby={touched && !valid ? `${inputId}-error` : undefined}
           />
           <button type="button" className="btn" onClick={() => setName(randomName())}>
             {ui('name.suggest')}
           </button>
         </div>
         {touched && !valid && (
-          <p className="error" role="alert">
+          <p className="error" role="alert" id={`${inputId}-error`}>
             {ui('name.error')}
           </p>
         )}

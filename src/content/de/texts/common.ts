@@ -39,6 +39,7 @@ export const COMMON_TEXTS = {
     admin:
       'In diesem Auftrag geht es um {thema}. Alle Figuren und Nachrichten sind erfunden. {zusatz} Du kannst jederzeit aufhören oder überspringen. Niemand fragt, warum. Unter „Hilfe für dich“ steht, wer dir im echten Leben hilft.',
   },
+  'task.bericht.check': { user: 'Beantworte noch den Check in der Mail unter „Bericht verfassen“.', admin: 'Beantworte noch den Check in der Mail unter „Bericht verfassen“.', root: 'Beantworte noch den Check unter dem Bericht.' },
   'task.bericht': { user: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', admin: 'Schreib den Bericht in der Mail unter „Bericht verfassen“.', root: 'Schreib deinen Bericht.' },
   'task.post': { user: 'Lies die neue Mail und entscheide über den Auftrag.', admin: 'Lies die neue Mail und entscheide über den Auftrag.', root: 'Entscheide über den neuen Auftrag.' },
 } as const satisfies Record<string, TextDef>;

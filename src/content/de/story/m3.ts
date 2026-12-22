@@ -161,7 +161,7 @@ export const M3_BEATS: Beat[] = [
     // oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken, `until` hängt nicht an ihr.
     id: 'm3-bericht',
     time: { day: 5, at: '16:15' },
-    task: 'task.bericht',
+    task: [{ text: 'task.bericht.check', if: { flag: 'report.sent:kiste' } }, { text: 'task.bericht' }],
     focus: 'mail',
     enter: [
       { type: 'report', id: 'kiste' },

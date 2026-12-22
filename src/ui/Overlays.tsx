@@ -116,7 +116,7 @@ function RankOverlay({ rank, final = false }: { rank: number; final?: boolean })
   const abschluss = final || rank === 1;
   const note = rank === 4 && hasMissionsAfterNeon() ? 'end.note.4.more' : END_NOTE[rank];
   return (
-    <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal">
+    <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal" focusTitle>
       <p className={`rank-name ${state.settings.effects ? 'glow3' : ''}`}>{RANKS[rank]}</p>
       <p>{ui(RANK_TEXT[rank] ?? 'rank.text.1')}</p>
       <h3>{ui('rank.new')}</h3>

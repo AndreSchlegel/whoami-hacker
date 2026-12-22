@@ -477,23 +477,49 @@ export function PruefstandApp() {
   // Vorgewählt ist die neueste Ansicht; kommt später eine dazu, trägt ihr Reiter „Neu“, bis sie geöffnet wird.
   const [active, setActive] = useState<Ansicht | null>(views.at(-1) ?? null);
   const [seen, setSeen] = useState<Ansicht[]>(views);
+  const root = useRef<HTMLDivElement>(null);
+  const [jump, setJump] = useState(0);
+  // „Weiter zu …“: Der gedrückte Knopf ist weg, der Fokus geht auf den neuen Reiter, und die Ansicht beginnt oben.
+  useEffect(() => {
+    if (!jump) return;
+    const body = root.current?.closest('.window-body');
+    if (body) body.scrollTop = 0;
+    root.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  }, [jump]);
   if (views.length === 0) return <p className="muted">{ui('pruef.leer')}</p>;
   const current = active && views.includes(active) ? active : views[views.length - 1];
   const View = VIEW[current];
+  // Ist eine Ansicht dazugekommen, führt ein Knopf unten dorthin: Der neue Reiter liegt oft oben außerhalb des Bildes.
+  const next = views.find((v) => v !== current && !seen.includes(v));
+  const show = (v: Ansicht) => {
+    setActive(v);
+    setSeen((s) => (s.includes(v) ? s : [...s, v]));
+  };
   return (
+    <div ref={root}>
     <Tabs
       className="pruef"
       tabs={views}
       active={current}
-      onSelect={(v) => {
-        setActive(v);
-        setSeen((s) => (s.includes(v) ? s : [...s, v]));
-      }}
+      onSelect={show}
       label={ui('pruef.views')}
       tabLabel={(v) => ui(`pruef.tab.${v}`)}
       tabBadge={(v) => (v !== current && !seen.includes(v) ? <> <span className="badge">{ui('common.newBig')}</span></> : null)}
     >
       <View key={current} />
+      {next && (
+        <button
+          type="button"
+          className="btn primary"
+          onClick={() => {
+            show(next);
+            setJump((n) => n + 1);
+          }}
+        >
+          {ui('feed.goto', { tab: ui(`pruef.tab.${next}`) })}
+        </button>
+      )}
     </Tabs>
+    </div>
   );
 }

@@ -91,7 +91,8 @@ describe('5.1 Profil', () => {
     expect(document.activeElement).toHaveTextContent('Gelöst ✔');
     // Die neue Ansicht trägt „Neu“, bis man sie öffnet.
     expect(tabs()).toEqual(['Profil', 'Geldweg Neu']);
-    await user.click(screen.getByRole('tab', { name: /Geldweg/ }));
+    await user.click(screen.getByRole('button', { name: 'Weiter zu „Geldweg“' }));
+    expect(screen.getByRole('tab', { name: 'Geldweg' })).toHaveFocus();
     expect(tabs()).toEqual(['Profil', 'Geldweg']);
   });
 

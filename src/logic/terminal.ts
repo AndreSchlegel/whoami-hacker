@@ -4,6 +4,7 @@
  * Verweis (`file.line`) gespeichert und erst beim Anzeigen aus dem Inhalt aufgelöst.
  */
 
+import { soundsLikeCrisis } from './ask';
 import { lexikonRequest, LEXIKON_QUERY_MAX, resolveTarget, targetTitle } from './lexikon';
 import { COMMAND_TERMS } from '../content/de/lexikon-verweise';
 import { LIMITS } from '../engine/limits';
@@ -98,6 +99,7 @@ export function hostById(id: string | undefined): HostDef | undefined {
  */
 const LINE_PARAMS: Record<string, readonly string[]> = {
   welcome: [],
+  care: [],
   echo: ['prompt', 'text'],
   unknown: ['input'],
   'unknown.suggest': ['input', 'suggestion'],
@@ -149,7 +151,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'file.line': ['host', 'file', 'n', 'num'],
   // Labor-Datei auf dem eigenen Laptop (Mission 5): nur ein Verweis auf `OWN_FILES`.
   'own.line': ['file', 'n', 'num'],
-  truncated: ['total'],
+  truncated: ['total', 'kurz'],
   'ps.head': [],
   'ps.row': ['host', 'pid'],
   'kill.usage': [],
@@ -165,8 +167,8 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'net.usage': ['cmd'],
   'net.invalid': ['cmd'],
   'net.outside': [],
-  'net.unknownIp': ['ip'],
-  'net.unknownName': ['name', 'suggestion'],
+  'net.unknownIp': ['ip', 'kurz'],
+  'net.unknownName': ['name', 'suggestion', 'kurz'],
   'net.denied.guest': ['host', 'device'],
   'net.denied.internet': ['host', 'device'],
   'net.noDns': ['name'],
@@ -323,6 +325,8 @@ const psHead = () =>
 export function renderTermLine(l: TermLine): string {
   const p = l.params ?? {};
   switch (l.key) {
+    case 'care':
+      return ui('term.care');
     case 'welcome':
       return ui('term.welcome');
     case 'echo':
@@ -390,7 +394,7 @@ export function renderTermLine(l: TermLine): string {
       return p.num ? `${p.num}: ${text}` : text;
     }
     case 'truncated':
-      return ui('term.truncated', { total: p.total ?? '' });
+      return ui(p.kurz ? 'term.truncated.kurz' : 'term.truncated', { total: p.total ?? '' });
     case 'ps.head':
       return psHead();
     case 'ps.row':
@@ -496,9 +500,9 @@ function renderNetLine(l: TermLine): string | null {
     case 'net.outside':
       return ui('term.net.outside');
     case 'net.unknownIp':
-      return ui('term.net.unknownIp', { ip: p.ip ?? '' });
+      return ui(p.kurz ? 'term.net.unknownIp.kurz' : 'term.net.unknownIp', { ip: p.ip ?? '' });
     case 'net.unknownName':
-      return p.suggestion ? ui('term.net.unknownNameSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui('term.net.unknownName', { name: p.name ?? '' });
+      return p.suggestion ? ui('term.net.unknownNameSuggest', { name: p.name ?? '', suggestion: p.suggestion }) : ui(p.kurz ? 'term.net.unknownName.kurz' : 'term.net.unknownName', { name: p.name ?? '' });
     case 'net.denied.guest':
       return ui('term.net.deniedGuest', d);
     case 'net.denied.internet':
@@ -964,13 +968,43 @@ function helpText(raw: string): string | null {
   return args.length === 1 ? raw : `${first} ${args[0]}`;
 }
 
+/** Steht statt einer Eingabe, die kein Befehl ist: Sie kann alles enthalten, auch ein Passwort oder ein Suchwort. */
+const HIDDEN_INPUT = '…';
+/** Beginnt die Eingabe (auch hinter jeder Pipe) mit einem Wort, das das Spiel kennt? */
+/** Meldungen, die einen Befehl empfehlen: Ist er noch nicht frei, steht dort die kurze Fassung ohne ihn. */
+const TIPS: Readonly<Record<string, string>> = { truncated: 'grep', 'net.unknownIp': 'router', 'net.unknownName': 'router' };
+const withoutLockedTips = (lines: readonly TermLine[], commands: readonly string[]): TermLine[] =>
+  lines.map((l) => (Object.hasOwn(TIPS, l.key) && !commands.includes(TIPS[l.key]) ? { ...l, params: { ...l.params, kurz: '1' } } : l));
+
+/** „kill“ ohne Prozessnummer („kill mich bitte“) kann ein Hilferuf sein. */
+const killCry = (raw: string): boolean => /^\s*kill\s+(?!\d+\s*$)\S/i.test(raw) && soundsLikeCrisis(raw);
+
+const isCommand = (raw: string): boolean =>
+  !killCry(raw) &&
+  raw.split('|').every((part) => {
+    const word = (part.trim().split(/\s+/)[0] ?? '').toLowerCase();
+    const cmd = ALIASES.get(word) ?? word;
+    return (GAME_COMMANDS as readonly string[]).includes(cmd) || LEXIKON_WORDS.includes(word) || BLOCKED.has(word);
+  });
+
+/**
+ * Klingt eine Eingabe im Terminal nach einer Notlage? Echte Befehle nie; hinter `help`, `lexikon` und `man` erst ein
+ * ganzer Satz, damit „man mobbing“ den Artikel öffnet.
+ */
+export function isCryForHelp(raw: string, commands: readonly string[]): boolean {
+  const text = raw.trim();
+  const words = text.split(/\s+/).length;
+  const asks = lexikonArgs(text, commands) !== null ? words > (/^man\s/i.test(text) ? 2 : 3) : /^help\s/i.test(text) ? words > 2 : !isCommand(text);
+  return asks && soundsLikeCrisis(text);
+}
+
 /** Eingabezeile, wie sie gespeichert wird. */
-const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw);
+const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw.trim() === '' || isCommand(raw) ? raw : HIDDEN_INPUT);
 
 /**
  * Was im Lexikon gesucht wurde, bleibt privat (prepare-social-missionen D7): Die Eingabezeile wird zu `lexikon` ohne
  * Wort, die Ausgabe darunter verliert Ziel und Suchwort, `history` den ganzen Eintrag. Das gilt auch für `help <wort>` mit
- * unbekanntem Wort. Läuft beim Speichern und beim Laden, damit auch ältere Stände sauber werden. Im offenen Terminal
+ * unbekanntem Wort. Ebenso bleibt von einer Eingabe, die kein Befehl ist, nichts übrig (Testlauf 2026-12-22, S3 und S4). Läuft beim Speichern und beim Laden, damit auch ältere Stände sauber werden. Im offenen Terminal
  * bleibt alles bis zum Neuladen sichtbar.
  */
 export function withoutLexikonSearch(term: TerminalState): TerminalState {
@@ -978,13 +1012,14 @@ export function withoutLexikonSearch(term: TerminalState): TerminalState {
   const neutral = (l: TermLine): TermLine => ({ kind: l.kind, key: 'lexikon.search' });
   let searched = false;
   return {
-    lines: term.lines.map((l) => {
+    lines: term.lines.filter((l) => l.key !== 'care').map((l) => {
       if (l.kind === 'in' && l.key === 'echo') {
         const raw = l.params?.text ?? '';
         const text = withoutSearch(raw);
         searched = text === LEXIKON_COMMAND;
         return text === raw ? l : { ...l, params: { ...l.params, text } };
       }
+      if (l.key === 'unknown' || l.key === 'unknown.suggest') return { ...l, params: { ...l.params, input: HIDDEN_INPUT } };
       if (l.key === 'help.unknown') return { ...l, params: { cmd: '…' } };
       if (l.key === 'lexikon.open' || l.key === 'lexikon.search') return neutral(l);
       // Meldungen unter einer solchen Eingabe können das Wort wiederholen („Diesen Befehl kenne ich nicht: …“).
@@ -1037,13 +1072,15 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
   // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
   const text = hideKey(raw.slice(0, LIMITS.string));
-  const shown = maskLogin(maskSecret(text));
+  // Maskieren kann die Zeile verlängern („b“ wird zu „•••“), gespeichert wird höchstens LIMITS.string.
+  const shown = maskLogin(maskSecret(text)).slice(0, LIMITS.string);
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
-  const out = execute(text.trim(), ctx);
+  // Ein Hilferuf im Terminal ist kein Tippfehler: Es zeigt den Weg zu echten Menschen und zählt nichts. Davon bleibt nichts gespeichert.
+  const out: Output = isCryForHelp(text, ctx.commands) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
   const cleared = out.events[0] === EV.command('clear');
-  const lines = cleared ? [] : [...term.lines, echo, ...truncate(out.lines)];
+  const lines = cleared ? [] : [...term.lines, echo, ...withoutLockedTips(truncate(out.lines), ctx.commands)];
   return {
     terminal: { lines: lines.slice(-LIMITS.terminalLines), history },
     event: out.events[0] ?? null,

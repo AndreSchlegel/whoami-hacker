@@ -37,6 +37,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('eingestellte, noch nicht berechnete Regler überstehen einen Reiterwechsel', async () => {
+  const { user } = open(at('m5-nachbau'));
+  const s = screen.getAllByRole('slider')[0];
+  s.focus();
+  await user.keyboard('{End}');
+  const want = s.getAttribute('aria-valuenow');
+  await user.keyboard('{Home}');
+  expect(screen.getAllByRole('slider')[0].getAttribute('aria-valuenow')).not.toBe(want);
+  await user.keyboard('{End}');
+  await user.click(screen.getByRole('tab', { name: 'Protokoll' }));
+  await user.click(screen.getByRole('tab', { name: 'Nachbau' }));
+  expect(screen.getAllByRole('slider')[0]).toHaveAttribute('aria-valuenow', want);
+});
+
 describe('4.1 Reiter und Protokoll', () => {
   it('Reiter erscheinen einzeln, ohne gesperrte Vorschau', () => {
     const expected: [string, string[]][] = [

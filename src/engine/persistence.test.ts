@@ -435,7 +435,7 @@ describe('Verworfene Spielstände', () => {
 
 describe('Terminal-Verlauf (Speicherversion 4)', () => {
   const withHistory = () =>
-    reducer(reducer(atTerminal(), { type: 'terminalRun', raw: 'help', now: 1 }), { type: 'terminalRun', raw: 'whoamu', now: 1 });
+    reducer(reducer(atTerminal(), { type: 'terminalRun', raw: 'help', now: 1 }), { type: 'terminalRun', raw: 'whoami', now: 1 });
 
   it('übersteht das Neuladen aus localStorage', () => {
     const s = withHistory();

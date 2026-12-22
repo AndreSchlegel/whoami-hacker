@@ -13,7 +13,7 @@ Der Inhaltstest `encyclopedia.test.ts` schreibt eine Warnung (`console.warn`, ke
 5. **Adresse:** `https`, Host auf der Whitelist (`ALLOWED_HOSTS`), keine Query-Parameter und kein Abschnitts-Anker, wenn es sich vermeiden lässt.
 6. **Datum:** `checkedAt` im Artikelmodul auf das Prüfdatum setzen (ISO, `JJJJ-MM-TT`).
 
-Fällt ein Link durch: Ersatz aus `openspec/changes/add-enzyklopaedie/inhalte/QUELLEN.md` (Abschnitt „Reserve“) oder eine andere Seite einer Whitelist-Domain wählen. Jeder Artikel braucht 2–4 Links, Kinderquellen (Klexikon, Internet-ABC) zuerst.
+Fällt ein Link durch: Ersatz aus `openspec/changes/archive/2026-12-12-add-enzyklopaedie/inhalte/QUELLEN.md` (Abschnitt „Reserve“) oder eine andere Seite einer Whitelist-Domain wählen. Jeder Artikel braucht 2–4 Links, Kinderquellen (Klexikon, Internet-ABC) zuerst.
 
 ## Neue Quelle oder neuer Artikel
 

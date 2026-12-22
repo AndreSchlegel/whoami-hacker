@@ -425,6 +425,53 @@ describe('Zwei Tabs', () => {
     expect(game.saved.flags).toContain('nebenbei');
   });
 
+  // Lücken aus dem Mutationstest vom 22.12.2026 (docs/reviews/2026-12-22-testlauf).
+  it('Einstellungen aus einem anderen Tab gelten auch nach dem Neuladen', async () => {
+    const { user, unmount } = open(atM99());
+    await play(user);
+    emit('m99.eins');
+    const t = loadLocal()!;
+    saveLocal({ ...t, settings: { ...t.settings, fontSize: 'sehrgross' } });
+    unmount();
+    open();
+    expect([beat(), game.state.settings.fontSize]).toEqual(['m99-wahl', 'sehrgross']);
+  });
+
+  it('Speicher von Anfang an voll: Der Fortschritt der Mission bleibt im Tab erhalten', async () => {
+    const { user } = open(missionStart());
+    const real = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (this === localStorage) throw new Error('voll');
+      real.call(this, k, v);
+    });
+    // Der gespeicherte Stand bleibt am Anfang des Spiels stehen, dieser Tab kommt bis ans Tor.
+    act(() => game.act({ type: 'load', state: atM99() }));
+    await play(user);
+    emit('m99.eins', 'm99.zwei');
+    expect([game.ended, beat()]).toEqual([M99, 'm98-start']);
+  });
+
+  it('Alt+Q im Abschlussfenster: Beim Weiterspielen kommt es nicht wieder', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    emit('m99.eins', 'm99.zwei');
+    expect(game.ended).toBe(M99);
+    altQ();
+    expect(game.ended).toBeNull();
+    await click(user, 'Weiterspielen');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Alt+Q in der Pause bei offenem Lexikon: zurück auf den Startbildschirm', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    altQ();
+    await click(user, /Lexikon/);
+    expect(screen.queryByRole('button', { name: 'Weiterspielen' })).toBeNull();
+    altQ();
+    expect(screen.getByRole('button', { name: 'Weiterspielen' })).toBeInTheDocument();
+  });
+
   it.each(['Beenden', 'Neuladen'])('Verwerfen beim %s: kurzer Hinweis ohne Thema, ausblendbar', async (when) => {
     const { user, unmount } = open(atM99());
     await play(user);
@@ -660,6 +707,16 @@ describe('Notausstieg', () => {
     await click(user, 'Pause / Raus hier');
     expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
     expect(screen.getByText(/^Pause\. Solange/)).toBeInTheDocument();
+  });
+
+  it('„Mission wählen“ behält Stil und Schriftgröße', async () => {
+    const t = atM99();
+    const { user } = open({ ...t, settings: { ...t.settings, style: 'user', fontSize: 'sehrgross' } });
+    await click(user, 'Mission wählen');
+    await click(user, /^Mission 2/);
+    await click(user, 'Ja, Spielstand ersetzen');
+    expect(screen.getByRole('radio', { name: /^user/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Sehr groß' })).toBeChecked();
   });
 
   it('ohne Sitzung hat die Missionsauswahl keine Schutzknöpfe', async () => {

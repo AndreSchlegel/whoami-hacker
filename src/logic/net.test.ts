@@ -345,3 +345,13 @@ describe('3.10 keine Netzwerk-APIs in src/logic und src/ui (Mission 4: auch kein
     expect(FORBIDDEN.test('window.crypto.subtle')).toBe(true);
   });
 });
+
+describe('Meldungen empfehlen nur freie Befehle', () => {
+  it.each(['ping gibtsnicht', 'ping 10.0.0.99'])('%s: „router geraete“ erst, wenn router frei ist', (raw) => {
+    const free = run(raw).text;
+    const locked = run(raw, { commands: ['help', 'ping'] }).text;
+    expect(free).toContain('router geraete');
+    expect(locked).not.toContain('router');
+    expect(locked).toMatch(/gibt es hier nicht|Kein Gerät/);
+  });
+});

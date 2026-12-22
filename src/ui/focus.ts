@@ -4,7 +4,7 @@ export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 export function focusableIn(el: HTMLElement): HTMLElement[] {
-  return Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => !n.closest('[inert],[hidden]'));
+  return Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.getAttribute('tabindex') !== '-1' && !n.closest('[inert],[hidden]'));
 }
 
 /**

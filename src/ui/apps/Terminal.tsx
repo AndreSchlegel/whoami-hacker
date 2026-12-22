@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { COMMAND_HELP, completeInput, hostById, lexikonArgs, promptText, renderTermLine } from '../../logic/terminal';
+import { COMMAND_HELP, completeInput, hostById, isCryForHelp, lexikonArgs, promptText, renderTermLine } from '../../logic/terminal';
 import { lexikonRequest } from '../../logic/lexikon';
 import { useLexikon } from '../lexikon';
 import { currentDevice } from '../../logic/device';
@@ -196,7 +196,8 @@ export function TerminalApp() {
     act({ type: 'terminalRun', raw });
     // `lexikon <wort>`/`man <wort>`: Lexikon öffnen; beim Schließen kehrt der Fokus in die Eingabezeile zurück.
     const args = lexikonArgs(raw, state.commands);
-    if (args && lex) {
+    // Ein Hilferuf („man mein vater schlägt mich“) bekommt die Hilfe im Terminal; das Lexikon legt sich nicht darüber.
+    if (args && lex && !isCryForHelp(raw, state.commands)) {
       const req = lexikonRequest(args, state);
       // Fokus auf den Inhalt des Lexikons, nie ins Suchfeld (Browser-Befund B2); Escape führt zurück in die Eingabezeile.
       lex.open(req.kind === 'target' ? req.target : null, inputRef.current, req.kind === 'search' ? req.query : '', { focusContent: true });

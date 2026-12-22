@@ -200,7 +200,8 @@ export function App() {
       )}
       {screen === 'setup' && (
         <SetupScreen
-          initial={direct?.settings ?? undefined}
+          // Mission wählen mit vorhandenem Spiel: Stil und Schriftgröße bleiben, wie sie eingestellt sind.
+          initial={direct?.settings ?? (fromSelect && state.name ? state.settings : undefined)}
           onDone={() => {
             setScreen('game');
           }}

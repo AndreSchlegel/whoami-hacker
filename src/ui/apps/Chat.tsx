@@ -58,6 +58,14 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     );
   };
 
+  // Kommt eine Nachricht der Geschichte dazu, gilt die alte Auskunft zur Aufgabe nicht mehr. Hilfe bei Sorgen bleibt stehen.
+  const told = useRef(messages.length);
+  useEffect(() => {
+    if (told.current === messages.length) return;
+    told.current = messages.length;
+    setAsked((list) => list.map((q) => ({ ...q, parts: q.parts.filter((p) => !/^ask\.(?:stand|m\d)/.test(p.key)) })).filter((q) => q.parts.length > 0));
+  }, [messages.length]);
+
   // Neue Nachrichten nacheinander mit Tipp-Animation einblenden.
   useEffect(() => {
     if (shown >= messages.length) return;

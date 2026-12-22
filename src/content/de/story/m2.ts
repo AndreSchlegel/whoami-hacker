@@ -160,7 +160,7 @@ export const M2_BEATS: Beat[] = [
     // Hinweisen); sobald sie gelöst ist oder der Bericht geöffnet wird, gelten die Bericht-Hinweise. Lösbar bis zum Abschicken.
     id: 'm2-bericht',
     time: { day: 3, at: '17:01' },
-    task: 'task.bericht',
+    task: [{ text: 'task.bericht.check', if: { flag: 'report.sent:ag' } }, { text: 'task.bericht' }],
     focus: 'mail',
     enter: [
       { type: 'report', id: 'ag' },

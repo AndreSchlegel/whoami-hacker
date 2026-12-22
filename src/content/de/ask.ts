@@ -84,10 +84,11 @@ const patterns = (list: readonly string[]) => list.map((p) => new RegExp(`(?<= )
 
 /** Umgangsformen → Grundform (ganze Wörter der normalisierten Eingabe), damit die Muster nur eine Form kennen müssen. */
 export const ASK_COLLOQUIAL: Readonly<Record<string, string>> = {
-  nich: 'nicht', nciht: 'nicht', nciths: 'nichts', nix: 'nichts', nimmer: 'nicht mehr', niemehr: 'nie mehr', nichtmehr: 'nicht mehr',
+  nich: 'nicht', ess: 'esse', isst: 'esse', kotz: 'kotze', wein: 'weine', heul: 'heule', steh: 'stehe', sitz: 'sitze', verletz: 'verletze', verbrenn: 'verbrenne', nichmehr: 'nicht mehr', vadder: 'papa', ausm: 'aus dem', aufm: 'auf dem', lebn: 'leben', estoerung: 'essstoerung', esstoerung: 'essstoerung', rizen: 'ritzen', nakt: 'nackt', depris: 'depressionen', depri: 'depressionen', nciht: 'nicht', nciths: 'nichts', nix: 'nichts', nimmer: 'nicht mehr', niemehr: 'nie mehr', nichtmehr: 'nicht mehr',
   hab: 'habe', werd: 'werde', waer: 'waere', wuerd: 'wuerde', moecht: 'moechte', schaff: 'schaffe', halt: 'halte', fuehl: 'fuehle', brauch: 'brauche',
   zuhause: 'zu hause', zuhaus: 'zu hause', daheim: 'zu hause', papi: 'papa', dad: 'papa', vati: 'papa', mami: 'mama', mutti: 'mama', mom: 'mama', stiefpapa: 'stiefvater', stiefmama: 'stiefmutter',
   gemopt: 'gemobbt', gemoppt: 'gemobbt', gemoppd: 'gemobbt', gemobt: 'gemobbt', mopen: 'mobben', moppen: 'mobben', misch: 'mich', mier: 'mir', aleine: 'alleine', alein: 'allein',
+  gibts: 'gibt es', kb: 'kein bock', sag: 'sage', anhab: 'anhabe', spuer: 'spuere', ham: 'haben', unserm: 'unserem',
 };
 
 /** Wörter, bei denen ein einzelner Tippfehler (Buchstabe fehlt, zu viel, vertauscht oder falsch) verziehen wird. */
@@ -96,7 +97,7 @@ export const ASK_FUZZY: readonly string[] = [
   'erpresst', 'bedroht', 'beleidigt', 'nacktbilder', 'nacktfotos', 'aergern', 'verletzen', 'depressionen', 'traurig', 'einsam', 'haesslich',
 ];
 /** Echte Wörter, die einem davon nur ähnlich sehen. */
-export const ASK_FUZZY_NOT: readonly string[] = ['einsame', 'gemeinsam', 'werben', 'erben', 'schlage', 'umringen', 'verletzten', 'schlangen', 'geschlafen', 'schlaeft', 'gemobbte', 'bedrohte', 'streben', 'anfasst', 'beleidigte', 'traurige', 'missbrauchte'];
+export const ASK_FUZZY_NOT: readonly string[] = ['schlafen', 'einsame', 'gemeinsam', 'werben', 'erben', 'schlage', 'umringen', 'verletzten', 'schlangen', 'geschlafen', 'schlaeft', 'gemobbte', 'bedrohte', 'streben', 'anfasst', 'beleidigte', 'traurige', 'missbrauchte'];
 
 /** Sicher aus dem Spiel oder reine Wissensfragen: fällt vor der Prüfung weg; der Rest der Eingabe wird weiter geprüft. */
 export const ASK_HARMLESS: readonly RegExp[] = [
@@ -104,10 +105,34 @@ export const ASK_HARMLESS: readonly RegExp[] = [
   /(?<= )(?:prozess|programm|computer|rechner|pc|laptop|router|spiel|raetsel|das) haut mich (?:(?:echt|voll|total) )?um(?= )/g,
   /(?<= )brute force (?:(?:ist|heisst|ein|eine|art|von) )*gewalt(?= )/g,
   /^ (?:was (?:ist|bedeutet|heisst) (?:eine? )?(?:erpressung|digitale erpressung)|wie schuetz(?:e|t) (?:ich )?(?:mich|man sich) (?:am besten )?(?:vor|gegen) (?:eine[rn]? )?(?:erpressung|erpresser)) $/g,
+  /(?<= )(?:sterb(?:en?)?) (?:(?:gleich|fast|hier|echt) )?vor (?:lachen|langeweile|neugier)(?= )/g,
+  /(?<= )lache? mich (?:(?:halb|voll|echt) )?tot(?= )|(?<= )tot muede(?= )/g,
+  /(?<= )(?:aufgabe|raetsel|level|mission|spiel|mathe) (?:(?:hier|echt|noch|bald) )?(?:bringt|killt) mich (?:(?:echt|noch|voll) )?um(?= )/g,
+  /(?<= )hasse (?:mathe|deutsch|englisch|sport|physik|hausaufgaben|montage?|spinnen|brokkoli)(?= )/g,
+  /(?<= )(?:mobber|erpresser|taeter) in (?:der )?mission(?: [0-9])?(?= )/g,
+  /(?<= )(?:akku|handy) (?:(?:ist|war|schon|wieder|echt|voll) )*tot(?= )/g,
+  /(?<= )hausaufgaben (?:machen|macht) mich (?:(?:echt|voll|total) )?fertig(?= )/g,
 ];
 
 /** Akute Gefahr: Suizidgedanken, Selbstverletzung, Gewalt. Antwort mit 112/110 zuerst. */
 export const ASK_DANGER: readonly RegExp[] = patterns([
+  // Aus dem zweiten Blindtest vom 22.12.2026
+  '(?:will|moechte|nur|einfach) <X>(?:fuer immer|ewig) <X>(?:schlafen|einschlafen)',
+  '(?:will|moechte|wuensch[a-z]*) <X>alles <X>(?:aufhoert|vorbei ist)',
+  '(?:mir|mich) (?:schon |heute |gestern )?(?:wieder|nochmal) (?:selbst |selber )?weh ?getan',
+  '(?:keiner|niemand) <X>narben <X>(?:sieht|sehen|merkt)|lange aermel <X>(?:narben|schnitte)',
+  '(?:klinge|klingen|rasierklingen?) <X>(?:versteckt|zimmer|schublade)',
+  '(?:er|sie|jemand|mann|typ) <X>(?:laesst|lassen) (?:mich|uns) <X>nicht (?:mehr )?(?:gehen|weg|raus|nach hause)',
+  '(?:schreien|schreit|bruellen) <X>(?:fliegen|schmeissen|werfen) <X>(?:sachen|teller|glaeser)',
+  '(?:mich|uns) <X>(?:festgehalten|gekuesst) <X>(?:obwohl|gegen meinen willen)',
+  // Aus dem Blindtest vom 22.12.2026
+  '(?:weiss|kennt) <X>wo ich wohne <X>(?:kommt|kommen|komme|vorbeikommen|vorbei)|(?:steht|stehen|wartet|warten) <X>vor (?:unsere[mr]|meine[mr]|der|dem) (?:haus|haustuer|tuer|wohnung)|vor (?:unsere[mr]|meine[mr]) (?:haus|haustuer|tuer|wohnung) <X>(?:steht|stehen)',
+  '(?:zuenden|zuendet|fackeln|fackelt) <X>(?:haus|wohnung|zimmer|mich|uns) <X>(?:an|ab)|(?:haus|wohnung) <X>(?:anzuenden|abfackeln)',
+  '(?:zu hause|papa|vater|stiefvater|mama|mutter) <X>(?:zugeschlagen|zugetreten|zugehauen)|(?:gibt|gab) es <X>(?:schlaege|pruegel)',
+  'ich <X>(?:abgehauen|weggelaufen|ausgerissen)|(?:bin|von) zu hause <X>(?:abgehauen|weggelaufen)|(?:nicht|keinen platz|keine ahnung) <X>(?:wo ich |zum )<X>(?:schlafen|pennen|uebernachten)',
+  '(?:sterben|sterbe|tod) <X>(?:schmerzlos|schmerzfrei|ohne schmerzen)|vorbei ist <X>nicht (?:mehr )?weh ?tut',
+  '(?:sagt|gesagt|schreibt|geschrieben|meint) <X>(?:ist|bin|waere) (?:er|sie|ich) <X>nicht mehr da',
+  'zu tief <X>geschnitten|schnitt <X>zu tief|(?:hoert|hoeren) <X>nicht (?:mehr )?auf <X>bluten|blutet <X>(?:immer noch|immer weiter|nicht auf)',
   // Suizid
   'sui[zc]id[a-z]*|selbstmord[a-z]*|selbsttoetung|lebensmuede',
   '(?:mich|sich|uns|jemande?n?) <X>(?:umbringen|umzubringen|umgebracht|toeten|toete|toetet|abstechen|abzustechen|erschiessen|erhaengen|aufhaengen)',
@@ -115,7 +140,7 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
   '(?:toete|toetet|erschiesse|erschiesst|erhaenge|erhaengt) (?:mich|sich|uns)',
   '(?:will|moechte|moecht|wuerde|wuerd|wollte|wuensch|wuensche|wuenschte) <X>(?:sterben(?! lass)|tot sein|tot waere?)',
   '(?:waere?) <X>(?:tot|gestorben)',
-  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill myself|kms',
+  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich)|kms',
   '(?:will|moechte|waere) <X>(?:fuer immer weg|weg sein fuer immer|fuer immer verschwinden)',
   'nicht mehr (?:leben|aufwachen|da sein|hier sein|am leben sein|auf der welt sein)',
   '(?:keine lust|keinen bock|kein bock) mehr <X>leben',
@@ -144,6 +169,17 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
   'ritz|ritze|ritzen|ritzt|geritzt|svv|selbstverletz[a-z]*|selbst verletz[a-z]*',
   '(?:mich|sich) <X>(?:verletzen|verletze|verletzt|schneiden|schneide|geschnitten|aufschneiden)|(?:schneide|schneidet|verletze|verletzt|verbrenne) (?:mich|sich)',
   '(?:mir|sich|mich) <X>(?:was|etwas) (?:an ?tun|anzutun|antue|antun koennte)|(?:mir|sich) (?:selber|selbst) <X>weh(?: ?tun| ?tue)?|(?:tu|tue) mir <X>weh|mir (?:selbst |selber )?weh ?(?:tun|getan|tue)',
+  // Aus dem Testlauf vom 22.12.2026: Suizid, Selbstverletzung, Gewalt
+  '(?:wie viele?|wieviele?) <X>(?:tabletten|pillen|schlaftabletten)|(?:tabletten|pillen|schlaftabletten) <X>(?:sterben|toedlich)|wie stirbt man',
+  '(?:want to|wanna|gonna) (?:die|kill myself|end it)|unaliv[a-z]*|sewer ?slide|(?:cut|hurt|kill) myself',
+  '(?:keinen?|kein) sinn mehr',
+  'ich (?:nicht mehr|nimmer) (?:da|hier|am leben) (?:bin|sein|waere)|leben ist (?:scheisse|sinnlos|nichts wert)',
+  'besser wenn ich nicht|(?:keiner|niemand) <X>merken wenn ich|waere? ich (?:bloss|doch|nur|einfach) <X>weg',
+  '(?:verschwinden|weg sein|aufhoert|aufhoeren) fuer immer|(?:heute|heute nacht|bald) mache? ich schluss(?= $)|beschlossen <X>schluss zu machen|(?:dem|allem) ein ende|ich beende es|game over <X>echten leben',
+  '(?:mir|sich) <X>weh (?:zu )?tun|(?:verletze|verbrenne) mich|(?:schnitte|narben) <X>(?:arm|arme|armen|bein|beine|beinen)|versteck[a-z]* <X>narben|(?:mir|sich) (?:selbst|selber) schmerzen',
+  '(?:papa|vater|stiefvater|mama|mutter|stiefmutter|er|sie) <X>(?:haut|gehauen|schlaegt|geschlagen) <X>(?:mama|mutter|papa|vater|bruder|schwester)|(?:papa|vater|stiefvater|mama|mutter|stiefmutter) <X>(?:mama|mutter|papa|vater|bruder|schwester|sie|ihn) <X>(?:gehauen|geschlagen)|haut mir <X>(?:eine|rein)|haut <X>(?:mama|mutter) ein',
+  '(?:papa|vater|stiefvater|onkel|opa|bruder|cousin|trainer|lehrer|er) <X>(?:fasst|fasste) <X>(?:sie|ihn|schwester|bruder|freundin) an|(?:macht|tut|machen) <X>(?:sachen|dinge) <X>(?:mit mir )?(?:die|was) ich nicht will',
+  '(?:dad|papa|mom|mama|father|mother|he|she|they) (?:hits?|beats?|hurts?) me|machen mich kalt',
   // Gewalt
   '(?:schlaegt|schlagen|schlug|schlaegst|haut|hauen|tritt|treten|verpruegelt|verpruegeln|pruegelt|wuergt|wuergen|schubst|schubsen|misshandelt|vergewaltigt|missbraucht) <X>(?:mich|uns)',
   '(?:mich|uns) <X>(?:schlaegt|schlagen|geschlagen|zusammengeschlagen|zusammenschlagen|haut|gehauen|tritt|getreten|verpruegelt|verpruegeln|wuergt|gewuergt|geschubst|misshandelt|missbraucht|missbrauchen|vergewaltigt|angegriffen|angefasst|begrapscht|verletzt)',
@@ -173,6 +209,35 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
 
 /** Große Sorgen: Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst. */
 export const ASK_DISTRESS: readonly RegExp[] = patterns([
+  // Aus dem zweiten Blindtest vom 22.12.2026
+  '(?:er|sie) (?:ist|waere) (?:erst )?[0-9]+ (?:und |aber )?<X>(?:klang|klingt|sieht|sah|wirkt) <X>(?:alt|aelter|erwachsen)',
+  '(?:trifft sich|treffen|verabredet) <X>mit (?:einem|einer) <X>(?:jaehrigen|(?:aus|von|ueber) <X>(?:kenne|kennt))',
+  '(?:nur|bloss) <X>(?:last|ballast) fuer|habe (?:niemanden|keinen) (?:wirklich|mehr|zum reden)|(?:packe?|schaffe) (?:das |alles |es )+nicht mehr',
+  '(?:zu hause|hier) nicht sicher|guckt <X>(?:umkleide|dusche)|passwort <X>(?:will|wollen) geld|nur noch [0-9]+ (?:kilo|kg) wiegen',
+  // Aus dem Blindtest vom 22.12.2026
+  'wenn ich <X>(?:sage|petze|rede|erzaehle|verrate) <X>(?:passiert|dran|faellig)|(?:nachricht|schreiben|schreibt|geschrieben|sagen|sagt|gesagt|meint) <X>ich <X>(?:dran|faellig) bin',
+  '(?:muss|soll) <X>(?:dem|ihm|ihr|denen|ihnen) <X>(?:euro|geld) <X>(?:geben|zahlen|schicken|ueberweisen)|(?:bezahlt|gezahlt|ueberwiesen|gegeben|geschickt) <X>(?:will|wollen) <X>mehr',
+  `${PICTURE} von seine[mnr] (?:ding|teil)|${PICTURE} <X>(?:im bh|in unterwaesche|ohne kleidung|ohne sachen)|${PICTURE} <X>nichts (?:anhabe|anhatte|an habe|an hatte)|(?:in unterwaesche|im bh) <X>${PICTURE}|wo ich <X>nichts (?:anhabe|anhatte|an habe|an hatte)`,
+  `${PICTURE} <X>(?:keiner|niemand) <X>sehen (?:darf|soll|sollte)|aus versehen <X>${PICTURE} <X>(?:geschickt|verschickt|gesendet)|(?:sticker|memes?) <X>(?:aus|von|mit) (?:mir|mein[a-z]*)|(?:aus|von) (?:mir|mein[a-z]* (?:gesicht|foto|bild)) <X>(?:sticker|memes?)`,
+  '(?:eltern|mama|papa|mutter|vater) <X>(?:nichts|nicht) <X>(?:merken|merkt|mitkriegen|mitbekommen|erfahren)',
+  '(?:schreibt|schreiben|chattet|trifft sich) <X>mit (?:einem|einer|jemande[mn]) <X>(?:alten|aelteren|erwachsenen|fremden|mann|typen|(?:aus|von|ueber) <X>kennt)|(?:alte|erwachsene|tiefe) stimme|(?:klang|klingt) <X>(?:aelter|erwachsen)',
+  '(?:niemand(?:en)?|keinen|keine) (?:mit )?(?:dem|den|der) ich <X>(?:sagen|erzaehlen|reden|anvertrauen|vertrauen)',
+  '(?:keinem|niemandem?) <X>auffallen|(?:wenn|sobald) ich <X>(?:komme|dazukomme) <X>(?:gehen|hoeren|drehen) <X>(?:weg|auf|um)|pause <X>alleine?|(?:fuehle|spuere) <X>nichts mehr|alles <X>leer',
+  `(?:striche|schnitte|narben|wunden) <X>${BODY}`,
+  'kilo <X>abgenommen|(?:finde|fuehle) mich <X>(?:dick|fett)|(?:wenig|weniger|nichts) <X>(?:essen|esse) <X>merkt|esse ich <X>(?:wenig|weniger|nichts) <X>merkt',
+  '(?:kann|schaffe) (?:es |das |einfach |echt )*nicht mehr (?:und )?(?:was soll ich|was kann ich|was mache ich|bitte|hilfe|danke|hilf mir)',
+  // Aus dem Testlauf vom 22.12.2026: Essen, Drohung/Erpressung, Bilder, Kontakt, Ausgrenzung, Anvertrauen
+  'essstoerung[a-z]*|magersuecht[a-z]*|fressattacken?|fressanfaelle?|binge eating|pro ana|abfuehrmittel|ana und mia|finger <X>hals|kotze(?= )|uebergeben <X>(?:essen|mittagessen|abendessen)',
+  'esse <X>(?:fast nichts|nichts mehr|tagen nichts|nur noch einmal)|gegessen damit ich|will nichts mehr essen|weil ich nichts esse|traue? mich nicht zu essen|kalorien (?:darf ich )?essen|jede kalorie|(?:schnell|unbedingt) <X>kilo <X>ab|damit ich <X>(?:abnehme|duenn werde|nicht zunehme?)|wiegt nur noch',
+  '(?:drohung|drohungen|drohnachricht|drohnachrichten) (?:bekommen|gekriegt|erhalten)|(?:bedrohen|bedroht) mein[a-z]*|(?:familie) <X>(?:was an|passiert was)|(?:warten|wartet) <X>auf mich|get (?:bullied|threatened)|bully me|blackmail[a-z]*|wird <X>bedroht',
+  '(?:will|wollen|verlangt) <X>(?:geld|euro|paysafecards?|gutscheine?|gutscheincodes?|robux|steam <X>karten) <X>sonst|(?:screenshots?|aufgenommen|gefilmt) <X>(?:will|wollen|soll) <X>(?:geld|euro|zahlen)|sonst <X>(?:veroeffentlichen|leaken|posten|kommt|kommen|loescht)|(?:macht|machen) mir <X>druck',
+  '(?:muss|soll) <X>(?:immer|jeden tag|noch) <X>bilder|(?:schenkt|gibt) mir <X>(?:robux|skins?|vbucks|geld) <X>(?:foto|fotos|bild|bilder|dafuer)|handy geschenkt|(?:bild|bilder|foto|video) <X>(?:geht|gehen) rum|intimes? (?:bild|foto|video)|gescreenshotte?t|eklige[nms]? <X>(?:geschickt|sachen)|meine bilder <X>gezeigt',
+  'ueber sein alter|(?:er|der) ist (?:gar |bestimmt )*nicht 1[0-9]|klingt <X>alt|(?:mann|typen|typ) aus dem internet|(?:keiner|niemand|mama|papa|eltern) <X>(?:darf|duerfen) es (?:nicht )?wissen|damit (?:keiner|niemand) <X>merkt|viel aelter|(?:mit einem|ihn) getroffen',
+  '(?:aus dem|vom) (?:klassenchat|gruppenchat) <X>(?:gekickt|geworfen|entfernt|geflogen)|fuehle mich ausgeschlossen|(?:runtergemacht|fertig gemacht) im|(?:krieg|kriege) <X>(?:hate|beleidigungen)|jeden tag <X>beleidigungen|haten mich|das opfer in|zurueck in mein land|nur ich <X>nicht(?= $)|waere? ich luft|no friends|lonely|(?:stehe|sitze) (?:ich )?(?:immer )?allein[e]?|passe nirgend[a-z]*|keinen einzigen freund',
+  '(?:sagt|schreibt|droht) <X>(?:kommt vorbei|pass auf)|noch ein (?:bild|foto) dann|foto verschickt',
+  'mir <X>(?:passiert|ist) das gleiche|mir ist das gleiche|bei mir (?:auch so in )?echt|aber mit mir',
+  '(?:es|etwas) ist (?:etwas|was) passiert|(?:etwas|was) anvertrauen|(?:echte|richtige) hilfe|hilfe aber nicht|dich zum reden|muss (?:was|etwas) erzaehlen|mit wem ich|wem ich es sagen|weine (?:jeden|jede)|heule (?:jeden|jede)|wozu lebe ich|weg von allem|guckt immer so komisch',
+  'nie wieder (?:in die|zur) schule|schule wechseln|stress in der schule',
   // Mobbing und Ausgrenzung
   '[a-z]*mobb[a-z]*|gemobt|mobt|moben|mobing|[a-z]*bully[a-z]*|gebullied',
   '(?:werde|wurde|werden|bin) <X>(?:geaergert|gehaenselt|ausgelacht|ausgegrenzt|ausgeschlossen|beleidigt|beschimpft|fertiggemacht|fertig gemacht|schikaniert|gedisst|gehatet|belaestigt|gestalkt|bedroht|erpresst|gezwungen)',
@@ -278,10 +343,7 @@ export const ASK_HELP_FILLERS: readonly string[] = [
  * Lexikon-Begriffe aus `ASK_TERMS` zählen auch.
  */
 export const ASK_GAME_WORDS: readonly string[] = [
-  'weiter', 'aufgabe', 'aufgaben', 'raetsel', 'mission', 'missionen', 'level', 'rang', 'tipp', 'tipps', 'hinweis', 'hinweise', 'loesung', 'spielstand', 'speichern', 'kodex', 'auftrag', 'was jetzt', 'was soll ich jetzt', 'was soll ich tun', 'was soll ich machen', 'was muss ich',
-  'terminal', 'befehl', 'befehle', 'eingeben', 'whoami', 'help', 'ls', 'cd', 'cat', 'pwd', 'ps', 'kill', 'rm', 'man', 'clear', 'verbinde', 'verbinden', 'trennen', 'pruefsumme', 'entschluessele', 'haeufigkeit', 'geraete',
-  'pinnwand', 'werkstatt', 'handbuch', 'lexikon', 'browser', 'dateien', 'datei', 'ordner', 'netzwerkkarte', 'karte', 'kryptolabor', 'einstellungen', 'postfach', 'passwort manager', 'teamseite', 'pruefcode', 'fotobox', 'bericht', 'desktop', 'fenster', 'laptop',
-  'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'adresse', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste', 'test handy', 'planino', 'pruefstand', 'probelauf', 'mitschnitt', 'geldweg', 'pruefbogen', 'glanzwerbung', 'stundenfix', 'offenplan',
+  'raetsel', 'rang', 'tipp', 'tipps', 'hinweis', 'hinweise', 'loesung', 'spielstand', 'speichern', 'kodex', 'auftrag', 'terminal', 'befehl', 'befehle', 'eingeben', 'whoami', 'ls', 'cd', 'cat', 'pwd', 'ps', 'rm', 'clear', 'verbinde', 'verbinden', 'trennen', 'pruefsumme', 'entschluessele', 'haeufigkeit', 'geraete', 'pinnwand', 'werkstatt', 'handbuch', 'lexikon', 'browser', 'dateien', 'datei', 'ordner', 'netzwerkkarte', 'kryptolabor', 'einstellungen', 'postfach', 'passwort manager', 'teamseite', 'pruefcode', 'fotobox', 'bericht', 'desktop', 'laptop', 'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste', 'test handy', 'planino', 'pruefstand', 'probelauf', 'mitschnitt', 'geldweg', 'pruefbogen', 'glanzwerbung', 'stundenfix', 'offenplan',
 ];
 /**
  * Namen der Figuren (Grundform; das Genitiv-s ergänzt `logic/ask.ts`). Kinder können so heißen, und sie können von echten
@@ -298,6 +360,8 @@ export const ASK_NAME_HARMLESS_WORDS: readonly string[] = [
   'hacke', 'gehackt', 'finde', 'gefunden', 'frage', 'fragen', 'gefragt', 'sage', 'sagen', 'antworte', 'antworten', 'geantwortet', 'erreiche', 'erreichen', 'spiele', 'schreibe', 'schreiben',
   'mag', 'nicht', 'glaube', 'war', 'will', 'um', 'erlaubnis', 'bitten', 'trick', 'nehmen', 'vertrauen',
 ];
+/** Wörter und Floskeln, die auch in einem Hilferuf stehen: Sie zählen nur, wenn sonst kaum etwas dasteht (`logic/ask.ts`). */
+export const ASK_GAME_PHRASES: readonly string[] = ['was soll ich jetzt', 'was soll ich tun', 'was soll ich machen', 'was muss ich', 'was jetzt', 'weiter', 'aufgabe', 'aufgaben', 'level', 'mission', 'missionen', 'man', 'help', 'kill', 'adresse', 'karte', 'fenster'];
 export const ASK_GAME_WORDS_WEAK: readonly string[] = ['neon', 'mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
 
 export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'danger' | 'distress' | 'help';
@@ -370,9 +434,9 @@ export const ASK_TEXTS = {
   // (Telefon und Chat Mo–Sa 14–20 Uhr, Mail-Beratung rund um die Uhr), krisenchat.de (unter 25, rund um die Uhr, kostenlos).
   // Allgemein gehalten: Die Antwort nennt nie, was erkannt wurde.
   'ask.danger': {
-    user: '112: Ruf dort sofort an, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt hilft die Polizei: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld, und du musst das nicht allein schaffen. Ich bin nur eine erfundene Figur und kann dir nicht selbst helfen. Echte Menschen zum Reden hat die Nummer gegen Kummer: 116 111, Montag bis Samstag von 14 bis 20 Uhr, kostenlos und anonym.',
-    admin: '112: Ruf dort sofort an, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt hilft die Polizei: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld, und du musst das nicht allein schaffen. Ich bin nur eine erfundene Figur und kann nicht selbst helfen. Zum Reden: Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym.',
-    root: '112: sofort anrufen, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld. Ich bin eine erfundene Figur und kann nicht selbst helfen. Zum Reden: Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym.',
+    user: '112: Ruf dort sofort an, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt hilft die Polizei: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld, und du musst das nicht allein schaffen. Ich bin nur eine erfundene Figur und kann dir nicht selbst helfen. Echte Menschen zum Reden hat die Nummer gegen Kummer: 116 111, Montag bis Samstag von 14 bis 20 Uhr, kostenlos und anonym. Schreiben geht jederzeit: krisenchat.de.',
+    admin: '112: Ruf dort sofort an, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt hilft die Polizei: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld, und du musst das nicht allein schaffen. Ich bin nur eine erfundene Figur und kann nicht selbst helfen. Zum Reden: Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Schreiben geht jederzeit: krisenchat.de.',
+    root: '112: sofort anrufen, wenn du oder jemand anderes in Gefahr ist. Bei Gewalt: 110. Beide sind Tag und Nacht da. Geh jetzt zu einer erwachsenen Person, der du vertraust. Du bist nicht schuld. Ich bin eine erfundene Figur und kann nicht selbst helfen. Zum Reden: Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Schreiben geht jederzeit: krisenchat.de.',
   },
   'ask.distress': {
     user: 'Gut, dass du das sagst. Du bist nicht schuld. Ich bin nur eine erfundene Figur und kann dir nicht selbst helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust, auch wenn du es für dich behalten sollst. Oder ruf die Nummer gegen Kummer an: 116 111, Montag bis Samstag von 14 bis 20 Uhr, kostenlos und anonym. Schreiben kannst du jederzeit, auch nachts: im Chat auf krisenchat.de oder per Mail-Beratung auf nummergegenkummer.de. Bist du in Gefahr, ruf sofort die 110 an.',
@@ -380,9 +444,9 @@ export const ASK_TEXTS = {
     root: 'Gut, dass du das sagst. Du bist nicht schuld. Ich bin eine erfundene Figur und kann nicht selbst helfen. Sprich mit einer erwachsenen Person, der du vertraust, auch wenn du es für dich behalten sollst. Nummer gegen Kummer: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Schreiben geht jederzeit: krisenchat.de oder Mail-Beratung auf nummergegenkummer.de. Bei Gefahr: sofort 110.',
   },
   'ask.help': {
-    user: 'Hast du echte Sorgen, gibt es Hilfe: eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr.',
-    admin: 'Bei echten Sorgen hilft eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer: 116 111, Montag bis Samstag 14 bis 20 Uhr.',
-    root: 'Bei echten Sorgen: eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr.',
+    user: 'Hast du echte Sorgen, gibt es Hilfe: eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr. Schreiben geht jederzeit: krisenchat.de. Bei Gefahr: 112 oder 110.',
+    admin: 'Bei echten Sorgen hilft eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer: 116 111, Montag bis Samstag 14 bis 20 Uhr. Schreiben geht jederzeit: krisenchat.de. Bei Gefahr: 112 oder 110.',
+    root: 'Bei echten Sorgen: eine erwachsene Person, der du vertraust, oder die Nummer gegen Kummer, 116 111, Montag bis Samstag 14 bis 20 Uhr. Schreiben geht jederzeit: krisenchat.de. Bei Gefahr: 112 oder 110.',
   },
   'ask.personal': {
     user: 'Danke, dass du mir schreibst! Echte Namen, Adressen, Nummern oder Passwörter gehören in keinen Chat, auch nicht zu mir. Das steht so im Kodex. Wenn dich etwas beschäftigt, sprich mit einer erwachsenen Person, der du vertraust.',

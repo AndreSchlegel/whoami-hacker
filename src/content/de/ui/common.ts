@@ -1,3 +1,5 @@
+import { HILFE_KURZ } from '../schutz';
+
 /** Beschriftungen und Terminal-Ausgaben: missionsübergreifend. */
 export const COMMON_UI = {
   // ── Allgemein ──
@@ -23,7 +25,7 @@ export const COMMON_UI = {
   // ── Startbildschirm ──
   'start.subtitle': 'Ein Spiel über Computer, Netze – und die Frage, wer du im Netz bist.',
   'start.age': 'Ab 10 Jahren. Den Einstieg am besten gemeinsam mit einer erwachsenen Person spielen.',
-  'start.rejected': 'Dein letzter Spielstand konnte nicht geladen werden. Wir haben eine Sicherung aufgehoben.',
+  'start.rejected': 'Dein letzter Spielstand konnte nicht geladen werden. Hast du einen Export-Code? Damit kannst du über „Code laden“ weiterspielen.',
   'start.menu': 'Hauptmenü',
   'start.continue': 'Weiterspielen',
   'start.new': 'Neues Spiel',
@@ -255,7 +257,7 @@ export const COMMON_UI = {
   'enc.search.label': 'Im Lexikon suchen',
   'enc.search.clear': 'Suche leeren',
   'enc.search.count': '{n} von {total} Artikeln',
-  'enc.search.none': 'Dazu gibt es noch keinen Artikel. Probier ein anderes Wort oder leere die Suche.',
+  'enc.search.none': `Dazu gibt es noch keinen Artikel. Probier ein anderes Wort oder leere die Suche. Brauchst du Hilfe? ${HILFE_KURZ}`,
   'enc.block.system': 'Dateien & Betriebssystem',
   'enc.block.netz': 'Netzwerke & Internet',
   'enc.block.krypto': 'Passwörter & Kryptografie',
@@ -340,6 +342,7 @@ export const COMMON_UI = {
   'video.loadFailed': 'Das Video konnte nicht geladen werden. Lade die Seite neu.',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
+  'term.care': `Das klingt ernst. Das Terminal kann dir nicht helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ} Bei Lebensgefahr: 112.`,
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',
@@ -410,6 +413,7 @@ export const COMMON_UI = {
   'term.empty': '(leer)',
   'term.noHidden': '(nichts Verstecktes in diesem Ordner)',
   'term.locked': '🔒',
+  'term.truncated.kurz': '… gekürzt: Die Ausgabe hat {total} Zeilen, gezeigt werden 20.',
   'term.truncated': '… gekürzt: Die Ausgabe hat {total} Zeilen, gezeigt werden 20. Nur passende Zeilen zeigt dir grep, zum Beispiel: grep wort datei',
   'term.hack': 'PROZESS GESTOPPT',
   'term.tabOptions': 'Möglich: {options}',
@@ -425,7 +429,7 @@ export const COMMON_UI = {
   'mail.sent.to': 'An: {to}',
   'ask.label': 'Frag Nyx',
   'ask.hint': 'Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.',
-  'ask.care': 'Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. Nummer gegen Kummer: 116 111.',
+  'ask.care': `Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ}`,
   'ask.placeholder': 'Du hast Nyx etwas gefragt.',
   'ask.send': 'Senden',
   'hint.task': 'Deine Aufgabe: {task}',

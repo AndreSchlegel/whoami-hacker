@@ -69,11 +69,29 @@ export function UebungsraumApp() {
     heading.current?.focus();
   }, [beat]);
 
+  // Das Banner klebt oben und ist je nach Breite ein- bis dreizeilig: Fokussiertes darf nie darunter liegen (WCAG 2.4.11).
+  const bannerRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = bannerRef.current;
+    const body = el?.closest<HTMLElement>('.window-body');
+    if (!el || !body || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      body.style.scrollPaddingTop = `${el.offsetHeight + 8}px`;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      body.style.scrollPaddingTop = '';
+    };
+  }, []);
+
   const banner: TextKey = beat.startsWith('m8-') ? 'room.banner.m8' : 'room.banner';
   return (
     <Announce.Provider value={say}>
       <div className="room">
-        <p className="room-banner">{t(banner)}</p>
+        <p className="room-banner" ref={bannerRef}>{t(banner)}</p>
         <div className="sr-only" role="status" aria-label={ui('room.result')}>
           {said}
         </div>

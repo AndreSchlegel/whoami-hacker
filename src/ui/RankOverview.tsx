@@ -11,7 +11,7 @@ import { Modal } from './Modal';
 export function RankOverview({ current, onClose, children }: { current: number; onClose: () => void; /** Auftragsmappe unter den Rängen. */ children?: ReactNode }) {
   const items = rankOverview(current);
   return (
-    <Modal title={ui('ranks.title')} onClose={onClose} className="rank-overview">
+    <Modal title={ui('ranks.title')} onClose={onClose} className="rank-overview" focusTitle>
       <p>{ui('ranks.intro')}</p>
       <ol className="rank-list">
         {items.map((r) => (

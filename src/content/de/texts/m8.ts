@@ -24,7 +24,7 @@ export const M8_TEXTS = {
   'zettel.geheimnis': '„Das bleibt unter uns, ok?“\nDas wichtigste Zeichen. Levin darf es immer einer erwachsenen Person sagen, der er vertraut.',
   'zettel.druck': '„Nach allem, was ich für dich getan hab …“\nEin schlechtes Gewissen ist kein Grund, etwas zu tun.',
   'zettel.bilder': 'Wolke77 wollte Fotos, die Kamera an und ein Treffen. Levin wollte das nicht.\nDu darfst immer Nein sagen, auch nach einem Ja. Und wenn du es nicht sagen konntest: Du bist nicht schuld. Auch wenn du die Person mochtest oder zuerst mitgemacht hast: Du bist nicht schuld.',
-  'room.m8.anders': 'So kann man es auch sehen. Auf der Karte heißt es „{zeichen}“. Lies, warum.',
+  'room.m8.anders': 'So kann man es auch sehen. Wir nennen es hier „{zeichen}“. Lies, warum.',
   'room.m8.gefuehl': 'Ein Zeichen allein beweist nichts. Du brauchst auch keinen Beweis: Ein komisches Gefühl reicht, um Hilfe zu holen.',
   'room.m8.umdrehen': 'Überleg erst selbst, dann dreh um.',
   'geheimnis.party': '„Wir planen eine Überraschungsparty.“\nSchönes Geheimnis: Am Ende freuen sich alle.',
