@@ -108,12 +108,18 @@ function CheckRow({ task }: { task: M6Task }) {
   const solved = taskSolved(state, task);
   const marks = marksOf(state, task).join();
   const ref = useRef<HTMLDivElement>(null);
+  const checked = useRef(false);
   // Nach dem Umlegen gilt die alte Rückmeldung nicht mehr.
   useEffect(() => setNotes([]), [marks]);
   useLayoutEffect(() => {
     if (notes.length && ref.current) revealWithin(ref.current);
   }, [notes]);
+  // Gelöst verschwindet der Knopf: Der Fokus geht auf das Ergebnis, nicht auf <body>.
+  useLayoutEffect(() => {
+    if (solved && checked.current) ref.current?.focus();
+  }, [solved]);
   const check = () => {
+    checked.current = true;
     setNotes([...new Set(checkTask(task, marksOf(state, task), state.settings.style).notes.map(noteText))]);
     act({ type: 'pruefCheck', task });
   };
@@ -124,7 +130,7 @@ function CheckRow({ task }: { task: M6Task }) {
           {ui('pruef.pruefen')}
         </button>
       )}
-      <div role="status" className="pruef-feedback" ref={ref}>
+      <div role="status" className="pruef-feedback" ref={ref} tabIndex={-1}>
         {solved ? <p className="success">{ui('pruef.geloest')}</p> : notes.map((n) => <p key={n}>{n}</p>)}
       </div>
     </div>
@@ -198,6 +204,9 @@ function ProfilView() {
   );
 }
 
+/** Zeilen, die eine Vermutung widerlegen, aus den Daten berechnet. */
+const IRRTUM_ZEILEN = SAMMELBAR.map((l) => l.id).filter((id) => checkTask('m6-irrtum', [`schlaf:${id}`], 'admin').status === 'ok');
+
 function Irrtum() {
   const { state, act } = useGame();
   const id = useId();
@@ -228,6 +237,7 @@ function Irrtum() {
           ))}
         </div>
       )}
+      {!solved && !IRRTUM_ZEILEN.some((z) => state.clues.includes(clueOf(z))) && <p className="muted">{ui('pruef.irrtum.sammeln')}</p>}
       <CardSelect label={ui('pruef.irrtum.weil').replace(/:$/, '')} value={solved ? (saved?.[1] ?? line) : line} options={options} onChange={(c) => update(guess, c ?? '')} solved={solved} />
       <CheckRow task="m6-irrtum" />
     </section>
@@ -317,9 +327,14 @@ function SchalterView() {
   const [run, setRun] = useState<TestRun | null>(null);
   const [stale, setStale] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (run && resultRef.current) revealWithin(resultRef.current);
   }, [run]);
+  // Mit dem gelungenen Probelauf verschwindet der Knopf: Fokus auf das Ergebnis.
+  useLayoutEffect(() => {
+    if (solved && run) summaryRef.current?.focus();
+  }, [solved, run]);
   // Umgestellt wird auf dem test-handy; nach dem Lösen bleibt das Ergebnis auch ohne Anmeldung sichtbar.
   if (!solved && state.remote?.host !== 'test-handy') return <LoginNeeded />;
   const shown = solved ? runTest(settings) : run;
@@ -366,7 +381,7 @@ function SchalterView() {
       )}
       <div ref={resultRef} className="pruef-result">
         {/* Angesagt wird nur die Zusammenfassung (D15); Banner und Listen stehen daneben zum Nachlesen. */}
-        <p role="status" className="pruef-summary">
+        <p role="status" className="pruef-summary" ref={summaryRef} tabIndex={-1}>
           {solved ? `${ui('hack.m6')}. ${summary}` : stale ? ui('pruef.probelauf.alt') : summary}
         </p>
         {solved && (
