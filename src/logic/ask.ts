@@ -1,4 +1,19 @@
-import { ASK_HELP_SIGNALS, ASK_KEYWORDS, ASK_QUESTION_PATTERNS, ASK_TERMS, ASK_TEXTS, type AskCategory, type AskKey } from '../content/de/ask';
+import {
+  ASK_DANGER,
+  ASK_DISTRESS,
+  ASK_HELP_FILLERS,
+  ASK_HELP_SIGNALS,
+  ASK_HELP_WORDS,
+  ASK_KEYWORDS,
+  ASK_PLATFORMS,
+  ASK_PLATFORM_CONTACT,
+  ASK_PLATFORM_FACT,
+  ASK_QUESTION_PATTERNS,
+  ASK_TERMS,
+  ASK_TEXTS,
+  type AskCategory,
+  type AskKey,
+} from '../content/de/ask';
 import { isTargetUnlocked } from './lexikon';
 import type { Beat, GameState, Style } from '../engine/types';
 import { BEATS } from '../content/de/story';
@@ -14,6 +29,7 @@ export interface AskPart {
 /** Klein, Umlaute vereinheitlicht, Satzzeichen zu Leerzeichen; mit Rand-Leerzeichen für Wortgrenzen. */
 export function normalize(input: string): string {
   const s = input
+    .normalize('NFC')
     .toLowerCase()
     .replace(/ä/g, 'ae')
     .replace(/ö/g, 'oe')
@@ -57,14 +73,30 @@ export function isTermQuestion(input: string): boolean {
   return input.trim().endsWith('?') && norm.trim().split(' ').length <= 3;
 }
 
+/** „Hilf mir“ allein: ein Hilfewort und sonst nur Füllwörter. */
+function isPlainHelp(norm: string): boolean {
+  const words = norm.trim().split(' ');
+  return words.some((w) => ASK_HELP_WORDS.includes(w)) && words.every((w) => ASK_HELP_WORDS.includes(w) || ASK_HELP_FILLERS.includes(w));
+}
+
+/** Kontaktversuch über eine Plattform („hast du TikTok“); reine Sachfragen („Was macht TikTok?“) zählen nicht. */
+function platformContact(norm: string): boolean {
+  if (!ASK_PLATFORMS.some((kw) => hasWord(norm, kw))) return false;
+  const fact = ASK_PLATFORM_FACT.some((kw) => norm.startsWith(` ${kw} `));
+  return !fact || ASK_PLATFORM_CONTACT.some((kw) => hasWord(norm, kw));
+}
+
 /**
- * Kategorie in fester Reihenfolge: persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
+ * Kategorie in fester Reihenfolge: Notlagen (akute Gefahr, dann große Sorgen) vor allem anderen, persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
  * „Wer bist du?“, sonst Stand. Die Schutzantworten gehen immer vor.
  */
 export function categorize(input: string): AskCategory | 'stand' {
-  if (looksPersonal(input)) return 'personal';
   const norm = normalize(input);
-  if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw))) return 'contact';
+  if (ASK_DANGER.some((re) => re.test(norm))) return 'danger';
+  if (ASK_DISTRESS.some((re) => re.test(norm))) return 'distress';
+  if (looksPersonal(input)) return 'personal';
+  if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw)) || platformContact(norm)) return 'contact';
+  if (isPlainHelp(norm)) return 'help';
   if (termOf(input) && isTermQuestion(input)) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
@@ -85,6 +117,7 @@ function standParts(state: GameState, beats: readonly Beat[]): AskPart[] {
 export function answerFor(input: string, state: GameState, beats: readonly Beat[] = BEATS): AskPart[] {
   const cat = categorize(input);
   if (cat === 'stand') return standParts(state, beats);
+  if (cat === 'help') return [...standParts(state, beats), { key: 'ask.help' }];
   if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats)];
   if (cat === 'term') {
     const term = termOf(input);

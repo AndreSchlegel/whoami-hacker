@@ -822,6 +822,22 @@ describe('8 Fragen an Nyx (chat-free-text)', () => {
     expect(document.body.textContent).not.toContain('Zebra123Test');
   });
 
+  it('Hilfe in Not: Antwort in der Live-Region, nichts davon im Spielstand oder im localStorage', async () => {
+    const user = await openChat(readAllBut(missionStart({ effects: false })));
+    const strip = (x: GameState) => JSON.stringify({ ...x, puzzle: x.puzzle ? { ...x.puzzle, startedAt: 0, lastProgressAt: 0 } : null });
+    const before = strip(grab.state);
+    field().focus();
+    await user.keyboard('in der schule werde ich gemobbt{Enter}');
+    const answer = await within(chat()).findByText(/116 111/, {}, { timeout: 3000 });
+    expect(answer).toHaveTextContent('Du bist nicht schuld');
+    expect(chat().querySelector('.conv-body')!.contains(answer)).toBe(true);
+    expect(chat()).not.toHaveTextContent(/gemobbt|Gerade dran/);
+    expect(strip(grab.state)).toBe(before);
+    rtlAct(() => grab.act({ type: 'openedApp', app: 'handbook' }));
+    const stored = JSON.stringify(serialize(grab.state)) + Array.from({ length: localStorage.length }, (_, i) => localStorage.getItem(localStorage.key(i)!)).join();
+    expect(stored).not.toMatch(/mobb|distress|danger|116 111/i);
+  });
+
   it('8.4 zehn Fragen ändern den Spielstand nicht (bis auf Zeitangaben)', async () => {
     const s = readAllBut(missionStart({ effects: false }));
     const user = await openChat(s);
