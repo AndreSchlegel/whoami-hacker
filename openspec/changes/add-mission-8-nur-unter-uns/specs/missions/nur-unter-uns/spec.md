@@ -95,9 +95,9 @@ Die Seite „Für Eltern und Lehrkräfte“ SHALL zusammen mit Mission 8 Inhalt 
 - **WHEN** eine erwachsene Person zum Umgang mit Beweisen nachliest
 - **THEN** findet sie den Rat, intime Bilder nicht zu kopieren oder weiterzuleiten und die Polizei zu fragen
 
-### Requirement: Veröffentlichung erst nach Freigabe
-Mission 8 und ihre Texte in Handbuch, Lexikon und Elternseite MUST NOT im veröffentlichten Spiel erscheinen, bevor eine Fachstelle zugestimmt hat und die Freigabe dokumentiert ist. Die Korrektur im Prolog ist davon ausgenommen.
+### Requirement: Stand der Fachprüfung offen nennen
+Mission 8 MAY erscheinen, bevor eine Fachstelle geprüft hat (Entscheidung B8). Solange diese Prüfung aussteht, MUST die Seite „Für Eltern und Lehrkräfte“ das sagen und zu Hinweisen über GitHub einladen. Vor der Veröffentlichung MUST das interne Code-, Didaktik- und Schutz-Review abgeschlossen sein.
 
-#### Scenario: Prolog-Korrektur vorab
-- **WHEN** die Prolog-Korrektur ohne Freigabe von Mission 8 veröffentlicht wird
-- **THEN** verweist kein Text auf Mission 8 oder ihren Lexikon-Artikel
+#### Scenario: Prüfung steht aus
+- **WHEN** eine erwachsene Person die Seite öffnet, bevor eine Fachstelle geprüft hat
+- **THEN** liest sie, dass die Prüfung noch aussteht und Hinweise über GitHub willkommen sind

@@ -7,6 +7,8 @@ import { HANDBOOK } from './de/handbook';
 import { HELP_OFFERS } from './de/help';
 import { MAILS } from './de/mails';
 import { TEXTS, type TextKey } from './de/texts';
+import { M7_TEXTS } from './de/texts/m7';
+import { M8_TEXTS } from './de/texts/m8';
 import { evidenceWithoutException, EXCEPTION, say, STYLES } from '../test/heikel';
 
 /** Ein Eintrag = alles, was ein Kind zusammen sieht. Rat und Ausnahme aus `SafetyEvidence` gelten als ein Eintrag. */
@@ -59,4 +61,18 @@ describe('Hilfsangebote', () => {
     expect(HILFE_KURZ).toContain(hours);
     expect(HILFE_ZEILE).toContain(hours);
   });
+});
+
+describe('Keine echten Marken', () => {
+  const BRANDS = /WhatsApp|Instagram|TikTok|Snapchat|Discord|YouTube|Facebook|Telegram|Roblox|Fortnite|Minecraft|Twitch|Signal-App/i;
+  it('in Texten, Mails und Handbuch der Missionen 7 und 8', () => {
+    const own = [...Object.keys(M7_TEXTS), ...Object.keys(M8_TEXTS)].flatMap((k) => STYLES.map((x) => [k, say(k as TextKey, x)]));
+    const rest = entries.filter(([k]) => /^(Mail m[78]-|Handbuch (mobbing-gruppen|vertrauen)$|Lexikon cyber)/.test(k));
+    expect(rest).toHaveLength(7);
+    for (const [k, t] of [...own, ...rest]) expect(t, k).not.toMatch(BRANDS);
+  });
+});
+
+it('Elternseite nennt die ausstehende Prüfung und lädt zu Hinweisen auf GitHub ein (B8)', () => {
+  expect(ADULTS.sensitive.review).toMatch(/Prüfung durch eine Fachstelle steht noch aus.*Hinweise auf GitHub/);
 });

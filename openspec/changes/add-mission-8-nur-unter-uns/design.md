@@ -116,8 +116,16 @@ Die Mission erscheint nach dem internen Code-, Didaktik- und Schutz-Review, nach
 
 ## Migration Plan
 
-Keine Migration und keine neue Version. Reihenfolge: Prolog-Korrektur, dann Fachstelle, dann Umsetzung und Freigabe von Mission 8.
+Keine Migration und keine neue Version. Reihenfolge: Prolog-Korrektur, Umsetzung, internes Review, Veröffentlichung. Die Fachstelle prüft im Anschluss (B8).
 
 ## Open Questions
 
 Keine, die die Umsetzung aufhalten. Wahl der Fachstelle und Umfang der Prüfung entscheidet die projektverantwortliche Person.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **`m8-frei`:** Die Beats tragen doch ein `puzzle`, aber ohne Tipps, Stufen und Angebote. Nur dadurch erscheint der Knopf „Hilfe“ mit dem festen Satz `hint.m8.frei`.
+- **Handbuch „vertrauen“ ohne Vertiefung:** `fachstelle.md` enthält keine. Das Handbuch blendet den Abschnitt dann aus.
+- **Lexikon-Links:** `www.polizeifuerdich.de` ist nicht aufgenommen. Die Seite rät bei Annäherungsversuchen zu Screenshots. Ob das zu unserer Bilderregel passt, müsste erst ein Review des neuen Hosts klären. Verlinkt sind Internet-ABC und klicksafe.
+- **Levins Weg:** Gezeigte Schritte bleiben stehen, damit die Ausnahme für Bilder bis zum „Weiter“ sichtbar ist.
+- **Eigene Beschriftungen:** Überschriften der Schritte, „Zettel 1“ bis „Zettel 6“, „Nächster Zettel“, „Nächster Schritt“ und der Zähler der gewählten Sätze stehen nicht in `fachstelle.md`. Sie zählen nicht im Lesebudget.

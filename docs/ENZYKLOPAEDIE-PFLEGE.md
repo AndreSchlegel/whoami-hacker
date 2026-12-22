@@ -48,3 +48,5 @@ Die Angebote stehen in `src/content/de/help.ts`. Sie werden **alle sechs Monate*
 |---|---|---|
 | 2026-12-12 | alle 36 URLs der 11 Artikel (Abruf, HTTP-Status) | alle erreichbar (200); Inhalte und Zielgruppen siehe `QUELLEN.md` |
 | 2026-12-13 | geprüft: `de.wikipedia.org/wiki/Ping_(Datenübertragung)` (Kandidat für „IP-Adresse und DNS“) | **abgelehnt**: für 10-Jährige zu technisch, Weblinks führen zu Online-Ping-Diensten für echte Ziele; der Begriff „Ping“ deckt das Thema ab |
+| 2026-12-22 | Artikel „Cybermobbing“ und „Cybergrooming“: Klexikon Mobbing, klicksafe Cybermobbing und Cybergrooming, Internet-ABC Cybergrooming | alle erreichbar und passend. klicksafe richtet sich vor allem an Erwachsene. Klexikon erklärt Mobbing als „mehrere gegen einen“, das Spiel nennt auch einzelne Personen |
+| 2026-12-22 | geprüft: `www.polizeifuerdich.de` (Kandidat für „Cybergrooming“) | **nicht aufgenommen**: rät zu Screenshots und hätte einen neuen Host gebraucht, dafür klicksafe |

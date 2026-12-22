@@ -118,9 +118,9 @@ Die Seite „Für Eltern und Lehrkräfte“ SHALL zusammen mit Mission 7 Inhalt,
 - **WHEN** eine erwachsene Person die Seite öffnet
 - **THEN** findet sie den Rat, ruhig zuzuhören und nicht als Erstes das Handy wegzunehmen
 
-### Requirement: Veröffentlichung erst nach Freigabe
-Mission 7 und ihre Texte in Handbuch, Lexikon und Elternseite MUST NOT im veröffentlichten Spiel erscheinen, bevor eine Fachstelle zugestimmt hat und die Freigabe dokumentiert ist.
+### Requirement: Stand der Fachprüfung offen nennen
+Mission 7 MAY erscheinen, bevor eine Fachstelle geprüft hat (Entscheidung B8). Solange diese Prüfung aussteht, MUST die Seite „Für Eltern und Lehrkräfte“ das sagen und zu Hinweisen über GitHub einladen. Vor der Veröffentlichung MUST das interne Code-, Didaktik- und Schutz-Review abgeschlossen sein.
 
-#### Scenario: Ohne Freigabe gebaut
-- **WHEN** das Spiel ohne dokumentierte Freigabe für die Veröffentlichung gebaut wird
-- **THEN** ist Mission 7 weder auswählbar noch über die Story erreichbar, und nichts kündigt sie an
+#### Scenario: Prüfung steht aus
+- **WHEN** eine erwachsene Person die Seite öffnet, bevor eine Fachstelle geprüft hat
+- **THEN** liest sie, dass die Prüfung noch aussteht und Hinweise über GitHub willkommen sind
