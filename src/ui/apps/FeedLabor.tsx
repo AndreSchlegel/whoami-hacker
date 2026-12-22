@@ -688,3 +688,9 @@ export function FeedLaborApp() {
     </div>
   );
 }
+
+/** Blatt von Mission 5 in der Auftragsmappe. */
+export function FolderPage() {
+  const { state } = useGame();
+  return <NewspaperPage state={state} />;
+}

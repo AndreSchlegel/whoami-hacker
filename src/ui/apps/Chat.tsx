@@ -7,7 +7,7 @@ import { PEOPLE, personOf } from '../../content/de/people';
 import { Avatar } from '../Avatar';
 import { MissionGroup } from '../MissionGroup';
 import { choiceOpen, messageMeta, timeLabel } from '../../logic/chatTimeline';
-import { currentMission } from '../../logic/orientation';
+import { shownMission } from '../../logic/orientation';
 import { useT } from '../useT';
 import { PROFILES, SPEAKERS } from '../../content/de/world';
 import { ui } from '../../logic/text';
@@ -107,7 +107,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
 
   // Verlauf in Missionsabschnitte, Zeit-Trennzeilen und Gruppen je Person zerlegen (design.md D19).
   type Item = { kind: 'time'; label: string } | { kind: 'head'; who: 'them' | 'me'; from?: Speaker } | { kind: 'msg'; i: number };
-  const current = currentMission(state);
+  const current = shownMission(state);
   const sections: Array<{ mission: MissionDef; items: Item[]; count: number; openChoice: boolean }> = [];
   let lastTime = '';
   let lastWho = '';

@@ -947,6 +947,26 @@ export function lexikonArgs(raw: string, commands: readonly string[]): string[] 
   return LEXIKON_WORDS.includes((first ?? '').toLowerCase()) ? args : null;
 }
 
+/** Ruft ein Teil der Eingabe (auch hinter einer Pipe) das Lexikon auf? */
+const asksLexikon = (raw: string) => raw.split('|').some((part) => LEXIKON_WORDS.includes((part.trim().split(/\s+/)[0] ?? '').toLowerCase()));
+
+/**
+ * Was im Lexikon gesucht wurde, bleibt privat (prepare-social-missionen D7): Die Eingabezeile wird zu `lexikon` ohne
+ * Wort, die Ausgabezeile verliert Ziel und Suchwort, `history` den ganzen Eintrag. Läuft beim Speichern und beim Laden,
+ * damit auch ältere Stände sauber werden. Im offenen Terminal bleibt alles bis zum Neuladen sichtbar.
+ */
+export function withoutLexikonSearch(term: TerminalState): TerminalState {
+  return {
+    lines: term.lines.map((l) => {
+      if (l.kind === 'in' && l.key === 'echo' && asksLexikon(l.params?.text ?? '')) return { ...l, params: { ...l.params, text: LEXIKON_COMMAND } };
+      // Ohne Suchwort zeigt `lexikon.search` den neutralen Satz „Lexikon geöffnet“.
+      if (l.key === 'lexikon.open' || l.key === 'lexikon.search') return { kind: l.kind, key: 'lexikon.search' };
+      return l;
+    }),
+    history: term.history.filter((h) => !asksLexikon(h)),
+  };
+}
+
 /** Ereignis eines ausgeführten Befehls; `lexikon` meldet keines (sonst entstünde ein Flag im Spielstand). */
 const commandEvent = (cmd: string): string[] => (cmd === LEXIKON_COMMAND ? [] : [EV.command(cmd)]);
 

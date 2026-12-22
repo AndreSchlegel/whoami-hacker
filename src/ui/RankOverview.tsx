@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { rankOverview } from '../logic/ranks';
 import { ui } from '../logic/text';
 import { Modal } from './Modal';
@@ -7,7 +8,7 @@ import { Modal } from './Modal';
  * je Rang der feste Meilenstein und für erreichte Ränge die Freischaltungen. Bewusst ohne Balken, Prozente, Zähler
  * oder gesperrt wirkende Ränge.
  */
-export function RankOverview({ current, onClose }: { current: number; onClose: () => void }) {
+export function RankOverview({ current, onClose, children }: { current: number; onClose: () => void; /** Auftragsmappe unter den Rängen. */ children?: ReactNode }) {
   const items = rankOverview(current);
   return (
     <Modal title={ui('ranks.title')} onClose={onClose} className="rank-overview">
@@ -34,6 +35,7 @@ export function RankOverview({ current, onClose }: { current: number; onClose: (
         ))}
       </ol>
       {items.at(-1)?.current && <p className="muted">{ui('ranks.complete')}</p>}
+      {children}
       <button className="btn" onClick={onClose}>
         {ui('common.close')}
       </button>

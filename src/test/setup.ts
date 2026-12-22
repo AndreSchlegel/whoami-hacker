@@ -17,4 +17,5 @@ await loadExplainer();
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });

@@ -170,7 +170,7 @@ describe('4.3 nur reservierte Adressen und Namen', () => {
       const text = exempt ? src.replace(/url: '[^']*'/g, '').replace(/https:\/\/[^\s'"]+/g, '') : src;
       // Echte Beratungsstellen für Kinder dürfen überall stehen, weitere nur auf der Elternseite; Link-Whitelist: nur ihre eigenen Hosts.
       const help = ['nummergegenkummer.de', 'krisenchat.de'];
-      const allowed = file.endsWith('/de/adults.ts') ? [...help, 'juuuport.de', 'jugendschutz.net'] : file.endsWith('/encyclopedia/links.ts') ? [...ALLOWED_HOSTS] : help;
+      const allowed = file.endsWith('/de/help.ts') ? [...help, 'juuuport.de'] : file.endsWith('/de/adults.ts') ? [...help, 'juuuport.de', 'jugendschutz.net', 'dejure.org'] : file.endsWith('/encyclopedia/links.ts') ? [...ALLOWED_HOSTS] : help;
       expect(unreserved(text, true).filter((n) => !allowed.includes(n)), file).toEqual([]);
     }
   });

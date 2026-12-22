@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { currentMission, missionShort, storyFinished, taskText } from '../logic/orientation';
+import { waitingGate } from '../logic/sensitive';
 import { useMissionSelect } from './missionSelectContext';
 import { ui } from '../logic/text';
 
@@ -10,7 +11,7 @@ import { ui } from '../logic/text';
  * Nach dem letzten Beat steht dort auch der Knopf „Mission wählen“, auf den der Text verweist (Spieletest F5).
  * Escape und ein Klick außerhalb schließen es, der Fokus kehrt auf den Knopf zurück. Ohne Animation, ohne Zähler.
  */
-export function TaskButton() {
+export function TaskButton({ onOpenFolder }: { /** Öffnet die Auftragsmappe (Desktop). */ onOpenFolder?: () => void } = {}) {
   const { state } = useGame();
   const selectMission = useMissionSelect();
   const [open, setOpen] = useState(false);
@@ -19,9 +20,11 @@ export function TaskButton() {
   const popId = useId();
   const descId = useId();
   const mission = currentMission(state);
-  const short = missionShort(mission);
+  // Am Tor eines Auftrags mit Vorwarnung: weder Nummer noch Titel (task-display).
+  const waiting = waitingGate(state) !== null;
+  const short = waiting ? ui('gate.short') : missionShort(mission);
   const text = taskText(state);
-  const title = ui(mission.title);
+  const title = waiting ? ui('gate.short') : ui(mission.title);
 
   useEffect(() => {
     if (!open) return;
@@ -73,6 +76,19 @@ export function TaskButton() {
         <div id={popId} className="task-pop" role="region" aria-label={ui('task.bar')}>
           <strong>{title}</strong>
           <p>{text}</p>
+          {waiting && onOpenFolder && (
+            <button
+              type="button"
+              className="btn small primary"
+              onClick={() => {
+                setOpen(false);
+                btn.current?.focus();
+                onOpenFolder();
+              }}
+            >
+              {ui('folder.show')}
+            </button>
+          )}
           {selectMission && storyFinished(state) && (
             <button type="button" className="btn small primary" onClick={selectMission}>
               {ui('select.title')}

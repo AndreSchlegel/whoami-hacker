@@ -10,7 +10,7 @@ context: |
   (Betriebssysteme, Netzwerke, Krypto, Programmieren) sowie gesellschaftliche Technikthemen.
   Maßgebliche Produktentscheidungen stehen in KONZEPT.md, die Gamedesign-Kritik in REVIEW-GAMEDESIGN.md.
   Harte Leitplanken:
-  - NEON hackt nur mit Erlaubnis (Testsysteme, Aufträge, Bug-Bounty, Whistleblower:innen); nie Eindringen ohne Auftrag zeigen.
+  - NEON hackt nur mit Erlaubnis (Testsysteme, Aufträge, Bug-Bounty). Ein Hinweis ist ein Anlass, nie eine Erlaubnis. Nie Eindringen ohne Auftrag zeigen.
   - Mentor:in Nyx (jugendlich, ohne Altersangabe, geschlechtsneutral) fordert früh dazu auf, Nyx zu überprüfen; kein Grooming-Muster. NEON und Nyx sind ausdrücklich fiktiv (Domain neon-kollektiv.example); Kodex mit 5 Punkten inkl. „keine Geheimnisse vor den Menschen, die auf uns aufpassen“.
   - Nur PC/Laptop mit Tastatur; kein Touch-Support.
   - Keine Daten verlassen den Browser: Spielstand nur in localStorage + Export-Code, keine Telemetrie,

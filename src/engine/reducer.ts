@@ -424,6 +424,8 @@ function emit(s: GameState, event: string, beats: Beat[], now: number): GameStat
 }
 
 function fail(s: GameState): GameState {
+  // In einer heiklen Mission wird kein Versuch gezählt (hint-system „Keine Leistungsmessung“).
+  if (s.flags.some((f) => f.startsWith('gate.play:'))) return s;
   return s.puzzle ? { ...s, puzzle: registerFail(s.puzzle) } : s;
 }
 

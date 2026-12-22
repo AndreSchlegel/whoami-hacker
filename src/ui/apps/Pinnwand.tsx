@@ -5,7 +5,7 @@ import { useT } from '../useT';
 import { ui } from '../../logic/text';
 import type { UiKey } from '../../content/de/ui';
 import { MISSIONS } from '../../content/de/missions';
-import { currentMission } from '../../logic/orientation';
+import { shownMission } from '../../logic/orientation';
 import { MissionGroup, missionGroupTitle } from '../MissionGroup';
 import { useVisibleUpTo } from '../useVisibleUpTo';
 import { useWindowActive } from '../windowActive';
@@ -31,7 +31,7 @@ export function PinnwandApp() {
   const last = attempts[attempts.length - 1];
 
   // Gruppen je Mission (design.md D18): Karten mit ihrem Index in `state.clues`; leere Gruppen nur für die aktuelle Mission.
-  const current = currentMission(state);
+  const current = shownMission(state);
   const groups = MISSIONS.map((mission) => ({
     mission,
     items: state.clues.flatMap((id, index) => (Object.hasOwn(CLUES, id) && CLUES[id].mission === mission.id ? [{ id, index, c: CLUES[id] }] : [])),
