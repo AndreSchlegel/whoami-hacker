@@ -14,7 +14,7 @@ Gruppenchats gehören zum Alltag der Zielgruppe, und Mobbing darin ist häufig. 
 - **Datensparsam:** Was ein Kind anklickt, bleibt im offenen Tab. Dauerhafter Spielstand und Export-Code enthalten es nie. Mission 7 braucht **kein eigenes Spielstandfeld**.
 - **Handbuch** „Mobbing in Gruppen“, **Lexikon** „Cybermobbing“, **Elternseite** mit Inhalt, Begleitempfehlung, Umgang mit Beweisen und Hinweisen für Lehrkräfte.
 - **Regel im Handbuch geändert:** „Nachschlagen wird gebraucht“ gilt nicht für die Schutz-Missionen 7 und 8. Wichtiges steht dort im Pflichtweg.
-- **Freigabe (B4):** `fachstelle.md` enthält alle Kindertexte. Bis zum positiven Votum bleibt die Mission lokal.
+- **Freigabe (B4):** `fachstelle.md` enthält alle Kindertexte. Internes Review vor der Veröffentlichung, Prüfung durch eine Fachstelle und Rückmeldungen über GitHub im Anschluss (B8).
 
 ## Capabilities
 

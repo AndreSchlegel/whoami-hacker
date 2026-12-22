@@ -1,5 +1,7 @@
 # Tasks
 
+**Hinweis (B8, 2026-12-22):** Umsetzung und Veröffentlichung warten nicht auf die Fachstelle. Die Gruppen zur Fachprüfung und externen Freigabe laufen im Anschluss und blockieren die übrigen Gruppen nicht. „Kein Push“ und „nur lokal“ gelten nicht mehr.
+
 ## 1. Voraussetzungen
 
 - [ ] 1.1 `prepare-social-missionen` ist umgesetzt. Die Angaben in design.md D2 mit der Schnittstelle für heikle Missionen abgleichen und Abweichungen hier nachtragen.

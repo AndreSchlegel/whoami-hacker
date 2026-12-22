@@ -132,9 +132,9 @@ Ein Inhaltstest vergleicht den Wortlaut an allen Stellen und sucht „Screenshot
 
 `m7-regel` und `m7-leck` haben drei Stufen, abrufbar über den Hilfe-Knopf. Die anderen Schritte zeigen einen festen Satz („Hier gibt es nichts zu erraten“). Angebote von selbst gibt es nicht, das regelt die Vorarbeit.
 
-### D12 Bis zur Freigabe lokal
+### D12 Freigabe
 
-Umsetzung, Handbuch, Lexikon und Elterntext kommen erst auf den Hauptzweig, wenn die Freigabe in `docs/ENTSCHEIDUNGEN.md` steht. Weil das Repo öffentlich ist, bleiben auch die Entwurfstexte lokal, bis darüber entschieden ist. Die Fachstelle sieht eine nicht öffentliche Vorschau oder Aufnahmen aller Szenen.
+Die Mission erscheint nach dem internen Code-, Didaktik- und Schutz-Review. Die Fachstelle prüft im Anschluss, Hinweise kommen auch über GitHub (B8). Bis dahin sagt die Elternseite, dass die Prüfung noch aussteht.
 
 Die Reihenfolge ist fest: 5, 6, 7, 8. Mission 8 erscheint nie vor Mission 7, die gemeinsame App entsteht deshalb hier.
 

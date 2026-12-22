@@ -1,5 +1,7 @@
 # Tasks
 
+**Hinweis (B8, 2026-12-22):** Umsetzung und Veröffentlichung warten nicht auf die Fachstelle. Die Gruppen zur Fachprüfung und externen Freigabe laufen im Anschluss und blockieren die übrigen Gruppen nicht. „Kein Push“ und „nur lokal“ gelten nicht mehr.
+
 ## 1. Prolog-Korrektur (kann vorab erscheinen)
 
 - [ ] 1.1 Nach Paket A alle Stellen aus `fachstelle.md`, Abschnitt „Kleine Korrektur im Prolog“, erneut mit dem aktuellen Text vergleichen.

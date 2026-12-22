@@ -103,7 +103,7 @@ Zettel und Karten sind Knöpfe mit Namen und Zustand, die Erklärung steht direk
 
 ### D11 Freigabe
 
-Alles außer der Prolog-Korrektur bleibt lokal, bis die Freigabe dokumentiert und über das öffentliche Repo entschieden ist. Mission 8 erscheint nach Mission 7. Der Lexikon-Artikel gehört zur Prüfung und erscheint mit der Mission.
+Die Mission erscheint nach dem internen Code-, Didaktik- und Schutz-Review, nach Mission 7. Die Fachstelle prüft im Anschluss, Hinweise kommen auch über GitHub (B8). Bis dahin sagt die Elternseite, dass die Prüfung noch aussteht. Der Lexikon-Artikel erscheint mit der Mission.
 
 ## Risks / Trade-offs
 

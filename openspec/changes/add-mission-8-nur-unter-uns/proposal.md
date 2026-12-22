@@ -13,7 +13,7 @@ Cybergrooming trifft viele Kinder und beginnt oft langsam und freundlich. Der Pr
 - **App „Übungsraum“** aus Mission 7 wird mitbenutzt, keine neue App.
 - **Korrektur im Prolog:** wenige Textstellen in Prolog, Handbuch und Lexikon, damit „nett und geduldig“ nicht als „sicher“ gelernt wird. Dieser Teil lässt sich **vorab** veröffentlichen.
 - **Handbuch** „Wenn jemand dein Vertrauen ausnutzt“, auch mit Hilfe bei Drohungen mit Bildern und für Kinder, die zu Hause nicht sicher sind. **Lexikon** „Cybergrooming“. **Elternseite** mit Inhalt, Verhalten, Beweisen und Hilfe.
-- **Freigabe (B4):** `fachstelle.md` enthält alle Kindertexte. Ohne positives Votum bleibt die Mission lokal.
+- **Freigabe (B4):** `fachstelle.md` enthält alle Kindertexte. Internes Review vor der Veröffentlichung, Prüfung durch eine Fachstelle und Rückmeldungen über GitHub im Anschluss (B8).
 
 ## Capabilities
 

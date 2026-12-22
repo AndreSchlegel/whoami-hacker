@@ -18,7 +18,7 @@ Vier Missionen zu Feeds, Daten, Gruppenchat und Grooming kommen dazu (ENTSCHEIDU
 
 ## Was wann veröffentlicht werden darf
 
-| Teil | mit Mission 5 | erst mit Mission 7 oder 8 (nach der Fachstelle, B4) |
+| Teil | mit Mission 5 | erst mit Mission 7 oder 8 (nach internem Review, B8) |
 |---|---|---|
 | Missionsende, Auftragsmappe, Spielstand 12, Dateiaufteilung | ja | |
 | „Hilfe für dich“ mit allen Hilfsangeboten, auch dem Hilfe-Telefon Sexueller Missbrauch | ja | |
