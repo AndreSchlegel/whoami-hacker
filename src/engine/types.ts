@@ -68,6 +68,8 @@ export type AppId =
   | 'kryptolabor'
   /** Passwort-Manager (Mission 1, Capability `password-manager`): geteilte Zugänge, nie ein Passwort. */
   | 'pwmanager'
+  /** Prüfstand (Mission 6): Profil, Geldweg, Schalter und Prüfbogen; läuft auf dem eigenen Laptop. */
+  | 'pruefstand'
   /**
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
@@ -338,7 +340,7 @@ export interface NetState {
 }
 
 /** Rechner, mit denen sich das Terminal verbinden kann. */
-export type HostId = 'ag-pc' | 'kiste-pc';
+export type HostId = 'ag-pc' | 'kiste-pc' | 'test-handy';
 
 /** Ein geteilter Zugang im Passwort-Manager: Kennung aus `content/de/zugaenge.ts` und ob die Freigabe noch gilt. */
 export interface AccessState {

@@ -1,4 +1,4 @@
-/** Story-Treiber: spielt Prolog bis Mission 4 mit dem echten Reducer und sammelt jeden Zwischenstand. */
+/** Story-Treiber: spielt Prolog bis zur letzten Mission mit dem echten Reducer und sammelt jeden Zwischenstand. */
 import { BEATS } from '../content/de/story';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import type { Beat, ChoiceId, GameState, MissionId, Settings } from '../engine/types';
@@ -7,6 +7,7 @@ import { beatsOfMission, selectableMissions } from '../logic/missions';
 import { playM2 } from './m2';
 import { playM3 } from './m3';
 import { playM4 } from './m4';
+import { playM6 } from './m6';
 
 const T = 1_000;
 const real = createReducer(BEATS);
@@ -35,7 +36,7 @@ function choose(s: GameState, choiceId: string): GameState {
   return real(s, { type: 'choose', messageId: msg.id, choiceId: choiceId as ChoiceId, now: T });
 }
 
-/** Alle Zwischenstände von `p2-phone` bis zum geschlossenen Abschluss von Mission 4. */
+/** Alle Zwischenstände von `p2-phone` bis zum geschlossenen Abschluss der letzten Mission. */
 export function playAll(settings: Partial<Settings> = {}): GameState[] {
   const states: GameState[] = [real(initialState(), { type: 'newGame', settings: { ...DEFAULT_SETTINGS, ...settings }, now: T })];
   const last = () => states[states.length - 1];
@@ -68,6 +69,8 @@ export function playAll(settings: Partial<Settings> = {}): GameState[] {
   states.push(...playM3(last()).slice(1));
   close();
   states.push(...playM4(last()).slice(1));
+  close();
+  states.push(...playM6(last()).slice(1));
   close();
   return states;
 }

@@ -18,6 +18,8 @@ export const TIP_TARGET: Partial<Record<TextKey, AppId>> = {
   'tip.m4.chat': 'chat',
   'tip.m4.postfach': 'mail',
   'tip.m4.grenze': 'chat',
+  'tip.m6.mail': 'mail',
+  'tip.m6.pruefstand': 'pruefstand',
   'tip.pwmanager': 'pwmanager',
   'tip.login.manager': 'pwmanager',
 };

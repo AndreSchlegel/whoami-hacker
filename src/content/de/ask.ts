@@ -281,9 +281,9 @@ export const ASK_GAME_WORDS: readonly string[] = [
   'weiter', 'aufgabe', 'aufgaben', 'raetsel', 'mission', 'missionen', 'level', 'rang', 'tipp', 'tipps', 'hinweis', 'hinweise', 'loesung', 'spielstand', 'speichern', 'kodex', 'auftrag', 'was jetzt', 'was soll ich jetzt', 'was soll ich tun', 'was soll ich machen', 'was muss ich',
   'terminal', 'befehl', 'befehle', 'eingeben', 'whoami', 'help', 'ls', 'cd', 'cat', 'pwd', 'ps', 'kill', 'rm', 'man', 'clear', 'verbinde', 'verbinden', 'trennen', 'pruefsumme', 'entschluessele', 'haeufigkeit', 'geraete',
   'pinnwand', 'werkstatt', 'handbuch', 'lexikon', 'browser', 'dateien', 'datei', 'ordner', 'netzwerkkarte', 'karte', 'kryptolabor', 'einstellungen', 'postfach', 'passwort manager', 'teamseite', 'pruefcode', 'fotobox', 'bericht', 'desktop', 'fenster', 'laptop',
-  'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'adresse', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste',
+  'programm', 'server', 'webseite', 'backup', 'notiz', 'geheimschrift', 'verschluesselung', 'verschluesseln', 'phishing', 'linkziel', 'adresse', 'code', 'codes', 'angriff', 'brute force', 'hacken', 'hacker', 'hack', 'passphrase', 'login', 'skingen', 'systemhelper', 'autostart', 'ag pc', 'kiste pc', 'kiste', 'test handy', 'planino', 'pruefstand', 'probelauf', 'mitschnitt', 'geldweg', 'pruefbogen', 'glanzwerbung', 'stundenfix', 'offenplan',
 ];
-export const ASK_GAME_NAMES: readonly string[] = ['neon', 'nyx', 'friedrich', 'friedrichs', 'mika', 'mikas', 'raptor', 'raptors', 'pixel', 'kiwi', 'kiwis', 'ayla', 'lena', 'lenas', 'demir', 'demirs', 'okafor', 'okafors', 'kruemel'];
+export const ASK_GAME_NAMES: readonly string[] = ['neon', 'nyx', 'friedrich', 'friedrichs', 'mika', 'mikas', 'raptor', 'raptors', 'pixel', 'kiwi', 'kiwis', 'ayla', 'lena', 'lenas', 'demir', 'demirs', 'okafor', 'okafors', 'kruemel', 'nowak', 'nowaks', 'toni', 'tonis'];
 export const ASK_GAME_WORDS_WEAK: readonly string[] = ['mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
 
 export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'danger' | 'distress' | 'help';

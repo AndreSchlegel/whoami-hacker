@@ -258,4 +258,36 @@ export const HANDBOOK: HandbookEntry[] = [
       'Unsicher? Zeig die Mail einer erwachsenen Person, bevor du etwas tust.',
     ],
   },
+  // ── Mission 6 „Der Preis von gratis“ (design.md D16) ──
+  {
+    id: 'datenspuren',
+    encyclopedia: 'daten-werbung',
+    title: 'Eingetippt, nebenbei, vermutet',
+    core: 'Manche Daten tippst du ein, etwa deinen Namen. Andere entstehen nebenbei: Ort, Uhrzeit, Bildschirm an.',
+    short: 'Daraus zieht ein Programm Schlüsse. Die können stimmen oder falsch sein.',
+    deep:
+      'Alles zusammen ergibt ein Werbeprofil. Das ist wie ein Steckbrief, den andere über dich schreiben. Eine Messung sagt nur, was das Gerät gemerkt hat. Warum das so war, steht nicht dabei. Geht nachts ein Bildschirm an, kann ein Mensch wach sein. Vielleicht hat aber auch nur eine App das Handy geweckt.',
+  },
+  {
+    id: 'gratis-geld',
+    encyclopedia: 'daten-werbung',
+    title: 'Wer bezahlt gratis?',
+    core: 'Kostet nichts? Dann frag: Wer bezahlt das hier, und wofür?',
+    short: 'Oft sind es Firmen, die Werbeplätze kaufen. Es können auch Spenden, Steuern oder Freiwillige sein.',
+    deep:
+      'Ein Werbeplatz ist wie eine Plakatwand, die man mietet. Manche Firmen handeln zusätzlich mit Daten. Auch Apps, die Geld kosten, können Daten auswerten. Du darfst fragen, was eine Firma über dich gespeichert hat, und verlangen, dass sie es löscht. Manches darf oder muss sie behalten. Für Kinder gelten strengere Regeln: In Deutschland müssen unter 16 meist Eltern oder Sorgeberechtigte zustimmen, wenn ein Online-Dienst eine Einwilligung braucht (geprüft am 22.12.2026).',
+  },
+  {
+    id: 'app-check',
+    encyclopedia: 'daten-werbung',
+    title: 'Vier Fragen an jede App',
+    core: 'Vier Fragen helfen dir, eine App einzuschätzen.',
+    short: 'Erstens: Womit verdient die App Geld? Zweitens: Was will sie wissen, und braucht sie das? Drittens: Was macht das Aufhören schwer? Viertens: Kann ich melden, blockieren, löschen?',
+    deep: 'Sterne und Preis beantworten diese Fragen nicht. Schau lieber in die Einstellungen, in die Beschreibung der App und auf das, was sie dir schickt. Kaum eine App ist in allem perfekt. Es geht darum, dass du den Haken kennst und selbst entscheiden kannst.',
+    realLife: [
+      'Geh die Fragen im Kopf oder auf Papier durch, gern mit einer erwachsenen Person, der du vertraust.',
+      'Fenster mit „Alle akzeptieren“: Der bunte Knopf ist oft der, den die Firma will. Such „Ablehnen“ oder „Einstellungen“. Das ist erlaubt.',
+      'Einstellungen helfen. Fair bauen müssen es die Firmen, und dafür gibt es Gesetze.',
+    ],
+  },
 ];

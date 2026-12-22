@@ -1,3 +1,4 @@
+import { HANDBOOK } from '../content/de/handbook';
 import { act as rtlAct, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -659,14 +660,14 @@ describe('Apps', () => {
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
     // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
-    expect(screen.getByText(/4 von 18 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`4 von ${HANDBOOK.length} entdeckt`))).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');
   });
 
   it('Handbuch: Vertiefung im Stil admin zugeklappt', () => {
     setup(<HandbookApp />, desktopStart());
-    expect(screen.getByText(/2 von 18 entdeckt/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`2 von ${HANDBOOK.length} entdeckt`))).toBeInTheDocument();
     expect(document.querySelector('details')).not.toHaveAttribute('open');
   });
 });

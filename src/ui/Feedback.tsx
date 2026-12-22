@@ -23,6 +23,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   netzkarte: 'desktop.app.netzkarte',
   kryptolabor: 'desktop.app.kryptolabor',
   pwmanager: 'desktop.app.pwmanager',
+  pruefstand: 'desktop.app.pruefstand',
   lexikon: 'desktop.app.lexikon',
 };
 

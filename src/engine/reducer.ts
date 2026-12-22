@@ -15,6 +15,7 @@ import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
+import { pruefstandAction, type PruefstandAction } from './pruefstand';
 import { validDial, validMarks } from '../logic/registers';
 import { accessById } from '../content/de/zugaenge';
 import { activeAccessFor, activeHost } from '../logic/login';
@@ -71,6 +72,8 @@ export type Action =
   | { type: 'setMarks'; task: TaskId; items: string[] }
   /** Regler oder Schalter stellen (Register `DIALS`); Unzulässiges ändert nichts. */
   | { type: 'setDial'; dial: DialId; value: number }
+  /** Prüfstand (Mission 6): Karten legen, prüfen, Probelauf, Empfehlung. */
+  | PruefstandAction
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -520,6 +523,11 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return validMarks(a.task, a.items) ? { ...s, marks: { ...s.marks, [a.task]: [...a.items] } } : s;
       case 'setDial':
         return validDial(a.dial, a.value) ? { ...s, dials: { ...s.dials, [a.dial]: a.value } } : s;
+      case 'pruefPlace':
+      case 'pruefCheck':
+      case 'probelauf':
+      case 'pruefWahl':
+        return pruefstandAction(s, a, { emit: (x, event) => emit(x, event, beats, 'now' in a ? a.now : 0), fail });
       case 'dismissTip':
         // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
         return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };

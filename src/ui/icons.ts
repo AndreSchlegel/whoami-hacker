@@ -50,6 +50,8 @@ export const ICONS: Record<AppId, AppIconDef> = {
     paths: ['M15 3a5 5 0 0 0-4.6 7L3.6 16.8a1.8 1.8 0 0 0 2.6 2.6L13 12.6a5 5 0 0 0 7.5-4.8l-3 2.1-2.4-.9-.9-2.4 2.1-3A5 5 0 0 0 15 3z'],
   },
   kryptolabor: { group: 'sicherheit', paths: ['M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z', 'M8 11V8a4 4 0 0 1 8 0v3', 'M12 15v2'] },
+  // Klemmbrett mit Häkchen (Mission 6)
+  pruefstand: { group: 'werkzeug', paths: ['M7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1', 'M9 3h6v4H9z', 'M9 14l2 2 4-4.5'] },
   pwmanager: { group: 'sicherheit', paths: [circle(8, 15.5, 4), 'M10.9 12.6 20 3.5', 'M17 6.5l2.2 2.2', 'M14.2 9.3l2 2'] },
 };
 

@@ -1,5 +1,6 @@
 import type { UiKey } from '../ui';
 import type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm } from './types';
+import { datenWerbung } from './daten-werbung';
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
 import { ethikRecht } from './ethik-recht';
@@ -42,6 +43,7 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   hashesPruefsummen,
   phishingSocialEngineering,
   osint,
+  datenWerbung,
   ethikRecht,
 ];
 
