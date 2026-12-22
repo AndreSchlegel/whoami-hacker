@@ -354,3 +354,14 @@ Zurück geht es nur vor der Veröffentlichung, danach gibt es Stände der Versio
 ## Open Questions
 
 Keine, die den Beginn blockieren. Die Fachstelle prüft vor Mission 7 auch die Texte in D5, D6 und zum Notausstieg.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **`durable` liefert nie `null`.** Beim Direkteinstieg liegt T vor „Spielen“ nur im Anzeigezustand von `App.tsx` und erreicht `GameContext` gar nicht. Es gibt deshalb nichts, was geschrieben werden könnte.
+- **Reihenfolge im Hilfe-Panel:** Der Satz „Ein Anfang kann sein“ steht vor den Angeboten, wie es die Spec `personal-help` verlangt. D5 hatte ihn danach.
+- **Migration und Missionsende** (3.1 bis 3.3) kamen schon mit den Verträgen, weil Typen und Version sonst nicht grün waren. Der Schnappschuss aus 1.1 ist nach dem Aufteilen wieder entfernt: Er hätte jede neue Mission als Fehler gemeldet.
+- **Vergleich zweier Tabs** lässt neben den Einstellungen auch Toast und Tipp außer Acht. Sie ändern sich von selbst. Weicht der gespeicherte Stand ab, bevor eine Mission läuft, steht aber noch am selben Tor, gilt er als T.
+- **Aufgabe am Tor** ergibt sich automatisch (`task.tor`). `<id>-tor` braucht keinen eigenen Aufgabentext. Das Aufgabenfeld bekam den Knopf „Auftragsmappe öffnen“, weil die Mappe hinter der Rang-Anzeige sonst schwer zu finden ist.
+- **Schutzknöpfe in jedem Fenster:** Ein offenes Fenster macht den Hintergrund samt Taskleiste unbedienbar. `Modal` zeigt „Pause / Raus hier“ und „Hilfe für dich“ deshalb zusätzlich am eigenen Ende.
+- **Alt+Q** wirkt auch im Abschlussfenster und bei „Noch einmal lesen“, denn auch dort steht Text der Mission.
+- **Lesebudget Mission 4:** Der Ausblick aus D3 ist 17 Wörter länger als der bisherige. Sobald Mission 5 im Spiel ist, zählt der Pflichtweg von Mission 4 damit 916 statt 899 Wörter, Grenze 900. Der Budget-Test zählt weiter die kurze Fassung. Kürzen oder die Grenze anheben muss jemand entscheiden.

@@ -7,6 +7,7 @@ import { Modal } from './Modal';
 import type { GameState } from '../engine/types';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
+import { UiIcon } from './AppIcon';
 import { ISSUES_URL, REPO_URL } from '../content/project';
 import { LeaveDialog } from './LeaveDialog';
 import { LogoLockup, Wordmark } from './GameLogo';
@@ -37,12 +38,18 @@ export function StartScreen({
   onContinue,
   onSelect,
   onLoaded,
+  onHelp,
+  pauseNote,
 }: {
   onNew: () => void;
   onContinue: () => void;
   onSelect: () => void;
   /** Spielstand per Code geladen (z. B. um die „Gesehen“-Marke der Chat-Nachrichten neu zu setzen). */
   onLoaded?: (state: GameState) => void;
+  /** „Hilfe für dich“ öffnen. */
+  onHelp?: (opener: HTMLElement) => void;
+  /** Klein unter dem Menü nach „Pause / Raus hier“. */
+  pauseNote?: string;
 }) {
   const { state, act, loadRejected, dismissLoadRejected } = useGame();
   const hasSave = state.beat >= 0;
@@ -138,6 +145,13 @@ export function StartScreen({
           {ui('start.adults')}
         </button>
       </nav>
+      {onHelp && (
+        <button type="button" className="btn small personal-help-btn" aria-haspopup="dialog" onClick={(e) => onHelp(e.currentTarget)}>
+          <UiIcon name="heart" />
+          {ui('guard.help')}
+        </button>
+      )}
+      {pauseNote && <p className="muted small">{pauseNote}</p>}
       {/* Unscheinbar oben rechts, wie auf vielen Projektseiten üblich. Der echte Link steht erst im Hinweis. */}
       <button
         ref={repoButton}

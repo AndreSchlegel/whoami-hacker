@@ -56,11 +56,13 @@ export const ICONS: Record<AppId, AppIconDef> = {
 };
 
 /** Bediensymbole ohne eigene App (add-neon-optik D2): Farbe vom Text des Knopfs, ohne Schein. */
-export type UiIconName = 'help' | 'device' | 'remote' | 'report';
+export type UiIconName = 'help' | 'heart' | 'device' | 'remote' | 'report';
 
 export const UI_ICONS: Record<UiIconName, IconDef> = {
   // Glühbirne statt 💡
   help: { paths: ['M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z', 'M9.5 18.5h5', 'M10.5 21h3'] },
+  // Herz: „Hilfe für dich“ (nie mit der Glühbirne für Tipps zu verwechseln)
+  heart: { paths: ['M12 20.5C6.5 16.5 3 13 3 9a4.5 4.5 0 0 1 9-1.2A4.5 4.5 0 0 1 21 9c0 4-3.5 7.5-9 11.5z'] },
   // Notebook statt 💻
   device: { paths: ['M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1z', 'M2 19h20l-2-4H4z'] },
   // Zwei Pfeile statt ⇄

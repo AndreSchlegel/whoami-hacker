@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { focusableIn } from './focus';
+import { GuardButtons } from './GuardButtons';
+import { useGuard } from './guardContext';
+import { ui } from '../logic/text';
 
 /** Offene Dialoge, unterster zuerst. Nur der oberste ist bedienbar, alle darunter und `#root` sind inert. */
 const stack: HTMLElement[] = [];
@@ -20,6 +23,8 @@ export function Modal({
   onClose,
   className = '',
   returnFocus,
+  focusTitle = false,
+  inHelp = false,
 }: {
   title: string;
   children: ReactNode;
@@ -27,9 +32,14 @@ export function Modal({
   className?: string;
   /** Auslöser, an den der Fokus beim Schließen zurückgeht; Vorrang vor dem beim Öffnen fokussierten Element (Safari fokussiert angeklickte Knöpfe nicht). */
   returnFocus?: HTMLElement | null;
+  /** Startfokus auf der Überschrift: für Fenster zum Lesen und für Entscheidungen ohne bevorzugten Knopf. */
+  focusTitle?: boolean;
+  /** Das Hilfe-Panel selbst: ohne seinen eigenen Knopf. */
+  inHelp?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const guard = useGuard();
   // Auslöser schon beim ersten Rendern merken: Inhalte können im eigenen Effekt den Fokus setzen (Sprung im Lexikon).
   const [opener] = useState(() => returnFocus ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
@@ -82,7 +92,7 @@ export function Modal({
             const first = items[0];
             const last = items[items.length - 1];
             const active = document.activeElement;
-            if (e.shiftKey && (active === first || active === ref.current)) {
+            if (e.shiftKey && (active === first || !items.includes(active as HTMLElement))) {
               e.preventDefault();
               last.focus();
             } else if (!e.shiftKey && active === last) {
@@ -92,8 +102,16 @@ export function Modal({
           }
         }}
       >
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId} tabIndex={focusTitle ? -1 : undefined} data-autofocus={focusTitle ? '' : undefined}>
+          {title}
+        </h2>
         {children}
+        {guard && (guard.pause || (guard.openHelp && !inHelp)) && (
+          // Der Hintergrund ist inert, auch die Taskleiste: Die Schutzknöpfe stehen deshalb auch hier.
+          <div className="modal-guard" role="group" aria-label={ui('guard.tools')}>
+            <GuardButtons className="btn small" help={!inHelp} />
+          </div>
+        )}
       </div>
     </div>,
     document.body,
