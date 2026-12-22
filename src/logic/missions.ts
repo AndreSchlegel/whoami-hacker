@@ -1,4 +1,4 @@
-import type { Beat, MissionDef } from '../engine/types';
+import type { Beat, MissionDef, MissionId } from '../engine/types';
 
 /** Auswählbare Missionen: nur solche, deren erster Beat existiert, in Story-Reihenfolge (Position des ersten Beats). */
 export function selectableMissions(missions: readonly MissionDef[], beats: readonly Beat[]): MissionDef[] {
@@ -33,4 +33,13 @@ export function missingMissionEntries(beats: readonly Beat[], missions: readonly
     if (!covered.has(i)) missing.add(missionPrefix(b.id) ?? b.id);
   });
   return [...missing];
+}
+
+/** Beats einer Mission: von ihrem `firstBeat` bis vor den ersten Beat der nächsten bekannten Mission. */
+export function beatsOfMission(beats: readonly Beat[], missions: readonly MissionDef[], id: MissionId): Beat[] {
+  const order = selectableMissions(missions, beats);
+  const at = order.findIndex((m) => m.id === id);
+  if (at < 0) return [];
+  const index = (m: MissionDef | undefined) => (m ? beats.findIndex((b) => b.id === m.firstBeat) : beats.length);
+  return beats.slice(index(order[at]), index(order[at + 1]));
 }

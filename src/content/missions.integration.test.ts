@@ -6,6 +6,8 @@ import { buildStartState, findSolutionLeaks } from '../logic/missionStart';
 import { missingMissionEntries, selectableMissions } from '../logic/missions';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
 import { initialTerminal } from '../logic/terminal';
+import { DIRECT_MISSIONS, endOf } from '../test/story';
+import { DIRECT_PLAYS } from '../test/plays';
 import type { Beat, GameState, MissionDef, MissionId, StartProfile } from '../engine/types';
 import { atAbschluss } from '../test/states';
 import { beatId, directM2, playM2 } from '../test/m2';
@@ -166,12 +168,18 @@ describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {
 });
 
 describe('6.3 Abdeckung: jede Mission in BEATS hat einen Eintrag in MISSIONS', () => {
+  it('jeder Direktstart ab Mission 2 hat ein Durchspiel in `test/plays.ts`', () => {
+    for (const id of DIRECT_MISSIONS.filter((m) => m !== 'm1')) expect(DIRECT_PLAYS[id], id).toBeDefined();
+  });
+
   it('auf dem aktuellen Stand fehlt nichts', () => {
     expect(missingMissionEntries(BEATS, MISSIONS)).toEqual([]);
   });
 
   it('eine Test-Story mit m2-x ohne Eintrag schlägt an', () => {
-    const story = [...BEATS, { id: 'm2-x', enter: [], until: [] } as Beat];
+    // Hinter das Ende von Mission 4, wo eine Mission aufhört (Rang); so hängt der Test nicht an der letzten Mission.
+    const upTo4 = BEATS.slice(0, BEATS.findIndex((b) => b.id === endOf('m4')) + 1);
+    const story = [...upTo4, { id: 'm2-x', enter: [], until: [] } as Beat];
     expect(missingMissionEntries(story, MISSIONS)).toEqual(['m2']);
   });
 
@@ -197,7 +205,7 @@ describe('2.8 Mission 2 in der Missionsauswahl', () => {
     const m2 = MISSIONS.find((m) => m.id === 'm2')!;
     expect(m2.firstBeat).toBe('m2-post');
     expect(m2.start).toEqual(M2_TEMPLATE);
-    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(['prolog', 'm1', 'm2', 'm3', 'm4']);
+    expect(selectableMissions(MISSIONS, BEATS).map((m) => m.id)).toEqual(MISSIONS.map((m) => m.id));
   });
 
   it('der erste Beat schaltet Chat, Browser und Pinnwand frei, idempotent und ohne Fotobox', () => {

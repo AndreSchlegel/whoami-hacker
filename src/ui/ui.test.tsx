@@ -5,6 +5,7 @@ import { GameProvider, defaultSettings, useGame } from '../engine/GameContext';
 import { exportCode, loadLocal, saveLocal, STORAGE_KEY } from '../engine/persistence';
 import type { GameState } from '../engine/types';
 import { App } from './App';
+import { MISSIONS } from '../content/de/missions';
 import { Desktop } from './Desktop';
 import { Phone } from './Phone';
 import { HintPanel } from './HintPanel';
@@ -123,7 +124,9 @@ describe('Missionsauswahl und Direkteinstieg (mission-select)', () => {
     expect(screen.getByText(/zum Nacheinander-Spielen gedacht/)).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Missionen' });
     const items = within(list).getAllByRole('button');
-    expect(items.map((b) => b.querySelector('strong')?.textContent)).toEqual([
+    const titles = items.map((b) => b.querySelector('strong')?.textContent);
+    expect(titles).toHaveLength(MISSIONS.length);
+    expect(titles.slice(0, 5)).toEqual([
       'Prolog: Die Nachricht',
       'Mission 1: Der Test',
       'Mission 2: Unter der Oberfläche',

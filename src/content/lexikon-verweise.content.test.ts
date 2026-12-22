@@ -20,9 +20,9 @@ import { BEATS } from './de/story';
 import { MISSIONS } from './de/missions';
 import { WORLD_PARAMS } from './de/world';
 import { playAll } from '../test/story';
-import { directM2, playM2 } from '../test/m2';
-import { directM3, playM3 } from '../test/m3';
-import { directM4, playM4 } from '../test/m4';
+import { directM3 } from '../test/m3';
+import { directM4 } from '../test/m4';
+import { DIRECT_PLAY_LIST } from '../test/plays';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const variants = (def: TextDef): string[] => STYLES.map((st) => resolveText(def, st));
@@ -178,9 +178,7 @@ describe('5.5 Freischaltung: an jeder angezeigten Nachricht und Mail ist jedes Z
   it.each(STYLES)('Durchspiel Prolog bis Mission 4 im Stil %s', (style) => check(playAll({ style }), style));
 
   it.each(STYLES)('Missionen mit Challenge im Stil %s (Direkteinstieg)', (style) => {
-    check(playM2(directM2({ style }), { challenge: true }), `m2 ${style}`);
-    check(playM3(directM3({ style }), { challenge: true }), `m3 ${style}`);
-    check(playM4(directM4({ style }), { challenge: true }), `m4 ${style}`);
+    for (const [id, play] of DIRECT_PLAY_LIST) check(play!({ style }, { challenge: true }), `${id} ${style}`);
   });
 
   it('Direkteinstieg Mission 3/4: Ziele späterer Missionen sind noch gesperrt', () => {

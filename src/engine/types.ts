@@ -44,6 +44,11 @@ export interface BackgroundDef {
 /** Text in Kurz- (user), Standard- (admin) und Langfassung (root). Fehlende Fassungen fallen auf admin zurück. */
 export type TextDef = string | { user?: string; admin: string; root?: string };
 
+/** Hinweise eines Rätsels: Richtung, konkreter Tipp, Lösung mit Erklärung. */
+export type HintSteps = [TextDef, TextDef, TextDef];
+/** Eingaben als Chips je Hinweisstufe (Stil user). */
+export type HintChips = Partial<Record<1 | 2 | 3, string[]>>;
+
 export type Scene = 'phone' | 'desktop';
 
 /** Smartphone-Apps: messages, phoneBrowser, neon. Laptop-Apps: alle übrigen. */

@@ -4,11 +4,11 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 
 ## 1. Aufteilen ohne sichtbare Änderung
 
-- [ ] 1.1 Schnappschuss aller Text- und UI-Schlüssel mit Werten sowie der Beat-Reihenfolge als Test anlegen. Prüfung: Test grün vor dem Verschieben
-- [ ] 1.2 `story.ts` in `story/{prolog,m1,m2,m3,m4,index}.ts` teilen. Prüfung: 1.1 grün, Importpfade unverändert
-- [ ] 1.3 `texts.ts` und `ui.ts` je Mission teilen, Test gegen doppelte Schlüssel. Prüfung: Ein absichtlich doppelter Schlüssel lässt den Test scheitern
-- [ ] 1.4 Testhelfer `endOf`, `beatsOf`, `lastBeat` und eine Liste der Direktstarts aus `MISSIONS` (design.md D11). Prüfung: Ein angehängter Test-Beat nach `m4-neon` bricht keinen Test außerhalb der Missionstests
-- [ ] 1.5 Feste Version 11 in Tests durch `SAVE_VERSION` ersetzen, außer in Migrationstests. Prüfung: `npm test` grün
+- [x] 1.1 Schnappschuss aller Text- und UI-Schlüssel mit Werten sowie der Beat-Reihenfolge als Test anlegen. Prüfung: Test grün vor dem Verschieben
+- [x] 1.2 `story.ts` in `story/{prolog,m1,m2,m3,m4,index}.ts` teilen. Prüfung: 1.1 grün, Importpfade unverändert
+- [x] 1.3 `texts.ts` und `ui.ts` je Mission teilen, Test gegen doppelte Schlüssel. Prüfung: Ein absichtlich doppelter Schlüssel lässt den Test scheitern
+- [x] 1.4 Testhelfer `endOf`, `beatsOf`, `lastBeat` und eine Liste der Direktstarts aus `MISSIONS` (design.md D11). Prüfung: Ein angehängter Test-Beat nach `m4-neon` bricht keinen Test außerhalb der Missionstests
+- [x] 1.5 Feste Version 11 in Tests durch `SAVE_VERSION` ersetzen, außer in Migrationstests. Prüfung: `npm test` grün
 
 ## 2. Verträge
 

@@ -1,7 +1,9 @@
 /** Story-Treiber: spielt Prolog bis Mission 4 mit dem echten Reducer und sammelt jeden Zwischenstand. */
 import { BEATS } from '../content/de/story';
 import { createReducer, DEFAULT_SETTINGS, initialState, type Action } from '../engine/reducer';
-import type { ChoiceId, GameState, Settings } from '../engine/types';
+import type { Beat, ChoiceId, GameState, MissionId, Settings } from '../engine/types';
+import { MISSIONS } from '../content/de/missions';
+import { beatsOfMission, selectableMissions } from '../logic/missions';
 import { playM2 } from './m2';
 import { playM3 } from './m3';
 import { playM4 } from './m4';
@@ -9,6 +11,23 @@ import { playM4 } from './m4';
 const T = 1_000;
 const real = createReducer(BEATS);
 export const beatOf = (s: GameState) => BEATS[s.beat]?.id;
+
+// Tests hängen nicht am Ende einer bestimmten Mission (prepare-social-missionen D11).
+/** Beats einer Mission in Story-Reihenfolge. */
+export const beatsOf = (mission: MissionId): Beat[] => beatsOfMission(BEATS, MISSIONS, mission);
+/** ID des letzten Beats einer Mission, z. B. `m4-neon`. */
+export const endOf = (mission: MissionId): string => beatsOf(mission).at(-1)!.id;
+/** ID des letzten Beats im Spiel. */
+export const lastBeat = (): string => BEATS.at(-1)!.id;
+/** Wo man nach dem Schließen des Abschlusses steht: im ersten Beat der nächsten Mission, sonst weiter am Ende. */
+export const afterEnd = (mission: MissionId): string => BEATS[BEATS.findIndex((b) => b.id === endOf(mission)) + 1]?.id ?? endOf(mission);
+/** Ende der Geschichte, gleich zu welcher Mission es gehört: letzter Beat, alle Bedingungen erfüllt. */
+export const atStoryEnd = (from: GameState): GameState => {
+  const beat = BEATS.length - 1;
+  return { ...from, beat, overlay: null, puzzle: null, flags: [...new Set([...from.flags, ...BEATS[beat].until])] };
+};
+/** Alle Missionen mit Direktstart (Startprofil), in Story-Reihenfolge, abgeleitet aus `MISSIONS`. */
+export const DIRECT_MISSIONS: MissionId[] = selectableMissions(MISSIONS, BEATS).filter((m) => m.start).map((m) => m.id);
 
 function choose(s: GameState, choiceId: string): GameState {
   const msg = [...s.messages].reverse().find((m) => m.choices?.includes(choiceId as ChoiceId) && !s.chosen[m.id]);

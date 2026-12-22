@@ -1,6 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
-  SAVE_VERSION,
   CRYPTO_EVENTS,
   CRYPTO_FAIL_EVENTS,
   CRYPTO_LINE_KEYS,
@@ -46,7 +45,6 @@ describe('Verträge Mission 2', () => {
     ];
     expect(effects).toHaveLength(9);
     expectTypeOf<'dateien'>().toMatchTypeOf<AppId>();
-    expect(SAVE_VERSION).toBe(11);
   });
 
   it('Spielstand trägt den verbundenen Rechner', () => {
@@ -141,7 +139,6 @@ describe('Verträge Mission 4', () => {
     expect(node.blob?.encrypted?.contents).toHaveLength(1);
     const e: Effect = { type: 'clue', id: 'schluessel' };
     expect(e.type).toBe('clue');
-    expect(SAVE_VERSION).toBe(11);
   });
 
   it('Inhaltsschemata: Postfach und Mail', () => {

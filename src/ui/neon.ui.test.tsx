@@ -172,7 +172,7 @@ describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
   /** Bewusst Text geblieben (design.md D6a): Datei → erlaubte Zeichen. Alles andere ist ein Fund. */
   const ALLOWED: Record<string, string[]> = {
     'src/ui/Feedback.tsx': ['💡'], // Marke vor Tipp-Texten, keine App
-    'src/content/de/ui.ts': ['💡'], // check.tipYes/tipNo: Tipp im Selbstcheck, keine App
+    'src/content/de/ui/m1.ts': ['💡'], // check.tipYes/tipNo: Tipp im Selbstcheck, keine App
     'src/ui/apps/mail/ReportCompose.tsx': ['💬'], // Rückmeldung von Nyx im Bericht, keine App
   };
   const files = (dir: string): string[] =>
@@ -180,8 +180,10 @@ describe('3.6 Keine App-Emoji mehr in der Oberfläche', () => {
       e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.tsx') && !e.name.includes('.test.') ? [`${dir}/${e.name}`] : [],
     );
 
-  it('src/ui/**/*.tsx und ui.ts: keine App-Zeichen außer den dokumentierten Ausnahmen, kein Feld icon', () => {
-    const all = [...files('src/ui'), 'src/content/de/ui.ts'];
+  it('src/ui/**/*.tsx und content/de/ui: keine App-Zeichen außer den dokumentierten Ausnahmen, kein Feld icon', () => {
+    const uiTexts = (readdirSync('src/content/de/ui') as string[]).map((f) => `src/content/de/ui/${f}`);
+    expect(uiTexts.length).toBeGreaterThan(5);
+    const all = [...files('src/ui'), ...uiTexts];
     expect(all.length).toBeGreaterThan(40);
     for (const f of all) {
       const src: string = readFileSync(f, 'utf8');

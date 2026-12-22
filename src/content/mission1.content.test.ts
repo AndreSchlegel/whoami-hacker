@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loginTemplateText, LOGIN_TEMPLATE_MAX_WORDS, mission1Mandatory, words } from '../test/budget';
-import { directM2, playM2 } from '../test/m2';
-import { directM3, playM3 } from '../test/m3';
-import { directM4, playM4 } from '../test/m4';
+import { DIRECT_PLAY_LIST } from '../test/plays';
 
 describe('5.4 Lesebudget Mission 1 (Stil admin, Pflichtweg, gleiche Zählregel)', () => {
   it('höchstens 900 Wörter', () => {
@@ -14,12 +12,14 @@ describe('5.4 Lesebudget Mission 1 (Stil admin, Pflichtweg, gleiche Zählregel)'
 });
 
 describe('Anmelde-Vorlage im Terminal', () => {
-  it.each([
-    ['Mission 2', () => playM2(directM2())],
-    ['Mission 3', () => playM3(directM3())],
-    ['Mission 4', () => playM4(directM4())],
-  ])('%s: An- und Abmelden zusammen höchstens 60 Wörter', (_n, play) => {
-    const text = loginTemplateText(play().at(-1)!);
+  // Missionen ohne fremdes Gerät haben keine Anmelde-Zeilen.
+  const withLogin = DIRECT_PLAY_LIST.map(([id, play]) => [id, loginTemplateText(play!().at(-1)!)] as const).filter(([, text]) => text !== '');
+
+  it('Mission 2 bis 4 melden sich an einem fremden Gerät an', () => {
+    expect(withLogin.map(([id]) => id)).toEqual(expect.arrayContaining(['m2', 'm3', 'm4']));
+  });
+
+  it.each(withLogin)('%s: An- und Abmelden zusammen höchstens 60 Wörter', (_n, text) => {
     expect(words(text)).toBeGreaterThan(0);
     expect(words(text)).toBeLessThanOrEqual(LOGIN_TEMPLATE_MAX_WORDS);
   });

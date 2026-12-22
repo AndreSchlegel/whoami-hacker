@@ -9,6 +9,7 @@ import { SAVE_V8_AUSHANG, SAVE_V8_MELDEN, SAVE_V8_SCAN } from './fixtures/saveV8
 import { SAVE_VERSION, type Beat, type CryptoState, type GameState } from './types';
 import { loginWith, logout } from '../test/login';
 import { beat4, choose4, directM4, emit4, fails4, M4_INPUT, M4_STEPS, mark4, term4 } from '../test/m4';
+import { afterEnd } from '../test/story';
 
 const T = 1_000;
 const reducer = createReducer(BEATS);
@@ -321,6 +322,6 @@ describe('2.7/2.8 Übergang und Abschluss', () => {
     expect(beat4(s)).toBe('m4-neon');
     s = M4_STEPS.close(s);
     expect(s.overlay).toBeNull();
-    expect(beat4(s)).toBe('m4-neon');
+    expect(beat4(s)).toBe(afterEnd('m4'));
   });
 });

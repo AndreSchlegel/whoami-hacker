@@ -1,10 +1,10 @@
 import { plainText } from '../logic/lexikon';
 import { describe, expect, it } from 'vitest';
+import { beatsOf } from '../test/story';
 import type { Style, TextDef } from '../engine/types';
 import { fillParams, resolveText } from '../logic/text';
 import { caesarShift, frequencies, practiceChecksum, visibleInbox } from '../logic/crypto';
 import { findNode } from '../logic/fs';
-import { BEATS } from './de/story';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
 import { MAILS, SENT_MAIL } from './de/mails';
 import { HANDBOOK } from './de/handbook';
@@ -38,7 +38,7 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
 
 /** Beats und Chat-Texte von Mission 4. */
-const M4_BEATS = BEATS.slice(BEATS.findIndex((b) => b.id === 'm4-post'));
+const M4_BEATS = beatsOf('m4');
 const m4Effects = M4_BEATS.flatMap((b) => [...b.enter, ...Object.values(b.on ?? {}).flat()]);
 const M4_MESSAGE_KEYS = [...new Set(m4Effects.flatMap((e) => (e.type === 'message' ? [e.textId] : [])))];
 
