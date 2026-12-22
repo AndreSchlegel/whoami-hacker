@@ -15,9 +15,10 @@ import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
+import { validDial, validMarks } from '../logic/registers';
 import { accessById } from '../content/de/zugaenge';
 import { activeAccessFor, activeHost } from '../logic/login';
-import { CRYPTO_EVENTS, isCryptoFailEvent, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type NetState, type RemoteState, type Settings } from './types';
+import { CRYPTO_EVENTS, GATE_PLAY_EVENT, isCryptoFailEvent, MISSION_CLOSED_EVENT, LOGIN_EVENTS, LOGIN_LEARNED_FLAG, NET_EVENTS, type AccessState, type AppId, type EffectCondition, type HostId, type CryptoState, type Attempt, type Beat, type ChoiceId, type Conditional, type ConvId, type Effect, type GameState, type MissionDef, type MissionId, type DialId, type NetState, type RemoteState, type Settings, type TaskId } from './types';
 
 export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 
@@ -66,6 +67,10 @@ export type Action =
   | { type: 'loginTyped' }
   /** Wartende Anmeldung abbrechen (Escape, Strg+C, „Abbrechen“). */
   | { type: 'loginAbort' }
+  /** Markierungen einer Aufgabe ersetzen (Register `MARK_TASKS`); Unzulässiges ändert nichts. */
+  | { type: 'setMarks'; task: TaskId; items: string[] }
+  /** Regler oder Schalter stellen (Register `DIALS`); Unzulässiges ändert nichts. */
+  | { type: 'setDial'; dial: DialId; value: number }
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -76,6 +81,16 @@ const addUnique = <T,>(list: T[], item: T): T[] => (list.includes(item) ? list :
 
 /** Overlay-ID des kombinierten Abschlusses einer Mission (`rank` mit `final`, design.md A8). */
 export const finalOverlayId = (rank: number) => `mission-${rank}-end`;
+
+/** Overlay-ID am Ende einer Mission ohne Rang (Effekt `missionEnd`, ab Mission 5). */
+export const missionEndOverlayId = (mission: MissionId) => `mission-${mission}-end`;
+
+/** Overlay, das ein Effekt öffnet, sonst `null`. */
+export function overlayOf(e: Effect): string | null {
+  if (e.type === 'overlay') return e.id;
+  if (e.type === 'rank') return e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`;
+  return e.type === 'missionEnd' ? missionEndOverlayId(e.mission) : null;
+}
 
 /** Gilt eine einzelne Bedingung? `session` vergleicht mit dem Gerät der aktiven Sitzung (remote-login, design.md D6). */
 function conditionMet(flags: readonly string[], c: EffectCondition, session: HostId | null): boolean {
@@ -280,9 +295,12 @@ function applyEffect(s: GameState, e: Effect, now: number): GameState {
       };
     }
     case 'rank':
-      return { ...s, rank: e.rank, overlay: e.final ? finalOverlayId(e.rank) : `rank-${e.rank}` };
+      return { ...s, rank: e.rank, overlay: overlayOf(e) };
     case 'overlay':
       return { ...s, overlay: e.id };
+    case 'missionEnd':
+      // Heikle Mission: kein Overlay im Stand; `GameContext` schließt sie ab, sobald dieser Beat erreicht ist.
+      return s.flags.includes(GATE_PLAY_EVENT(e.mission)) ? s : { ...s, overlay: overlayOf(e) };
     case 'tip':
       return { ...s, tip: e.textId };
     case 'puzzle':
@@ -455,7 +473,9 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'closeOverlay': {
         if (!s.overlay) return s;
         const id = s.overlay;
-        return emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+        const closed = emit({ ...s, overlay: null }, `overlay.closed:${id}`, beats, a.now);
+        const mission = /^mission-(m\d+)-end$/.exec(id)?.[1];
+        return mission ? emit(closed, MISSION_CLOSED_EVENT(mission as MissionId), beats, a.now) : closed;
       }
       case 'terminalRun': {
         // Wartet das Terminal auf einen Zugang, endet das Warten still: Eine Eingabe hier ist nie ein Zugang (design.md D2).
@@ -496,6 +516,10 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
         return s.login ? appendLines(s, [{ kind: 'err', key: 'login.typed' }]) : s;
       case 'loginAbort':
         return s.login ? appendLines({ ...s, login: null, tip: s.tip === LOGIN_TIP ? null : s.tip }, [{ kind: 'out', key: 'login.aborted' }]) : s;
+      case 'setMarks':
+        return validMarks(a.task, a.items) ? { ...s, marks: { ...s.marks, [a.task]: [...a.items] } } : s;
+      case 'setDial':
+        return validDial(a.dial, a.value) ? { ...s, dials: { ...s.dials, [a.dial]: a.value } } : s;
       case 'dismissTip':
         // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
         return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };

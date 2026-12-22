@@ -45,9 +45,13 @@ describe('Missionen und Lösungsmarker (mission-select)', () => {
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });
 
-  it('Startprofile tragen die Flags start.direct und start.direct:<id>, der Prolog hat keins', () => {
+  it('Startprofile tragen die Flags start.direct und start.direct:<id> (heikle Missionen nur das erste), der Prolog hat keins', () => {
     for (const m of MISSIONS) {
       if (m.id === 'prolog') expect(m.start).toBeNull();
+      else if (m.sensitive) {
+        expect(m.start?.flags).toEqual(expect.arrayContaining(['start.direct', 'pwmanager.setup']));
+        expect(m.start?.flags.some((f) => f.startsWith('start.direct:')), m.id).toBe(false);
+      }
       else expect(m.start?.flags).toEqual(expect.arrayContaining(['start.direct', `start.direct:${m.id}`]));
     }
   });

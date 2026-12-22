@@ -14,13 +14,14 @@ import { PASSWORD_CODES } from '../logic/password';
 import { decodeCode, encodeCode, InvalidCodeError } from '../logic/saveCodec';
 import { LIMITS } from './limits';
 import { initialTerminal, sanitizeTermLine } from '../logic/terminal';
-import { advance, finalOverlayId, RANKS } from './reducer';
+import { advance, overlayOf, RANKS } from './reducer';
+import { validDial, validMarks } from '../logic/registers';
 import { HOSTS } from '../content/de/agpc';
 import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
 import { accessById } from '../content/de/zugaenge';
-import { SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -104,8 +105,8 @@ function allEffects(beats: Beat[]) {
 function overlayIds(beats: Beat[]): Set<string> {
   const ids = new Set<string>();
   for (const e of allEffects(beats)) {
-    if (e.type === 'overlay') ids.add(e.id);
-    if (e.type === 'rank') ids.add(e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`);
+    const id = overlayOf(e);
+    if (id) ids.add(id);
   }
   return ids;
 }
@@ -180,6 +181,18 @@ function cryptoState(x: unknown): CryptoState | null {
   const ids = (v: unknown) => list(v, 'crypto').map((id) => str(id, 'crypto', 40));
   const state: CryptoState = { verified: ids(x.verified), decrypted: ids(x.decrypted), marked: ids(x.marked) };
   return validCryptoState(state) ? state : bad('crypto');
+}
+
+/** Markierungen (v12): nur Aufgaben und Kennungen aus `MARK_TASKS`, keine Doppelten, höchstens `max`. */
+function marksState(x: unknown): GameState['marks'] {
+  if (!isRecord(x)) return bad('marks');
+  return Object.fromEntries(Object.entries(x).map(([task, items]) => (validMarks(task, items) ? [task, [...items]] : bad('marks'))));
+}
+
+/** Regler (v12): nur Kennungen aus `DIALS`, ganze Zahlen innerhalb der Grenzen. */
+function dialsState(x: unknown): GameState['dials'] {
+  if (!isRecord(x)) return bad('dials');
+  return Object.fromEntries(Object.entries(x).map(([dial, value]) => (validDial(dial, value) ? [dial, value] : bad('dials'))));
 }
 
 function attempt(x: unknown): Attempt {
@@ -295,6 +308,9 @@ const MIGRATIONS: Record<number, (raw: Raw, beats: Beat[]) => Raw> = {
   9: (raw) => migrateV9(raw),
   // v10 → v11: Anmeldung an fremden Geräten (design.md D11). Zugänge, Gerätestand, Passwort-Manager.
   10: (raw, beats) => migrateV10(raw, beats),
+  // v11 → v12: Markierungen und Regler für die Missionen ab 5 (prepare-social-missionen D4). Ältere Stände haben keine.
+  // Neue Missionen erhöhen die Version nicht: Ihre Kennungen stehen in den Registern, nicht in der Struktur.
+  11: (raw) => ({ ...raw, version: 12, marks: {}, dials: {} }),
 };
 
 /** Zugang je Mission (design.md D11): Jede Mission mit Fernanmeldung hat genau ein Gerät und einen Zugang. */
@@ -522,6 +538,8 @@ export function normalize(raw: Raw, now: number, beats: Beat[] = BEATS): GameSta
     login: null,
     net: null,
     crypto: cryptoState(raw.crypto),
+    marks: marksState(raw.marks),
+    dials: dialsState(raw.dials),
   };
   const remote = remoteState(raw.remote, beats, state.flags);
   const devices = deviceList(raw.devices, beats, state.flags);
@@ -596,9 +614,10 @@ function restoreOverlay(s: GameState, beats: Beat[]): GameState {
   if (!beat || s.overlay || beat.until.length === 0) return s;
   if (beat.until.every((f) => s.flags.includes(f))) return s;
   for (const e of beat.enter) {
-    const id = e.type === 'overlay' ? e.id : e.type === 'rank' ? (e.final ? finalOverlayId(e.rank) : `rank-${e.rank}`) : null;
+    const id = overlayOf(e);
     if (!id) continue;
-    const closes = beat.until.includes(`overlay.closed:${id}`) || (id === 'name' && beat.until.includes('name.chosen'));
+    const closes =
+      beat.until.includes(`overlay.closed:${id}`) || (e.type === 'missionEnd' && beat.until.includes(MISSION_CLOSED_EVENT(e.mission))) || (id === 'name' && beat.until.includes('name.chosen'));
     if (closes) return { ...s, overlay: id };
   }
   return s;

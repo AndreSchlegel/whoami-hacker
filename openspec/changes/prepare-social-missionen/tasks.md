@@ -12,14 +12,14 @@ Voraussetzung: `add-themen-einfuehrungen-und-erklaervideos` und Paket A sind gem
 
 ## 2. Verträge
 
-- [ ] 2.1 `types.ts`: Effekt `missionEnd`, `MissionId` ab `m5`, `marks`, `dials`, `MissionDef.sensitive`, `SAVE_VERSION = 12`. Prüfung: `tsc` grün
-- [ ] 2.2 Register `MARK_TASKS` und `DIALS` (leer) mit Prüffunktionen, Grenzen in `limits.ts`. Prüfung: Unit-Tests zu `__proto__`, Doppelten, Kommazahlen und Grenzwerten
+- [x] 2.1 `types.ts`: Effekt `missionEnd`, `MissionId` ab `m5`, `marks`, `dials`, `MissionDef.sensitive`, `SAVE_VERSION = 12`. Prüfung: `tsc` grün
+- [x] 2.2 Register `MARK_TASKS` und `DIALS` (leer) mit Prüffunktionen, Grenzen in `limits.ts`. Prüfung: Unit-Tests zu `__proto__`, Doppelten, Kommazahlen und Grenzwerten
 
 ## 3. Spielstand und Missionsende
 
-- [ ] 3.1 `migrateV11` und Fixture `saveV11.ts` (Ende von Mission 4 mit offenem und mit geschlossenem Overlay). Prüfung: beide Fälle laden, mit und ohne folgenden Beat, Kette ab v1 grün
-- [ ] 3.2 `normalize`, `serialize` und Export-Code um `marks` und `dials` erweitern. Prüfung: Hin- und Rückweg, manipulierte Werte abgelehnt
-- [ ] 3.3 `missionEnd` in `applyEffect`, `overlayIds`, `restoreOverlay` und `missingMissionEntries`, Flag `mission.closed:<id>` beim Schließen. Prüfung: Neuladen im offenen Overlay, Rang unverändert
+- [x] 3.1 `migrateV11` und Fixture `saveV11.ts` (Ende von Mission 4 mit offenem und mit geschlossenem Overlay). Prüfung: beide Fälle laden, mit und ohne folgenden Beat, Kette ab v1 grün
+- [x] 3.2 `normalize`, `serialize` und Export-Code um `marks` und `dials` erweitern. Prüfung: Hin- und Rückweg, manipulierte Werte abgelehnt
+- [x] 3.3 `missionEnd` in `applyEffect`, `overlayIds`, `restoreOverlay` und `missingMissionEntries`, Flag `mission.closed:<id>` beim Schließen. Prüfung: Neuladen im offenen Overlay, Rang unverändert
 - [ ] 3.4 Overlay für Missionsenden aus `MISSION_ENDS`. Prüfung: Fokus, Escape, Export-Code, kein Rangtext
 - [ ] 3.5 `clearLocal` löscht Hauptstand, Sicherungskopie und Tab-Stand. Prüfung: danach kein Schlüssel des Spiels übrig, auch aus `ErrorBoundary`
 - [ ] 3.6 Bereinigung von `lexikon` und `man` in `serialize` und beim Laden (D7). Prüfung: Suchwort weder im Speicher noch nach dem Neuladen, alter Stand wird bereinigt
