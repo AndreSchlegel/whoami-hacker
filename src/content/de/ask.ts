@@ -288,7 +288,7 @@ export const ASK_GAME_WORDS: readonly string[] = [
  * Menschen mit diesen Namen erzählen: Ein Name schwächt die Erkennung von Notlagen deshalb nie ab, er gilt dort als
  * „jemand“. Neue Figuren hier eintragen.
  */
-export const ASK_GAME_NAMES: readonly string[] = ['nyx', 'friedrich', 'mika', 'raptor', 'pixel', 'kiwi', 'ayla', 'lena', 'demir', 'okafor', 'kruemel', 'nowak', 'toni'];
+export const ASK_GAME_NAMES: readonly string[] = ['nyx', 'friedrich', 'mika', 'raptor', 'pixel', 'kiwi', 'ayla', 'lena', 'demir', 'okafor', 'kruemel', 'nowak', 'toni', 'petrovic'];
 /**
  * Harmlose Sätze über Figuren („soll ich das Lena sagen“, „wie hacke ich Mika“): Nur wenn jedes übrige Wort hier steht,
  * bleibt das Auffangnetz „fremde Person + ich“ still; die Muster für Notlagen prüfen auch diese Sätze. Bewusst eng, im Zweifel gewinnt die Hilfe.

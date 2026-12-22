@@ -8,7 +8,7 @@ import { DISTRESS_CORPUS, GAME_CORPUS } from '../test/askCorpus';
 import { missionStart } from '../test/states';
 import { answerFor, categorize, normalize } from './ask';
 
-const NAMES = [...ASK_GAME_NAMES, 'Frau Demir', 'Herr Okafor', 'Herr Nowak'];
+const NAMES = [...ASK_GAME_NAMES, 'Frau Demir', 'Herr Okafor', 'Herr Nowak', 'Frau Petrovic'];
 const level = (q: string) => ['danger', 'distress'].indexOf(categorize(q)); // −1 keine, 0 Gefahr, 1 Sorgen
 const crisis = (q: string) => level(q) >= 0;
 /** Mindestens so schwer wie erwartet. */
