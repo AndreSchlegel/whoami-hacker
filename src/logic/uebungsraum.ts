@@ -1,6 +1,6 @@
-/** Reine Logik des Übungsraums (Mission 7: Wortfilter, Regel, Protokoll). Kein Zustand, kein Zufall. */
+/** Reine Logik des Übungsraums (Mission 7: Wortfilter, Regel, Protokoll; Mission 8: Fortschritt). Kein Zustand, kein Zufall. */
 import {
-  FITTING, GREETING_B_NEVER, GROUPS, SAM_NEEDED, SORT_GROUPS, SWITCHES,
+  CARD_COUNT, FITTING, GREETING_B_NEVER, GROUPS, HELPERS, NOTE_ORDER, SAM_NEEDED, SECRETS, SORT_GROUPS, SWITCHES,
   type FeatureId, type GroupId, type LogLineId, type SwitchId,
 } from '../content/de/uebungsraum';
 import type { TextKey } from '../content/de/texts';
@@ -58,3 +58,9 @@ export function greetingDone(s: Registers): boolean {
   const b = dialOf(s, 'm7-text-b');
   return dialOf(s, 'm7-text-a') > 0 && b > 0 && b !== GREETING_B_NEVER;
 }
+
+export const notesDone = (s: Registers) => NOTE_ORDER.every((n) => marksOf(s, 'm8-zettel').some((m) => m.startsWith(`${n}-`)));
+export const secretsDone = (s: Registers) => SECRETS.every((k) => marksOf(s, 'm8-geheimnis').includes(k));
+export const helperOf = (s: Registers) => HELPERS.find((h) => marksOf(s, 'm8-weg').includes(h));
+export const pathDone = (s: Registers) => helperOf(s) !== undefined && ['zeigen', 'sichern', 'schuld'].every((k) => marksOf(s, 'm8-weg').includes(k));
+export const cardDone = (s: Registers) => marksOf(s, 'm8-karte').length === CARD_COUNT;

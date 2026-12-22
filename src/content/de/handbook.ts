@@ -280,4 +280,27 @@ export const HANDBOOK: HandbookEntry[] = [
       HILFE_ZEILE,
     ],
   },
+  // ── Mission 8 „Nur unter uns“ (Texte wörtlich aus `fachstelle.md`) ──
+  {
+    id: 'vertrauen',
+    encyclopedia: 'cybergrooming',
+    title: 'Wenn jemand dein Vertrauen ausnutzt',
+    core:
+      'Ein komisches Gefühl reicht, um Hilfe zu holen. Du bist nie schuld.',
+    short:
+      'Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen melden und blockieren.',
+    deep: '',
+    realLife: [
+      'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',
+      'Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“ Du kannst vorher fragen, was mit dem passiert, was du erzählst.',
+      'Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.',
+      'Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit.',
+      BILDER_REGEL,
+      'Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Das passiert vielen. Du bist nicht schuld.',
+      'Ist es zu Hause nicht sicher? Es gibt Wege ohne deine Eltern: die Schulsozialarbeit oder das Jugendamt, das Kindern und Familien hilft. Oder das Hilfe-Telefon Sexueller Missbrauch, 0800 22 55 530: Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr, nicht an Feiertagen, am 24. und 31. Dezember. Bei Gefahr ruf 110 an.',
+      'Vertraut dir eine Freundin oder ein Freund so etwas an? Hör zu und glaub es. Versprich nicht, es geheim zu halten, sondern holt zusammen Hilfe.',
+      'Du musst niemanden treffen, den du nur aus dem Netz kennst. Will jemand ein Treffen, erzähl es einer erwachsenen Person.',
+      HILFE_ZEILE,
+    ],
+  },
 ];

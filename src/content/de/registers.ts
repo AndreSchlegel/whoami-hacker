@@ -1,5 +1,7 @@
 import type { DialDef, DialId, MarkTaskDef, TaskId } from '../../engine/types';
-import { ANSWERS, FEATURES, GREETING_A, GREETING_B, LOG_LINES, SAM_OPTIONS, SORT_GROUPS, SWITCHES } from './uebungsraum';
+import {
+  ANSWERS, CARD_COUNT, CARD_LINES, FEATURES, GREETING_A, GREETING_B, HELPERS, LOG_LINES, NOTE_ORDER, SAM_OPTIONS, SECRETS, SIGNS, SORT_GROUPS, SWITCHES,
+} from './uebungsraum';
 
 /**
  * Register der Aufgaben und Regler ab Mission 5 (prepare-social-missionen D4). Der Spielstand nimmt nur, was hier steht;
@@ -19,6 +21,11 @@ export const MARK_TASKS: Record<TaskId, MarkTaskDef> = {
   'm7-zeilen': { items: [...LOG_LINES], max: 5 },
   // Letzte Testmeldung: `eins` oder `zwei` und die dabei eingeschalteten Schalter.
   'm7-meldung': { items: ['eins', 'zwei', ...SWITCHES], max: 5 },
+  'm8-vergleich': { items: ['gesehen'], max: 1 },
+  'm8-zettel': { items: NOTE_ORDER.flatMap((n) => SIGNS.map((s) => `${n}-${s}`)), max: 6 },
+  'm8-geheimnis': { items: [...SECRETS], max: 3 },
+  'm8-weg': { items: ['zeigen', ...HELPERS, 'sichern', 'schuld'], max: 6 },
+  'm8-karte': { items: [...CARD_LINES], max: CARD_COUNT },
 };
 
 export const DIALS: Record<DialId, DialDef> = {

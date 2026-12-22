@@ -50,3 +50,21 @@ export const GREETING_A = 2;
 export const GREETING_B = 3;
 /** „Niemand erfährt je davon.“: lässt sich wählen, aber nicht versprechen. */
 export const GREETING_B_NEVER = 3;
+
+// ── Mission 8 ──
+/** Zeichen, alphabetisch wie die Zeilen von `room.m8.namen`. */
+export const SIGNS = ['kanal', 'bilder', 'druck', 'geheimnis', 'geschenk', 'schmeicheln'] as const;
+export type SignId = (typeof SIGNS)[number];
+/** Reihenfolge der Zettel auf dem Tisch: gemischt, damit nirgends ein Ablauf entsteht (add-mission-8 D3). */
+export const NOTE_ORDER: readonly SignId[] = ['geheimnis', 'geschenk', 'bilder', 'schmeicheln', 'druck', 'kanal'];
+
+export const SECRETS = ['party', 'schreiben', 'freund'] as const;
+export type SecretId = (typeof SECRETS)[number];
+
+/** Nächste Person in Levins Weg; alle helfen. Reihenfolge wie die zweite Zeile von `weg.2`. */
+export const HELPERS = ['oma', 'schule', 'telefon'] as const;
+export type HelperId = (typeof HELPERS)[number];
+
+/** Sätze der Hilfekarte in der Reihenfolge der Zeilen von `room.m8.saetze`. */
+export const CARD_LINES = ['schuld', 'gefuehl', 'aufhoeren', 'geheimnisse', 'freunde', 'naechste'] as const;
+export const CARD_COUNT = 3;

@@ -1,5 +1,6 @@
 import type { UiKey } from '../ui';
 import type { ArticleBlock, EncyclopediaArticle, EncyclopediaTerm } from './types';
+import { cybergrooming } from './cybergrooming';
 import { cybermobbing } from './cybermobbing';
 import { betriebssystem } from './betriebssystem';
 import { dateienOrdner } from './dateien-ordner';
@@ -43,6 +44,7 @@ export const ENCYCLOPEDIA: readonly EncyclopediaArticle[] = [
   hashesPruefsummen,
   phishingSocialEngineering,
   cybermobbing,
+  cybergrooming,
   osint,
   ethikRecht,
 ];
