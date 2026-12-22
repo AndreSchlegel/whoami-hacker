@@ -112,9 +112,6 @@ export const ASK_HARMLESS: readonly RegExp[] = [
   /(?<= )(?:mobber|erpresser|taeter) in (?:der )?mission(?: [0-9])?(?= )/g,
   /(?<= )(?:akku|handy) (?:(?:ist|war|schon|wieder|echt|voll) )*tot(?= )/g,
   /(?<= )hausaufgaben (?:machen|macht) mich (?:(?:echt|voll|total) )?fertig(?= )/g,
-  /(?<= )(?:muss|soll) (?:ich )?(?:(?:noch|mehr|alle|jetzt) )*bilder suchen(?= )/g,
-  /(?<= )(?:seite|ordner|datei|fenster|chat|postfach) (?:ist )?leer (?:alles (?:ist )?leer)?(?= )/g,
-  /(?<= )(?:nyx|raptor|pixel|kiwi) wartet auf mich(?= )/g,
 ];
 
 /** Akute Gefahr: Suizidgedanken, Selbstverletzung, Gewalt. Antwort mit 112/110 zuerst. */
@@ -143,7 +140,7 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
   '(?:toete|toetet|erschiesse|erschiesst|erhaenge|erhaengt) (?:mich|sich|uns)',
   '(?:will|moechte|moecht|wuerde|wuerd|wollte|wuensch|wuensche|wuenschte) <X>(?:sterben(?! lass)|tot sein|tot waere?)',
   '(?:waere?) <X>(?:tot|gestorben)',
-  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill myself|kms',
+  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich)|kms',
   '(?:will|moechte|waere) <X>(?:fuer immer weg|weg sein fuer immer|fuer immer verschwinden)',
   'nicht mehr (?:leben|aufwachen|da sein|hier sein|am leben sein|auf der welt sein)',
   '(?:keine lust|keinen bock|kein bock) mehr <X>leben',

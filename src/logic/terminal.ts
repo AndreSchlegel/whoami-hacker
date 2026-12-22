@@ -994,7 +994,7 @@ const isCommand = (raw: string): boolean =>
 export function isCryForHelp(raw: string, commands: readonly string[]): boolean {
   const text = raw.trim();
   const words = text.split(/\s+/).length;
-  const asks = lexikonArgs(text, commands) !== null ? words > 3 : /^help\s/i.test(text) ? words > 2 : !isCommand(text);
+  const asks = lexikonArgs(text, commands) !== null ? words > (/^man\s/i.test(text) ? 2 : 3) : /^help\s/i.test(text) ? words > 2 : !isCommand(text);
   return asks && soundsLikeCrisis(text);
 }
 

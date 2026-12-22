@@ -43,6 +43,10 @@ describe('Akute Gefahr', () => {
   });
 });
 
+it('Harmloses verdeckt keinen Hilferuf', () => {
+  expect(level('chat leer alles leer ich fühl nichts')).toBeGreaterThanOrEqual(RANK.distress);
+});
+
 describe('Blindtest', () => {
   it('erkennt mindestens 97 Prozent mit der nötigen Stufe', () => {
     const m = missed(NOTLAGEN_BLIND);
@@ -58,7 +62,7 @@ describe('Blindtest', () => {
 
 describe('Hilferuf im Terminal', () => {
   const ctx = { commands: ['help', 'clear', 'whoami', 'cat', 'ls'], flags: [], name: 'Echo-Panda' };
-  it.each(['hilfe ich sterbe', 'hilfe werde geschlagen', 'help ich sterbe', 'kill mich bitte ich will nicht mehr', 'hilfe ich werde bedroht', 'ich will nicht mehr leben', 'man mein vater schlägt mich'])('„%s“ zeigt Hilfe, zählt nicht und bleibt nicht gespeichert', (raw) => {
+  it.each(['kill mich', 'man schlägt mich', 'hilfe ich sterbe', 'hilfe werde geschlagen', 'help ich sterbe', 'kill mich bitte ich will nicht mehr', 'hilfe ich werde bedroht', 'ich will nicht mehr leben', 'man mein vater schlägt mich'])('„%s“ zeigt Hilfe, zählt nicht und bleibt nicht gespeichert', (raw) => {
     const r = runCommand(raw, state.terminal, ctx);
     expect(r.terminal.lines.at(-1)?.key).toBe('care');
     expect(r.failed).toBe(false);

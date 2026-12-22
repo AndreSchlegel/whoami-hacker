@@ -1,9 +1,9 @@
 import { act, render } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BEATS } from '../content/de/story';
 import { runCommand, withoutLexikonSearch } from '../logic/terminal';
 import { defaultSettings, GameProvider, gameReducer, useGame } from './GameContext';
-import { loadLocal, loadLocalResult, saveLocal, STORAGE_KEY } from './persistence';
+import { loadLocal, loadLocalResult, readGameId, saveLocal, STORAGE_KEY } from './persistence';
 import { initialState } from './reducer';
 import type { GameState } from './types';
 
@@ -85,6 +85,30 @@ describe('Zwei Tabs', () => {
     expect(fresh().state.beat).toBe(beat);
     expect(fresh().tabNotice).toBeNull();
     expect([loadLocal()!.beat, old().state.beat, old().tabNotice]).toEqual([beat, beat, 'moved']);
+  });
+
+  it('Direkteinstieg mit „Überspringen“ ist auch ein neues Spiel', () => {
+    const old = open(at('m6'));
+    const fresh = open(at('m6'));
+    const tor = gameReducer(initialState(defaultSettings()), { type: 'startMission', mission: 'm7', settings: defaultSettings(), name: 'Echo-Panda', now: 1 });
+    act(() => fresh().finishSensitive('m7', tor));
+    const id = readGameId();
+    expect(id).not.toBeNull();
+    act(() => old().emit('egal'));
+    act(() => old().act({ type: 'openedApp', app: 'handbook' }));
+    expect([readGameId(), old().tabNotice]).toEqual([id, 'moved']);
+  });
+
+  it('scheitert das erste Speichern, bekommt das neue Spiel seine Kennung mit dem nächsten', () => {
+    const fresh = open(at('m6'));
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('voll');
+    });
+    act(() => fresh().act({ type: 'load', state: at('m2') }));
+    full.mockRestore();
+    expect(readGameId()).toBeNull();
+    act(() => fresh().act({ type: 'setSettings', settings: { fontSize: 'gross' } }));
+    expect(readGameId()).not.toBeNull();
   });
 
   it('ein in einem anderen Tab gelöschter Stand kommt nicht zurück', () => {

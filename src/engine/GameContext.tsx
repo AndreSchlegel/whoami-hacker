@@ -104,6 +104,8 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
   /** Zu welchem Spiel dieser Tab gehört (`GAME_KEY`). */
   const [startId] = useState(readGameId);
   const gameId = useRef(startId);
+  /** Neues Spiel, dessen Kennung noch fehlt: Scheitert das erste Speichern, holt das nächste sie nach. */
+  const newGame = useRef(false);
   /** Einstellungen aus der Sitzung, die sich nicht speichern ließen: Sie gelten vor denen des gespeicherten T. */
   const unsavedSettings = useRef(false);
 
@@ -117,13 +119,16 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       const ok = state.beat < 0 || saveLocal(state);
       localOk.current = ok;
       if (ok) written.current = readLocalRaw();
+      if (ok && newGame.current && state.beat >= 0) {
+        gameId.current = newGameId();
+        newGame.current = false;
+      }
       return ok;
     };
     /** Wie `save`, aber für ein neues Spiel: Andere Tabs merken daran, dass ihres ersetzt wurde. */
     const saveNewGame = (state: GameState) => {
-      const ok = save(state);
-      if (ok && state.beat >= 0) gameId.current = newGameId();
-      return ok;
+      newGame.current = true;
+      return save(state);
     };
     /**
      * Hat ein anderer Tab ein anderes Spiel begonnen, weitergespielt oder den Stand gelöscht? Dann überschreibt dieser Tab
@@ -150,6 +155,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       const stored = loadLocal();
       written.current = readLocalRaw();
       gameId.current = readGameId();
+      newGame.current = false;
       return {
         ...r,
         state: stored ?? initialState(r.state.settings),
@@ -242,6 +248,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       },
       finishSensitive: (id: MissionId, direct?: GameState) => {
         const { root: r, gate } = direct ? { root: current.current, gate: direct } : gateFor(current.current, id);
+        if (direct) newGame.current = true;
         show(gate ? finish(r, id, gate, false) : r);
       },
       resumeSensitive: () => {
