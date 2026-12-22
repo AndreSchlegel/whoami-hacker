@@ -1,3 +1,5 @@
+import { HILFE_KURZ } from '../schutz';
+
 /** Beschriftungen und Terminal-Ausgaben: missionsübergreifend. */
 export const COMMON_UI = {
   // ── Allgemein ──
@@ -23,7 +25,7 @@ export const COMMON_UI = {
   // ── Startbildschirm ──
   'start.subtitle': 'Ein Spiel über Computer, Netze – und die Frage, wer du im Netz bist.',
   'start.age': 'Ab 10 Jahren. Den Einstieg am besten gemeinsam mit einer erwachsenen Person spielen.',
-  'start.rejected': 'Dein letzter Spielstand konnte nicht geladen werden. Wir haben eine Sicherung aufgehoben.',
+  'start.rejected': 'Dein letzter Spielstand konnte nicht geladen werden. Hast du einen Export-Code? Damit kannst du über „Code laden“ weiterspielen.',
   'start.menu': 'Hauptmenü',
   'start.continue': 'Weiterspielen',
   'start.new': 'Neues Spiel',
@@ -425,7 +427,7 @@ export const COMMON_UI = {
   'mail.sent.to': 'An: {to}',
   'ask.label': 'Frag Nyx',
   'ask.hint': 'Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.',
-  'ask.care': 'Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. Nummer gegen Kummer: 116 111.',
+  'ask.care': `Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ}`,
   'ask.placeholder': 'Du hast Nyx etwas gefragt.',
   'ask.send': 'Senden',
   'hint.task': 'Deine Aufgabe: {task}',

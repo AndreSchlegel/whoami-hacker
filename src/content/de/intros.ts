@@ -142,9 +142,9 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Wir untersuchen nur Geräte aus dem Auftrag. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten.',
-          admin: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten.',
-          root: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist verboten. Schon neugieriges Abfragen kann ein Gerät stören und wirkt schnell wie ein Angriff.',
+          user: 'Wir untersuchen nur Geräte aus dem Auftrag. Fremde Geräte ohne Erlaubnis zu untersuchen ist tabu.',
+          admin: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist tabu.',
+          root: 'Wir schauen nur Geräte an, die im Auftrag stehen. Fremde Geräte ohne Erlaubnis zu untersuchen ist tabu. Schon neugieriges Abfragen kann ein Gerät stören und wirkt schnell wie ein Angriff.',
         },
       },
     ],

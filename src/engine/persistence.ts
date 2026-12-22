@@ -207,6 +207,9 @@ function attempt(x: unknown): Attempt {
   };
 }
 
+/** Der Verlauf ist kein Fortschritt: Ein zu langer Text wird gekürzt, statt den ganzen Stand zu verwerfen. */
+const logText = (x: unknown): string => (typeof x === 'string' ? x.slice(0, LIMITS.string) : bad('terminal'));
+
 const TERM_KINDS = ['in', 'out', 'err'] as const;
 
 function termLine(x: unknown): TermLine {
@@ -216,7 +219,7 @@ function termLine(x: unknown): TermLine {
     if (!isRecord(x.params)) return bad('terminal');
     const entries = Object.entries(x.params);
     if (entries.length > 8) bad('terminal');
-    line.params = Object.fromEntries(entries.map(([k, v]) => [str(k, 'terminal', 40), str(v, 'terminal')]));
+    line.params = Object.fromEntries(entries.map(([k, v]) => [str(k, 'terminal', 40), logText(v)]));
   }
   return line;
 }
@@ -231,7 +234,7 @@ function terminal(x: unknown): TerminalState {
       .slice(-LIMITS.terminalLines)
       .map(termLine)
       .flatMap((l) => sanitizeTermLine(l) ?? []),
-    history: x.history.slice(-LIMITS.terminalHistory).map((h) => str(h, 'terminal')),
+    history: x.history.slice(-LIMITS.terminalHistory).map(logText),
   });
 }
 
@@ -687,6 +690,15 @@ export function saveLocal(state: GameState, storage?: Storage): boolean {
 /** Laufende heikle Mission, nur im sessionStorage dieses Tabs (`logic/sensitive.ts`). */
 export const TAB_KEY = 'whoami-hacker.tab';
 export const BACKUP_KEY = `${STORAGE_KEY}:backup`;
+
+/** Roher gespeicherter Stand: Damit erkennt ein Tab, ob ein anderer inzwischen gespeichert hat. `undefined`: gesperrt. */
+export function readLocalRaw(storage?: Storage): string | null | undefined {
+  try {
+    return (storage ?? localStorage).getItem(STORAGE_KEY);
+  } catch {
+    return undefined;
+  }
+}
 
 export interface LoadResult {
   state: GameState | null;

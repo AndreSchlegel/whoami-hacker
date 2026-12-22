@@ -964,13 +964,23 @@ function helpText(raw: string): string | null {
   return args.length === 1 ? raw : `${first} ${args[0]}`;
 }
 
+/** Steht statt einer Eingabe, die kein Befehl ist: Sie kann alles enthalten, auch ein Passwort oder ein Suchwort. */
+const HIDDEN_INPUT = '…';
+/** Beginnt die Eingabe (auch hinter jeder Pipe) mit einem Wort, das das Spiel kennt? */
+const isCommand = (raw: string): boolean =>
+  raw.split('|').every((part) => {
+    const word = (part.trim().split(/\s+/)[0] ?? '').toLowerCase();
+    const cmd = ALIASES.get(word) ?? word;
+    return (GAME_COMMANDS as readonly string[]).includes(cmd) || LEXIKON_WORDS.includes(word) || BLOCKED.has(word);
+  });
+
 /** Eingabezeile, wie sie gespeichert wird. */
-const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw);
+const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw.trim() === '' || isCommand(raw) ? raw : HIDDEN_INPUT);
 
 /**
  * Was im Lexikon gesucht wurde, bleibt privat (prepare-social-missionen D7): Die Eingabezeile wird zu `lexikon` ohne
  * Wort, die Ausgabe darunter verliert Ziel und Suchwort, `history` den ganzen Eintrag. Das gilt auch für `help <wort>` mit
- * unbekanntem Wort. Läuft beim Speichern und beim Laden, damit auch ältere Stände sauber werden. Im offenen Terminal
+ * unbekanntem Wort. Ebenso bleibt von einer Eingabe, die kein Befehl ist, nichts übrig (Testlauf 2026-12-22, S3 und S4). Läuft beim Speichern und beim Laden, damit auch ältere Stände sauber werden. Im offenen Terminal
  * bleibt alles bis zum Neuladen sichtbar.
  */
 export function withoutLexikonSearch(term: TerminalState): TerminalState {
@@ -985,6 +995,7 @@ export function withoutLexikonSearch(term: TerminalState): TerminalState {
         searched = text === LEXIKON_COMMAND;
         return text === raw ? l : { ...l, params: { ...l.params, text } };
       }
+      if (l.key === 'unknown' || l.key === 'unknown.suggest') return { ...l, params: { ...l.params, input: HIDDEN_INPUT } };
       if (l.key === 'help.unknown') return { ...l, params: { cmd: '…' } };
       if (l.key === 'lexikon.open' || l.key === 'lexikon.search') return neutral(l);
       // Meldungen unter einer solchen Eingabe können das Wort wiederholen („Diesen Befehl kenne ich nicht: …“).
@@ -1037,7 +1048,8 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   // Ein Schlüssel landet nie in Zeilen oder Verlauf (design.md D11): gespeichert wird „•••“. Der bekannte Schlüssel
   // wird überall ersetzt, bevor die Eingabe ausgeführt wird; ein anderer dritter Teil bei entschluessele zusätzlich.
   const text = hideKey(raw.slice(0, LIMITS.string));
-  const shown = maskLogin(maskSecret(text));
+  // Maskieren kann die Zeile verlängern („b“ wird zu „•••“), gespeichert wird höchstens LIMITS.string.
+  const shown = maskLogin(maskSecret(text)).slice(0, LIMITS.string);
   const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };

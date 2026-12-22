@@ -75,7 +75,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ein Passwort-Manager merkt sich für jedes Konto ein eigenes, starkes Passwort. Wer dir einen Zugang erlaubt, teilt ihn dort mit dir, nicht per Mail. Mit verbinde und dem Gerätenamen meldest du dich an, den Zugang fügst du mit „Anmelden“ ein. Mit trennen meldest du dich wieder ab. Ohne geteilten Zugang meldest du dich nirgends an.',
     deep:
-      'Einen geteilten Zugang kannst du benutzen, aber nicht lesen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Passwörter zu raten oder auszuprobieren ist [[ethik-recht|Eindringen ohne Erlaubnis]] und verboten (§ 202a StGB).',
+      'Einen geteilten Zugang benutzt du, ohne das Passwort zu sehen. Die Besitzerin oder der Besitzer beendet die Freigabe, wenn der Auftrag fertig ist. Wer mit einem erratenen Passwort in ein fremdes Konto kommt, macht sich strafbar ([[ethik-recht|Eindringen ohne Erlaubnis]], § 202a StGB). Probier es gar nicht erst.',
     realLife: [
       'Richte einen Passwort-Manager zusammen mit einer erwachsenen Person ein: ein langes Hauptpasswort nur dafür, und schalte Zwei-Faktor ein.',
       'Schick Passwörter nie per Mail oder Chat.',

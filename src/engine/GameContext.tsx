@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { BEATS } from '../content/de/story';
 import { clearTab, closeSensitive, durable, endBeat, loadTab, openSensitive, saveTab, storedClosed, storedGate, waitingGate, type Session } from '../logic/sensitive';
 import { createReducer, initialState, type Action } from './reducer';
-import { loadLocal, loadLocalResult, saveLocal } from './persistence';
+import { loadLocal, loadLocalResult, readLocalRaw, saveLocal } from './persistence';
 import type { GameState, MissionId, Settings } from './types';
 
 type Payload<T> = T extends { now: number } ? Omit<T, 'now'> : T;
@@ -99,6 +99,8 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
    * einer Sitzung ändert ein gescheitertes Speichern daran nichts: T liegt dann schon dort.
    */
   const localOk = useRef(true);
+  /** Zuletzt von diesem Tab gespeicherter Rohstand. Steht dort etwas anderes, hat ein anderer Tab gespeichert. */
+  const written = useRef<string | null | undefined>(undefined);
   /** Einstellungen aus der Sitzung, die sich nicht speichern ließen: Sie gelten vor denen des gespeicherten T. */
   const unsavedSettings = useRef(false);
 
@@ -111,7 +113,17 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
     const save = (state: GameState) => {
       const ok = state.beat < 0 || saveLocal(state);
       localOk.current = ok;
+      if (ok) written.current = readLocalRaw();
       return ok;
+    };
+    /** Hat ein anderer Tab weitergespielt oder den Stand gelöscht? Dann darf dieser Tab nichts überschreiben. */
+    const overtaken = (own: GameState): boolean => {
+      if (own.beat < 0 || !localOk.current || written.current === undefined) return false;
+      const raw = readLocalRaw();
+      if (raw === undefined || raw === written.current) return false;
+      if (raw === null) return true;
+      const stored = loadLocal();
+      return stored !== null && stored.beat > own.beat;
     };
     /** T für diesen Schritt, auch wenn ein anderer Tab es verändert hat. `null`: Dort steht er nicht mehr an diesem Tor. */
     const currentGate = (id: MissionId, own: GameState): GameState | null => {
@@ -124,6 +136,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       clearTab();
       unsavedSettings.current = false;
       const stored = loadLocal();
+      written.current = readLocalRaw();
       return {
         ...r,
         state: stored ?? initialState(r.state.settings),
@@ -155,9 +168,9 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
       if (!r.session || replaces) {
         // Der eigene Stand wartet noch am Tor, ein anderer Tab hat die Mission schon abgeschlossen: Dessen Stand bleibt.
         const own = replaces ? null : waitingGate(r.state);
-        if (own && storedClosed(own.id)) {
+        if (!replaces && ((own && storedClosed(own.id)) || overtaken(r.state))) {
           const next = adoptLocal(r);
-          if (a.type !== 'setSettings') return show(next);
+          if (a.type !== 'setSettings' || next.tabNotice === 'deleted') return show(next);
           const changed = gameReducer(next.state, action);
           return show({ ...next, state: changed, localStored: save(changed) });
         }
@@ -182,6 +195,7 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
         const settings = { ...T.settings, ...a.settings };
         const gate = { ...T, settings };
         const localStored = saveLocal(gate);
+        if (localStored) written.current = readLocalRaw();
         // Gescheitertes Speichern hebt den Vergleich nicht auf: T liegt weiter im localStorage.
         localOk.current ||= localStored;
         unsavedSettings.current = !localStored;
@@ -233,7 +247,9 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
   useEffect(() => {
     const { state, session } = current.current;
     const stored = durable(state, session);
-    if (stored.beat >= 0) localOk.current = saveLocal(stored);
+    if (stored.beat < 0) return;
+    localOk.current = saveLocal(stored);
+    if (localOk.current) written.current = readLocalRaw();
   }, []);
 
   const value = useMemo<GameApi>(
