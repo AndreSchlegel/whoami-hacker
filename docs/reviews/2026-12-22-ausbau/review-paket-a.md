@@ -170,3 +170,16 @@ Ich habe gezielt Lücken gesucht. Die Quoten sind also keine Schätzung für ech
 - Echter Screenreader, Touch.
 - Quizfragen einzeln und die Lexikonartikel in voller Länge.
 - Fachliche Abnahme der Nottexte. Ich empfehle, sie der ohnehin geplanten Fachstelle mitzugeben.
+
+## Nachtrag des Orchestrators nach der Nachbesserung
+
+Geprüft wurde Commit 6dd4005 samt einer Stilkorrektur. Einen zweiten Review-Subagenten gab es nicht, die Nachprüfung hat der Orchestrator selbst gemacht.
+
+- **M1 („Frag Nyx“ übersieht Notlagen):** entschärft, nicht vollständig gelöst. In der letzten Messung des Umsetzungs-Agenten mit 86 neuen Notlagen waren 47 genau richtig, 59 bekamen eine Notantwort und 85 mindestens einen Hilfesatz. Danach wurden weitere Muster ergänzt, dafür gibt es keine neue Quote.
+- **Eigene Stichprobe mit 25 neuen Notlagen:** 22 mit Notantwort, 3 mit Aufgabe plus Hilfesatz („ich trau mich nicht mehr auf den schulhof“, „ich esse seit tagen nichts“, „ich wurde ausgeraubt“), keine ohne Hilfe.
+- **Eigene Stichprobe mit 20 Spielfragen:** keine Notantwort. Drei bekamen zusätzlich den Hilfesatz.
+- **Tragend ist das Sicherheitsnetz:** der feste Satz am Eingabefeld und der Hilfesatz bei allem, was nicht erkennbar vom Spiel handelt. Eine Mustererkennung bleibt lückenhaft.
+- **Laufzeit:** höchstens 25 ms bei 400 Zeichen.
+- **S1, S2, S3, K1, K2:** erledigt.
+- **Browser, 1024 × 768, „Sehr groß“:** Handbuch, Terminal, Chat und Prolog-Handy geprüft, keine Konsolenfehler. Im Handy blieben anfangs kaum drei Zeilen Verlauf übrig, das ist behoben. Der Satz zu echten Sorgen ist dort nur durch Scrollen ganz zu sehen.
+- **Nicht geprüft:** Screenreader, Werkstatt-Satz im Browser.
