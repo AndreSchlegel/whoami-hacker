@@ -23,6 +23,7 @@ import { playAll } from '../test/story';
 import { directM3 } from '../test/m3';
 import { directM4 } from '../test/m4';
 import { DIRECT_PLAY_LIST } from '../test/plays';
+import { sensitiveMission } from '../logic/sensitive';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
 const variants = (def: TextDef): string[] => STYLES.map((st) => resolveText(def, st));
@@ -158,7 +159,8 @@ describe('5.4 Erstes Vorkommen je Mission und Kanal', () => {
 });
 
 describe('5.5 Freischaltung: an jeder angezeigten Nachricht und Mail ist jedes Ziel frei', () => {
-  const check = (states: GameState[], label: string) => {
+  // Heikle Missionen: Ihre Schutztexte stehen wörtlich aus der Fachprüfung da und brauchen keinen Verweis.
+  const check = (states: GameState[], label: string, needsLinks = true) => {
     let links = 0;
     for (const s of states) {
       const texts = [
@@ -172,13 +174,13 @@ describe('5.5 Freischaltung: an jeder angezeigten Nachricht und Mail ist jedes Z
           expect(isTargetUnlocked(l.target, s), `${label} ${BEATS[s.beat]?.id}: ${key} → ${l.target} (${targetGate(l.target)})`).toBe(true);
         }
     }
-    expect(links, label).toBeGreaterThan(0);
+    if (needsLinks) expect(links, label).toBeGreaterThan(0);
   };
 
   it.each(STYLES)('Durchspiel Prolog bis Mission 4 im Stil %s', (style) => check(playAll({ style }), style));
 
   it.each(STYLES)('Missionen mit Challenge im Stil %s (Direkteinstieg)', (style) => {
-    for (const [id, play] of DIRECT_PLAY_LIST) check(play!({ style }, { challenge: true }), `${id} ${style}`);
+    for (const [id, play] of DIRECT_PLAY_LIST) check(play!({ style }, { challenge: true }), `${id} ${style}`, !sensitiveMission(id));
   });
 
   it('Direkteinstieg Mission 3/4: Ziele späterer Missionen sind noch gesperrt', () => {

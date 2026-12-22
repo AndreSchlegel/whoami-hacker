@@ -26,6 +26,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   pwmanager: 'desktop.app.pwmanager',
   pruefstand: 'desktop.app.pruefstand',
   lexikon: 'desktop.app.lexikon',
+  uebungsraum: 'desktop.app.uebungsraum',
 };
 
 /** Satz für neu freigeschaltete Apps: eine App „Neue App: X“, mehrere in einem Satz „Neue Apps: X, Y“. */

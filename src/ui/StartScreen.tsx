@@ -220,6 +220,18 @@ export function StartScreen({
           <p>
             <strong>{ADULTS.fiction}</strong>
           </p>
+          <h3>{ADULTS.sensitive.title}</h3>
+          <p>
+            <strong>{ADULTS.sensitive.review}</strong>
+          </p>
+          {ADULTS.sensitive.sections.map((s) => (
+            <section key={s.title}>
+              <h4>{s.title}</h4>
+              {s.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </section>
+          ))}
           <h3>{ADULTS.age.title}</h3>
           <p>{ADULTS.age.text}</p>
           <h3>{ADULTS.talk.title}</h3>

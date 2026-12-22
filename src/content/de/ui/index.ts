@@ -6,6 +6,8 @@ import { M3_UI } from './m3';
 import { M4_UI } from './m4';
 import { M5_UI } from './m5';
 import { M6_UI } from './m6';
+import { M7_UI } from './m7';
+import { M8_UI } from './m8';
 
 /**
  * Feste Beschriftungen der Oberfläche und Terminal-Ausgaben (Deutsch).
@@ -23,9 +25,11 @@ export const UI = {
   ...M4_UI,
   ...M5_UI,
   ...M6_UI,
+  ...M7_UI,
+  ...M8_UI,
 } as const;
 
 export type UiKey = keyof typeof UI;
 
 /** Teile je Mission, nur für die Prüfung auf doppelte Schlüssel. */
-export const UI_PARTS: readonly object[] = [COMMON_UI, PROLOG_UI, M1_UI, M2_UI, M3_UI, M4_UI, M5_UI, M6_UI];
+export const UI_PARTS: readonly object[] = [COMMON_UI, PROLOG_UI, M1_UI, M2_UI, M3_UI, M4_UI, M5_UI, M6_UI, M7_UI, M8_UI];

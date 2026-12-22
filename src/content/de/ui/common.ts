@@ -148,6 +148,7 @@ export const COMMON_UI = {
   'desktop.app.dateien': 'Dateien',
   'desktop.app.netzkarte': 'Netzwerkkarte',
   'desktop.app.kryptolabor': 'Kryptolabor',
+  'desktop.app.uebungsraum': 'Übungsraum',
   'desktop.app.pwmanager': 'Passwort-Manager',
   'desktop.app.lexikon': 'Lexikon',
   // ── Passwort-Manager (remote-login, design.md D1/D14): kein Eingabefeld, Zugänge nur verdeckt ──

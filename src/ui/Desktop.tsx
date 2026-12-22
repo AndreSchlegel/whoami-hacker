@@ -24,6 +24,7 @@ import { KryptolaborApp } from './apps/Kryptolabor';
 import { FeedLaborApp } from './apps/FeedLabor';
 import { PruefstandApp } from './apps/Pruefstand';
 import { PasswortManagerApp } from './apps/PasswortManager';
+import { UebungsraumApp } from './apps/Uebungsraum';
 import { SystemMonitor } from './SystemMonitor';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
 import { TaskbarWindows } from './TaskbarWindows';
@@ -52,6 +53,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
   { id: 'feedlabor', label: ui('desktop.app.feedlabor') },
   { id: 'pruefstand', label: ui('desktop.app.pruefstand') },
   { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
+  { id: 'uebungsraum', label: ui('desktop.app.uebungsraum') },
 ];
 
 /** Browser-Seiten in Reihenfolge; die erste freigeschaltete ist die Startseite (Direkteinstieg ohne Fotobox). */
@@ -85,6 +87,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <PruefstandApp />;
     case 'pwmanager':
       return <PasswortManagerApp />;
+    case 'uebungsraum':
+      return <UebungsraumApp />;
     default:
       return null;
   }

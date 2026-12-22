@@ -44,7 +44,7 @@ describe('Lexikon: Übersicht und Suche (ArticleList)', () => {
     renderList('verschluesselung');
     expect(screen.getByRole('button', { name: 'Verschlüsselung' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Terminal/ })).not.toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`1 von ${ENCYCLOPEDIA.length} Artikeln`))).toBeInTheDocument();
+    expect(screen.getByText(`1 von ${ENCYCLOPEDIA.length} Artikeln`)).toBeInTheDocument();
   });
 
   it('ohne Treffer: freundlicher Hinweis und „Suche leeren“', async () => {
@@ -184,7 +184,6 @@ describe('Lexikon-Fenster und Handbuch ohne Reiter (3.2–3.6)', () => {
   it('Handbuch-App hat keine Reiter mehr; die Zählung bezieht sich auf das Handbuch', () => {
     setup(<HandbookApp />, desktopStart());
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
-    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
     expect(screen.getByText(`2 von ${HANDBOOK.length} entdeckt`)).toBeInTheDocument();
   });
 

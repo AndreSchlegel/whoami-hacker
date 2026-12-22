@@ -46,6 +46,8 @@ export const ICONS: Record<AppId, AppIconDef> = {
   netzkarte: { group: 'werkzeug', paths: [circle(5.5, 6, 2.5), circle(18.5, 6, 2.5), circle(12, 18, 2.5), 'M8 6h8', 'M6.8 8.2l3.9 7.6', 'M17.2 8.2l-3.9 7.6'] },
   // Schleife mit Pfeil um drei Zeilen: der Feed, der wieder von vorn beginnt
   feedlabor: { group: 'werkzeug', paths: ['M20 12a8 8 0 1 1-2.5-5.8', 'M20.5 3v4.5H16', 'M9 9.5h6', 'M9 12.5h6', 'M9 15.5h3.5'] },
+  // Tafel auf zwei Beinen: neutral, kein Hinweis auf das Thema (Missionen 7 und 8)
+  uebungsraum: { group: 'wissen', paths: ['M4 4h16v11H4z', 'M8 8h8', 'M8 11h5', 'M9 15l-2 6', 'M15 15l2 6'] },
   // Sicherheit (Violett)
   werkstatt: {
     group: 'sicherheit',

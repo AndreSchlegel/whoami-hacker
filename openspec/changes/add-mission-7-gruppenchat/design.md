@@ -167,3 +167,16 @@ Keine Migration und keine neue Version. Wer am Ende von Mission 6 steht, findet 
 ## Open Questions
 
 Keine, die die Umsetzung aufhalten. Wahl der Fachstelle und Umfang der Prüfung entscheidet die projektverantwortliche Person.
+
+## Abweichungen bei der Umsetzung (2026-12-22)
+
+- **Reaktionen einen Beat später:** `pixel.m7.filter`, `nyx.m7.fehlalarm`, `pixel.m7.tante` und `nyx.m7.leck.ok` kommen als Chat-Nachricht zu Beginn des nächsten Beats, also nach „Weiter“. Der Übungsraum selbst meldet nur ein Ereignis je Schritt.
+- **Begrüßungstext:** „Text übernehmen“ beendet den Schritt selbst. Ein zusätzliches „Weiter“ hätte nichts Neues gezeigt.
+- **Regel:** Die drei Gruppen lassen sich im selben Schritt noch einmal aufklappen. Sonst müsste man sie auswendig wissen.
+- **Hilfe-Knopf:** Schritte ohne Rätsel tragen die Kennung `m7-frei`, damit „Hilfe“ den festen Satz `hint.m7.frei` zeigt. Den Knopf zum Chat zeigt das Panel nur, wenn es den Chat schon gibt.
+- **Protokoll:** Jede Meldung nach der ersten heißt „Testmeldung 2“, damit nichts hochzählt.
+- **Eigene Beschriftungen:** Überschriften der Schritte, Namen von Listen und Knopfzustände, der Betreff „Wie es weitergeht“ und die Zustände „Auftrag angenommen“ und „Auftrag abgeschlossen“ stehen nicht in `fachstelle.md`. Sie zählen nicht im Lesebudget.
+- **Bausteine:** Der Rückblick `end.m7.lagen` ist in drei Schlüssel geteilt, je Absatz einer. Der Wortlaut ist gleich.
+- **Lösungsmarker:** Heikle Missionen haben keine, weil nichts aus ihnen im Spielstand landet.
+- **Elternseite:** Eigener Abschnitt „Mission 7 und 8“ mit dem Stand der Prüfung. Die Überschrift nennt schon acht Missionen und passt, sobald Mission 5 und 6 eingebunden sind.
+- **Links:** klicksafe ist als Seite für Erwachsene gekennzeichnet, weil sich die Artikel vor allem an Eltern richten.

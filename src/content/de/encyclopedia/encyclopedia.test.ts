@@ -34,7 +34,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung und je einen zu Mission 5 und 6', () => {
+  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung und je einen zu Mission 5 bis 8', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -54,6 +54,8 @@ describe('Lexikon: Typ und Liste', () => {
         'passwort-manager-fernzugriff',
         'feeds-empfehlungen',
         'daten-werbung',
+        'cybermobbing',
+        'cybergrooming',
       ].sort(),
     );
   });

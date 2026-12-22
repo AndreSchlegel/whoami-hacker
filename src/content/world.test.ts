@@ -34,7 +34,9 @@ describe('Missionen und Lösungsmarker (mission-select)', () => {
     expect(byId.prolog.solutionMarkers).toEqual([TEAM[0].code, FAKE_NYX_CODE]);
     expect(byId.m1.solutionMarkers).toEqual([FRIEDRICH_PASSWORD, 'Krümel', '2014']);
     for (const m of MISSIONS) {
-      expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
+      // Heikle Missionen hinterlassen nichts im Spielstand, also auch keine Lösung (Schutzrahmen).
+      if (m.sensitive) expect(m.solutionMarkers, m.id).toEqual([]);
+      else expect(m.solutionMarkers.length, m.id).toBeGreaterThan(0);
       for (const marker of m.solutionMarkers) expect(marker.trim().length, m.id).toBeGreaterThan(2);
     }
   });

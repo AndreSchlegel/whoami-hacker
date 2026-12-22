@@ -151,4 +151,56 @@ export const MISSIONS: MissionDef[] = [
     },
     solutionMarkers: PLANINO_SOLUTION_MARKERS,
   },
+  {
+    id: 'm7',
+    title: 'mission.m7.title',
+    teaser: 'mission.m7.teaser',
+    firstBeat: 'm7-tor',
+    // Startprofil (add-mission-7-gruppenchat D2): Rang Neon, kein Terminal, nichts aus früheren Missionen. Kein
+    // `start.direct:<id>`, denn der Endstand soll nicht verraten, welche heikle Mission gewählt wurde.
+    start: {
+      rank: 4,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'pwmanager'],
+      commands: [],
+      handbook: ['kodex', 'fake-kontakte'],
+      pages: [],
+      flags: ['start.direct', 'pwmanager.setup'],
+    },
+    solutionMarkers: [],
+    sensitive: {
+      topic: 'warn.m7.topic',
+      note: 'warn.m7.note',
+      essentials: 'essentials.m7',
+      card: 'schutzkarte.m7',
+      folder: 'folder.m7',
+      handbook: ['mobbing-gruppen'],
+    },
+  },
+  {
+    id: 'm8',
+    title: 'mission.m8.title',
+    teaser: 'mission.m8.teaser',
+    firstBeat: 'm8-tor',
+    // Startprofil (add-mission-7-gruppenchat D2): Rang Neon, kein Terminal, nichts aus früheren Missionen. Kein
+    // `start.direct:<id>`, denn der Endstand soll nicht verraten, welche heikle Mission gewählt wurde.
+    start: {
+      rank: 4,
+      scene: 'desktop',
+      apps: ['mail', 'handbook', 'pwmanager'],
+      commands: [],
+      handbook: ['kodex', 'fake-kontakte'],
+      pages: [],
+      flags: ['start.direct', 'pwmanager.setup'],
+    },
+    solutionMarkers: [],
+    sensitive: {
+      topic: 'warn.m8.topic',
+      note: 'warn.m8.note',
+      essentials: 'essentials.m8',
+      card: 'schutzkarte.m8',
+      folder: 'folder.m8',
+      handbook: ['vertrauen'],
+    },
+  },
 ];

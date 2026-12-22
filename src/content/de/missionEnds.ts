@@ -27,4 +27,10 @@ export const MISSION_ENDS: Partial<Record<MissionId, MissionEndDef>> = {
     },
     folder: 'end.m6.folder',
   },
+
+  m7: {
+    title: 'end.m7.title',
+    recap: ['end.m7.lagen.betroffen', 'end.m7.lagen.mitgemacht', 'end.m7.lagen.zugeschaut', 'end.m7.pause'],
+  },
+  m8: { title: 'end.m8.title', recap: ['end.m8.text'] },
 };

@@ -659,7 +659,6 @@ describe('Apps', () => {
 
   it('Handbuch: zählt Einträge und klappt im Stil root die Vertiefung auf', () => {
     setup(<HandbookApp />, { ...afterHack(), settings: { ...afterHack().settings, style: 'root' } });
-    // 18 Einträge seit dem Handbuch „Terminal“ (add-themen-einfuehrungen D7, bewusst umgestellt).
     expect(screen.getByText(new RegExp(`4 von ${HANDBOOK.length} entdeckt`))).toBeInTheDocument();
     const details = document.querySelector('details');
     expect(details).toHaveAttribute('open');

@@ -1,4 +1,5 @@
 import { KODEX_NUMBERED } from './kodex';
+import { BILDER_REGEL, HILFE_ZEILE } from './schutz';
 import type { VideoId } from './videos';
 
 export interface HandbookEntry {
@@ -8,7 +9,7 @@ export interface HandbookEntry {
   core: string;
   /** Kurzerklärung, höchstens fünf Sätze. */
   short: string;
-  /** Vertiefung (aufklappbar). */
+  /** Vertiefung (aufklappbar); leer, wenn der Eintrag keine hat („Wenn jemand dein Vertrauen ausnutzt“). */
   deep: string;
   /** Abschnitt „Im echten Leben“, falls die eigene Sicherheit betroffen ist. */
   realLife?: string[];
@@ -45,8 +46,8 @@ export const HANDBOOK: HandbookEntry[] = [
       'Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust.',
       'Will jemand, dass du etwas vor deinen Eltern geheim hältst? Das ist ein Warnzeichen – erzähl es einer erwachsenen Person.',
       'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.',
-      'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.',
-      'Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.',
+      BILDER_REGEL,
+      HILFE_ZEILE,
     ],
   },
   {
@@ -318,6 +319,50 @@ export const HANDBOOK: HandbookEntry[] = [
       'Geh die Fragen im Kopf oder auf Papier durch, gern mit einer erwachsenen Person, der du vertraust.',
       'Fenster mit „Alle akzeptieren“: Der bunte Knopf ist oft der, den die Firma will. Such „Ablehnen“ oder „Einstellungen“. Das ist erlaubt.',
       'Einstellungen helfen. Fair bauen müssen es die Firmen, und dafür gibt es Gesetze.',
+    ],
+  },
+  // ── Mission 7 „Der Gruppenchat“ (Texte wörtlich aus `fachstelle.md`) ──
+  {
+    id: 'mobbing-gruppen',
+    encyclopedia: 'cybermobbing',
+    title: 'Mobbing in Gruppen',
+    core:
+      'Immer wieder gegen dieselbe Person: Das kann Mobbing sein, und Hilfe holen ist kein Petzen.',
+    short:
+      'Spaß ist es nur, wenn es sich für alle gut anfühlt, und manche lachen mit, obwohl es wehtut. Beim Streit sind beide etwa gleich stark. Beim Mobbing ist eine Person oder eine Gruppe immer wieder gegen jemanden, und die Person kommt allein schwer heraus, auch wenn sie sich wehrt. Schuld ist sie nie. Hol auch dann Hilfe, wenn du unsicher bist.',
+    deep:
+      'Drei Wege haben drei verschiedene Ziele. Die Meldung in der App soll den Inhalt entfernen. Die Schule klärt, wie es in der Klasse weitergeht. Die Polizei kümmert sich, wenn etwas strafbar sein könnte, zum Beispiel eine Drohung. Welche Wege passen, überlegst du mit einer erwachsenen Person.\n\nWiedergutmachen heißt: aufhören, sagen, was man getan hat, ohne Ausrede um Entschuldigung bitten und fragen, was hilft. Die andere Person muss nicht verzeihen.',
+    realLife: [
+      'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',
+      'Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“',
+      'Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.',
+      'Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit. Peinliche Fotos ohne Nacktheit: nicht weiterschicken, zeigen und zusammen sichern.',
+      BILDER_REGEL,
+      'Du hast zugeschaut? Schreib der Person privat: „Das war nicht okay. Ich bin da.“ Leite nichts weiter und lach nicht mit. „Stopp“ in der Gruppe nur, wenn du dich sicher fühlst.',
+      HILFE_ZEILE,
+    ],
+  },
+  // ── Mission 8 „Nur unter uns“ (Texte wörtlich aus `fachstelle.md`) ──
+  {
+    id: 'vertrauen',
+    encyclopedia: 'cybergrooming',
+    title: 'Wenn jemand dein Vertrauen ausnutzt',
+    core:
+      'Ein komisches Gefühl reicht, um Hilfe zu holen. Du bist nie schuld.',
+    short:
+      'Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen melden und blockieren.',
+    deep: '',
+    realLife: [
+      'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',
+      'Zum Abschreiben: „Mir ist im Netz etwas passiert. Ich brauche Hilfe und möchte, dass du erst mal nur zuhörst.“ Du kannst vorher fragen, was mit dem passiert, was du erzählst.',
+      'Hört jemand nicht zu, liegt das nicht an dir. Sag es der nächsten Person, bis dir jemand hilft.',
+      'Sichert zusammen die Texte, mit Namen, Datum und Uhrzeit.',
+      BILDER_REGEL,
+      'Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Das passiert vielen. Du bist nicht schuld.',
+      'Ist es zu Hause nicht sicher? Es gibt Wege ohne deine Eltern: die Schulsozialarbeit oder das Jugendamt, das Kindern und Familien hilft. Oder das Hilfe-Telefon Sexueller Missbrauch, 0800 22 55 530: Montag, Mittwoch, Freitag 9 bis 14 Uhr, Dienstag und Donnerstag 15 bis 20 Uhr, nicht an Feiertagen, am 24. und 31. Dezember. Bei Gefahr ruf 110 an.',
+      'Vertraut dir eine Freundin oder ein Freund so etwas an? Hör zu und glaub es. Versprich nicht, es geheim zu halten, sondern holt zusammen Hilfe.',
+      'Du musst niemanden treffen, den du nur aus dem Netz kennst. Will jemand ein Treffen, erzähl es einer erwachsenen Person.',
+      HILFE_ZEILE,
     ],
   },
 ];
