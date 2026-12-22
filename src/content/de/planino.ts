@@ -171,6 +171,7 @@ export const M6 = {
   wahl: 'm6.gewaehlt',
   angemeldet: 'm6.angemeldet',
   abgemeldet: 'm6.abgemeldet',
+  antwort: 'm6.antwort.gelesen',
 } as const;
 export const wahlEvent = (e: Empfehlung) => `choice:m6-wahl-${e}`;
 

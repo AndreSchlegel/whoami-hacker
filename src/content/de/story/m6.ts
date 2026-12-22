@@ -13,12 +13,22 @@ const wrongOrt = (textId: TextKey, other: ChoiceId, otherFlag: string): Effect[]
 ];
 
 const UMFRAGE_WAHL: ChoiceId[] = ['m6-umfrage-1', 'm6-umfrage-2', 'm6-umfrage-3', 'm6-umfrage-5'];
-/** Freiwillige Aufgabe „Ohne Namen“: Eine falsche Zeile zählt nie als Fehlversuch, gefragt wird danach noch einmal. */
+/**
+ * Freiwillige Aufgabe „Ohne Namen“: Eine falsche Zeile zählt nie als Fehlversuch und fällt dauerhaft weg. So kommen
+ * höchstens drei Nachfragen. Je Stand der beiden anderen falschen Zeilen gibt es eine Nachricht mit den übrigen Antworten.
+ */
+const nochmal = (c: ChoiceId): Effect[] => {
+  const others = UMFRAGE_WAHL.filter((x) => x !== c && x !== 'm6-umfrage-3');
+  return [[], [others[0]], [others[1]], others].map((weg) =>
+    say('pixel.m6.umfrage.nein', {
+      from: 'pixel',
+      choices: UMFRAGE_WAHL.filter((x) => x !== c && !weg.includes(x)),
+      if: others.map((x) => (weg.includes(x) ? { flag: `choice:${x}` } : { flag: `choice:${x}`, not: true })),
+    }),
+  );
+};
 const umfrage: Record<string, Effect[]> = Object.fromEntries(
-  UMFRAGE_WAHL.map((c) => [
-    `choice:${c}`,
-    c === 'm6-umfrage-3' ? [say('pixel.m6.umfrage.ja', { from: 'pixel' })] : [say('pixel.m6.umfrage.nein', { from: 'pixel', choices: UMFRAGE_WAHL.filter((x) => x !== c) })],
-  ]),
+  UMFRAGE_WAHL.map((c) => [`choice:${c}`, c === 'm6-umfrage-3' ? [say('pixel.m6.umfrage.ja', { from: 'pixel' })] : nochmal(c)]),
 );
 
 /** Beats: Mission 6 „Der Preis von gratis“ (design.md D2). */
@@ -110,8 +120,8 @@ export const M6_BEATS: Beat[] = [
   {
     id: 'm6-empfehlung',
     time: { day: 11, at: '15:42' },
-    task: [{ text: 'task.m6-empfehlung.abmelden', if: { flag: M6.wahl } }, { text: 'task.m6-empfehlung' }],
-    focus: [{ app: 'terminal', if: { flag: M6.wahl } }, { app: 'pruefstand' }],
+    task: [{ text: 'task.m6-empfehlung.antwort', if: { flag: M6.abgemeldet } }, { text: 'task.m6-empfehlung.abmelden', if: { flag: M6.wahl } }, { text: 'task.m6-empfehlung' }],
+    focus: [{ app: 'mail', if: { flag: M6.abgemeldet } }, { app: 'terminal', if: { flag: M6.wahl } }, { app: 'pruefstand' }],
     enter: [
       { type: 'unlockHandbook', id: 'app-check' },
       say('nyx.m6.weg'),
@@ -130,15 +140,17 @@ export const M6_BEATS: Beat[] = [
             { type: 'addMail', id: `planino-folge-${e}` },
             say('nyx.m6.abmelden', { if: { session: 'test-handy' } }),
             { type: 'puzzle', id: 'logout', if: { session: 'test-handy' } },
-            // Schon vor der Wahl abgemeldet: sofort fertig, ohne Nachricht.
+            // Schon vor der Wahl abgemeldet: Es fehlt nur noch Frau Demirs Antwort.
             { type: 'flag', flag: M6.abgemeldet, if: { session: 'own' } },
           ],
         ]),
       ),
       'logout:test-handy': [{ type: 'flag', flag: M6.abgemeldet, if: { flag: M6.wahl } }],
+      // Der Abschluss wartet, bis Frau Demirs Antwort gelesen ist.
+      ...Object.fromEntries(EMPFEHLUNGEN.map((e): [string, Effect[]] => [`mail.action:planino-folge-${e}`, [{ type: 'flag', flag: M6.antwort }]])),
       ...umfrage,
     },
-    until: [M6.wahl, M6.abgemeldet],
+    until: [M6.wahl, M6.abgemeldet, M6.antwort],
   },
   {
     // Abschluss ohne Rang (B5). `mission.closed:m6` hält das Ende sauber, auch als letzte Mission.

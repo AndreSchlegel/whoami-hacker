@@ -116,7 +116,7 @@ export const MAILS: Record<string, MailDef> = {
   ...Object.fromEntries(
     EMPFEHLUNGEN.map((e): [string, MailDef] => [
       `planino-folge-${e}`,
-      { id: `planino-folge-${e}`, from: 'Frau Demir <demir@ag-zeitung.example>', subject: 'Aushang', body: TEXTS[`mail.m6.folge.${e}`] },
+      { id: `planino-folge-${e}`, from: 'Frau Demir <demir@ag-zeitung.example>', subject: 'Aushang', body: TEXTS[`mail.m6.folge.${e}`], action: { label: 'Gelesen', doneLabel: 'Gelesen ✔' } },
     ]),
   ),
 };

@@ -100,9 +100,10 @@ export function checkPair(v: Vermutung, a: LogLine, b: LogLine): UiKey | null {
 
 export function checkProfile(items: readonly string[]): PruefResult {
   const have = slotsOf(items);
-  // Dieselbe Zeile zweimal ist ein Beleg, nicht zwei.
-  const missing = PROFIL_PLAETZE.filter((p) => !lineById(have.get(p)) || (p.endsWith('2') && have.get(p) === have.get(`${p.slice(0, -1)}1`)));
-  if (missing.length) return empty(missing);
+  const missing = PROFIL_PLAETZE.filter((p) => !lineById(have.get(p)));
+  // Dieselbe Zeile zweimal ist ein Beleg, nicht zwei (möglich nach einem Stilwechsel): Es fehlt also noch etwas.
+  const twice = VERMUTUNGEN.filter((v) => have.has(`${v}1`) && have.get(`${v}1`) === have.get(`${v}2`));
+  if (missing.length || twice.length) return { status: 'offen', notes: [...empty(missing).notes, ...twice.map((slot): PruefNote => ({ key: 'pruef.fb.profil.doppelt', slot }))] };
   return result(
     VERMUTUNGEN.flatMap((v): PruefNote[] => {
       const key = checkPair(v, lineById(have.get(`${v}1`))!, lineById(have.get(`${v}2`))!);
@@ -148,7 +149,8 @@ export function checkMoney(items: readonly string[], style: Style): PruefResult 
   return checkAssignment(items, answer, (slot, card) => {
     if (slot === 'ohne') return { key: 'pruef.fb.geld.ohne' };
     if ((BETRAGSPLAETZE as readonly string[]).includes(slot)) return { key: 'pruef.fb.geld.betrag', slot };
-    return card === 'namen' ? { key: 'pruef.fb.geld.namen' } : { key: 'pruef.fb.geld.leistung', slot };
+    if (card === 'namen') return { key: 'pruef.fb.geld.namen' };
+    return { key: slot === 'kringel-wofuer' ? 'pruef.fb.geld.kringel' : slot === 'planino-wofuer' ? 'pruef.fb.geld.planino' : 'pruef.fb.geld.toni' };
   });
 }
 

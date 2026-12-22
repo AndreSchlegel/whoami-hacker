@@ -25,15 +25,15 @@ export const M6_TEXTS = {
   'choice.m6-ort-zeit': 'Der Uhrzeit-Dienst',
   'pixel.m6.ort.planino': 'Schau noch mal auf die Nummer vor „Ort“. Planino hat die 10 am Ende.',
   'pixel.m6.ort.zeit': 'Die 5 am Ende fragt nur nach der Uhrzeit. Vor „Ort“ steht eine andere Nummer.',
-  'pixel.m6.ort.ok': 'Genau, eine Werbefirma. Und Planino hat 84 Kontakte hochgeladen: 84 Menschen, ungefragt.',
+  'pixel.m6.ort.ok': 'Genau, eine Werbefirma. Und Planino hat 84 Kontakte hochgeladen: hier erfunden, sonst 84 Menschen, ungefragt.',
   'pixel.m6.profil': {
     user: 'Öffne regeln.txt und klick im Mitschnitt passende Zeilen an. Im Prüfstand fehlt zu jeder Vermutung noch ein Beleg.',
-    admin: 'Jetzt denk wie Glanzwerbung. In regeln.txt steht, wie aus Zeilen Vermutungen werden. Bau das Profil mit Belegen.',
+    admin: 'Denk wie Glanzwerbung. In regeln.txt steht, wie aus Zeilen Vermutungen werden. Bau das Profil mit Belegen.',
     root: 'Denk wie Glanzwerbung: Regeln lesen, Belege sammeln, Profil bauen.',
   },
   'nyx.m6.irrtum': {
     user: 'Eine der drei Vermutungen ist falsch. Schau nach, was in derselben Minute noch passiert ist, und streich sie durch.',
-    admin: 'Eine dieser Vermutungen ist falsch, und der Mitschnitt zeigt, warum. Streich sie durch.',
+    admin: 'Eine dieser Vermutungen ist falsch, und der Mitschnitt zeigt, warum.',
     root: 'Eine Vermutung ist falsch. Streich sie, mit Beleg.',
   },
   'nyx.m6.irrtum.ok': {
@@ -43,7 +43,7 @@ export const M6_TEXTS = {
   },
   'nyx.m6.geldweg': {
     user: 'Wer bezahlt nun? Öffne den Ordner Geldweg und ordne im Prüfstand zu, wer wofür zahlt.',
-    admin: 'Und wer bezahlt nun? Folge dem Geld, die Unterlagen liegen im Ordner Geldweg.',
+    admin: 'Wer bezahlt nun? Die Unterlagen liegen im Ordner Geldweg.',
     root: 'Rechnung, Preisliste, Antwort: Folge dem Geld.',
   },
   'nyx.m6.geldweg.ok': {
@@ -58,7 +58,7 @@ export const M6_TEXTS = {
   },
   'pixel.m6.schalter': {
     user: 'Stell im Prüfstand die Schalter um und starte den Probelauf. Du darfst so oft probieren, wie du willst.',
-    admin: 'Jetzt kappen wir den Abfluss. Den Probelauf darfst du beliebig oft starten.',
+    admin: 'Jetzt kappen wir den Abfluss. Der Probelauf geht beliebig oft.',
     root: 'Abfluss kappen, App am Leben lassen. Probelauf so oft du willst.',
   },
   'nyx.m6.weg': {
@@ -78,6 +78,7 @@ export const M6_TEXTS = {
   'mail.m6.folge.stundenfix': 'Der Aushang hängt. Für einige Familien sind 2 Euro zu viel, deshalb zahlt der Förderverein. Herrn Nowaks Brief an Planino ist trotzdem raus.',
   'mail.m6.folge.offenplan': 'Der Aushang hängt. Offenplan erinnert niemanden, also steht die Hausaufgabe wieder an der Tafel. Herrn Nowaks Brief an Planino ist trotzdem raus.',
   'nyx.m6.abmelden': { user: 'Tipp im Terminal: trennen', admin: 'Melde dich mit trennen ab.' },
+  'task.m6-empfehlung.antwort': { user: 'Lies Frau Demirs Antwort in der Mail.', admin: 'Lies Frau Demirs Antwort in der Mail.', root: 'Lies Frau Demirs Antwort.' },
   // ── Freiwillig: „Ohne Namen“ (D12) ──
   'pixel.m6.umfrage': 'Freiwillig: Die Umfrage in umfrage-anonym.txt hat keine Namen. Welche Zeile ist wohl Toni?',
   'pixel.m6.umfrage.nein': 'Eine Angabe passt, die andere nicht.',
@@ -94,7 +95,7 @@ export const M6_TEXTS = {
   'end.m6.eigenes.titel': 'Für dein eigenes Handy (freiwillig)',
   'end.m6.eigenes.start': 'Nimm dein Handy, wenn du magst, und such dir eine App aus.',
   'end.m6.eigenes.1': '1. Darf sie deinen Standort sehen? Braucht sie das?',
-  'end.m6.eigenes.2': '2. Darf sie deine Kontakte lesen? Dann gehen auch Daten von anderen raus.',
+  'end.m6.eigenes.2': '2. Darf sie deine Kontakte lesen? Dann können auch Daten von anderen rausgehen.',
   'end.m6.eigenes.3': '3. Schickt sie Nachrichten, die nicht von Menschen kommen?',
   'end.m6.eigenes.4': '4. Findest du „melden“ und „Konto löschen“?',
   'end.m6.eigenes.schluss':
@@ -135,8 +136,8 @@ export const M6_HINTS = {
   ],
   'm6-irrtum': [
     'Handbuch „Eingetippt, nebenbei, vermutet“: Was könnte den Bildschirm sonst einschalten?',
-    'Tipp: grep 03:12 mitschnitt.log. Wer war in derselben Minute noch aktiv?',
-    '„Schläft schlecht“ ist falsch, wegen der Mitteilung von Planino um 03:12.',
+    'Tipp: grep 03:12 mitschnitt.log. Wer war in derselben Minute noch aktiv? Klick diese Zeile an, dann steht sie im Prüfstand zur Wahl.',
+    '„Schläft schlecht“ ist falsch, wegen der Mitteilung von Planino um 03:12. Klick sie im Mitschnitt an und wähl sie im Prüfstand aus.',
   ],
   'm6-herkunft': [
     'Frag bei jeder Karte: Hat Toni das getippt?',
