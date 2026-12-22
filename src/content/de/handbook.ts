@@ -36,16 +36,17 @@ export const HANDBOOK: HandbookEntry[] = [
     title: 'Fake-Kontakte erkennen',
     core: 'Prüf, wer dir schreibt – über einen zweiten, unabhängigen Weg.',
     short:
-      'Im Netz kann sich jede:r als jemand anderes ausgeben. Typische Warnzeichen: Die Person fragt nach privaten Daten, macht Zeitdruck oder will, dass du etwas geheim hältst. Prüf Behauptungen an einer Quelle, die die Person nicht selbst kontrolliert. Aber auch Webseiten und Codes lassen sich fälschen: Bei Fremden aus dem Netz frag immer eine erwachsene Person.',
+      'Im Netz kann sich jede:r als jemand anderes ausgeben. Manche fragen nach privaten Daten oder machen Zeitdruck, andere sind lange freundlich. Das gemeinsame Warnzeichen: Du sollst etwas geheim halten. Prüf Behauptungen an einer Quelle, die die Person nicht selbst kontrolliert. Auch Webseiten und Codes lassen sich fälschen: Bei Fremden aus dem Netz frag immer eine erwachsene Person.',
     deep:
       'Wenn jemand vorgibt, eine andere Person zu sein, nennt man das Social Engineering: Statt Technik wird der Mensch „gehackt“. Angreifer:innen nutzen Gefühle wie Angst („Du fliegst raus!“), Neugier oder Hilfsbereitschaft. Die beste Verteidigung: kurz innehalten, nachprüfen und im Zweifel nichts schicken.',
     realLife: [
       'Schick Unbekannten keine privaten Daten wie Adresse, Schule, Telefonnummer oder Fotos.',
-      'Lass dich nicht unter Druck setzen – echte Freund:innen können warten.',
+      'Lass dich nicht unter Druck setzen. Auch wer lange nett ist, kann dich ausnutzen wollen. Nett sein ist kein Warnzeichen, Geheimhaltung schon.',
       'Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust.',
       'Will jemand, dass du etwas vor deinen Eltern geheim hältst? Das ist ein Warnzeichen – erzähl es einer erwachsenen Person.',
-      'Blockieren und melden ist immer erlaubt.',
-      'Hilfe gibt es kostenlos und anonym bei der Nummer gegen Kummer: 116 111.',
+      'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.',
+      'Ausnahme: Bilder, auf denen jemand nackt oder fast nackt ist. Mach davon keinen Screenshot. Speichere nichts, zeig es nicht herum und schick es niemandem, auch nicht als Beweis an Eltern, Schule oder Beratung. Lass das Gerät, wie es ist. Hol sofort eine erwachsene Person dazu, der du vertraust, und erzähl ihr, was passiert ist. Fragt dann zusammen die Polizei. Hast du so ein Bild bekommen oder eins von dir geschickt? Du bekommst Hilfe. Du bist nicht schuld und musst nichts allein aufräumen. Hast du so ein Bild von jemand anderem weitergeschickt? Hör damit auf und hol dir auch Hilfe.',
+      'Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.',
     ],
   },
   {
