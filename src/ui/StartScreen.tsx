@@ -4,7 +4,6 @@ import { importCode } from '../engine/persistence';
 import { InvalidCodeError } from '../logic/saveCodec';
 import { ADULTS } from '../content/de/adults';
 import { Modal } from './Modal';
-import type { GameState } from '../engine/types';
 import { EncyclopediaScreen } from './encyclopedia/Encyclopedia';
 import { ui } from '../logic/text';
 import { UiIcon } from './AppIcon';
@@ -44,8 +43,8 @@ export function StartScreen({
   onNew: () => void;
   onContinue: () => void;
   onSelect: () => void;
-  /** Spielstand per Code geladen (z. B. um die „Gesehen“-Marke der Chat-Nachrichten neu zu setzen). */
-  onLoaded?: (state: GameState) => void;
+  /** Spielstand per Code geladen: direkt ins Spiel, auch wenn vorher eine heikle Mission pausiert war. Sonst `onContinue`. */
+  onLoaded?: () => void;
   /** „Hilfe für dich“ öffnen. */
   onHelp?: (opener: HTMLElement) => void;
   /** Klein unter dem Menü nach „Pause / Raus hier“. */
@@ -73,9 +72,9 @@ export function StartScreen({
     try {
       const imported = await importCode(code);
       act({ type: 'load', state: imported });
-      onLoaded?.(imported);
       setError(null);
-      onContinue();
+      if (onLoaded) onLoaded();
+      else onContinue();
     } catch (e) {
       const detail = e instanceof InvalidCodeError && e.userFacing ? `${e.message} ` : '';
       setError(ui('start.code.error', { detail }));

@@ -983,6 +983,8 @@ a.btn { display: inline-block; text-decoration: none; }
 .personal-help-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
 .start > .personal-help-btn { margin-top: 1.25rem; }
 .pause-btn { font-weight: 700; }
+/* Hinweis, dass ein anderer Tab weitergespielt hat: liegt über einem Tipp im Spiel. */
+.tab-notice { z-index: 960; }
 /* Platzmangel: „Hilfe für dich“ zeigt nur das Herz, der zugängliche Name bleibt. „Pause / Raus hier“ bleibt ausgeschrieben. */
 @container taskbar (max-width: 56em) {
   .taskbar-system .personal-help-label { display: none; }

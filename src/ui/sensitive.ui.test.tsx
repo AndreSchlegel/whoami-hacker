@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { BEATS } from '../content/de/story';
 import { HELP_CHECKED_ON } from '../content/de/help';
 import { GameProvider, useGame } from '../engine/GameContext';
-import { exportCode, importCode, loadLocal, saveLocal, serialize, STORAGE_KEY, TAB_KEY } from '../engine/persistence';
+import { exportCode, importCode, loadLocal, loadLocalResult, restoreState, saveLocal, serialize, STORAGE_KEY, TAB_KEY } from '../engine/persistence';
 import type { GameState, Settings } from '../engine/types';
-import { closeSensitive, openSensitive } from '../logic/sensitive';
+import { SAVE_V11_M4_OFFEN } from '../engine/fixtures/saveV11';
+import { closeSensitive, openSensitive, waitingGate } from '../logic/sensitive';
 import { storyFinished, taskText } from '../logic/orientation';
 import { decodeCode } from '../logic/saveCodec';
 import { atM99, installM99, M99, M99_INHALT, M99_TEXTE } from '../test/m99';
@@ -344,6 +345,19 @@ describe('Sonderfälle', () => {
     expect(sessionStorage.getItem(TAB_KEY)).toBeNull();
   });
 
+  it('Code laden in der Pause führt über die Oberfläche direkt in den geladenen Stand', async () => {
+    const { user } = open(atM99());
+    const code = await exportCode(missionStart());
+    await play(user);
+    altQ();
+    await click(user, 'Code laden');
+    fireEvent.change(screen.getByLabelText('Füge deinen Export-Code ein:'), { target: { value: code } });
+    await click(user, 'Laden');
+    await waitFor(() => expect(document.getElementById('spiel')).not.toBeNull());
+    expect(screen.queryByRole('dialog', { name: /Spielstand laden|noch offen/ })).toBeNull();
+    expect([game.session, sessionStorage.getItem(TAB_KEY), beat()]).toEqual([null, null, beat(missionStart())]);
+  });
+
   it('Neues Spiel löscht die Sitzung erst, wenn der Stand wirklich ersetzt ist', async () => {
     const { user } = open(atM99());
     await play(user);
@@ -361,6 +375,181 @@ describe('Sonderfälle', () => {
     await play(user);
     act(() => game.act({ type: 'load', state: missionStart() }));
     expect([game.session, sessionStorage.getItem(TAB_KEY), loadLocal()!.beat]).toEqual([null, null, missionStart().beat]);
+  });
+});
+
+const MOVED = 'In einem anderen Tab wurde weitergespielt. Hier gilt jetzt dieser Stand.';
+
+describe('Zwei Tabs', () => {
+  /** Kleinigkeit im zweiten Tab, der am selben Tor steht. */
+  const small = (): GameState => {
+    const T = loadLocal()!;
+    return { ...T, apps: T.apps.includes('pinnwand') ? T.apps : [...T.apps, 'pinnwand'], flags: [...T.flags, 'nebenbei'], settings: { ...T.settings, fontSize: 'gross' } };
+  };
+
+  it('Kleinigkeit im zweiten Tab: Die Mission läuft weiter, E entsteht aus dem neuen T', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    const T = small();
+    saveLocal(T);
+    emit('m99.eins');
+    altQ();
+    await click(user, 'Weiterspielen');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Weiterspielen' }));
+    expect([beat(), game.session?.id]).toEqual(['m99-wahl', M99]);
+    emit('m99.zwei');
+    expect(game.ended).toBe(M99);
+    expect(JSON.parse(local()!)).toEqual(JSON.parse(JSON.stringify(serialize(closeSensitive(restoreState(serialize(T), NOW), M99, NOW)))));
+    expect(screen.queryByText(MOVED)).toBeNull();
+  });
+
+  it('Kleinigkeit im zweiten Tab, dann hier die Einstellungen: beides bleibt erhalten', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    saveLocal(small());
+    act(() => game.act({ type: 'setSettings', settings: { frame: false } }));
+    expect(game.session?.id).toBe(M99);
+    expect(loadLocal()!).toMatchObject({ settings: { fontSize: 'gross', frame: false } });
+    expect(loadLocal()!.flags).toContain('nebenbei');
+    expect(beat(loadLocal()!)).toBe('m99-tor');
+  });
+
+  it('Kleinigkeit im zweiten Tab, dann hier neu geladen: Die Mission geht weiter', async () => {
+    const { user, unmount } = open(atM99());
+    await play(user);
+    emit('m99.eins');
+    saveLocal(small());
+    unmount();
+    open();
+    expect([beat(), game.session?.id]).toEqual(['m99-wahl', M99]);
+    expect(game.saved.flags).toContain('nebenbei');
+  });
+
+  it.each(['Beenden', 'Neuladen'])('Verwerfen beim %s: kurzer Hinweis ohne Thema, ausblendbar', async (when) => {
+    const { user, unmount } = open(atM99());
+    await play(user);
+    saveLocal(closeSensitive(atM99(), M99, NOW));
+    if (when === 'Beenden') emit('m99.eins', 'm99.zwei');
+    else {
+      unmount();
+      open();
+    }
+    expect(game.session).toBeNull();
+    const note = screen.getByText(MOVED).closest<HTMLElement>('[role="status"]')!;
+    expect(note).not.toHaveTextContent(/Fahrrad|99|Prüfstand|Auftrag/);
+    await user.click(within(note).getByRole('button', { name: 'Verstanden' }));
+    expect(screen.queryByText(MOVED)).toBeNull();
+  });
+
+  it('gelöschter Stand: eigener Hinweis', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    localStorage.clear();
+    emit('m99.eins', 'm99.zwei');
+    expect(screen.getByText('Hier ist kein Spielstand mehr gespeichert.')).toBeInTheDocument();
+  });
+
+  it('eigener Stand noch am Tor, der gespeicherte hat die Mission schon hinter sich: Er bleibt', async () => {
+    const { user } = open(atM99());
+    await click(user, 'Weiterspielen');
+    const E = closeSensitive(atM99(), M99, NOW);
+    saveLocal(E);
+    const before = local();
+    act(() => game.act({ type: 'openedApp', app: 'handbook' }));
+    expect(local()).toBe(before);
+    expect(beat()).toBe('m98-start');
+    expect(screen.getByText(MOVED)).toBeInTheDocument();
+  });
+
+  it('eigener Stand am Tor, Schrift geändert: Sie kommt zum weiteren Stand dazu', () => {
+    open(atM99());
+    saveLocal(closeSensitive(atM99(), M99, NOW));
+    act(() => game.act({ type: 'setSettings', settings: { fontSize: 'sehrgross' } }));
+    expect(loadLocal()!.flags).toContain('mission.closed:m99');
+    expect(loadLocal()!.settings.fontSize).toBe('sehrgross');
+    expect(game.state.settings.fontSize).toBe('sehrgross');
+  });
+
+  it('Speichern scheitert in der Sitzung einmal: Der Vergleich gilt trotzdem', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    const set = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (this === localStorage) throw new Error('voll');
+      set.call(this, k, v);
+    });
+    act(() => game.act({ type: 'setSettings', settings: { fontSize: 'gross' } }));
+    full.mockRestore();
+    saveLocal(closeSensitive(atM99(), M99, NOW));
+    const before = local();
+    emit('m99.eins', 'm99.zwei');
+    expect(local()).toBe(before);
+    expect(game.ended).toBeNull();
+  });
+
+  it('E lässt sich nicht speichern: Hinweis im Abschlussfenster, die Sitzung bleibt, bis E gesichert ist', async () => {
+    const { user, unmount } = open(atM99());
+    await play(user);
+    emit('m99.eins');
+    const set = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (this === localStorage) throw new Error('voll');
+      set.call(this, k, v);
+    });
+    emit('m99.zwei');
+    const end = screen.getByRole('dialog', { name: 'Test-Auftrag geschafft' });
+    expect(end).toHaveTextContent('Dein Browser konnte den Stand gerade nicht speichern.');
+    expect(end).not.toHaveTextContent('Dein Fortschritt ist in diesem Browser gespeichert');
+    expect(sessionStorage.getItem(TAB_KEY)).not.toBeNull();
+    // Neu geladen geht es kurz vor dem Ende weiter statt am Tor.
+    unmount();
+    const again = open();
+    expect([beat(), game.session?.id]).toEqual(['m99-wahl', M99]);
+    emit('m99.zwei');
+    full.mockRestore();
+    // Das nächste gelungene Speichern räumt auf.
+    act(() => game.act({ type: 'openedApp', app: 'handbook' }));
+    expect(loadLocal()!.flags).toContain('mission.closed:m99');
+    expect(sessionStorage.getItem(TAB_KEY)).toBeNull();
+    again.unmount();
+  });
+});
+
+describe('Manipulierter Stand', () => {
+  const run = (...events: string[]) => {
+    const T = atM99();
+    let s = openSensitive(T, M99, NOW);
+    for (const e of events) s = { ...s, flags: [...s.flags, e] };
+    return s;
+  };
+
+  it('Freigabe-Flag am oder vor dem Tor wird entfernt, der Auftrag wartet mit Vorwarnung', async () => {
+    const T = atM99();
+    const forged = { ...T, flags: [...T.flags, 'gate.play:m99'] };
+    for (const back of [restoreState(serialize(forged), NOW), await importCode(await exportCode(forged), NOW)]) {
+      expect(back.flags).toEqual(T.flags);
+      expect(beat(back)).toBe('m99-tor');
+      expect(waitingGate(back)?.id).toBe(M99);
+      expect(back.messages).toEqual(T.messages);
+    }
+    const early = JSON.parse(JSON.stringify(SAVE_V11_M4_OFFEN)) as { flags: string[] };
+    early.flags.push('gate.play:m99');
+    expect(restoreState(early, NOW).flags).not.toContain('gate.play:m99');
+  });
+
+  it.each([
+    ['mitten in der Mission, mit Flag', () => run()],
+    ['mitten in der Mission, ohne Flag', () => ({ ...run(), flags: atM99().flags })],
+    ['am Ende ohne Abschluss', () => ({ ...atM99(), beat: BEATS.findIndex((b) => b.id === 'm99-ende') })],
+    ['hinter der Mission, mit Flag', () => ({ ...run(), beat: BEATS.findIndex((b) => b.id === 'm98-start') })],
+  ])('%s: abgelehnt, nichts aus der Mission wird sichtbar', async (_n, make) => {
+    const forged = make();
+    await expect(importCode(await exportCode(forged), NOW)).rejects.toThrow();
+    saveLocal(forged);
+    expect(loadLocalResult()).toEqual({ state: null, rejected: true });
+    open();
+    expect([game.session, game.state.beat]).toEqual([null, -1]);
+    expect(document.body.textContent).not.toMatch(/Zimtschnecke/);
   });
 });
 
@@ -445,6 +634,38 @@ describe('Notausstieg', () => {
     await click(user, 'Einstellungen');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Pause / Raus hier' }));
     expect(screen.getByText(/^Pause\. Solange/)).toBeInTheDocument();
+  });
+
+  it('AltGr+Q ist auf deutschen Tastaturen das „@“: kein Ausstieg, das Zeichen bleibt', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    const q = { code: 'KeyQ', key: '@', altKey: true };
+    for (const mod of [{ ctrlKey: true }, { metaKey: true }, { modifierAltGraph: true }]) {
+      expect(fireEvent.keyDown(document.activeElement!, { ...q, ...mod })).toBe(true);
+      expect(document.getElementById('spiel')).not.toBeNull();
+    }
+    // Firefox meldet auf dem Mac auch die Wahltaste als AltGraph: Dort bleibt Alt+Q der Ausstieg.
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0');
+    expect(fireEvent.keyDown(document.activeElement!, { code: 'KeyQ', key: '«', altKey: true, modifierAltGraph: true })).toBe(false);
+    expect(document.getElementById('spiel')).toBeNull();
+  });
+
+  it('auch in der Missionsauswahl während der Sitzung: „Pause / Raus hier“ und „Hilfe für dich“', async () => {
+    const { user } = open(atM99());
+    await play(user);
+    altQ();
+    await click(user, 'Mission wählen');
+    await click(user, 'Hilfe für dich');
+    await user.keyboard('{Escape}');
+    await click(user, 'Pause / Raus hier');
+    expect(screen.getByRole('button', { name: 'Neues Spiel' })).toBeInTheDocument();
+    expect(screen.getByText(/^Pause\. Solange/)).toBeInTheDocument();
+  });
+
+  it('ohne Sitzung hat die Missionsauswahl keine Schutzknöpfe', async () => {
+    const { user } = open(atM99());
+    await click(user, 'Mission wählen');
+    expect(screen.queryByRole('button', { name: /Pause|Hilfe für dich/ })).toBeNull();
   });
 
   it('außerhalb heikler Missionen tut Alt+Q nichts', async () => {

@@ -5,6 +5,8 @@ import { BEATS } from '../content/de/story';
 import { MISSIONS } from '../content/de/missions';
 import { selectableMissions } from '../logic/missions';
 import { ui } from '../logic/text';
+import { GuardButtons } from './GuardButtons';
+import { useGuard } from './guardContext';
 import { ConfirmReplace } from './StartScreen';
 
 /**
@@ -13,6 +15,7 @@ import { ConfirmReplace } from './StartScreen';
  */
 export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: MissionDef) => void; onBack: () => void; /** Aus dem laufenden Spiel geöffnet: „Zurück“ führt ins Spiel. */ inGame?: boolean }) {
   const { state } = useGame();
+  const guard = useGuard();
   const hasSave = state.beat >= 0;
   const [pending, setPending] = useState<MissionDef | null>(null);
   const missions = selectableMissions(MISSIONS, BEATS);
@@ -34,6 +37,12 @@ export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: 
       <button className="btn" onClick={onBack}>
         {ui(inGame ? 'select.backGame' : 'select.back')}
       </button>
+      {/* Während einer heiklen Mission bleiben Ausstieg und Hilfe auch hier erreichbar. */}
+      {guard?.pause && (
+        <div className="row" role="group" aria-label={ui('guard.tools')}>
+          <GuardButtons className="btn small" />
+        </div>
+      )}
       {pending && (
         <ConfirmReplace
           title={ui('select.confirm.title')}

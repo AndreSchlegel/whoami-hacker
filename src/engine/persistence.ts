@@ -1,5 +1,6 @@
 import { BEATS } from '../content/de/story';
 import { HANDBOOK } from '../content/de/handbook';
+import { MISSIONS } from '../content/de/missions';
 import { MAILS } from '../content/de/mails';
 import { CLUES } from '../content/de/clues';
 import { REPORTS } from '../content/de/reports';
@@ -21,7 +22,7 @@ import { access, findNode, visiblePath } from '../logic/fs';
 import { validCryptoState } from '../logic/crypto';
 import { initialNetState, validNetState } from '../logic/net';
 import { accessById } from '../content/de/zugaenge';
-import { MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
+import { GATE_PLAY_EVENT, MISSION_CLOSED_EVENT, SAVE_VERSION, type AccessState, type AppId, type Attempt, type Beat, type ChatMessage, type ConvId, type CryptoState, type GameState, type NetState, type PageId, type PlayerAvatarId, type PlayerColorId, type ChoiceId, type PuzzleState, type RemoteState, type Speaker, type TermLine, type TerminalState } from './types';
 
 export const STORAGE_KEY = 'whoami-hacker.save';
 
@@ -623,10 +624,34 @@ function restoreOverlay(s: GameState, beats: Beat[]): GameState {
   return s;
 }
 
+/**
+ * Schutzrahmen: Ein dauerhafter Stand oder Code steht nie in einer heiklen Mission. Das Freigabe-Flag allein lässt sich am
+ * oder vor dem Tor sauber entfernen, dort wartet dann die Vorwarnung. Dahinter ist nicht mehr zu trennen, was aus der
+ * Mission stammt (Nachrichten, Karten, Regler, Terminal), deshalb wird der Stand abgelehnt.
+ */
+function outsideSensitive(s: GameState, beats: Beat[]): GameState {
+  for (const m of MISSIONS) {
+    if (!m.sensitive) continue;
+    const gate = beats.findIndex((b) => b.id === `${m.id}-tor`);
+    const end = beats.findIndex((b) => b.id === `${m.id}-ende`);
+    if (gate < 0 || end < 0 || s.beat <= gate) continue;
+    const open = s.beat < end || (s.beat === end && !s.flags.includes(MISSION_CLOSED_EVENT(m.id)));
+    if (open || s.flags.includes(GATE_PLAY_EVENT(m.id))) return bad('sensitive');
+  }
+  const flags = s.flags.filter((f) => !f.startsWith('gate.play:'));
+  return flags.length === s.flags.length ? s : { ...s, flags };
+}
+
+const settle = (s: GameState, now: number, beats: Beat[]) => advance(restoreOverlay(s, beats), beats, now);
+
 /** Ein Pfad für Laden und Import: migrieren, prüfen, Sitzungsdaten zurücksetzen, ggf. in neue Inhalte weiterschalten. */
 export function restoreState(raw: unknown, now: number = Date.now(), beats: Beat[] = BEATS): GameState {
-  const state = normalize(migrate(raw, beats), now, beats);
-  return advance(restoreOverlay(state, beats), beats, now);
+  return settle(outsideSensitive(normalize(migrate(raw, beats), now, beats), beats), now, beats);
+}
+
+/** Wie `restoreState`, aber für den laufenden Stand einer heiklen Mission aus dem sessionStorage (nur `loadTab`). */
+export function restoreRun(raw: unknown, now: number = Date.now(), beats: Beat[] = BEATS): GameState {
+  return settle(normalize(migrate(raw, beats), now, beats), now, beats);
 }
 
 /** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
