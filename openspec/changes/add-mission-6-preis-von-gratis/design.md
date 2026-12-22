@@ -457,7 +457,7 @@ OK   Umfrage: einzeln je 3 Zeilen, zusammen nur Zeile 3
 ### D19: Abweichungen der Umsetzung
 
 - Abgleich mit `prepare-social-missionen` (1.1): `missionEnd`, `MISSION_ENDS`, `marks`, `dials` und die Dateiaufteilung passen wie in D13. Das Mappenblatt trägt sich in `FOLDER_SHEETS` ein.
-- Offen (5.6): `MissionEndText` aus der Vorarbeit zeigt `takeaway` immer ausgeklappt. „Für dein eigenes Handy“ steht deshalb als freiwillig bezeichneter Abschnitt offen im Abschluss. Zugeklappt geht es erst, wenn die Vorarbeit das unterstützt.
+- 5.6: „Für dein eigenes Handy“ ist über `takeaway.collapsed` in `MissionEndDef` anfangs zugeklappt (`<details>`). Das Aufklappen hinterlässt keine Spur im Spielstand.
 - Zwei Rückmeldungen mehr als in D9: „Keine der beiden Zeilen liegt im Zeitfenster“ und „Die Regel braucht zwei verschiedene Tage“, weil die Sätze aus D9 dort falsch wären.
 - Pixels Frage zur Umfrage nennt die Datei beim Namen. Eigene Ergänzungen sind die Begrüßung am Gerät, der Betreff „Aushang“ und die Hilfsbeschriftungen `pruef.*`.
 - Lexikon: Dass das Klexikon ohne Werbung ist, ließ sich nicht bestätigen. Dort steht jetzt, dass Menschen ehrenamtlich daran schreiben.

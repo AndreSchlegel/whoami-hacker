@@ -27,7 +27,7 @@ Voraussetzung: `prepare-social-missionen` ist umgesetzt und gemergt. Nach Gruppe
 - [x] 3.4 Handbuch „Wie ein Feed sortiert“ und „Feeds selbst einstellen“, Lexikon „Feeds und Empfehlungen“. Prüfung: Links auf der Whitelist und abgerufen, Spoiler-Test
 - [ ] 3.5 Eltern-Seite mit Lernzielen, Gesprächsanlässen, Einstellungen und Stand der EU-Verfahren. Prüfung: Quelle und Datum je Aussage, „nicht rechtskräftig“ genannt, am Tag der Veröffentlichung erneut geprüft
 - [x] 3.6 Wortprüfung nach „Kritik ohne Beschämung“ und Lesebudget. Prüfung: höchstens 900 Wörter (admin), Liste echter App-Namen ohne Treffer außerhalb der Eltern-Seite
-- [ ] 3.7 Eintrag `m5` in `MISSIONS` mit Startprofil und `solutionMarkers`. Prüfung: generische Missionstests grün, Teamseite beim Direkteinstieg erreichbar, Kette Direktstart Mission 5, dann Mission 6
+- [x] 3.7 Eintrag `m5` in `MISSIONS` mit Startprofil und `solutionMarkers`. Prüfung: generische Missionstests grün, Teamseite beim Direkteinstieg erreichbar, Kette Direktstart Mission 5, dann Mission 6
 
 ## 4. Oberfläche
 
@@ -35,14 +35,14 @@ Voraussetzung: `prepare-social-missionen` ist umgesetzt und gemergt. Nach Gruppe
 - [x] 4.2 Regler, Vorhersage, Feed-Liste, Vergleich, „Warum hier?“. Prüfung: Bedienung nur mit Tastatur, ein Satz in der Live-Region
 - [x] 4.3 Runden und Umbau mit Bremsen und Wunschzettel. Prüfung: Status als Text, nichts startet von selbst
 - [x] 4.4 Erklärkasten und Zeitungsseite, Blatt in der Auftragsmappe. Prüfung: Ordnen ohne Maus, Fokus auf der Karte
-- [ ] 4.5 App-Symbol und Desktop-Platz. Prüfung: 1024 × 768 „Sehr groß“ und 1280 × 800 mit allen Apps
+- [x] 4.5 App-Symbol und Desktop-Platz. Prüfung: 1024 × 768 „Sehr groß“ und 1280 × 800 mit allen Apps
 
 ## 5. Integration
 
 - [x] 5.1 Durchspiel-Test je Stil von der Mail bis zur Mappe, dazu Stand vom Ende von Mission 4. Prüfung: grün, keine Netzwerkanfragen
 - [x] 5.2 Neuladen und Export-Code in jedem Beat. Prüfung: gleicher Zustand danach
 - [ ] 5.3 `npm test`, `npm run build`, Browser-Check mit Tastatur, Screenreader-Stichprobe für Regler und Karten. Prüfung: Protokoll in `docs/reviews/`
-- [ ] 5.4 Code- und Didaktik-Review. Prüfung: alle Muss-Befunde behoben
+- [x] 5.4 Code- und Didaktik-Review. Prüfung: alle Muss-Befunde behoben
 
 ## Workflow follow-up
 
