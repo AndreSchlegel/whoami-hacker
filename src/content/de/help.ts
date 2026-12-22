@@ -1,6 +1,6 @@
 /**
  * „Hilfe für dich“ (Capability `personal-help`, prepare-social-missionen D5): ein Text für alle Stile, Missionen und
- * Spielstände. Adressen sind reiner Text, keine Links. Höchstens 190 Wörter (Test). Pflege alle sechs Monate und vor
+ * Spielstände. Adressen sind reiner Text, keine Links. Höchstens 250 Wörter (Test). Pflege alle sechs Monate und vor
  * jeder Veröffentlichung: `docs/ENZYKLOPAEDIE-PFLEGE.md`.
  */
 export interface HelpOffer {
@@ -39,9 +39,11 @@ export const HELP = {
   danger: { lead: 'Bist du in Gefahr oder geht es dir sehr schlecht?', text: 'Hol sofort jemanden dazu oder ruf an: 110 (Polizei) oder 112 (Rettung).' },
   trust: {
     lead: 'Macht dir etwas im Netz Angst oder Stress?',
-    text: 'Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Du bist nicht schuld.',
+    text: 'Sag es jemandem, dem du vertraust: aus der Familie, der Schule, dem Verein oder woanders. Hilft die Person nicht, sag es der nächsten, bis dir jemand hilft. Macht dir genau so eine Person Angst oder will sie, dass du schweigst? Dann sag es jemand anderem, zum Beispiel in der Schule oder unten am Telefon. Du bist nicht schuld.',
   },
+  threat: { lead: 'Droht dir jemand mit Bildern?', text: 'Du bist nicht schuld. Zahl nichts, schick nichts mehr und hol sofort Hilfe. Das passiert vielen, und es gibt einen Weg heraus.' },
   begin: { lead: 'Ein Anfang kann sein:', text: '„Mir ist etwas passiert, und ich weiß nicht weiter.“' },
   offers: 'Kostenlos mit jemandem reden oder schreiben, auch ohne deine Eltern:',
+  busy: 'Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.',
   trace: 'Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.',
 };

@@ -1,7 +1,7 @@
 /** Reine Logik des Übungsraums (Mission 7: Wortfilter, Regel, Protokoll; Mission 8: Fortschritt). Kein Zustand, kein Zufall. */
 import {
   CARD_COUNT, FITTING, GREETING_B_NEVER, GROUPS, HELPERS, NOTE_ORDER, SAM_NEEDED, SECRETS, SORT_GROUPS, SWITCHES,
-  type FeatureId, type GroupId, type LogLineId, type SwitchId,
+  type FeatureId, type GroupId, type LogLineId, type SortGroupId, type SwitchId,
 } from '../content/de/uebungsraum';
 import type { TextKey } from '../content/de/texts';
 import type { GameState } from '../engine/types';
@@ -15,10 +15,12 @@ export const ruleHits = (rule: readonly FeatureId[]): GroupId[] => GROUPS.filter
 export type RuleResult = 'leer' | 'fehlt' | 'zuviel' | 'ok';
 export function ruleResult(rule: readonly FeatureId[]): RuleResult {
   if (rule.length === 0) return 'leer';
-  const hits = ruleHits(rule);
-  if (!hits.includes('klasse')) return 'fehlt';
-  return hits.includes('kicken') || hits.includes('referat') ? 'zuviel' : 'ok';
+  if (!ruleHits(rule).includes('klasse')) return 'fehlt';
+  return ruleExtra(rule) ? 'zuviel' : 'ok';
 }
+
+/** Gruppe mit Spaß oder Streit, die eine zu weite Regel mitmeldet. */
+export const ruleExtra = (rule: readonly FeatureId[]): GroupId | undefined => ruleHits(rule).find((g) => g === 'kicken' || g === 'referat');
 
 export type SwitchState = Record<SwitchId, boolean>;
 /** Zeile im Protokoll, die zu einem Schalter gehört. */
@@ -47,9 +49,17 @@ export function protocol(on: SwitchState): Protocol {
 export const switchState = (s: Registers): SwitchState => Object.fromEntries(SWITCHES.map((id) => [id, dialOf(s, `m7-leck-${id}`) === 1])) as SwitchState;
 
 // ── Schritt fertig? Erst dann zeigt der Übungsraum „Weiter“. ──
-export const groupsDone = (s: Registers) => SORT_GROUPS.every((g) => marksOf(s, 'm7-gruppen').includes(`${g}-${FITTING[g]}`));
+const groupRead = (marks: readonly string[], g: SortGroupId) => marks.includes(`${g}-${FITTING[g]}`);
+export const groupsDone = (s: Registers) => SORT_GROUPS.every((g) => groupRead(marksOf(s, 'm7-gruppen'), g));
+/** Was beim Hinschauen noch fehlt: zuerst eine Gruppe mit anderer Antwort (`retry`), sonst die noch nicht angesehenen. */
+export function groupsOpen(marks: readonly string[]): { retry?: SortGroupId; open: SortGroupId[] } {
+  const open = SORT_GROUPS.filter((g) => !groupRead(marks, g));
+  return { retry: open.find((g) => marks.some((m) => m.startsWith(`${g}-`))), open };
+}
+/** Wichtige Wege für Sam, die noch nicht angesehen sind. */
+export const samOpen = (marks: readonly string[]) => SAM_NEEDED.filter((o) => !marks.includes(o));
 export const ruleDone = (s: Registers) => marksOf(s, 'm7-regel').includes('gefunden');
-export const samDone = (s: Registers) => SAM_NEEDED.every((o) => marksOf(s, 'm7-sam').includes(o));
+export const samDone = (s: Registers) => samOpen(marksOf(s, 'm7-sam')).length === 0;
 /** Stellung bei der letzten Testmeldung. */
 export const sentState = (s: Registers): SwitchState => Object.fromEntries(SWITCHES.map((id) => [id, marksOf(s, 'm7-meldung').includes(id)])) as SwitchState;
 export const leakDone = (s: Registers) =>

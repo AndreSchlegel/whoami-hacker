@@ -11,7 +11,7 @@ export const M8_BEATS: Beat[] = [
   { id: 'm8-tor', enter: [], until: ['gate.play:m8'] },
   {
     id: 'm8-anfang',
-    task: 'task.m8-anfang',
+    task: [{ text: 'task.m8-anfang.oeffnen', if: { flag: 'mail.action:m8-anfrage' } }, { text: 'task.m8-anfang' }],
     focus: [{ app: 'uebungsraum', if: { flag: 'mail.action:m8-anfrage' } }, { app: 'mail' }],
     enter: [
       { type: 'unlockApp', app: 'browser' },

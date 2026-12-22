@@ -45,7 +45,7 @@ export const HANDBOOK: HandbookEntry[] = [
       'Lass dich nicht unter Druck setzen. Auch wer lange nett ist, kann dich ausnutzen wollen. Nett sein ist kein Warnzeichen, Geheimhaltung schon.',
       'Wenn dir etwas komisch vorkommt: Sprich mit einer erwachsenen Person, der du vertraust.',
       'Will jemand, dass du etwas vor deinen Eltern geheim hältst? Das ist ein Warnzeichen – erzähl es einer erwachsenen Person.',
-      'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.',
+      'Antworte nicht mehr und zeig es einer erwachsenen Person. Dann könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Blockieren ist nie falsch, wenn du es sofort brauchst.',
       BILDER_REGEL,
       HILFE_ZEILE,
     ],
@@ -350,7 +350,7 @@ export const HANDBOOK: HandbookEntry[] = [
     core:
       'Ein komisches Gefühl reicht, um Hilfe zu holen. Du bist nie schuld.',
     short:
-      'Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen melden und blockieren.',
+      'Manche Menschen sind im Netz lange nett, um Kinder auszunutzen, auch sexuell. Zeichen sind Geheimnisse, Druck, Geschenke, viel Lob, ein anderer Kanal und der Wunsch nach Bildern, Kamera oder einem Treffen. Antworte nicht mehr und zeig es einer erwachsenen Person, der du vertraust. Danach könnt ihr zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach.',
     deep: '',
     realLife: [
       'Zeig es einer erwachsenen Person, zum Beispiel: Eltern, Großeltern, Tante, Trainer:in, Schulsozialarbeit, Lehrkraft oder die Eltern von Freund:innen.',

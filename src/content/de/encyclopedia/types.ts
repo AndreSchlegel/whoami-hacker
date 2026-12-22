@@ -4,7 +4,7 @@
  */
 
 /** Themenblöcke aus KONZEPT.md: Dateien & Betriebssystem, Netzwerke & Internet, Passwörter & Kryptografie, Gesellschaft & Ethik. */
-export type ArticleBlock = 'system' | 'netz' | 'krypto' | 'gesellschaft';
+export type ArticleBlock = 'system' | 'netz' | 'krypto' | 'gesellschaft' | 'sicher';
 
 /** Zielgruppe einer externen Quelle, wird am Link angezeigt („für Kinder“ …). */
 export type LinkAudience = 'kinder' | 'jugendliche' | 'erwachsene';

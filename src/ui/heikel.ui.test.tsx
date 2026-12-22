@@ -226,3 +226,30 @@ describe.each(['m7', 'm8'] as Id[])('%s im Schutzrahmen', (id) => {
     expect(text).toContain(id === 'm7' ? say('end.m7.lagen.betroffen') : say('end.m8.text'));
   });
 });
+
+it('Kette 7 → 8: Mission 8 beginnt nicht von allein, sondern wieder am Tor in der Mappe', async () => {
+  const { user } = open(directSensitive('m7'));
+  await toGate(user);
+  await click(user, 'Spielen');
+  for (const [, actions] of M7_WAY) for (const a of actions) act(() => game.act(a));
+  expect(game.ended).toBe('m7');
+  await click(user, 'Zum Laptop zurück');
+  expect([beat(), game.session]).toEqual(['m8-tor', null]);
+  expect(sessionStorage.getItem(TAB_KEY)).toBeNull();
+  const T = local();
+  await click(user, /^Aufgabe:/);
+  if (!screen.queryByRole('button', { name: 'Auftrag ansehen' })) await click(user, 'Auftragsmappe öffnen');
+  await click(user, 'Auftrag ansehen');
+  expect(screen.getByRole('dialog', { name: 'Bevor du anfängst' })).toHaveTextContent(say('warn.m8.topic'));
+  await click(user, 'Spielen');
+  expect([beat(), game.session?.id]).toEqual(['m8-anfang', 'm8']);
+  for (const [at, actions] of M8_WAY) {
+    expect(beat()).toBe(at);
+    expect(local()).toBe(T);
+    for (const a of actions) act(() => game.act(a));
+  }
+  expect(game.ended).toBe('m8');
+  await click(user, 'Zum Laptop zurück');
+  expect(game.session).toBeNull();
+  expect(await decoded(game.saved)).not.toMatch(/uebungsraum|m[78]-(sam|karte|weg|gruppen)/);
+});

@@ -1,5 +1,5 @@
 /** App „Übungsraum“: Schritte der Missionen 7 und 8, Bedienung per Tastatur, Ansagen und Bedingungen für „Weiter“. */
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BEATS } from '../content/de/story';
 import { CARD_LINES, HELPERS, NOTE_ORDER } from '../content/de/uebungsraum';
@@ -12,6 +12,7 @@ import { M8_WAY } from '../test/m8';
 import { beatOf } from '../test/story';
 import { EXCEPTION, say } from '../test/heikel';
 import { UebungsraumApp } from './apps/Uebungsraum';
+import * as scroll from './scrollWithin';
 
 let game: ReturnType<typeof useGame>;
 const Probe = () => {
@@ -68,8 +69,18 @@ describe('Rahmen', () => {
     }
   });
 
+  it('unter der Überschrift jedes Schritts steht die Aufgabe', () => {
+    for (const [step] of [...M7_WAY.slice(1), ...M8_WAY.slice(1)]) {
+      const { unmount } = at(step);
+      expect(screen.getByRole('heading', { level: 3 }).nextElementSibling, step).toHaveTextContent(say(`task.${step}` as Parameters<typeof say>[0]));
+      unmount();
+      sessionStorage.clear();
+    }
+  });
+
   it('außerhalb der Schritte ist der Raum leer und sagt, wo die Aufgabe steht', () => {
-    at('m7-antwort');
+    saveLocal(directSensitive('m7'));
+    render(<GameProvider><UebungsraumApp /></GameProvider>);
     expect(room()).toHaveTextContent('Hier gibt es gerade nichts zu tun. Deine Aufgabe steht in der Taskleiste.');
   });
 
@@ -110,14 +121,18 @@ describe('Mission 7', () => {
       expect(within(el('list', `Gruppe „${title}“`)).getAllByRole('listitem')).toHaveLength(lines(`gruppe.${g}`).length);
       expect(next()).toBeNull();
       await button(user, other);
+      expect(visible(`Noch offen: „${title}“. Probier dort eine andere Antwort.`)).toBeVisible();
+      expect(status()).toHaveTextContent(`Noch offen: „${title}“`);
       expect(room()).toHaveTextContent(say(`gruppe.${g}.${otherId}`));
       expect(next()).toBeNull();
       await button(user, right);
       expect(room()).toHaveTextContent(say(`gruppe.${g}.${rightId}`));
+      if (g === 'kicken') expect(visible('Noch offen: „Referat Bio“, „Klasse 7b“.')).toBeVisible();
       expect(status()).not.toBeEmptyDOMElement();
       expect(el('button', right)).toHaveAttribute('aria-pressed', 'true');
       expect(el('tab', new RegExp(title))).toHaveTextContent('gelesen');
     }
+    expect(room()).not.toHaveTextContent('Noch offen');
     await button(user, 'Weiter');
     expect(beat()).toBe('m7-regel');
   });
@@ -140,13 +155,15 @@ describe('Mission 7', () => {
     await box('Schimpfwort');
     await box('immer wieder');
     await button(user, 'Regel testen');
-    expect(room()).toHaveTextContent(say('room.m7.regel.zuviel'));
-    expect(status()).toHaveTextContent(say('room.m7.regel.zuviel'));
+    const tooMuch = 'Gefunden: „Klasse 7b“, aber auch „Kicken am Samstag“. Was unterscheidet die beiden?';
+    expect(visible(tooMuch)).toBeVisible();
+    expect(status()).toHaveTextContent(tooMuch);
     expect(next()).toBeNull();
     await box('nur in eine Richtung');
     await button(user, 'Regel testen');
     expect(room()).toHaveTextContent(say('room.m7.regel.ok'));
     expect(within(el('list', 'Gruppe „Psst, Ela!“')).getAllByRole('listitem')).toHaveLength(3);
+    expect(visible(say('room.m7.fehlalarm'))).toBeVisible();
     // Weiter probieren bleibt möglich und nimmt „Weiter“ nicht weg.
     await box('Schimpfwort');
     await button(user, 'Regel testen');
@@ -160,7 +177,12 @@ describe('Mission 7', () => {
       expect(next(), o).toBeNull();
       expect(screen.queryByTestId('safety-evidence'), o).toBeNull();
       expect(status()).not.toBeEmptyDOMElement();
+      const open = o.startsWith('Robin') ? 'Schau dir auch „Einer erwachsenen Person zeigen“ an.' : 'Schau dir auch „Robin privat schreiben“ und „Einer erwachsenen Person zeigen“ an.';
+      expect(visible(open)).toBeVisible();
+      expect(status()).toHaveTextContent(open);
     }
+    // Nicht mitten in der wörtlichen Rede abgeschnitten.
+    expect(status()).toHaveTextContent('Sam: „Das war nicht okay. Ich bin da.“');
     await button(user, /^Einer erwachsenen Person zeigen/);
     const box = screen.getByTestId('safety-evidence');
     for (const l of [...lines('room.beweise'), ...EXCEPTION.split('\n')]) expect(within(box).getByText(l)).toBeVisible();
@@ -179,6 +201,7 @@ describe('Mission 7', () => {
     expect(screen.queryByRole('switch')).toBeNull();
     await button(user, 'Testmeldung schicken');
     only();
+    expect(status()).toHaveTextContent('Welche Zeile schadet Sam? Klick sie an.');
     const log = lines('room.m7.log1');
     for (const [i, id] of (['kopf', 'petrovic', 'vertretung', 'sam'] as const).entries()) {
       await button(user, log[i]);
@@ -218,6 +241,8 @@ describe('Mission 7', () => {
     await user.click(el('radio', 'Wir reden zuerst mit dir.'));
     await button(user, 'Text übernehmen');
     expect(beat()).toBe('m7-antwort');
+    // Der fertige Text bleibt stehen, solange die Mail offen ist.
+    for (const l of ['Gut, dass du hier bist.', 'Wir reden zuerst mit dir.', say('room.m7.text.c')]) expect(visible(l)).toBeVisible();
   });
 });
 
@@ -241,7 +266,8 @@ describe('Mission 8', () => {
       await button(user, 'Druck');
       expect(room()).toHaveTextContent(explanation);
       expect(/So kann man es auch sehen/.test(room().textContent!)).toBe(n !== 'druck');
-      expect(status()).not.toBeEmptyDOMElement();
+      // Auch bei anderer Wahl wird die Erklärung angesagt, nicht nur der Vorsatz.
+      expect(status()).toHaveTextContent(explanation.split(/(?<=[.!?])\s/)[0]);
       if (i < NOTE_ORDER.length - 1) await button(user, 'Nächster Zettel');
     }
     expect(room()).toHaveTextContent(say('room.m8.gefuehl'));
@@ -291,7 +317,10 @@ describe('Mission 8', () => {
         for (let c = b + 1; c < 6; c++) {
           for (const x of [a, b, c]) await user.click(el('checkbox', labels[x]));
           expect(game.state.marks['m8-karte']).toEqual([a, b, c].map((x) => CARD_LINES[x]));
-          ends.add(document.querySelector('.room-answer')!.textContent!);
+          // Die Karte zeigt genau die gewählten Sätze und immer die Hilfe; das Ende danach ist gleich.
+          const card = el('region', 'Die Hilfekarte');
+          expect([...card.querySelectorAll('p')].map((p) => p.textContent)).toEqual([labels[a], labels[b], labels[c], say('room.m8.karte.hilfe')]);
+          ends.add(document.querySelector('.room-answer')!.textContent!.replace(card.textContent!, ''));
           expect(next()).toBeInTheDocument();
           count++;
           for (const x of [a, b, c]) await user.click(el('checkbox', labels[x]));
@@ -308,5 +337,67 @@ describe('Mission 8', () => {
     for (const l of lines('room.m8.ende')) expect(visible(l)).toBeVisible();
     await button(user, 'Weiter');
     expect(game.ended).toBe('m8');
+  });
+});
+
+describe('Rückmeldung kommt an (Code-Review)', () => {
+  it.each([
+    ['m7-wortfilter', [], 'Wortfilter starten'],
+    ['m7-regel', [], 'Regel testen'],
+    ['m7-beistehen', [], /^Abwarten/],
+    ['m7-beistehen', [/^Robin/], /^Einer erwachsenen/],
+    ['m7-leck', [], 'Testmeldung schicken'],
+    ['m8-langsam', [], 'Vergleichen'],
+    ['m8-geheimnis', [/Party|party/, /schreiben/], /schlecht/],
+  ] as Array<[string, RegExp[], string | RegExp]>)('%s: schon das erste Ergebnis wird ins Bild geholt', async (step, before, name) => {
+    const { user } = at(step);
+    for (const b of before) await user.click(el('button', b));
+    const reveal = vi.spyOn(scroll, 'revealWithin');
+    await user.click(el('button', name));
+    expect(reveal).toHaveBeenCalled();
+    reveal.mockRestore();
+  });
+
+  it('Hilfekarte und zweite Testmeldung ebenso; beim Laden scrollt nichts', async () => {
+    const reveal = vi.spyOn(scroll, 'revealWithin');
+    const card = at('m8-karte');
+    const labels = lines('room.m8.saetze');
+    for (const i of [0, 1]) await card.user.click(el('checkbox', labels[i]));
+    expect(reveal).not.toHaveBeenCalled();
+    await card.user.click(el('checkbox', labels[2]));
+    expect(reveal).toHaveBeenCalledTimes(1);
+    card.unmount();
+    sessionStorage.clear();
+    const { user } = at('m7-leck');
+    await button(user, 'Testmeldung schicken');
+    await button(user, lines('room.m7.log1')[4]);
+    await user.click(el('switch', /^Gruppe informieren/));
+    reveal.mockClear();
+    await button(user, 'Testmeldung schicken');
+    expect(reveal).toHaveBeenCalled();
+    reveal.mockRestore();
+  });
+
+  it('dasselbe Ergebnis zweimal hintereinander wird noch einmal angesagt', async () => {
+    const { user } = at('m7-regel');
+    await user.click(el('checkbox', 'Schimpfwort'));
+    await button(user, 'Regel testen');
+    await user.click(el('checkbox', 'immer wieder'));
+    let changes = 0;
+    const seen = new MutationObserver((m) => (changes += m.length));
+    seen.observe(status(), { childList: true, characterData: true, subtree: true });
+    await button(user, 'Regel testen');
+    await waitFor(() => expect(status()).toHaveTextContent(say('room.m7.regel.fehlt')));
+    expect(changes).toBeGreaterThan(0);
+    seen.disconnect();
+  });
+
+  it('Meldestelle: alle fehlenden Punkte werden angesagt', async () => {
+    const { user } = at('m7-leck');
+    await button(user, 'Testmeldung schicken');
+    await button(user, lines('room.m7.log1')[4]);
+    for (const s of [/^Frau Petrovic/, /^Eingang/]) await user.click(el('switch', s));
+    await button(user, 'Testmeldung schicken');
+    for (const k of ['petrovic', 'eingang', 'gruppe'] as const) expect(status()).toHaveTextContent(say(`room.m7.aus.${k}`));
   });
 });

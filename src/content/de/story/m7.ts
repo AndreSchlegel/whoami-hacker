@@ -9,7 +9,7 @@ export const M7_BEATS: Beat[] = [
   { id: 'm7-tor', enter: [], until: ['gate.play:m7'] },
   {
     id: 'm7-auftrag',
-    task: 'task.m7-auftrag',
+    task: [{ text: 'task.m7-auftrag.oeffnen', if: { flag: 'mail.action:m7-anfrage' } }, { text: 'task.m7-auftrag' }],
     focus: [{ app: 'uebungsraum', if: { flag: 'mail.action:m7-anfrage' } }, { app: 'mail' }],
     enter: [
       { type: 'unlockApp', app: 'chat' },
@@ -34,7 +34,7 @@ export const M7_BEATS: Beat[] = [
     task: 'task.m7-hinschauen',
     time: { day: 13, at: '15:23' },
     focus: 'uebungsraum',
-    enter: [{ type: 'message', conv: 'nyx', textId: 'pixel.m7.filter', from: 'pixel' }, { type: 'puzzle', id: 'm7-frei' }],
+    enter: [{ type: 'message', conv: 'nyx', textId: 'pixel.m7.filter', from: 'pixel' }, { type: 'puzzle', id: 'm7-gruppen' }],
     until: ['m7.gruppen.done'],
   },
   {
@@ -42,10 +42,7 @@ export const M7_BEATS: Beat[] = [
     task: 'task.m7-regel',
     time: { day: 13, at: '15:33' },
     focus: 'uebungsraum',
-    enter: [
-      { type: 'message', conv: 'nyx', textId: 'nyx.m7.regel' },
-      { type: 'puzzle', id: 'm7-regel' },
-    ],
+    enter: [{ type: 'puzzle', id: 'm7-regel' }],
     until: ['m7.regel.done'],
   },
   {
@@ -53,10 +50,7 @@ export const M7_BEATS: Beat[] = [
     task: 'task.m7-beistehen',
     time: { day: 13, at: '15:39' },
     focus: 'uebungsraum',
-    enter: [
-      { type: 'message', conv: 'nyx', textId: 'nyx.m7.fehlalarm' },
-      { type: 'puzzle', id: 'm7-frei' },
-    ],
+    enter: [{ type: 'puzzle', id: 'm7-sam' }],
     until: ['m7.beistehen.done'],
   },
   {

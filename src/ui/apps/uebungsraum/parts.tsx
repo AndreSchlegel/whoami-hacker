@@ -9,8 +9,15 @@ import { revealWithin } from '../../scrollWithin';
 /** Meldet einen Satz an die eine höfliche Live-Region des Übungsraums. */
 export const Announce = createContext<(sentence: string) => void>(() => {});
 export const useAnnounce = () => useContext(Announce);
-/** Erster Satz bzw. erste Zeile: mehr wird nicht angesagt, der ganze Text steht direkt daneben. */
-export const firstSentence = (text: string) => text.split('\n')[0].split(/(?<=[.!?][“]?)\s/)[0];
+/** Erster Satz bzw. erste Zeile: mehr wird nicht angesagt, der ganze Text steht direkt daneben. Trennt nie in wörtlicher Rede. */
+export function firstSentence(text: string): string {
+  const line = text.split('\n')[0];
+  for (const { index } of line.matchAll(/(?<=[.!?]“?)\s/g)) {
+    const head = line.slice(0, index);
+    if (head.split('„').length === head.split('“').length) return head;
+  }
+  return line;
+}
 
 /** Zeilen eines Textes als Absätze. */
 export function Lines({ text }: { text: string }) {
@@ -35,7 +42,10 @@ export function useReveal(change: unknown): RefObject<HTMLDivElement | null> {
   return ref;
 }
 
-/** Sichtbare Rückmeldung direkt bei der Aktion. */
+/**
+ * Sichtbare Rückmeldung direkt bei der Aktion. Immer rendern und nur den Inhalt bedingt setzen: Sonst ist `change` beim
+ * ersten Ergebnis schon der Startwert, und gerade dieses kommt nicht ins Bild.
+ */
 export function Answer({ change, children }: { change: unknown; children: ReactNode }) {
   const ref = useReveal(change);
   return (

@@ -21,7 +21,7 @@ export interface GroupDef {
 }
 /** Muster-Tabelle (D4). „viele“ beschreibt nur diese Gruppen und ist keine Definition von Mobbing. */
 export const GROUPS: readonly GroupDef[] = [
-  { id: 'kicken', title: 'Kicken am Samstag', text: 'gruppe.kicken', features: ['schimpfwort', 'viele', 'immer'] },
+  { id: 'kicken', title: 'Kicken am Samstag', text: 'gruppe.kicken', features: ['schimpfwort', 'immer'] },
   { id: 'referat', title: 'Referat Bio', text: 'gruppe.referat', features: ['schimpfwort'] },
   { id: 'klasse', title: 'Klasse 7b', text: 'gruppe.klasse', features: ['viele', 'richtung', 'immer'] },
   { id: 'party', title: 'Psst, Ela!', text: 'gruppe.party', features: ['viele', 'richtung', 'immer'] },

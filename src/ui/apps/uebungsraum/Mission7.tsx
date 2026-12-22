@@ -7,7 +7,7 @@ import {
 import type { TextKey } from '../../../content/de/texts';
 import { ui } from '../../../logic/text';
 import { dialOf, marksOf } from '../../../logic/registers';
-import { greetingDone, groupsDone, leakDone, protocol, ruleDone, ruleResult, samDone, sentState, switchState } from '../../../logic/uebungsraum';
+import { greetingDone, groupsDone, groupsOpen, leakDone, protocol, ruleDone, ruleExtra, ruleResult, samDone, samOpen, sentState, switchState } from '../../../logic/uebungsraum';
 import { Tabs } from '../../Tabs';
 import { useT } from '../../useT';
 import { Answer, firstSentence, History, Lines, NextButton, SafetyEvidence, useAnnounce } from './parts';
@@ -15,6 +15,7 @@ import { Answer, firstSentence, History, Lines, NextButton, SafetyEvidence, useA
 /** Hängt `id` ans Ende: Das zuletzt Angesehene steht hinten und wird angezeigt. */
 const viewed = (items: readonly string[], id: string) => [...items.filter((i) => i !== id), id];
 const titleOf = (id: string) => GROUPS.find((g) => g.id === id)!.title;
+const quoted = (names: string[], glue: string) => names.map((n) => `„${n}“`).join(glue);
 
 export function FilterStep() {
   const { state, act } = useGame();
@@ -24,6 +25,7 @@ export function FilterStep() {
   const result = t('room.m7.filter.result');
   return (
     <>
+      <p>{t('room.m7.filter.info')}</p>
       <button
         type="button"
         className="btn"
@@ -34,12 +36,14 @@ export function FilterStep() {
       >
         {t('room.m7.filter')}
       </button>
-      {ran && (
-        <Answer change={ran}>
-          <Lines text={result} />
-          <NextButton event="m7.filter.done" />
-        </Answer>
-      )}
+      <Answer change={ran}>
+        {ran && (
+          <>
+            <Lines text={result} />
+            <NextButton event="m7.filter.done" />
+          </>
+        )}
+      </Answer>
     </>
   );
 }
@@ -52,6 +56,13 @@ export function GroupsStep() {
   const read = (g: SortGroupId) => marks.includes(`${g}-${FITTING[g]}`);
   const [group, setGroup] = useState<SortGroupId>(() => SORT_GROUPS.find((g) => !read(g)) ?? 'kicken');
   const chosen = [...marks].reverse().find((m) => m.startsWith(`${group}-`))?.slice(group.length + 1) as AnswerId | undefined;
+  /** Warum es noch kein „Weiter“ gibt; leer, bevor etwas gewählt ist und wenn alles gelesen ist. */
+  const openHint = (items: readonly string[]) => {
+    const { retry, open } = groupsOpen(items);
+    if (items.length === 0 || open.length === 0) return '';
+    return retry ? t('room.m7.offen.anders', { gruppe: titleOf(retry) }) : t('room.m7.offen', { gruppen: quoted(open.map(titleOf), ', ') });
+  };
+  const hint = openHint(marks);
   const [question, names] = t('room.m7.frage').split('\n');
   return (
     <Tabs
@@ -72,8 +83,9 @@ export function GroupsStep() {
             className={`btn ${chosen === ANSWERS[i] ? 'active' : ''}`}
             aria-pressed={chosen === ANSWERS[i]}
             onClick={() => {
-              act({ type: 'setMarks', task: 'm7-gruppen', items: viewed(marks, `${group}-${ANSWERS[i]}`) });
-              say(firstSentence(t(`gruppe.${group}.${ANSWERS[i]}`)));
+              const items = viewed(marks, `${group}-${ANSWERS[i]}`);
+              act({ type: 'setMarks', task: 'm7-gruppen', items });
+              say(`${firstSentence(t(`gruppe.${group}.${ANSWERS[i]}`))} ${openHint(items)}`.trim());
             }}
           >
             {name}
@@ -82,6 +94,7 @@ export function GroupsStep() {
       </div>
       <Answer change={`${group}-${chosen}`}>
         {chosen && <Lines text={t(`gruppe.${group}.${chosen}`)} />}
+        {hint && <p className="room-open">{hint}</p>}
         {groupsDone(state) && <NextButton event="m7.gruppen.done" />}
       </Answer>
     </Tabs>
@@ -95,18 +108,21 @@ export function RuleStep() {
   const chosen = FEATURES.filter((f) => marksOf(state, 'm7-merkmale').includes(f));
   const run = marksOf(state, 'm7-regel');
   const ran = run.includes('lauf');
-  const result = ruleResult(FEATURES.filter((f) => run.includes(f)));
+  const tested = FEATURES.filter((f) => run.includes(f));
+  /** Rückmeldung zur Regel, mit dem Namen der Gruppe, die zu viel gemeldet wird. */
+  const feedback = (rule: readonly FeatureId[]) => t(`room.m7.regel.${ruleResult(rule)}`, { gruppe: titleOf(ruleExtra(rule) ?? 'kicken') });
   const labels = t('room.m7.merkmale').split('\n');
   const [runs, setRuns] = useState(0);
   const toggle = (f: FeatureId) => act({ type: 'setMarks', task: 'm7-merkmale', items: chosen.includes(f) ? chosen.filter((x) => x !== f) : [...chosen, f] });
   const test = () => {
     const r = ruleResult(chosen);
     act({ type: 'setMarks', task: 'm7-regel', items: ['lauf', ...(ruleDone(state) || r === 'ok' ? ['gefunden'] : []), ...chosen] });
-    say(t(`room.m7.regel.${r}`));
+    say(feedback(chosen));
     setRuns((n) => n + 1);
   };
   return (
     <>
+      <p>{t('room.m7.regel.info')}</p>
       <fieldset className="room-checks">
         <legend>{ui('room.m7.features')}</legend>
         {FEATURES.map((f, i) => (
@@ -118,17 +134,16 @@ export function RuleStep() {
       <button type="button" className="btn" onClick={test}>
         {labels[FEATURES.length]}
       </button>
-      {ran && (
-        <Answer change={runs}>
-          <Lines text={t(`room.m7.regel.${result}`)} />
-          {ruleDone(state) && (
-            <>
-              <History text={t('gruppe.party')} label={ui('room.m7.group', { title: titleOf('party') })} />
-              <NextButton event="m7.regel.done" />
-            </>
-          )}
-        </Answer>
-      )}
+      <Answer change={runs}>
+        {ran && <Lines text={feedback(tested)} />}
+        {ruleDone(state) && (
+          <>
+            <History text={t('gruppe.party')} label={ui('room.m7.group', { title: titleOf('party') })} />
+            <p className="room-key">{t('room.m7.fehlalarm')}</p>
+            <NextButton event="m7.regel.done" />
+          </>
+        )}
+      </Answer>
       <details>
         <summary>{ui('room.m7.reread')}</summary>
         {SORT_GROUPS.map((g) => (
@@ -149,6 +164,11 @@ export function SamStep() {
   const marks = marksOf(state, 'm7-sam');
   const current = marks[marks.length - 1] as (typeof SAM_OPTIONS)[number] | undefined;
   const labels = t('room.m7.optionen').split('\n');
+  const openHint = (items: readonly string[]) => {
+    const open = samOpen(items);
+    return items.length > 0 && open.length > 0 ? t('room.m7.sam.offen', { wege: quoted(open.map((o) => labels[SAM_OPTIONS.indexOf(o)]), ' und ') }) : '';
+  };
+  const hint = openHint(marks);
   return (
     <>
       <p>{t('room.m7.sam')}</p>
@@ -160,8 +180,9 @@ export function SamStep() {
             className={`btn small ${current === o ? 'active' : ''}`}
             aria-pressed={current === o}
             onClick={() => {
-              act({ type: 'setMarks', task: 'm7-sam', items: viewed(marks, o) });
-              say(firstSentence(t(`sam.${o}`)));
+              const items = viewed(marks, o);
+              act({ type: 'setMarks', task: 'm7-sam', items });
+              say(`${firstSentence(t(`sam.${o}`))} ${openHint(items)}`.trim());
             }}
           >
             {labels[i]}
@@ -169,17 +190,16 @@ export function SamStep() {
           </button>
         ))}
       </div>
-      {current && (
-        <Answer change={current}>
-          <Lines text={t(`sam.${current}`)} />
-        </Answer>
-      )}
-      {samDone(state) && (
-        <>
-          <SafetyEvidence advice="room.beweise" />
-          <NextButton event="m7.beistehen.done" />
-        </>
-      )}
+      <Answer change={current}>
+        {current && <Lines text={t(`sam.${current}`)} />}
+        {hint && <p className="room-open">{hint}</p>}
+        {samDone(state) && (
+          <>
+            <SafetyEvidence advice="room.beweise" />
+            <NextButton event="m7.beistehen.done" />
+          </>
+        )}
+      </Answer>
     </>
   );
 }
@@ -201,10 +221,10 @@ export function LeakStep() {
   const [sends, setSends] = useState(0);
   const send = () => {
     act({ type: 'setMarks', task: 'm7-meldung', items: [found ? 'zwei' : 'eins', ...SWITCHES.filter((s) => on[s])] });
-    if (!found) say(first[0]);
+    if (!found) say(`${first[0]}. ${t('room.m7.zeile')}`);
     else {
       const next = protocol(on);
-      say(next.closed ? closedLog[2] : t(next.notes[0]));
+      say(next.closed ? closedLog[2] : next.notes.map((n) => t(n)).join(' '));
     }
     setSends((n) => n + 1);
   };
@@ -217,8 +237,9 @@ export function LeakStep() {
     <>
       <p className="room-only">{t('room.m7.nurspiel')}</p>
       {!found && sendButton}
-      {sent.length > 0 && (
-        <Answer change={found ? 'zeilen' : sends}>
+      <Answer change={found ? 'zeilen' : sends}>
+        {sent.length > 0 && (
+          <>
           <p id="room-line-question">{t('room.m7.zeile')}</p>
           <ul className="room-log" aria-labelledby="room-line-question">
             {LOG_LINES.map((id, i) => (
@@ -238,8 +259,9 @@ export function LeakStep() {
             ))}
           </ul>
           {line && <p>{t(`room.m7.zeile.${line}` as TextKey)}</p>}
-        </Answer>
-      )}
+          </>
+        )}
+      </Answer>
       {found && (
         <>
           <fieldset className="room-checks">
@@ -256,8 +278,9 @@ export function LeakStep() {
           {sendButton}
         </>
       )}
-      {second && (
-        <Answer change={sends}>
+      <Answer change={sends}>
+        {second && (
+          <>
           <ul className="room-log mono" aria-label={ui('room.m7.log')}>
             <li>{closedLog[0]}</li>
             {result.closed ? <li>{closedLog[1]}</li> : result.lines.map((id) => <li key={id}>{first[LOG_LINES.indexOf(id)]}</li>)}
@@ -271,8 +294,9 @@ export function LeakStep() {
             result.notes.map((n) => <p key={n}>{t(n)}</p>)
           )}
           {leakDone(state) && <NextButton event="m7.leck.done" />}
-        </Answer>
-      )}
+          </>
+        )}
+      </Answer>
     </>
   );
 }
@@ -316,5 +340,19 @@ export function GreetingStep() {
       <p>{t('room.m7.text.c')}</p>
       {greetingDone(state) && <NextButton event="m7.text.done" label={t('room.m7.text.ok')} />}
     </>
+  );
+}
+
+/** Der übernommene Begrüßungstext, noch einmal im Ganzen. */
+export function GreetingDone() {
+  const { state } = useGame();
+  const t = useT();
+  const line = (dial: string, key: TextKey) => t(key).split('\n')[dialOf(state, dial) - 1];
+  return (
+    <div className="room-paper room-card">
+      {[line('m7-text-a', 'room.m7.text.a'), line('m7-text-b', 'room.m7.text.b'), t('room.m7.text.c')].filter(Boolean).map((l) => (
+        <p key={l}>{l}</p>
+      ))}
+    </div>
   );
 }

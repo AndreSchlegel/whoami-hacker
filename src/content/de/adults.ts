@@ -57,7 +57,7 @@ export const ADULTS: AdultsContent = {
   sensitive: {
     title: 'Mission 7 und 8: Mobbing und Cybergrooming',
     review:
-      'Stand der Prüfung: Die Texte dieser beiden Missionen haben wir selbst geprüft. Die Prüfung durch eine Fachstelle steht noch aus. Fällt Ihnen etwas auf, freuen wir uns über Hinweise auf GitHub (Link unten).',
+      'Stand der Prüfung: Die Texte dieser beiden Missionen haben wir selbst geprüft. Die Prüfung durch eine Fachstelle steht noch aus. Fällt Ihnen etwas auf, freuen wir uns über Hinweise auf GitHub (Link unten). Schildern Sie dort keine Vorfälle, auch nicht ohne Namen. Hilfe finden Sie weiter unten unter ‚Hilfe für Erwachsene‘.',
     sections: [
       {
         title: 'Wenn Ihr Kind etwas erzählt',
@@ -68,20 +68,20 @@ export const ADULTS: AdultsContent = {
       {
         title: 'Beweise sichern, und wann nicht',
         paragraphs: [
-          'Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach.',
+          'Bei Beleidigungen, Drohungen und verdächtigen Textnachrichten: Machen Sie Screenshots mit Name, Datum und Uhrzeit. Melden und blockieren Sie danach. Bei Verdacht auf Cybergrooming fragen Sie erst die Polizei oder eine Fachberatungsstelle, bevor Sie das Konto melden. Braucht Ihr Kind sofort Ruhe, blockieren Sie gleich.',
           'Ausnahme: Bilder, auf denen Minderjährige nackt oder fast nackt sind. Fotografieren Sie nichts ab, speichern Sie nichts, zeigen Sie nichts herum und leiten Sie nichts weiter, auch nicht an sich selbst, die Schule oder eine Beratungsstelle. Verbreitung und Besitz können strafbar sein (§§ 184b, 184c StGB), auch wenn Sie nur Beweise sichern wollen. Lassen Sie das Gerät, wie es ist, und fragen Sie die Polizei, was mit dem Bild passieren soll. Schreiben Sie die verdächtige Person nicht selbst an.',
         ],
       },
       {
         title: 'Wenn Ihr Kind mitgemacht hat',
         paragraphs: [
-          'Bleiben Sie auch dann ruhig. Sagen Sie klar, was nicht in Ordnung war, ohne Ihr Kind abzuwerten. Helfen Sie ihm, aufzuhören, sich zu entschuldigen und etwas wiedergutzumachen. Die andere Person muss nicht verzeihen.',
+          'Bleiben Sie auch dann ruhig. Sagen Sie klar, was nicht in Ordnung war, ohne Ihr Kind abzuwerten. Helfen Sie ihm, aufzuhören, sich zu entschuldigen und etwas wiedergutzumachen. Die andere Person muss nicht verzeihen. Hat Ihr Kind ein Nacktbild anderer Minderjähriger weitergeleitet, kann das strafbar sein. Lassen Sie sich rechtlich beraten, bevor Ihr Kind Angaben macht. Leiten Sie das Bild nicht weiter.',
         ],
       },
       {
         title: 'Gut zu wissen: Cybergrooming',
         paragraphs: [
-          'Cybergrooming ist nicht selten: In einer Befragung der Landesanstalt für Medien NRW berichteten 2026 19 Prozent der 8- bis 17-Jährigen davon. Täter:innen sind nicht immer fremde Erwachsene. Gegenüber Kindern unter 14 Jahren ist Cybergrooming nach § 176b StGB strafbar. Bei Älteren können andere Vorschriften greifen. Drohungen mit Bildern sind ein Grund für sofortige Hilfe: nicht zahlen, nichts mehr schicken, zur Polizei gehen. Sonst sprechen Sie vor einer Anzeige am besten erst mit einer Fachberatungsstelle und mit Ihrem Kind.',
+          'Cybergrooming ist nicht selten: In einer Befragung der Landesanstalt für Medien NRW von 2026 haben 19 Prozent der 8- bis 17-Jährigen mindestens eine der abgefragten Formen erlebt. Täter:innen sind nicht immer fremde Erwachsene. Gegenüber Kindern unter 14 Jahren ist Cybergrooming nach § 176b StGB strafbar. Bei Älteren können andere Vorschriften greifen. Drohungen mit Bildern sind ein Grund für sofortige Hilfe: nicht zahlen, nichts mehr schicken, zur Polizei gehen. Sonst sprechen Sie vor einer Anzeige am besten erst mit einer Fachberatungsstelle und mit Ihrem Kind.',
         ],
       },
       {
@@ -117,7 +117,7 @@ export const ADULTS: AdultsContent = {
   talk: {
     title: 'Gesprächsanlässe',
     items: [
-      '„Woran hast du gemerkt, dass ‚Nyx_offiziell‘ ein Fake war? Ist dir so etwas schon mal passiert?“',
+      '„Woran hast du gemerkt, dass ‚Nyx_offiziell‘ ein Fake war? Zu wem könnte jemand gehen, dem so etwas passiert?“',
       '„Was würde jemand aus deinem Profil über dich herausfinden?“',
       '„Wollen wir zusammen schauen, ob deine Passwörter stark genug sind?“ (Bitte nicht das Passwort selbst erfragen.)',
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
@@ -188,7 +188,7 @@ export const ADULTS: AdultsContent = {
   },
   feedback: {
     title: 'Vorschläge und Feedback',
-    text: 'Das Spiel ist quelloffen (MIT-Lizenz). Vorschläge für Verbesserungen, Fehlermeldungen und Feedback sind herzlich willkommen, am liebsten als Issue auf GitHub. Bitte bedenken Sie: Issues sind öffentlich sichtbar und brauchen ein GitHub-Konto. Schreiben Sie deshalb keine Namen oder anderen persönlichen Angaben Ihres Kindes hinein.',
+    text: 'Das Spiel ist quelloffen (MIT-Lizenz). Vorschläge für Verbesserungen, Fehlermeldungen und Feedback sind herzlich willkommen, am liebsten als Issue auf GitHub. Bitte bedenken Sie: Issues sind öffentlich sichtbar und brauchen ein GitHub-Konto. Schreiben Sie deshalb keine Namen oder anderen persönlichen Angaben Ihres Kindes hinein. Schildern Sie dort keine Vorfälle, auch nicht ohne Namen. Hilfe finden Sie oben unter ‚Hilfe für Erwachsene‘.',
     repoLabel: 'Quellcode auf GitHub',
     issuesLabel: 'Vorschlag oder Feedback einreichen (GitHub Issues)',
   },

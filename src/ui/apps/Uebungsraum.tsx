@@ -3,9 +3,10 @@ import { BEATS } from '../../content/de/story';
 import type { TextKey } from '../../content/de/texts';
 import type { UiKey } from '../../content/de/ui';
 import { useGame } from '../../engine/GameContext';
+import { taskText } from '../../logic/orientation';
 import { ui } from '../../logic/text';
 import { useT } from '../useT';
-import { FilterStep, GreetingStep, GroupsStep, LeakStep, RuleStep, SamStep } from './uebungsraum/Mission7';
+import { FilterStep, GreetingDone, GreetingStep, GroupsStep, LeakStep, RuleStep, SamStep } from './uebungsraum/Mission7';
 import { CardStep, CompareStep, PathStep, SecretsStep, SignsStep } from './uebungsraum/Mission8';
 import { Announce } from './uebungsraum/parts';
 
@@ -21,6 +22,8 @@ const STEPS: Record<string, Step> = {
   'm7-beistehen': { title: 'room.m7.step.sam', View: SamStep },
   'm7-leck': { title: 'room.m7.step.leak', View: LeakStep },
   'm7-begruessung': { title: 'room.m7.step.text', View: GreetingStep },
+  // Der Text ist übernommen: Er bleibt stehen, solange die Mail offen ist.
+  'm7-antwort': { title: 'room.m7.step.text', View: GreetingDone },
   'm8-langsam': { title: 'room.m8.step.slow', View: CompareStep },
   'm8-zeichen': { title: 'room.m8.step.signs', View: SignsStep },
   'm8-geheimnis': { title: 'room.m8.step.secrets', View: SecretsStep },
@@ -41,6 +44,15 @@ export function UebungsraumApp() {
   const step = Object.hasOwn(STEPS, beat) ? STEPS[beat] : undefined;
   const opens = Object.hasOwn(OPENS, beat) ? OPENS[beat] : undefined;
   const [said, setSaid] = useState('');
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  /** Derselbe Satz noch einmal: erst leeren, dann setzen, sonst bleibt er stumm (wie `KisteInbox.say` in der Mail-App). */
+  const say = (sentence: string) => {
+    cancelAnimationFrame(frame.current);
+    const again = sentence !== '' && sentence === said;
+    setSaid(again ? '' : sentence);
+    if (again) frame.current = requestAnimationFrame(() => setSaid(sentence));
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   const lastBeat = useRef(beat);
 
@@ -52,13 +64,14 @@ export function UebungsraumApp() {
   useEffect(() => {
     if (lastBeat.current === beat) return;
     lastBeat.current = beat;
+    cancelAnimationFrame(frame.current);
     setSaid('');
     heading.current?.focus();
   }, [beat]);
 
   const banner: TextKey = beat.startsWith('m8-') ? 'room.banner.m8' : 'room.banner';
   return (
-    <Announce.Provider value={setSaid}>
+    <Announce.Provider value={say}>
       <div className="room">
         <p className="room-banner">{t(banner)}</p>
         <div className="sr-only" role="status" aria-label={ui('room.result')}>
@@ -67,6 +80,7 @@ export function UebungsraumApp() {
         <h3 ref={heading} tabIndex={-1}>
           {step ? ui(step.title) : ui('desktop.app.uebungsraum')}
         </h3>
+        {step && <p className="room-task">{taskText(state)}</p>}
         {step ? <step.View key={beat} /> : <p className="muted">{ui('room.idle')}</p>}
       </div>
     </Announce.Provider>

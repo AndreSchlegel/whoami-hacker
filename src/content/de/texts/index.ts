@@ -49,7 +49,7 @@ export const HINT_CHIP_PARTS: readonly object[] = [COMMON_HINT_CHIPS, M2_HINT_CH
 export const HINT_MAP_DEVICE: Record<string, string> = { ports: 'cam' };
 
 /** Rätsel ohne Hinweisstufen (Ethik-Wahl, hint-system): Der Hilfe-Knopf zeigt stattdessen diesen Text. */
-export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze', 'grenze-m3': 'hint.grenze.m3', 'grenze-m4': 'hint.grenze.m4', 'm6-wahl': 'hint.wahl.m6', 'm7-frei': 'hint.m7.frei', 'm8-frei': 'hint.m8.frei' };
+export const NO_HINT_PUZZLES: Record<string, TextKey> = { grenze: 'hint.grenze', 'grenze-m3': 'hint.grenze.m3', 'grenze-m4': 'hint.grenze.m4', 'm6-wahl': 'hint.wahl.m6', 'm7-gruppen': 'hint.m7.gruppen', 'm7-sam': 'hint.m7.sam', 'm7-frei': 'hint.m7.frei', 'm8-frei': 'hint.m8.frei' };
 
 /** Rätsel, deren letzte Hinweisstufe im Stil user einen Knopf „Passwort-Manager öffnen“ hat (hint-system). */
 export const HINT_OPEN_MANAGER: readonly string[] = ['pwsetup', 'login-ag', 'login-kiste', 'login-test-handy'];

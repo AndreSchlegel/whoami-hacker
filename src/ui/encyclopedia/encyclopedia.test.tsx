@@ -33,7 +33,7 @@ describe('Lexikon: Übersicht und Suche (ArticleList)', () => {
 
   it('gruppiert alle Artikel nach Themenblöcken', () => {
     renderList();
-    for (const name of ['Dateien & Betriebssystem', 'Netzwerke & Internet', 'Passwörter & Kryptografie', 'Gesellschaft & Ethik']) {
+    for (const name of ['Dateien & Betriebssystem', 'Netzwerke & Internet', 'Passwörter & Kryptografie', 'Gesellschaft & Ethik', 'Sicher im Netz']) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
     expect(screen.getAllByRole('button', { name: /./ }).filter((b) => b.dataset.article)).toHaveLength(ENCYCLOPEDIA.length);

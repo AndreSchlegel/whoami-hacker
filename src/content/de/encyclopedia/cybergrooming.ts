@@ -5,9 +5,8 @@ import { BILDER_REGEL, HILFE_ZEILE } from '../schutz';
 export const cybergrooming: EncyclopediaArticle = {
   id: 'cybergrooming',
   title: 'Cybergrooming',
-  // Neben „Phishing und Social Engineering“: Der Block „Gesellschaft & Ethik“ ist den Hacking-Themen mit § 202a vorbehalten.
-  block: 'krypto',
-  keywords: ['Grooming', 'Vertrauen', 'Geheimnis', 'Nur unter uns'],
+  block: 'sicher',
+  keywords: ['Grooming', 'Vertrauen', 'Geheimnis', 'Nur unter uns', 'Nacktbild', 'Erpressung', 'Sextortion', 'Treffen'],
   core:
     'Beim Cybergrooming nutzt jemand im Netz das Vertrauen eines Kindes aus.',
   short:
@@ -15,7 +14,7 @@ export const cybergrooming: EncyclopediaArticle = {
   deep:
     'Eine Prüfung des Namens hilft hier wenig. Auch wer wirklich so heißt, kann schlechte Absichten haben. Wichtiger ist, was die Person will: Soll niemand davon erfahren? Fühlst du dich gedrängt?\n\nCybergrooming gegenüber Kindern unter 14 Jahren ist in Deutschland verboten und strafbar. Auch bei Älteren kann es verboten sein. Hilfe gibt es in jedem Alter. Die Verantwortung liegt nie bei den Kindern. Auch Apps und Spiele müssen besser schützen, zum Beispiel mit einfachen Meldeknöpfen.',
   realLife: [
-    '1. Nicht mehr antworten. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern, melden und blockieren. Blockieren ist nie falsch, wenn du es sofort brauchst.',
+    '1. Nicht mehr antworten. 2. Einer erwachsenen Person zeigen. 3. Zusammen Texte sichern und Hilfe holen. Löscht den Chat nicht und meldet das Konto erst danach. Blockieren ist nie falsch, wenn du es sofort brauchst.',
     BILDER_REGEL,
     'Droht jemand mit Bildern? Nicht zahlen, nichts mehr schicken, sofort Hilfe holen. Du bist nicht schuld.',
     `${HILFE_ZEILE} Bei Gefahr: 110.`,
