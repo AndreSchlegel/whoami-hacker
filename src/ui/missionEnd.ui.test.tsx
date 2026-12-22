@@ -66,8 +66,7 @@ describe('Ausblick von Mission 4', () => {
     const cleanup = installM99({ sensitive: false });
     try {
       const text = await outlook();
-      expect(text).toMatch(/Neon ist der letzte Rang\. Es gibt weitere Aufträge, ganz ohne Eile\./);
-      expect(text).toMatch(/auch in einem anderen Stil/);
+      expect(text).toMatch(/Neon ist der letzte Rang\. Weitere Aufträge haben keine Eile\./);
       expect(text).not.toMatch(/bald|demnächst|Prüfstand|Geschichte (endet|zu Ende)/);
     } finally {
       cleanup();

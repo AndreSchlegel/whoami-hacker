@@ -86,7 +86,7 @@ function mandatoryM4(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...r.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[r.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4'], UI['end.back']].join(' '),
+      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4.more'], UI['end.back']].join(' '),
     },
   ];
 }
@@ -100,7 +100,8 @@ describe('4.1 Lesebudget Mission 4 (Stil admin, Pflichtweg)', () => {
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Verschlüsselung“ (+3), Kiwis Gruß ohne „und mag
     // Geheimschriften“ (−3, das sagt schon Nyx), daher weiter 899.
-    expect(total).toBe(899);
+    // prepare-social-missionen: Ausblick mit weiteren Aufträgen (+1), gezählt wird die längere Fassung, daher 900.
+    expect(total).toBe(900);
   });
 
   it('Nachrichten von Nyx, Kiwi, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

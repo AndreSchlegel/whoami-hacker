@@ -189,7 +189,7 @@ Beat `m4-neon` und Overlay `mission-4-end` bleiben unverändert, deshalb braucht
 
 | Lage | Text |
 |---|---|
-| Mission 5 ist im Spiel | „Neon ist der letzte Rang. Es gibt weitere Aufträge, ganz ohne Eile. Über „Mission wählen“ spielst du jede Mission noch einmal, auch in einem anderen Stil.“ |
+| Mission 5 ist im Spiel | „Neon ist der letzte Rang. Weitere Aufträge haben keine Eile.“ (gekürzt, sonst überschreitet Mission 4 das Lesebudget) |
 | Mission 4 ist die letzte | Text wie bisher |
 
 Der Abschlusstext der Taskleiste („Geschichte bis hierhin geschafft …“) wandert durch `storyFinished` ans jeweils letzte Ende.
