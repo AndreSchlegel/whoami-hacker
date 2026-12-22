@@ -45,8 +45,8 @@ describe('5.1 currentTask und currentMission', () => {
 });
 
 describe('5.2 ein Aufgabentext je Beat und Stil', () => {
-  it('jeder Beat ohne eigenen Text besteht nur aus einem Overlay (Overlay oder Rang)', () => {
-    for (const b of BEATS.filter((x) => !x.task)) expect(enterTypes(b.id).some((t) => t === 'overlay' || t === 'rank'), b.id).toBe(true);
+  it('jeder Beat ohne eigenen Text besteht nur aus einem Overlay (Overlay, Rang oder Missionsende) oder ist ein Tor', () => {
+    for (const b of BEATS.filter((x) => !x.task)) expect(enterTypes(b.id).some((t) => t === 'overlay' || t === 'rank' || t === 'missionEnd') || MISSIONS.some((m) => m.sensitive && b.id === `${m.id}-tor`), b.id).toBe(true);
   });
 
   it('jeder Zwischenstand der Story liefert in jedem Stil einen nicht leeren Text', () => {

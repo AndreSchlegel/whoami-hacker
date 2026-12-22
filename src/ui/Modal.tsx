@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { focusableIn } from './focus';
+import { GuardButtons } from './GuardButtons';
+import { useGuard } from './guardContext';
+import { ui } from '../logic/text';
 
 /** Offene Dialoge, unterster zuerst. Nur der oberste ist bedienbar, alle darunter und `#root` sind inert. */
 const stack: HTMLElement[] = [];
@@ -21,6 +24,7 @@ export function Modal({
   className = '',
   returnFocus,
   focusTitle = false,
+  inHelp = false,
 }: {
   title: string;
   children: ReactNode;
@@ -30,9 +34,12 @@ export function Modal({
   returnFocus?: HTMLElement | null;
   /** Startfokus auf der Überschrift: für Fenster zum Lesen und für Entscheidungen ohne bevorzugten Knopf. */
   focusTitle?: boolean;
+  /** Das Hilfe-Panel selbst: ohne seinen eigenen Knopf. */
+  inHelp?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const guard = useGuard();
   // Auslöser schon beim ersten Rendern merken: Inhalte können im eigenen Effekt den Fokus setzen (Sprung im Lexikon).
   const [opener] = useState(() => returnFocus ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
 
@@ -99,6 +106,12 @@ export function Modal({
           {title}
         </h2>
         {children}
+        {guard && (guard.pause || (guard.openHelp && !inHelp)) && (
+          // Der Hintergrund ist inert, auch die Taskleiste: Die Schutzknöpfe stehen deshalb auch hier.
+          <div className="modal-guard" role="group" aria-label={ui('guard.tools')}>
+            <GuardButtons className="btn small" help={!inHelp} />
+          </div>
+        )}
       </div>
     </div>,
     document.body,

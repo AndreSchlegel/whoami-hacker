@@ -28,6 +28,9 @@ import { TaskbarWindows } from './TaskbarWindows';
 import { AppIcon, UiIcon } from './AppIcon';
 import { LexikonContext, LexikonView, type LexikonApi, type LexikonNav } from './lexikon';
 import { RankOverview } from './RankOverview';
+import { MissionFolder } from './MissionFolder';
+import { GuardButtons } from './GuardButtons';
+import { useGuard } from './guardContext';
 import { DesktopBackground } from './DesktopBackground';
 
 /** Desktop-Apps in Reihenfolge; das Symbol kommt aus dem Symbolsatz (`icons.ts`, app-icons). */
@@ -100,6 +103,7 @@ export function Desktop() {
   const [iconsW, setIconsW] = useState(140);
   const [focusReq, setFocusReq] = useState<{ app: AppId; n: number } | null>(null);
   const [ranksOpen, setRanksOpen] = useState(false);
+  const guard = useGuard();
   // Lexikon-Fenster: Wunsch (Ziel, Suchwort) und auslösendes Element; reiner React-Zustand, nichts wird gespeichert.
   const [lexNav, setLexNav] = useState<LexikonNav>({ target: null, query: '', n: 0 });
   const lexOpener = useRef<HTMLElement | null>(null);
@@ -270,15 +274,25 @@ export function Desktop() {
           </button>
         </div>
         <div className="taskbar-zone taskbar-task" role="group" aria-label={ui('task.bar')}>
-          <TaskButton />
+          <TaskButton onOpenFolder={() => setRanksOpen(true)} />
         </div>
         <TaskbarWindows apps={wins.map((w) => w.app)} topApp={topApp} label={label} onActivate={activate} />
         <div className="taskbar-zone taskbar-system" role="group" aria-label={ui('desktop.zone.system')}>
+          <GuardButtons className="taskbar-item taskbar-tool" />
           <span className="taskbar-help" />
           <span className="taskbar-settings" />
         </div>
       </footer>
-      {ranksOpen && <RankOverview current={state.rank} onClose={() => setRanksOpen(false)} />}
+      {ranksOpen && (
+        <RankOverview current={state.rank} onClose={() => setRanksOpen(false)}>
+          <MissionFolder
+            onOpenGate={(id) => {
+              setRanksOpen(false);
+              guard?.openGate(id);
+            }}
+          />
+        </RankOverview>
+      )}
     </div>
     </LexikonContext.Provider>
   );

@@ -2,6 +2,7 @@ import type { AppId, Beat, ConvId, GameState, MissionDef, Stepped } from '../eng
 import { TEXTS, type TextKey } from '../content/de/texts';
 import { MISSIONS } from '../content/de/missions';
 import { resolveText, ui } from './text';
+import { waitingGate } from './sensitive';
 import { conditionsMet } from '../engine/reducer';
 import { unreadConvs, unreadCount, unreadMailCount } from '../engine/selectors';
 import { BEATS } from '../content/de/story';
@@ -73,6 +74,7 @@ export function storyFinished(state: GameState, beats: readonly Beat[] = BEATS):
  */
 export function currentTask(state: GameState, beats: readonly Beat[] = BEATS): TaskRef {
   if (storyFinished(state, beats)) return { kind: 'ui', key: 'task.end' };
+  if (waitingGate(state)) return { kind: 'text', key: 'task.tor' };
   const key = stepValue(beats[state.beat]?.task, 'text', state.flags);
   return key ? { kind: 'text', key } : { kind: 'ui', key: 'task.overlay' };
 }
@@ -85,6 +87,15 @@ export function currentMission(state: GameState, beats: readonly Beat[] = BEATS)
     if (i >= 0 && i <= state.beat) found = m;
   }
   return found;
+}
+
+/**
+ * Mission, unter der Pinnwand und Chat gerade einordnen: Am Tor eines Auftrags mit Vorwarnung ist es noch die davor,
+ * damit weder Nummer noch Titel vor der Vorwarnung erscheinen.
+ */
+export function shownMission(state: GameState, beats: readonly Beat[] = BEATS): MissionDef {
+  const m = currentMission(state, beats);
+  return waitingGate(state) ? (MISSIONS[MISSIONS.indexOf(m) - 1] ?? m) : m;
 }
 
 /** Kurzform der Mission für die Taskleiste: „Prolog“ oder „M2“. */
