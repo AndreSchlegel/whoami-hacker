@@ -10,11 +10,11 @@ export const M3_UI = {
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
   'end.title.3': 'Mission 3 geschafft 🎉',
   // ── Terminal: Netz-Befehle (Mission 3) ──
-  'term.help.ipconfig': 'zeigt die Adresse deines Rechners und den Router (kurz für „IP configuration“)',
+  'term.help.ipconfig': 'zeigt deine Adresse und den Router (kurz für „IP configuration“)',
   'term.help.ping': 'prüft, ob ein Gerät antwortet (wie das „Ping“ beim Echolot)',
   'term.help.router': 'zeigt die Einstellungen und Geräte des Routers',
   'term.help.scan': 'zeigt die offenen Ports eines Geräts im Auftrag (Englisch: „absuchen“)',
-  'term.help.nslookup': 'fragt einen DNS-Server nach der Adresse zu einem Namen (kurz für „name server lookup“)',
+  'term.help.nslookup': 'fragt nach der Adresse zu einem Namen (kurz für „name server lookup“)',
   'term.help.traceroute': 'zeigt die Stationen auf dem Weg zu einem Ziel (Englisch: „Weg verfolgen“)',
   'term.detail.ipconfig': 'ipconfig ist kurz für „IP configuration“, also „IP-Einstellungen“. Es zeigt Adresse, Netz, Router („Gateway“) und DNS-Server. Je nach System heißt der Befehl anders: ipconfig unter Windows, ip addr unter Linux, ifconfig auf dem Mac. Hier gehen alle drei.',
   'term.example.ipconfig': 'Beispiel: ipconfig',

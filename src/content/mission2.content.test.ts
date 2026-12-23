@@ -76,6 +76,7 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Dateien und Ordner“ (+5), Raptors Gruß ohne den
     // doppelten Prüfcode-Satz (−6), daher 898.
     // Paket A: „beenden“ statt „anhalten“ und „Server antwortet nicht“ statt „kein Internet“, daher 899.
+    // Wofür Befehle stehen (Merkhilfe in „help ls“, +1), daher 900.
     expect(total).toBe(900);
   });
 

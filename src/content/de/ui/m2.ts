@@ -10,7 +10,7 @@ export const M2_UI = {
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
   'end.title.2': 'Mission 2 geschafft 🎉',
   // ── Terminal ──
-  'term.help.pwd': 'zeigt, in welchem Ordner du gerade bist (kurz für „print working directory“)',
+  'term.help.pwd': 'zeigt deinen aktuellen Ordner (kurz für „print working directory“)',
   'term.help.ls': 'listet auf, was in einem Ordner liegt (kurz für „list“)',
   'term.help.cd': 'wechselt in einen anderen Ordner (kurz für „change directory“)',
   'term.help.cat': 'zeigt den Inhalt einer Datei (kurz für „concatenate“)',

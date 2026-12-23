@@ -381,4 +381,8 @@ describe('Wofür Befehle stehen (Merkhilfe)', () => {
   it.each(Object.entries(LANGFORM))('help %s nennt „%s“', (cmd, langform) => {
     expect(renderTermLine({ kind: 'out', key: 'help.detail', params: { cmd } })).toContain(langform);
   });
+
+  it('jede Zeile der Befehlsliste passt bei 1280 × 800 in eine Zeile', () => {
+    for (const cmd of GAME_COMMANDS) expect(renderTermLine({ kind: 'out', key: 'help.row', params: { cmd } }).length, cmd).toBeLessThanOrEqual(86);
+  });
 });
