@@ -53,7 +53,7 @@ export const METAPHERN: Record<MetaphorId, MetaphorDef> = {
     fremd: ['Tür', 'Tor'],
   },
   datenpaket: { begriff: 'Datenpaket', erkennen: ['Paket', 'Datenpaket'], bild: 'nummerierte Postkarte', fremd: ['Brief'] },
-  ping: { begriff: 'ping', erkennen: ['ping'], bild: 'Antwortkarte', formel: '„Echo“ nur als Fachwort, nicht als Bild.', fremd: [] },
+  ping: { begriff: 'ping', erkennen: ['ping'], bild: 'Antwortkarte', formel: '„Echo“ nur als Fachwort oder in der Merkhilfe zum Namen (Echolot), nicht als Bild.', fremd: [] },
   port: { begriff: 'Port', erkennen: ['Port'], bild: 'nummerierte Tür eines Hauses', formel: 'Nicht „Wohnungstür“.', fremd: ['Wohnungstür', 'Briefkasten'] },
   dns: {
     begriff: 'DNS',

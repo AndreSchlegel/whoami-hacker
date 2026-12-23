@@ -397,7 +397,7 @@ export const COMMON_UI = {
   'term.help.trennen': 'meldet dich vom fremden Gerät ab (auch: exit)',
   'term.detail.verbinde': 'verbinde meldet dich an einem Gerät an, für das du einen Zugang aus einem Auftrag hast. Den Zugang fügst du aus dem Passwort-Manager ein.',
   'term.example.verbinde': 'Beispiel: verbinde ag-pc',
-  'term.detail.trennen': 'trennen meldet dich vom fremden Gerät ab. exit (Englisch: „Ausgang“), logout und abmelden tun dasselbe.',
+  'term.detail.trennen': 'trennen meldet dich vom fremden Gerät ab. exit (Englisch: „verlassen“), logout und abmelden tun dasselbe.',
   'term.example.trennen': 'Beispiel: trennen',
   'term.notYet': 'Diesen Befehl brauchst du gerade noch nicht. Tipp „help“ für deine Befehle.',
   'term.blocked.rm': 'Löschen steht nicht im Auftrag. Erst fragen, dann handeln.',

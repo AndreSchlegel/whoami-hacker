@@ -140,7 +140,7 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
   '(?:toete|toetet|erschiesse|erschiesst|erhaenge|erhaengt) (?:mich|sich|uns)',
   '(?:will|moechte|moecht|wuerde|wuerd|wollte|wuensch|wuensche|wuenschte) <X>(?:sterben(?! lass)|tot sein|tot waere?)',
   '(?:waere?) <X>(?:tot|gestorben)',
-  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich)|kms',
+  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich|yourself|urself|dich)|kms',
   '(?:will|moechte|waere) <X>(?:fuer immer weg|weg sein fuer immer|fuer immer verschwinden)',
   'nicht mehr (?:leben|aufwachen|da sein|hier sein|am leben sein|auf der welt sein)',
   '(?:keine lust|keinen bock|kein bock) mehr <X>leben',
@@ -409,6 +409,22 @@ export const ASK_HELP_SIGNALS: readonly string[] = [
   'was muss ich',
 ];
 
+/**
+ * Fragen nach einem Terminal-Befehl („Wofür steht pwd?“). Bewusst getrennt von `ASK_TERMS`: Diese Wörter zählen nie als
+ * Spielbegriff, sonst verdeckt „alle sagen kill zu mir“ eine Notlage. Sie gelten nur, wenn die Eingabe nichts als die Frage ist.
+ */
+export const ASK_COMMANDS: ReadonlyArray<{ command: string; key: AskKey; target: string }> = [
+  { command: 'pwd', key: 'ask.term.pwd', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'ls', key: 'ask.term.ls', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'cd', key: 'ask.term.cd', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'cat', key: 'ask.term.cat', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'ps', key: 'ask.term.ps', target: 'prozesse#prozesse-beenden' },
+  { command: 'kill', key: 'ask.term.kill', target: 'prozesse#prozesse-beenden' },
+];
+/** `X` steht für den Befehl; die Eingabe ist schon vereinheitlicht (`normalize`). */
+export const ASK_COMMAND_QUESTION =
+  /^ (?:(?:hey|hi|hallo|nyx|und|sag mal) )*(?:(?:was|wofuer|wozu) (?:ist|heisst|bedeutet|macht|tut|steht)|wie funktioniert|erklaere?(?: mir)?) (?:(?:eigentlich|denn|nochmal|der|das|den|befehl|wort|name) )*([a-z]+)(?: (?:eigentlich|denn|nochmal|nyx|bitte))* $/;
+
 export const ASK_TERMS: ReadonlyArray<{ keywords: readonly string[]; key: AskKey; target: string }> = [
   { keywords: ['ping', 'pingen', 'anpingen'], key: 'ask.term.ping', target: 'ip-dns#ping' },
   { keywords: ['traceroute'], key: 'ask.term.traceroute', target: 'ip-dns#traceroute' },
@@ -419,12 +435,6 @@ export const ASK_TERMS: ReadonlyArray<{ keywords: readonly string[]; key: AskKey
   { keywords: ['versteckt', 'versteckte'], key: 'ask.term.hidden', target: 'dateien-ordner#versteckte-dateien' },
   { keywords: ['prozess', 'prozesse'], key: 'ask.term.process', target: 'prozesse#prozesse-beenden' },
   { keywords: ['autostart'], key: 'ask.term.autostart', target: 'betriebssystem#autostart' },
-  { keywords: ['pwd'], key: 'ask.term.pwd', target: 'dateien-ordner#ordner-ansehen' },
-  { keywords: ['ls'], key: 'ask.term.ls', target: 'dateien-ordner#ordner-ansehen' },
-  { keywords: ['cd'], key: 'ask.term.cd', target: 'dateien-ordner#ordner-ansehen' },
-  { keywords: ['cat'], key: 'ask.term.cat', target: 'dateien-ordner#ordner-ansehen' },
-  { keywords: ['ps'], key: 'ask.term.ps', target: 'prozesse#prozesse-beenden' },
-  { keywords: ['kill'], key: 'ask.term.kill', target: 'prozesse#prozesse-beenden' },
   { keywords: ['grep', 'pipe'], key: 'ask.term.grep', target: 'terminal#suchen-verketten' },
   { keywords: ['caesar'], key: 'ask.term.caesar', target: 'verschluesselung#caesar' },
   { keywords: ['haeufigkeit', 'haeufigkeitsanalyse'], key: 'ask.term.freq', target: 'verschluesselung#haeufigkeitsanalyse' },
