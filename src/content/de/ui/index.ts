@@ -8,6 +8,11 @@ import { M5_UI } from './m5';
 import { M6_UI } from './m6';
 import { M7_UI } from './m7';
 import { M8_UI } from './m8';
+import { A2_KARTE_UI } from './a2-karte';
+import { A2_KRYPTO_UI } from './a2-krypto';
+import { A2_ABSCHLUSS_UI } from './a2-abschluss';
+import { A2_BILDER_UI } from './a2-bilder';
+import { A2_KISTE_UI } from './a2-kiste';
 
 /**
  * Feste Beschriftungen der Oberfläche und Terminal-Ausgaben (Deutsch).
@@ -27,9 +32,14 @@ export const UI = {
   ...M6_UI,
   ...M7_UI,
   ...M8_UI,
+  ...A2_KARTE_UI,
+  ...A2_KRYPTO_UI,
+  ...A2_ABSCHLUSS_UI,
+  ...A2_BILDER_UI,
+  ...A2_KISTE_UI,
 } as const;
 
 export type UiKey = keyof typeof UI;
 
 /** Teile je Mission, nur für die Prüfung auf doppelte Schlüssel. */
-export const UI_PARTS: readonly object[] = [COMMON_UI, PROLOG_UI, M1_UI, M2_UI, M3_UI, M4_UI, M5_UI, M6_UI, M7_UI, M8_UI];
+export const UI_PARTS: readonly object[] = [COMMON_UI, PROLOG_UI, M1_UI, M2_UI, M3_UI, M4_UI, M5_UI, M6_UI, M7_UI, M8_UI, A2_KARTE_UI, A2_KRYPTO_UI, A2_ABSCHLUSS_UI, A2_BILDER_UI, A2_KISTE_UI];

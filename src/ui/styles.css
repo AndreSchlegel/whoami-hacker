@@ -1140,3 +1140,38 @@ ul.pruef-list { list-style: none; }
   .rdp-rail .skins-popup:not(.p0) { display: none; }
 }
 .rdp-off .login-needed { display: grid; justify-items: center; gap: 0.6rem; }
+
+/* ── Eigene Linienbilder (`src/ui/art/`, Bildsprache in docs/reviews/2026-12-23-gremium/gestaltung.md) ── */
+.art { --art-c: var(--c-cyan); display: block; max-width: 100%; fill: none; stroke: var(--c-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art--sky { --art-c: var(--c-sky); }
+.art--magenta { --art-c: var(--c-magenta); }
+.art--lime { --art-c: var(--c-lime); }
+.art--violet { --art-c: var(--c-violet); }
+.art--remote { --art-c: var(--c-remote); }
+.art--calm { --art-c: var(--c-line); }
+.art .art-main { stroke: var(--art-c); }
+.art:not(.art--calm) .art-main { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--art-c) 60%, transparent)); }
+.art .art-second { stroke: var(--c-text); }
+.art .art-env { stroke: var(--c-line); }
+.art .art-plate { fill: var(--c-panel2); }
+@media (forced-colors: active) { .art, .art .art-main, .art .art-second, .art .art-env { stroke: CanvasText; filter: none; } .art .art-plate { fill: Canvas; } }
+
+/* ── Paket Karte: Netzwerkkarte, Namensstreifen, Webseiten ── */
+
+/* ── Ende Paket Karte ── */
+
+/* ── Paket Krypto: Warnzeichen im Postfach, Live-Zeilen im Kryptolabor ── */
+
+/* ── Ende Paket Krypto ── */
+
+/* ── Paket Abschluss: Signets, Rangzeichen, Missionsende, Missionsauswahl ── */
+
+/* ── Ende Paket Abschluss ── */
+
+/* ── Paket Bilder: Handbuch, Lexikon, Erlaubnis-Karte, Fotobox ── */
+
+/* ── Ende Paket Bilder ── */
+
+/* ── Paket Übungskiste ── */
+
+/* ── Ende Paket Übungskiste ── */
