@@ -58,6 +58,12 @@ export function SystemMonitor() {
   const shown = useSinking(load, motion);
   const [popups, setPopups] = useState(() => Array.from({ length: POPUP_START }, (_, i) => i));
   const nextId = useRef(POPUP_START);
+  // Das angeklickte Fenster verschwindet: Der Fokus geht auf das neueste, sonst fiele er aus der Leiste.
+  const lastPopup = useRef<HTMLButtonElement>(null);
+  const clicks = useRef(0);
+  useEffect(() => {
+    if (clicks.current > 0) lastPopup.current?.focus();
+  }, [popups]);
   const [clicked, setClicked] = useState(false);
   // Gerade beendet: Die Werbefenster klappen noch zu.
   const wasLoud = useRef(loud);
@@ -65,7 +71,8 @@ export function SystemMonitor() {
   useEffect(() => {
     const calmed = wasLoud.current && !loud;
     wasLoud.current = loud;
-    if (!calmed || !motion) return;
+    if (!motion) return setClosing(false);
+    if (!calmed) return;
     setClosing(true);
     const id = setTimeout(() => setClosing(false), CALM_MS);
     return () => clearTimeout(id);
@@ -76,6 +83,7 @@ export function SystemMonitor() {
   const stopped = host.processes.filter((p) => p.kind === 'target' && remote.killed.includes(p.id));
   const click = (id: number) => {
     setClicked(true);
+    clicks.current++;
     // Eines zerplatzt, zwei neue kommen: genau das machen solche Fenster.
     setPopups((ps) => [...ps.filter((p) => p !== id), nextId.current++, nextId.current++].slice(-POPUP_MAX));
   };
@@ -110,6 +118,7 @@ export function SystemMonitor() {
           {popups.map((id, i) => (
             <button
               key={id}
+              ref={i === popups.length - 1 ? lastPopup : undefined}
               type="button"
               className={`skins-popup p${i} ${closing ? 'closing' : ''} ${motion && !closing ? 'anim' : ''}`}
               disabled={!loud}

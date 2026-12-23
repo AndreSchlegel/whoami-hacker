@@ -210,9 +210,9 @@ export function Desktop() {
     lastHost.current = host;
     setFar({ open: [], active: null });
     if (!host) {
-      const back = far.open.includes('terminal');
-      setWins((ws) => ws.filter((w) => !(back && w.app === 'terminal')).flatMap((w) => (w.app !== 'fernwartung' ? [w] : back ? [{ ...w, app: 'terminal' as AppId }] : [])));
-      if (back && topRef.current === 'fernwartung') setFocusReq((r) => ({ app: 'terminal', n: (r?.n ?? 0) + 1 }));
+      // Auch wenn dort zuletzt kein Terminal offen war: Es zeigt, dass man abgemeldet ist, und nimmt den Fokus auf.
+      setWins((ws) => (ws.some((w) => w.app === 'fernwartung') ? ws.filter((w) => w.app !== 'terminal').map((w) => (w.app === 'fernwartung' ? { ...w, app: 'terminal' as AppId } : w)) : ws));
+      if (topRef.current === 'fernwartung') setFocusReq((r) => ({ app: 'terminal', n: (r?.n ?? 0) + 1 }));
       return;
     }
     setWins((ws) => ws.filter((w) => w.app !== 'terminal'));

@@ -49,9 +49,3 @@ export function currentDevice(state: Pick<GameState, 'remote'> & Partial<Pick<Ga
   if (state.remote) return { kind: 'remote', host: state.remote.host };
   return state.login ? { kind: 'connecting', host: state.login } : { kind: 'own' };
 }
-
-/** Rechnername, auf dem die App gerade arbeitet, oder `null` (eigenes Notebook bzw. eigene App). */
-export function remoteHostFor(state: Pick<GameState, 'remote'>, app: AppId): HostId | null {
-  const d = currentDevice(state);
-  return d.kind === 'remote' && REMOTE_APPS.includes(app) ? d.host : null;
-}

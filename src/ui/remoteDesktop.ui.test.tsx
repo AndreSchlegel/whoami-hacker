@@ -76,6 +76,15 @@ describe('Fenster „Fernwartung“', () => {
     expect(screen.getByRole('button', { name: 'Passwort-Manager öffnen' })).toBeInTheDocument();
   });
 
+  it('Trennen ohne offenes Terminal: Das eigene Terminal erscheint trotzdem und nimmt den Fokus auf', async () => {
+    const { user } = setup(at('m2-finden'));
+    await user.click(within(screen.getByRole('region', { name: 'Terminal – auf ag-pc' })).getByRole('button', { name: /schließen/i }));
+    expect(document.getElementById('term-input')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Verbindung trennen' }));
+    expect(within(screen.getByRole('region', { name: 'Terminal' })).getByText(/Abgemeldet/)).toBeInTheDocument();
+    expect(document.getElementById('term-input')).toHaveFocus();
+  });
+
   it('eigenes Terminal während der Sitzung: ein Satz und der Weg zur Fernwartung, nie zwei Eingabezeilen', async () => {
     const { user } = setup(at('m2-finden'));
     await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: /^Terminal/ }));

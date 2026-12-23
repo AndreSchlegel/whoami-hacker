@@ -107,7 +107,7 @@ const MAILS: InboxMailDef[] = [
   },
 ];
 
-/** Das Postfach der Kiste: erscheint in der Mail-App erst mit dem Flag `m4.postfach` (Beat `m4-postfach`). */
+/** Das Postfach der Kiste: erscheint als App auf dem kiste-pc (Fernwartung) erst mit dem Flag `m4.postfach` (Beat `m4-postfach`). */
 export const KISTE_INBOX: MailboxDef = {
   id: 'kiste',
   address: 'info@kiste.example',

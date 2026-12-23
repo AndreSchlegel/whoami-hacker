@@ -76,7 +76,7 @@ const MOTIFS: Record<MotifId, { tone: ArtTone; art: ReactNode }> = {
         <path className="art-second" d="M318 50l6.5 14 15.5 2-11.5 10.5 3 15.5-13.5-7.5-13.5 7.5 3-15.5L296 66l15.5-2z" />
         <path className="art-main" d="M42 122v10h308v-10" />
         <path className="art-mid art-paper" d="M42 154h64v32H42z" />
-        <path className="art-dot" d="M59 170h.01M74 170h.01M89 170h.01" />
+        <path className="art-point" d="M59 170h.01M74 170h.01M89 170h.01" />
         <path className="art-mid" d="M42 198v8h64v-8" />
       </>
     ),
@@ -96,7 +96,7 @@ const MOTIFS: Record<MotifId, { tone: ArtTone; art: ReactNode }> = {
         <Key x={174} y={60} cls="art-second" />
         <Key x={174} y={104} cls="art-second" />
         <Key x={174} y={149} cls="art-second" />
-        <path className="art-dot art-dot--main" d="M232 60h.01M248 60h.01M264 60h.01M280 60h.01M296 60h.01M232 104h.01M248 104h.01M264 104h.01M280 104h.01M296 104h.01M232 149h.01M248 149h.01M264 149h.01M280 149h.01M296 149h.01" />
+        <path className="art-point art-point--main" d="M232 60h.01M248 60h.01M264 60h.01M280 60h.01M296 60h.01M232 104h.01M248 104h.01M264 104h.01M280 104h.01M296 104h.01M232 149h.01M248 149h.01M264 149h.01M280 149h.01M296 149h.01" />
       </>
     ),
   },
@@ -130,7 +130,7 @@ const MOTIFS: Record<MotifId, { tone: ArtTone; art: ReactNode }> = {
     art: (
       <>
         <path className="art-main" strokeDasharray="7 7" d="M108 110V28h54l12 12h118v70" />
-        <path className="art-dot art-dot--main" d="M126 58h.01" />
+        <path className="art-point art-point--main" d="M126 58h.01" />
         <path className="art-main" strokeDasharray="7 7" d="M138 58h72" />
         <path className="art-second art-plate" d="M96 142V74h54l12 12h142v56z" />
         <path className="art-second" d="M116 102h62" />

@@ -1378,14 +1378,14 @@ code.rank-tool { font-family: var(--mono); color: var(--c-lime); background: var
 .art .art-mid { stroke: var(--c-border); }
 .art .art-accent { fill: color-mix(in srgb, var(--art-c) 45%, var(--c-panel)); }
 .art .art-ink { fill: var(--c-text); stroke: none; }
-.art .art-dot { stroke: var(--c-text); stroke-width: 7; }
-.art .art-dot--main { stroke: var(--art-c); }
+.art .art-point { stroke: var(--c-text); stroke-width: 7; }
+.art .art-point--main { stroke: var(--art-c); }
 .art .art-text { fill: var(--c-text); stroke: none; font-family: var(--mono); font-size: 16px; }
 .art .art-text--main { fill: var(--art-c); }
 .camera-mark { width: 1.4em; height: 1.4em; vertical-align: -0.3em; margin-right: 0.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (forced-colors: active) {
-  .art .art-mid, .art .art-dot, .camera-mark { stroke: CanvasText; }
+  .art .art-mid, .art .art-point, .camera-mark { stroke: CanvasText; }
   .art:not(.art--calm) .art-main { filter: none; }
   .art .art-paper, .art .art-accent { fill: Canvas; }
   .art .art-ink, .art .art-text { fill: CanvasText; }

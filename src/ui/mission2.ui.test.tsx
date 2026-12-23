@@ -183,6 +183,7 @@ describe('5.5 Systemanzeige und „Gratis-Skins!“-Fenster', () => {
     for (let i = 0; i < 4; i++) await user.click(ads()[0]);
     expect(ads()).toHaveLength(5);
     expect(container).toHaveTextContent('Klicken hilft nicht.');
+    expect(document.activeElement).toBe(ads()[4]);
     expect(current).toBe(before);
   });
 
