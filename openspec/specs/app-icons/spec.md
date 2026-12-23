@@ -21,6 +21,13 @@ Das Spiel SHALL für jede App auf Smartphone und Desktop ein eigenes Symbol aus 
 - **WHEN** die Spieler:in den Browser im Prolog auf dem Smartphone und später auf dem Notebook sieht
 - **THEN** tragen beide dasselbe Globus-Symbol
 
+### Requirement: Symbole für Geräte und Dateien
+Geräte in der Netzwerkkarte sowie Ordner, Dateien und gesperrte Ordner in der App „Dateien“ SHALL Linien-Symbole aus demselben Satz tragen, in Textfarbe und ohne Schein. Emoji MUST NOT dafür verwendet werden. „Gesperrt“ MUST zusätzlich als Text für Hilfstechnik vorhanden sein.
+
+#### Scenario: Gesperrter Ordner
+- **WHEN** die App „Dateien“ einen gesperrten Ordner zeigt
+- **THEN** trägt er ein Schloss-Symbol statt des Ordner-Symbols, und ein Screenreader liest „gesperrt“
+
 ### Requirement: Symbole an Desktop, Fenstertitel und Taskleiste
 Das Symbol einer App SHALL auf dem Desktop, im Titel ihres Fensters, auf ihrem Fensterknopf in der Taskleiste und in der Liste des Überlaufknopfs „+N“ erscheinen. Der App-Name MUST an diesen Stellen als Text sichtbar bleiben, außer im Symbol-Modus der Taskleiste.
 

@@ -127,7 +127,7 @@ export const M3_BEATS: Beat[] = [
     until: ['m3.grenze.done'],
   },
   {
-    // Hack-Moment im Fenster (Terminal „VERBINDUNG STEHT“, leuchtender Weg in der Karte), kein Overlay.
+    // Hack-Moment im Fenster (Terminal „NAMEN WERDEN ÜBERSETZT“, Lichtpunkt im Streifen „Weg eines Namens“ über der Karte), kein Overlay.
     id: 'm3-dns',
     time: { day: 5, at: '16:04' },
     task: 'task.m3-dns',

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { HostId } from '../../engine/types';
+import { CRATE } from './Kiste';
 
 /** Linien des Bildschirmhintergrunds je Rechner, damit man auf einen Blick sieht, wo man ist. Raster 240 × 150. */
 const MOTIF: Record<HostId, ReactNode> = {
@@ -17,9 +18,8 @@ const MOTIF: Record<HostId, ReactNode> = {
   // Jugendtreff „Die Kiste“: Holzkiste, darüber Töne und ein Funkbogen
   'kiste-pc': (
     <>
-      <path d="M66 70h108v50H66z" />
-      <path d="M66 86h108M66 103h108M84 70v50M156 70v50" />
-      <path d="M108 78h24" />
+      <path d={CRATE.box} />
+      <path d={CRATE.planks} />
       <path d="M96 56V36l20-5v19" />
       <circle cx="91" cy="56" r="5" />
       <circle cx="111" cy="50" r="5" />

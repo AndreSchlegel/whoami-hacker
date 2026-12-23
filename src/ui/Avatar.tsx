@@ -6,7 +6,7 @@ import { Svg } from './AppIcon';
  * Kleine Inline-SVG-Avatare (chat-presentation, design.md D19): Symbole oder Initialen, keine Gesichter, keine
  * externen Dateien. Immer `aria-hidden`, weil der Name daneben steht. Farbe über `currentColor`.
  */
-const SHAPES: Record<string, string> = {
+export const SHAPES: Record<string, string> = {
   raute: 'M12 2 L22 12 L12 22 L2 12 Z',
   zacken: 'M2 16 L6 6 L10 16 L14 6 L18 16 L22 6 L22 20 L2 20 Z',
   pixel: 'M4 4 H11 V11 H4 Z M13 4 H20 V11 H13 Z M4 13 H11 V20 H4 Z M13 13 H20 V20 H13 Z',

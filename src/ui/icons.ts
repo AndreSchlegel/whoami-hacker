@@ -1,4 +1,4 @@
-import type { AppId } from '../engine/types';
+import type { AppId, DeviceIconId } from '../engine/types';
 import type { IconGroup } from './theme';
 
 /**
@@ -64,7 +64,7 @@ export const ICONS: Record<AppId, AppIconDef> = {
 };
 
 /** Bediensymbole ohne eigene App (add-neon-optik D2): Farbe vom Text des Knopfs, ohne Schein. */
-export type UiIconName = 'help' | 'heart' | 'device' | 'remote' | 'report';
+export type UiIconName = 'help' | 'heart' | 'device' | 'remote' | 'report' | 'folder' | 'file' | 'lock';
 
 export const UI_ICONS: Record<UiIconName, IconDef> = {
   // Glühbirne statt 💡
@@ -77,4 +77,28 @@ export const UI_ICONS: Record<UiIconName, IconDef> = {
   remote: { paths: ['M4 8h15', 'M15 4l4 4-4 4', 'M20 16H5', 'M9 12l-4 4 4 4'] },
   // Blatt mit Haken (früher App „Bericht“): Reiter „Bericht verfassen“ in der Mail-App
   report: { paths: ['M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v5h5', 'M9 14.5l2 2 4-4'] },
+  // Dateien und Sperren (statt 📁 📄 🔒)
+  folder: { paths: ['M4 6h5l2 2.5h9a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z'] },
+  file: { paths: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M9.5 11.5h5', 'M9.5 15.5h5'] },
+  lock: { paths: ['M6 11h12v9H6z', 'M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11'] },
+};
+
+/**
+ * Gerätebilder der Netzwerkkarte: alle gleich stark und in Textfarbe. Kein Gerät sticht hervor, auch nicht das gesuchte.
+ */
+export const DEVICE_ICONS: Record<DeviceIconId, IconDef> = {
+  router: { paths: ['M3 13h18v6H3z', 'M7 13V6', 'M17 13V6', 'M7 16h.01', 'M11 16h.01'] },
+  laptop: { paths: ['M6 5h12v9H6z', 'M6 14l-3 5h18l-3-5'] },
+  printer: { paths: ['M7 9V3h10v6', 'M7 17H4a1 1 0 0 1-1-1V9h18v7a1 1 0 0 1-1 1h-3', 'M7 14h10v7H7z'] },
+  speaker: { paths: ['M6 3h12v18H6z', circle(12, 14.5, 3), 'M12 7.5h.01'] },
+  camera: { paths: [circle(12, 9.5, 6.5), circle(12, 9.5, 2), 'M12 16v4', 'M8 20.5h8'] },
+  projector: { paths: ['M3 8h18v9H3z', circle(15.5, 12.5, 2), 'M6.5 12.5H9', 'M6 17v2.5', 'M18 17v2.5'] },
+  tablet: { paths: ['M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M17.5 11v2'] },
+  drive: { paths: ['M3 5h18v6H3z', 'M3 13h18v6H3z', 'M6.5 8h.01', 'M6.5 16h.01', 'M11 8h6', 'M11 16h6'] },
+  socket: { paths: ['M4 4h16v16H4z', circle(12, 12, 5), 'M10 12h.01', 'M14 12h.01'] },
+  phone: { paths: ['M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M11 17.5h2'] },
+  console: {
+    paths: ['M7.5 7h9a4.5 4.5 0 0 1 4.4 5.6l-1 4a2 2 0 0 1-3.4.9L14 15h-4l-2.5 2.5a2 2 0 0 1-3.4-.9l-1-4A4.5 4.5 0 0 1 7.5 7z', 'M8 9.5v3', 'M6.5 11h3', 'M16 11h.01'],
+  },
+  server: { paths: ['M7 3h10v18H7z', 'M10 7h4', 'M10 10.5h4', 'M12 17h.01'] },
 };

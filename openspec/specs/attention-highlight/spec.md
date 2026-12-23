@@ -154,7 +154,7 @@ Geht die Geschichte nur im NEON-Chat weiter, weil dort eine Wahl wartet oder nac
 - **THEN** zeigt ein Tipp auf das Chat-Symbol
 
 ### Requirement: Erfolgs-Effekt begrenzt
-Jede leuchtende Hack-Meldung im Terminal und im Kryptolabor (etwa „VERBINDUNG STEHT“ oder „ENTSCHLÜSSELT“) MUST nach höchstens drei Pulsen enden, jeder Puls mindestens 0,5 s. Mit Effekte aus oder „Bewegung reduzieren“ MUST sie ohne Bewegung erscheinen.
+Jede leuchtende Hack-Meldung im Terminal und im Kryptolabor (etwa „NAMEN WERDEN ÜBERSETZT“ oder „ENTSCHLÜSSELT“) MUST nach höchstens drei Pulsen enden, jeder Puls mindestens 0,5 s. Mit Effekte aus oder „Bewegung reduzieren“ MUST sie ohne Bewegung erscheinen.
 
 #### Scenario: Hack-Meldung im Terminal
 - **WHEN** der automatische Test die Stilregeln der Hack-Meldungen ausliest
