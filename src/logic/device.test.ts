@@ -7,7 +7,7 @@ describe('9.1 currentDevice', () => {
   });
 
   it('REMOTE_APPS und remoteHostFor: nur Apps auf dem fremden Rechner', () => {
-    expect([...REMOTE_APPS]).toEqual(['terminal', 'dateien', 'netzkarte', 'kryptolabor']);
+    expect([...REMOTE_APPS]).toEqual(['terminal', 'dateien', 'netzkarte', 'kryptolabor', 'postfach']);
     const s = { remote: { host: 'kiste-pc' as const, cwd: '/', killed: [], granted: [] } };
     expect(remoteHostFor(s, 'terminal')).toBe('kiste-pc');
     expect(remoteHostFor(s, 'mail')).toBeNull();

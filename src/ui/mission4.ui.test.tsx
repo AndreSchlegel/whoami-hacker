@@ -9,6 +9,7 @@ import type { GameState, Settings } from '../engine/types';
 import { KryptolaborApp, DEMO_SENTENCES, WHEEL } from './apps/Kryptolabor';
 import { TerminalApp } from './apps/Terminal';
 import { MailApp } from './apps/Mail';
+import { KistePostApp } from './apps/KistePost';
 import { DateienApp } from './apps/Dateien';
 import { ChatApp } from './apps/Chat';
 import { PageView } from './apps/pages';
@@ -272,19 +273,33 @@ describe('5.5 Live-Region und Ausgabe', () => {
   });
 });
 
-describe('5.6 Mail-App: Postfach der Kiste', () => {
-  it('Reiter erst mit m4.postfach', () => {
-    const a = setup(<MailApp />, atHash());
-    // „Gesendet“ gibt es immer (report-mail); das Postfach der Kiste erst mit m4.postfach.
-    expect(tabs()).toEqual(['Mein Postfach', 'Gesendet']);
+describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
+  const farApps = () => within(screen.getByRole('list', { name: 'Apps auf kiste-pc' })).getAllByRole('button').map((b) => b.dataset.appIcon);
+
+  it('erst mit m4.postfach und nur im Fenster „Fernwartung“; die eigene Mail zeigt nur eigene Post', () => {
+    const a = setup(<Desktop />, atHash());
+    expect(farApps()).not.toContain('postfach');
     a.unmount();
+    const b = setup(<Desktop />, atPostfach());
+    expect(farApps()).toContain('postfach');
+    expect(within(screen.getByRole('list', { name: 'Apps' })).queryByRole('button', { name: /Postfach/ })).toBeNull();
+    b.unmount();
     setup(<MailApp />, atPostfach());
-    expect(tabs()).toEqual(['Mein Postfach', 'Postfach der Kiste', 'Gesendet']);
+    expect(tabs()).toEqual(['Mein Postfach', 'Gesendet']);
+  });
+
+  it('nach dem Trennen ist es nicht mehr erreichbar, bis man wieder angemeldet ist', async () => {
+    const { user } = setup(<Desktop />, atPostfach());
+    await user.click(screen.getByRole('button', { name: 'Postfach der Kiste' }));
+    expect(screen.getByRole('region', { name: 'Postfach der Kiste – auf kiste-pc' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Verbindung trennen' }));
+    expect(screen.queryByRole('list', { name: 'Mails im Postfach der Kiste' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Fernwartung' }));
+    expect(screen.getByText('Keine Verbindung')).toBeInTheDocument();
   });
 
   it('volle Adresse, Linkziel als Text, gesperrter Link und Anhang, kein Antworten oder Löschen', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     const list = screen.getByRole('list', { name: 'Mails im Postfach der Kiste' });
     expect(within(list).getAllByRole('button')).toHaveLength(6);
     await user.click(within(list).getByRole('button', { name: /Webspeicher/ }));
@@ -299,10 +314,7 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
   });
 
   it('Tastatur: Mail öffnen, Linkziel zeigen, markieren; Fokus bleibt, Escape gibt ihn an die Liste zurück', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    screen.getByRole('tab', { name: 'Mein Postfach' }).focus();
-    await user.keyboard('{ArrowRight}');
-    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     const item = () => within(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).getByRole('button', { name: /Webspeicher/ });
     item().focus();
     await user.keyboard('{Enter}');
@@ -330,8 +342,7 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
   });
 
   it('echte Mail markieren: Ein-Satz-Erklärung, Fehlversuch, nichts markiert', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
     await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
     await frame();
@@ -341,8 +352,7 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
   });
 
   it('Antwort sichtbar direkt über den Knöpfen, genau eine Meldung, beim Wechsel der Mail leer (Spieletest F2)', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
     const meldung = () => screen.getByRole('status', { name: 'Meldung' });
     expect(meldung()).toBeEmptyDOMElement();
@@ -360,12 +370,10 @@ describe('5.6 Mail-App: Postfach der Kiste', () => {
   });
 
   it('Zähler „x von y“ nur im Stil user', async () => {
-    const u = setup(<MailApp />, atPostfach({ style: 'user' }));
-    await u.user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const u = setup(<KistePostApp />, atPostfach({ style: 'user' }));
     expect(screen.getByText('0 von 2 Phishing-Mails markiert.')).toBeInTheDocument();
     u.unmount();
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    setup(<KistePostApp />, atPostfach());
     expect(screen.queryByText(/Phishing-Mails markiert\./)).toBeNull();
   });
 });
@@ -434,16 +442,18 @@ describe('5.8 Chat, Teamseite und Tipp-Ziele', () => {
 
   it('nach „Auftrag annehmen“ leuchtet nur der Chat; das Kryptolabor trägt nur „Neu“', () => {
     setup(<Desktop />, accepted());
-    const icons = within(screen.getByRole('list', { name: /Apps/ })).getAllByRole('button');
+    const icons = within(screen.getByRole('list', { name: 'Apps' })).getAllByRole('button');
     expect(icons.filter((b) => b.classList.contains('attn')).map((b) => b.getAttribute('data-app-icon'))).toEqual(['chat']);
     const labor = screen.getByRole('button', { name: /^Kryptolabor, neu/ });
     expect(within(labor).getByText('Neu')).toBeInTheDocument();
   });
 
-  it('im Postfach-Beat leuchtet nur die Mail-App', () => {
-    setup(<Desktop />, atPostfach());
-    const icons = within(screen.getByRole('list', { name: /Apps/ })).getAllByRole('button');
-    expect(icons.filter((b) => b.classList.contains('attn')).map((b) => b.getAttribute('data-app-icon'))).toEqual(['mail']);
+  it('im Postfach-Beat leuchtet nur das Postfach der Kiste auf dem fremden Bildschirm; liegt er hinten, der Weg dorthin', async () => {
+    const { user } = setup(<Desktop />, atPostfach());
+    const lit = () => [...document.querySelectorAll<HTMLElement>('.desktop-icon.attn')].map((b) => b.dataset.appIcon);
+    expect(lit()).toEqual(['postfach']);
+    await user.click(screen.getByRole('button', { name: /^Mail/ }));
+    expect(lit()).toEqual(['fernwartung']);
   });
 });
 
@@ -531,9 +541,8 @@ describe('5.11 Layout', () => {
     expect(document.querySelector('.krypto')).toBeInTheDocument();
     expect(document.querySelector('.krypto-caesar')).toBeInTheDocument();
     lab.unmount();
-    const { user } = setup(<MailApp />, withStyle(atPostfach(), { fontSize: 'sehrgross', frame: true }));
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
-    expect(document.querySelector('.mail-boxes .mail')).toBeInTheDocument();
+    setup(<KistePostApp />, withStyle(atPostfach(), { fontSize: 'sehrgross', frame: true }));
+    expect(document.querySelector('.mail')).toBeInTheDocument();
     expect(css.length).toBeGreaterThan(1000);
     expect(css).toMatch(/\.krypto \{[^}]*min-width: 0/);
     expect(css).toMatch(/\.krypto-actions \{[^}]*flex-wrap: wrap/);
@@ -584,21 +593,19 @@ describe('Review Kann 1 und 8: Postfach', () => {
     const { user } = setup(
       <>
         <HintPanel />
-        <MailApp />
+        <Desktop />
       </>,
       atPostfach({ style: 'user' }),
     );
-    expect(screen.getByRole('tab', { name: 'Mein Postfach' })).toHaveAttribute('aria-selected', 'true');
     await user.click(screen.getByRole('button', { name: /Hilfe$/ }));
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: /^(Tipp zeigen|Nächster Tipp|Lösung zeigen)$/ }));
     await user.click(screen.getByRole('button', { name: 'Mail zeigen' }));
-    expect(screen.getByRole('tab', { name: 'Postfach der Kiste' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('region', { name: 'Postfach der Kiste – auf kiste-pc' })).toBeVisible();
     expect(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).toBeInTheDocument();
   });
 
   it('echte Mail zweimal markiert: ein Fehlversuch, die Erklärung wird erneut angesagt', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
     const markBtn = screen.getByRole('button', { name: 'Als Phishing markieren' });
     await user.click(markBtn);
@@ -648,8 +655,7 @@ describe('Review Kann 4–7: Labor und Postfach', () => {
   });
 
   it('Postfach: Öffnen setzt den Fokus auf die Überschrift der Detailansicht', async () => {
-    const { user } = setup(<MailApp />, atPostfach());
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
+    const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Webspeicher/ }));
     await frame();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: /Webspeicher/ }));

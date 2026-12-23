@@ -42,6 +42,10 @@ export const ICONS: Record<AppId, AppIconDef> = {
   lexikon: { group: 'wissen', paths: ['M4 18V5a2 2 0 0 1 2-2h11v8', 'M4 18a2 2 0 0 1 2-2h5', 'M4 18a2 2 0 0 0 2 2h5', circle(17, 16.5, 3), 'M19.2 18.7 21.5 21'] },
   // Werkzeuge (Lime)
   terminal: { group: 'werkzeug', paths: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M7 9l3 3-3 3', 'M12.5 15h4.5'] },
+  // Eingangskorb mit Brief: das Postfach auf dem fremden Rechner, anders als der eigene Umschlag
+  postfach: { group: 'komm', paths: ['M3 13h5l1.5 3h5L16 13h5v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z', 'M6 10V5h12v5', 'M6 5l6 4.5L18 5'] },
+  // Bildschirm im Bildschirm: der fremde Rechner in einem Fenster auf dem eigenen
+  fernwartung: { group: 'werkzeug', paths: ['M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M9 20.5h6', 'M12 17v3.5', 'M10 8h7v5h-7z', 'M6.5 8v5'] },
   dateien: { group: 'werkzeug', paths: ['M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M3 10h18'] },
   netzkarte: { group: 'werkzeug', paths: [circle(5.5, 6, 2.5), circle(18.5, 6, 2.5), circle(12, 18, 2.5), 'M8 6h8', 'M6.8 8.2l3.9 7.6', 'M17.2 8.2l-3.9 7.6'] },
   // Schleife mit Pfeil um drei Zeilen: der Feed, der wieder von vorn beginnt

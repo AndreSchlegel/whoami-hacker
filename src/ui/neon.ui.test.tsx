@@ -40,7 +40,7 @@ describe('3.1 Symbole an Desktop, Fenstertitel und Taskleiste', () => {
     setup(<Desktop />, s);
     const apps = screen.getByRole('list', { name: 'Apps' });
     const btns = within(apps).getAllByRole('button');
-    // Auch Passwort-Werkstatt, Kryptolabor, Netzwerkkarte, Dateien, Passwort-Manager und Lexikon.
+    // Auch Passwort-Werkstatt, Passwort-Manager, Lexikon und Fernwartung; Dateien, Karte und Kryptolabor liegen darin.
     for (const b of btns) {
       const id = b.getAttribute('data-app-icon') as AppId;
       const svg = b.querySelector<SVGElement>('.icon > svg.app-icon')!;
@@ -50,15 +50,15 @@ describe('3.1 Symbole an Desktop, Fenstertitel und Taskleiste', () => {
       expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
       expect(b.textContent?.trim().length).toBeGreaterThan(0);
     }
-    expect(btns.map((b) => b.getAttribute('data-app-icon')).sort()).toEqual(expect.arrayContaining(['dateien', 'kryptolabor', 'lexikon', 'netzkarte', 'pwmanager', 'werkstatt']));
+    expect(btns.map((b) => b.getAttribute('data-app-icon')).sort()).toEqual(expect.arrayContaining(['fernwartung', 'lexikon', 'pwmanager', 'werkstatt']));
   });
 
-  it('Terminal und Dateien: Titel und Fensterknopf mit Symbol vor dem Namen; Namen unverändert', async () => {
+  it('Terminal und Mail: Titel und Fensterknopf mit Symbol vor dem Namen; Namen unverändert', async () => {
     const { user } = setup(<Desktop />, everything());
     const apps = screen.getByRole('list', { name: 'Apps' });
     await user.click(within(apps).getByRole('button', { name: 'Terminal' }));
-    await user.click(within(apps).getByRole('button', { name: 'Dateien' }));
-    for (const [name, id] of [['Terminal', 'terminal'], ['Dateien', 'dateien']] as const) {
+    await user.click(within(apps).getByRole('button', { name: 'Mail' }));
+    for (const [name, id] of [['Terminal', 'terminal'], ['Mail', 'mail']] as const) {
       const win = screen.getByRole('region', { name });
       const title = win.querySelector('.window-title')!;
       expect(iconOf(title)).toBe(id);
@@ -135,10 +135,10 @@ describe('Fern-Fenster: Symbol behält die Gruppenfarbe (app-icons „Keine Verw
   it('Terminal auf ag-pc: Fenster mit Akzent, Symbol weiter in Gruppe Werkzeuge', async () => {
     const s = ALL().find((x) => beatOf(x) === 'm2-finden')!;
     const { user } = setup(<Desktop />, { ...s, tip: null });
-    await user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: /^Terminal/ }));
-    const win = document.querySelector('.window.remote')!;
-    expect(win).not.toBeNull();
-    const svg = win.querySelector<SVGElement>('.window-title svg.app-icon')!;
+    await user.click(within(screen.getByRole('list', { name: 'Apps auf ag-pc' })).getByRole('button', { name: /^Terminal/ }));
+    const win = screen.getByRole('region', { name: 'Terminal – auf ag-pc' });
+    expect(win.closest('.window.remote')).not.toBeNull();
+    const svg = win.querySelector<SVGElement>('.rdp-app-title svg.app-icon')!;
     expect(svg.dataset.icon).toBe('terminal');
     expect(svg.getAttribute('class')).toBe('app-icon app-icon--werkzeug app-icon--inline');
   });
@@ -294,7 +294,7 @@ describe('4.3 Symbol-Schein ist keine Hervorhebung (attention-highlight)', () =>
     const r = setup(<Desktop />, calm);
     const reference = svgClasses();
     r.unmount();
-    const s = { ...calm, newApps: ['browser', 'pinnwand', 'dateien'] as AppId[] };
+    const s = { ...calm, newApps: ['browser', 'pinnwand', 'werkstatt'] as AppId[] };
     expect(s.newApps.length).toBeGreaterThan(1);
     const r2 = setup(<Desktop />, s);
     expect(document.querySelectorAll('.desktop-icons .badge').length).toBeGreaterThanOrEqual(3);

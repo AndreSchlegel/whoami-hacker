@@ -7,11 +7,15 @@ Erlaubt es, im Auftrag ein fremdes Postfach zu prüfen: Absender und Linkziele a
 ## Requirements
 
 ### Requirement: Zweites Postfach nur im Auftrag
-Die Mail-App SHALL ein fremdes Postfach erst anzeigen, wenn die Story es im Auftrag freischaltet. Dann MUST sie zwischen „Mein Postfach“ und dem fremden Postfach über Reiter umschalten, bedienbar mit Pfeiltasten.
+Ein fremdes Postfach SHALL erst erscheinen, wenn die Story es im Auftrag freischaltet, und zwar als eigene App auf dem fremden Rechner im Fenster „Fernwartung“. Die eigene Mail-App MUST nur eigene Post zeigen. Ohne Sitzung auf diesem Rechner MUST das fremde Postfach nicht erreichbar sein.
 
 #### Scenario: Postfach der Kiste erscheint
 - **WHEN** Mission 4 den Postfach-Beat erreicht
-- **THEN** zeigt die Mail-App die Reiter „Mein Postfach“ und „Postfach der Kiste“
+- **THEN** steht im Fenster „Fernwartung – kiste-pc“ die App „Postfach der Kiste“ und leuchtet, und die eigene Mail-App bleibt unverändert
+
+#### Scenario: Verbindung getrennt
+- **WHEN** die Spieler:in sich vom kiste-pc abmeldet
+- **THEN** ist das Postfach der Kiste zu, bis sie wieder angemeldet ist
 
 #### Scenario: Vor dem Auftrag
 - **WHEN** die Spieler:in vor diesem Beat die Mail-App öffnet

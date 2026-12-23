@@ -150,7 +150,8 @@ describe('5.2 Keine Auszeichnung sichtbar', () => {
 describe('6.1, 6.3, 6.4 Lexikon aus Terminal, Kryptolabor und Netzwerkkarte', () => {
   const desktopWith = async (state: GameState, app: RegExp) => {
     const r = setup(<Desktop />, readAllBut(state));
-    await r.user.click(within(screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: app }));
+    // Mit laufender Sitzung liegen Terminal, Karte und Kryptolabor im Fenster „Fernwartung“.
+    await r.user.click(within(screen.queryByRole('list', { name: /^Apps auf / }) ?? screen.getByRole('list', { name: 'Apps' })).getByRole('button', { name: app }));
     return r;
   };
 

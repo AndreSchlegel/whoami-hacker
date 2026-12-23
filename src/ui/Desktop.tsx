@@ -6,7 +6,7 @@ import { unreadCount, unreadMailCount } from '../engine/selectors';
 import { glowTarget } from '../logic/orientation';
 import { TaskButton } from './TaskButton';
 import { WindowActive } from './windowActive';
-import { currentDevice, remoteHostFor } from '../logic/device';
+import { currentDevice, hasApp, hasRemoteDesk, opensRemotely, REMOTE_ONLY_APPS } from '../logic/device';
 import { tipTarget } from '../content/de/tips';
 import { Count, unreadLabel } from './Count';
 import { ui } from '../logic/text';
@@ -21,11 +21,12 @@ import { TerminalApp } from './apps/Terminal';
 import { DateienApp } from './apps/Dateien';
 import { NetzkarteApp } from './apps/Netzkarte';
 import { KryptolaborApp } from './apps/Kryptolabor';
+import { KistePostApp } from './apps/KistePost';
 import { FeedLaborApp } from './apps/FeedLabor';
 import { PruefstandApp } from './apps/Pruefstand';
 import { PasswortManagerApp } from './apps/PasswortManager';
 import { UebungsraumApp } from './apps/Uebungsraum';
-import { SystemMonitor } from './SystemMonitor';
+import { RemoteDesktop, TerminalAway } from './RemoteDesktop';
 import { onOpenAppRequest, showHandbookEntry } from './bridge';
 import { TaskbarWindows } from './TaskbarWindows';
 import { AppIcon, UiIcon } from './AppIcon';
@@ -47,9 +48,8 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
   { id: 'pinnwand', label: ui('desktop.app.pinnwand') },
   { id: 'werkstatt', label: ui('desktop.app.werkstatt') },
   { id: 'terminal', label: ui('desktop.app.terminal') },
-  { id: 'dateien', label: ui('desktop.app.dateien') },
-  { id: 'netzkarte', label: ui('desktop.app.netzkarte') },
-  { id: 'kryptolabor', label: ui('desktop.app.kryptolabor') },
+  // Dateien, Netzwerkkarte und Kryptolabor gibt es nur auf fremden Rechnern: Sie liegen in diesem Fenster.
+  { id: 'fernwartung', label: ui('desktop.app.fernwartung') },
   { id: 'feedlabor', label: ui('desktop.app.feedlabor') },
   { id: 'pruefstand', label: ui('desktop.app.pruefstand') },
   { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
@@ -81,6 +81,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <NetzkarteApp />;
     case 'kryptolabor':
       return <KryptolaborApp />;
+    case 'postfach':
+      return <KistePostApp />;
     case 'feedlabor':
       return <FeedLaborApp />;
     case 'pruefstand':
@@ -109,7 +111,12 @@ export function Desktop() {
   const tipApp = tipTarget(state.tip);
   // Höchstens ein leuchtendes Symbol nach der Vorrang-Regel (design.md D4); „Neu“ bleibt an allen neuen Apps.
   const glow = glowTarget(state);
-  const [wins, setWins] = useState<Win[]>([]);
+  // Mit laufender Sitzung (Neuladen) liegt der fremde Bildschirm schon offen da.
+  const [wins, setWins] = useState<Win[]>(() => (state.remote ? [{ app: 'fernwartung', x: 140, y: 12, z: 1 }] : []));
+  // Geöffnete Apps auf dem fremden Rechner; reiner React-Zustand wie die eigenen Fenster.
+  const [far, setFar] = useState<{ open: AppId[]; active: AppId | null }>(() =>
+    state.remote && state.apps.includes('terminal') ? { open: ['terminal'], active: 'terminal' } : { open: [], active: null },
+  );
   const zTop = useRef(1);
   const iconsRef = useRef<HTMLUListElement>(null);
   const [iconsW, setIconsW] = useState(140);
@@ -135,7 +142,7 @@ export function Desktop() {
   }, [iconsW]);
   const label = (app: AppId) => DESKTOP_APPS.find((a) => a.id === app)?.label ?? app;
   /** „Neu“ am Symbol: noch nie geöffnet (das Handbuch zusätzlich bei neuen Einträgen, ohne Leuchten; L6). */
-  const isNew = (app: AppId) => state.newApps.includes(app);
+  const isNew = (app: AppId) => (app === 'fernwartung' ? !!state.remote && state.newApps.some((a) => REMOTE_ONLY_APPS.includes(a)) : state.newApps.includes(app));
   /** Zahl am Symbol: ungelesene Nachrichten im NEON-Chat bzw. Mails im eigenen Postfach (design.md D5/D6). */
   // Neue Pinnwand-Karten: „Neu“ am Symbol, ohne Zahl und ohne Leuchten (design.md D18, wie beim Handbuch).
   const newClues = state.cluesSeen < state.clues.length;
@@ -156,16 +163,24 @@ export function Desktop() {
   };
 
   const open = (app: AppId) => {
-    // Das Lexikon ist abgeleitet und nie „neu“: kein Eintrag im Spielstand (design.md D12).
-    if (app !== 'lexikon') act({ type: 'openedApp', app });
+    // Lexikon und Fernwartung sind abgeleitet und nie „neu“: kein Eintrag im Spielstand (design.md D12).
+    if (app !== 'lexikon' && app !== 'fernwartung' && app !== 'postfach') act({ type: 'openedApp', app });
     // Ein Tipp endet nur an seinem eigenen Ziel (Review S1): Die Mail beendet keinen Chat-Tipp.
     if (app === tipApp) act({ type: 'dismissTip' });
+    if (opensRemotely(state, app)) {
+      if (state.remote) setFar((f) => ({ open: f.open.includes(app) ? f.open : [...f.open, app], active: app }));
+      showWindow('fernwartung');
+    } else showWindow(app);
+  };
+
+  /** Eigenes Fenster öffnen oder nach vorn holen, Fokus hinein. */
+  const showWindow = (app: AppId) => {
     zTop.current += 1;
     const z = zTop.current;
     setWins((ws) => {
       if (ws.some((w) => w.app === app)) return ws.map((w) => (w.app === app ? { ...w, z } : w));
       const offset = ws.length * 32;
-      return [...ws, { app, x: iconsW + offset, y: 24 + offset, z }];
+      return [...ws, { app, x: iconsW + offset, y: app === 'fernwartung' ? 12 : 24 + offset, z }];
     });
     setFocusReq((r) => ({ app, n: (r?.n ?? 0) + 1 }));
   };
@@ -173,17 +188,36 @@ export function Desktop() {
   // Andere Teile der Oberfläche (Hilfe-Panel) können eine App öffnen lassen; nur freigeschaltete Apps.
   const openRef = useRef(open);
   openRef.current = open;
-  const appsRef = useRef(state.apps);
-  appsRef.current = state.apps;
+  const hasRef = useRef((app: AppId) => hasApp(state, app));
+  hasRef.current = (app) => hasApp(state, app);
   useEffect(
     () =>
       onOpenAppRequest((app) => {
-        if (!appsRef.current.includes(app)) return false;
+        if (!hasRef.current(app)) return false;
         openRef.current(app);
         return true;
       }),
     [],
   );
+
+  // Sitzung beginnt: Das Terminal zieht in den fremden Bildschirm um. Sitzung endet: Es kommt an derselben Stelle zurück,
+  // damit die letzten Zeilen lesbar bleiben; der Fokus folgt nur, wenn der fremde Bildschirm vorn war.
+  const host = state.remote?.host ?? null;
+  const topRef = useRef<AppId | undefined>(undefined);
+  const lastHost = useRef(host);
+  useEffect(() => {
+    if (lastHost.current === host) return;
+    lastHost.current = host;
+    setFar({ open: [], active: null });
+    if (!host) {
+      const back = far.open.includes('terminal');
+      setWins((ws) => ws.filter((w) => !(back && w.app === 'terminal')).flatMap((w) => (w.app !== 'fernwartung' ? [w] : back ? [{ ...w, app: 'terminal' as AppId }] : [])));
+      if (back && topRef.current === 'fernwartung') setFocusReq((r) => ({ app: 'terminal', n: (r?.n ?? 0) + 1 }));
+      return;
+    }
+    setWins((ws) => ws.filter((w) => w.app !== 'terminal'));
+    openRef.current('terminal');
+  }, [host]);
 
   /** Verweis, Knopf oder Terminal: Lexikon-Fenster öffnen oder nach vorn holen und zum Ziel springen (design.md D4). */
   const lexikon: LexikonApi = {
@@ -209,28 +243,33 @@ export function Desktop() {
   };
   const move = (app: AppId, x: number, y: number) => setWins((ws) => ws.map((w) => (w.app === app ? { ...w, x, y } : w)));
   const topApp = wins.reduce<Win | null>((top, w) => (!top || w.z > top.z ? w : top), null)?.app;
+  topRef.current = topApp;
+  // Liegt das leuchtende Ziel auf dem fremden Rechner, leuchtet dessen Symbol, solange der fremde Bildschirm vorn ist,
+  // sonst auf dem eigenen Desktop der Weg dorthin. Nie beide (attention-highlight).
+  const farGlow = glow && host && topApp === 'fernwartung' && opensRemotely(state, glow) ? glow : null;
+  const ownGlow = farGlow ? null : glow && opensRemotely(state, glow) ? 'fernwartung' : glow;
   // Ein Tipp endet, sobald sein Ziel-Fenster vorn ist (Browser-Abnahme B2): Sonst läge die Tipp-Karte über genau dem
   // Fenster, zu dem sie führt. Der Chat-Tipp endet erst, wenn die Nachrichten gelesen sind (Chat.tsx, Review M1).
   useEffect(() => {
-    if (tipApp && tipApp !== 'chat' && topApp === tipApp) act({ type: 'dismissTip' });
-  }, [tipApp, topApp, act]);
+    if (tipApp && tipApp !== 'chat' && (topApp === 'fernwartung' && host ? far.active : topApp) === tipApp) act({ type: 'dismissTip' });
+  }, [tipApp, topApp, act, host, far.active]);
 
   return (
     <LexikonContext.Provider value={lexApi}>
     <div className="desktop" style={{ '--icons-w': `${iconsW}px` } as CSSProperties}>
       <DesktopBackground />
       <h1 className="sr-only">whoami: Hacker</h1>
-      <SystemMonitor />
       <ul className="desktop-icons" aria-label={ui('desktop.apps')} ref={iconsRef}>
-        {DESKTOP_APPS.filter((a) => state.apps.includes(a.id) || (a.id === 'lexikon' && state.apps.includes('handbook'))).map((a) => (
+        {DESKTOP_APPS.filter((a) => state.apps.includes(a.id) || (a.id === 'lexikon' && state.apps.includes('handbook')) || (a.id === 'fernwartung' && hasRemoteDesk(state))).map((a) => (
           <li key={a.id}>
             <button
-              className={`desktop-icon ${a.id === glow ? 'attn' : ''}`}
+              className={`desktop-icon ${a.id === ownGlow ? 'attn' : ''} ${a.id === 'fernwartung' && host ? 'connected' : ''}`}
               data-app-icon={a.id}
-              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id))]
+              data-glow={a.id === ownGlow || undefined}
+              aria-label={[a.label, isNew(a.id) && ui('common.new'), a.id === 'handbook' && state.newHandbook.length > 0 && ui('desktop.newEntries'), a.id === 'pinnwand' && newClues && ui('desktop.newClues'), unreadLabel(a.id === 'mail' ? 'mail' : 'message', iconCount(a.id)), a.id === 'fernwartung' && host && ui('desktop.connected', { host })]
                 .filter(Boolean)
                 .join(', ')}
-              onClick={() => (a.id === 'lexikon' && !wins.some((w) => w.app === 'lexikon') ? lexikon.open(null) : open(a.id))}
+              onClick={() => (a.id === 'lexikon' && !wins.some((w) => w.app === 'lexikon') ? lexikon.open(null) : a.id === 'terminal' && host ? showWindow('terminal') : open(a.id))}
             >
               <span className="icon" aria-hidden="true">
                 <AppIcon app={a.id} size="tile" />
@@ -249,8 +288,8 @@ export function Desktop() {
         <Window
           key={w.app}
           app={w.app}
-          title={label(w.app)}
-          remoteHost={remoteHostFor(state, w.app)}
+          title={w.app === 'fernwartung' && host ? ui('rdp.title', { host }) : label(w.app)}
+          remote={w.app === 'fernwartung' && !!host}
           win={w}
           active={w.app === topApp}
           focusSignal={focusReq?.app === w.app ? focusReq.n : 0}
@@ -267,6 +306,23 @@ export function Desktop() {
                   showHandbookEntry(id);
                 }}
               />
+            ) : w.app === 'fernwartung' ? (
+              <RemoteDesktop
+                open={far.open}
+                active={far.active}
+                focusSignal={focusReq?.app === 'fernwartung' ? focusReq.n : 0}
+                glow={farGlow}
+                onOpen={open}
+                onClose={(app) =>
+                  setFar((f) => {
+                    const rest = f.open.filter((a) => a !== app);
+                    return { open: rest, active: rest.at(-1) ?? null };
+                  })
+                }
+                renderApp={(app) => appContent(app, state.pages)}
+              />
+            ) : w.app === 'terminal' && host ? (
+              <TerminalAway host={host} onGo={() => open('terminal')} />
             ) : (
               appContent(w.app, state.pages)
             )}
@@ -339,7 +395,7 @@ function DeviceLabel() {
 function Window({
   app,
   title,
-  remoteHost,
+  remote,
   win,
   active,
   focusSignal,
@@ -350,8 +406,8 @@ function Window({
 }: {
   app: AppId;
   title: string;
-  /** Fenster einer App auf dem verbundenen Rechner: Akzent `remote` und Titelzusatz „– auf <Rechner>“. */
-  remoteHost?: string | null;
+  /** Der Bildschirm des verbundenen Rechners: Akzent `remote`. */
+  remote?: boolean;
   win: Win;
   active: boolean;
   focusSignal: number;
@@ -378,7 +434,7 @@ function Window({
     <section
       ref={ref}
       tabIndex={-1}
-      className={`window ${active ? 'active' : ''} ${remoteHost ? 'remote' : ''}`}
+      className={`window ${active ? 'active' : ''} ${remote ? 'remote' : ''} ${app === 'fernwartung' ? 'window-wide' : ''}`}
       style={{ '--x': `${win.x}px`, '--y': `${win.y}px`, zIndex: 10 + win.z } as CSSProperties}
       aria-labelledby={titleId}
       onMouseDownCapture={onFocus}
@@ -416,7 +472,7 @@ function Window({
         <span className="window-title-main">
           <AppIcon app={app} />
           <h2 id={titleId} className="window-heading">
-            {remoteHost ? `${title}${ui('device.windowSuffix', { host: remoteHost })}` : title}
+            {title}
           </h2>
         </span>
         <button className="window-close" aria-label={ui('desktop.closeWindow', { title })} onClick={onClose}>

@@ -9,7 +9,7 @@ import { ICON_GROUPS } from './theme';
 import { readFileSync } from 'node:fs';
 
 /** Alle App-IDs des Spiels: die gespeicherten plus das abgeleitete Lexikon. */
-const ALL_APPS: AppId[] = [...APPS, 'lexikon'];
+const ALL_APPS: AppId[] = [...APPS, 'lexikon', 'fernwartung', 'postfach'];
 const UI_NAMES = Object.keys(UI_ICONS) as UiIconName[];
 /** Emoji und Bildzeichen (Pfeile, Symbole, Dingbats, Piktogramme). */
 const EMOJI = /[\u{2190}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{FE0F}]/u;

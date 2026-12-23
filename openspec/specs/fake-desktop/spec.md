@@ -125,7 +125,7 @@ Der Desktop SHALL eine Dateien-App anbieten, die den Dateibaum des verbundenen R
 - **THEN** zeigt die App dieselbe Erklärung wie das Terminal und öffnet nichts
 
 ### Requirement: Systemanzeige des verbundenen Rechners
-Solange eine Verbindung zu einem Rechner besteht, SHALL der Desktop dessen CPU-Last und Lüfterstatus anzeigen, mit Zahl und Text zusätzlich zur Farbe. Animationen dieser Anzeige MUST mit dem Effekte-Schalter abschaltbar sein.
+Solange eine Verbindung zu einem Rechner besteht, SHALL das Fenster „Fernwartung“ dessen CPU-Last und Lüfterstatus anzeigen, mit Zahl und Text zusätzlich zur Farbe und neben jeder geöffneten App. Animationen dieser Anzeige MUST mit dem Effekte-Schalter abschaltbar sein.
 
 #### Scenario: Hohe Last
 - **WHEN** der getarnte Prozess auf dem ag-pc läuft

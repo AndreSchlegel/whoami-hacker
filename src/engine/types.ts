@@ -77,7 +77,11 @@ export type AppId =
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
    */
-  | 'lexikon';
+  | 'lexikon'
+  // Fenster „Fernwartung“ (device-context): abgeleitet wie das Lexikon, nie gespeichert.
+  | 'fernwartung'
+  // Postfach der Kiste auf dem kiste-pc (Mission 4): abgeleitet aus dem Story-Flag, nie gespeichert.
+  | 'postfach';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';

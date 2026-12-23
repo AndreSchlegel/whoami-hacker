@@ -94,7 +94,6 @@ export const M4_UI = {
   // ── Postfach der Kiste (Mission 4, design.md A7) ──
   'mail.boxes': 'Postfächer',
   'mail.box.own': 'Mein Postfach',
-  'mail.box.kiste': 'Postfach der Kiste',
   'mail.kiste.list': 'Mails im Postfach der Kiste',
   'mail.kiste.marked': 'als Phishing markiert',
   'mail.kiste.from': 'Von: {name} <{address}>',

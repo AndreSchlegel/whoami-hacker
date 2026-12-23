@@ -25,12 +25,35 @@ Die Taskleiste SHALL eine Geräte-Kennung zeigen: „Dein Notebook“, solange d
 - **WHEN** das Terminal nach `verbinde ag-pc` auf den Zugang wartet
 - **THEN** steht in der Taskleiste „Anmeldung an ag-pc …“ ohne Akzentfarbe
 
+### Requirement: Fremder Rechner in einem eigenen Fenster
+Alles, was auf einem fremden Gerät liegt (Terminal, Dateien, Netzwerkkarte, Kryptolabor, das Postfach der Kiste und die Systemanzeige samt den Werbefenstern aus Mission 2), SHALL während einer Sitzung gebündelt in einem einzigen Fenster „Fernwartung – <Rechner>“ erscheinen, das wie ein Bildschirm im Bildschirm aufgebaut ist: Kopfzeile mit Rechnername, Besitzer:in und „Verbindung trennen“, eine Symbolleiste mit den Apps dieses Rechners und eine Fläche für die gewählte App. Nichts davon MUST lose auf dem eigenen Desktop liegen. Dateien, Netzwerkkarte, Kryptolabor und das Postfach der Kiste MUST auf dem eigenen Desktop kein Symbol haben. Das Symbol „Fernwartung“ SHALL ab dem ersten Auftrag auf einem fremden Rechner auf dem Desktop stehen. Die Systemanzeige MUST neben jeder App sichtbar bleiben, die Werbefenster MUST NOT Text einer App verdecken.
+
+#### Scenario: Anmeldung öffnet den fremden Bildschirm
+- **WHEN** die Anmeldung am ag-pc gelingt
+- **THEN** öffnet sich das Fenster „Fernwartung – ag-pc“ mit dem Terminal darin, und das eigene Terminal-Fenster schließt sich
+
+#### Scenario: App wechseln
+- **WHEN** die Spieler:in in der Symbolleiste „Dateien“ und danach wieder „Terminal“ wählt
+- **THEN** wechselt die Fläche, und eine angefangene Eingabe im Terminal bleibt erhalten
+
+#### Scenario: Trennen
+- **WHEN** die Spieler:in „Verbindung trennen“ wählt oder `trennen` tippt
+- **THEN** schließt sich der fremde Bildschirm, und das eigene Terminal steht mit der letzten Ausgabe an seiner Stelle
+
+#### Scenario: Ohne Verbindung
+- **WHEN** die Spieler:in „Fernwartung“ ohne Sitzung öffnet
+- **THEN** steht dort „Keine Verbindung“ und, mit laufendem Auftrag, der Weg zur Anmeldung
+
+#### Scenario: Neuladen
+- **WHEN** die Seite während einer Sitzung neu geladen wird
+- **THEN** ist der fremde Bildschirm wieder offen
+
 ### Requirement: Fenster auf dem fremden Rechner erkennbar
-Fenster von Apps, die auf dem fremden Gerät arbeiten (Terminal, Dateien, Netzwerkkarte, Kryptolabor und die Systemanzeige), SHALL während einer Sitzung eine eigene Akzentfarbe an Titelleiste und Rahmen tragen und im Titel den Zusatz „auf <Rechner>“. Fenster der eigenen Apps (Mail, Chat, Browser, Handbuch, Pinnwand, Werkstatt, Passwort-Manager) MUST unverändert bleiben.
+Das Fenster „Fernwartung“ und die Apps darin SHALL während einer Sitzung eine eigene Akzentfarbe an Titelleiste und Rahmen tragen; jede App darin nennt im Titel den Zusatz „auf <Rechner>“. Fenster der eigenen Apps (Mail, Chat, Browser, Handbuch, Pinnwand, Werkstatt, Passwort-Manager) MUST unverändert bleiben. Öffnet jemand während einer Sitzung das eigene Terminal, SHALL dort ein Satz mit Knopf zum Fenster „Fernwartung“ stehen.
 
 #### Scenario: Terminal und Mail nebeneinander
-- **WHEN** in Mission 3 nach der Anmeldung Terminal und Mail offen sind
-- **THEN** trägt das Terminal die Akzentfarbe und den Titel „Terminal – auf kiste-pc“, die Mail nicht
+- **WHEN** in Mission 3 nach der Anmeldung Fernwartung und Mail offen sind
+- **THEN** trägt der fremde Bildschirm die Akzentfarbe und darin das Terminal den Titel „Terminal – auf kiste-pc“, die Mail nicht
 
 #### Scenario: Terminal ohne Verbindung
 - **WHEN** die Spieler:in in Mission 1 das Terminal öffnet

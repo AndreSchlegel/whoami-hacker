@@ -211,7 +211,7 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
   const ALL = playAll({ effects: false });
   const before = (id: string) => ALL[ALL.findIndex((x) => beatOf(x) === id) - 1];
 
-  it('4.2 Mail schon offen (hinten), Tipp auf die Mail kommt, nach vorn holen über die Taskleiste → Tipp weg', async () => {
+  it('4.2 Tipp auf das Postfach der Kiste: Fernwartung über die Taskleiste nach vorn, Postfach öffnen → Tipp weg', async () => {
     const s = { ...before('m4-postfach'), tip: null, overlay: null };
     const { user } = setup(
       <>
@@ -221,13 +221,15 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
       s,
     );
     await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
-    await user.click(within(icons()).getByRole('button', { name: /^Terminal/ }));
     rtlAct(() => {
       grab.act({ type: 'terminalRun', raw: M4_INPUT.hashReal });
       grab.act({ type: 'terminalRun', raw: M4_INPUT.hashFake });
     });
     expect(grab.state.tip).toBe('tip.m4.postfach');
-    await user.click(within(screen.getByRole('navigation', { name: /Fenster/ })).getByRole('button', { name: 'Mail' }));
+    await user.click(within(screen.getByRole('navigation', { name: /Fenster/ })).getByRole('button', { name: 'Fernwartung' }));
+    // Der fremde Bildschirm allein genügt nicht: Der Tipp zeigt dort auf das Postfach und endet erst mit dem Öffnen.
+    expect(grab.state.tip).toBe('tip.m4.postfach');
+    await user.click(screen.getByRole('button', { name: 'Postfach der Kiste' }));
     expect(grab.state.tip).toBeNull();
   });
 
@@ -241,7 +243,7 @@ describe('4 Tipps an Chat-Wahlen und Grenz-Hilfen', () => {
       s,
     );
     await user.click(within(icons()).getByRole('button', { name: /^Mail/ }));
-    rtlAct(() => grab.act({ type: 'load', state: { ...grab.state, tip: 'tip.m4.postfach' } }));
+    rtlAct(() => grab.act({ type: 'load', state: { ...grab.state, tip: 'tip.m4.mail' } }));
     expect(grab.state.tip).toBeNull();
   });
 

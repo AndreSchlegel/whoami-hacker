@@ -65,16 +65,6 @@ export function openBrowserPage(page: PageId): boolean {
   return true;
 }
 
-const mailBox = channel<'own' | 'kiste'>();
-export const onMailBox = mailBox.listen;
-
-/** Öffnet die Mail-App im Postfach der Kiste (Hilfe „Mail zeigen“, Mission 4); geht die App nicht auf, entfällt der Wunsch. */
-export function showKisteInbox(): boolean {
-  if (!requestOpenApp('mail')) return false;
-  mailBox.send('kiste');
-  return true;
-}
-
 /** Öffnet die Netzwerkkarte und wählt das Gerät aus; geht die Karte nicht auf, entfällt die Auswahl. */
 export function showOnMap(id: string): boolean {
   if (!requestOpenApp('netzkarte')) return false;

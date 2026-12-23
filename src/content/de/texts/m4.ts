@@ -8,7 +8,7 @@ export const M4_TEXTS = {
   // Kiwi, Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
   'tip.m4.mail': 'Neue Mail: Die Kiste braucht wieder Hilfe. Öffne „Mail“.',
   'tip.m4.chat': 'Nyx stellt dir Kiwi vor. Öffne „NEON-Chat“.',
-  'tip.m4.postfach': 'Neu in „Mail“: das Postfach der Kiste.',
+  'tip.m4.postfach': 'Neu auf dem kiste-pc: das Postfach der Kiste.',
   'tip.m4.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m4.anmelden': 'Für diesen Auftrag hat Herr Okafor einen neuen Zugang geteilt: verbinde kiste-pc.',
   'nyx.m4.abmelden': 'Melde dich mit trennen ab.',
@@ -110,7 +110,7 @@ export const M4_TEXTS = {
   'task.m4-auftrag': { user: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', admin: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', root: 'Lies, wen Nyx dir vorstellt.' },
   'task.m4-notiz': { user: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', admin: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', root: 'Entschlüssle die Notiz der Technik-AG.' },
   'task.m4-pruefsumme': { user: 'Prüf im Kryptolabor, welches Backup echt ist.', admin: 'Prüf im Kryptolabor, welches Backup echt ist.', root: 'Prüf, welches Backup echt ist.' },
-  'task.m4-postfach': { user: 'Finde in der Mail im Postfach der Kiste die Phishing-Mails.', admin: 'Finde im Postfach der Kiste die Phishing-Mails.', root: 'Finde die Phishing-Mails.' },
+  'task.m4-postfach': { user: 'Finde auf dem kiste-pc im Postfach der Kiste die Phishing-Mails.', admin: 'Finde im Postfach der Kiste die Phishing-Mails.', root: 'Finde die Phishing-Mails.' },
   'task.m4-grenze': { user: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', admin: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', root: 'Antworte im NEON-Chat auf Herrn Okafors Frage.' },
   'task.m4-schluessel': { user: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', admin: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', root: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.' },
   'task.m4-schluessel.backup': { user: 'Entschlüssle im Kryptolabor das echte Backup.', admin: 'Entschlüssle im Kryptolabor das echte Backup.', root: 'Entschlüssle das echte Backup.' },

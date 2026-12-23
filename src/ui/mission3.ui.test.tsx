@@ -336,7 +336,7 @@ describe('Review-Funde: Karte', () => {
 
   it('M2: nach „Auftrag annehmen“ leuchtet nur der Chat; die anderen neuen Apps tragen nur „Neu“', async () => {
     const { user } = setup(<Desktop />, accepted());
-    const icons = within(screen.getByRole('list', { name: /Apps/ })).getAllByRole('button');
+    const icons = within(screen.getByRole('list', { name: 'Apps' })).getAllByRole('button');
     expect(icons.filter((b) => b.classList.contains('attn')).map((b) => b.getAttribute('data-app-icon'))).toEqual(['chat']);
     const karte = screen.getByRole('button', { name: /^Netzwerkkarte, neu/ });
     expect(within(karte).getByText('Neu')).toBeInTheDocument();

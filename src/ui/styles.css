@@ -603,17 +603,14 @@ a.btn { display: inline-block; text-decoration: none; }
 .dateien-entry:hover, .dateien-entry.active { border-color: var(--c-cyan); }
 .dateien-file { background: var(--c-term); color: var(--c-lime); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; }
 .dateien-cmd code { color: var(--c-lime); background: var(--c-term); padding: 0.1rem 0.3rem; border-radius: 0.2rem; }
-.sysmon { position: absolute; right: 0.75rem; top: 3.75rem; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
+.sysmon { display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
 .sysmon-bar { display: block; height: 0.4rem; background: var(--c-panel2); border-radius: 0.2rem; overflow: hidden; }
 .sysmon-bar span { display: block; height: 100%; background: var(--c-lime); }
 .sysmon.loud .sysmon-bar span { background: var(--c-warn); }
 .sysmon.anim .sysmon-bar span { animation: sysmon-pulse 1s ease-in-out infinite alternate; }
 @keyframes sysmon-pulse { from { opacity: 0.6; } to { opacity: 1; } }
-.skins-popups { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.skins-popup { position: absolute; background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
-.skins-popup.p0 { right: 12%; bottom: 22%; }
-.skins-popup.p1 { right: 30%; top: 30%; }
-.skins-popup.p2 { left: 42%; bottom: 40%; }
+.skins-popups { pointer-events: none; }
+.skins-popup { background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
 .skins-popup.anim { animation: sysmon-pulse 0.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .sysmon.anim .sysmon-bar span, .skins-popup.anim { animation: none; } }
 .msg-from { margin: 0.4rem 0 0.1rem; font-size: 0.8rem; font-weight: bold; color: var(--c-cyan); }
@@ -1097,3 +1094,49 @@ ul.pruef-list { list-style: none; }
 .room-cards .btn { text-align: left; }
 .room-evidence { display: flex; flex-direction: column; gap: 0.5rem; border: 2px solid var(--c-text); border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
 .room-exception { display: flex; flex-direction: column; gap: 0.4rem; border-top: 1px solid var(--c-border); padding-top: 0.5rem; }
+
+/* ── Fenster „Fernwartung“ (device-context): der fremde Rechner als Bildschirm im Bildschirm ── */
+.window.window-wide { --win-w: min(82rem, max(calc(var(--dw) - var(--icons-w, 8rem) - 0.8rem), calc(var(--dw) * 0.7))); --win-h: min(50rem, calc(var(--dh) - 4.2rem)); left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 0.4rem))); }
+.window-wide > .window-body { padding: 0; overflow: hidden; }
+.rdp { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.rdp-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; background: color-mix(in srgb, var(--c-remote) 14%, var(--c-panel)); border-bottom: 1px solid var(--c-remote); }
+.host-art.small { flex: none; width: 2.4rem; height: 2.1rem; stroke-width: 5; opacity: 1; }
+.rdp-who { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdp-who strong { color: var(--c-remote); margin-right: 0.4rem; }
+.rdp-screen { flex: 1; min-height: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); background: var(--c-bg); }
+.rdp-rail { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.4rem; border-right: 1px solid color-mix(in srgb, var(--c-remote) 45%, transparent); overflow-y: auto; min-height: 0; }
+.rdp-icons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.rdp-icons .desktop-icon[aria-current='true'] { border-color: var(--c-remote); background: var(--c-panel); }
+.rdp-rail .sysmon { margin-top: auto; min-width: 0; width: 6.6rem; box-sizing: border-box; font-size: 0.8rem; }
+.rdp-stage { position: relative; min-width: 0; min-height: 0; display: grid; overflow: hidden; }
+.rdp-stage > * { grid-area: 1 / 1; }
+.host-art { place-self: center; width: min(70%, 34rem); fill: none; stroke: var(--c-remote); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.4; }
+.rdp-app { position: relative; z-index: 1; margin: 0.5rem; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-remote); border-radius: var(--radius); }
+.rdp-app[hidden] { display: none; }
+.rdp-app:focus { outline: none; }
+.rdp-app:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
+.rdp-app-title h3 { flex: 1; min-width: 0; margin: 0; font-size: 1em; }
+.rdp-app-title { display: flex; align-items: center; gap: 0.4rem; padding: 0.1rem 0.4rem 0.1rem 0.8rem; color: var(--c-remote); background: var(--c-panel2); border-radius: var(--radius) var(--radius) 0 0; }
+/* Werbefenster stapeln sich in der Leiste: sichtbar, aber nie über dem Text der offenen App. */
+.rdp-rail .skins-popups { order: 1; display: grid; gap: 0.3rem; margin-top: auto; }
+.rdp-rail .skins-popup { width: 6.6rem; box-sizing: border-box; font-size: 0.75rem; padding: 0.3rem 0.4rem; }
+.rdp-rail .skins-popup.p1 { margin-left: 0.3rem; }
+.rdp-rail .sysmon { order: 2; }
+.rdp-off { margin: auto; max-width: 34rem; text-align: center; display: grid; justify-items: center; gap: 0.6rem; padding: 1rem; }
+.rdp-off h3, .rdp-off p { margin: 0; }
+.cable-art { width: min(22rem, 100%); fill: none; stroke: var(--c-muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cable-own { stroke: var(--c-cyan); }
+.cable-far, .cable-art.on .cable-line { stroke: var(--c-remote); }
+.desktop-icon.connected .icon { border-color: var(--c-remote); border-style: double; border-width: 3px; }
+/* Schmal oder große Schrift: Die Leiste liegt oben statt links. */
+@container (max-width: 44em) {
+  .rdp-screen { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content minmax(0, 1fr); }
+  .rdp-rail { flex-direction: row; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--c-remote) 45%, transparent); }
+  .rdp-icons { display: flex; flex-wrap: wrap; flex: 1; }
+  .rdp-icons .desktop-icon { flex-direction: row; width: auto; padding: 0.2rem 0.6rem 0.2rem 1.4rem; gap: 0.4rem; }
+  .rdp-rail .sysmon { margin: 0; width: 8rem; }
+  .rdp-rail .sysmon > strong { display: none; }
+  .rdp-rail .skins-popups { margin: 0; }
+  .rdp-rail .skins-popup:not(.p0) { display: none; }
+}
+.rdp-off .login-needed { display: grid; justify-items: center; gap: 0.6rem; }

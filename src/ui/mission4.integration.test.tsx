@@ -10,7 +10,7 @@ import { BACKUP_KEY, NOTE_CHECKSUM } from '../content/de/uebergabe';
 import type { ChoiceId, GameState, Style } from '../engine/types';
 import { M4_INPUT, M4_STEPS, beat4, choose4, directM4, m4Reducer, mark4, term4, type Grenze4 } from '../test/m4';
 import { KryptolaborApp } from './apps/Kryptolabor';
-import { MailApp } from './apps/Mail';
+import { KistePostApp } from './apps/KistePost';
 import { NET_COMMANDS } from '../logic/missionStart';
 
 const NOW = 1_000;
@@ -102,7 +102,7 @@ describe('6.3 Spielarten', () => {
     render(
       <GameProvider initial={M4_STEPS.accept(directM4({ style: 'user', effects: false }))}>
         <KryptolaborApp />
-        <MailApp />
+        <KistePostApp />
         <PasswortManagerApp />
         <Ctl />
       </GameProvider>,
@@ -126,7 +126,6 @@ describe('6.3 Spielarten', () => {
     await user.click(screen.getByRole('button', { name: 'Prüfen' }));
     expect(beat4(state())).toBe('m4-postfach');
     // Postfach der Kiste: beide Phishing-Mails markieren.
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
     for (const subject of [/Webspeicher/, /Konzertkarten/]) {
       await user.click(within(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).getByRole('button', { name: subject }));
       await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
@@ -185,10 +184,9 @@ describe('6.4 Netzwerk- und Speicherprüfung', () => {
     const user = userEvent.setup();
     render(
       <GameProvider initial={M4_STEPS.hash(M4_STEPS.notiz(M4_STEPS.accept(directM4({ style: 'root', effects: false }))))}>
-        <MailApp />
+        <KistePostApp />
       </GameProvider>,
     );
-    await user.click(screen.getByRole('tab', { name: 'Postfach der Kiste' }));
     for (const subject of [/Webspeicher/, /Neues Passwort/]) {
       await user.click(within(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).getByRole('button', { name: subject }));
       await user.click(screen.getByRole('button', { name: /^(netzwelle|kiste)\.example\// }));
