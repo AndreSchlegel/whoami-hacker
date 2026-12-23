@@ -46,7 +46,7 @@ export const M1_UI = {
     '💡 Tipp: Nimm eine Passphrase und, wie auf deinem NEON-Laptop, einen Passwort-Manager. Richte ihn mit einer erwachsenen Person ein.',
   'check.tipNo': '💡 Stark! Schau trotzdem ab und zu mal mit fremden Augen auf deine Profile.',
   'check.skip': 'Überspringen',
-  'end.title': 'Mission 1 geschafft 🎉',
+  'end.title': 'Mission 1 geschafft',
   // ── Apps: Passwort-Werkstatt ──
   'werk.warning':
     '⚠ Gib nie dein echtes Passwort in Spiele oder Webseiten ein, die angeblich prüfen, ob es sicher ist. Hier arbeitest du nur mit Beispielen.',
@@ -76,7 +76,7 @@ export const M1_UI = {
   'werk.root.wrong':
     'Noch nicht. Tipp: Jede zusätzliche Ziffer verzehnfacht die Möglichkeiten; jedes Wort aus 2.000 multipliziert sie mit 2.000.',
   // ── Webseiten ──
-  'site.foto.logo': '📷 Fotobox',
+  'site.foto.logo': 'Fotobox',
   'site.foto.badge': 'Übungsserver von NEON',
   'site.foto.login': 'Anmelden',
   'site.foto.bio1': 'Friedrich, 15 · ⚽ ',

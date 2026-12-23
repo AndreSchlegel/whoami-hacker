@@ -215,10 +215,11 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .team th, .team td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--c-line); }
 .fotobox { background: var(--c-bg); }
 .profile-head { display: flex; gap: 1rem; align-items: center; }
-.profile-avatar { font-size: 3rem; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 50%; }
+.profile-avatar { flex: none; width: 4.5rem; height: 4.5rem; background: var(--c-panel2); border-radius: 50%; }
 .posts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
 .post { margin: 0; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
-.post-img { font-size: 2.6rem; text-align: center; padding: 1rem; background: var(--c-panel2); }
+.post-img { aspect-ratio: 2 / 1; max-height: 9rem; width: 100%; background: var(--c-panel2); }
+.post-img > svg { width: 100%; height: 100%; }
 .post figcaption { padding: 0.5rem 0.7rem; }
 .clue { font: inherit; color: var(--c-cyan); background: none; border: none; border-bottom: 2px dotted var(--c-cyan); padding: 0 0.1rem; cursor: pointer; }
 .clue:hover, .clue:focus-visible { background: var(--c-panel2); }
@@ -603,17 +604,13 @@ a.btn { display: inline-block; text-decoration: none; }
 .dateien-entry:hover, .dateien-entry.active { border-color: var(--c-cyan); }
 .dateien-file { background: var(--c-term); color: var(--c-lime); padding: 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; }
 .dateien-cmd code { color: var(--c-lime); background: var(--c-term); padding: 0.1rem 0.3rem; border-radius: 0.2rem; }
-.sysmon { position: absolute; right: 0.75rem; top: 3.75rem; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
+.sysmon { display: flex; flex-direction: column; gap: 0.15rem; background: var(--c-panel); border: 1px solid var(--c-border, var(--c-cyan)); border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 9rem; }
 .sysmon-bar { display: block; height: 0.4rem; background: var(--c-panel2); border-radius: 0.2rem; overflow: hidden; }
 .sysmon-bar span { display: block; height: 100%; background: var(--c-lime); }
 .sysmon.loud .sysmon-bar span { background: var(--c-warn); }
 .sysmon.anim .sysmon-bar span { animation: sysmon-pulse 1s ease-in-out infinite alternate; }
 @keyframes sysmon-pulse { from { opacity: 0.6; } to { opacity: 1; } }
-.skins-popups { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.skins-popup { position: absolute; background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
-.skins-popup.p0 { right: 12%; bottom: 22%; }
-.skins-popup.p1 { right: 30%; top: 30%; }
-.skins-popup.p2 { left: 42%; bottom: 40%; }
+.skins-popup { font: inherit; text-align: left; border: 0; cursor: pointer; background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
 .skins-popup.anim { animation: sysmon-pulse 0.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .sysmon.anim .sysmon-bar span, .skins-popup.anim { animation: none; } }
 .msg-from { margin: 0.4rem 0 0.1rem; font-size: 0.8rem; font-weight: bold; color: var(--c-cyan); }
@@ -635,13 +632,10 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-line { stroke: var(--c-border); stroke-width: 2; }
 .map-line.guest { stroke: var(--c-muted); }
 .map-line.down { stroke: var(--c-danger); stroke-dasharray: 6 5; }
-.map-line.broken { stroke: var(--c-warn); stroke-dasharray: 2 4; }
-.map-line.glow { stroke: var(--c-lime); stroke-width: 3; animation: map-path 1.2s ease-in-out 3; }
-@keyframes map-path { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .map-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: var(--map-pad) 0; }
 .map-nodes li { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 30%; }
 /* Spaltenabstand 33 % > Knotenbreite 30 %: Spalten überlappen nie, und bei x = 17/83 bleibt jeder Knoten in der Fläche. */
-.map-node { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; max-width: 100%; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.map-node { display: flex; align-items: center; gap: 0.35rem; max-width: 100%; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
 .map-node:hover, .map-node.active { border-color: var(--c-cyan); }
 .map-node:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
 .map-node.kind-self { border-color: var(--c-cyan); }
@@ -649,8 +643,9 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-node.kind-guest { border-style: dashed; color: var(--c-muted); }
 .map-node.down { border-style: dashed; border-color: var(--c-danger); }
 .map-node.flagged { border-color: var(--c-warn); border-width: 2px; }
+.map-node-text { display: flex; flex-direction: column; min-width: 0; }
+.map-node .device-icon { width: 1.25rem; height: 1.25rem; }
 .map-node-status { color: var(--c-muted); font-size: 0.75rem; }
-.map-path-note { color: var(--c-lime); margin: 0; }
 .map-group h3 { margin: 0.4rem 0 0.2rem; font-size: 1rem; }
 .map-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .map-entry { width: 100%; text-align: left; font: inherit; color: var(--c-text); background: var(--c-panel2); border: 1px solid transparent; border-radius: 0.3rem; padding: 0.3rem 0.5rem; cursor: pointer; overflow-wrap: anywhere; }
@@ -670,8 +665,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-output { background: var(--c-term); color: var(--c-lime); padding: 0.4rem 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .map-output .term-err { color: var(--c-warn); }
 .page-unreachable { padding: 1rem; }
-.no-effects .map-line.glow { animation: none; }
-@media (prefers-reduced-motion: reduce) { .map-line.glow { animation: none; } }
 
 /* ── Kryptolabor und Postfach der Kiste (Mission 4, design.md A6/A7) ──
    Alles bricht um, nichts hat eine feste Mindestbreite: bei 1024 × 768 mit „Sehr groß“ und Rahmen ohne waagerechtes Scrollen. */
@@ -692,7 +685,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-spin { display: flex; align-items: center; gap: 0.3rem; }
 .krypto-spin-value { min-width: 2.6rem; text-align: center; padding: 0.2rem 0.4rem; border: 1px solid var(--c-border); border-radius: 0.3rem; background: var(--c-panel2); }
 .krypto-spin-value:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
-.krypto-preview .mono { overflow-wrap: anywhere; }
 .krypto-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .krypto-freq { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
 .krypto-bars { flex: 1 1 10rem; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
@@ -1097,3 +1089,340 @@ ul.pruef-list { list-style: none; }
 .room-cards .btn { text-align: left; }
 .room-evidence { display: flex; flex-direction: column; gap: 0.5rem; border: 2px solid var(--c-text); border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
 .room-exception { display: flex; flex-direction: column; gap: 0.4rem; border-top: 1px solid var(--c-border); padding-top: 0.5rem; }
+
+/* ── Fenster „Fernwartung“ (device-context): der fremde Rechner als Bildschirm im Bildschirm ── */
+.window.window-wide { --win-w: min(82rem, max(calc(var(--dw) - var(--icons-w, 8rem) - 0.8rem), calc(var(--dw) * 0.7))); --win-h: min(50rem, calc(var(--dh) - 4.2rem)); left: max(0px, min(var(--x, 8rem), calc(var(--dw) - var(--win-w) - 0.4rem))); }
+.window-wide > .window-body { padding: 0; overflow: hidden; }
+.rdp { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.rdp-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; background: color-mix(in srgb, var(--c-remote) 14%, var(--c-panel)); border-bottom: 1px solid var(--c-remote); }
+.host-art.small { flex: none; width: 2.4rem; height: 2.1rem; stroke-width: 5; opacity: 1; }
+.rdp-who { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdp-who strong { color: var(--c-remote); margin-right: 0.4rem; }
+.rdp-screen { flex: 1; min-height: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); background: var(--c-bg); }
+.rdp-rail { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.4rem; border-right: 1px solid color-mix(in srgb, var(--c-remote) 45%, transparent); overflow-y: auto; min-height: 0; }
+.rdp-icons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.rdp-icons .desktop-icon[aria-current='true'] { border-color: var(--c-remote); background: var(--c-panel); }
+.rdp-rail .sysmon { margin-top: auto; min-width: 0; width: 6.6rem; box-sizing: border-box; font-size: 0.8rem; }
+.rdp-stage { position: relative; min-width: 0; min-height: 0; display: grid; overflow: hidden; }
+.rdp-stage > * { grid-area: 1 / 1; }
+.host-art { place-self: center; width: min(70%, 34rem); fill: none; stroke: var(--c-remote); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.4; }
+.rdp-app { position: relative; z-index: 1; margin: 0.5rem; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-panel); border: 1px solid var(--c-remote); border-radius: var(--radius); }
+.rdp-app[hidden] { display: none; }
+.rdp-app:focus { outline: none; }
+.rdp-app:focus-visible { outline: 3px solid var(--c-warn); outline-offset: -3px; }
+.rdp-app-title h3 { flex: 1; min-width: 0; margin: 0; font-size: 1em; }
+.rdp-app-title { display: flex; align-items: center; gap: 0.4rem; padding: 0.1rem 0.4rem 0.1rem 0.8rem; color: var(--c-remote); background: var(--c-panel2); border-radius: var(--radius) var(--radius) 0 0; }
+/* Werbefenster stapeln sich in der Leiste: sichtbar, aber nie über dem Text der offenen App. */
+.rdp-rail .skins-popups { order: 1; display: grid; gap: 0.3rem; margin-top: auto; }
+.rdp-rail .skins-popup { width: 6.6rem; box-sizing: border-box; font-size: 0.75rem; padding: 0.3rem 0.4rem; }
+.skins-popup.closing { animation: skins-close 0.45s ease-in both; }
+.skins-popup.closing.p1 { animation-delay: 0.3s; }
+.skins-popup.closing.p2 { animation-delay: 0.6s; }
+.skins-popup.closing.p3 { animation-delay: 0.8s; }
+.skins-popup.closing.p4 { animation-delay: 1s; }
+@keyframes skins-close { to { transform: scale(0.1); opacity: 0; } }
+.skins-note { margin: 0; width: 6.6rem; font-size: 0.8rem; }
+.skins-note:empty { display: none; }
+.sysmon-fan { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.sysmon-fan svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.sysmon-fan .blades { transform-origin: 12px 12px; }
+.sysmon.anim .blades { animation: fan-spin 0.6s linear infinite; }
+@keyframes fan-spin { to { transform: rotate(360deg); } }
+.sysmon-left { display: grid; margin-top: 0.2rem; padding-top: 0.2rem; border-top: 1px solid var(--c-border); }
+/* Verbinden: Der fremde Bildschirm geht einmal an. */
+.rdp-screen { animation: rdp-on 0.4s ease-out; }
+@keyframes rdp-on { from { opacity: 0; transform: scaleY(0.05); } }
+@media (prefers-reduced-motion: reduce) { .rdp-screen, .skins-popup.closing, .sysmon.anim .blades { animation: none; } }
+.rdp-rail .skins-popup.p1 { margin-left: 0.3rem; }
+.rdp-rail .sysmon { order: 2; position: sticky; bottom: 0; padding: 0.4rem; }
+/* Mehr als drei Werbefenster schieben sich übereinander, damit die Systemanzeige sichtbar bleibt. */
+.rdp-rail .skins-popups:has(.p3) .skins-popup + .skins-popup { margin-top: -1.1rem; border-top: 2px solid var(--c-panel); }
+.rdp-off { margin: auto; max-width: 34rem; text-align: center; display: grid; justify-items: center; gap: 0.6rem; padding: 1rem; }
+.rdp-off h3, .rdp-off p { margin: 0; }
+.cable-art { width: min(22rem, 100%); fill: none; stroke: var(--c-muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cable-own { stroke: var(--c-cyan); }
+.cable-far, .cable-art.on .cable-line { stroke: var(--c-remote); }
+.desktop-icon.connected .icon { border-color: var(--c-remote); border-style: double; border-width: 3px; }
+/* Schmal oder große Schrift: Die Leiste liegt oben, in einer Zeile. Die Namen stehen dann im Tooltip und im zugänglichen
+   Namen, der Name der offenen App in ihrer Titelzeile; so bleibt Höhe für die App. */
+@container (max-width: 44em) {
+  .rdp-screen { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content minmax(0, 1fr); }
+  .rdp-rail { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--c-remote) 45%, transparent); overflow: visible; }
+  .rdp-icons { display: flex; flex-wrap: wrap; flex: 1; padding-left: 0.6rem; }
+  .rdp-icons .desktop-icon { width: auto; padding: 0.25rem 0.9rem; }
+  .rdp-icons .desktop-icon > span:last-child { display: none; }
+  .rdp-rail .sysmon { position: static; margin: 0; width: 7.4rem; padding: 0.2rem 0.4rem; gap: 0.1rem; }
+  .rdp-rail .sysmon > strong { display: none; }
+  .rdp-rail .skins-popups { margin: 0; }
+  .rdp-rail .skins-popup:not(.p0) { display: none; }
+  .rdp-app { margin: 0.25rem; }
+}
+.rdp-off .login-needed { display: grid; justify-items: center; gap: 0.6rem; }
+
+/* ── Eigene Linienbilder (`src/ui/art/`, Bildsprache in docs/reviews/2026-12-23-gremium/gestaltung.md) ── */
+.art { --art-c: var(--c-cyan); display: block; max-width: 100%; fill: none; stroke: var(--c-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art--sky { --art-c: var(--c-sky); }
+.art--magenta { --art-c: var(--c-magenta); }
+.art--lime { --art-c: var(--c-lime); }
+.art--violet { --art-c: var(--c-violet); }
+.art--remote { --art-c: var(--c-remote); }
+.art--calm { --art-c: var(--c-line); }
+.art .art-main { stroke: var(--art-c); }
+.art:not(.art--calm) .art-main { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--art-c) 60%, transparent)); }
+.art .art-second { stroke: var(--c-text); }
+.art .art-env { stroke: var(--c-line); }
+.art .art-plate { fill: var(--c-panel2); }
+@media (forced-colors: active) { .art, .art .art-main, .art .art-second, .art .art-env { stroke: CanvasText; filter: none; } .art .art-plate { fill: Canvas; } }
+
+/* ── Paket Karte: Netzwerkkarte, Namensstreifen, Webseiten ── */
+.netzkarte { container: netzkarte / inline-size; }
+.name-path { background: var(--c-panel); border: 1px solid var(--c-line); border-radius: 0.4rem; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+.name-path h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.name-path > p { margin: 0; }
+.name-path-pic { --mark: 2.5rem; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.name-path-row { position: relative; display: flex; align-items: flex-start; }
+.name-station { position: relative; z-index: 1; flex: 0 1 auto; max-width: 9rem; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; }
+.station-art { width: var(--mark); height: var(--mark); padding: 0.3rem; background: var(--c-panel2); border: 2px solid var(--c-border); border-radius: 0.5rem; stroke: var(--c-text); stroke-width: 3; margin-bottom: 0.15rem; }
+.name-label { font-weight: 700; }
+.name-note { color: var(--c-muted); }
+.name-link { position: relative; flex: 1 1 1.5rem; min-width: 1rem; height: var(--mark); margin: 0 0.2rem; }
+.name-link::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); border-top: 2px solid var(--c-border); }
+.name-link.gap::before { border-top-style: dashed; }
+.name-cut { position: absolute; left: calc(50% - 0.7rem); top: calc(50% - 0.7rem); width: 1.4rem; height: 1.4rem; background: var(--c-panel); border-radius: 50%; fill: none; stroke: var(--c-danger); stroke-width: 3; stroke-linecap: round; }
+.is-dead .at-book .station-art { border-color: var(--c-danger); }
+.is-dead .at-book .name-note { color: var(--c-danger); }
+.is-ok .station-art { border-color: var(--c-lime); }
+.is-ok .name-link::before { border-color: var(--c-lime); }
+.is-ok .name-note { color: var(--c-lime); }
+.name-direct { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.35rem; color: var(--c-muted); }
+.name-direct-line { flex: 1; border-top: 2px solid var(--c-border); }
+.name-direct-line.to-site { position: relative; margin-right: 1rem; }
+.name-direct-line.to-site::after { content: ''; position: absolute; right: 0; top: -0.36rem; width: 0.5rem; height: 0.5rem; border: solid var(--c-border); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* Der Lichtpunkt läuft einmal hinter den Stationen entlang, ohne Blinken. */
+.name-light { position: absolute; z-index: 0; left: 1rem; top: calc(var(--mark) / 2 - 0.35rem); width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c-lime); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c-lime) 60%, transparent); animation: name-light 3s ease-in-out 1 both; }
+@keyframes name-light { from { left: 1rem; } to { left: calc(100% - 2rem); } }
+.no-effects .name-light { display: none; }
+@media (prefers-reduced-motion: reduce) { .name-light { display: none; } }
+/* Schmal: Stationen untereinander, Bild links, Text rechts. */
+@container netzkarte (max-width: 32rem) {
+  .name-path-pic { --mark: 2.1rem; }
+  .name-path-row { flex-direction: column; }
+  .name-station { max-width: 100%; flex-direction: row; flex-wrap: wrap; gap: 0 0.5rem; text-align: left; }
+  .station-art { margin: 0; }
+  .name-link { flex: none; width: var(--mark); height: 0.8rem; margin: 0; }
+  .name-link::before { left: calc(50% - 1px); right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px solid var(--c-border); }
+  .name-link.gap::before { border-left-style: dashed; }
+  .name-cut { width: 1.1rem; height: 1.1rem; left: calc(50% - 0.55rem); top: calc(50% - 0.55rem); }
+  .name-light { left: calc(var(--mark) / 2 - 0.35rem); top: 1rem; animation-name: name-light-down; }
+}
+@keyframes name-light-down { from { top: 1rem; } to { top: calc(100% - 1.5rem); } }
+.dateien-entry .app-icon { margin-right: 0.35em; }
+/* Webseiten mit eigenem Gesicht */
+.art .art-lit { fill: var(--art-c); }
+.art .art-dark { stroke: var(--c-bg); }
+.site-art { width: 100%; max-height: 10rem; margin: 0.3rem 0 0.5rem; background: var(--c-bg); border-radius: 0.4rem; }
+.neon-site .site-art { max-height: 7rem; }
+.phonebook-art { width: 15rem; margin-bottom: 0.5rem; }
+.kiste-logo { display: inline-flex; align-items: center; gap: 0.5rem; }
+.kiste-mark { width: 2.4rem; stroke-width: 5; }
+.kiste-week { list-style: none; margin: 0 0 0.8rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
+.kiste-week li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; background: var(--c-panel2); border: 1px solid var(--c-line); border-radius: 0.4rem; }
+.kiste-week strong { display: block; }
+.week-art { width: 2.75rem; flex: none; }
+.team-name { display: inline-flex; align-items: center; gap: 0.4rem; }
+.team .mono { white-space: nowrap; }
+
+/* ── Ende Paket Karte ── */
+
+/* ── Paket Krypto: Warnzeichen im Postfach, Live-Zeilen im Kryptolabor ── */
+/* Warnzeichen: Umschalter, Rahmen mit Nummer an der Fundstelle, Liste darunter. Nie nur Farbe. */
+.mail-view h3:focus:not(:focus-visible) { outline: none; }
+.sign-icon { flex: none; width: 1.5rem; height: 1.5rem; stroke: currentColor; }
+.sign-ask { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.sign-ask > p { flex: 1 0 100%; margin: 0; font-weight: 600; }
+.sign-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sign-btn.on { border-color: var(--c-violet); box-shadow: inset 0 0 0 1px var(--c-violet); }
+.sign-check { width: 1em; font-weight: 700; }
+.sign-spot { color: inherit; background: var(--c-panel2); border: 2px solid var(--c-violet); border-radius: 0.3rem; padding: 0 0.25rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mail-address .sign-spot { color: var(--c-text); }
+.sign-end { white-space: nowrap; }
+.sign-nr { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; margin-left: 0.3em; border-radius: 50%; background: var(--c-text); color: var(--c-bg); font: 700 0.8em/1 var(--font); }
+.sign-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0.6rem 0; padding: 0; }
+.sign-list li { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.sign-list .sign-nr { flex: none; margin: 0; }
+.sign-list .sign-icon { stroke: var(--c-violet); }
+/* Wenig Platz oder große Schrift: Die offene Mail bekommt die ganze Breite, „Zur Liste“ führt zurück. */
+@container (max-width: 44em) {
+  .kiste-post { grid-template-columns: minmax(0, 1fr); }
+  .kiste-post.reading .mail-list-wrap { display: none; }
+}
+/* Caesar-Rad: der innere Ring lässt sich ziehen. */
+.krypto-wheel svg { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.krypto-wheel svg.turning { cursor: grabbing; }
+.krypto-wheel .wheel-grip { fill: none; stroke: var(--c-lime); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.krypto-turn > *, .krypto-spin > * { scroll-margin-bottom: 9rem; }
+.krypto-turn { display: grid; justify-items: start; gap: 0.5rem; }
+/* Geheimtext und Klartext-Versuch: ein Wort bleibt zusammen, jede Spalte ist ein Buchstabe. */
+/* Klebt unten, solange Platz fehlt: So sieht man beim Drehen immer, was mit den Buchstaben passiert. */
+.krypto-live { position: sticky; bottom: 0; background: var(--c-term); border-radius: 0.4rem; padding: 0.4rem 0.75rem; }
+@container (max-width: 40em) { .krypto-live { padding-block: 0.2rem; } .krypto-live-label:not(.cipher) { display: none; } }
+.krypto-live-label { font-size: 0.85rem; color: var(--c-muted); }
+.krypto-live .cipher { color: var(--c-lime); }
+.krypto-words { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8em; font-size: 1.15rem; line-height: 1.35; }
+.krypto-word { display: flex; flex-wrap: wrap; }
+.krypto-cell { display: grid; justify-items: center; min-width: 0.85em; }
+.krypto-cell .plain { color: var(--c-text); font-weight: 700; animation: krypto-flip 0.2s ease-out; }
+@keyframes krypto-flip { from { transform: rotateX(90deg); } }
+/* Nach „Anwenden“: jede Zeile von links nach rechts, zusammen unter 1,5 s. Der Text steht sofort im Baum. */
+.krypto-reveal { animation: krypto-reveal 0.8s linear backwards; }
+.krypto-reveal:nth-of-type(3) { animation-delay: 0.1s; }
+.krypto-reveal:nth-of-type(4) { animation-delay: 0.2s; }
+.krypto-reveal:nth-of-type(n + 5) { animation-delay: 0.3s; }
+@keyframes krypto-reveal { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px); } }
+/* Schloss beim Entschlüsseln: gezeichnet ist der offene Bügel, die Animation beginnt geschlossen. */
+.krypto-opened { display: flex; align-items: center; gap: 0.8rem; }
+.lock-art { flex: none; width: 5rem; height: 5rem; stroke-width: 4; }
+.lock-shackle { transform: translateY(-6px) rotate(-20deg); transform-origin: 32px 46px; animation: lock-open 1s ease-in-out 0.3s backwards; }
+@keyframes lock-open { from { transform: none; } 45% { transform: translateY(-6px); } }
+@media (forced-colors: active) { .sign-btn.on { outline: 2px solid Highlight; } .krypto-wheel .wheel-grip { stroke: CanvasText; } }
+
+/* ── Ende Paket Krypto ── */
+
+/* ── Paket Abschluss: Signets, Rangzeichen, Missionsende, Missionsauswahl ── */
+/* Bilder: zweite Akzentfarben, Punkte, gestrichelte Ebenen. */
+.art .art-magenta { stroke: var(--c-magenta); }
+.art .art-cyan { stroke: var(--c-cyan); }
+.art .art-lime { stroke: var(--c-lime); }
+.art .art-violet { stroke: var(--c-violet); }
+.art .art-plate-line { stroke: none; }
+.art .art-dash { stroke-dasharray: 7 7; }
+.art .art-dots { stroke-width: 7; }
+.art .art-dot { fill: var(--art-c); stroke: none; }
+.no-effects .art .art-main { filter: none; }
+/* Signets und Rangzeichen, Raster 96: kleine Größen mit kräftigerem Strich und ohne Nebenlinien. */
+.art-mark { flex: none; stroke-width: 3.5; overflow: visible; }
+.art-mark:not(.art--calm) .art-main { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--art-c) 60%, transparent)); }
+.no-effects .art-mark .art-main { filter: none; }
+.art-mark.art--calm { --art-c: var(--c-border); }
+.art-mark--96 { width: 6rem; height: 6rem; }
+.art-mark--72 { width: 4.5rem; height: 4.5rem; }
+.art-mark--48 { width: 3rem; height: 3rem; stroke-width: 4; }
+.art-mark--32 { width: 2rem; height: 2rem; stroke-width: 5; }
+.art-mark--24 { width: 1.5rem; height: 1.5rem; stroke-width: 6; }
+.art-mark--small .art-fine { display: none; }
+.art-mark--small .art-dots { stroke-width: 9; }
+.rank-mark.art-mark--small .art-dot { r: 9px; }
+/* Missionsende: Bühne, Satz, drei Merkbilder. Alles Weitere ist zugeklappt. */
+.modal.rank-modal { max-width: 42rem; }
+.modal.rank-modal h2 { margin-top: 0; }
+.rank-stage { display: flex; align-items: center; justify-content: center; gap: 1.75rem; padding: 0.7rem 1rem; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.rank-stage p { margin: 0; text-align: center; line-height: 1.2; }
+.rank-stage .rank-name { font-size: 2.4rem; }
+.rank-modal h3 { font-size: 1.05rem; margin: 0.8rem 0 0.4rem; }
+.takeaways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.6rem; }
+.takeaways > li { display: grid; }
+.takeaway { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: 100%; padding: 0.55rem 0.6rem; font: inherit; line-height: 1.3; text-align: center; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-line); border-radius: var(--radius); }
+button.takeaway { cursor: pointer; border-color: var(--c-border); }
+button.takeaway:hover { border-color: var(--c-cyan); }
+.takeaway-art { width: 7.5rem; height: 4.5rem; stroke-width: 2.5; }
+.takeaway-more { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; }
+.rank-modal details { margin: 0.5rem 0 0; }
+.rank-modal summary { cursor: pointer; color: var(--c-cyan); width: fit-content; }
+.rank-tools { list-style: none; margin: 0.4rem 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.rank-tool { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.6rem; background: var(--c-panel2); border: 1px solid var(--c-line); border-radius: var(--radius); }
+code.rank-tool { font-family: var(--mono); color: var(--c-lime); background: var(--c-term); }
+.rank-modal > .btn.primary { margin-top: 0.4rem; }
+.mission-end-mark { float: right; margin: 0 0 0.5rem 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-stage .art-mark { animation: mark-in 0.6s ease-out both; }
+}
+@keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
+/* Rangübersicht: Zeichen links, Text rechts. */
+.rank-list > li { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 0.9rem; align-items: start; }
+.rank-list > li > .art-mark { margin-top: 0.15rem; }
+/* Missionsauswahl: Signet links, ab breitem Fenster zwei Spalten; die Reihenfolge im DOM bleibt. */
+.setup.mission-select { max-width: 72rem; padding-top: 1rem; padding-bottom: 1rem; }
+.mission-item { grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 0 1rem; height: 100%; padding-block: 0.5rem; }
+.mission-item > span { display: grid; gap: 0.2rem; }
+@media (min-width: 48rem) { .mission-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:root[data-font-size='sehrgross'] .mission-list { grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+.task-pop-title { display: flex; align-items: center; gap: 0.5rem; }
+.folder-title { display: flex; align-items: center; gap: 0.75rem; }
+/* Startseite: Die Szene steht unter dem Menü, wenn dort genug frei bleibt. Sonst bleiben auf breiten Fenstern nur die Dächer
+   links und rechts vom Menü stehen; die Mitte blendet aus, damit nie etwas hinter Text liegt. */
+.start-page { position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+.start-page > .start { width: 100%; padding-top: min(8vh, 3rem); padding-bottom: 1rem; }
+.start-scene { flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: flex-end; overflow: hidden; }
+.start-art { display: none; width: 100%; max-width: none; height: min(100%, 17rem); overflow: visible; }
+@container (min-height: 7rem) { .start-art { display: block; } }
+.start-sides { display: none; }
+@media (min-width: 68rem) and (max-height: 56rem) {
+  .start-sides { position: absolute; inset: auto 0 0; z-index: 0; height: 11rem; overflow: hidden; pointer-events: none; display: block;
+    mask-image: linear-gradient(to right, #000 calc(50% - 26rem), transparent calc(50% - 17rem), transparent calc(50% + 17rem), #000 calc(50% + 26rem)); }
+  .start-sides .start-art { display: block; height: 100%; }
+  .start-scene { display: none; }
+  .start-page > .start { position: relative; z-index: 1; }
+}
+.start-art .art-window { fill: var(--c-sky); stroke: none; opacity: 0.75; }
+.start-continue { display: grid; justify-items: center; gap: 0.3rem; }
+.start-where { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0; color: var(--c-muted); font-size: 0.95rem; }
+@media (forced-colors: active) {
+  .art .art-magenta, .art .art-cyan, .art .art-lime, .art .art-violet { stroke: CanvasText; }
+  .art .art-dot, .start-art .art-window { fill: CanvasText; }
+}
+
+/* ── Ende Paket Abschluss ── */
+
+/* ── Paket Bilder: Handbuch, Lexikon, Erlaubnis-Karte, Fotobox ── */
+.art .art-paper { fill: var(--c-panel); }
+.art .art-mid { stroke: var(--c-border); }
+.art .art-accent { fill: color-mix(in srgb, var(--art-c) 45%, var(--c-panel)); }
+.art .art-ink { fill: var(--c-text); stroke: none; }
+.art .art-point { stroke: var(--c-text); stroke-width: 7; }
+.art .art-point--main { stroke: var(--art-c); }
+.art .art-text { fill: var(--c-text); stroke: none; font-family: var(--mono); font-size: 16px; }
+.art .art-text--main { fill: var(--art-c); }
+.camera-mark { width: 1.4em; height: 1.4em; vertical-align: -0.3em; margin-right: 0.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (forced-colors: active) {
+  .art .art-mid, .art .art-point, .camera-mark { stroke: CanvasText; }
+  .art:not(.art--calm) .art-main { filter: none; }
+  .art .art-paper, .art .art-accent { fill: Canvas; }
+  .art .art-ink, .art .art-text { fill: CanvasText; }
+  .head-picture { border-color: CanvasText; background: Canvas; }
+  .permission-side { border-color: CanvasText; }
+}
+/* Kopfbild unter dem Kernsatz: höchstens 11 rem hoch und nie mehr als ein knappes Viertel des Bildschirms, damit der Text
+   auch bei „Sehr groß“ sichtbar bleibt. Der Rahmen steht schon vor dem Laden in voller Größe da. */
+.head-picture { --pic-h: min(11rem, calc(var(--dh, 100vh) * 0.23)); box-sizing: border-box; width: min(100%, 22rem, calc(var(--pic-h) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0.2rem 0 0.6rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-panel2); overflow: hidden; overflow: clip; }
+.head-picture > svg { display: block; width: 100%; height: 100%; }
+.head-picture .video-cursor { animation: none; }
+.handbook-table { border-collapse: collapse; margin: 0.4rem 0 0.8rem; }
+.handbook-table th, .handbook-table td { text-align: left; padding: 0.2rem 1rem 0.2rem 0; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.handbook-table tbody th { font-family: var(--mono); color: var(--c-cyan); }
+.enc-block .app-icon { width: 1.5rem; height: 1.5rem; margin-right: 0.45rem; vertical-align: -0.4rem; }
+/* Erlaubnis aus der Mail: zwei Seiten, Farbe nie allein (Symbol und Überschrift stehen dabei). */
+.permission-card { container-type: inline-size; margin: 0.8rem 0; padding: 0.7rem 0.8rem; background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius); }
+.permission-head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; }
+.permission-mark { flex: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.permission-head .permission-mark { color: var(--c-violet); }
+.permission-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+.permission-side { padding: 0.5rem 0.7rem; background: var(--c-panel); border: 1px solid var(--c-lime); border-top-width: 4px; border-radius: var(--radius); }
+.permission-side.no { border-color: var(--c-warn); }
+.permission-side h4 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.3rem; font-size: 1rem; color: var(--c-lime); }
+.permission-side.no h4 { color: var(--c-warn); }
+.permission-side ul { margin: 0; padding-left: 1.1rem; overflow-wrap: break-word; }
+.permission-side li + li { margin-top: 0.25rem; }
+.permission-closing { margin: 0.6rem 0 0; }
+@container (max-width: 30rem) { .permission-sides { grid-template-columns: minmax(0, 1fr); } }
+/* Leere Zustände: kleines ruhiges Bild, darunter der Satz. */
+.empty-state { display: grid; justify-items: center; gap: 0.4rem; margin: auto; padding: 1rem; text-align: center; }
+.empty-state p { margin: 0; }
+.empty-art { width: 10rem; }
+
+/* ── Ende Paket Bilder ── */
+
+/* ── Paket Übungskiste ── */
+.term-art { display: block; width: max-content; max-width: 100%; overflow: hidden; white-space: pre; line-height: 1.25; color: var(--c-cyan); }
+.login-needed code { color: var(--c-lime); white-space: nowrap; }
+/* ── Ende Paket Übungskiste ── */

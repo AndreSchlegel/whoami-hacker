@@ -5,6 +5,7 @@ import { HANDBOOK } from '../../content/de/handbook';
 import type { Style } from '../../engine/types';
 import { ui } from '../../logic/text';
 import { useReducedMotion } from '../backgroundStatus';
+import { HeadPicture } from '../art/HeadPicture';
 import { ExternalLink } from './ExternalLink';
 
 export interface ArticleViewProps {
@@ -69,7 +70,10 @@ export function ArticleView({ article, style, unlockedHandbook, onOpenHandbook, 
         {article.title}
       </H>
       <p className="core">{article.core}</p>
-      <p>{article.short}</p>
+      {article.picture && <HeadPicture id={article.picture} />}
+      {article.short.split('\n\n').map((p) => (
+        <p key={p}>{p}</p>
+      ))}
       <details open={root}>
         <summary>{ui('enc.more')}</summary>
         <p className="pre">{article.deep}</p>

@@ -7,7 +7,7 @@ Erlaubt den Direkteinstieg in eine Mission vom Startmenü aus, etwa für den Unt
 ## Requirements
 
 ### Requirement: Missionsauswahl anbieten
-„Mission wählen“ im Startmenü SHALL eine Auswahl aller im Spiel enthaltenen Missionen in Story-Reihenfolge zeigen, mindestens Prolog „Die Nachricht“ und Mission 1 „Der Test“. Jede Mission MUST mit Titel und einem spoilerfreien Satz erscheinen. Die Auswahl SHALL auch aus dem laufenden Spiel erreichbar sein, über die Einstellungen und nach dem Ende der Geschichte über die Aufgabenanzeige. Sie zu öffnen MUST NOT den Spielstand ändern, und „Zurück zum Spiel“ führt wieder dorthin.
+„Mission wählen“ im Startmenü SHALL eine Auswahl aller im Spiel enthaltenen Missionen in Story-Reihenfolge zeigen, mindestens Prolog „Die Nachricht“ und Mission 1 „Der Test“. Jede Mission MUST mit Titel und einem spoilerfreien Satz erscheinen, dazu mit ihrem Signet, einem schmückenden Linienbild, das nicht mehr zeigt als Titel und Satz. Missionen mit Vorwarnung teilen sich ein neutrales Signet. Auf breiten Fenstern SHALL die Liste zweispaltig sein; die Reihenfolge für Tastatur und Screenreader bleibt die der Geschichte. Die Auswahl SHALL auch aus dem laufenden Spiel erreichbar sein, über die Einstellungen und nach dem Ende der Geschichte über die Aufgabenanzeige. Sie zu öffnen MUST NOT den Spielstand ändern, und „Zurück zum Spiel“ führt wieder dorthin.
 
 #### Scenario: Aus dem laufenden Spiel
 - **WHEN** die Spieler:in in den Einstellungen „Mission wählen“ und danach „Zurück zum Spiel“ wählt

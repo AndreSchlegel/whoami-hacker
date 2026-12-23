@@ -34,7 +34,11 @@ Das Terminal SHALL nur Befehle ausführen, die die Story freigeschaltet hat. Nac
 - **THEN** erhält sie die freundliche Meldung, dass sie `grep` noch nicht braucht
 
 ### Requirement: Tolerante Eingabe
-Das Terminal SHALL Groß- und Kleinschreibung von Befehlsnamen, Ordner- und Dateinamen sowie überflüssige Leerzeichen am Anfang und Ende und einen abschließenden `/` ignorieren. Bei unbekannten Befehlen MUST es den ähnlichsten freigeschalteten Befehl vorschlagen, bei unbekannten Pfaden den ähnlichsten vorhandenen Namen im selben Ordner.
+Das Terminal SHALL Groß- und Kleinschreibung von Befehlsnamen, Ordner- und Dateinamen sowie überflüssige Leerzeichen am Anfang und Ende und einen abschließenden `/` ignorieren. Bei unbekannten Befehlen MUST es den ähnlichsten freigeschalteten Befehl vorschlagen, bei unbekannten Pfaden den ähnlichsten vorhandenen Namen im selben Ordner. Bei Befehlen aus zwei oder drei Buchstaben MUST nur ein einzelner Fehler oder ein Buchstabendreher als ähnlich gelten. Nur ein Tippfehler mit Vorschlag zählt als Fehlversuch; ein Wort, das keinem freigeschalteten Befehl ähnelt, MUST NOT als Fehlversuch zählen.
+
+#### Scenario: Wort ohne Ähnlichkeit
+- **WHEN** die Spieler:in `banane` eingibt
+- **THEN** antwortet das Terminal, dass es diesen Befehl nicht kennt, und es zählt kein Fehlversuch
 
 #### Scenario: Tippfehler
 - **WHEN** die Spieler:in `whoamu` eingibt
@@ -371,3 +375,48 @@ Das Terminal SHALL den Befehl `lexikon <begriff>` mit dem Alias `man` anbieten, 
 #### Scenario: Unbekannter Begriff
 - **WHEN** die Spieler:in `lexikon quantencomputer` eingibt
 - **THEN** öffnet sich die Lexikon-Übersicht mit „quantencomputer“ im Suchfeld, und es zählt kein Fehlversuch
+
+### Requirement: Antworten auf Quatsch
+Das Terminal SHALL auf eine feste Liste von etwa 15 Wörtern (z. B. `hallo`, `witz`, `katze`) mit einem kurzen, freundlichen Satz antworten, wenn die ganze Eingabe aus genau diesem Wort besteht. Die Antworten MUST NOT als Fehlversuch zählen, MUST NOT in `help` stehen und MUST NOT gezählt oder gesammelt werden. In heiklen Missionen und an ihren Toren MUST NOT das Terminal scherzen. Zeichenbilder MUST für Screenreader durch einen Satz ersetzt sein. Gespeichert werden darf nur die Kennung der Antwort, nie das getippte Wort.
+
+#### Scenario: Katze
+- **WHEN** die Spieler:in `katze` eingibt
+- **THEN** erscheint eine kleine Katze aus Zeichen mit einem Satz, ein Screenreader liest „Eine kleine Katze aus Satzzeichen.“, und es zählt kein Fehlversuch
+
+#### Scenario: Mission 8
+- **WHEN** die Spieler:in in Mission 8 `witz` eingibt
+- **THEN** antwortet das Terminal wie bei jedem unbekannten Wort
+
+### Requirement: Hilferufe haben Vorrang
+Das Terminal SHALL jede Eingabe, die kein Befehl ist, zuerst auf eine Notlage prüfen, vor jeder anderen Antwort. Wörter aus der Quatsch-Liste MUST NOT eine Notlage verdecken. Eine reine Bitte um Hilfe (z. B. „bitte hilf mir“) MUST `help` und die Hilfsangebote für echte Sorgen nennen. Beides zählt nicht als Fehlversuch und wird nicht gespeichert.
+
+#### Scenario: Schlichter Hilferuf
+- **WHEN** jemand „test hilfe“, „hilfe er kommt“ oder „112“ eingibt
+- **THEN** nennt das Terminal `help` und die Hilfsangebote für echte Sorgen, ohne Fehlversuch
+
+#### Scenario: Scherzwort vor einem Hilferuf
+- **WHEN** die Spieler:in „keks ich will nicht mehr“ oder „hack mich jemand bedroht mich“ eingibt
+- **THEN** zeigt das Terminal den Weg zu echten Menschen und keinen Scherz
+
+#### Scenario: Bitte um Hilfe
+- **WHEN** die Spieler:in „bitte hilf mir“ eingibt
+- **THEN** nennt das Terminal `help` und die Hilfsangebote
+
+### Requirement: Übungskiste auf dem eigenen Laptop
+Nach dem Abschluss von Mission 2 SHALL auf dem eigenen Laptop der Ordner `~/uebungskiste` mit freiwilligen Knobeleien liegen, nach Mission 4 mit weiteren. Dort MUST `pwd`, `ls`, `ls -a`, `cd`, `cat` und `grep` funktionieren, nach Mission 4 auch `caesar`, `haeufigkeit` und `pruefsumme`, jeweils nur, wenn der Befehl freigeschaltet ist. Die Kiste MUST NOT Fehlversuche zählen, Story-Ereignisse auslösen, einen Zähler, ein „gelöst“ oder ein „Neu“ zeigen. Ob sie offen ist, MUST aus Beat, Flags, Befehlen und Zugängen folgen; der aktuelle Ordner wird nicht gespeichert. In heiklen Missionen und an ihren Toren MUST sie zu sein und nicht erwähnt werden. Läuft ein Auftrag auf einem fremden Gerät, hat der Hinweis zur Anmeldung Vorrang.
+
+#### Scenario: Nach Mission 2
+- **WHEN** die Spieler:in nach Mission 2 `cd uebungskiste` und `ls` eingibt
+- **THEN** lautet der Prompt `name@neon:~/uebungskiste$`, und sie sieht `liesmich.txt` und `kueche/`
+
+#### Scenario: Nach Mission 4
+- **WHEN** die Spieler:in nach Mission 4 `ls uebungskiste` eingibt
+- **THEN** liegen dort zusätzlich `zettel/` und `waffeln/`
+
+#### Scenario: Falscher Weg
+- **WHEN** die Spieler:in in der Kiste eine falsche Verschiebung oder einen unbekannten Dateinamen eingibt
+- **THEN** antwortet das Terminal wie gewohnt, und es zählt kein Fehlversuch
+
+#### Scenario: Tor zu Mission 7
+- **WHEN** die Spieler:in am Tor zu Mission 7 `ls` eingibt
+- **THEN** antwortet das Terminal ohne die Übungskiste zu erwähnen

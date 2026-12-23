@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caesarShift, fileChecksum, frequencies, isPhishingDone, practiceChecksum, visibleInbox } from './crypto';
+import { caesarShift, fileChecksum, frequencies, isPhishingDone, judgeSigns, practiceChecksum, spotParts, visibleInbox } from './crypto';
 import { completeInput, renderTermLine, runCommand, sanitizeTermLine, initialTerminal, type RunContext } from './terminal';
 import { caesarFileLine, maskSecret } from './cryptoCommands';
 import { listDir, readFile, resolvePath } from './fs';
@@ -376,5 +376,26 @@ describe('3.8 Postfach je Stil', () => {
 describe('Review Kann 14: Zeilennummer streng', () => {
   it.each(['1e0', '0x1', '01', '-1', ' 1'])('n = „%s“ wird verworfen', (n) => {
     expect(sanitizeTermLine({ kind: 'out', key: 'caesar.line', params: { host: 'kiste-pc', file: UEBERGABE_PATHS.notiz, n, shift: '3' } })).toBeNull();
+  });
+});
+
+describe('Warnzeichen im Postfach (mailbox-review)', () => {
+  const mail = (id: string) => visibleInbox('root').find((m) => m.id === id)!;
+  it('judgeSigns: ein zutreffendes starkes Zeichen genügt, Druck allein nicht', () => {
+    expect(judgeSigns(mail('gewinn'), ['daten'])).toBe('found');
+    expect(judgeSigns(mail('gewinn'), ['link', 'absender'])).toBe('found');
+    expect(judgeSigns(mail('gewinn'), ['link', 'druck'])).toBe('pressure');
+    expect(judgeSigns(mail('gewinn'), ['link'])).toBe('none');
+    // In der Doppelgänger-Mail steckt kein Druck.
+    expect(judgeSigns(mail('doppel'), ['druck'])).toBe('none');
+    expect(judgeSigns(mail('doppel'), [])).toBe('none');
+  });
+
+  it('spotParts zerlegt verlustfrei und nur im passenden Teil der Mail', () => {
+    const m = mail('doppel');
+    expect(spotParts(m, 'address', `<${m.fromAddress}>`)).toEqual([{ text: '<info@' }, { text: 'klste.example', nr: 1 }, { text: '>' }]);
+    expect(spotParts(m, 'link', m.link!.target)).toEqual([{ text: 'klste.example/passwort', nr: 2 }]);
+    expect(spotParts(m, 'text', m.body).map((p) => p.text).join('')).toBe(m.body);
+    expect(spotParts(mail('rechnung'), 'text', 'abc')).toEqual([{ text: 'abc' }]);
   });
 });

@@ -6,7 +6,7 @@ import type { UiKey } from '../content/de/ui';
 import type { AppId } from '../engine/types';
 import { TIP_SELECTORS, tipTarget } from '../content/de/tips';
 import { currentTask, taskText } from '../logic/orientation';
-import { currentDevice } from '../logic/device';
+import { currentDevice, REMOTE_ONLY_APPS } from '../logic/device';
 
 const APP_LABELS: Record<AppId, UiKey> = {
   messages: 'phone.app.messages',
@@ -27,6 +27,8 @@ const APP_LABELS: Record<AppId, UiKey> = {
   pruefstand: 'desktop.app.pruefstand',
   lexikon: 'desktop.app.lexikon',
   uebungsraum: 'desktop.app.uebungsraum',
+  fernwartung: 'desktop.app.fernwartung',
+  postfach: 'desktop.app.postfach',
 };
 
 /** Satz für neu freigeschaltete Apps: eine App „Neue App: X“, mehrere in einem Satz „Neue Apps: X, Y“. */
@@ -132,8 +134,9 @@ export function Feedback() {
     // Desktop-Tipps auf eine App (`TIP_TARGET`) werden genauso verankert: Sonst steht der Tipp mittig oben und verdeckt
     // Icons der zweiten Spalte (Browser-Befund B3).
     // Zu welchem Element ein Tipp gehört (S-4/S-7): genau ein Ziel, ein Selektor oder ein App-Symbol (`content/de/tips.ts`).
+    // Ziele auf dem fremden Rechner: Der Desktop markiert mit `data-glow` das sichtbare Symbol auf dem Weg dorthin.
     const app = tipTarget(tip);
-    const sel = tip ? ((Object.hasOwn(TIP_SELECTORS, tip) ? TIP_SELECTORS[tip] : undefined) ?? (app ? `[data-app-icon="${app}"]` : undefined)) : undefined;
+    const sel = tip ? ((Object.hasOwn(TIP_SELECTORS, tip) ? TIP_SELECTORS[tip] : undefined) ?? (app ? (REMOTE_ONLY_APPS.includes(app) ? '[data-glow]' : `[data-app-icon="${app}"]`) : undefined)) : undefined;
     if (!sel) {
       setAnchor(null);
       setSuperseded(false);

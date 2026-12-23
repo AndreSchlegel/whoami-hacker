@@ -4,6 +4,7 @@ import type { InboxMailDef, MailboxDef } from '../../engine/types';
  * Das Postfach der Kiste (Mission 4, design.md D5/R3). Feste IDs, sichtbar ab Stil (user 3 Mails mit 2 Phishing,
  * admin 6 mit 3, root 7 mit 4). Alle Absender:innen und Linkziele enden auf `.example` oder `.test`; der Anbieter
  * „Netzwelle“ ist erfunden, es gibt keine echten Marken. Jede Mail hat höchstens 25 Wörter (Betreff und Text).
+ * `signs` und `spots` nennen alle Warnzeichen, die zutreffen; jede Phishing-Mail hat mindestens ein starkes (nicht nur Druck).
  */
 const MAILS: InboxMailDef[] = [
   {
@@ -11,7 +12,7 @@ const MAILS: InboxMailDef[] = [
     fromName: 'Netzwelle Kundenservice',
     fromAddress: 'rechnung@netzwelle.example',
     subject: 'Ihre Rechnung Dezember',
-    body: 'Guten Tag, Ihre Rechnung für Dezember liegt in Ihrem Kundenkonto.',
+    body: 'Sie liegt in Ihrem Kundenkonto.',
     phishing: false,
     minStyle: 'user',
     reason: 'Die Adresse gehört zu Netzwelle, es gibt keinen Druck und nichts einzugeben.',
@@ -22,29 +23,40 @@ const MAILS: InboxMailDef[] = [
     fromName: 'Netzwelle Sicherheit',
     fromAddress: 'sicherheit@netzwelle-konto.example',
     subject: 'Ihr Webspeicher wird in 24 Stunden gelöscht!',
-    body: 'Melden Sie sich sofort an, sonst ist alles weg. Ihr neues Backup hängt an.',
+    body: 'Geben Sie Ihr Passwort ein, sonst ist alles weg. Ihr neues Backup hängt an.',
     link: { text: 'netzwelle.example/login', target: 'netzwelle-login.test/kiste' },
     attachment: 'webseite-backup-neu.kiste',
     phishing: true,
     minStyle: 'user',
-    signs: ['absender', 'link', 'druck'],
+    signs: ['absender', 'link', 'druck', 'daten'],
+    spots: [
+      { sign: 'absender', find: ['netzwelle-konto.example'], note: 'echt wäre netzwelle.example' },
+      { sign: 'link', find: ['netzwelle.example/login', 'netzwelle-login.test/kiste'], note: 'führt woanders hin' },
+      { sign: 'druck', find: ['in 24 Stunden gelöscht!'] },
+      { sign: 'daten', find: ['Geben Sie Ihr Passwort ein'] },
+    ],
   },
   {
     id: 'gewinn',
     fromName: 'Kiste Fanclub',
     fromAddress: 'gewinn@kiste-fans.test',
     subject: 'Glückwunsch! Gratis-Konzertkarten, nur heute',
-    body: 'Schicken Sie uns kurz das Passwort Ihres Postfachs, dann reservieren wir die Karten.',
+    body: 'Schicken Sie uns das Passwort Ihres Postfachs, dann reservieren wir.',
     phishing: true,
     minStyle: 'user',
     signs: ['absender', 'druck', 'daten'],
+    spots: [
+      { sign: 'absender', find: ['kiste-fans.test'], note: 'gehört nicht zur Kiste' },
+      { sign: 'druck', find: ['Gratis-Konzertkarten, nur heute'] },
+      { sign: 'daten', find: ['das Passwort Ihres Postfachs'] },
+    ],
   },
   {
     id: 'turnier',
     fromName: 'Sevgi Arslan',
     fromAddress: 's.arslan@post.example',
     subject: 'Anmeldung zum Kicker-Turnier',
-    body: 'Hallo Herr Okafor, wir melden uns zu zweit für das Turnier am Montag an.',
+    body: 'Hallo Herr Okafor, wir spielen zu zweit.',
     phishing: false,
     minStyle: 'admin',
     reason: 'Eine persönliche Anmeldung, ohne Link und ohne Frage nach Daten.',
@@ -55,7 +67,7 @@ const MAILS: InboxMailDef[] = [
     fromName: 'Stadt, Jugendamt',
     fromAddress: 'jugend@stadt.example',
     subject: 'Erinnerung: Brandschutz-Übung morgen 10 Uhr',
-    body: 'Bitte denken Sie an die Übung. Sonst ist nichts zu tun.',
+    body: 'Bitte denken Sie daran.',
     phishing: false,
     minStyle: 'admin',
     reason: 'Dringend, aber die Adresse passt zur Stadt, und niemand will Daten von dir: Druck allein macht noch kein Phishing.',
@@ -66,10 +78,15 @@ const MAILS: InboxMailDef[] = [
     fromName: 'Herr Okafor',
     fromAddress: 'okafor.kiste@mail-sofort.test',
     subject: 'Schnell: Bitte 5 Gutscheinkarten kaufen',
-    body: 'Ich bin gerade in einer Besprechung. Kauf bitte sofort fünf Gutscheinkarten und schick mir die Codes.',
+    body: 'Ich bin in einer Besprechung. Kauf sie sofort und schick mir die Codes.',
     phishing: true,
     minStyle: 'admin',
     signs: ['absender', 'druck', 'daten'],
+    spots: [
+      { sign: 'absender', find: ['mail-sofort.test'], note: 'echt wäre kiste.example' },
+      { sign: 'druck', find: ['Schnell:', 'Kauf sie sofort'] },
+      { sign: 'daten', find: ['schick mir die Codes'] },
+    ],
   },
   {
     id: 'doppel',
@@ -81,10 +98,15 @@ const MAILS: InboxMailDef[] = [
     phishing: true,
     minStyle: 'root',
     signs: ['absender', 'link', 'daten'],
+    spots: [
+      { sign: 'absender', find: ['klste.example'], note: 'klste statt kiste' },
+      { sign: 'link', find: ['kiste.example/passwort', 'klste.example/passwort'], note: 'führt woanders hin' },
+      { sign: 'daten', find: ['Tragen Sie Ihr altes hier ein'] },
+    ],
   },
 ];
 
-/** Das Postfach der Kiste: erscheint in der Mail-App erst mit dem Flag `m4.postfach` (Beat `m4-postfach`). */
+/** Das Postfach der Kiste: erscheint als App auf dem kiste-pc (Fernwartung) erst mit dem Flag `m4.postfach` (Beat `m4-postfach`). */
 export const KISTE_INBOX: MailboxDef = {
   id: 'kiste',
   address: 'info@kiste.example',

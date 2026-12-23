@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { AppId } from '../engine/types';
-import { ICONS, UI_ICONS, type UiIconName } from './icons';
+import type { AppId, DeviceIconId } from '../engine/types';
+import { DEVICE_ICONS, ICONS, UI_ICONS, type UiIconName } from './icons';
 
 /**
  * Gemeinsamer SVG-Baustein für Symbole und Avatare (add-neon-optik D3, chat-presentation D19): immer dekorativ
@@ -46,6 +46,15 @@ export function UiIcon({ name }: { name: UiIconName }) {
   return (
     <Svg className="app-icon app-icon--ui" data-icon={name}>
       <Lines paths={UI_ICONS[name].paths} />
+    </Svg>
+  );
+}
+
+/** Gerätebild (Netzwerkkarte, Karte und Liste): Textfarbe, kein Schein, für alle Geräte gleich. */
+export function DeviceIcon({ name }: { name: DeviceIconId }) {
+  return (
+    <Svg className="app-icon app-icon--ui device-icon" data-icon={name}>
+      <Lines paths={DEVICE_ICONS[name].paths} />
     </Svg>
   );
 }

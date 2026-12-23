@@ -100,7 +100,7 @@ Die Spieler:in SHALL herausfinden, dass der im Router eingetragene DNS-Server (1
 
 #### Scenario: Funktionierender Server eingetragen
 - **WHEN** die Spieler:in `router dns 192.0.2.53` eingibt
-- **THEN** erscheint im Terminal ein abschaltbarer Effekt „VERBINDUNG STEHT“, der Weg ins Internet leuchtet in der Karte, die Musikbox zeigt „spielt“, und die Seite `kiste.example` ist im Browser erreichbar
+- **THEN** erscheint im Terminal ein abschaltbarer Effekt „NAMEN WERDEN ÜBERSETZT“, der Streifen „Weg eines Namens“ in der Karte ist durchgehend verbunden, die Musikbox zeigt „spielt“, und die Seite `kiste.example` ist im Browser erreichbar
 
 #### Scenario: Toter Server eingetragen
 - **WHEN** die Spieler:in `router dns 10.0.0.53` eingibt

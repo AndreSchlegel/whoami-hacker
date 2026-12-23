@@ -80,7 +80,7 @@ describe('Lexikon: Artikel (ArticleView)', () => {
     const a = article('passwoerter');
     expect(screen.getByRole('heading', { level: 2, name: a.title })).toBeInTheDocument();
     expect(screen.getByText(a.core)).toBeInTheDocument();
-    expect(screen.getByText(a.short)).toBeInTheDocument();
+    for (const p of a.short.split('\n\n')) expect(screen.getByText(p)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Im echten Leben/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Weiterlesen' })).toBeInTheDocument();
     expect(screen.getByText(/Internet-ABC · für Kinder/)).toBeInTheDocument();

@@ -125,7 +125,7 @@ Der Desktop SHALL eine Dateien-App anbieten, die den Dateibaum des verbundenen R
 - **THEN** zeigt die App dieselbe Erklärung wie das Terminal und öffnet nichts
 
 ### Requirement: Systemanzeige des verbundenen Rechners
-Solange eine Verbindung zu einem Rechner besteht, SHALL der Desktop dessen CPU-Last und Lüfterstatus anzeigen, mit Zahl und Text zusätzlich zur Farbe. Animationen dieser Anzeige MUST mit dem Effekte-Schalter abschaltbar sein.
+Solange eine Verbindung zu einem Rechner besteht, SHALL das Fenster „Fernwartung“ dessen CPU-Last und Lüfterstatus anzeigen, mit Zahl und Text zusätzlich zur Farbe und neben jeder geöffneten App. Animationen dieser Anzeige MUST mit dem Effekte-Schalter abschaltbar sein.
 
 #### Scenario: Hohe Last
 - **WHEN** der getarnte Prozess auf dem ag-pc läuft
@@ -134,6 +134,18 @@ Solange eine Verbindung zu einem Rechner besteht, SHALL der Desktop dessen CPU-L
 #### Scenario: Effekte aus
 - **WHEN** Effekte abgeschaltet sind
 - **THEN** zeigt die Anzeige dieselben Werte ohne Bewegung
+
+#### Scenario: Gerät ohne Prozesse
+- **WHEN** die Spieler:in auf dem test-handy angemeldet ist
+- **THEN** erscheint keine Systemanzeige, denn ein Smartphone hat keinen Lüfter
+
+#### Scenario: Prozess gestoppt
+- **WHEN** die Spieler:in den getarnten Prozess beendet
+- **THEN** fällt die Last sichtbar, die Werbefenster klappen zu, und die Anzeige nennt „beendet“ und „Datei bleibt“
+
+#### Scenario: Werbefenster angeklickt
+- **WHEN** die Spieler:in auf „Gratis-Skins! Jetzt klicken!“ klickt
+- **THEN** werden es mehr Fenster (höchstens fünf) mit dem Hinweis, dass Klicken nicht hilft, ohne Fehlversuch und ohne Folge für die Geschichte
 
 ### Requirement: Mehrere NEON-Mitglieder im Chat
 Der NEON-Chat SHALL Nachrichten mehrerer NEON-Mitglieder in einem Gesprächsverlauf zeigen. Jede Folge von Nachrichten derselben Person MUST den Namen der Absender:in als Text und ihren Avatar tragen, nicht nur Farbe oder Bild; für Screenreader nennt jede einzelne Nachricht die Absender:in. Für alle Mitglieder gilt: keine Altersangabe.

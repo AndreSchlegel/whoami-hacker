@@ -20,6 +20,21 @@ Jede Aktion im Kryptolabor SHALL den gleichwertigen Terminal-Befehl über densel
 - **WHEN** die Spieler:in im Reiter „Caesar-Rad“ die Notiz wählt, die Verschiebung 7 einstellt und „Anwenden“ wählt
 - **THEN** zeigt das Labor den Klartext und „Gleicher Befehl im Terminal: caesar 7 notiz-technik-ag.txt“, und es entsteht dasselbe Ereignis wie im Terminal
 
+### Requirement: Geheimschrift live
+Der Reiter „Caesar-Rad“ SHALL unter dem Rad die erste Zeile des Geheimtexts zeigen und in den Stilen user und admin darunter, Buchstabe unter Buchstabe, dieselbe Zeile mit der aktuellen Verschiebung. Im Stil root MUST nur der Geheimtext stehen. Das Rad SHALL sich mit Maus oder Finger ziehen lassen; Knöpfe und Tastatur MUST gleichwertig bleiben. „Alle durchprobieren“ MUST darunter immer erreichbar sein.
+
+#### Scenario: Schlüssel rastet ein
+- **WHEN** die Spieler:in im Stil admin das Rad auf 7 dreht
+- **THEN** steht unter „OHSSV“ das Wort „HALLO“, noch vor „Anwenden“
+
+#### Scenario: Stil root
+- **WHEN** die Spieler:in im Stil root das Rad dreht
+- **THEN** ändert sich keine Vorschau, und nur der Geheimtext ist zu sehen
+
+#### Scenario: Rad ziehen
+- **WHEN** die Spieler:in den inneren Ring zieht und loslässt
+- **THEN** rastet er auf einer ganzen Verschiebung ein, und das Drehfeld zeigt dieselbe Zahl
+
 ### Requirement: Nur Dateien aus dem Spiel
 Das Kryptolabor SHALL nur Dateien aus den Inhaltsdaten bearbeiten, die auf dem verbundenen Rechner sichtbar sind. Es MUST NOT ein Freitextfeld für eigene Texte, Nachrichten oder Passwörter anbieten.
 
@@ -64,11 +79,11 @@ Rad und Balken SHALL für Screenreader verborgen sein und MUST eine gleichwertig
 - **THEN** zeigt das Labor im Bereich „Ausgabe“ weiterhin nur den Block seiner eigenen Aktion
 
 ### Requirement: Ruhiger Hack-Effekt
-Der Effekt beim Entschlüsseln SHALL abschaltbar sein und höchstens drei Pulse dauern. Sind Effekte aus oder ist „Bewegung reduzieren“ aktiv, MUST der Klartext sofort und ohne Animation erscheinen.
+Der Effekt beim Entschlüsseln SHALL abschaltbar sein und höchstens drei Pulse dauern. Dabei MUST sich ein Schloss als Linienbild einmal öffnen. Nach „Anwenden“ am Caesar-Rad SHALL der Text in weniger als 1,5 Sekunden von links nach rechts erscheinen, für Screenreader MUST er sofort ganz da sein. Sind Effekte aus oder ist „Bewegung reduzieren“ aktiv, MUST der Klartext sofort und ohne Animation erscheinen, und das Schloss MUST gleich offen sein.
 
 #### Scenario: Effekte aus
 - **WHEN** Effekte abgeschaltet sind und die Spieler:in das Backup entschlüsselt
-- **THEN** erscheint der Inhalt sofort ohne Animation
+- **THEN** erscheint der Inhalt sofort ohne Animation, neben einem offenen Schloss
 
 ### Requirement: Platz bei kleinen Bildschirmen
 Bei 1024 × 768 Pixeln mit Schriftgröße „Sehr groß“ und Notebook-Rahmen SHALL jeder Reiter des Kryptolabors ohne waagerechtes Scrollen lesbar sein, und das Fenster MUST im Display bleiben.

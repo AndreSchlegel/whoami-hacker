@@ -4,7 +4,7 @@
  * Verweis (`file.line`) gespeichert und erst beim Anzeigen aus dem Inhalt aufgelöst.
  */
 
-import { soundsLikeCrisis } from './ask';
+import { askText, isPlainHelp, normalize, soundsLikeCrisis } from './ask';
 import { lexikonRequest, LEXIKON_QUERY_MAX, resolveTarget, targetTitle } from './lexikon';
 import { COMMAND_TERMS } from '../content/de/lexikon-verweise';
 import { LIMITS } from '../engine/limits';
@@ -12,9 +12,9 @@ import { HOSTS } from '../content/de/agpc';
 import type { UiKey } from '../content/de/ui';
 import { ui } from './text';
 import { levenshtein } from './levenshtein';
-import { completePath, displayPath, isDir, listDir, readFile, resolvePath, type Resolved } from './fs';
+import { completePath, displayPath, isDir, listDir, readFile, resolvePath, type Completion, type Resolved } from './fs';
 import { decideKill, visibleProcesses } from './processes';
-import { LOGIN_EVENTS, TERMINAL_EVENTS as EV, type AccessState, type DeviceDef, type HostDef, type HostId, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
+import { LOGIN_EVENTS, TERMINAL_EVENTS as EV, type AccessState, type DeviceDef, type FsNode, type HostDef, type HostId, type NetState, type RemoteState, type Style, type TermLine, type TerminalState } from '../engine/types';
 import { activeHost, decideConnect, maskLogin } from './login';
 import { ACCESS } from '../content/de/zugaenge';
 import { TEXTS } from '../content/de/texts';
@@ -23,7 +23,10 @@ import { deviceById, IPV4 } from './net';
 import { ipconfig, nslookup, ping, router, scan, traceroute, NET_TARGET_COMMANDS, type NetEnv, type NetOutput } from './netCommands';
 import { CRYPTO_LINE_PARAMS, cryptoLineValid, hideKey, maskSecret, renderCryptoLine, runCrypto, type CryptoCommand } from './cryptoCommands';
 import type { CryptoState } from '../engine/types';
-import { OWN_FILES, type OwnFile } from '../content/de/ownFiles';
+import { OWN_FILES, OWN_HOME, OWN_ROOT, ownFileNode, ownRel, type OwnFile } from '../content/de/ownFiles';
+import { BOX_DIR } from '../content/de/uebungskiste';
+import { QUATSCH_WORDS, quatschById, quatschFor } from '../content/de/quatsch';
+import { boxCommand, insideBox, isQuietBeat, ownView, type OwnState, type OwnView } from './uebungskiste';
 
 export { levenshtein };
 
@@ -100,6 +103,13 @@ export function hostById(id: string | undefined): HostDef | undefined {
 const LINE_PARAMS: Record<string, readonly string[]> = {
   welcome: [],
   care: [],
+  'care.plain': [],
+  // Antwort auf Quatsch: nur die Kennung aus `QUATSCH`, nie das getippte Wort.
+  quatsch: ['id', 'n'],
+  'quatsch.art': ['id'],
+  // Übungskiste: Hinweis ohne laufenden Auftrag, mit dem Befehl dorthin.
+  'box.hint': ['cmd'],
+  'box.inside': [],
   echo: ['prompt', 'text'],
   unknown: ['input'],
   'unknown.suggest': ['input', 'suggestion'],
@@ -149,7 +159,7 @@ const LINE_PARAMS: Record<string, readonly string[]> = {
   'ls.empty': [],
   'ls.noHidden': [],
   'file.line': ['host', 'file', 'n', 'num'],
-  // Labor-Datei auf dem eigenen Laptop (Mission 5): nur ein Verweis auf `OWN_FILES`.
+  // Datei auf dem eigenen Laptop (Labor-Datei aus Mission 5, Übungskiste): nur ein Verweis auf `OWN_ROOT`.
   'own.line': ['file', 'n', 'num'],
   truncated: ['total', 'kurz'],
   'ps.head': [],
@@ -256,12 +266,18 @@ export function sanitizeTermLine(l: TermLine): TermLine | null {
   if (l.key === 'lexikon.search' && (params.query ?? '').length > LEXIKON_QUERY_MAX) return null;
   if (l.key === 'blocked' && !BLOCKED.has(params.cmd ?? '')) return null;
   if (l.key === 'login.unknown' && params.suggestion !== undefined && !hostById(params.suggestion)) return null;
+  if (l.key === 'quatsch' && !quatschById(params.id)?.answers[Number(params.n)]) return null;
+  if (l.key === 'quatsch.art' && !quatschById(params.id)?.art) return null;
+  if (l.key === 'box.hint' && !BOX_COMMANDS.includes(params.cmd ?? '')) return null;
   if (l.key === 'own.line' && ownLine(params) === undefined) return null;
   if (l.key === 'login.greet' && !(Number(params.n) < (hostById(params.host)?.greeting.length ?? 0))) return null;
   if (!netRefsValid(l.key, params)) return null;
   if (!cryptoLineValid(l.key, params)) return null;
   return Object.keys(params).length ? { kind: l.kind, key: l.key, params } : { kind: l.kind, key: l.key };
 }
+
+/** Wege zur Übungskiste, die eine gespeicherte Zeile nennen darf. */
+const BOX_COMMANDS: readonly string[] = [`cd ${BOX_DIR}`, `cd ~/${BOX_DIR}`];
 
 /** Höchstens so viele Ausgabezeilen pro Befehl; darüber wird gekürzt (Spec „Kurze Ausgaben“). */
 export const MAX_OUTPUT = 20;
@@ -281,12 +297,13 @@ export function initialTerminal(): TerminalState {
 }
 
 /**
- * Prompt mit Konto, Rechner und Pfad: auf dem eigenen Laptop der Hackername (`Nova@neon:~$`), auf einem fremden Gerät
+ * Prompt mit Konto, Rechner und Pfad: auf dem eigenen Laptop der Hackername (`Nova@neon:~$`, in der Übungskiste
+ * `Nova@neon:~/uebungskiste$`), auf einem fremden Gerät
  * das Konto des Geräts (`ag@ag-pc:~/Dokumente$`, remote-login).
  */
-export function promptText(name: string | null, remote: RemoteState | null | undefined): string {
+export function promptText(name: string | null, remote: RemoteState | null | undefined, ownCwd: string = OWN_HOME): string {
   const who = name ?? ui('common.default');
-  if (!remote) return `${who}@neon:~$`;
+  if (!remote) return `${who}@neon:${displayPath(ownCwd, OWN_HOME)}$`;
   const host = hostById(remote.host);
   return `${host?.account ?? who}@${remote.host}:${displayPath(remote.cwd, host?.home ?? '')}$`;
 }
@@ -308,8 +325,8 @@ function findLine(host: HostDef | undefined, file: string | undefined, n: number
   return node.lines?.[n]?.text;
 }
 
-/** Zeile einer Labor-Datei auf dem eigenen Laptop (undefined, wenn es sie nicht gibt). */
-const ownLine = (p: Record<string, string>): string | undefined => OWN_FILES.find((f) => f.name === p.file)?.lines[Number(p.n ?? NaN)];
+/** Zeile einer Datei auf dem eigenen Laptop (undefined, wenn es sie nicht gibt). */
+const ownLine = (p: Record<string, string>): string | undefined => ownFileNode(p.file)?.lines?.[Number(p.n ?? NaN)]?.text;
 
 /** Zeile `ps` zu einer PID. */
 export function psRow(hostId: string | undefined, pid: string | undefined): string {
@@ -327,6 +344,16 @@ export function renderTermLine(l: TermLine): string {
   switch (l.key) {
     case 'care':
       return ui('term.care');
+    case 'care.plain':
+      return `${ui('term.plainHelp')} ${askText({ key: 'ask.help' }, 'admin')}`;
+    case 'quatsch':
+      return ui(quatschById(p.id)?.answers[Number(p.n)] ?? 'term.quatsch.test');
+    case 'quatsch.art':
+      return ui(quatschById(p.id)?.art?.label ?? 'term.quatsch.matrix.art');
+    case 'box.hint':
+      return ui('term.box.hint', { cmd: p.cmd ?? '' });
+    case 'box.inside':
+      return ui('term.box.inside');
     case 'welcome':
       return ui('term.welcome');
     case 'echo':
@@ -618,9 +645,11 @@ export interface RunResult {
   login?: HostId;
   /** `trennen`: Die Sitzung endet (der Reducer schreibt den Stand des Geräts nach `devices`). */
   logout?: boolean;
+  /** `cd` auf dem eigenen Laptop (Übungskiste): neuer Ordner, nur zur Laufzeit. */
+  ownCwd?: string;
 }
 
-export interface RunContext {
+export interface RunContext extends OwnState {
   commands: string[];
   flags: string[];
   name: string | null;
@@ -648,6 +677,7 @@ interface Output {
   crypto?: CryptoState;
   login?: HostId;
   logout?: boolean;
+  ownCwd?: string;
 }
 
 const outLine = (key: string, params?: Record<string, string>): TermLine => (params ? { kind: 'out', key, params } : { kind: 'out', key });
@@ -658,6 +688,42 @@ interface Env {
   host: HostDef;
   remote: RemoteState;
 }
+
+/** Was Dateibefehle brauchen: ein Dateibaum mit aktuellem Ordner, auf einem fremden Gerät oder auf dem eigenen Laptop. */
+interface FileEnv {
+  root: FsNode;
+  home: string;
+  cwd: string;
+  granted: readonly string[];
+  flags: readonly string[];
+  /** Verweis auf eine Dateizeile in der gespeicherten Ausgabe. */
+  line: (path: string, params: Record<string, string>) => TermLine;
+  /** Neuer Ordner nach `cd`. */
+  moved: (cwd: string) => Partial<Output>;
+}
+
+const remoteFiles = (env: Env): FileEnv => ({
+  root: env.host.root,
+  home: env.host.home,
+  cwd: env.remote.cwd,
+  granted: env.remote.granted,
+  flags: env.ctx.flags,
+  line: (path, params) => outLine('file.line', { host: env.host.id, file: path, ...params }),
+  moved: (cwd) => ({ remote: { ...env.remote, cwd } }),
+});
+
+const boxFiles = (view: OwnView): FileEnv => ({
+  root: OWN_ROOT,
+  home: OWN_HOME,
+  cwd: view.cwd,
+  granted: [],
+  flags: view.flags,
+  line: (path, params) => outLine('own.line', { file: ownRel(path), ...params }),
+  moved: (cwd) => ({ ownCwd: cwd }),
+});
+
+/** Auf dem eigenen Laptop ist alles freiwillig: keine Ereignisse, kein Fehlversuch. */
+const voluntary = (out: Output): Output => ({ lines: out.lines, events: [], ...(out.ownCwd ? { ownCwd: out.ownCwd } : {}) });
 
 /** Fehlermeldung zu einem nicht aufgelösten Pfad samt Ereignis (gesperrt: kein Fehlversuch). */
 function pathError(r: Exclude<Resolved, { ok: true }>): Output {
@@ -675,13 +741,13 @@ function pathError(r: Exclude<Resolved, { ok: true }>): Output {
   }
 }
 
-const resolveIn = (env: Env, input: string) => resolvePath(env.host.root, env.host.home, env.remote.cwd, input, env.remote.granted, env.ctx.flags);
+const resolveIn = (env: FileEnv, input: string) => resolvePath(env.root, env.home, env.cwd, input, env.granted, env.flags);
 
-function fileLines(env: Env, path: string, matches?: (text: string) => boolean): TermLine[] {
-  const lines = readFile(env.host.root, path, env.remote.granted, env.ctx.flags) ?? [];
+function fileLines(env: FileEnv, path: string, matches?: (text: string) => boolean): TermLine[] {
+  const lines = readFile(env.root, path, env.granted, env.flags) ?? [];
   return lines.flatMap((l, n) =>
     !matches || matches(l.text)
-      ? [outLine('file.line', { host: env.host.id, file: path, n: String(n), ...(matches ? { num: String(n + 1) } : {}) })]
+      ? [env.line(path, { n: String(n), ...(matches ? { num: String(n + 1) } : {}) })]
       : [],
   );
 }
@@ -690,10 +756,13 @@ type Handler = (args: string[], env: Env | null, ctx: RunContext) => Output;
 
 /**
  * Gemeinsamer Wächter für Fern-Befehle (design.md D7): Ohne Sitzung sagt das Terminal, dass man auf dem eigenen Laptop
- * ist, und nennt `verbinde` mit dem Gerät des laufenden Auftrags. Kein Fehlversuch.
+ * ist, und nennt `verbinde` mit dem Gerät des laufenden Auftrags. Ohne Auftrag zeigt es den Weg zur Übungskiste, wenn
+ * sie offen ist. Kein Fehlversuch.
  */
-export function loginNeeded(ctx: Pick<RunContext, 'access'>): Output {
+export function loginNeeded(ctx: OwnState): Output {
   const host = activeHost(ctx.access ?? []);
+  const view = host ? null : ownView(ctx);
+  if (view) return { lines: [insideBox(view) ? errLine('box.inside') : errLine('box.hint', { cmd: boxCommand(view) })], events: [] };
   return { lines: [errLine('login.needed', host ? { host } : undefined)], events: [] };
 }
 
@@ -709,18 +778,24 @@ const ownFiles = (flags: readonly string[]): OwnFile[] => OWN_FILES.filter((f) =
 const ownLines = (f: OwnFile, matches?: (text: string) => boolean): TermLine[] =>
   f.lines.flatMap((text, n) => (!matches || matches(text) ? [outLine('own.line', { file: f.name, n: String(n), ...(matches ? { num: String(n + 1) } : {}) })] : []));
 
+/** Labor-Datei aus Mission 5: antwortet auf `ls`, `cat` und `grep` auch dann, wenn die Übungskiste zu ist. */
+type LabReader = (args: string[], files: OwnFile[]) => TermLine[] | null;
+
 /**
- * `ls`, `cat` und `grep` ohne Anmeldung: Sie lesen genau die freigegebenen Labor-Dateien. Alles andere antwortet wie
- * bisher mit dem Hinweis zur Anmeldung. Auf einem fremden Gerät läuft immer `fn`.
+ * Dateibefehle (`pwd`, `ls`, `cd`, `cat`, `grep`): auf einem fremden Gerät in dessen Dateibaum, sonst auf dem eigenen
+ * Laptop in der offenen Übungskiste. Die Labor-Datei findet man dort wie bisher unter ihrem Namen, in jedem Ordner. Ist
+ * nichts davon da, folgt der Hinweis zur Anmeldung.
  */
-const ownOrRemote = (own: (args: string[], files: OwnFile[]) => TermLine[] | null, fn: (args: string[], env: Env) => Output): Handler => {
-  const remote = needsRemote(fn);
-  return (args, env, ctx) => {
-    const files = env ? [] : ownFiles(ctx.flags);
-    const lines = files.length ? own(args, files) : null;
-    return lines ? { lines, events: [] } : remote(args, env, ctx);
+const files =
+  (fn: (args: string[], env: FileEnv) => Output, lab?: LabReader): Handler =>
+  (args, env, ctx) => {
+    if (env) return fn(args, remoteFiles(env));
+    const own = ownFiles(ctx.flags);
+    const lines = own.length && lab ? lab(args, own) : null;
+    if (lines) return { lines, events: [] };
+    const view = ownView(ctx);
+    return view ? voluntary(fn(args, boxFiles(view))) : loginNeeded(ctx);
   };
-};
 const ownFile = (files: OwnFile[], arg: string | undefined) => files.find((f) => f.name === arg?.replace(/^(\.|~)\//, ''));
 
 /** Netz-Befehle laufen nur auf einem verbundenen Rechner mit Netz (Mission 3). */
@@ -733,20 +808,23 @@ const needsNet =
     return fn({ host: env.host.id, net, state: ctx.net, style: ctx.style ?? 'admin', flags: ctx.flags }, args);
   };
 
-/** Krypto-Befehle laufen auf dem verbundenen Rechner, mit Dateien aus seinem Dateibaum (Mission 4). */
+/** Krypto-Befehle laufen auf dem verbundenen Rechner, mit Dateien aus seinem Dateibaum (Mission 4), oder in der Übungskiste. */
 const crypto =
   (cmd: CryptoCommand): Handler =>
   (args, env, ctx) => {
-    if (!env) return loginNeeded(ctx);
-    return runCrypto(cmd, args, {
-      host: env.host,
-      remote: env.remote,
-      flags: ctx.flags,
+    const view = env ? null : ownView(ctx);
+    // Auf dem eigenen Laptop nur für die Zettel und Rezepte der Übungskiste; `entschluessele` braucht einen Auftrag.
+    if (!env && (!view || cmd === 'entschluessele')) return loginNeeded(ctx);
+    const tree = env ? remoteFiles(env) : boxFiles(view!);
+    const out = runCrypto(cmd, args, {
+      ref: (path): Record<string, string> => (env ? { host: env.host.id, file: path } : { file: ownRel(path) }),
+      flags: tree.flags,
       crypto: ctx.crypto,
       clues: ctx.clues ?? [],
-      resolve: (input) => resolveIn(env, input),
+      resolve: (input) => resolveIn(tree, input),
       pathError,
     });
+    return env ? out : voluntary(out);
   };
 
 /** `verbinde <gerät>` (design.md D1/D8): beginnt eine Anmeldung oder erklärt, warum nicht. Nie ein Fehlversuch. */
@@ -776,6 +854,31 @@ function connect(args: string[], ctx: RunContext): Output {
       return line('login.other', { host: d.host });
   }
 }
+
+const listFiles = files((args, env) => {
+  const opts = args.filter((a) => a.startsWith('-'));
+  const bad = opts.find((o) => o !== '-a');
+  if (bad) return { lines: [errLine('opt.unknown', { opt: bad, cmd: 'ls' })], events: [] };
+  const all = opts.includes('-a');
+  const target = args.find((a) => !a.startsWith('-')) ?? '.';
+  const r = resolveIn(env, target);
+  if (!r.ok) return pathError(r);
+  if (!isDir(r.node)) return { lines: [outLine('ls.entry', { name: r.node.name, type: 'file', path: r.path })], events: [] };
+  const entries = listDir(env.root, r.path, env.granted, all, env.flags);
+  if (entries.length === 0) return { lines: [outLine('ls.empty')], events: [] };
+  const lines = entries.map((e) => outLine('ls.entry', { name: e.name, type: e.type, path: e.path }));
+  // `terminal:ls-a` heißt „Verstecktes gesehen“: Nur dann lobt Nyx (Spieletest F7). Sonst sagt eine Zeile, dass hier
+  // nichts versteckt ist, damit niemand am falschen Ordner hängen bleibt.
+  if (all && !showsHidden(lines)) return { lines: [...lines, outLine('ls.noHidden')], events: [] };
+  return { lines, events: all ? [EV.lsAll] : [] };
+});
+
+/** `ls` ohne Übungskiste: nur die Labor-Datei aus Mission 5, sonst der Hinweis zur Anmeldung. */
+const listLab: Handler = (args, _env, ctx) => {
+  const own = ownFiles(ctx.flags);
+  if (!own.length || args.some((a) => !['-a', '.', '~'].includes(a))) return loginNeeded(ctx);
+  return { lines: own.map((f) => outLine('ls.entry', { name: f.name, type: 'file', path: f.name })), events: [] };
+};
 
 /** Befehlstabelle: Name → Handler mit Argumenten und Kontext (design.md A5). */
 const HANDLERS: Record<string, Handler> = {
@@ -808,44 +911,28 @@ const HANDLERS: Record<string, Handler> = {
     env
       ? { lines: [outLine('logout.done', { host: env.host.id })], events: [LOGIN_EVENTS.logout(env.host.id)], logout: true }
       : { lines: [outLine('logout.already')], events: [] },
-  pwd: needsRemote((_args, env) => ({ lines: [outLine('pwd', { path: env.remote.cwd })], events: [] })),
-  ls: ownOrRemote((args, files) => {
-    if (args.some((a) => !['-a', '.', '~'].includes(a))) return null;
-    return files.map((f) => outLine('ls.entry', { name: f.name, type: 'file', path: f.name }));
-  }, (args, env) => {
-    const opts = args.filter((a) => a.startsWith('-'));
-    const bad = opts.find((o) => o !== '-a');
-    if (bad) return { lines: [errLine('opt.unknown', { opt: bad, cmd: 'ls' })], events: [] };
-    const all = opts.includes('-a');
-    const target = args.find((a) => !a.startsWith('-')) ?? '.';
-    const r = resolveIn(env, target);
-    if (!r.ok) return pathError(r);
-    if (!isDir(r.node)) return { lines: [outLine('ls.entry', { name: r.node.name, type: 'file', path: r.path })], events: [] };
-    const entries = listDir(env.host.root, r.path, env.remote.granted, all, env.ctx.flags);
-    if (entries.length === 0) return { lines: [outLine('ls.empty')], events: [] };
-    const lines = entries.map((e) => outLine('ls.entry', { name: e.name, type: e.type, path: e.path }));
-    // `terminal:ls-a` heißt „Verstecktes gesehen“: Nur dann lobt Nyx (Spieletest F7). Sonst sagt eine Zeile, dass hier
-    // nichts versteckt ist, damit niemand am falschen Ordner hängen bleibt.
-    if (all && !showsHidden(lines)) return { lines: [...lines, outLine('ls.noHidden')], events: [] };
-    return { lines, events: all ? [EV.lsAll] : [] };
-  }),
-  cd: needsRemote((args, env) => {
+  pwd: files((_args, env) => ({ lines: [outLine('pwd', { path: env.cwd })], events: [] })),
+  ls: (args, env, ctx) => (env || ownView(ctx) ? listFiles : listLab)(args, env, ctx),
+  cd: files((args, env) => {
     const r = resolveIn(env, args[0] ?? '~');
     if (!r.ok) return pathError(r);
     if (!isDir(r.node)) return { lines: [errLine('notDir', { name: r.node.name })], events: [] };
-    return { lines: [], events: [], remote: { ...env.remote, cwd: r.path } };
+    return { lines: [], events: [], ...env.moved(r.path) };
   }),
-  cat: ownOrRemote((args, files) => {
-    if (!args[0]) return [errLine('cat.usage')];
-    const f = ownFile(files, args[0]);
-    return f ? ownLines(f) : null;
-  }, (args, env) => {
-    if (!args[0]) return { lines: [errLine('cat.usage')], events: [] };
-    const r = resolveIn(env, args[0]);
-    if (!r.ok) return pathError(r);
-    if (isDir(r.node)) return { lines: [errLine('isDir', { name: args[0].replace(/\/+$/, '') })], events: [] };
-    return { lines: fileLines(env, r.path), events: [EV.fileRead(r.path)] };
-  }),
+  cat: files(
+    (args, env) => {
+      if (!args[0]) return { lines: [errLine('cat.usage')], events: [] };
+      const r = resolveIn(env, args[0]);
+      if (!r.ok) return pathError(r);
+      if (isDir(r.node)) return { lines: [errLine('isDir', { name: args[0].replace(/\/+$/, '') })], events: [] };
+      return { lines: fileLines(env, r.path), events: [EV.fileRead(r.path)] };
+    },
+    (args, own) => {
+      if (!args[0]) return [errLine('cat.usage')];
+      const f = ownFile(own, args[0]);
+      return f ? ownLines(f) : null;
+    },
+  ),
   ps: needsRemote((_args, env) => ({
     lines: [outLine('ps.head'), ...visibleProcesses(env.host.processes, env.ctx.style ?? 'admin', env.remote.killed).map((p) => outLine('ps.row', { host: env.host.id, pid: String(p.pid) }))],
     events: [],
@@ -872,23 +959,26 @@ const HANDLERS: Record<string, Handler> = {
         };
     }
   }),
-  grep: ownOrRemote((args, files) => {
-    if (args.length < 2 || args[0].startsWith('-')) return [errLine('grep.usage')];
-    const f = ownFile(files, args[1]);
-    if (!f) return null;
-    const lines = ownLines(f, (t) => t.toLowerCase().includes(args[0].toLowerCase()));
-    return lines.length ? lines : [outLine('grep.none', { pattern: args[0] })];
-  }, (args, env) => {
-    const [pattern, file] = args;
-    if (!pattern || !file) return { lines: [errLine('grep.usage')], events: [] };
-    const r = resolveIn(env, file);
-    if (!r.ok) return pathError(r);
-    if (isDir(r.node)) return { lines: [errLine('isDir', { name: file.replace(/\/+$/, '') })], events: [] };
-    const needle = pattern.toLowerCase();
-    const lines = fileLines(env, r.path, (t) => t.toLowerCase().includes(needle));
-    if (lines.length === 0) return { lines: [outLine('grep.none', { pattern })], events: [] };
-    return { lines, events: lines.map((l) => EV.grepMatch(r.path, Number(l.params!.n) + 1)) };
-  }),
+  grep: files(
+    (args, env) => {
+      const [pattern, file] = args;
+      if (!pattern || !file) return { lines: [errLine('grep.usage')], events: [] };
+      const r = resolveIn(env, file);
+      if (!r.ok) return pathError(r);
+      if (isDir(r.node)) return { lines: [errLine('isDir', { name: file.replace(/\/+$/, '') })], events: [] };
+      const needle = pattern.toLowerCase();
+      const lines = fileLines(env, r.path, (t) => t.toLowerCase().includes(needle));
+      if (lines.length === 0) return { lines: [outLine('grep.none', { pattern })], events: [] };
+      return { lines, events: lines.map((l) => EV.grepMatch(r.path, Number(l.params!.n) + 1)) };
+    },
+    (args, own) => {
+      if (args.length < 2 || args[0].startsWith('-')) return [errLine('grep.usage')];
+      const f = ownFile(own, args[1]);
+      if (!f) return null;
+      const lines = ownLines(f, (t) => t.toLowerCase().includes(args[0].toLowerCase()));
+      return lines.length ? lines : [outLine('grep.none', { pattern: args[0] })];
+    },
+  ),
   ipconfig: needsNet((env) => ipconfig(env)),
   ping: needsNet(ping),
   router: needsNet(router),
@@ -913,8 +1003,8 @@ function pipeToGrep(out: Output, pattern: string): Output {
   const lines = kept.map((l) => (l.key === 'file.line' || l.key === 'own.line' ? { ...l, params: { ...l.params, num: String(Number(l.params?.n) + 1) } } : l));
   const events = lines.filter((l) => l.key === 'file.line').map((l) => EV.grepMatch(l.params!.file, Number(l.params!.n) + 1));
   if (!showsHidden(lines)) left.events = left.events.filter((e) => e !== EV.lsAll);
-  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout };
-  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout, failed: left.failed };
+  if (!lines.some((l) => !HEAD_KEYS.includes(l.key))) return { lines: [outLine('grep.none', { pattern })], events: [...left.events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout, ownCwd: left.ownCwd };
+  return { lines, events: [...left.events, ...events], remote: left.remote, net: left.net, crypto: left.crypto, login: left.login, logout: left.logout, ownCwd: left.ownCwd, failed: left.failed };
 }
 
 /** Kopfzeilen, die `| grep` stehen lässt. */
@@ -938,7 +1028,8 @@ function check(word: string, args: string[], ctx: RunContext): Step {
     out: {
       lines: [suggestion ? errLine('unknown.suggest', { input: word, suggestion }) : errLine('unknown', { input: word })],
       events: [],
-      failed: true,
+      // Ein Tippfehler zählt. Ein Wort, das keinem Befehl ähnelt, ist Ausprobieren und kein Scheitern.
+      failed: suggestion !== null,
     },
   };
 }
@@ -994,8 +1085,23 @@ const isCommand = (raw: string): boolean =>
 export function isCryForHelp(raw: string, commands: readonly string[]): boolean {
   const text = raw.trim();
   const words = text.split(/\s+/).length;
+  // Ein Wort aus `QUATSCH` darf einen Hilferuf weder auslösen noch verdecken: Geprüft wird mit und ohne diese Wörter.
+  const rest = text.split(/\s+/).filter((w) => !QUATSCH_WORDS.has(bare(w))).join(' ');
   const asks = lexikonArgs(text, commands) !== null ? words > (/^man\s/i.test(text) ? 2 : 3) : /^help\s/i.test(text) ? words > 2 : !isCommand(text);
-  return asks && soundsLikeCrisis(text);
+  return asks && (soundsLikeCrisis(text) || soundsLikeCrisis(rest));
+}
+
+/** Rufnummern und Wörter, die jemand in Not auch ins Terminal tippen könnte. */
+const EMERGENCY = /^(?:112|110|116 ?111|notruf|notfall|sos)$/;
+
+/**
+ * Ruft jemand schlicht um Hilfe („hilfe“, „test hilfe“, „hilfeee er kommt“, „112“)? Dann nennt das Terminal beide Wege:
+ * `help` für das Spiel und echte Menschen. Ein Wort aus `QUATSCH` verdeckt das nicht, ein echter Befehl schon.
+ */
+function asksForHelp(raw: string): boolean {
+  if (isCommand(raw)) return false;
+  const norm = normalize(raw).trim();
+  return isPlainHelp(normalize(raw)) || EMERGENCY.test(norm) || norm.split(' ').some((w) => /^(?:hilf|hilfe+)$/.test(w));
 }
 
 /** Eingabezeile, wie sie gespeichert wird. */
@@ -1012,7 +1118,7 @@ export function withoutLexikonSearch(term: TerminalState): TerminalState {
   const neutral = (l: TermLine): TermLine => ({ kind: l.kind, key: 'lexikon.search' });
   let searched = false;
   return {
-    lines: term.lines.filter((l) => l.key !== 'care').map((l) => {
+    lines: term.lines.filter((l) => l.key !== 'care' && l.key !== 'care.plain').map((l) => {
       if (l.kind === 'in' && l.key === 'echo') {
         const raw = l.params?.text ?? '';
         const text = withoutSearch(raw);
@@ -1032,6 +1138,15 @@ export function withoutLexikonSearch(term: TerminalState): TerminalState {
 
 /** Ereignis eines ausgeführten Befehls; `lexikon` meldet keines (sonst entstünde ein Flag im Spielstand). */
 const commandEvent = (cmd: string): string[] => (cmd === LEXIKON_COMMAND ? [] : [EV.command(cmd)]);
+
+/** Antwort auf Quatsch: nur wenn die ganze Eingabe ein Wort aus der Liste ist, nie in einer heiklen Mission. Kein Fehlversuch. */
+function nonsense(text: string, ctx: RunContext, before: readonly TermLine[]): Output | null {
+  const q = quatschFor(text);
+  if (!q || isQuietBeat(ctx.beat, ctx.flags)) return null;
+  const told = before.filter((l) => l.key === 'quatsch' && l.params?.id === q.id).length;
+  const answer = outLine('quatsch', { id: q.id, n: String(told % q.answers.length) });
+  return { lines: q.art ? [outLine('quatsch.art', { id: q.id }), answer] : [answer], events: [] };
+}
 
 function execute(text: string, ctx: RunContext): Output {
   const host = ctx.remote ? HOSTS[ctx.remote.host] : undefined;
@@ -1074,11 +1189,16 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   const text = hideKey(raw.slice(0, LIMITS.string));
   // Maskieren kann die Zeile verlängern („b“ wird zu „•••“), gespeichert wird höchstens LIMITS.string.
   const shown = maskLogin(maskSecret(text)).slice(0, LIMITS.string);
-  const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote), text: shown } };
+  const echo: TermLine = { kind: 'in', key: 'echo', params: { prompt: promptText(ctx.name, ctx.remote, ownView(ctx)?.cwd), text: shown } };
   const history = text.trim() ? [...term.history, shown].slice(-LIMITS.terminalHistory) : term.history;
   if (!text.trim()) return { terminal: { lines: [...term.lines, echo].slice(-LIMITS.terminalLines), history }, event: null, events: [], failed: false };
   // Ein Hilferuf im Terminal ist kein Tippfehler: Es zeigt den Weg zu echten Menschen und zählt nichts. Davon bleibt nichts gespeichert.
-  const out: Output = isCryForHelp(text, ctx.commands) ? { lines: [outLine('care')], events: [] } : execute(text.trim(), ctx);
+  // Diese Prüfung steht immer vor allen anderen Antworten, auch vor dem Quatsch. „Hilf mir“ allein bekommt beide Wege genannt.
+  const out: Output = isCryForHelp(text, ctx.commands)
+    ? { lines: [outLine('care')], events: [] }
+    : asksForHelp(text)
+      ? { lines: [outLine('care.plain')], events: [] }
+      : (nonsense(text, ctx, term.lines) ?? execute(text.trim(), ctx));
   const cleared = out.events[0] === EV.command('clear');
   const lines = cleared ? [] : [...term.lines, echo, ...withoutLockedTips(truncate(out.lines), ctx.commands)];
   return {
@@ -1091,6 +1211,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
     ...(out.crypto ? { crypto: out.crypto } : {}),
     ...(out.login ? { login: out.login } : {}),
     ...(out.logout ? { logout: true } : {}),
+    ...(out.ownCwd ? { ownCwd: out.ownCwd } : {}),
   };
 }
 
@@ -1108,17 +1229,20 @@ export function parseCommand(raw: string, unlocked: string[]): ParsedCommand {
   return { kind: 'unknown', input: first, suggestion: suggestCommand(cmd, unlocked) };
 }
 
+/** Bei Befehlen aus zwei oder drei Buchstaben ist nur ein Fehler ein Tippfehler („wow“ meint nicht `cd`), dazu vertauschte Buchstaben („sl“). */
+const maxTypos = (input: string, cmd: string) => (cmd.length > 3 || [...input].sort().join('') === [...cmd].sort().join('') ? 2 : 1);
+
 export function suggestCommand(input: string, unlocked: string[]): string | null {
   let best: string | null = null;
   let bestDist = Infinity;
   for (const c of unlocked) {
     const d = levenshtein(input, c);
-    if (d < bestDist) {
+    if (d < bestDist && d <= maxTypos(input, c)) {
       best = c;
       bestDist = d;
     }
   }
-  return bestDist <= 2 ? best : null;
+  return best;
 }
 
 /** Tab-Vervollständigung: nur bei eindeutigem Treffer. */
@@ -1144,11 +1268,15 @@ export function completeInput(input: string, ctx: RunContext): { value?: string;
   const head = input.slice(0, cut);
   if (!host || !ctx.remote) {
     const word = input.slice(cut);
+    const view = ownView(ctx);
+    if (view) return completed(head, completePath(OWN_ROOT, OWN_HOME, view.cwd, word, [], view.flags));
     const own = word ? ownFiles(ctx.flags).filter((f) => f.name.startsWith(word)) : [];
     return own.length === 1 ? { value: head + own[0].name } : {};
   }
-  const r = completePath(host.root, host.home, ctx.remote.cwd, input.slice(cut), ctx.remote.granted, ctx.flags);
-  if (r.kind === 'one') return { value: head + r.value };
-  if (r.kind === 'many') return { options: r.options };
-  return {};
+  return completed(head, completePath(host.root, host.home, ctx.remote.cwd, input.slice(cut), ctx.remote.granted, ctx.flags));
+}
+
+function completed(head: string, c: Completion): { value?: string; options?: string[] } {
+  if (c.kind === 'one') return { value: head + c.value };
+  return c.kind === 'many' ? { options: c.options } : {};
 }

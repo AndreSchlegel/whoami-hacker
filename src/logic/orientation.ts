@@ -6,6 +6,7 @@ import { waitingGate } from './sensitive';
 import { conditionsMet } from '../engine/reducer';
 import { unreadConvs, unreadCount, unreadMailCount } from '../engine/selectors';
 import { BEATS } from '../content/de/story';
+import { hasApp } from './device';
 import { tipTarget } from '../content/de/tips';
 
 /** Erster passender Eintrag eines `Stepped`-Werts (design.md D1), sonst `undefined`. */
@@ -27,7 +28,7 @@ export function beatFocus(beat: Beat | undefined, flags: readonly string[]): App
  * Nur freigeschaltete Apps kommen in Frage.
  */
 export function glowTarget(state: GameState, beats: readonly Beat[] = BEATS): AppId | null {
-  const unlocked = (app: AppId | null | undefined): app is AppId => !!app && state.apps.includes(app);
+  const unlocked = (app: AppId | null | undefined): app is AppId => !!app && hasApp(state, app);
   const tip = tipTarget(state.tip);
   if (unlocked(tip)) return tip;
   if (unlocked('chat') && unreadCount(state, 'nyx') > 0) return 'chat';

@@ -1,14 +1,25 @@
 import { KODEX_NUMBERED } from './kodex';
 import { BILDER_REGEL, HILFE_ZEILE } from './schutz';
+import type { HeadPictureId } from './headPictures';
 import type { VideoId } from './videos';
+
+/** Nachschlage-Tabelle eines Eintrags; die erste Spalte benennt die Zeile. */
+export interface HandbookTable {
+  head: string[];
+  rows: string[][];
+}
 
 export interface HandbookEntry {
   id: string;
   title: string;
   /** Kernsatz. */
   core: string;
+  /** Kopfbild unter dem Kernsatz; bewusst keins bei Schutzthemen („Fake-Kontakte“, „Mobbing“, „Vertrauen“). */
+  picture?: HeadPictureId;
   /** Kurzerklärung, höchstens fünf Sätze. */
   short: string;
+  /** Tabelle unter der Kurzerklärung. */
+  table?: HandbookTable;
   /** Vertiefung (aufklappbar); leer, wenn der Eintrag keine hat („Wenn jemand dein Vertrauen ausnutzt“). */
   deep: string;
   /** Abschnitt „Im echten Leben“, falls die eigene Sicherheit betroffen ist. */
@@ -24,6 +35,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'kodex',
     encyclopedia: 'ethik-recht',
     title: 'Der NEON-Kodex',
+    picture: 'erlaubnis',
     core: 'Wir hacken nur mit Erlaubnis.',
     short:
       'Hacken heißt, Technik so gut zu verstehen, dass man ihre Schwächen findet. White-Hat-Hacker:innen (die Guten mit Erlaubnis) tun das, um Menschen zu schützen. Sie arbeiten nur mit Erlaubnis und melden, was sie finden. Erlauben kann nur, wem das Konto oder System gehört – vorher, ausdrücklich und mit Grenzen. Ohne Erlaubnis in fremde Konten oder Systeme einzudringen, ist verboten.',
@@ -54,6 +66,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'passwoerter',
     encyclopedia: 'passwoerter',
     title: 'Passwörter',
+    picture: 'passphrase',
     core: 'Lang und zufällig schlägt kurz und kompliziert.',
     short:
       'Passwörter aus persönlichen Dingen wie Haustiername oder Geburtsjahr lassen sich leicht erraten. Jedes zusätzliche Zeichen vervielfacht die Möglichkeiten, die Angreifer:innen durchprobieren müssen. Eine Passphrase aus vier zufälligen Wörtern ist lang, leicht zu merken und online kaum zu erraten.',
@@ -71,6 +84,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'passwort-manager',
     encyclopedia: 'passwort-manager-fernzugriff',
     title: 'Passwort-Manager und geteilte Zugänge',
+    picture: 'tresor',
     core: 'Zugänge werden eingefügt, nie abgetippt und nie im Chat verschickt.',
     short:
       'Ein Passwort-Manager merkt sich für jedes Konto ein eigenes, starkes Passwort. Wer dir einen Zugang erlaubt, teilt ihn dort mit dir, nicht per Mail. Mit verbinde und dem Gerätenamen meldest du dich an, den Zugang fügst du mit „Anmelden“ ein. Mit trennen meldest du dich wieder ab. Ohne geteilten Zugang meldest du dich nirgends an.',
@@ -86,6 +100,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'osint',
     encyclopedia: 'osint',
     title: 'OSINT – Infos aus offenen Quellen',
+    picture: 'schnipsel',
     core: 'Was öffentlich ist, kann jede:r lesen und kombinieren.',
     short:
       'OSINT steht für „Open Source Intelligence“: Informationen aus offenen Quellen wie Profilen, Posts oder Webseiten. Einzelne Infos wirken harmlos, zusammen verraten sie viel. So lassen sich zum Beispiel [[passwoerter|Passwörter]] erraten, die aus persönlichen Infos bestehen.',
@@ -104,6 +119,7 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'terminal',
     video: 'terminal',
     title: 'Terminal',
+    picture: 'befehl',
     core: 'Im Terminal sagst du dem Computer mit kurzen Befehlen, was er tun soll.',
     // Optionen nur als Form, ohne Beispiel (D5): Die Option für versteckte Dateien bleibt das Aha in Mission 2.
     short:
@@ -119,6 +135,7 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'dateien-ordner',
     video: 'dateien',
     title: 'Dateien & Pfade',
+    picture: 'pfad',
     core: 'Dateien liegen in Ordnern, und ein Pfad beschreibt den Weg dorthin.',
     short:
       'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit [[dateien-ordner#ordner-ansehen|ls]], was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher, und die App „Dateien“ zeigt dasselbe als Bild.',
@@ -129,6 +146,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'versteckte-dateien',
     encyclopedia: 'dateien-ordner',
     title: 'Versteckte Dateien',
+    picture: 'versteckt',
     core: 'Was man nicht sieht, ist trotzdem da.',
     short:
       'Dateien und Ordner, deren Name mit einem Punkt beginnt, gelten als versteckt. ls zeigt sie nur mit der Option -a, das steht für „all“. Meist sind das harmlose Einstellungen. Manche [[betriebssystem|Schadprogramme]] verstecken sich aber genau so.',
@@ -139,6 +157,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'prozesse',
     encyclopedia: 'prozesse',
     title: 'Prozesse',
+    picture: 'ort',
     core: 'Ein Prozess ist ein Programm, das gerade läuft.',
     short:
       'ps zeigt alle Prozesse als Tabelle. PID ist die Nummer, mit der du einen Prozess ansprichst. CPU sagt, wie viel Rechenkraft er gerade braucht. Pfad zeigt, wo das Programm liegt, und verrät so, ob es zum System gehört. Gleiche Namen beweisen nichts, denn Schadprogramme tarnen sich gern mit harmlosen Namen.',
@@ -169,6 +188,7 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'ip-dns',
     video: 'internet',
     title: 'IP-Adressen und Router',
+    picture: 'netz',
     core: 'Jedes Gerät im Netz hat eine Adresse, und der Router ist das Postamt deines Netzes: Alles nach draußen geht über ihn.',
     short:
       'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der [[wlan-heimnetz#router-verwaltung|Router]] verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit [[ip-dns#eigene-adresse|ipconfig]] siehst du deine Adresse, mit [[ip-dns#ping|ping]] prüfst du, ob ein Gerät antwortet.',
@@ -180,9 +200,22 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'ports-dienste',
     video: 'ports',
     title: 'Ports',
+    picture: 'ports',
     core: 'Ports sind wie nummerierte Türen eines Geräts: Unter jeder Nummer ist ein Dienst erreichbar. Offene Ports brauchen einen Grund.',
     short:
-      'Daten kommen mit Adresse und Portnummer an und landen so beim richtigen Dienst. Häufige Ports: 22 Fernzugang (verschlüsselt), 23 alter Fernzugang (unverschlüsselt, sollte aus sein), 53 DNS, 80 Webseite, 443 Webseite (verschlüsselt), 445 Dateifreigabe, 631 Drucken. Ein Port, den keiner braucht, ist eine unnötige Angriffsfläche. Unverschlüsselt heißt: Wer im Netz mithört, kann Passwörter mitlesen.',
+      'Daten kommen mit Adresse und Portnummer an und landen so beim richtigen Dienst. Unnötig offene Ports sind eine Angriffsfläche. Ohne Verschlüsselung kann man im Netz Passwörter mitlesen.',
+    table: {
+      head: ['Port', 'Wofür?', 'Verschlüsselt?'],
+      rows: [
+        ['22', 'Fernzugang', 'ja'],
+        ['23', 'alter Fernzugang, sollte aus sein', 'nein'],
+        ['53', 'DNS', 'nein'],
+        ['80', 'Webseite', 'nein'],
+        ['443', 'Webseite', 'ja'],
+        ['445', 'Dateifreigabe', 'teils'],
+        ['631', 'Drucken', 'teils'],
+      ],
+    },
     deep:
       'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH („Secure Shell“, sichere Kommandozeile) auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Ports und einem [[passwoerter|Werkspasswort]], das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Ports schließen und Werkspasswörter ändern.',
   },
@@ -191,6 +224,7 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'ip-dns',
     video: 'dns',
     title: 'DNS',
+    picture: 'dns',
     core: 'DNS übersetzt Namen wie kiste.example in Adressen.',
     short:
       'Computer finden sich über Adressen, Menschen merken sich lieber Namen. Ein DNS-Server ist wie ein Telefonbuch: Er sagt, welche Adresse zu einem Namen gehört. Antwortet der eingetragene DNS-Server nicht, wirkt eine Webseite „weg“, obwohl sie noch da ist. Mit [[ip-dns#nslookup|nslookup]] fragst du den eingetragenen DNS-Server, mit einer Adresse dahinter einen anderen.',
@@ -218,6 +252,7 @@ export const HANDBOOK: HandbookEntry[] = [
     encyclopedia: 'verschluesselung',
     video: 'geheimschrift',
     title: 'Caesar und Häufigkeit',
+    picture: 'caesar',
     core: 'Caesar verschiebt jeden Buchstaben um gleich viele Stellen im Alphabet. Mit nur 25 Möglichkeiten ist das schnell durchprobiert.',
     short:
       'Bei einer Verschiebung um 3 wird aus A ein D, aus B ein E und so weiter. Wer die Zahl kennt, schiebt einfach zurück. Wer sie nicht kennt, [[verschluesselung#haeufigkeitsanalyse|zählt die Buchstaben]]: Im Deutschen ist E der häufigste. Ist im Geheimtext H am häufigsten, steht H vermutlich für E, und von E bis H sind es 3 Stellen. Oder man probiert alle 25 Verschiebungen aus.',
@@ -228,6 +263,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'pruefsummen',
     encyclopedia: 'hashes-pruefsummen',
     title: 'Prüfsummen und Hashes',
+    picture: 'abdruck',
     core: 'Eine Prüfsumme ist wie ein Fingerabdruck einer Datei: Gleiche Datei, gleicher Wert.',
     short:
       'Ein Programm rechnet aus allen Zeichen einer Datei einen kurzen Wert. Schon ein geänderter Buchstabe ergibt einen ganz anderen Wert. So merkst du, ob eine Datei echt ist: Du vergleichst ihren Wert mit dem, den dir die Absender:in auf einem sicheren Weg genannt hat. Gute Dienste speichern auch Passwörter nur als so einen Fingerabdruck, einen Hash.',
@@ -238,6 +274,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'schluessel',
     encyclopedia: 'verschluesselung',
     title: 'Schlüssel statt Geheimverfahren',
+    picture: 'wege',
     core: 'Bei moderner Verschlüsselung ist das Verfahren öffentlich. Geheim ist nur der Schlüssel.',
     short:
       'Alle dürfen wissen, wie ein modernes Verfahren rechnet, denn Fachleute auf der ganzen Welt haben es geprüft. Ohne den Schlüssel bleibt die Datei trotzdem Zeichensalat. Ein Schlüssel mit 128 Bit hat mehr Möglichkeiten, als man in der Zeit seit dem Urknall durchprobieren könnte. Deshalb schickt man den Schlüssel nie zusammen mit der Datei, sondern auf einem anderen Weg.',
@@ -248,6 +285,7 @@ export const HANDBOOK: HandbookEntry[] = [
     id: 'phishing',
     encyclopedia: 'phishing-social-engineering',
     title: 'Phishing erkennen',
+    picture: 'link',
     core: 'Phishing-Mails wollen, dass du klickst, ein Passwort eingibst oder Geld schickst. Vier Warnzeichen verraten sie.',
     short:
       'Erstens die Absenderadresse: Passt sie zum Namen davor? Zweitens das Linkziel: Führt der Link woanders hin, als dort steht? Drittens Druck oder Geschenk, etwa „nur heute“, das allein beweist noch nichts. Viertens eine Frage nach Passwort, Code oder Geld. Bei falscher Adresse, falschem Linkziel oder so einer Frage reicht ein Zeichen: nicht klicken, auf anderem Weg nachfragen.',

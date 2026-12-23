@@ -93,11 +93,11 @@ export const M4_BEATS: Beat[] = [
     until: ['hash.match:backup', 'hash.diff:backup-neu'],
   },
   {
-    // Postfach der Kiste als zweite Ansicht der Mail-App; Kiwis Satz zu gehashten Passwörtern (D7).
+    // Postfach der Kiste als App auf dem kiste-pc; Kiwis Satz zu gehashten Passwörtern (D7).
     id: 'm4-postfach',
     time: { day: 7, at: '15:36' },
     task: 'task.m4-postfach',
-    focus: 'mail',
+    focus: 'postfach',
     enter: [
       { type: 'flag', flag: KISTE_INBOX.flag },
       { type: 'unlockHandbook', id: 'phishing' },

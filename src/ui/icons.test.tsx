@@ -1,16 +1,17 @@
 /** Symbolsatz (Capability `app-icons`, add-neon-optik 2.3/2.5, D1–D3, D8). */
 import { render } from '@testing-library/react';
 import { APPS } from '../engine/persistence';
-import type { AppId } from '../engine/types';
-import { AppIcon, UiIcon } from './AppIcon';
-import { ICONS, UI_ICONS, type UiIconName } from './icons';
+import type { AppId, DeviceIconId } from '../engine/types';
+import { AppIcon, DeviceIcon, UiIcon } from './AppIcon';
+import { DEVICE_ICONS, ICONS, UI_ICONS, type UiIconName } from './icons';
 import { ICON_GROUPS } from './theme';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
 import { readFileSync } from 'node:fs';
 
 /** Alle App-IDs des Spiels: die gespeicherten plus das abgeleitete Lexikon. */
-const ALL_APPS: AppId[] = [...APPS, 'lexikon'];
+const ALL_APPS: AppId[] = [...APPS, 'lexikon', 'fernwartung', 'postfach'];
 const UI_NAMES = Object.keys(UI_ICONS) as UiIconName[];
+const DEVICE_NAMES = Object.keys(DEVICE_ICONS) as DeviceIconId[];
 /** Emoji und Bildzeichen (Pfeile, Symbole, Dingbats, Piktogramme). */
 const EMOJI = /[\u{2190}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{FE0F}]/u;
 
@@ -60,6 +61,13 @@ describe('Ein Symbol für jede App', () => {
     expect(svg!.getAttribute('class')).toBe('app-icon app-icon--ui');
   });
 
+  it.each(DEVICE_NAMES)('Gerätebild %s: dekorativ, Textfarbe, gleiche Strichstärke wie alle', (name) => {
+    const { container } = render(<DeviceIcon name={name} />);
+    const svg = container.querySelector('svg');
+    checkSvg(svg);
+    expect(svg!.getAttribute('class')).toBe('app-icon app-icon--ui device-icon');
+  });
+
   it('unbekannte App-ID: kein Symbol, kein Fehler (Review K3)', () => {
     const { container } = render(<AppIcon app={'gibtsnicht' as AppId} />);
     expect(container.innerHTML).toBe('');
@@ -73,7 +81,7 @@ describe('Ein Symbol für jede App', () => {
   it('kein Motiv doppelt, nur Browser auf Smartphone und Notebook gleich', () => {
     const key = (paths: readonly string[]) => paths.join('|');
     const seen = new Map<string, string>();
-    const all = [...ALL_APPS.map((a) => [a, ICONS[a].paths] as const), ...UI_NAMES.map((n) => [`ui:${n}`, UI_ICONS[n].paths] as const)];
+    const all = [...DEVICE_NAMES.map((n) => [`device:${n}`, DEVICE_ICONS[n].paths] as const), ...ALL_APPS.map((a) => [a, ICONS[a].paths] as const), ...UI_NAMES.map((n) => [`ui:${n}`, UI_ICONS[n].paths] as const)];
     for (const [id, paths] of all) {
       const other = seen.get(key(paths));
       if (other) expect([other, id].sort(), `${other} = ${id}`).toEqual(['browser', 'phoneBrowser']);
@@ -83,7 +91,7 @@ describe('Ein Symbol für jede App', () => {
   });
 
   it('Pfade nur im 24er-Raster, ohne Fremdzeichen', () => {
-    for (const def of [...Object.values(ICONS), ...Object.values(UI_ICONS)])
+    for (const def of [...Object.values(ICONS), ...Object.values(UI_ICONS), ...Object.values(DEVICE_ICONS)])
       for (const d of def.paths) {
         expect(d).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9.\s,-]+$/);
         for (const n of d.match(/-?\d*\.?\d+/g) ?? []) expect(Math.abs(Number(n))).toBeLessThanOrEqual(24);

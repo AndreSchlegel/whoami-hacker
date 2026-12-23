@@ -4,6 +4,7 @@ import { ACCESS_MASK, accessById } from '../../content/de/zugaenge';
 import { PWMANAGER_SETUP_EVENT, type AccessState } from '../../engine/types';
 import { ui } from '../../logic/text';
 import { requestOpenApp } from '../bridge';
+import { OpenSafeArt } from '../art/EmptyArt';
 
 const SETUP_STEPS = ['pw.setup.1', 'pw.setup.2', 'pw.setup.3'] as const;
 
@@ -47,7 +48,10 @@ export function PasswortManagerApp() {
     <div className="pwmanager" ref={after} tabIndex={-1}>
       <p className="muted">{ui('pw.hint')}</p>
       {entries.length === 0 ? (
-        <p>{ui('pw.empty')}</p>
+        <div className="empty-state">
+          <OpenSafeArt />
+          <p>{ui('pw.empty')}</p>
+        </div>
       ) : (
         <ul className="pw-list" aria-label={ui('pw.listLabel')}>
           {entries.map((e) => {

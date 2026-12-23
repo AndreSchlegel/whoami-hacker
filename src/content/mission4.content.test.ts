@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beatsOf } from '../test/story';
 import type { Style, TextDef } from '../engine/types';
 import { fillParams, resolveText } from '../logic/text';
-import { caesarShift, frequencies, practiceChecksum, visibleInbox } from '../logic/crypto';
+import { caesarShift, frequencies, practiceChecksum, visibleInbox, isStrongSign, MAIL_SIGNS, spotParts } from '../logic/crypto';
 import { findNode } from '../logic/fs';
 import { HINTS, HINT_CHIPS, NO_HINT_PUZZLES, TEXTS, type TextKey } from './de/texts';
 import { MAILS, SENT_MAIL } from './de/mails';
@@ -29,7 +29,7 @@ import {
 } from './de/uebergabe';
 import { MISSIONS } from './de/missions';
 import { directM4, playM4 } from '../test/m4';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -68,6 +68,15 @@ function mandatoryM4(): { part: string; text: string }[] {
     { part: 'Passwort-Manager', text: managerText('m4-kiste-ag', { known: true }) },
     { part: 'Handbuch Phishing', text: [phishing.title, phishing.core, phishing.short].join(' ') },
     { part: 'Postfach', text: visibleInbox('admin').map((m) => `${m.subject} ${m.body}`).join(' ') },
+    // Warnzeichen (mailbox-review): Frage und Umschalter einmal, dazu die Funde jeder markierten Mail.
+    {
+      part: 'Warnzeichen',
+      text: [
+        UI['mail.sign.ask'],
+        ...MAIL_SIGNS.map((x) => UI[`mail.sign.${x}`]),
+        ...visibleInbox('admin').flatMap((m) => (m.spots ?? []).flatMap((x) => [UI[`mail.sign.found.${x.sign}`], x.note ?? ''])),
+      ].join(' '),
+    },
     { part: 'Mail Okafor', text: [frage.subject, say(frage.body)].join(' ') },
     // Bericht in der Mail-App (design.md D17): Kopf mit Betreff, Formular, Bestätigung, Antwort-Mail mit Betreff.
     {
@@ -86,7 +95,7 @@ function mandatoryM4(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...r.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[r.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4.more'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(4).join(' '),
     },
   ];
 }
@@ -101,7 +110,9 @@ describe('4.1 Lesebudget Mission 4 (Stil admin, Pflichtweg)', () => {
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Verschlüsselung“ (+3), Kiwis Gruß ohne „und mag
     // Geheimschriften“ (−3, das sagt schon Nyx), daher weiter 899.
     // prepare-social-missionen: Ausblick mit weiteren Aufträgen (+1), gezählt wird die längere Fassung, daher 900.
-    expect(total).toBe(900);
+    // Warnzeichen antippen (Gremium L2): +32 für Frage, Umschalter und Funde, dafür kürzere Mails und Chat-Sätze (−32).
+    // Gremium 23.12.2026: Missionsende mit Merkbildern statt Befehlsliste und Rückblick (−1), daher 899.
+    expect(total).toBe(899);
   });
 
   it('Nachrichten von Nyx, Kiwi, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {
@@ -185,6 +196,27 @@ describe('4.3 postfach.ts', () => {
     expect(KISTE_INBOX.mails.some((m) => !m.phishing && m.signs.includes('druck'))).toBe(true);
     for (const m of KISTE_INBOX.mails.filter((x) => x.phishing)) expect(m.signs.length, m.id).toBeGreaterThanOrEqual(2);
     for (const m of KISTE_INBOX.mails.filter((x) => !x.phishing)) expect(m.reason, m.id).toBeTruthy();
+  });
+
+  it('jede Phishing-Mail hat ein starkes Warnzeichen und je Zeichen eine Fundstelle, die wörtlich in der Mail steht', () => {
+    for (const m of KISTE_INBOX.mails) {
+      if (!m.phishing) {
+        expect(m.spots, m.id).toBeUndefined();
+        expect(m.signs.some(isStrongSign), m.id).toBe(false);
+        continue;
+      }
+      expect(m.signs.some(isStrongSign), m.id).toBe(true);
+      expect(m.spots!.map((s) => s.sign), m.id).toEqual(m.signs);
+      for (const s of m.spots!) {
+        const places = s.sign === 'absender' ? [m.fromAddress] : s.sign === 'link' ? [m.link!.text, m.link!.target] : [m.subject, m.body];
+        for (const f of s.find) expect(places.some((p) => p.includes(f)), `${m.id}: ${f}`).toBe(true);
+        // Beim Link sind Text und Ziel gerahmt.
+        if (s.sign === 'link') expect(s.find).toEqual(places);
+      }
+      // Jede Nummer erscheint wirklich, keine Fundstelle verdeckt eine andere.
+      const parts = [...spotParts(m, 'address', m.fromAddress), ...[m.subject, m.body].flatMap((t) => spotParts(m, 'text', t)), ...(m.link ? [m.link.text, m.link.target] : []).flatMap((t) => spotParts(m, 'link', t))];
+      expect(parts.filter((p) => p.nr).length, m.id).toBe(m.spots!.flatMap((s) => s.find).length);
+    }
   });
 
   it('jede Adresse und jedes Linkziel auf .example oder .test, keine echte Marke', () => {

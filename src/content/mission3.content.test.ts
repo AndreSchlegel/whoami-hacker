@@ -16,7 +16,7 @@ import { KISTE, KISTE_DEVICES, KISTE_NET, KISTE_PATHS, KISTE_ROOT } from './de/k
 import { HOSTS } from './de/agpc';
 import { ALLOWED_HOSTS } from './de/encyclopedia/links';
 import { directM3, playM3 } from '../test/m3';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -50,12 +50,12 @@ function mandatoryM3(): { part: string; text: string }[] {
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },
     { part: 'Passwort-Manager', text: managerText('m3-kiste-netz', { known: true }) },
-    { part: 'Handbuch Ports', text: [ports.title, ports.core, ports.short].join(' ') },
+    { part: 'Handbuch Ports', text: [ports.title, ports.core, ports.short, ...ports.table!.head, ...ports.table!.rows.flat()].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[kiste.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[kiste.done]), MAILS[kiste.replyMail!].subject, say(MAILS[kiste.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.kiste, say(TEXTS['bericht.send'])].join(' ') },
     { part: 'Check', text: [UI['check.title'], ...kiste.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[kiste.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.3'], 'Flare', UI['rank.text.3'], UI['rank.new'], ...rankOverlayItems(3), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(3).join(' '),
     },
   ];
 }
@@ -68,8 +68,11 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     expect(total).toBeLessThanOrEqual(900);
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Netzwerk“ (+3), Pixels Gruß ohne „Netze sind mein
-    // Ding“ (−4, das sagt schon Nyx), daher 899.
-    expect(total).toBe(899);
+    // Ding“ (−4, das sagt schon Nyx), daher 899. Gremium (Lernen 1): Banner „NAMEN WERDEN ÜBERSETZT“ (+1), dafür
+    // DNS-Zeile ohne „Namen werden wieder übersetzt“ (−4), daher 896.
+    // Gremium 23.12.2026: Missionsende mit Merkbildern statt Befehlsliste und Rückblick (−15), daher 881.
+    // Paket Bilder: Die Portliste ist jetzt eine Tabelle und zählt mit, der Fließtext ist dafür kürzer (+1), daher 882.
+    expect(total).toBe(882);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {
@@ -274,8 +277,12 @@ describe('4.7 Handbuch', () => {
 
   it('Ports nennt 22, 23, 53, 80, 443, 445, 631 und unterscheidet 22/23', () => {
     const h = entry('ports');
-    for (const p of ['22', '23', '53', '80', '443', '445', '631']) expect(h.short).toContain(p);
-    expect(h.short).toMatch(/22 Fernzugang \(verschlüsselt\), 23 alter Fernzugang \(unverschlüsselt/);
+    const row = (nr: string) => h.table!.rows.find(([n]) => n === nr);
+    for (const p of ['22', '23', '53', '80', '443', '445', '631']) expect(row(p), p).toHaveLength(h.table!.head.length);
+    expect(row('22')).toEqual(['22', 'Fernzugang', 'ja']);
+    expect(row('23')).toEqual(['23', 'alter Fernzugang, sollte aus sein', 'nein']);
+    // Die Zahlen stehen nur noch in der Tabelle, nicht zusätzlich im Fließtext.
+    expect(h.short).not.toMatch(/\d/);
   });
 
   it('Scannen nur mit Erlaubnis: § 202a, § 202c, Übungsumgebungen, „Im echten Leben“', () => {

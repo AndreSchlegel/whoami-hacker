@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { HINTS, HINT_CHIPS, HINT_MAP_DEVICE, HINT_OPEN_MANAGER, HINT_SHOW_MAIL, NO_HINT_PUZZLES } from '../content/de/texts';
-import { requestOpenApp, showKisteInbox, showOnMap, suggestTerminalIfOpened } from './bridge';
+import { requestOpenApp, showOnMap, suggestTerminalIfOpened } from './bridge';
 import { MAX_HINT_LEVEL, shouldOfferHint, shouldSuggestStyle, STYLE_SUGGESTION_TARGET } from '../logic/hints';
 import { useT } from './useT';
 import { PROFILES } from '../content/de/world';
@@ -191,7 +191,7 @@ export function HintPanel() {
                       </span>
                     )}
                     {style === 'user' && i === MAX_HINT_LEVEL - 1 && HINT_SHOW_MAIL.includes(puzzle.id) && (
-                      <button type="button" className="btn small" onClick={() => showKisteInbox()}>
+                      <button type="button" className="btn small" onClick={() => requestOpenApp('postfach')}>
                         {t('hint.phishing.show')}
                       </button>
                     )}

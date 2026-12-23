@@ -5,6 +5,8 @@ import { PageView } from './pages';
 import { BOOKMARKS, PAGE_URLS } from '../../content/de/world';
 import { ui } from '../../logic/text';
 import { onBrowserPage } from '../bridge';
+import { UiIcon } from '../AppIcon';
+import { EmptyPhonebook } from '../art/NameArt';
 
 /** Mission 3: Die Adresse der Kiste kennt man ab dem Auftrag; vor dem DNS-Fix zeigt sie „Name unbekannt“ (design.md D11). */
 const KNOWN_EARLY: ReadonlyArray<{ page: PageId; flag: string }> = [{ page: 'kiste-home', flag: 'mail.action:kiste-anfrage' }];
@@ -41,7 +43,7 @@ export function Browser({ allowed, initial }: { allowed: PageId[]; initial: Page
     <div className="browser">
       <div className="browser-bar">
         <span className="url mono" aria-label={ui('browser.address')}>
-          🔒 {PAGE_URLS[page]}
+          <UiIcon name="lock" /> {PAGE_URLS[page]}
         </span>
       </div>
       <nav className="bookmarks" aria-label={ui('browser.bookmarks')}>
@@ -56,6 +58,7 @@ export function Browser({ allowed, initial }: { allowed: PageId[]; initial: Page
       <div className="browser-page">
         {unreachable ? (
           <div className="page-unreachable" role="status">
+            <EmptyPhonebook />
             <h2>{ui('site.kiste.notFound')}</h2>
             <p>{ui('net.page.noName', { url: PAGE_URLS[page] })}</p>
           </div>

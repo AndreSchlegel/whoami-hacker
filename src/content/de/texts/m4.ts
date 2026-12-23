@@ -8,7 +8,7 @@ export const M4_TEXTS = {
   // Kiwi, Pixel und Raptor sprechen nur in der Ich-Form, ohne Fragen an die Spieler:in (fake-desktop).
   'tip.m4.mail': 'Neue Mail: Die Kiste braucht wieder Hilfe. Öffne „Mail“.',
   'tip.m4.chat': 'Nyx stellt dir Kiwi vor. Öffne „NEON-Chat“.',
-  'tip.m4.postfach': 'Neu in „Mail“: das Postfach der Kiste.',
+  'tip.m4.postfach': 'Neu am kiste-pc: das Postfach der Kiste.',
   'tip.m4.grenze': 'Eine Frage wartet. Öffne „NEON-Chat“.',
   'nyx.m4.anmelden': 'Für diesen Auftrag hat Herr Okafor einen neuen Zugang geteilt: verbinde kiste-pc.',
   'nyx.m4.abmelden': 'Melde dich mit trennen ab.',
@@ -50,7 +50,10 @@ export const M4_TEXTS = {
     user: 'Bei modernen Verfahren ist der Weg bekannt, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Ohne Schlüssel bringt die Datei niemandem etwas.',
     admin: 'Bei modernen Verfahren ist der Weg öffentlich, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Den hat Herr Okafor im Tresor.',
   },
-  'nyx.m4.schluessel': 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
+  'nyx.m4.schluessel': {
+    user: 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
+    admin: 'Wie soll er uns den Schlüssel geben?',
+  },
   'choice.m4-schluessel-mail': 'Er mailt ihn uns',
   'choice.m4-schluessel-telefon': 'Er liest ihn Nyx am Telefon vor',
   'choice.m4-schluessel-alle': 'Wir probieren alle Schlüssel durch',
@@ -59,7 +62,7 @@ export const M4_TEXTS = {
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
     user: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
-    admin: 'Herr Okafor hat ihn mir am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
+    admin: 'Herr Okafor hat ihn mir vorgelesen. Er liegt auf deiner Pinnwand.',
   },
   'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war sicher, weil der Schlüssel getrennt lag.',
   'kiwi.m4.decrypt': { admin: 'Genau so!', root: 'Genau so! Eine längere Passphrase wäre noch besser: Eine kurze macht auch ein starkes Verfahren schwach.' },
@@ -72,7 +75,7 @@ export const M4_TEXTS = {
   'kiwi.m4.gruss': 'Gelesen, ohne Schlüssel! Genau deshalb verschlüsselt heute niemand mehr mit Caesar.',
   'nyx.m4.bericht.ok': {
     user: 'Sauber gemeldet, das Backup ist gerettet. Dazu noch ein kurzer Check.',
-    admin: 'Sauber gemeldet, ohne anzugreifen. Dazu noch ein kurzer Check.',
+    admin: 'Sauber gemeldet, ohne anzugreifen. Noch ein kurzer Check.',
   },
   'nyx.m4.ende': 'Starke Arbeit, {name}. Grenze geachtet, Geheimnis gelüftet.',
   'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',
@@ -106,11 +109,11 @@ export const M4_TEXTS = {
   'check.botschaften.seen': 'Ich habe mir eine Mail angesehen und nichts angeklickt.',
   // ── Aufgaben (task-display, design.md D1/D2): was zu tun ist, nie wie; user/admin mit App-Name, root nur das Ziel. ──
   'task.m4-anmelden': { user: 'Melde dich mit dem neuen Zugang am kiste-pc an.', admin: 'Melde dich mit dem neuen Zugang am kiste-pc an.', root: 'Melde dich am kiste-pc an.' },
-  'task.m4-abmelden': { user: 'Melde dich im Terminal vom kiste-pc ab.', admin: 'Melde dich im Terminal vom kiste-pc ab.', root: 'Melde dich vom kiste-pc ab.' },
+  'task.m4-abmelden': { user: 'Melde dich im Terminal vom kiste-pc ab.', admin: 'Melde dich vom kiste-pc ab.', root: 'Melde dich vom kiste-pc ab.' },
   'task.m4-auftrag': { user: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', admin: 'Lies im NEON-Chat, wen Nyx dir vorstellt.', root: 'Lies, wen Nyx dir vorstellt.' },
   'task.m4-notiz': { user: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', admin: 'Entschlüssle die Notiz der Technik-AG im Kryptolabor.', root: 'Entschlüssle die Notiz der Technik-AG.' },
   'task.m4-pruefsumme': { user: 'Prüf im Kryptolabor, welches Backup echt ist.', admin: 'Prüf im Kryptolabor, welches Backup echt ist.', root: 'Prüf, welches Backup echt ist.' },
-  'task.m4-postfach': { user: 'Finde in der Mail im Postfach der Kiste die Phishing-Mails.', admin: 'Finde im Postfach der Kiste die Phishing-Mails.', root: 'Finde die Phishing-Mails.' },
+  'task.m4-postfach': { user: 'Finde auf dem kiste-pc im Postfach der Kiste die Phishing-Mails.', admin: 'Finde im Postfach der Kiste die Phishing-Mails.', root: 'Finde die Phishing-Mails.' },
   'task.m4-grenze': { user: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', admin: 'Antworte im NEON-Chat auf Herrn Okafors Frage.', root: 'Antworte im NEON-Chat auf Herrn Okafors Frage.' },
   'task.m4-schluessel': { user: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', admin: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.', root: 'Entscheide im NEON-Chat, wie der Schlüssel kommt.' },
   'task.m4-schluessel.backup': { user: 'Entschlüssle im Kryptolabor das echte Backup.', admin: 'Entschlüssle im Kryptolabor das echte Backup.', root: 'Entschlüssle das echte Backup.' },

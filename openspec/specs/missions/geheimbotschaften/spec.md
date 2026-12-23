@@ -79,7 +79,7 @@ Die Spieler:in SHALL mit der Prüfsumme aus der Notiz zeigen, dass das Backup im
 Die Spieler:in SHALL im Postfach der Kiste alle verdächtigen Mails als Phishing markieren. Das Postfach MUST je Stil echte und gefälschte Mails mischen. Mindestens eine echte Mail MUST ein einzelnes Warnzeichen tragen, etwa Dringlichkeit, damit Druck allein nicht als Beweis gilt. Das Rätsel endet, wenn alle im aktuellen Stil sichtbaren Phishing-Mails markiert sind.
 
 #### Scenario: Speicher-Mail markiert
-- **WHEN** die Spieler:in in der Mail „Ihr Webspeicher wird in 24 Stunden gelöscht!“ das Linkziel ansieht und sie als Phishing markiert
+- **WHEN** die Spieler:in in der Mail „Ihr Webspeicher wird in 24 Stunden gelöscht!“ das Linkziel ansieht und sie mit dem Grund „Linkziel“ als Phishing markiert
 - **THEN** zeigt die Mail den Status „als Phishing markiert“, und der Versuch zählt nicht als Fehlversuch
 
 #### Scenario: Echte Mail markiert
@@ -209,7 +209,7 @@ Die Mission SHALL Phishing sachlich darstellen, ohne Schreckensbilder. Phishing-
 - **THEN** endet jeder Name mit Punkt auf `.example` oder `.test`
 
 ### Requirement: Begrenzte Lesemenge
-Der Pflicht-Lesetext im Stil admin MUST höchstens 900 Wörter umfassen, gezählt über Mails, Chat, Ausgaben auf dem Lösungsweg, Handbuch „Phishing erkennen“, Postfach, Bericht, Check und Overlay. Jede Nachricht von Nyx, Kiwi, Pixel oder Raptor MUST in admin höchstens drei Sätze haben, in user höchstens zwei. Jede Mail im Postfach MUST höchstens 25 Wörter haben.
+Der Pflicht-Lesetext im Stil admin MUST höchstens 900 Wörter umfassen, gezählt über Mails, Chat, Ausgaben auf dem Lösungsweg, Handbuch „Phishing erkennen“, Postfach mit Warnzeichen, Bericht, Check und Overlay. Jede Nachricht von Nyx, Kiwi, Pixel oder Raptor MUST in admin höchstens drei Sätze haben, in user höchstens zwei. Jede Mail im Postfach MUST höchstens 25 Wörter haben.
 
 #### Scenario: Prüfung der Textmenge
 - **WHEN** der automatische Test die Pflichttexte der Mission im Stil admin zählt

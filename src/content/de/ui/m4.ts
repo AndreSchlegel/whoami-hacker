@@ -8,7 +8,7 @@ export const M4_UI = {
   // ── Rangübersicht (Capability `progression`) ──
   'rank.milestone.4': 'Kommt nach Mission 4.',
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
-  'end.title.4': 'Mission 4 geschafft: Rang Neon 🎉',
+  'end.title.4': 'Mission 4 geschafft: Rang Neon',
   'end.note.4': 'Über „Mission wählen“ spielst du jede Mission noch einmal.',
   // Nur, wenn nach Mission 4 noch etwas folgt (prepare-social-missionen D3).
   // Höchstens zehn Wörter: Mission 4 liegt mit dem kurzen Satz bei 899 von 900 Wörtern Lesebudget.
@@ -62,7 +62,6 @@ export const M4_UI = {
   'krypto.shiftDown': 'Eins weniger',
   'krypto.shiftUp': 'Eins mehr',
   'krypto.mapping': '{a} wird zu {b}',
-  'krypto.preview': 'Erste Zeile, zurückgeschoben:',
   'krypto.apply': 'Anwenden',
   'krypto.all': 'Alle durchprobieren',
   'krypto.count': 'Buchstaben zählen',
@@ -94,7 +93,6 @@ export const M4_UI = {
   // ── Postfach der Kiste (Mission 4, design.md A7) ──
   'mail.boxes': 'Postfächer',
   'mail.box.own': 'Mein Postfach',
-  'mail.box.kiste': 'Postfach der Kiste',
   'mail.kiste.list': 'Mails im Postfach der Kiste',
   'mail.kiste.marked': 'als Phishing markiert',
   'mail.kiste.from': 'Von: {name} <{address}>',

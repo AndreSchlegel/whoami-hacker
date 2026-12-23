@@ -8,7 +8,7 @@ export const M2_UI = {
   // ── Rangübersicht (Capability `progression`) ──
   'rank.milestone.2': 'Kommt nach Mission 2.',
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
-  'end.title.2': 'Mission 2 geschafft 🎉',
+  'end.title.2': 'Mission 2 geschafft',
   // ── Terminal ──
   'term.help.pwd': 'zeigt deinen aktuellen Ordner (kurz für „print working directory“)',
   'term.help.ls': 'listet auf, was in einem Ordner liegt (kurz für „list“)',
@@ -60,4 +60,8 @@ export const M2_UI = {
   'sysmon.fanLoud': 'Lüfter: laut',
   'sysmon.fanQuiet': 'Lüfter: leise',
   'sysmon.popup': 'Gratis-Skins! Jetzt klicken!',
+  'sysmon.popups': 'Werbefenster auf {host}',
+  'sysmon.popupMore': 'Zack, noch mehr! Klicken hilft nicht.',
+  'sysmon.stopped': 'beendet',
+  'sysmon.fileLeft': 'Datei bleibt',
 } as const satisfies Record<string, string>;

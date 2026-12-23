@@ -1,4 +1,4 @@
-import { act as rtlAct, render, screen, within } from '@testing-library/react';
+import { act as rtlAct, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -12,8 +12,10 @@ import { MailApp } from './apps/Mail';
 import { PageView } from './apps/pages';
 import { HintPanel } from './HintPanel';
 import { Desktop } from './Desktop';
-import { KISTE } from '../content/de/kiste';
+import { KISTE, KISTE_DEVICES, KISTE_NET, KISTE_PROGRAMM } from '../content/de/kiste';
 import { M3_STEPS, directM3, m3Reducer, term3 } from '../test/m3';
+// @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in src/test/setup.ts)
+import { readFileSync } from 'node:fs';
 import { CONTRAST_PAIRS, UI_BORDER_PAIRS } from './theme';
 
 const withStyle = (s: GameState, settings: Partial<Settings>): GameState => ({ ...s, settings: { ...s.settings, ...settings } });
@@ -38,14 +40,16 @@ function setup(ui: ReactNode, state: GameState) {
   );
   return { user, ...utils };
 }
+/** jsdom kennt keine Animationen; React hört dort je nach Umgebung auf einen der beiden Namen. */
+const animationEnd = (el: Element) => ['animationend', 'webkitAnimationEnd'].forEach((n) => fireEvent(el, new Event(n, { bubbles: true })));
 const nodes = () => within(screen.getByRole('list', { name: 'Geräte im Netz' })).getAllByRole('button');
 const live = () => screen.getByRole('status', { name: 'Ergebnis' });
 const output = () => screen.getByRole('region', { name: 'Ausgabe' });
 
 describe('5.1 Netzwerkkarte, Reiter „Karte“', () => {
-  it('ohne Sitzung: Hinweis auf dem eigenen Laptop, ohne Auftrag ohne Gerätenamen', () => {
+  it('ohne Sitzung: Hinweis auf dem eigenen Laptop, ohne Auftrag der Weg zur Übungskiste', () => {
     setup(<NetzkarteApp />, directM3());
-    expect(screen.getByText(/Du bist auf deinem Laptop\. Ohne Auftrag/)).toBeInTheDocument();
+    expect(screen.getByText(/Übungskiste auf deinem Laptop/)).toBeInTheDocument();
   });
 
   it('vor ipconfig nur das eigene Gerät, danach der Router, nach router geraete die Geräte; Gäste mit Schloss und Text', () => {
@@ -61,7 +65,7 @@ describe('5.1 Netzwerkkarte, Reiter „Karte“', () => {
     setup(<NetzkarteApp />, s2);
     const labels = nodes().map((b) => b.getAttribute('aria-label') ?? '');
     expect(labels.some((l) => l.startsWith('cam-werkstatt, 10.0.0.66, Gerät des Treffs, antwortet'))).toBe(true);
-    expect(labels.some((l) => l.startsWith('Handy-von-Mia, 10.0.0.101, Gast, Gast 🔒'))).toBe(true);
+    expect(labels.some((l) => l.startsWith('Handy-von-Mia, 10.0.0.101, Gast'))).toBe(true);
     // Die Grafik ist verborgen, die Knöpfe sind echt.
     expect(document.querySelector('svg.map-lines')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -87,7 +91,8 @@ describe('5.2 Reiter „Liste“', () => {
       if (d.minStyle === 'root') continue;
       expect(screen.getByRole('button', { name: new RegExp(`^${d.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `) })).toBeInTheDocument();
     }
-    expect(screen.getByText(/Namen werden nicht übersetzt/)).toBeInTheDocument();
+    // Vor dem DNS-Schritt verrät die Karte die Ursache nicht.
+    expect(screen.queryByText('Weg eines Namens')).toBeNull();
   });
 });
 
@@ -197,32 +202,111 @@ describe('5.4 Detailfeld und Aktionen', () => {
     await user.type(screen.getByLabelText('Adresse des DNS-Servers'), KISTE.providerDnsIp);
     await user.click(screen.getByRole('button', { name: 'DNS ändern' }));
     expect(current!.flags).toContain('dns.fixed');
-    expect(live()).toHaveTextContent('VERBINDUNG STEHT');
+    expect(live()).toHaveTextContent('NAMEN WERDEN ÜBERSETZT');
   });
 });
 
 describe('5.5 Hack-Effekt', () => {
-  it.each([true, false])('Effekte %s: Leuchtschrift im Terminal und leuchtender Weg nur mit Effekten, kein Overlay', (effects) => {
+  it.each([true, false])('Effekte %s: Leuchtschrift im Terminal und Lichtpunkt im Streifen nur mit Effekten, kein Overlay', (effects) => {
     const s = term3(term3(withStyle(atDns(), { effects }), 'ipconfig'), `router dns ${KISTE.providerDnsIp}`);
     expect(s.overlay).toBeNull();
     const t = setup(<TerminalApp />, s);
-    const banner = screen.getByText('VERBINDUNG STEHT');
+    const banner = screen.getByText('NAMEN WERDEN ÜBERSETZT');
     // Erfolgs-Effekt vereinheitlicht (design.md D11): höchstens drei Pulse wie überall.
     expect(banner.classList.contains('glow3')).toBe(effects);
     expect(banner.classList.contains('glow')).toBe(false);
     t.unmount();
     setup(<NetzkarteApp />, term3(s, 'traceroute kiste.example'));
-    expect(document.querySelectorAll('.map-line.glow').length > 0).toBe(effects);
-    expect(screen.getAllByText('verbunden').length).toBeGreaterThan(0);
+    const light = document.querySelector('.name-light');
+    expect(!!light).toBe(effects);
+    expect(document.querySelectorAll('.is-ok .name-link.whole')).toHaveLength(3);
+    if (light) {
+      animationEnd(light);
+      expect(document.querySelector('.name-light')).toBeNull();
+    }
   });
 
-  it('der Weg pulsiert höchstens dreimal und ruht bei prefers-reduced-motion', async () => {
-    const css = Object.values(import.meta.glob<string>('/src/ui/styles.css', { query: '?raw', import: 'default', eager: true }))[0] ?? '';
-    // Vitest liefert CSS leer aus; dann prüft theme.test.ts die Regeln von der Platte.
-    if (css) {
-      expect(css).toMatch(/\.map-line\.glow \{[^}]*animation: map-path [\d.]+s ease-in-out 3;/);
-      expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.map-line\.glow \{ animation: none; \} \}/);
-    }
+  it('der Lichtpunkt läuft genau einmal, auch wenn die Karte neu aufgeht', () => {
+    const vor = setup(<NetzkarteApp />, withStyle(atDns(), { effects: true }));
+    vor.unmount();
+    const s = withStyle(atBericht(), { effects: true });
+    const eins = setup(<NetzkarteApp />, s);
+    animationEnd(document.querySelector('.name-light')!);
+    eins.unmount();
+    setup(<NetzkarteApp />, s);
+    expect(document.querySelector('.name-light')).toBeNull();
+  });
+
+  it('der Lichtpunkt blinkt nicht, läuft einmal und fehlt bei prefers-reduced-motion', () => {
+    const css: string = readFileSync('src/ui/styles.css', 'utf8');
+    expect(css).toMatch(/\.name-light \{[^}]*animation: name-light 3s ease-in-out 1 both;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.name-light \{ display: none; \} \}/);
+    expect(css).toContain('.no-effects .name-light { display: none; }');
+    expect(css).not.toMatch(/\.map-line\.(glow|broken)/);
+  });
+});
+
+describe('Weg eines Namens (Gremium, Lernen 1)', () => {
+  const strip = () => screen.getByRole('region', { name: 'Weg eines Namens' });
+  const beideReiter = async (s: GameState, satz: RegExp) => {
+    const { user, unmount } = setup(<NetzkarteApp />, s);
+    expect(strip().querySelector('.name-path-pic')).toHaveAttribute('aria-hidden', 'true');
+    const karte = strip().querySelector('p')!.textContent;
+    const bild = strip().querySelector('.name-path-pic')!.textContent!;
+    expect(karte).toMatch(satz);
+    await user.click(screen.getByRole('tab', { name: 'Liste' }));
+    expect(strip().querySelector('p')!.textContent).toBe(karte);
+    expect(strip().querySelector('.name-path-pic')).toBeNull();
+    unmount();
+    return bild;
+  };
+
+  it('noch nicht geprüft: keine Adresse, kein Bruch behauptet', async () => {
+    const bild = await beideReiter(atDns(), /noch nicht geprüft/);
+    expect(bild).not.toMatch(/\d+\.\d+\.\d+/);
+  });
+
+  it('nach der Zeitüberschreitung: der alte Server ohne Antwort, die richtigen Adressen bleiben verborgen', async () => {
+    // Auch wer Webserver und Anbieter-DNS schon angepingt hat, sieht sie nicht im Streifen.
+    const s = term3(term3(term3(atDns(), 'nslookup kiste.example'), `ping ${KISTE.providerDnsIp}`), 'ping 198.51.100.20');
+    const bild = await beideReiter(s, /antwortet nicht.*Die Leitung ist heil/);
+    expect(bild).toContain(KISTE.deadDnsIp);
+    expect(bild).toContain('keine Antwort');
+    expect(bild).not.toContain(KISTE.providerDnsIp);
+    expect(bild).not.toContain('198.51.100.20');
+  });
+
+  it('repariert: Hausnummer gefunden, Webseite lädt; auch ohne jede Diagnose', async () => {
+    const bild = await beideReiter(term3(atDns(), `router dns ${KISTE.providerDnsIp}`), /findet zum Namen die Hausnummer/);
+    expect(bild).toContain('198.51.100.20');
+  });
+
+  it('Internet-Leitungen sind nie gestrichelt, nur der Weg zum abgebauten Rechner im Treff', () => {
+    const s = term3(term3(term3(atDns({ style: 'root' }), 'nslookup kiste.example'), 'ping 198.51.100.53'), `ping ${KISTE.providerDnsIp}`);
+    expect(s.net!.discovered).toEqual(expect.arrayContaining(['alt-dns', 'old-dns', 'isp-dns']));
+    setup(<NetzkarteApp />, s);
+    expect(document.querySelectorAll('.map-line.down')).toHaveLength(1);
+    expect(document.querySelectorAll('.map-line.broken')).toHaveLength(0);
+  });
+
+  it('die Linie zum abgebauten Server führt am eigenen Gerät vorbei', () => {
+    const pos = (id: string) => KISTE_DEVICES.find((d) => d.id === id)!.pos;
+    const [r, self, dead] = [pos(KISTE_NET.routerId), pos(KISTE_NET.selfId), pos(KISTE.deadDns)];
+    const x = r.x + ((dead.x - r.x) * (self.y - r.y)) / (dead.y - r.y);
+    expect(Math.abs(x - self.x)).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('Gerätebilder (Gremium, Gestaltung 6)', () => {
+  it('jedes Gerät hat ein Bild; Karte und Liste zeigen es, die Kamera sticht nicht hervor', async () => {
+    for (const d of KISTE_DEVICES) expect(d.icon, d.id).toBeDefined();
+    const { user } = setup(<NetzkarteApp />, term3(atGeraete(), 'router geraete'));
+    const klassen = () => new Set([...document.querySelectorAll('.device-icon')].map((e) => e.getAttribute('class')));
+    expect(document.querySelectorAll('.map-node .device-icon')).toHaveLength(nodes().length);
+    expect(klassen().size).toBe(1);
+    await user.click(screen.getByRole('tab', { name: 'Liste' }));
+    expect(document.querySelectorAll('.map-entry .device-icon')).toHaveLength(document.querySelectorAll('.map-entry').length);
+    expect(klassen().size).toBe(1);
   });
 });
 
@@ -235,7 +319,8 @@ describe('5.6 Browser und Teamseite', () => {
     before.unmount();
     setup(<Browser allowed={['neon-team', 'kiste-home']} initial="kiste-home" />, atBericht());
     expect(screen.getByRole('heading', { name: 'Willkommen in der Kiste' })).toBeInTheDocument();
-    expect(screen.getByText('Dienstag: Robotik')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(KISTE_PROGRAMM);
+    expect(document.querySelectorAll('.site-art, .week-art')).toHaveLength(5);
   });
 
   it('Teamseite listet Pixel mit Prüfcode, ohne Altersangabe', () => {
@@ -243,6 +328,9 @@ describe('5.6 Browser und Teamseite', () => {
     const pixel = screen.getByText(/Pixel/).closest('li, article, div')!;
     expect(pixel.textContent).toMatch(/NX-3-ORB/);
     expect(pixel.textContent).not.toMatch(/\d+\s*Jahre/);
+    // Figurenzeichen je Zeile, der Hinweis zum Prüfcode steht direkt über der Tabelle.
+    expect(document.querySelectorAll('.team .avatar')).toHaveLength(4);
+    expect(document.querySelector('.team')!.previousElementSibling).toHaveTextContent('Ein richtiger beweist noch nichts');
   });
 });
 
@@ -336,7 +424,7 @@ describe('Review-Funde: Karte', () => {
 
   it('M2: nach „Auftrag annehmen“ leuchtet nur der Chat; die anderen neuen Apps tragen nur „Neu“', async () => {
     const { user } = setup(<Desktop />, accepted());
-    const icons = within(screen.getByRole('list', { name: /Apps/ })).getAllByRole('button');
+    const icons = within(screen.getByRole('list', { name: 'Apps' })).getAllByRole('button');
     expect(icons.filter((b) => b.classList.contains('attn')).map((b) => b.getAttribute('data-app-icon'))).toEqual(['chat']);
     const karte = screen.getByRole('button', { name: /^Netzwerkkarte, neu/ });
     expect(within(karte).getByText('Neu')).toBeInTheDocument();

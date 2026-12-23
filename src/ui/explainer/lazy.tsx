@@ -80,13 +80,13 @@ export function VideoPlayer(props: PlayerProps) {
 
 /**
  * Ruhiges Endbild einer Szene (Einführungskarten, Task 9.1), nachgeladen; bis dahin ein leerer Rahmen gleicher Größe.
- * Scheitert das Laden, zeigt die Karte kein Bild.
+ * Scheitert das Laden, zeigt die Karte kein Bild. `viewBox` wählt einen Ausschnitt der Bühne (Kopfbilder).
  */
-export function StillPicture({ picture, className }: { picture: ScenePicture; className: string }) {
+export function StillPicture({ picture, className, viewBox = `0 0 ${STAGE_W} ${STAGE_H}` }: { picture: ScenePicture; className: string; viewBox?: string }) {
   const { mod, failed } = useChunk();
   if (failed) return null;
   return (
-    <svg className={className} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true" focusable="false">
+    <svg className={className} viewBox={viewBox} aria-hidden="true" focusable="false">
       {mod && <mod.Picture picture={picture} progress={1} />}
     </svg>
   );

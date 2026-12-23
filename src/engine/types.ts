@@ -77,7 +77,11 @@ export type AppId =
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
    */
-  | 'lexikon';
+  | 'lexikon'
+  // Fenster „Fernwartung“ (device-context): abgeleitet wie das Lexikon, nie gespeichert.
+  | 'fernwartung'
+  // Postfach der Kiste auf dem kiste-pc (Mission 4): abgeleitet aus dem Story-Flag, nie gespeichert.
+  | 'postfach';
 
 import type { TextKey } from '../content/de/texts';
 import type { UiKey } from '../content/de/ui';
@@ -288,6 +292,8 @@ export interface GameState {
   access: AccessState[];
   /** Wartet das Terminal auf einen Zugang für dieses Gerät? Nur zur Laufzeit: wird nie gespeichert (design.md D2). */
   login: HostId | null;
+  /** Ordner auf dem eigenen Laptop (Übungskiste). Nur zur Laufzeit: Nach dem Neuladen steht man wieder im Home-Ordner. */
+  ownCwd?: string;
   /** Zustand im Netz des verbundenen Rechners (Mission 3); null = kein Rechner mit Netz verbunden. */
   net: NetState | null;
   /** Krypto-Zustand (Mission 4): geprüfte, entschlüsselte Dateien und markierte Mails; null = noch nicht begonnen. */
@@ -448,6 +454,9 @@ export interface PortDef {
   risky?: boolean;
 }
 
+/** Gerätebild in Netzwerkkarte und Liste (Zeichnungen in `ui/icons.ts`, `DEVICE_ICONS`). */
+export type DeviceIconId = 'router' | 'laptop' | 'printer' | 'speaker' | 'camera' | 'projector' | 'tablet' | 'drive' | 'socket' | 'phone' | 'console' | 'server';
+
 export interface DeviceDef {
   /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
   id: string;
@@ -455,6 +464,8 @@ export interface DeviceDef {
   name: string;
   ip: string;
   kind: DeviceKind;
+  /** Gerätebild vor dem Namen, rein schmückend. */
+  icon?: DeviceIconId;
   /** Ab welchem Stil das Gerät in Listen und Karte erscheint (user ⊂ admin ⊂ root). */
   minStyle: Style;
   ports: PortDef[];
@@ -728,6 +739,9 @@ export const CRYPTO_LINE_KEYS = [
   'decrypt.already',
 ] as const;
 
+/** Warnzeichen einer Mail: Absender, Linkziel, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. */
+export type MailSign = 'absender' | 'link' | 'druck' | 'daten';
+
 /** Mail im fremden Postfach (Capability `mailbox-review`). Adressen und Linkziele nur auf `.example` oder `.test`. */
 export interface InboxMailDef {
   /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
@@ -745,8 +759,13 @@ export interface InboxMailDef {
   minStyle: Style;
   /** Echte Mail: ein Satz, warum sie echt ist (Rückmeldung beim Markieren). */
   reason?: string;
-  /** Warnzeichen der Mail (Inhaltstest): Absender, Linkziel, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. */
-  signs: Array<'absender' | 'link' | 'druck' | 'daten'>;
+  /** Warnzeichen, die auf die Mail wirklich zutreffen. */
+  signs: MailSign[];
+  /**
+   * Phishing-Mail: Fundstelle je Warnzeichen, wörtlich aus der Mail (Absender: Adresse, Link: Text und Ziel, sonst
+   * Betreff oder Text). Die Reihenfolge ist die Nummer nach dem Markieren, `note` erklärt, was man nicht sieht.
+   */
+  spots?: Array<{ sign: MailSign; find: string[]; note?: string }>;
 }
 
 /** Ein fremdes Postfach, das im Auftrag geprüft wird. */

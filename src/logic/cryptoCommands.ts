@@ -9,7 +9,8 @@ import { ui } from './text';
 import { findNode, isDir, type Resolved } from './fs';
 import { caesarShift, CHECKSUM_FORMAT, EMPTY_CRYPTO, fileChecksum, fileText, frequencies } from './crypto';
 import { BACKUP_KEY, CLUE_KEY, SECRET_MASK, cryptoFileByPath, HASH_OPEN_FLAG, KEY_OPEN_FLAG, NOTE_CHECKSUM } from '../content/de/uebergabe';
-import { CRYPTO_EVENTS as EV, type CryptoState, type FileLine, type FsNode, type HostDef, type RemoteState, type TermLine } from '../engine/types';
+import { CRYPTO_EVENTS as EV, type CryptoState, type FileLine, type FsNode, type HostDef, type TermLine } from '../engine/types';
+import { ownFileNode } from '../content/de/ownFiles';
 import type { UiKey } from '../content/de/ui';
 
 /** Die Krypto-Befehle (Reihenfolge wie in `help`). */
@@ -29,8 +30,8 @@ const FREQ_ROWS = 6;
 const ALL_WIDTH = 24;
 
 export interface CryptoEnv {
-  host: HostDef;
-  remote: RemoteState;
+  /** Verweis auf eine Datei in gespeicherten Zeilen: mit `host` auf einem fremden Gerät, ohne auf dem eigenen Laptop. */
+  ref: (path: string) => Record<string, string>;
   flags: readonly string[];
   crypto: CryptoState;
   clues: readonly string[];
@@ -71,14 +72,14 @@ function caesar(args: string[], env: CryptoEnv): CryptoOutput {
   if (!f.ok) return f.out;
   if (!f.node.lines?.length) return { lines: [err('crypto.notText', { name: f.node.name })], events: [EV.invalid] };
   const def = cryptoFileByPath(f.path);
-  const host = env.host.id;
+  const ref = env.ref(f.path);
   if (all) {
     const lines: TermLine[] = [out('caesar.allHead')];
-    for (let a = 1; a <= 25; a += 2) lines.push(out('caesar.all', { host, file: f.path, a: String(a), ...(a + 1 <= 25 ? { b: String(a + 1) } : {}) }));
+    for (let a = 1; a <= 25; a += 2) lines.push(out('caesar.all', { ...ref, a: String(a), ...(a + 1 <= 25 ? { b: String(a + 1) } : {}) }));
     return { lines, events: def?.shift !== undefined ? [EV.caesarTry(def.id)] : [] };
   }
   const shift = Number(shiftArg);
-  const lines = [out('caesar.head', { shift: String(shift) }), ...f.node.lines.map((_l, n) => out('caesar.line', { host, file: f.path, n: String(n), shift: String(shift) }))];
+  const lines = [out('caesar.head', { shift: String(shift) }), ...f.node.lines.map((_l, n) => out('caesar.line', { ...ref, n: String(n), shift: String(shift) }))];
   if (def?.shift === undefined) return { lines, events: [] };
   if (shift !== def.shift) return { lines, events: [EV.caesarTry(def.id)] };
   // Kontextbindung: Kiwis Gruß reagiert nur in seinem Beat und nur bis zum Abschicken des Berichts.
@@ -139,8 +140,8 @@ function entschluessele(args: string[], env: CryptoEnv): CryptoOutput {
   if (!env.clues.includes(CLUE_KEY)) return { lines: [err('decrypt.noCard')], events: [] };
   const key = keyInput === SECRET_MASK ? BACKUP_KEY : keyInput;
   if (key.toUpperCase() !== BACKUP_KEY) return { lines: [err('decrypt.wrong')], events: [EV.decryptWrong], failed: true };
-  const host = env.host.id;
-  const items = f.node.blob.encrypted.contents.map((_c, n) => out('decrypt.item', { host, file: f.path, n: String(n) }));
+  const ref = env.ref(f.path);
+  const items = f.node.blob.encrypted.contents.map((_c, n) => out('decrypt.item', { ...ref, n: String(n) }));
   const first = !env.crypto.decrypted.includes(def.id);
   return {
     lines: [...(first ? [out('crypto.hack')] : []), out(first ? 'decrypt.ok' : 'decrypt.already', { name: f.node.name }), ...items],
@@ -221,8 +222,9 @@ export const CRYPTO_LINE_PARAMS: Record<string, readonly string[]> = {
 
 /** Rechner nur über eigene Schlüssel. */
 const hostOf = (id: string | undefined): HostDef | undefined => (id !== undefined && Object.hasOwn(HOSTS, id) ? HOSTS[id as keyof typeof HOSTS] : undefined);
-/** Datei einer gespeicherten Zeile (nur Dateien aus den Inhalten). */
+/** Datei einer gespeicherten Zeile (nur Dateien aus den Inhalten); ohne `host` liegt sie auf dem eigenen Laptop. */
 const lineFile = (p: Record<string, string>): FsNode | undefined => {
+  if (p.host === undefined) return ownFileNode(p.file);
   const host = hostOf(p.host);
   const node = host && p.file ? findNode(host.root, p.file) : undefined;
   return node && !isDir(node) ? node : undefined;

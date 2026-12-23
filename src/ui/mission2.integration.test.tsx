@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameProvider, useGame } from '../engine/GameContext';
@@ -84,9 +84,10 @@ describe('6.2 Netzwerk und Speicher', () => {
         <Spy />
       </GameProvider>,
     );
-    await user.click(screen.getByRole('button', { name: /^Dateien/ }));
+    const far = within(screen.getByRole('list', { name: 'Apps auf ag-pc' }));
+    await user.click(far.getByRole('button', { name: /^Dateien/ }));
     await user.click(screen.getByRole('button', { name: /Dokumente/ }));
-    await user.click(screen.getByRole('button', { name: /^Terminal/ }));
+    await user.click(far.getByRole('button', { name: /^Terminal/ }));
     const input = screen.getByRole('textbox');
     for (const cmd of ['cd AG-Orga', 'cat Probleme.txt', 'cd ~', 'ls -a', 'cat .skingen/config.txt', 'cat .skingen/log.txt']) {
       await user.type(input, `${cmd}{Enter}`);

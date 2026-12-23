@@ -174,6 +174,32 @@ describe('5.5 Systemanzeige und „Gratis-Skins!“-Fenster', () => {
     expect(after.container.querySelectorAll('.skins-popup')).toHaveLength(0);
   });
 
+  it('Werbefenster anklicken: es werden mehr, höchstens fünf, mit einem Satz; ohne Fehlversuch und ohne Story-Folge', async () => {
+    const { user, container } = setup(<SystemMonitor />, atProzess());
+    const before = current!;
+    const ads = () => screen.getAllByRole('button', { name: 'Gratis-Skins! Jetzt klicken!' });
+    await user.click(ads()[0]);
+    expect(ads()).toHaveLength(4);
+    for (let i = 0; i < 4; i++) await user.click(ads()[0]);
+    expect(ads()).toHaveLength(5);
+    expect(container).toHaveTextContent('Klicken hilft nicht.');
+    expect(document.activeElement).toBe(ads()[4]);
+    expect(current).toBe(before);
+  });
+
+  it('auf dem test-handy gibt es keine Systemanzeige: kein Lüfter, keine Prozesse', () => {
+    const s = atProzess();
+    const { container } = setup(<SystemMonitor />, { ...s, remote: { ...s.remote!, host: 'test-handy', killed: [] } });
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('nach kill: Prozess beendet, Datei bleibt; ohne Effekte sofort im Endzustand', () => {
+    setup(<SystemMonitor />, withStyle(atBericht(), { effects: false }));
+    const mon = screen.getByRole('region', { name: 'Systemanzeige ag-pc' });
+    expect(mon).toHaveTextContent('beendet');
+    expect(mon).toHaveTextContent('Datei bleibt');
+  });
+
   it('Effekte aus: dieselben Werte ohne Bewegung; ohne Verbindung keine Anzeige', () => {
     const { container, unmount } = setup(<SystemMonitor />, withStyle(atProzess(), { effects: false }));
     expect(screen.getByText('CPU: 91 %')).toBeInTheDocument();

@@ -16,10 +16,24 @@ Das Spiel SHALL die Ränge Signal, Spark, Glow, Flare und Neon in dieser Reihenf
 ### Requirement: Aufstieg durch Können
 Ein Rangaufstieg SHALL an das Lösen eines Story-Meilensteins gebunden sein, nicht an Spielzeit, und MUST mit einer kurzen Zeremonie und dem Freigeschalteten angezeigt werden. Am Ende von Mission 1 MUST die Zeremonie in einem einzigen Abschluss-Overlay stehen, das außerdem den Export-Code und die Pause enthält.
 
+Das Abschluss-Overlay der Missionen 1 bis 4 SHALL sichtbar nur eine Bühne mit Rangzeichen, Rangname und Signet der Mission zeigen, einen Satz mit der eigenen Entscheidung (sofern eine gespeichert ist), drei Merkbilder „Das nimmst du mit“ mit je höchstens zehn Wörtern, den Satz zum Speichern, die Pause und den Knopf zum Schließen. „Neue Werkzeuge“ und „Spielstand sichern“ SHALL anfangs zugeklappt sein; konnte der Browser den Stand nicht speichern, MUST „Spielstand sichern“ aufgeklappt sein. Bei 1280 × 800 und Schrift „Normal“ MUST das zugeklappte Overlay ohne Scrollen passen. Alle Texte, auch die zugeklappten, MUST im Lesebudget der Mission zählen; ausgenommen bleibt das Feld mit dem Export-Code.
+
 #### Scenario: Aufstieg nach Mission 1
 - **WHEN** die Spieler:in Mission 1 abschließt
 - **THEN** steigt sie zum Rang Spark auf
 - **AND** ein einziges Abschluss-Overlay nennt den Rang, was mit dem Rang neu verfügbar ist, den Export-Code und die Pause
+
+#### Scenario: Eigene Entscheidung
+- **WHEN** die Spieler:in in Mission 2 um Zustimmung gebeten hat und das Abschluss-Overlay erscheint
+- **THEN** nennt ein Satz genau diese Entscheidung, ohne frühere Versuche vorzuhalten
+
+#### Scenario: Merkbild nachlesen
+- **WHEN** die Spieler:in ein Merkbild wählt, dessen Handbuch-Eintrag freigeschaltet ist
+- **THEN** öffnet sich der Eintrag über dem Abschluss, und Escape führt zum Merkbild zurück, ohne die Mission abzuschließen
+
+#### Scenario: Nichts gespeichert
+- **WHEN** der Browser den Stand nicht speichern konnte
+- **THEN** ist „Spielstand sichern“ aufgeklappt, und der Satz zum Speichern sagt das
 
 #### Scenario: Abschluss per Tastatur
 - **WHEN** das Abschluss-Overlay erscheint
@@ -33,7 +47,7 @@ Das Spiel MUST NOT Tagesbelohnungen, Streaks, Countdown-Timer, Verlust bei Inakt
 - **THEN** bietet das Spiel im Abschluss-Overlay eine natürliche Pause an, ohne einen Cliffhanger-Zwang oder einen Countdown bis zur nächsten Mission
 
 ### Requirement: Rangübersicht
-Ein Klick auf die Rang-Anzeige in der Taskleiste SHALL eine Übersicht öffnen, die alle Ränge Signal, Spark, Glow, Flare und Neon in dieser Reihenfolge zeigt. Der aktuelle Rang MUST mit Text markiert sein (z. B. „Dein Rang“), nicht nur über Farbe. Die Übersicht MUST per Tastatur erreichbar, bedienbar und schließbar sein.
+Ein Klick auf die Rang-Anzeige in der Taskleiste SHALL eine Übersicht öffnen, die alle Ränge Signal, Spark, Glow, Flare und Neon in dieser Reihenfolge zeigt. Der aktuelle Rang MUST mit Text markiert sein (z. B. „Dein Rang“), nicht nur über Farbe. Die Übersicht MUST per Tastatur erreichbar, bedienbar und schließbar sein. Jeder Rang SHALL sein Rangzeichen tragen, dasselbe wie im Abschluss-Overlay; die fünf Zeichen wachsen aus einem gemeinsamen Punkt. Noch nicht erreichte Ränge zeigen es als ruhige Linie ohne Schein und ohne Schloss.
 
 #### Scenario: Übersicht öffnen
 - **WHEN** die Spieler:in mit Rang Spark auf „Rang: Spark“ in der Taskleiste klickt

@@ -1,4 +1,5 @@
 /** Orientierung und Hinweise: Fokus-App, Vorrang-Regel und Tipps über die ganze Story (Story-Treiber). */
+import { hasApp } from '../logic/device';
 import { BEATS } from './de/story';
 import { beatFocus, glowTarget, phoneGlowTarget, stepValue } from '../logic/orientation';
 import { playAll, beatOf } from '../test/story';
@@ -60,7 +61,7 @@ describe('3.2 focus für alle Beats', () => {
   it('die Fokus-App ist zu diesem Zeitpunkt freigeschaltet (alle Zwischenstände der Story)', () => {
     for (const s of ALL) {
       const focus = beatFocus(BEATS[s.beat], s.flags);
-      if (focus) expect(s.apps, `${beatOf(s)} → ${focus}`).toContain(focus);
+      if (focus) expect(hasApp(s, focus), `${beatOf(s)} → ${focus}`).toBe(true);
     }
   });
 });
