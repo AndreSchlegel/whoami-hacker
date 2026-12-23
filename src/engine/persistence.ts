@@ -663,8 +663,8 @@ export function restoreRun(raw: unknown, now: number = Date.now(), beats: Beat[]
 
 /** Speicherformat: wie `GameState`, aber mit `beatId` statt Index. */
 export function serialize(state: GameState, beats: Beat[] = BEATS): Raw {
-  // Der Anmelde-Wartezustand (`login`) wird nie gespeichert (design.md D2).
-  const { beat, version: _version, attempts, login: _login, ...rest } = state;
+  // Der Anmelde-Wartezustand (`login`, design.md D2) und der Ordner auf dem eigenen Laptop werden nie gespeichert.
+  const { beat, version: _version, attempts, login: _login, ownCwd: _ownCwd, ...rest } = state;
   return {
     ...rest,
     // Suchwörter aus dem Lexikon werden nie gespeichert (prepare-social-missionen D7).

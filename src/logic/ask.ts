@@ -186,7 +186,7 @@ export function isTermQuestion(input: string): boolean {
 }
 
 /** „Hilf mir“ allein: ein Hilfewort und sonst nur Füllwörter. */
-function isPlainHelp(norm: string): boolean {
+export function isPlainHelp(norm: string): boolean {
   const words = norm.trim().split(' ');
   return words.some((w) => ASK_HELP_WORDS.includes(w)) && words.every((w) => ASK_HELP_WORDS.includes(w) || ASK_HELP_FILLERS.includes(w));
 }

@@ -13,6 +13,9 @@ import { Clue } from '../Clue';
 import { SHARED_NET_CLUE } from '../../content/de/kiste';
 import { onTerminalSuggest, requestOpenApp } from '../bridge';
 import { caesarFileLine } from '../../logic/cryptoCommands';
+import { ownStateOf, ownView } from '../../logic/uebungskiste';
+import { OWN_HOME } from '../../content/de/ownFiles';
+import { quatschById } from '../../content/de/quatsch';
 
 export { COMMAND_HELP };
 
@@ -74,14 +77,40 @@ export function LineView({ l, state, suggest }: { l: TermLine; state: GameState;
       <strong>{renderTermLine(l)}</strong>
     );
   }
-  if (clickable && l.key === 'ls.entry' && p.type !== 'locked' && state.remote) {
-    const home = HOSTS[state.remote.host]?.home ?? '';
-    const target = parentOf(p.path ?? '') === state.remote.cwd ? (p.name ?? '') : displayPath(p.path ?? '', home);
+  if (l.key === 'quatsch.art') {
+    const art = quatschById(p.id)?.art;
+    return (
+      <>
+        <span className="sr-only">{renderTermLine(l)}</span>
+        <span className="term-art" aria-hidden="true">
+          {art?.lines.join('\n')}
+        </span>
+      </>
+    );
+  }
+  // Einträge vom eigenen Laptop (Übungskiste) führen nur dort weiter, Einträge eines fremden Geräts nur in der Sitzung.
+  const own = l.key === 'ls.entry' && !!p.path?.startsWith(`${OWN_HOME}/`);
+  const cwd = own ? ownView(ownStateOf(state))?.cwd : state.remote?.cwd;
+  if (clickable && l.key === 'ls.entry' && p.type !== 'locked' && cwd !== undefined) {
+    const home = own ? OWN_HOME : (HOSTS[state.remote!.host]?.home ?? '');
+    const target = parentOf(p.path ?? '') === cwd ? (p.name ?? '') : displayPath(p.path ?? '', home);
     const cmd = `${p.type === 'dir' ? 'cd' : 'cat'} ${target}`;
     return (
       <button type="button" className="term-link" aria-label={ui('term.linkAria', { cmd })} onClick={() => suggest(cmd)}>
         {renderTermLine(l)}
       </button>
+    );
+  }
+  if (clickable && l.key === 'box.hint' && p.cmd) {
+    // Nur der Befehl am Ende ist ein Vorschlag, damit der Satz davor umbrechen kann.
+    const cmd = p.cmd;
+    return (
+      <>
+        {renderTermLine(l).slice(0, -cmd.length)}
+        <button type="button" className="term-link" aria-label={ui('term.linkAria', { cmd })} onClick={() => suggest(cmd)}>
+          {cmd}
+        </button>
+      </>
     );
   }
   if (clickable && l.key === 'help.lexikon' && p.cmd) {
@@ -143,7 +172,7 @@ export function TerminalApp() {
   const [options, setOptions] = useState<string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outRef = useRef<HTMLDivElement>(null);
-  const prompt = promptText(state.name, state.remote);
+  const prompt = promptText(state.name, state.remote, ownView(ownStateOf(state))?.cwd);
   const showChips = state.settings.style === 'user';
   const lineId = useLineIds();
   const wegOpen = wegChallengeOpen(state);
@@ -230,7 +259,7 @@ export function TerminalApp() {
       setHistPos(null);
       setOptions(null);
     } else if (e.key === 'Tab') {
-      const c = completeInput(input, { commands: state.commands, flags: state.flags, name: state.name, style: state.settings.style, remote: state.remote });
+      const c = completeInput(input, { ...ownStateOf(state), commands: state.commands, flags: state.flags, name: state.name, style: state.settings.style });
       // Ohne Treffer bleibt Tab beim Fokuswechsel (Tastaturbedienung); mit Treffer ergänzt es.
       if (c.value !== undefined) {
         e.preventDefault();
