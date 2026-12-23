@@ -135,6 +135,10 @@ Solange eine Verbindung zu einem Rechner besteht, SHALL das Fenster „Fernwartu
 - **WHEN** Effekte abgeschaltet sind
 - **THEN** zeigt die Anzeige dieselben Werte ohne Bewegung
 
+#### Scenario: Gerät ohne Prozesse
+- **WHEN** die Spieler:in auf dem test-handy angemeldet ist
+- **THEN** erscheint keine Systemanzeige, denn ein Smartphone hat keinen Lüfter
+
 #### Scenario: Prozess gestoppt
 - **WHEN** die Spieler:in den getarnten Prozess beendet
 - **THEN** fällt die Last sichtbar, die Werbefenster klappen zu, und die Anzeige nennt „beendet“ und „Datei bleibt“

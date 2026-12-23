@@ -186,6 +186,12 @@ describe('5.5 Systemanzeige und „Gratis-Skins!“-Fenster', () => {
     expect(current).toBe(before);
   });
 
+  it('auf dem test-handy gibt es keine Systemanzeige: kein Lüfter, keine Prozesse', () => {
+    const s = atProzess();
+    const { container } = setup(<SystemMonitor />, { ...s, remote: { ...s.remote!, host: 'test-handy', killed: [] } });
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('nach kill: Prozess beendet, Datei bleibt; ohne Effekte sofort im Endzustand', () => {
     setup(<SystemMonitor />, withStyle(atBericht(), { effects: false }));
     const mon = screen.getByRole('region', { name: 'Systemanzeige ag-pc' });

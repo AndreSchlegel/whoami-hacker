@@ -71,7 +71,8 @@ export function SystemMonitor() {
     return () => clearTimeout(id);
   }, [loud, motion]);
 
-  if (!remote || !host) return null;
+  // Ein Smartphone hat keinen Lüfter und hier keine Prozesse: Dort gibt es nichts anzuzeigen.
+  if (!remote || !host || host.processes.length === 0) return null;
   const stopped = host.processes.filter((p) => p.kind === 'target' && remote.killed.includes(p.id));
   const click = (id: number) => {
     setClicked(true);
