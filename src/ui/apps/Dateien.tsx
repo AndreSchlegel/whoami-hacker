@@ -5,6 +5,7 @@ import { ui } from '../../logic/text';
 import { displayPath, findNode, listDir, readFile } from '../../logic/fs';
 import { HOSTS } from '../../content/de/agpc';
 import { FileLineView } from './FileText';
+import { UiIcon } from '../AppIcon';
 
 /**
  * App „Dateien“ (design.md A6): zeigt den Ordner, in dem das Terminal gerade steht. Jede Aktion schickt den
@@ -36,7 +37,8 @@ export function DateienApp() {
     }
     run(`cd ${name}`);
     setOpened(null);
-    if (type === 'locked') setLockedMsg(ui('term.denied', { path: displayPath(path, host.home) }));
+    // Derselbe Satz wie im Terminal; das Schloss ist hier ein Symbol statt des Schriftzeichens.
+    if (type === 'locked') setLockedMsg(ui('term.denied', { path: displayPath(path, host.home) }).replace(/^🔒 /u, ''));
   };
   const lines = opened ? readFile(host.root, opened, remote.granted, state.flags) : null;
   const openedName = opened ? findNode(host.root, opened)?.name : null;
@@ -72,16 +74,16 @@ export function DateienApp() {
         {entries.map((e) => (
           <li key={e.path}>
             <button type="button" className={`dateien-entry ${opened === e.path ? 'active' : ''}`} onClick={() => openEntry(e.name, e.type, e.path)}>
-              <span aria-hidden="true">{e.type === 'file' ? '📄' : e.type === 'locked' ? '🔒' : '📁'} </span>
+              <UiIcon name={e.type === 'file' ? 'file' : e.type === 'locked' ? 'lock' : 'folder'} />
               {e.name}
-              {e.type === 'locked' && <span className="sr-only"> ({ui('term.locked')})</span>}
+              {e.type === 'locked' && <span className="sr-only"> ({ui('dateien.locked')})</span>}
             </button>
           </li>
         ))}
       </ul>
       {lockedMsg && (
         <p className="tip-box" role="status">
-          🔒 {lockedMsg}
+          <UiIcon name="lock" /> {lockedMsg}
         </p>
       )}
       {lines && (

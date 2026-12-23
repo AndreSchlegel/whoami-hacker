@@ -631,13 +631,10 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-line { stroke: var(--c-border); stroke-width: 2; }
 .map-line.guest { stroke: var(--c-muted); }
 .map-line.down { stroke: var(--c-danger); stroke-dasharray: 6 5; }
-.map-line.broken { stroke: var(--c-warn); stroke-dasharray: 2 4; }
-.map-line.glow { stroke: var(--c-lime); stroke-width: 3; animation: map-path 1.2s ease-in-out 3; }
-@keyframes map-path { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .map-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: var(--map-pad) 0; }
 .map-nodes li { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 30%; }
 /* Spaltenabstand 33 % > Knotenbreite 30 %: Spalten überlappen nie, und bei x = 17/83 bleibt jeder Knoten in der Fläche. */
-.map-node { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; max-width: 100%; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.map-node { display: flex; align-items: center; gap: 0.35rem; max-width: 100%; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.8rem; line-height: 1.2; color: var(--c-text); background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 0.4rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
 .map-node:hover, .map-node.active { border-color: var(--c-cyan); }
 .map-node:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
 .map-node.kind-self { border-color: var(--c-cyan); }
@@ -645,8 +642,9 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-node.kind-guest { border-style: dashed; color: var(--c-muted); }
 .map-node.down { border-style: dashed; border-color: var(--c-danger); }
 .map-node.flagged { border-color: var(--c-warn); border-width: 2px; }
+.map-node-text { display: flex; flex-direction: column; min-width: 0; }
+.map-node .device-icon { width: 1.25rem; height: 1.25rem; }
 .map-node-status { color: var(--c-muted); font-size: 0.75rem; }
-.map-path-note { color: var(--c-lime); margin: 0; }
 .map-group h3 { margin: 0.4rem 0 0.2rem; font-size: 1rem; }
 .map-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .map-entry { width: 100%; text-align: left; font: inherit; color: var(--c-text); background: var(--c-panel2); border: 1px solid transparent; border-radius: 0.3rem; padding: 0.3rem 0.5rem; cursor: pointer; overflow-wrap: anywhere; }
@@ -666,8 +664,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .map-output { background: var(--c-term); color: var(--c-lime); padding: 0.4rem 0.5rem; border-radius: 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .map-output .term-err { color: var(--c-warn); }
 .page-unreachable { padding: 1rem; }
-.no-effects .map-line.glow { animation: none; }
-@media (prefers-reduced-motion: reduce) { .map-line.glow { animation: none; } }
 
 /* ── Kryptolabor und Postfach der Kiste (Mission 4, design.md A6/A7) ──
    Alles bricht um, nichts hat eine feste Mindestbreite: bei 1024 × 768 mit „Sehr groß“ und Rahmen ohne waagerechtes Scrollen. */
@@ -1176,6 +1172,62 @@ ul.pruef-list { list-style: none; }
 @media (forced-colors: active) { .art, .art .art-main, .art .art-second, .art .art-env { stroke: CanvasText; filter: none; } .art .art-plate { fill: Canvas; } }
 
 /* ── Paket Karte: Netzwerkkarte, Namensstreifen, Webseiten ── */
+.netzkarte { container: netzkarte / inline-size; }
+.name-path { background: var(--c-panel); border: 1px solid var(--c-line); border-radius: 0.4rem; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+.name-path h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.name-path > p { margin: 0; }
+.name-path-pic { --mark: 2.5rem; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.name-path-row { position: relative; display: flex; align-items: flex-start; }
+.name-station { position: relative; z-index: 1; flex: 0 1 auto; max-width: 9rem; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; }
+.station-art { width: var(--mark); height: var(--mark); padding: 0.3rem; background: var(--c-panel2); border: 2px solid var(--c-border); border-radius: 0.5rem; stroke: var(--c-text); stroke-width: 3; margin-bottom: 0.15rem; }
+.name-label { font-weight: 700; }
+.name-note { color: var(--c-muted); }
+.name-link { position: relative; flex: 1 1 1.5rem; min-width: 1rem; height: var(--mark); margin: 0 0.2rem; }
+.name-link::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); border-top: 2px solid var(--c-border); }
+.name-link.gap::before { border-top-style: dashed; }
+.name-cut { position: absolute; left: calc(50% - 0.7rem); top: calc(50% - 0.7rem); width: 1.4rem; height: 1.4rem; background: var(--c-panel); border-radius: 50%; fill: none; stroke: var(--c-danger); stroke-width: 3; stroke-linecap: round; }
+.is-dead .at-book .station-art { border-color: var(--c-danger); }
+.is-dead .at-book .name-note { color: var(--c-danger); }
+.is-ok .station-art { border-color: var(--c-lime); }
+.is-ok .name-link::before { border-color: var(--c-lime); }
+.is-ok .name-note { color: var(--c-lime); }
+.name-direct { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.35rem; color: var(--c-muted); }
+.name-direct-line { flex: 1; border-top: 2px solid var(--c-border); }
+.name-direct-line.to-site { position: relative; margin-right: 1rem; }
+.name-direct-line.to-site::after { content: ''; position: absolute; right: 0; top: -0.36rem; width: 0.5rem; height: 0.5rem; border: solid var(--c-border); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* Der Lichtpunkt läuft einmal hinter den Stationen entlang, ohne Blinken. */
+.name-light { position: absolute; z-index: 0; left: 1rem; top: calc(var(--mark) / 2 - 0.35rem); width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c-lime); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c-lime) 60%, transparent); animation: name-light 3s ease-in-out 1 both; }
+@keyframes name-light { from { left: 1rem; } to { left: calc(100% - 2rem); } }
+.no-effects .name-light { display: none; }
+@media (prefers-reduced-motion: reduce) { .name-light { display: none; } }
+/* Schmal: Stationen untereinander, Bild links, Text rechts. */
+@container netzkarte (max-width: 32rem) {
+  .name-path-pic { --mark: 2.1rem; }
+  .name-path-row { flex-direction: column; }
+  .name-station { max-width: 100%; flex-direction: row; flex-wrap: wrap; gap: 0 0.5rem; text-align: left; }
+  .station-art { margin: 0; }
+  .name-link { flex: none; width: var(--mark); height: 0.8rem; margin: 0; }
+  .name-link::before { left: calc(50% - 1px); right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px solid var(--c-border); }
+  .name-link.gap::before { border-left-style: dashed; }
+  .name-cut { width: 1.1rem; height: 1.1rem; left: calc(50% - 0.55rem); top: calc(50% - 0.55rem); }
+  .name-light { left: calc(var(--mark) / 2 - 0.35rem); top: 1rem; animation-name: name-light-down; }
+}
+@keyframes name-light-down { from { top: 1rem; } to { top: calc(100% - 1.5rem); } }
+.dateien-entry .app-icon { margin-right: 0.35em; }
+/* Webseiten mit eigenem Gesicht */
+.art .art-lit { fill: var(--art-c); }
+.art .art-dark { stroke: var(--c-bg); }
+.site-art { width: 100%; max-height: 10rem; margin: 0.3rem 0 0.5rem; background: var(--c-bg); border-radius: 0.4rem; }
+.neon-site .site-art { max-height: 7rem; }
+.phonebook-art { width: 15rem; margin-bottom: 0.5rem; }
+.kiste-logo { display: inline-flex; align-items: center; gap: 0.5rem; }
+.kiste-mark { width: 2.4rem; stroke-width: 5; }
+.kiste-week { list-style: none; margin: 0 0 0.8rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
+.kiste-week li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; background: var(--c-panel2); border: 1px solid var(--c-line); border-radius: 0.4rem; }
+.kiste-week strong { display: block; }
+.week-art { width: 2.75rem; flex: none; }
+.team-name { display: inline-flex; align-items: center; gap: 0.4rem; }
+.team .mono { white-space: nowrap; }
 
 /* ── Ende Paket Karte ── */
 

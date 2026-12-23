@@ -68,8 +68,9 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     expect(total).toBeLessThanOrEqual(900);
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Netzwerk“ (+3), Pixels Gruß ohne „Netze sind mein
-    // Ding“ (−4, das sagt schon Nyx), daher 899.
-    expect(total).toBe(899);
+    // Ding“ (−4, das sagt schon Nyx), daher 899. Gremium (Lernen 1): Banner „NAMEN WERDEN ÜBERSETZT“ (+1), dafür
+    // DNS-Zeile ohne „Namen werden wieder übersetzt“ (−4), daher 896.
+    expect(total).toBe(896);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

@@ -203,7 +203,7 @@ describe('3.6 nslookup und router dns', () => {
     const c = run(`router dns ${KISTE.providerDnsIp}`);
     expect(c.events).toContain('dns.fixed');
     expect(c.net!.dns).toBe('isp-dns');
-    expect(c.text).toContain('VERBINDUNG STEHT');
+    expect(c.text).toContain('NAMEN WERDEN ÜBERSETZT');
   });
 
   it('nslookup über old-dns: Zeitüberschreitung und Entdecken', () => {

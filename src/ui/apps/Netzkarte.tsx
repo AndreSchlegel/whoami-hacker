@@ -6,12 +6,14 @@ import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
 import { useT } from '../useT';
 import { HOSTS } from '../../content/de/agpc';
-import { deviceById, dnsWorks, isDnsServer, visibleDevices } from '../../logic/net';
+import { deviceById, isDnsServer, visibleDevices } from '../../logic/net';
 import { mapBand } from './mapBand';
 import type { DeviceDef, GameState, NetDef, NetState, TermLine } from '../../engine/types';
 import { useId } from 'react';
 import type { UiKey } from '../../content/de/ui';
 import { LineView } from './Terminal';
+import { NamePath, showNamePath } from './NamePath';
+import { DeviceIcon, UiIcon } from '../AppIcon';
 import { onMapDevice, suggestToTerminal } from '../bridge';
 import { revealWithin } from '../scrollWithin';
 import { renderTermLine } from '../../logic/terminal';
@@ -38,9 +40,6 @@ function statusKey(d: DeviceDef, net: NetState): UiKey {
   if (net.scanned.includes(d.id)) return 'map.status.scanned';
   return 'map.status.answers';
 }
-
-/** Ist der Weg ins Internet „verbunden“? Erst, wenn der eingetragene DNS-Server antwortet (Hack-Moment). */
-const pathOk = (def: NetDef, net: NetState) => dnsWorks(def, net.dns);
 
 /** Nachbarn entlang der Verbindungen: Eltern, Kinder und Geschwister (für die Pfeiltasten). */
 function neighbours(d: DeviceDef, shown: DeviceDef[]) {
@@ -133,8 +132,7 @@ export function NetzkarteApp() {
   const shown = visibleDevices(def, style, net);
   const current = shown.find((d) => d.id === active) ?? shown[0];
   const detail = open ? shown.find((d) => d.id === open) : undefined;
-  const connected = pathOk(def, net);
-  const glow = connected && state.settings.effects;
+  const names = showNamePath(def, state);
   const band = mapBand(shown);
   const ty = (y: number) => ((y - band.top) / band.span) * 100;
 
@@ -204,7 +202,9 @@ export function NetzkarteApp() {
   };
   const detailsId = `${baseId}-details`;
 
-  const label = (d: DeviceDef) => `${d.name}, ${d.ip}, ${ui(KIND_LABEL[d.kind])}, ${ui(statusKey(d, net))}`;
+  /** Art und Status; bei Gästen sind beide gleich („Gast“), dann nur einmal. */
+  const about = (d: DeviceDef, sep = ' · ') => [...new Set([ui(KIND_LABEL[d.kind]), ui(statusKey(d, net))])].join(sep);
+  const label = (d: DeviceDef) => `${d.name}, ${d.ip}, ${about(d, ', ')}`;
 
   return (
     <div className="netzkarte">
@@ -243,6 +243,7 @@ export function NetzkarteApp() {
 
       {tab === 'map' ? (
         <div role="tabpanel" id="map-panel-map" aria-labelledby="map-tab-map">
+          {names && <NamePath def={def} net={net} state={state} />}
           <p className="sr-only">{ui('map.srHint')}</p>
           <p className="muted small">{ui('map.keys')}</p>
           <div
@@ -253,14 +254,9 @@ export function NetzkarteApp() {
               {shown.map((d) => {
                 const p = shown.find((x) => x.id === d.parent);
                 if (!p) return null;
-                const internet = d.kind === 'internet' || p.kind === 'internet';
-                const cls = [
-                  'map-line',
-                  d.down ? 'down' : '',
-                  internet && !connected ? 'broken' : '',
-                  internet && glow ? 'glow' : '',
-                  d.kind === 'guest' ? 'guest' : '',
-                ].join(' ');
+                // Leitungen ins Internet sind immer heil (kaputt war nur die Namensübersetzung). Gestrichelt ist nur der
+                // Weg zu einem Gerät im Treff, das es nicht mehr gibt.
+                const cls = ['map-line', d.down && d.kind !== 'internet' ? 'down' : '', d.kind === 'guest' ? 'guest' : ''].join(' ');
                 return <line key={d.id} x1={p.pos.x} y1={ty(p.pos.y)} x2={d.pos.x} y2={ty(d.pos.y)} className={cls} vectorEffect="non-scaling-stroke" />;
               })}
             </svg>
@@ -282,27 +278,40 @@ export function NetzkarteApp() {
                     onClick={() => setOpen(open === d.id ? null : d.id)}
                     onKeyDown={(e) => onNodeKey(e, d)}
                   >
-                    <span className="map-node-name">
-                      {d.kind === 'guest' && <span aria-hidden="true">🔒 </span>}
-                      {d.name}
+                    {d.icon && <DeviceIcon name={d.icon} />}
+                    <span className="map-node-text">
+                      <span className="map-node-name">
+                        {/* Lange Namen brechen an den Punkten um, nicht mitten im Wort. */}
+                        {d.name.split('.').map((part, i) => (
+                          <Fragment key={i}>
+                            {i > 0 && (
+                              <>
+                                .<wbr />
+                              </>
+                            )}
+                            {part}
+                          </Fragment>
+                        ))}
+                      </span>
+                      <span className="map-node-status">
+                        {d.kind === 'guest' && <UiIcon name="lock" />} {ui(statusKey(d, net))}
+                      </span>
                     </span>
-                    <span className="map-node-status">{ui(statusKey(d, net))}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </div>
-          {connected && <p className="map-path-note">{ui('map.path.connected')}</p>}
         </div>
       ) : (
         <div role="tabpanel" id="map-panel-list" aria-labelledby="map-tab-list">
+          {names && <NamePath def={def} net={net} state={state} textOnly />}
           {(['internet', 'router', 'devices'] as const).map((g) => {
             const items = shown.filter((d) => groupOf(d) === g);
             if (!items.length) return null;
             return (
               <section key={g} className="map-group">
                 <h3>{ui(g === 'internet' ? 'map.group.internet' : g === 'router' ? 'map.group.router' : 'map.group.devices')}</h3>
-                {g === 'internet' && <p className="muted small">{ui(connected ? 'map.path.connected' : 'map.path.noNames')}</p>}
                 <ul className="map-list">
                   {items.map((d) => (
                     <li key={d.id}>
@@ -317,11 +326,8 @@ export function NetzkarteApp() {
                         aria-controls={open === d.id ? detailsId : undefined}
                         onClick={() => setOpen(open === d.id ? null : d.id)}
                       >
-                        <strong>
-                          {d.kind === 'guest' && <span aria-hidden="true">🔒 </span>}
-                          {d.name}
-                        </strong>{' '}
-                        <span className="mono">{d.ip}</span> · {ui(KIND_LABEL[d.kind])} · {ui(statusKey(d, net))}
+                        {d.icon && <DeviceIcon name={d.icon} />} <strong>{d.name}</strong> <span className="mono">{d.ip}</span> ·{' '}
+                        {d.kind === 'guest' && <UiIcon name="lock" />} {about(d)}
                       </button>
                     </li>
                   ))}
@@ -363,7 +369,9 @@ export function NetzkarteApp() {
             )}
           </dl>
           {detail.kind === 'guest' ? (
-            <p className="tip-box">{ui('map.guestNote')}</p>
+            <p className="tip-box">
+              <UiIcon name="lock" /> {ui('map.guestNote')}
+            </p>
           ) : (
             <div className="map-actions">
               {actionsFor(detail, def, state).map((a) => {

@@ -452,6 +452,9 @@ export interface PortDef {
   risky?: boolean;
 }
 
+/** Gerätebild in Netzwerkkarte und Liste (Zeichnungen in `ui/icons.ts`, `DEVICE_ICONS`). */
+export type DeviceIconId = 'router' | 'laptop' | 'printer' | 'speaker' | 'camera' | 'projector' | 'tablet' | 'drive' | 'socket' | 'phone' | 'console' | 'server';
+
 export interface DeviceDef {
   /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
   id: string;
@@ -459,6 +462,8 @@ export interface DeviceDef {
   name: string;
   ip: string;
   kind: DeviceKind;
+  /** Gerätebild vor dem Namen, rein schmückend. */
+  icon?: DeviceIconId;
   /** Ab welchem Stil das Gerät in Listen und Karte erscheint (user ⊂ admin ⊂ root). */
   minStyle: Style;
   ports: PortDef[];

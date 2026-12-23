@@ -46,7 +46,25 @@ Jeder Status eines Geräts oder einer Verbindung („antwortet“, „keine Antw
 
 #### Scenario: Toter DNS-Server
 - **WHEN** der alte DNS-Server entdeckt ist
-- **THEN** steht an ihm „keine Antwort“ als Text, und die Linie zu ihm ist zusätzlich gestrichelt
+- **THEN** steht an ihm „keine Antwort“ als Text, und die Linie zu ihm ist zusätzlich gestrichelt und führt nicht durch das eigene Gerät
+
+### Requirement: Weg eines Namens
+Ab dem Schritt, in dem die Namensübersetzung repariert wird, SHALL über der Karte ein Streifen „Weg eines Namens“ mit vier Stationen stehen: Name, Telefonbuch (DNS), Hausnummer (IP) und Webseite, dazu ein immer heiler Weg direkt mit der Hausnummer. Vorher MUST er fehlen, damit er die Ursache nicht verrät. Er SHALL drei Zustände kennen: noch nicht geprüft, keine Antwort und übersetzt. Zu jedem Zustand MUST ein Satz sichtbar sein, derselbe auch im Reiter „Liste“. Die eingetragene Server-Adresse MUST erst erscheinen, wenn der Server geprüft ist; die Adresse eines funktionierenden Servers und die Hausnummer der Webseite MUST NOT vor der Reparatur im Streifen stehen. Leitungen ins Internet MUST in der Karte immer heil gezeichnet sein, denn unterbrochen ist nur das Nachschlagen.
+
+#### Scenario: Server antwortet nicht
+- **WHEN** die Abfrage beim eingetragenen DNS-Server eine Zeitüberschreitung ergeben hat
+- **THEN** reißt die Kette am Telefonbuch ab, mit Kreuz und den Worten „keine Antwort“, die Hausnummer ist „?“, und der Satz sagt, dass die Leitung heil ist
+
+#### Scenario: Ohne Diagnose repariert
+- **WHEN** die Spieler:in gleich einen funktionierenden DNS-Server einträgt
+- **THEN** zeigt der Streifen alle vier Stationen verbunden, mit eingetragener Adresse und Hausnummer der Webseite
+
+### Requirement: Gerätebilder
+Jedes Gerät SHALL in Karte und Liste ein kleines Linienbild seiner Art tragen (z. B. Router, Drucker, Kamera). Alle Bilder MUST gleich stark und in der Textfarbe gezeichnet und für Hilfstechnik verborgen sein; das gesuchte Gerät MUST NOT hervorstechen.
+
+#### Scenario: Kamera unter anderen Geräten
+- **WHEN** die Geräteliste in der Karte erscheint
+- **THEN** trägt die Kamera ein Bild in derselben Strichstärke und Farbe wie Drucker und Musikbox
 
 ### Requirement: Bedienung nur mit Tastatur
 Die Karte SHALL vollständig per Tastatur bedienbar sein: Ein Tab-Stopp führt in die Geräte, Pfeiltasten wechseln zwischen verbundenen Geräten, Pos1 springt zum eigenen Gerät, Enter öffnet das Detailfeld, und Escape schließt es und gibt den Fokus an das Gerät zurück. Alle Aktionen MUST mit Tab und Enter erreichbar sein.
@@ -63,11 +81,11 @@ Die Netzwerkkarte SHALL neben der grafischen Ansicht eine Listenansicht anbieten
 - **THEN** erreicht sie die Listenansicht mit allen entdeckten Geräten und hört nach „Anpingen“ das Ergebnis, etwa „kiste-router antwortet: 3 von 3“
 
 ### Requirement: Ruhige Darstellung
-Effekte der Karte (Leuchten des Wegs, Puls bei Antwort) SHALL mit dem Effekte-Schalter und bei „Bewegung reduzieren“ abschaltbar sein. Sie MUST NOT blinken (höchstens drei Pulse, jeweils mindestens eine Sekunde lang).
+Nach der Reparatur SHALL einmal ein ruhiger Lichtpunkt durch den Streifen „Weg eines Namens“ laufen, nicht über die Leitungen der Karte. Effekte der Karte SHALL mit dem Effekte-Schalter und bei „Bewegung reduzieren“ abschaltbar sein. Sie MUST NOT blinken (höchstens drei Pulse, jeweils mindestens eine Sekunde lang).
 
 #### Scenario: Effekte aus
-- **WHEN** Effekte abgeschaltet sind und die Verbindung ins Internet hergestellt wird
-- **THEN** erscheint der Weg als dicke Linie mit dem Text „verbunden“, ohne Animation
+- **WHEN** Effekte abgeschaltet sind und die Namensübersetzung repariert wird
+- **THEN** zeigt der Streifen gleich den Endzustand mit allen vier Stationen verbunden, ohne Animation
 
 ### Requirement: Platz bei kleinen Bildschirmen
 Bei 1024 × 768 CSS-Pixeln und Schriftgröße „Sehr groß“ SHALL die Listenansicht ohne waagerechtes Scrollen lesbar sein, und die grafische Ansicht MUST sich an die Fenstergröße anpassen.

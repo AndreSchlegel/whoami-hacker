@@ -7,7 +7,11 @@ import { AppIcon } from '../AppIcon';
 import { useT } from '../useT';
 import { ui } from '../../logic/text';
 import { HIDDEN_WORD, PAGE_URLS, TEAM } from '../../content/de/world';
-import { KISTE_PROGRAMM } from '../../content/de/kiste';
+import { KISTE_WOCHE } from '../../content/de/kiste';
+import { PEOPLE, type PersonId } from '../../content/de/people';
+import { Avatar } from '../Avatar';
+import { KisteHeader, KisteMark, WeekArt } from '../art/Kiste';
+import { NeonHeader } from '../art/NameArt';
 
 export { PAGE_URLS };
 
@@ -31,14 +35,24 @@ function KisteHome() {
   return (
     <article className="site kiste-site">
       <header className="site-header">
-        <span className="logo">▣ Die Kiste</span>
+        <span className="logo kiste-logo">
+          <KisteMark /> Die Kiste
+        </span>
       </header>
+      <KisteHeader />
       <h1>{ui('site.kiste.title')}</h1>
       <p>{ui('site.kiste.text')}</p>
       <h2>{ui('site.kiste.week')}</h2>
-      <ul>
-        {KISTE_PROGRAMM.map((l) => (
-          <li key={l}>{l}</li>
+      <ul className="kiste-week">
+        {KISTE_WOCHE.map((w) => (
+          <li key={w.day}>
+            <WeekArt icon={w.icon} />
+            <span>
+              <strong>{w.day}</strong>
+              <span className="sr-only">: </span>
+              <span>{w.what}</span>
+            </span>
+          </li>
         ))}
       </ul>
       <footer className="muted small">{ui('site.kiste.footer')}</footer>
@@ -79,6 +93,7 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
           {ui('site.team')}
         </button>
       </header>
+      <NeonHeader />
       <h1>{ui('site.home.title')}</h1>
       <p>{ui('site.home.p1')}</p>
       <p className="hidden-word" aria-hidden={!solved}>
@@ -118,6 +133,9 @@ function NeonHome({ navigate }: { navigate: (p: PageId) => void }) {
   );
 }
 
+/** Figurenzeichen zum Namen, dieselben wie im Chat. Ein Bild beweist nichts: Der Hinweis zum Prüfcode steht direkt darüber. */
+const TEAM_PERSON: Record<(typeof TEAM)[number]['name'], PersonId> = { Nyx: 'nyx', Pixel: 'pixel', Kiwi: 'kiwi', Raptor: 'raptor' };
+
 function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
   return (
     <article className="site neon-site">
@@ -140,7 +158,12 @@ function NeonTeam({ navigate }: { navigate: (p: PageId) => void }) {
         <tbody>
           {TEAM.map((m) => (
             <tr key={m.name}>
-              <td>{m.name}</td>
+              <td>
+                <span className="team-name">
+                  <Avatar avatar={PEOPLE[TEAM_PERSON[m.name]].avatar} colorVar={`--c-p-${TEAM_PERSON[m.name]}`} />
+                  {m.name}
+                </span>
+              </td>
               <td>{m.role}</td>
               <td className="mono">{m.code}</td>
             </tr>
