@@ -684,7 +684,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .krypto-spin { display: flex; align-items: center; gap: 0.3rem; }
 .krypto-spin-value { min-width: 2.6rem; text-align: center; padding: 0.2rem 0.4rem; border: 1px solid var(--c-border); border-radius: 0.3rem; background: var(--c-panel2); }
 .krypto-spin-value:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
-.krypto-preview .mono { overflow-wrap: anywhere; }
 .krypto-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .krypto-freq { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
 .krypto-bars { flex: 1 1 10rem; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
@@ -1232,6 +1231,56 @@ ul.pruef-list { list-style: none; }
 /* ── Ende Paket Karte ── */
 
 /* ── Paket Krypto: Warnzeichen im Postfach, Live-Zeilen im Kryptolabor ── */
+/* Warnzeichen: Umschalter, Rahmen mit Nummer an der Fundstelle, Liste darunter. Nie nur Farbe. */
+.mail-view h3:focus:not(:focus-visible) { outline: none; }
+.sign-icon { flex: none; width: 1.5rem; height: 1.5rem; stroke: currentColor; }
+.sign-ask { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.sign-ask > p { flex: 1 0 100%; margin: 0; font-weight: 600; }
+.sign-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sign-btn.on { border-color: var(--c-violet); box-shadow: inset 0 0 0 1px var(--c-violet); }
+.sign-check { width: 1em; font-weight: 700; }
+.sign-spot { color: inherit; background: var(--c-panel2); border: 2px solid var(--c-violet); border-radius: 0.3rem; padding: 0 0.25rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mail-address .sign-spot { color: var(--c-text); }
+.sign-end { white-space: nowrap; }
+.sign-nr { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; margin-left: 0.3em; border-radius: 50%; background: var(--c-text); color: var(--c-bg); font: 700 0.8em/1 var(--font); }
+.sign-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0.6rem 0; padding: 0; }
+.sign-list li { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.sign-list .sign-nr { flex: none; margin: 0; }
+.sign-list .sign-icon { stroke: var(--c-violet); }
+/* Wenig Platz oder große Schrift: Die offene Mail bekommt die ganze Breite, „Zur Liste“ führt zurück. */
+@container (max-width: 44em) {
+  .kiste-post { grid-template-columns: minmax(0, 1fr); }
+  .kiste-post.reading .mail-list-wrap { display: none; }
+}
+/* Caesar-Rad: der innere Ring lässt sich ziehen. */
+.krypto-wheel svg { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.krypto-wheel svg.turning { cursor: grabbing; }
+.krypto-wheel .wheel-grip { fill: none; stroke: var(--c-lime); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.krypto-turn > *, .krypto-spin > * { scroll-margin-bottom: 9rem; }
+.krypto-turn { display: grid; justify-items: start; gap: 0.5rem; }
+/* Geheimtext und Klartext-Versuch: ein Wort bleibt zusammen, jede Spalte ist ein Buchstabe. */
+/* Klebt unten, solange Platz fehlt: So sieht man beim Drehen immer, was mit den Buchstaben passiert. */
+.krypto-live { position: sticky; bottom: 0; background: var(--c-term); border-radius: 0.4rem; padding: 0.4rem 0.75rem; }
+@container (max-width: 40em) { .krypto-live { padding-block: 0.2rem; } .krypto-live-label:not(.cipher) { display: none; } }
+.krypto-live-label { font-size: 0.85rem; color: var(--c-muted); }
+.krypto-live .cipher { color: var(--c-lime); }
+.krypto-words { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8em; font-size: 1.15rem; line-height: 1.35; }
+.krypto-word { display: flex; flex-wrap: wrap; }
+.krypto-cell { display: grid; justify-items: center; min-width: 0.85em; }
+.krypto-cell .plain { color: var(--c-text); font-weight: 700; animation: krypto-flip 0.2s ease-out; }
+@keyframes krypto-flip { from { transform: rotateX(90deg); } }
+/* Nach „Anwenden“: jede Zeile von links nach rechts, zusammen unter 1,5 s. Der Text steht sofort im Baum. */
+.krypto-reveal { animation: krypto-reveal 0.8s linear backwards; }
+.krypto-reveal:nth-of-type(3) { animation-delay: 0.1s; }
+.krypto-reveal:nth-of-type(4) { animation-delay: 0.2s; }
+.krypto-reveal:nth-of-type(n + 5) { animation-delay: 0.3s; }
+@keyframes krypto-reveal { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px); } }
+/* Schloss beim Entschlüsseln: gezeichnet ist der offene Bügel, die Animation beginnt geschlossen. */
+.krypto-opened { display: flex; align-items: center; gap: 0.8rem; }
+.lock-art { flex: none; width: 5rem; height: 5rem; stroke-width: 4; }
+.lock-shackle { transform: translateY(-6px) rotate(-20deg); transform-origin: 32px 46px; animation: lock-open 1s ease-in-out 0.3s backwards; }
+@keyframes lock-open { from { transform: none; } 45% { transform: translateY(-6px); } }
+@media (forced-colors: active) { .sign-btn.on { outline: 2px solid Highlight; } .krypto-wheel .wheel-grip { stroke: CanvasText; } }
 
 /* ── Ende Paket Krypto ── */
 

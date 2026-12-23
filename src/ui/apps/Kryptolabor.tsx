@@ -1,6 +1,6 @@
 import { LexButton } from '../lexikon';
 import { CRYPTO_TAB_TERMS } from '../../content/de/lexikon-verweise';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { LoginNeeded } from '../LoginNeeded';
 import { useGame } from '../../engine/GameContext';
 import { ui } from '../../logic/text';
@@ -13,6 +13,8 @@ import { CLUES } from '../../content/de/clues';
 import { CLUE_CHECKSUM, CLUE_KEY, CRYPTO_FILES, cryptoFileByPath } from '../../content/de/uebergabe';
 import type { GameState, TermLine } from '../../engine/types';
 import { Tabs } from '../Tabs';
+import { LockArt } from '../art/LockArt';
+import { revealWithin } from '../scrollWithin';
 import { LineView } from './Terminal';
 
 type Tab = 'caesar' | 'freq' | 'hash' | 'key';
@@ -104,28 +106,111 @@ function ShiftSpinner({ value, onChange, onEnter }: { value: number; onChange: (
 /** Geometrie des Rads (viewBox 200 × 200): Der innere Ring hat Platz für 26 Buchstaben in 10er-Schrift (Befund B2). */
 export const WHEEL = { c: 100, outer: 98, inner: 70, plainR: 85, cipherR: 56 } as const;
 
+const STEP = 360 / 26;
+
 /**
  * Caesar-Rad als Grafik, nur für Sehende: außen Klartext, innen um `shift` verschoben. Für Screenreader verborgen
  * (Hülle und SVG `aria-hidden`, Buchstaben ohne Rolle), gleichwertig ist der Satz „A wird zu …“ (Befund B1).
+ * Der innere Ring lässt sich mit Maus, Stift oder Finger ziehen und rastet beim Loslassen ein. Das ist nur ein
+ * zusätzlicher Weg: Drehfeld, Knöpfe und Tasten können dasselbe.
  */
-function Wheel({ shift }: { shift: number }) {
+function Wheel({ shift, onChange }: { shift: number; onChange: (n: number) => void }) {
+  /** Stellung während des Ziehens, in Buchstaben und mit Bruchteil; sonst null. */
+  const [turn, setTurn] = useState<number | null>(null);
+  const drag = useRef<{ id: number; angle: number; pos: number } | null>(null);
+  const angleOf = (e: PointerEvent<SVGSVGElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    return (Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180) / Math.PI;
+  };
+  const onDown = (e: PointerEvent<SVGSVGElement>) => {
+    if (drag.current || e.button !== 0) return;
+    drag.current = { id: e.pointerId, angle: angleOf(e), pos: shift };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setTurn(shift);
+  };
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const angle = angleOf(e);
+    // Kleinster Weg zwischen zwei Messungen, damit der Sprung bei ±180° nicht zurückdreht.
+    const by = ((((angle - d.angle + 180) % 360) + 360) % 360) - 180;
+    d.angle = angle;
+    // Gegen den Uhrzeigersinn wandert der nächste Buchstabe unter das A.
+    d.pos -= by / STEP;
+    setTurn(d.pos);
+    const next = ((Math.round(d.pos) % 26) + 26) % 26;
+    if (next !== shift) onChange(next);
+  };
+  const onEnd = (e: PointerEvent<SVGSVGElement>) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    setTurn(null);
+  };
   const ring = (r: number, offset: number, cls: string) =>
     [...LETTERS].map((ch, i) => {
-      const a = ((i * 360) / 26 - 90) * (Math.PI / 180);
+      const a = ((i - offset) * STEP - 90) * (Math.PI / 180);
       return (
         <text key={`${cls}${ch}`} x={WHEEL.c + r * Math.cos(a)} y={WHEEL.c + r * Math.sin(a)} className={cls} textAnchor="middle" dominantBaseline="central">
-          {LETTERS[(i + offset) % 26]}
+          {ch}
         </text>
       );
     });
   return (
     <div className="krypto-wheel" aria-hidden="true">
-      <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" role="presentation">
+      <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" role="presentation" className={turn === null ? undefined : 'turning'} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd} onLostPointerCapture={onEnd}>
         <circle cx={WHEEL.c} cy={WHEEL.c} r={WHEEL.outer} className="wheel-outer" />
         <circle cx={WHEEL.c} cy={WHEEL.c} r={WHEEL.inner} className="wheel-inner" />
         {ring(WHEEL.plainR, 0, 'wheel-plain')}
-        {ring(WHEEL.cipherR, shift, 'wheel-cipher')}
+        {ring(WHEEL.cipherR, turn ?? shift, 'wheel-cipher')}
+        <path className="wheel-grip" d="M74 108a28 28 0 1 1 52 0M65 101l9 8 6-10M135 101l-9 8-6-10" />
       </svg>
+    </div>
+  );
+}
+
+/**
+ * Erste Zeile der Datei, Buchstabe über Buchstabe: oben der Geheimtext, darunter dieselbe Stelle zurückgeschoben. Jedes
+ * Wort bleibt zusammen, damit die Zeilen auch umbrochen ausgerichtet sind. Screenreader bekommen beide Zeilen als Text.
+ */
+function LiveText({ text, shift, preview }: { text: string; shift: number; preview: boolean }) {
+  const plain = caesarShift(text, -shift);
+  const plainLabel = ui('krypto.live.plain', { n: String(shift) });
+  let at = 0;
+  return (
+    <div className="krypto-live">
+      <p className="sr-only">
+        {ui('krypto.live.cipher')}: {text}
+      </p>
+      {preview && (
+        <p className="sr-only">
+          {plainLabel}: {plain}
+        </p>
+      )}
+      <div aria-hidden="true">
+        <p className="krypto-live-label cipher">{ui('krypto.live.cipher')}</p>
+        <div className="krypto-words mono">
+          {text.split(' ').map((word, w) => {
+            const start = at;
+            at += word.length + 1;
+            return (
+              <span key={w} className="krypto-word">
+                {[...word].map((ch, i) => (
+                  <span key={i} className="krypto-cell">
+                    <span className="cipher">{ch}</span>
+                    {/* Neuer Schlüssel je Buchstabe: So kippt genau, was sich ändert. */}
+                    {preview && (
+                      <span key={plain[start + i]} className="plain">
+                        {plain[start + i]}
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </span>
+            );
+          })}
+        </div>
+        {preview && <p className="krypto-live-label">{plainLabel}</p>}
+      </div>
     </div>
   );
 }
@@ -133,13 +218,14 @@ function Wheel({ shift }: { shift: number }) {
 /** Wer im Labor etwas tut, sieht genau den Block der eigenen Aktion – auch wenn danach im Terminal getippt wird. */
 function useLabRunner() {
   const { state, act } = useGame();
-  const [shown, setShown] = useState<{ cmd: string; lines: TermLine[] } | null>(null);
+  const [shown, setShown] = useState<{ n: number; cmd: string; lines: TermLine[] } | null>(null);
   const pending = useRef<{ cmd: string; before: Set<TermLine> } | null>(null);
   useEffect(() => {
     const p = pending.current;
     if (!p) return;
     pending.current = null;
-    setShown({ cmd: p.cmd, lines: state.terminal.lines.filter((l) => !p.before.has(l)) });
+    const lines = state.terminal.lines.filter((l) => !p.before.has(l));
+    setShown((old) => ({ n: (old?.n ?? 0) + 1, cmd: p.cmd, lines }));
   }, [state.terminal.lines]);
   const run = (cmd: string) => {
     pending.current = { cmd, before: new Set(state.terminal.lines) };
@@ -173,6 +259,11 @@ export function KryptolaborApp() {
   const tabs = TAB_ORDER.filter((t) => state.commands.includes(TAB_CMD[t]));
   const [tab, setTab] = useState<Tab>('caesar');
   const { shown, run } = useLabRunner();
+  const outputRef = useRef<HTMLElement>(null);
+  // Das Ergebnis der eigenen Aktion in Sicht holen, sonst läuft das Einblenden unter dem Fensterrand ab.
+  useLayoutEffect(() => {
+    if (shown && outputRef.current) revealWithin(outputRef.current);
+  }, [shown]);
   const cipherFiles = labFiles(state, 'cipher');
   const blobFiles = labFiles(state, 'blob');
   const [cipherId, setCipherId] = useState('');
@@ -195,7 +286,6 @@ export function KryptolaborApp() {
   const boardSum = state.clues.includes(CLUE_CHECKSUM) ? (CLUES[CLUE_CHECKSUM]?.label.match(/[0-9A-F]{4}-[0-9A-F]{4}/)?.[0] ?? null) : null;
   const hasKey = state.clues.includes(CLUE_KEY);
   const valueOk = /^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/.test(expected);
-  const user = state.settings.style === 'user';
 
   const current: Tab = tabs.includes(tab) ? tab : tabs[0];
   const panel = (): ReactNode => {
@@ -205,22 +295,19 @@ export function KryptolaborApp() {
           <div className="krypto-panel">
             <FileSelect files={cipherFiles} value={cipher?.id ?? ''} onChange={setCipherId} />
             <div className="krypto-caesar">
-              <Wheel shift={shift} />
-              <div>
+              <Wheel shift={shift} onChange={setShift} />
+              <div className="krypto-turn">
                 <ShiftSpinner value={shift} onChange={setShift} onEnter={() => cipher && run(`caesar ${shift} ${cipher.arg}`)} />
                 <p>{ui('krypto.mapping', { a: 'A', b: LETTERS[shift] })}</p>
-                {user && cipher && (
-                  <p className="krypto-preview">
-                    {ui('krypto.preview')} <span className="mono">{caesarShift(firstLine, -shift).slice(0, 40)}</span>
-                  </p>
-                )}
+                <button type="button" className="btn primary" disabled={!cipher} onClick={() => cipher && run(`caesar ${shift} ${cipher.arg}`)}>
+                  {ui('krypto.apply')}
+                </button>
               </div>
             </div>
-            <div className="krypto-actions">
-              <button type="button" className="btn primary" disabled={!cipher} onClick={() => cipher && run(`caesar ${shift} ${cipher.arg}`)}>
-                {ui('krypto.apply')}
-              </button>
-              <button type="button" className="btn" disabled={!cipher} onClick={() => cipher && run(`caesar alle ${cipher.arg}`)}>
+            {/* root sieht nur den Geheimtext und dreht nach eigener Rechnung. */}
+            {cipher && <LiveText text={firstLine} shift={shift} preview={state.settings.style !== 'root'} />}
+            <div className="krypto-actions krypto-all">
+              <button type="button" className="btn small" disabled={!cipher} onClick={() => cipher && run(`caesar alle ${cipher.arg}`)}>
                 {ui('krypto.all')}
               </button>
             </div>
@@ -353,17 +440,18 @@ export function KryptolaborApp() {
           <p className="dateien-cmd">
             {ui('krypto.cmd')} <code>{shown.cmd}</code>
           </p>
-          <section className="krypto-output mono" aria-label={ui('krypto.output')}>
+          <section key={shown.n} ref={outputRef} className="krypto-output mono" aria-label={ui('krypto.output')}>
             <h4 className="sr-only">{ui('krypto.output')}</h4>
             {shown.lines
               .filter((l) => l.kind !== 'in')
               .map((l, i) =>
                 l.key === 'crypto.hack' ? (
-                  <div key={i} className={state.settings.effects ? 'hack-banner term-hack glow3' : 'krypto-hack'}>
-                    {renderTermLine(l)}
+                  <div key={i} className="krypto-opened">
+                    <LockArt />
+                    <div className={state.settings.effects ? 'hack-banner term-hack glow3' : 'krypto-hack'}>{renderTermLine(l)}</div>
                   </div>
                 ) : (
-                  <div key={i} className={l.kind === 'err' ? 'term-err' : undefined}>
+                  <div key={i} className={l.kind === 'err' ? 'term-err' : l.key === 'caesar.line' ? 'krypto-reveal' : undefined}>
                     <LineView l={l} state={state} suggest={() => undefined} />
                   </div>
                 ),

@@ -129,6 +129,8 @@ describe('6.3 Spielarten', () => {
     for (const subject of [/Webspeicher/, /Konzertkarten/]) {
       await user.click(within(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).getByRole('button', { name: subject }));
       await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+      await user.click(screen.getByRole('button', { name: 'Absender' }));
+      await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
     }
     expect(beat4(state())).toBe('m4-grenze');
     await choose('m4-grenze-warnen');

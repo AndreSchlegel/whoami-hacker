@@ -50,7 +50,10 @@ export const M4_TEXTS = {
     user: 'Bei modernen Verfahren ist der Weg bekannt, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Ohne Schlüssel bringt die Datei niemandem etwas.',
     admin: 'Bei modernen Verfahren ist der Weg öffentlich, nur der [[verschluesselung#entschluesseln|Schlüssel]] ist geheim. Den hat Herr Okafor im Tresor.',
   },
-  'nyx.m4.schluessel': 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
+  'nyx.m4.schluessel': {
+    user: 'Wie soll Herr Okafor uns den Schlüssel aus dem Tresor geben?',
+    admin: 'Wie soll er uns den Schlüssel geben?',
+  },
   'choice.m4-schluessel-mail': 'Er mailt ihn uns',
   'choice.m4-schluessel-telefon': 'Er liest ihn Nyx am Telefon vor',
   'choice.m4-schluessel-alle': 'Wir probieren alle Schlüssel durch',
@@ -59,7 +62,7 @@ export const M4_TEXTS = {
   'nyx.m4.schluessel.again': 'Welcher Weg ist sicherer?',
   'nyx.m4.telefon': {
     user: 'Herr Okafor hat angerufen und mir den Schlüssel vorgelesen. Er liegt jetzt auf deiner Pinnwand.',
-    admin: 'Herr Okafor hat ihn mir am Telefon vorgelesen. Er liegt auf deiner Pinnwand.',
+    admin: 'Herr Okafor hat ihn mir vorgelesen. Er liegt auf deiner Pinnwand.',
   },
   'nyx.m4.decrypt': 'Entschlüsselt! Das Backup war sicher, weil der Schlüssel getrennt lag.',
   'kiwi.m4.decrypt': { admin: 'Genau so!', root: 'Genau so! Eine längere Passphrase wäre noch besser: Eine kurze macht auch ein starkes Verfahren schwach.' },
@@ -72,7 +75,7 @@ export const M4_TEXTS = {
   'kiwi.m4.gruss': 'Gelesen, ohne Schlüssel! Genau deshalb verschlüsselt heute niemand mehr mit Caesar.',
   'nyx.m4.bericht.ok': {
     user: 'Sauber gemeldet, das Backup ist gerettet. Dazu noch ein kurzer Check.',
-    admin: 'Sauber gemeldet, ohne anzugreifen. Dazu noch ein kurzer Check.',
+    admin: 'Sauber gemeldet, ohne anzugreifen. Noch ein kurzer Check.',
   },
   'nyx.m4.ende': 'Starke Arbeit, {name}. Grenze geachtet, Geheimnis gelüftet.',
   'hint.grenze.m4': 'Hier gibt es nichts zu erraten. Die Frage wartet im NEON-Chat. Schau vorher in den Auftrag: Was steht unter ‚Nicht erlaubt‘?',

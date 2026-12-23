@@ -737,6 +737,9 @@ export const CRYPTO_LINE_KEYS = [
   'decrypt.already',
 ] as const;
 
+/** Warnzeichen einer Mail: Absender, Linkziel, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. */
+export type MailSign = 'absender' | 'link' | 'druck' | 'daten';
+
 /** Mail im fremden Postfach (Capability `mailbox-review`). Adressen und Linkziele nur auf `.example` oder `.test`. */
 export interface InboxMailDef {
   /** Feste ID (Spielstand, Ereignisse), in allen Stilen gleich. */
@@ -754,8 +757,13 @@ export interface InboxMailDef {
   minStyle: Style;
   /** Echte Mail: ein Satz, warum sie echt ist (Rückmeldung beim Markieren). */
   reason?: string;
-  /** Warnzeichen der Mail (Inhaltstest): Absender, Linkziel, Druck oder Geschenk, Frage nach Passwort, Code oder Geld. */
-  signs: Array<'absender' | 'link' | 'druck' | 'daten'>;
+  /** Warnzeichen, die auf die Mail wirklich zutreffen. */
+  signs: MailSign[];
+  /**
+   * Phishing-Mail: Fundstelle je Warnzeichen, wörtlich aus der Mail (Absender: Adresse, Link: Text und Ziel, sonst
+   * Betreff oder Text). Die Reihenfolge ist die Nummer nach dem Markieren, `note` erklärt, was man nicht sieht.
+   */
+  spots?: Array<{ sign: MailSign; find: string[]; note?: string }>;
 }
 
 /** Ein fremdes Postfach, das im Auftrag geprüft wird. */
