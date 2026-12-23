@@ -1,4 +1,4 @@
-import type { RankInfo } from '../../engine/types';
+import type { AppId, RankInfo } from '../../engine/types';
 
 /**
  * Rangdaten aus einer Quelle (design.md D5): Aufstiegs- bzw. Abschluss-Overlay und Rangübersicht lesen von hier.
@@ -36,3 +36,14 @@ export const RANK_INFO: RankInfo[] = [
     ],
   },
 ];
+
+/**
+ * Dieselben Freischaltungen als Kacheln und Befehls-Chips für das Missionsende (Rang 1 bis 4). `unlocks` bleibt die
+ * Fassung in Sätzen für die Rangübersicht; `content.test.ts` prüft, dass beide dasselbe nennen.
+ */
+export const RANK_TOOLS: Partial<Record<number, { apps: readonly AppId[]; commands: readonly string[] }>> = {
+  1: { apps: ['terminal', 'pwmanager'], commands: ['help', 'whoami', 'clear'] },
+  2: { apps: ['dateien'], commands: ['verbinde', 'trennen', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'] },
+  3: { apps: ['netzkarte'], commands: ['ipconfig', 'ping', 'router', 'scan', 'nslookup', 'traceroute'] },
+  4: { apps: ['kryptolabor'], commands: ['caesar', 'haeufigkeit', 'pruefsumme', 'entschluessele'] },
+};

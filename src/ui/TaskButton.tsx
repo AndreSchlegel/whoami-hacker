@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { currentMission, missionShort, storyFinished, taskText } from '../logic/orientation';
 import { waitingGate } from '../logic/sensitive';
+import { MissionMark } from './art/MissionMark';
 import { useMissionSelect } from './missionSelectContext';
 import { ui } from '../logic/text';
 
@@ -74,7 +75,10 @@ export function TaskButton({ onOpenFolder }: { /** Öffnet die Auftragsmappe (De
       </button>
       {open && (
         <div id={popId} className="task-pop" role="region" aria-label={ui('task.bar')}>
-          <strong>{title}</strong>
+          <div className="task-pop-title">
+            {!waiting && <MissionMark mission={mission.id} size={32} />}
+            <strong>{title}</strong>
+          </div>
           <p>{text}</p>
           {waiting && onOpenFolder && (
             <button

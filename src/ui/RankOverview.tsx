@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { rankOverview } from '../logic/ranks';
 import { ui } from '../logic/text';
+import { RankMark } from './art/RankMark';
 import { Modal } from './Modal';
 
 /**
  * Rangübersicht (Capability `progression`, design.md D5): alle Ränge in Reihenfolge, der aktuelle mit Text markiert,
  * je Rang der feste Meilenstein und für erreichte Ränge die Freischaltungen. Bewusst ohne Balken, Prozente, Zähler
- * oder gesperrt wirkende Ränge.
+ * oder gesperrt wirkende Ränge: Künftige zeigen dasselbe Zeichen als ruhige Linie.
  */
 export function RankOverview({ current, onClose, children }: { current: number; onClose: () => void; /** Auftragsmappe unter den Rängen. */ children?: ReactNode }) {
   const items = rankOverview(current);
@@ -16,21 +17,24 @@ export function RankOverview({ current, onClose, children }: { current: number; 
       <ol className="rank-list">
         {items.map((r) => (
           <li key={r.name} className={r.current ? 'current' : undefined} aria-current={r.current ? 'step' : undefined}>
-            <p className="rank-list-name">
-              <strong>{r.name}</strong>
-              {r.current && <span className="badge">{ui('ranks.current')}</span>}
-            </p>
-            <p>{r.milestone}</p>
-            {r.unlocks.length > 0 && (
-              <>
-                <p className="muted">{ui('ranks.unlocked')}</p>
-                <ul>
-                  {r.unlocks.map((u) => (
-                    <li key={u}>{u}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <RankMark rank={r.index} size={48} calm={!r.reached} />
+            <div>
+              <p className="rank-list-name">
+                <strong>{r.name}</strong>
+                {r.current && <span className="badge">{ui('ranks.current')}</span>}
+              </p>
+              <p>{r.milestone}</p>
+              {r.unlocks.length > 0 && (
+                <>
+                  <p className="muted">{ui('ranks.unlocked')}</p>
+                  <ul>
+                    {r.unlocks.map((u) => (
+                      <li key={u}>{u}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ol>

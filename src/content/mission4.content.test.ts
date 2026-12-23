@@ -29,7 +29,7 @@ import {
 } from './de/uebergabe';
 import { MISSIONS } from './de/missions';
 import { directM4, playM4 } from '../test/m4';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -95,7 +95,7 @@ function mandatoryM4(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...r.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[r.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.4'], 'Neon', UI['rank.text.4'], UI['rank.new'], ...rankOverlayItems(4), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.note.4.more'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(4).join(' '),
     },
   ];
 }
@@ -111,7 +111,8 @@ describe('4.1 Lesebudget Mission 4 (Stil admin, Pflichtweg)', () => {
     // Geheimschriften“ (−3, das sagt schon Nyx), daher weiter 899.
     // prepare-social-missionen: Ausblick mit weiteren Aufträgen (+1), gezählt wird die längere Fassung, daher 900.
     // Warnzeichen antippen (Gremium L2): +32 für Frage, Umschalter und Funde, dafür kürzere Mails und Chat-Sätze (−32).
-    expect(total).toBe(900);
+    // Gremium 23.12.2026: Missionsende mit Merkbildern statt Befehlsliste und Rückblick (−1), daher 899.
+    expect(total).toBe(899);
   });
 
   it('Nachrichten von Nyx, Kiwi, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

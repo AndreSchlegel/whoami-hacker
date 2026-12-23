@@ -966,7 +966,7 @@ describe('Abschluss von Mission 1 (ein Overlay)', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Mission 1 geschafft/)).toBeInTheDocument();
     expect(within(dialog).getByText('Spark')).toBeInTheDocument();
-    expect(within(dialog).getByText(/Das Terminal mit den Befehlen/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Terminal')).toBeInTheDocument();
     expect(within(dialog).getByText(/Spielstand sichern/)).toBeInTheDocument();
     expect(within(dialog).getByText(/keinen Countdown/)).toBeInTheDocument();
     expect(within(dialog).queryByText(/Countdown bis/)).toBeNull();
