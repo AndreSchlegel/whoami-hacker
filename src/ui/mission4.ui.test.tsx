@@ -444,7 +444,7 @@ describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
     expect(spots).toEqual([
       ['in 24 Stunden gelöscht!', '3'],
       ['netzwelle-konto.example', '1'],
-      ['Melden Sie sich sofort an', '4'],
+      ['Geben Sie Ihr Passwort ein', '4'],
       ['netzwelle.example/login', '2'],
       ['netzwelle-login.test/kiste', '2'],
     ]);

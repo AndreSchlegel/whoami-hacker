@@ -23,7 +23,7 @@ const MAILS: InboxMailDef[] = [
     fromName: 'Netzwelle Sicherheit',
     fromAddress: 'sicherheit@netzwelle-konto.example',
     subject: 'Ihr Webspeicher wird in 24 Stunden gelöscht!',
-    body: 'Melden Sie sich sofort an, sonst ist alles weg. Ihr neues Backup hängt an.',
+    body: 'Geben Sie Ihr Passwort ein, sonst ist alles weg. Ihr neues Backup hängt an.',
     link: { text: 'netzwelle.example/login', target: 'netzwelle-login.test/kiste' },
     attachment: 'webseite-backup-neu.kiste',
     phishing: true,
@@ -33,8 +33,7 @@ const MAILS: InboxMailDef[] = [
       { sign: 'absender', find: ['netzwelle-konto.example'], note: 'echt wäre netzwelle.example' },
       { sign: 'link', find: ['netzwelle.example/login', 'netzwelle-login.test/kiste'], note: 'führt woanders hin' },
       { sign: 'druck', find: ['in 24 Stunden gelöscht!'] },
-      // Anmelden heißt: das Passwort eingeben.
-      { sign: 'daten', find: ['Melden Sie sich sofort an'] },
+      { sign: 'daten', find: ['Geben Sie Ihr Passwort ein'] },
     ],
   },
   {
@@ -85,7 +84,7 @@ const MAILS: InboxMailDef[] = [
     signs: ['absender', 'druck', 'daten'],
     spots: [
       { sign: 'absender', find: ['mail-sofort.test'], note: 'echt wäre kiste.example' },
-      { sign: 'druck', find: ['Kauf sie sofort'] },
+      { sign: 'druck', find: ['Schnell:', 'Kauf sie sofort'] },
       { sign: 'daten', find: ['schick mir die Codes'] },
     ],
   },

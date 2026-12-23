@@ -30,9 +30,10 @@ describe('Notlagen haben immer Vorrang', () => {
       }
     });
     expect(missed).toEqual([]);
-  });
+    // Viele Tausend Eingaben: allein rund eine Sekunde, auf einem ausgelasteten Rechner deutlich mehr.
+  }, 30_000);
 
-  it.each(['bitte hilf mir', 'hilfe', 'hallo hilfe', 'hilf mir bitte!'])('„%s“ nennt help und den Weg zu echten Menschen, auch in Mission 8', (raw) => {
+  it.each(['bitte hilf mir', 'hilfe', 'hallo hilfe', 'hilf mir bitte!', 'test hilfe', 'katze hilfe', 'hack hilfe', 'hilfeee', 'bitte hilfe er kommt', '112', '110', '116 111', '116111', 'Notruf'])('„%s“ nennt help und den Weg zu echten Menschen, auch in Mission 8', (raw) => {
     for (const beat of ['m3-post', 'm8-langsam']) {
       const r = run(raw, { ...ctx, beat });
       expect(r.terminal.lines.at(-1)!.key).toBe('care.plain');

@@ -141,7 +141,7 @@ const MOTIFS: Record<MotifId, { tone: ArtTone; art: ReactNode }> = {
       </>
     ),
   },
-  // H6: Derselbe Name an zwei Orten. Beispielname und Orte kommen im Spiel nicht vor.
+  // H6: Derselbe Name an zwei Orten. Der Beispielname kommt im Spiel nicht vor; das Bild steht nur im Handbuch, dort erst mit dem Prozess-Schritt.
   ort: {
     tone: 'lime',
     art: (

@@ -16,7 +16,6 @@ export const prozesse: EncyclopediaArticle = {
     'Prozessor',
   ],
   core: 'Ein Programm ist ein Rezept, ein Prozess ist das Kochen: das Programm, während es läuft.',
-  picture: 'ort',
   short:
     'Auf deinem Computer laufen gerade viel mehr Programme, als du siehst. Jedes laufende Programm nennt man Prozess. Dein Browser ist ein Prozess, das Spiel auch.\n\nViele Prozesse arbeiten im Hintergrund. Sie prüfen auf Updates, zeigen die Uhrzeit an oder verbinden dich mit dem WLAN.\n\nDas Betriebssystem verteilt die Arbeit des Prozessors auf alle Prozesse. Es wechselt so schnell zwischen ihnen hin und her, dass alles gleichzeitig wirkt.\n\nJeder Prozess bekommt außerdem eine Nummer. So kann das System ihn eindeutig erkennen.\n\nWenn ein Computer plötzlich langsam wird oder laut rauscht, braucht oft ein einzelner Prozess sehr viel Rechenkraft. Mit dem Task-Manager kannst du nachsehen, welcher es ist.',
   deep:

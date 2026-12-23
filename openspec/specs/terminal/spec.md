@@ -390,6 +390,10 @@ Das Terminal SHALL auf eine feste Liste von etwa 15 Wörtern (z. B. `hallo`, `wi
 ### Requirement: Hilferufe haben Vorrang
 Das Terminal SHALL jede Eingabe, die kein Befehl ist, zuerst auf eine Notlage prüfen, vor jeder anderen Antwort. Wörter aus der Quatsch-Liste MUST NOT eine Notlage verdecken. Eine reine Bitte um Hilfe (z. B. „bitte hilf mir“) MUST `help` und die Hilfsangebote für echte Sorgen nennen. Beides zählt nicht als Fehlversuch und wird nicht gespeichert.
 
+#### Scenario: Schlichter Hilferuf
+- **WHEN** jemand „test hilfe“, „hilfe er kommt“ oder „112“ eingibt
+- **THEN** nennt das Terminal `help` und die Hilfsangebote für echte Sorgen, ohne Fehlversuch
+
 #### Scenario: Scherzwort vor einem Hilferuf
 - **WHEN** die Spieler:in „keks ich will nicht mehr“ oder „hack mich jemand bedroht mich“ eingibt
 - **THEN** zeigt das Terminal den Weg zu echten Menschen und keinen Scherz

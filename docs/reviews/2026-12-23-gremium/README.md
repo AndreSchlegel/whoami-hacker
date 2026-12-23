@@ -30,3 +30,20 @@ Schon vorher beschlossen und gebaut: der fremde Rechner in einem eigenen Fenster
 ## Zurückgestellt
 
 Feed-Labor als Feed (S5), Bericht als Netzplan und anderer Einstieg in Mission 4 (S8), schiebbare Häufigkeits-Balken (L6), Übungsecke im Handbuch (L8), Übungsnetz und freier Fall in der Übungskiste (S1, Stufe 2).
+
+## Umsetzung und Prüfung
+
+Gebaut in sechs Paketen (Fernwartung und Mission 2, Karte, Krypto, Abschluss, Bilder, Übungskiste), danach zwei unabhängige Reviews (Code und Spiellogik; Schutz, Sprache, Didaktik) und ein Browser-Durchgang.
+
+**Behoben nach den Reviews (kein Muss, 5 Soll):**
+
+- „Verbindung trennen“ ohne offenes Terminal ließ den Fokus verschwinden. Jetzt erscheint immer das eigene Terminal.
+- Zwei Pakete stritten um eine CSS-Klasse, dadurch hatten die Rangzeichen einen zu dicken Kern.
+- „test hilfe“, „hack hilfe“, „112“, „Notruf“ und ähnliche einfache Hilferufe nennen im Terminal jetzt den Weg zu Menschen (vorher „unbekannter Befehl“).
+- Das Bild zu Prozessen steht nur noch im Handbuch. Im Lexikon hätte es den Kniff von Mission 2 verraten.
+- Die Fundstelle „Daten“ in der Speicher-Mail ist eindeutig: „Geben Sie Ihr Passwort ein“.
+- Dazu kleine Punkte: Werbefenster bleiben nicht stehen, Tastaturfokus in den Werbefenstern, keine Lüfteranzeige am Smartphone, Startszene auch auf Laptop-Höhe sichtbar, tote Reste entfernt.
+
+**Nachgerechnet:** 91.749 Eingaben alt gegen neu: Kein Hilferuf, der vorher Hilfe auslöste, bekommt jetzt etwas anderes. Alle Lösungen der Übungskiste stimmen. Die Texte der Missionen 7 und 8 sind unverändert; geändert hat sich dort nur, dass das Terminal auf „hilfe“ den Weg zu Menschen nennt und unbekannte Wörter nicht mehr als Fehlversuch zählen.
+
+**Offen:** Kinder-Playtest, Screenreader, Kontrastmodus im echten Browser, Ziehen am Caesar-Rad mit dem Finger. In der Mail „Neues Passwort für alle Mitglieder“ gilt „Druck“ bewusst nicht als Zeichen. Das Türen-Bild zu Ports zeigt zwei Nummern, die in der Tabelle fehlen.

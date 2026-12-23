@@ -1091,6 +1091,19 @@ export function isCryForHelp(raw: string, commands: readonly string[]): boolean 
   return asks && (soundsLikeCrisis(text) || soundsLikeCrisis(rest));
 }
 
+/** Rufnummern und Wörter, die jemand in Not auch ins Terminal tippen könnte. */
+const EMERGENCY = /^(?:112|110|116 ?111|notruf|notfall|sos)$/;
+
+/**
+ * Ruft jemand schlicht um Hilfe („hilfe“, „test hilfe“, „hilfeee er kommt“, „112“)? Dann nennt das Terminal beide Wege:
+ * `help` für das Spiel und echte Menschen. Ein Wort aus `QUATSCH` verdeckt das nicht, ein echter Befehl schon.
+ */
+function asksForHelp(raw: string): boolean {
+  if (isCommand(raw)) return false;
+  const norm = normalize(raw).trim();
+  return isPlainHelp(normalize(raw)) || EMERGENCY.test(norm) || norm.split(' ').some((w) => /^(?:hilf|hilfe+)$/.test(w));
+}
+
 /** Eingabezeile, wie sie gespeichert wird. */
 const withoutSearch = (raw: string): string => helpText(raw) ?? (asksLexikon(raw) ? LEXIKON_COMMAND : raw.trim() === '' || isCommand(raw) ? raw : HIDDEN_INPUT);
 
@@ -1183,7 +1196,7 @@ export function runCommand(raw: string, term: TerminalState, ctx: RunContext): R
   // Diese Prüfung steht immer vor allen anderen Antworten, auch vor dem Quatsch. „Hilf mir“ allein bekommt beide Wege genannt.
   const out: Output = isCryForHelp(text, ctx.commands)
     ? { lines: [outLine('care')], events: [] }
-    : isPlainHelp(normalize(text)) && !isCommand(text)
+    : asksForHelp(text)
       ? { lines: [outLine('care.plain')], events: [] }
       : (nonsense(text, ctx, term.lines) ?? execute(text.trim(), ctx));
   const cleared = out.events[0] === EV.command('clear');
