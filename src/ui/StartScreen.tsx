@@ -311,6 +311,9 @@ export function StartScreen({
       <div className="start-scene">
         <StartArt />
       </div>
+      <div className="start-sides">
+        <StartArt />
+      </div>
     </div>
   );
 }

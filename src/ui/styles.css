@@ -1348,12 +1348,21 @@ code.rank-tool { font-family: var(--mono); color: var(--c-lime); background: var
 :root[data-font-size='sehrgross'] .mission-list { grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
 .task-pop-title { display: flex; align-items: center; gap: 0.5rem; }
 .folder-title { display: flex; align-items: center; gap: 0.75rem; }
-/* Startseite: Die Szene füllt nur, was unter dem Menü frei bleibt, und fehlt, wenn das zu wenig ist. */
-.start-page { min-height: 100vh; display: flex; flex-direction: column; }
+/* Startseite: Die Szene steht unter dem Menü, wenn dort genug frei bleibt. Sonst bleiben auf breiten Fenstern nur die Dächer
+   links und rechts vom Menü stehen; die Mitte blendet aus, damit nie etwas hinter Text liegt. */
+.start-page { position: relative; min-height: 100vh; display: flex; flex-direction: column; }
 .start-page > .start { width: 100%; padding-top: min(8vh, 3rem); padding-bottom: 1rem; }
 .start-scene { flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: flex-end; overflow: hidden; }
 .start-art { display: none; width: 100%; max-width: none; height: min(100%, 17rem); overflow: visible; }
 @container (min-height: 7rem) { .start-art { display: block; } }
+.start-sides { display: none; }
+@media (min-width: 68rem) and (max-height: 56rem) {
+  .start-sides { position: absolute; inset: auto 0 0; z-index: 0; height: 11rem; overflow: hidden; pointer-events: none; display: block;
+    mask-image: linear-gradient(to right, #000 calc(50% - 26rem), transparent calc(50% - 17rem), transparent calc(50% + 17rem), #000 calc(50% + 26rem)); }
+  .start-sides .start-art { display: block; height: 100%; }
+  .start-scene { display: none; }
+  .start-page > .start { position: relative; z-index: 1; }
+}
 .start-art .art-window { fill: var(--c-sky); stroke: none; opacity: 0.75; }
 .start-continue { display: grid; justify-items: center; gap: 0.3rem; }
 .start-where { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0; color: var(--c-muted); font-size: 0.95rem; }
