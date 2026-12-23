@@ -87,18 +87,18 @@ export const INTROS: Record<IntroId, IntroDef> = {
       },
       {
         text: {
-          user: 'Ein Pfad beschreibt den Weg zu einem Ordner, etwa /home/kim/Musik. pwd zeigt, wo du bist.',
-          admin: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd zeigt dir, wo du gerade bist.',
-          root: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd zeigt dir, wo du gerade bist. Weil jeder Pfad eindeutig ist, finden auch Programme jede Datei genau.',
+          user: 'Ein Pfad beschreibt den Weg zu einem Ordner, etwa /home/kim/Musik. pwd („print working directory“) zeigt, wo du bist.',
+          admin: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd („print working directory“) zeigt dir, wo du gerade bist.',
+          root: 'Ein Pfad ist die Wegbeschreibung dorthin, zum Beispiel /home/kim/Musik. pwd („print working directory“) zeigt dir, wo du gerade bist. Weil jeder Pfad eindeutig ist, finden auch Programme jede Datei genau.',
         },
         chips: ['pwd'],
         picture: { kind: 'tree', view: 'schubladen', nodes: DATEIEN_BAUM, open: ['/', '/home', '/home/kim'], highlight: '/home/kim/Musik' },
       },
       {
         text: {
-          user: 'ls zeigt den Inhalt, cd wechselt hinein, cat liest eine Datei.',
-          admin: 'ls zeigt, was in einem Ordner liegt, cd wechselt hinein, und cat liest eine Datei.',
-          root: 'ls zeigt, was in einem Ordner liegt, cd wechselt hinein, und cat liest eine Datei. Mit diesen drei Befehlen kommst du überallhin, ganz ohne Maus.',
+          user: 'ls („list“) zeigt den Inhalt, cd („change directory“) wechselt hinein, cat liest eine Datei.',
+          admin: 'ls („list“) zeigt, was in einem Ordner liegt, cd („change directory“) wechselt hinein, und cat liest eine Datei.',
+          root: 'ls („list“) zeigt, was in einem Ordner liegt, cd („change directory“) wechselt hinein, und cat liest eine Datei. Mit diesen drei Befehlen kommst du überallhin, ganz ohne Maus.',
         },
         chips: ['ls'],
       },

@@ -123,7 +123,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Ordner können weitere Ordner enthalten, so entsteht ein Baum. Ein Pfad wie /home/ag/Dokumente nennt jeden Ordner auf dem Weg, getrennt durch /. Mit pwd siehst du, wo du bist, mit [[dateien-ordner#ordner-ansehen|ls]], was im Ordner liegt, mit cd wechselst du hinein und mit cat liest du eine Datei. Die Abkürzung ~ steht für den eigenen Home-Ordner, .. für eine Ebene höher, und die App „Dateien“ zeigt dasselbe als Bild.',
     deep:
-      'Absolute Pfade beginnen mit / und gelten von überall. Relative Pfade gehen vom Ordner aus, in dem du gerade bist. Mit der Tab-Taste vervollständigt das [[terminal|Terminal]] Namen, deshalb tippen Profis selten einen Namen ganz aus.',
+      'Absolute Pfade beginnen mit / und gelten von überall. Relative Pfade gehen vom Ordner aus, in dem du gerade bist. Mit der Tab-Taste vervollständigt das [[terminal|Terminal]] Namen, deshalb tippen Profis selten einen Namen ganz aus.\n\nSo merkst du dir die Befehle, sie sind Abkürzungen aus dem Englischen:\n• pwd: „print working directory“, zeig den Ordner, in dem ich arbeite\n• ls: „list“, auflisten\n• cd: „change directory“, Ordner wechseln\n• cat: „concatenate“, aneinanderhängen, denn cat kann mehrere Dateien hintereinander zeigen',
   },
   {
     id: 'versteckte-dateien',
@@ -143,7 +143,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'ps zeigt alle Prozesse als Tabelle. PID ist die Nummer, mit der du einen Prozess ansprichst. CPU sagt, wie viel Rechenkraft er gerade braucht. Pfad zeigt, wo das Programm liegt, und verrät so, ob es zum System gehört. Gleiche Namen beweisen nichts, denn Schadprogramme tarnen sich gern mit harmlosen Namen.',
     deep:
-      'Mit kill und der PID [[prozesse#prozesse-beenden|beendet man einen Prozess]]. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse beendet man nie, deshalb gilt: erst prüfen, dann handeln.',
+      'Mit kill und der PID [[prozesse#prozesse-beenden|beendet man einen Prozess]]. Das ist nicht dasselbe wie Löschen: Das Programm liegt weiter auf dem Rechner und kann beim nächsten Start wiederkommen. Wichtige Systemprozesse beendet man nie, deshalb gilt: erst prüfen, dann handeln.\n\nSo merkst du dir die Namen:\n• ps: „process status“, Zustand der Prozesse\n• PID: „process identifier“, die Kennnummer eines Prozesses\n• CPU: „central processing unit“, der Prozessor\n• kill: meint hier nur „beenden“\n• grep: „global regular expression print“, grob: such überall nach einem Muster und zeig die Treffer',
     realLife: [
       'Auf deinem eigenen Gerät zeigt der Task-Manager die Prozesse. Nur ansehen, nichts beenden.',
       'Viele Namen klingen seltsam und sind trotzdem normal. Kennst du etwas nicht? Frag eine erwachsene Person.',
@@ -173,7 +173,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Eine IP-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 10.0.0.23. Geräte im selben Netz haben ähnliche Adressen, die sich nur in der letzten Zahl unterscheiden. Der [[wlan-heimnetz#router-verwaltung|Router]] verbindet das Netz mit dem Internet, darum heißt er auch Gateway. Mit [[ip-dns#eigene-adresse|ipconfig]] siehst du deine Adresse, mit [[ip-dns#ping|ping]] prüfst du, ob ein Gerät antwortet.',
     deep:
-      'Adressen, die mit 10. oder 192.168. beginnen, sind privat: Sie gelten nur im eigenen Netz, und viele Netze auf der Welt benutzen dieselben. Der Router merkt sich, welches Gerät was angefragt hat, und reicht die Antworten aus dem Internet richtig weiter. Er führt auch eine Liste aller Geräte, die gerade verbunden sind.',
+      'Adressen, die mit 10. oder 192.168. beginnen, sind privat: Sie gelten nur im eigenen Netz, und viele Netze auf der Welt benutzen dieselben. Der Router merkt sich, welches Gerät was angefragt hat, und reicht die Antworten aus dem Internet richtig weiter. Er führt auch eine Liste aller Geräte, die gerade verbunden sind.\n\nSo merkst du dir die Namen:\n• IP: „Internet Protocol“, die Regeln, nach denen Daten im Internet reisen\n• ipconfig: „IP configuration“, IP-Einstellungen\n• ping: wie der Ton beim Echolot, ein Ping hinaus, ein Echo zurück\n• traceroute: „trace“ und „route“, den Weg verfolgen',
   },
   {
     id: 'ports',
@@ -184,7 +184,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Daten kommen mit Adresse und Portnummer an und landen so beim richtigen Dienst. Häufige Ports: 22 Fernzugang (verschlüsselt), 23 alter Fernzugang (unverschlüsselt, sollte aus sein), 53 DNS, 80 Webseite, 443 Webseite (verschlüsselt), 445 Dateifreigabe, 631 Drucken. Ein Port, den keiner braucht, ist eine unnötige Angriffsfläche. Unverschlüsselt heißt: Wer im Netz mithört, kann Passwörter mitlesen.',
     deep:
-      'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Ports und einem [[passwoerter|Werkspasswort]], das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Ports schließen und Werkspasswörter ändern.',
+      'Port 23 gehört zu Telnet, einem Fernzugang aus der Zeit, als Netze noch klein und vertraut waren. Heute nimmt man dafür SSH („Secure Shell“, sichere Kommandozeile) auf Port 22, weil dort alles verschlüsselt ist. Viele Geräte wie Kameras oder Steckdosen kommen mit offenen Ports und einem [[passwoerter|Werkspasswort]], das im Handbuch des Herstellers steht. Deshalb gilt: Unnötige Ports schließen und Werkspasswörter ändern.',
   },
   {
     id: 'dns',
@@ -195,7 +195,7 @@ export const HANDBOOK: HandbookEntry[] = [
     short:
       'Computer finden sich über Adressen, Menschen merken sich lieber Namen. Ein DNS-Server ist wie ein Telefonbuch: Er sagt, welche Adresse zu einem Namen gehört. Antwortet der eingetragene DNS-Server nicht, wirkt eine Webseite „weg“, obwohl sie noch da ist. Mit [[ip-dns#nslookup|nslookup]] fragst du den eingetragenen DNS-Server, mit einer Adresse dahinter einen anderen.',
     deep:
-      'Welchen DNS-Server die Geräte benutzen, steht meist im Router. Der Router gibt diese Einstellung an alle Geräte im Netz weiter. Fällt der Server aus, funktionieren Adressen aus Zahlen weiter, nur Namen nicht mehr. Das ist ein typisches Fehlerbild, das man mit nslookup und ping schnell erkennt.',
+      'Welchen DNS-Server die Geräte benutzen, steht meist im Router. Der Router gibt diese Einstellung an alle Geräte im Netz weiter. Fällt der Server aus, funktionieren Adressen aus Zahlen weiter, nur Namen nicht mehr. Das ist ein typisches Fehlerbild, das man mit nslookup und ping schnell erkennt.\n\nSo merkst du dir die Namen:\n• DNS: „Domain Name System“, das System für Namen im Internet\n• nslookup: „name server lookup“, beim Namens-Server nachschlagen',
   },
   {
     id: 'scannen',

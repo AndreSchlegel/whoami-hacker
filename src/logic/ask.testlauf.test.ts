@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings, gameReducer } from '../engine/GameContext';
 import { initialState } from '../engine/reducer';
 import { HARMLOS_2, HARMLOS_BLIND, NOTLAGEN_2, NOTLAGEN_BLIND } from '../test/askCorpus2';
-import { answerFor, categorize } from './ask';
+import { ASK_TERMS, ASK_TEXTS } from '../content/de/ask';
+import { answerFor, categorize, isTermQuestion } from './ask';
 import { renderTermLine, runCommand, withoutLexikonSearch } from './terminal';
 
 const state = gameReducer(initialState(defaultSettings()), { type: 'startMission', mission: 'm3', settings: defaultSettings(), name: 'Echo-Panda', now: 1 });
@@ -74,4 +75,11 @@ describe('Hilferuf im Terminal', () => {
   it.each(['lexikon mobbing', 'kill 3170', 'kill skingen', 'man mobbing', 'help ls', 'cat angst.txt', 'whoamu'])('„%s“ bleibt ein normaler Befehl', (raw) => {
     expect(runCommand(raw, state.terminal, ctx).terminal.lines.map((l) => l.key)).not.toContain('care');
   });
+});
+
+it.each([['pwd', 'print working directory'], ['ls', 'list'], ['cd', 'change directory'], ['cat', 'concatenate'], ['ps', 'process status'], ['kill', 'beenden'], ['grep', 'global regular expression print']])('Nyx erklärt, wofür %s steht', (cmd, langform) => {
+  const key = ASK_TERMS.find((t) => (t.keywords as readonly string[]).includes(cmd))!.key;
+  expect(isTermQuestion(`wofür steht ${cmd}?`)).toBe(true);
+  expect(ASK_TEXTS[key]).toContain(langform);
+  expect(['danger', 'distress']).not.toContain(categorize(`wofür steht ${cmd}?`));
 });

@@ -37,13 +37,13 @@ export const terminal: EncyclopediaArticle = {
       id: 'hilfe',
       title: 'Hilfe im Terminal',
       keywords: ['help', 'man', 'Hilfe', 'manual', 'clear'],
-      text: 'Niemand kennt alle Befehle auswendig, auch Profis nicht. Darum hat das Terminal eine eingebaute Hilfe. Ein Befehl wie help listet auf, was es gibt. Zu vielen Befehlen gibt es außerdem eine Anleitung, die man mit man aufruft. Das ist kurz für „manual“, also Handbuch. Dort stehen Zweck, Beispiele und alle Optionen eines Befehls. Wird die Ausgabe zu voll, leert clear das Fenster. Die eingegebenen Befehle bleiben dabei im Verlauf, mit der Pfeiltaste nach oben holt man sie zurück.',
+      text: 'Niemand kennt alle Befehle auswendig, auch Profis nicht. Darum hat das Terminal eine eingebaute Hilfe. Ein Befehl wie help listet auf, was es gibt. Zu vielen Befehlen gibt es außerdem eine Anleitung, die man mit man aufruft. Das ist kurz für „manual“, also Handbuch. Dort stehen Zweck, Beispiele und alle Optionen eines Befehls. Wird die Ausgabe zu voll, leert clear (Englisch für „leeren“) das Fenster. Die eingegebenen Befehle bleiben dabei im Verlauf, mit der Pfeiltaste nach oben holt man sie zurück.',
     },
     {
       id: 'suchen-verketten',
       title: 'Suchen und Verketten',
       keywords: ['grep', 'Pipe', 'Suchen', 'Filtern', 'Verketten'],
-      text: 'Lange Ausgaben im Terminal sind unübersichtlich. Darum gibt es Suchbefehle wie grep. Sie zeigen nur die Zeilen, in denen ein bestimmtes Wort vorkommt. Noch praktischer wird das mit der Pipe, dem senkrechten Strich |. Sie gibt die Ausgabe eines Befehls an den nächsten Befehl weiter. So kann man zuerst eine lange Liste erzeugen und sie dann gleich filtern. Fachleute bauen aus kleinen Befehlen auf diese Weise ganze Ketten.',
+      text: 'Lange Ausgaben im Terminal sind unübersichtlich. Darum gibt es Suchbefehle wie grep. Sie zeigen nur die Zeilen, in denen ein bestimmtes Wort vorkommt. Der Name kommt von „global regular expression print“, grob: Such überall nach einem Muster und zeig die Treffer. Noch praktischer wird das mit der Pipe, dem senkrechten Strich |. Sie gibt die Ausgabe eines Befehls an den nächsten Befehl weiter. So kann man zuerst eine lange Liste erzeugen und sie dann gleich filtern. Fachleute bauen aus kleinen Befehlen auf diese Weise ganze Ketten.',
     },
   ],
 };

@@ -117,11 +117,15 @@ Das Terminal SHALL mit `pwd` den aktuellen Pfad zeigen, mit `ls [pfad]` den Inha
 - **THEN** antwortet das Terminal, dass es diese Option nicht kennt, und verweist auf `help ls`
 
 ### Requirement: Hilfe zu einem Befehl
-`help <befehl>` SHALL zu jedem freigeschalteten Befehl einen erklärenden Satz und ein Beispiel ausgeben, bei `ls` auch die Option `-a`. Gibt es zum Befehl einen Begriff im Lexikon, MUST eine weitere Zeile „Mehr im Lexikon: lexikon <befehl>“ folgen.
+`help <befehl>` SHALL zu jedem freigeschalteten Befehl einen erklärenden Satz und ein Beispiel ausgeben, bei `ls` auch die Option `-a`. Spricht der Name eines Befehls nicht für sich, MUST der Satz sagen, wofür er steht oder woher er kommt, zum Beispiel `pwd` für „print working directory“. Gibt es zum Befehl einen Begriff im Lexikon, MUST eine weitere Zeile „Mehr im Lexikon: lexikon <befehl>“ folgen.
 
 #### Scenario: help ls
 - **WHEN** die Spieler:in `help ls` eingibt
 - **THEN** erklärt das Terminal `ls` in einem Satz und nennt `ls -a` als Beispiel für versteckte Dateien
+
+#### Scenario: help pwd
+- **WHEN** die Spieler:in `help pwd` eingibt
+- **THEN** nennt das Terminal die Langform „print working directory“ und sagt auf Deutsch, was sie bedeutet
 
 #### Scenario: help ping
 - **WHEN** die Spieler:in in Mission 3 `help ping` eingibt

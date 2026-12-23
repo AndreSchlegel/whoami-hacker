@@ -20,7 +20,7 @@ export const M4_UI = {
   'term.help.haeufigkeit': 'zählt, welche Buchstaben in einer Datei am häufigsten sind',
   'term.help.pruefsumme': 'zeigt die Prüfsumme einer Datei und vergleicht sie',
   'term.help.entschluessele': 'entschlüsselt eine geprüfte Datei mit ihrem Schlüssel',
-  'term.detail.caesar': 'caesar schiebt jeden Buchstaben um eine Zahl von 0 bis 25 zurück. Mit „alle“ siehst du alle Verschiebungen auf einmal.',
+  'term.detail.caesar': 'caesar heißt nach Julius Caesar, der so Briefe verschlüsselt haben soll. Der Befehl schiebt jeden Buchstaben um eine Zahl von 0 bis 25 zurück. Mit „alle“ siehst du alle Verschiebungen auf einmal.',
   'term.example.caesar': 'Beispiele: caesar 3 datei.txt · caesar alle datei.txt',
   'term.detail.haeufigkeit': 'haeufigkeit zeigt die sechs häufigsten Buchstaben einer Datei. Im Deutschen ist E meist vorne.',
   'term.example.haeufigkeit': 'Beispiel: haeufigkeit datei.txt',
