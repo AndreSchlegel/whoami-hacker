@@ -3,7 +3,7 @@
  * Netzwerk-API: Caesar-Verschiebung, Buchstaben zählen, eine Übungs-Prüfsumme (FNV-1a, 32 Bit) und das Postfach der
  * Kiste je Stil. Nachschlagen nur über `Map` bzw. eigene Schlüssel.
  */
-import type { CryptoState, FsNode, InboxMailDef, Style } from '../engine/types';
+import type { CryptoState, FsNode, InboxMailDef, MailSign, Style } from '../engine/types';
 import { INBOX_IDS, KISTE_INBOX } from '../content/de/postfach';
 import { CRYPTO_FILE_IDS } from '../content/de/uebergabe';
 
@@ -60,6 +60,43 @@ export function isPhishingDone(style: Style, marked: readonly string[]): boolean
   return visibleInbox(style)
     .filter((m) => m.phishing)
     .every((m) => marked.includes(m.id));
+}
+
+/** Die vier Warnzeichen in der Reihenfolge des Handbuchs. */
+export const MAIL_SIGNS: readonly MailSign[] = ['absender', 'link', 'druck', 'daten'];
+
+/** Starke Zeichen: Schon eins davon reicht. Druck allein beweist nichts. */
+export const isStrongSign = (sign: MailSign): boolean => sign !== 'druck';
+
+/**
+ * Passen die gewählten Gründe zu einer Phishing-Mail? `found`: mindestens ein zutreffendes starkes Zeichen,
+ * `pressure`: von den zutreffenden nur Druck, `none`: keins trifft zu.
+ */
+export function judgeSigns(mail: InboxMailDef, chosen: readonly MailSign[]): 'found' | 'pressure' | 'none' {
+  const right = chosen.filter((s) => mail.signs.includes(s));
+  return right.some(isStrongSign) ? 'found' : right.length ? 'pressure' : 'none';
+}
+
+/** Teil einer Mail, in dem eine Fundstelle stehen kann. */
+export type MailPart = 'address' | 'text' | 'link';
+const SPOT_PART: Record<MailSign, MailPart> = { absender: 'address', link: 'link', druck: 'text', daten: 'text' };
+
+/** Zerlegt einen Text der Mail an ihren Fundstellen; `nr` ist die Nummer des Warnzeichens (ab 1). */
+export function spotParts(mail: InboxMailDef, part: MailPart, text: string): Array<{ text: string; nr?: number }> {
+  const hits = (mail.spots ?? [])
+    .flatMap((s, i) => (SPOT_PART[s.sign] === part ? s.find.map((f) => ({ at: text.indexOf(f), f, nr: i + 1 })) : []))
+    .filter((h) => h.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const out: Array<{ text: string; nr?: number }> = [];
+  let pos = 0;
+  for (const h of hits) {
+    if (h.at < pos) continue;
+    if (h.at > pos) out.push({ text: text.slice(pos, h.at) });
+    out.push({ text: h.f, nr: h.nr });
+    pos = h.at + h.f.length;
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
 }
 
 /**

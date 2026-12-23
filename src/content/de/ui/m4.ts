@@ -62,7 +62,6 @@ export const M4_UI = {
   'krypto.shiftDown': 'Eins weniger',
   'krypto.shiftUp': 'Eins mehr',
   'krypto.mapping': '{a} wird zu {b}',
-  'krypto.preview': 'Erste Zeile, zurückgeschoben:',
   'krypto.apply': 'Anwenden',
   'krypto.all': 'Alle durchprobieren',
   'krypto.count': 'Buchstaben zählen',

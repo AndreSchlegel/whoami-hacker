@@ -1,4 +1,4 @@
-import { act as rtlAct, render, screen, within } from '@testing-library/react';
+import { act as rtlAct, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 // @ts-expect-error Node-Modul ohne @types/node im Projekt (wie in theme.test.ts)
@@ -51,6 +51,12 @@ function setup(ui: ReactNode, state: GameState) {
   return { user, ...utils };
 }
 const tabs = () => screen.getAllByRole('tab').map((t) => t.textContent);
+/** Markieren mit Grund: Frage öffnen, Umschalter wählen, bestätigen. */
+async function markAs(user: ReturnType<typeof userEvent.setup>, ...signs: string[]) {
+  await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+  for (const s of signs) await user.click(screen.getByRole('button', { name: s }));
+  await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+}
 const live = () => screen.getByRole('status', { name: 'Ergebnis' });
 const output = () => screen.getByRole('region', { name: 'Ausgabe' });
 
@@ -136,12 +142,62 @@ describe('5.2 Caesar-Rad und Häufigkeit', () => {
     expect(current!.puzzle?.fails).toBe(0);
   });
 
-  it('Stil user: das Rad zeigt die erste Zeile im Klartext-Versuch, admin nicht', async () => {
-    const u = setup(<KryptolaborApp />, accepted({ style: 'user' }));
-    expect(screen.getByText(/Erste Zeile, zurückgeschoben/)).toBeInTheDocument();
-    u.unmount();
+  it.each(['user', 'admin', 'root'] as const)('Stil %s: Geheimtext und (außer root) die Zeile mit der aktuellen Verschiebung, Buchstabe unter Buchstabe', async (style) => {
+    const { user } = setup(<KryptolaborApp />, accepted({ style }));
+    expect(screen.getByText('Geheimtext: OHSSV UHJOMVSNLY:PUULU!')).toBeInTheDocument();
+    screen.getByRole('spinbutton', { name: 'Verschiebung' }).focus();
+    await user.keyboard('{ArrowUp}'.repeat(7));
+    const cells = [...document.querySelectorAll('.krypto-cell')];
+    expect(document.querySelector('.krypto-words')!.closest('[aria-hidden="true"]')).not.toBeNull();
+    if (style === 'root') {
+      expect(cells[0].textContent).toBe('O');
+      expect(screen.queryByText(/zurückgeschoben/)).toBeNull();
+    } else {
+      expect(cells.slice(0, 6).map((c) => c.textContent)).toEqual(['OH', 'HA', 'SL', 'SL', 'VO', 'UN']);
+      expect(screen.getByText('Um 7 zurückgeschoben: HALLO NACHFOLGER:INNEN!')).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Alle durchprobieren' })).toBeEnabled();
+  });
+
+  it('Rad ziehen: gegen den Uhrzeigersinn weiter, rastet ein, über A hinaus zurück; ein zweiter Finger stört nicht', () => {
     setup(<KryptolaborApp />, accepted());
-    expect(screen.queryByText(/Erste Zeile, zurückgeschoben/)).toBeNull();
+    const svg = document.querySelector<SVGSVGElement>('.krypto-wheel svg')!;
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200, right: 200, bottom: 200, x: 0, y: 0, toJSON: () => ({}) });
+    const at = (steps: number) => {
+      const a = ((-90 - steps * (360 / 26)) * Math.PI) / 180;
+      return { clientX: 100 + 60 * Math.cos(a), clientY: 100 + 60 * Math.sin(a), pointerId: 1, button: 0 };
+    };
+    const spin = screen.getByRole('spinbutton', { name: 'Verschiebung' });
+    fireEvent.pointerMove(svg, at(5));
+    expect(spin).toHaveAttribute('aria-valuenow', '0');
+    fireEvent.pointerDown(svg, at(0));
+    for (const n of [2, 4, 6, 7.3]) fireEvent.pointerMove(svg, at(n));
+    expect(spin).toHaveAttribute('aria-valuenow', '7');
+    fireEvent.pointerMove(svg, { ...at(12), pointerId: 2 });
+    expect(spin).toHaveAttribute('aria-valuenow', '7');
+    fireEvent.pointerUp(svg, at(7.3));
+    // Eingerastet: H steht genau über der Mitte, unter dem A.
+    const h = [...svg.querySelectorAll('.wheel-cipher')].find((t) => t.textContent === 'H')!;
+    expect(Number(h.getAttribute('x'))).toBeCloseTo(100, 5);
+    fireEvent.pointerDown(svg, at(0));
+    for (const n of [-4, -8]) fireEvent.pointerMove(svg, at(n));
+    fireEvent.pointerUp(svg, at(-8));
+    expect(spin).toHaveAttribute('aria-valuenow', '25');
+  });
+
+  it('nach „Anwenden“: ganzer Text sofort im Baum, eingeblendet wird nur per CSS unter 1,5 s, jedes Mal neu', async () => {
+    const { user } = setup(<KryptolaborApp />, accepted());
+    screen.getByRole('spinbutton', { name: 'Verschiebung' }).focus();
+    await user.keyboard('{ArrowUp}'.repeat(7));
+    await user.click(screen.getByRole('button', { name: 'Anwenden' }));
+    const lines = [...document.querySelectorAll('.krypto-reveal')];
+    expect(lines).toHaveLength(5);
+    expect(lines[4]).toHaveTextContent('EURE TECHNIK-AG');
+    await user.click(screen.getByRole('button', { name: 'Anwenden' }));
+    expect(document.contains(lines[0])).toBe(false);
+    const run = Number(/\.krypto-reveal \{ animation: krypto-reveal ([\d.]+)s/.exec(css)![1]);
+    const delays = [...css.matchAll(/\.krypto-reveal:nth-of-type\([^)]*\) \{ animation-delay: ([\d.]+)s/g)].map((m) => Number(m[1]));
+    expect(run + Math.max(...delays)).toBeLessThan(1.5);
   });
 
   it('Häufigkeit: Balken aria-hidden und gleichwertige Tabelle', async () => {
@@ -233,6 +289,9 @@ describe('5.4 Schlüssel', () => {
     const banner = within(output()).getByText('ENTSCHLÜSSELT');
     expect(banner.classList.contains('glow3')).toBe(effects);
     expect(live()).toHaveTextContent('ENTSCHLÜSSELT');
+    // Das Schloss ist schmückend, einmal da und im gezeichneten Zustand schon offen (ohne Effekte ruht die Animation).
+    expect(output().querySelectorAll('svg.lock-art[aria-hidden="true"]')).toHaveLength(1);
+    expect(css).toMatch(/\.lock-shackle \{ transform: translateY\(-6px\) rotate\(-20deg\);[^}]*animation: lock-open 1s ease-in-out 0\.3s backwards; \}/);
   });
 
   it('CSS: drei Pulse, ruht ohne Effekte und bei prefers-reduced-motion', () => {
@@ -329,6 +388,12 @@ describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
     const markBtn = document.activeElement as HTMLElement;
     expect(markBtn).toHaveAttribute('aria-pressed', 'false');
     await user.keyboard('{Enter}');
+    // Die Frage nach dem Grund bekommt den Fokus, der Knopf bestätigt danach.
+    expect(screen.getByRole('group', { name: 'Was ist verdächtig?' })).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard('{Tab}{Enter}');
+    expect(screen.getByRole('button', { name: 'Linkziel' })).toHaveAttribute('aria-pressed', 'true');
+    await focusTo('Als Phishing markieren');
+    await user.keyboard('{Enter}');
     expect(markBtn).toHaveAttribute('aria-pressed', 'true');
     expect(markBtn).toHaveTextContent('Als Phishing markiert');
     expect(document.activeElement).toBe(markBtn);
@@ -344,7 +409,7 @@ describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
   it('echte Mail markieren: Ein-Satz-Erklärung, Fehlversuch, nichts markiert', async () => {
     const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
-    await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+    await markAs(user, 'Druck');
     await frame();
     expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
     expect(current!.crypto?.marked).toEqual([]);
@@ -357,7 +422,7 @@ describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
     const meldung = () => screen.getByRole('status', { name: 'Meldung' });
     expect(meldung()).toBeEmptyDOMElement();
     const markBtn = screen.getByRole('button', { name: 'Als Phishing markieren' });
-    await user.click(markBtn);
+    await markAs(user, 'Absender');
     expect(meldung()).toHaveTextContent(/Netzwelle/);
     expect(meldung()).not.toHaveClass('sr-only');
     expect(meldung().nextElementSibling).toContainElement(markBtn);
@@ -367,6 +432,56 @@ describe('5.6 Postfach der Kiste: App auf dem kiste-pc', () => {
     expect(meldung()).toBeEmptyDOMElement();
     await user.click(screen.getByRole('button', { name: 'netzwelle.example/login' }));
     expect(meldung()).toHaveTextContent('Gesperrt');
+  });
+
+  it('ein starkes Zeichen genügt: danach sind alle Fundstellen nummeriert, gerahmt und benannt', async () => {
+    const { user } = setup(<KistePostApp />, atPostfach());
+    await user.click(screen.getByRole('button', { name: /Webspeicher/ }));
+    expect(document.querySelectorAll('mark')).toHaveLength(0);
+    await markAs(user, 'Frage nach Daten');
+    expect(current!.crypto?.marked).toEqual(['speicher']);
+    const spots = [...document.querySelectorAll('mark')].map((m) => /^(.*)(\d) \(Warnzeichen \2\)$/.exec(m.textContent!)!.slice(1));
+    expect(spots).toEqual([
+      ['in 24 Stunden gelöscht!', '3'],
+      ['netzwelle-konto.example', '1'],
+      ['Melden Sie sich sofort an', '4'],
+      ['netzwelle.example/login', '2'],
+      ['netzwelle-login.test/kiste', '2'],
+    ]);
+    const list = screen.getByRole('list', { name: 'Warnzeichen in dieser Mail' });
+    expect(within(list).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['1Absender: echt wäre netzwelle.example', '2Linkziel: führt woanders hin', '3Druck', '4Daten']);
+    expect(screen.queryByRole('group', { name: 'Was ist verdächtig?' })).toBeNull();
+    // Gewählte Gründe landen nicht im Spielstand.
+    expect(Object.keys(current!.crypto!).sort()).toEqual(['decrypted', 'marked', 'verified']);
+  });
+
+  it('nur Druck, falsches Zeichen oder gar keins: freundlicher Satz, kein Fehlversuch, nichts markiert', async () => {
+    const { user } = setup(<KistePostApp />, atPostfach());
+    const meldung = () => screen.getByRole('status', { name: 'Meldung' });
+    await user.click(screen.getByRole('button', { name: /Konzertkarten/ }));
+    await markAs(user);
+    expect(meldung()).toHaveTextContent('Wähl erst, was dir auffällt.');
+    await user.click(screen.getByRole('button', { name: 'Linkziel' }));
+    await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+    expect(meldung()).toHaveTextContent('Das steckt nicht in dieser Mail.');
+    await user.click(screen.getByRole('button', { name: 'Druck' }));
+    await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+    expect(meldung()).toHaveTextContent('Druck allein beweist noch nichts');
+    expect(current!.puzzle?.fails).toBe(0);
+    expect(current!.crypto?.marked ?? []).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Absender' }));
+    await user.click(screen.getByRole('button', { name: 'Als Phishing markieren' }));
+    expect(current!.crypto?.marked).toEqual(['gewinn']);
+  });
+
+  it('früher markierte Mail (alter Spielstand): Fundstellen und Linkziel stehen gleich da, ohne Frage', async () => {
+    const { user } = setup(<KistePostApp />, atGrenze());
+    await user.click(screen.getByRole('button', { name: /Webspeicher/ }));
+    expect(document.querySelectorAll('mark')).toHaveLength(5);
+    const markBtn = screen.getByRole('button', { name: 'Als Phishing markiert' });
+    await user.click(markBtn);
+    expect(screen.queryByRole('group', { name: 'Was ist verdächtig?' })).toBeNull();
+    expect(screen.getByRole('status', { name: 'Meldung' })).toBeEmptyDOMElement();
   });
 
   it('Zähler „x von y“ nur im Stil user', async () => {
@@ -604,13 +719,18 @@ describe('Review Kann 1 und 8: Postfach', () => {
     expect(screen.getByRole('list', { name: 'Mails im Postfach der Kiste' })).toBeInTheDocument();
   });
 
-  it('echte Mail zweimal markiert: ein Fehlversuch, die Erklärung wird erneut angesagt', async () => {
+  it('echte Mail zweimal markiert: ein Fehlversuch; derselbe Satz wird erneut angesagt', async () => {
     const { user } = setup(<KistePostApp />, atPostfach());
     await user.click(screen.getByRole('button', { name: /Rechnung/ }));
     const markBtn = screen.getByRole('button', { name: 'Als Phishing markieren' });
-    await user.click(markBtn);
+    for (let i = 0; i < 2; i++) {
+      await markAs(user, 'Absender');
+      await frame();
+      expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
+      expect(current!.puzzle?.fails).toBe(1);
+    }
+    await markAs(user);
     await frame();
-    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
     // Geleert wird sie nur bis zum nächsten Bild: beobachten statt danach hinsehen (sonst unter Last zufällig rot).
     const seen: string[] = [];
     const region = screen.getByRole('status', { name: 'Meldung' });
@@ -620,7 +740,7 @@ describe('Review Kann 1 und 8: Postfach', () => {
     await frame();
     observer.disconnect();
     expect(seen).toContain('');
-    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent(/Netzwelle/);
+    expect(screen.getByRole('status', { name: 'Meldung' })).toHaveTextContent('Wähl erst');
     expect(current!.puzzle?.fails).toBe(1);
   });
 });
