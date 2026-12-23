@@ -6,6 +6,8 @@ import { GameText } from '../lexikon';
 import { ui } from '../../logic/text';
 import { Tabs } from '../Tabs';
 import { UiIcon } from '../AppIcon';
+import { PermissionCard } from '../PermissionCard';
+import { TrayArt } from '../art/EmptyArt';
 import { REPORTS } from '../../content/de/reports';
 import { reportFormActive, sentReportMail } from '../../logic/report';
 import { ReportCompose } from './mail/ReportCompose';
@@ -47,7 +49,7 @@ function OwnInbox() {
           <p className="pre">
             <GameText text={t.richDef(mail.body)} />
           </p>
-          {mail.permission && <pre className="permission">{mail.permission}</pre>}
+          {mail.permission && <PermissionCard text={mail.permission} plain={mail.id === 'm7-anfrage'} />}
           {mail.action && (
             <button
               className={`btn primary ${done ? 'done' : ''}`}
@@ -71,7 +73,13 @@ function SentBox() {
   const { state } = useGame();
   const list = [...state.sentReports].reverse().filter((r) => Object.hasOwn(REPORTS, r.id));
   const [openId, setOpenId] = useState<string | null>(list[0]?.id ?? null);
-  if (list.length === 0) return <p className="muted">{ui('mail.sent.empty')}</p>;
+  if (list.length === 0)
+    return (
+      <div className="empty-state">
+        <TrayArt />
+        <p className="muted">{ui('mail.sent.empty')}</p>
+      </div>
+    );
   const open = list.find((r) => r.id === openId) ?? list[0];
   const mail = sentReportMail(REPORTS[open.id], open.options, state.name ?? '', state.settings.style);
   return (

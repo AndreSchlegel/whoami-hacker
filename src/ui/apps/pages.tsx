@@ -10,7 +10,9 @@ import { HIDDEN_WORD, PAGE_URLS, TEAM } from '../../content/de/world';
 import { KISTE_WOCHE } from '../../content/de/kiste';
 import { PEOPLE, type PersonId } from '../../content/de/people';
 import { Avatar } from '../Avatar';
+import { CameraMark } from '../art/CameraMark';
 import { KisteHeader, KisteMark, WeekArt } from '../art/Kiste';
+import { LazyArt } from '../art/LazyArt';
 import { NeonHeader } from '../art/NameArt';
 
 export { PAGE_URLS };
@@ -178,7 +180,10 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
   return (
     <article className="site fotobox">
       <header className="site-header">
-        <span className="logo">{ui('site.foto.logo')}</span>
+        <span className="logo">
+          <CameraMark />
+          {ui('site.foto.logo')}
+        </span>
         <span className="badge warn">{ui('site.foto.badge')}</span>
         <button className="link-btn" onClick={() => navigate('fotobox-login')}>
           {ui('site.foto.login')}
@@ -186,7 +191,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
       </header>
       <div className="profile-head">
         <div className="profile-avatar" aria-hidden="true">
-          🧑
+          <LazyArt>{({ BallArt }) => <BallArt />}</LazyArt>
         </div>
         <div>
           <h1>friedrich.sonnberg</h1>
@@ -202,7 +207,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
       <div className="posts">
         <figure className="post">
           <div className="post-img" aria-hidden="true">
-            🐕💤
+            <LazyArt>{({ PhotoArt }) => <PhotoArt id="schlaf" />}</LazyArt>
           </div>
           <figcaption>
             {ui('site.foto.post1a')}
@@ -212,7 +217,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         </figure>
         <figure className="post">
           <div className="post-img" aria-hidden="true">
-            🐕🎉
+            <LazyArt>{({ PhotoArt }) => <PhotoArt id="einzug" />}</LazyArt>
           </div>
           <figcaption>
             <Clue id="einzug">{ui('site.foto.post2a')}</Clue>
@@ -222,7 +227,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         </figure>
         <figure className="post">
           <div className="post-img" aria-hidden="true">
-            🍕
+            <LazyArt>{({ PhotoArt }) => <PhotoArt id="pizza" />}</LazyArt>
           </div>
           <figcaption>
             <Clue id="pizza">{ui('site.foto.post3a')}</Clue>
@@ -232,7 +237,7 @@ function FotoboxProfile({ navigate }: { navigate: (p: PageId) => void }) {
         </figure>
         <figure className="post">
           <div className="post-img" aria-hidden="true">
-            🎂
+            <LazyArt>{({ PhotoArt }) => <PhotoArt id="torte" />}</LazyArt>
           </div>
           <figcaption>
             {ui('site.foto.post4a')}

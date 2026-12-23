@@ -3,6 +3,8 @@
  * Siehe openspec/changes/add-enzyklopaedie/design.md, D1.
  */
 
+import type { HeadPictureId } from '../headPictures';
+
 /** Themenblöcke aus KONZEPT.md: Dateien & Betriebssystem, Netzwerke & Internet, Passwörter & Kryptografie, Gesellschaft & Ethik. */
 export type ArticleBlock = 'system' | 'netz' | 'krypto' | 'gesellschaft' | 'sicher';
 
@@ -45,7 +47,9 @@ export interface EncyclopediaArticle {
   keywords: string[];
   /** Kernsatz. */
   core: string;
-  /** Kurzerklärung: 80–150 Wörter, kurze Sätze (Stil user). */
+  /** Kopfbild unter dem Kernsatz; bewusst keins bei Schutzthemen. */
+  picture?: HeadPictureId;
+  /** Kurzerklärung: 80–150 Wörter, kurze Sätze (Stil user). Absätze aus zwei bis drei Sätzen, durch Leerzeilen getrennt. */
   short: string;
   /** Vertiefung (admin/root). Absätze durch Leerzeilen getrennt. */
   deep: string;

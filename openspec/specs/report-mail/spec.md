@@ -73,3 +73,10 @@ Antwort-Mails MUST den bisherigen Antworttext unverändert übernehmen und dürf
 #### Scenario: Lesebudget
 - **WHEN** der automatische Test die Pflichttexte von Mission 2 bis 4 im Stil admin zählt
 - **THEN** liegt jede Mission weiter bei höchstens 900 Wörtern, Betreffzeilen der Antworten eingerechnet
+
+### Requirement: Erlaubnis als Karte
+Enthält die Erlaubnis einer Auftrags-Mail die Zeile „Nicht erlaubt:“, SHALL die Mail-App sie als Karte mit zwei getrennten Feldern zeigen, jedes mit Symbol und Überschrift, nie nur durch Farbe unterschieden. Der Wortlaut MUST dem Text der Mail entsprechen; nur eine fehlende Überschrift „Erlaubt“ MAY ergänzt werden. In einem schmalen Fenster MUST „Nicht erlaubt“ unter „Erlaubt“ stehen. Die Mail zu Mission 7 und Texte ohne „Nicht erlaubt:“ MUST als unveränderter Textblock erscheinen.
+
+#### Scenario: Auftrag der Kiste
+- **WHEN** die Spieler:in die Mail mit dem Auftrag von Herrn Okafor öffnet
+- **THEN** stehen „Erlaubt“ und „Nicht erlaubt“ in zwei Feldern, darunter, wann die Freigabe endet

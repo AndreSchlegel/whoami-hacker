@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '../../engine/GameContext';
-import { HANDBOOK } from '../../content/de/handbook';
+import { HANDBOOK, type HandbookTable } from '../../content/de/handbook';
 import { VIDEOS, videoDuration, type VideoDef } from '../../content/de/videos';
 import { ui } from '../../logic/text';
 import { onHandbookEntry, onHandbookVideo } from '../bridge';
 import { GameText, useLexikon } from '../lexikon';
 import { VideoPlayer, loadExplainer } from '../explainer/lazy';
 import { formatTime } from '../explainer/time';
+import { HeadPicture } from '../art/HeadPicture';
 
 /**
  * „Video ansehen (Dauer)“ klappt den Player im Eintrag auf (handbook „Erklärvideo im Eintrag“), ohne ihn zu starten.
@@ -33,6 +34,33 @@ function EntryVideo({ video, requested }: { video: VideoDef; requested: boolean 
   );
 }
 
+/** Kleine Nachschlage-Tabelle unter der Kurzerklärung; die erste Spalte benennt die Zeile. */
+function EntryTable({ table, labelledBy }: { table: HandbookTable; labelledBy: string }) {
+  return (
+    <table className="handbook-table" aria-labelledby={labelledBy}>
+      <thead>
+        <tr>
+          {table.head.map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([first, ...rest]) => (
+          <tr key={first}>
+            <th scope="row">{first}</th>
+            {rest.map((c, i) => (
+              <td key={table.head[i + 1]}>{c}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /**
  * Handbuch-App: freigeschaltete Handbuch-Einträge. Das Lexikon hat ein eigenes Fenster (add-lexikon-verweise D3);
  * „Mehr dazu im Lexikon“ öffnet es beim passenden Artikel oder Begriff.
@@ -40,6 +68,7 @@ function EntryVideo({ video, requested }: { video: VideoDef; requested: boolean 
 export function HandbookApp() {
   const { state, act } = useGame();
   const lex = useLexikon();
+  const titleId = useId();
   const unlocked = HANDBOOK.filter((e) => state.handbook.includes(e.id));
   const [openId, setOpenId] = useState<string | null>(unlocked[0]?.id ?? null);
   const entry = unlocked.find((e) => e.id === openId) ?? null;
@@ -102,11 +131,13 @@ export function HandbookApp() {
         </nav>
         {entry ? (
           <article className="handbook-entry" key={`${entry.id}-${root}`}>
-            <h3>{entry.title}</h3>
+            <h3 id={titleId}>{entry.title}</h3>
             <p className="core">{entry.core}</p>
+            {entry.picture && <HeadPicture id={entry.picture} />}
             <p>
               <GameText text={entry.short} />
             </p>
+            {entry.table && <EntryTable table={entry.table} labelledBy={titleId} />}
             {entry.video && (
               <EntryVideo
                 key={`${entry.id}-${entry.video}-${requested ? `req-${videoReq?.n}` : 'plain'}`}

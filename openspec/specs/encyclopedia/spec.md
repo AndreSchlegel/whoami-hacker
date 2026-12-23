@@ -213,3 +213,10 @@ Ein Begriff SHALL keinen Satz enthalten, der wörtlich in Kurzerklärung oder Ve
 #### Scenario: Caesar verschoben
 - **WHEN** der Begriff „Caesar-Verschiebung“ die 25 möglichen Verschiebungen erklärt
 - **THEN** steht dieser Satz nicht mehr in der Vertiefung von „Verschlüsselung“
+
+### Requirement: Bild und Absätze im Artikel
+Ein Artikel MAY unter dem Kernsatz dasselbe Kopfbild zeigen wie der passende Handbuch-Eintrag, mit Beschreibung für Screenreader. „Cybermobbing“ und „Cybergrooming“ MUST ohne Bild bleiben. Die Kurzerklärung der übrigen Artikel MUST in Absätze von höchstens drei Sätzen geteilt sein. In der Übersicht SHALL vor jedem Themenblock ein schmückendes Symbol stehen.
+
+#### Scenario: Artikel Ports und Dienste
+- **WHEN** jemand den Artikel „Ports und Dienste“ öffnet
+- **THEN** steht unter dem Kernsatz das Haus mit nummerierten Türen, darunter die Kurzerklärung in Absätzen

@@ -76,7 +76,7 @@ export const M1_UI = {
   'werk.root.wrong':
     'Noch nicht. Tipp: Jede zusätzliche Ziffer verzehnfacht die Möglichkeiten; jedes Wort aus 2.000 multipliziert sie mit 2.000.',
   // ── Webseiten ──
-  'site.foto.logo': '📷 Fotobox',
+  'site.foto.logo': 'Fotobox',
   'site.foto.badge': 'Übungsserver von NEON',
   'site.foto.login': 'Anmelden',
   'site.foto.bio1': 'Friedrich, 15 · ⚽ ',
