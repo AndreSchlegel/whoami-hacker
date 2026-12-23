@@ -25,6 +25,7 @@ const NOT_GAME_TEXT = (f: string) => f === 'src/content/de/metaphern.ts';
 /** Zulässige Stellen mit „Tür“ in Spieltexten, jeweils als eindeutiger Textausschnitt. */
 const ALLOWED = [
   'Komm vorbei, die Tür ist offen.', // ui.ts, Webseite der Kiste: echte Tür im Jugendtreff
+  'Ein Haus mit drei nummerierten Türen.', // ui/a2-bilder.ts: Beschreibung des Kopfbilds „Ports“ (Erklärung in Handbuch und Lexikon)
 ];
 
 function files(dir: string): string[] {

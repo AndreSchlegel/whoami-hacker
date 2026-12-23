@@ -215,10 +215,11 @@ label.inline.block { display: flex; margin: 0.3rem 0; }
 .team th, .team td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--c-line); }
 .fotobox { background: var(--c-bg); }
 .profile-head { display: flex; gap: 1rem; align-items: center; }
-.profile-avatar { font-size: 3rem; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; background: var(--c-panel2); border-radius: 50%; }
+.profile-avatar { flex: none; width: 4.5rem; height: 4.5rem; background: var(--c-panel2); border-radius: 50%; }
 .posts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
 .post { margin: 0; background: var(--c-panel); border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
-.post-img { font-size: 2.6rem; text-align: center; padding: 1rem; background: var(--c-panel2); }
+.post-img { aspect-ratio: 2 / 1; max-height: 9rem; width: 100%; background: var(--c-panel2); }
+.post-img > svg { width: 100%; height: 100%; }
 .post figcaption { padding: 0.5rem 0.7rem; }
 .clue { font: inherit; color: var(--c-cyan); background: none; border: none; border-bottom: 2px dotted var(--c-cyan); padding: 0 0.1rem; cursor: pointer; }
 .clue:hover, .clue:focus-visible { background: var(--c-panel2); }
@@ -1169,6 +1170,51 @@ ul.pruef-list { list-style: none; }
 /* ── Ende Paket Abschluss ── */
 
 /* ── Paket Bilder: Handbuch, Lexikon, Erlaubnis-Karte, Fotobox ── */
+.art .art-paper { fill: var(--c-panel); }
+.art .art-mid { stroke: var(--c-border); }
+.art .art-accent { fill: color-mix(in srgb, var(--art-c) 45%, var(--c-panel)); }
+.art .art-ink { fill: var(--c-text); stroke: none; }
+.art .art-dot { stroke: var(--c-text); stroke-width: 7; }
+.art .art-dot--main { stroke: var(--art-c); }
+.art .art-text { fill: var(--c-text); stroke: none; font-family: var(--mono); font-size: 16px; }
+.art .art-text--main { fill: var(--art-c); }
+.camera-mark { width: 1.4em; height: 1.4em; vertical-align: -0.3em; margin-right: 0.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (forced-colors: active) {
+  .art .art-mid, .art .art-dot, .camera-mark { stroke: CanvasText; }
+  .art:not(.art--calm) .art-main { filter: none; }
+  .art .art-paper, .art .art-accent { fill: Canvas; }
+  .art .art-ink, .art .art-text { fill: CanvasText; }
+  .head-picture { border-color: CanvasText; background: Canvas; }
+  .permission-side { border-color: CanvasText; }
+}
+/* Kopfbild unter dem Kernsatz: höchstens 11 rem hoch und nie mehr als ein knappes Viertel des Bildschirms, damit der Text
+   auch bei „Sehr groß“ sichtbar bleibt. Der Rahmen steht schon vor dem Laden in voller Größe da. */
+.head-picture { --pic-h: min(11rem, calc(var(--dh, 100vh) * 0.23)); box-sizing: border-box; width: min(100%, 22rem, calc(var(--pic-h) * var(--ratio))); aspect-ratio: var(--ratio); margin: 0.2rem 0 0.6rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-panel2); overflow: hidden; overflow: clip; }
+.head-picture > svg { display: block; width: 100%; height: 100%; }
+.head-picture .video-cursor { animation: none; }
+.handbook-table { border-collapse: collapse; margin: 0.4rem 0 0.8rem; }
+.handbook-table th, .handbook-table td { text-align: left; padding: 0.2rem 1rem 0.2rem 0; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.handbook-table tbody th { font-family: var(--mono); color: var(--c-cyan); }
+.enc-block .app-icon { width: 1.5rem; height: 1.5rem; margin-right: 0.45rem; vertical-align: -0.4rem; }
+/* Erlaubnis aus der Mail: zwei Seiten, Farbe nie allein (Symbol und Überschrift stehen dabei). */
+.permission-card { container-type: inline-size; margin: 0.8rem 0; padding: 0.7rem 0.8rem; background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius); }
+.permission-head { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; }
+.permission-mark { flex: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.permission-head .permission-mark { color: var(--c-violet); }
+.permission-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+.permission-side { padding: 0.5rem 0.7rem; background: var(--c-panel); border: 1px solid var(--c-lime); border-top-width: 4px; border-radius: var(--radius); }
+.permission-side.no { border-color: var(--c-warn); }
+.permission-side h4 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.3rem; font-size: 1rem; color: var(--c-lime); }
+.permission-side.no h4 { color: var(--c-warn); }
+.permission-side ul { margin: 0; padding-left: 1.1rem; overflow-wrap: break-word; }
+.permission-side li + li { margin-top: 0.25rem; }
+.permission-closing { margin: 0.6rem 0 0; }
+@container (max-width: 30rem) { .permission-sides { grid-template-columns: minmax(0, 1fr); } }
+/* Leere Zustände: kleines ruhiges Bild, darunter der Satz. */
+.empty-state { display: grid; justify-items: center; gap: 0.4rem; margin: auto; padding: 1rem; text-align: center; }
+.empty-state p { margin: 0; }
+.empty-art { width: 10rem; }
 
 /* ── Ende Paket Bilder ── */
 

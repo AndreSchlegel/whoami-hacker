@@ -50,7 +50,7 @@ function mandatoryM3(): { part: string; text: string }[] {
     { part: 'Chat', text: end.messages.map((m) => [say(TEXTS[m.textId]), ...(m.choices ?? []).map((c) => say(TEXTS[`choice.${c}`]))].join(' ')).join(' ') },
     { part: 'Ausgaben', text: outputs.join(' ') },
     { part: 'Passwort-Manager', text: managerText('m3-kiste-netz', { known: true }) },
-    { part: 'Handbuch Ports', text: [ports.title, ports.core, ports.short].join(' ') },
+    { part: 'Handbuch Ports', text: [ports.title, ports.core, ports.short, ...ports.table!.head, ...ports.table!.rows.flat()].join(' ') },
     { part: 'Bericht', text: [say(TEXTS[kiste.recipient!]), ...reportLabels.map((k) => say(TEXTS[k])), say(TEXTS[kiste.done]), MAILS[kiste.replyMail!].subject, say(MAILS[kiste.replyMail!].body), UI['mail.compose.subject'], SENT_MAIL.subject.kiste, say(TEXTS['bericht.send'])].join(' ') },
     { part: 'Check', text: [UI['check.title'], ...kiste.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[kiste.checkDone!]), UI['check.skip']].join(' ') },
     {
@@ -69,7 +69,8 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Netzwerk“ (+3), Pixels Gruß ohne „Netze sind mein
     // Ding“ (−4, das sagt schon Nyx), daher 899.
-    expect(total).toBe(899);
+    // Paket Bilder: Die Portliste ist jetzt eine Tabelle und zählt mit; der Fließtext ist dafür kürzer, daher 900.
+    expect(total).toBe(900);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {
@@ -274,8 +275,12 @@ describe('4.7 Handbuch', () => {
 
   it('Ports nennt 22, 23, 53, 80, 443, 445, 631 und unterscheidet 22/23', () => {
     const h = entry('ports');
-    for (const p of ['22', '23', '53', '80', '443', '445', '631']) expect(h.short).toContain(p);
-    expect(h.short).toMatch(/22 Fernzugang \(verschlüsselt\), 23 alter Fernzugang \(unverschlüsselt/);
+    const row = (nr: string) => h.table!.rows.find(([n]) => n === nr);
+    for (const p of ['22', '23', '53', '80', '443', '445', '631']) expect(row(p), p).toHaveLength(h.table!.head.length);
+    expect(row('22')).toEqual(['22', 'Fernzugang', 'ja']);
+    expect(row('23')).toEqual(['23', 'alter Fernzugang, sollte aus sein', 'nein']);
+    // Die Zahlen stehen nur noch in der Tabelle, nicht zusätzlich im Fließtext.
+    expect(h.short).not.toMatch(/\d/);
   });
 
   it('Scannen nur mit Erlaubnis: § 202a, § 202c, Übungsumgebungen, „Im echten Leben“', () => {

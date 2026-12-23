@@ -1,6 +1,17 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ENCYCLOPEDIA, ENCYCLOPEDIA_BLOCKS, searchArticles } from '../../content/de/encyclopedia';
+import type { ArticleBlock } from '../../content/de/encyclopedia';
 import { ui } from '../../logic/text';
+import { AppIcon, UiIcon } from '../AppIcon';
+
+/** Symbol vor jedem Themenblock (nur Schmuck, der Name steht daneben). */
+const BLOCK_ICON: Record<ArticleBlock, ReactNode> = {
+  system: <AppIcon app="dateien" plain />,
+  netz: <AppIcon app="netzkarte" plain />,
+  krypto: <AppIcon app="kryptolabor" plain />,
+  gesellschaft: <AppIcon app="messages" plain />,
+  sicher: <UiIcon name="heart" />,
+};
 
 export interface ArticleListProps {
   query: string;
@@ -59,7 +70,10 @@ export function ArticleList({ query, onQuery, onOpen, level, focusId, focusResul
         if (items.length === 0) return null;
         return (
           <section key={b.id} className="enc-block">
-            <H>{ui(b.title)}</H>
+            <H>
+              {BLOCK_ICON[b.id]}
+              {ui(b.title)}
+            </H>
             <ul>
               {items.map((a) => {
                 const term = a.termId ? a.terms?.find((t) => t.id === a.termId) : undefined;

@@ -152,3 +152,22 @@ Der Eintrag SHALL einen Abschnitt „Im echten Leben“ enthalten. Darin steht: 
 #### Scenario: Keine Marken
 - **WHEN** der automatische Test den Eintrag prüft
 - **THEN** nennt er keinen echten Passwort-Manager und keine echte Firma
+
+### Requirement: Kopfbild unter dem Kernsatz
+Ein Eintrag MAY direkt unter dem Kernsatz ein ruhiges Bild zeigen: ein Standbild aus den Erklärvideos oder eine eigene Zeichnung. Der Platz MUST schon vor dem Laden frei sein, damit der Text nicht springt, und die Höhe MUST begrenzt sein. Das Bild MUST eine Beschreibung für Screenreader haben, den Bildern aus der gemeinsamen Bilderliste entsprechen und keine Rätsellösung zeigen. „Fake-Kontakte erkennen“, „Mobbing in Gruppen“ und „Wenn jemand dein Vertrauen ausnutzt“ MUST ohne Bild bleiben.
+
+#### Scenario: Eintrag Prozesse
+- **WHEN** die Spieler:in den Eintrag „Prozesse“ öffnet
+- **THEN** zeigt das Bild zwei Programme mit gleichem Namen an zwei Orten
+- **AND** weder Namen noch Orte aus Mission 2 kommen darin vor
+
+#### Scenario: Große Schrift
+- **WHEN** die Schrift „Sehr groß“ ist und das Fenster 1024 × 768 misst
+- **THEN** ist unter dem Bild der Anfang der Kurzerklärung zu sehen
+
+### Requirement: Ports als Tabelle
+Der Eintrag „Ports“ SHALL die Portnummern in einer Tabelle mit den Spalten Port, Wofür und Verschlüsselt zeigen statt als Aufzählung im Fließtext. Die Wörter der Tabelle MUST im Lesebudget von Mission 3 mitzählen.
+
+#### Scenario: Port nachschlagen
+- **WHEN** die Spieler:in Port 23 nachschlägt
+- **THEN** sagt eine Zeile, dass es ein alter, unverschlüsselter Fernzugang ist, der aus sein sollte
