@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Fern-Befehle nur mit Anmeldung
-Befehle und Apps, die auf einem fremden Gerät arbeiten (Dateibefehle, Prozesse, Netz- und Krypto-Befehle, Dateien, Netzwerkkarte, Kryptolabor, Systemanzeige), SHALL ohne Anmeldung nichts ausführen. Sie MUST stattdessen sagen, dass man auf dem eigenen Laptop ist, und `verbinde <gerät>` mit dem Gerät des laufenden Auftrags nennen, ohne Fehlversuch. Ohne laufenden Auftrag MUST der Hinweis stattdessen den Weg zur Übungskiste nennen, wenn sie offen ist (Capability `terminal`); nur dort lesen Datei- und Krypto-Befehle ohne Anmeldung. Prozess- und Netzbefehle bleiben gesperrt. Ausgenommen sind außerdem Labor-Dateien, die die Story auf dem eigenen Laptop freigibt: `ls`, `cat` und `grep` MUST sie dort ohne Anmeldung lesen.
+Befehle und Apps, die auf einem fremden Gerät arbeiten, SHALL ohne Anmeldung nichts ausführen. Mit laufendem Auftrag MUST der Hinweis `verbinde <gerät>` nennen, ohne Fehlversuch; ohne Auftrag MUST er den Weg zur Übungskiste nennen, wenn sie offen ist (Capability `terminal`). Nur dort lesen Datei- und Krypto-Befehle ohne Anmeldung; Prozess- und Netzbefehle bleiben gesperrt. Labor-Dateien auf dem eigenen Laptop MUST `ls`, `cat` und `grep` ohne Anmeldung lesen.
 
 #### Scenario: ps ohne Auftrag
 - **WHEN** die Spieler:in nach Mission 2 ohne laufenden Auftrag `ps` eingibt

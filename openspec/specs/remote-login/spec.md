@@ -118,7 +118,7 @@ Ist die Spieler:in schon an einem Gerät angemeldet, SHALL `verbinde` mit einem 
 - **THEN** antwortet das Terminal, dass sie schon auf kiste-pc angemeldet ist
 
 ### Requirement: Fern-Befehle nur mit Anmeldung
-Befehle und Apps, die auf einem fremden Gerät arbeiten (Dateibefehle, Prozesse, Netz- und Krypto-Befehle, Dateien, Netzwerkkarte, Kryptolabor, Systemanzeige), SHALL ohne Anmeldung nichts ausführen. Sie MUST stattdessen sagen, dass man auf dem eigenen Laptop ist, und `verbinde <gerät>` mit dem Gerät des laufenden Auftrags nennen, ohne Fehlversuch. Ohne laufenden Auftrag MUST der Hinweis stattdessen den Weg zur Übungskiste nennen, wenn sie offen ist (Capability `terminal`); nur dort lesen Datei- und Krypto-Befehle ohne Anmeldung. Prozess- und Netzbefehle bleiben gesperrt.
+Befehle und Apps, die auf einem fremden Gerät arbeiten, SHALL ohne Anmeldung nichts ausführen. Mit laufendem Auftrag MUST der Hinweis `verbinde <gerät>` nennen, ohne Fehlversuch; ohne Auftrag MUST er den Weg zur Übungskiste nennen, wenn sie offen ist (Capability `terminal`). Nur dort lesen Datei- und Krypto-Befehle ohne Anmeldung; Prozess- und Netzbefehle bleiben gesperrt.
 
 #### Scenario: ps ohne Auftrag
 - **WHEN** die Spieler:in nach Mission 2 ohne laufenden Auftrag `ps` eingibt
