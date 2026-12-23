@@ -7,6 +7,7 @@ import { sensitiveMission, waitingGate, type SensitiveMission } from '../logic/s
 import { ui } from '../logic/text';
 import { FOLDER_SHEETS } from './folderSheets';
 import { Paragraphs } from './MissionGate';
+import { MissionMark } from './art/MissionMark';
 import { Modal } from './Modal';
 import { MissionEndText } from './Overlays';
 import { useT } from './useT';
@@ -49,7 +50,10 @@ export function MissionFolder({ onOpenGate }: { onOpenGate: (id: MissionId) => v
           const Sheet = sensitive ? undefined : FOLDER_SHEETS[m.id];
           return (
             <li key={m.id}>
-              <strong>{ui(m.title)}</strong>
+              <div className="folder-title">
+                <MissionMark mission={m.id} size={48} />
+                <strong>{ui(m.title)}</strong>
+              </div>
               {line && <p>{t(line)}</p>}
               {Sheet && <Sheet />}
               {sensitive && (

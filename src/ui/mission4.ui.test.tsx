@@ -487,7 +487,7 @@ describe('5.10 Abschluss und Rangübersicht', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Rang Neon');
     expect(dialog).toHaveTextContent('Kryptolabor');
-    expect(dialog).toHaveTextContent('Geheimbotschaften gelesen');
+    expect(dialog).toHaveTextContent(/Phishing-Seite (gemeldet|gewarnt), statt sie anzugreifen/);
     expect(dialog).toHaveTextContent('Weitere Aufträge haben keine Eile');
     expect(dialog.textContent).not.toMatch(/bald|demnächst/i);
     await frame();

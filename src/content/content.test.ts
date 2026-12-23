@@ -5,7 +5,8 @@ import { HANDBOOK } from './de/handbook';
 import { ADULTS } from './de/adults';
 import { TEXTS } from './de/texts';
 import { MISSIONS } from './de/missions';
-import { RANK_INFO } from './de/ranks';
+import { RANK_INFO, RANK_TOOLS } from './de/ranks';
+import { GAME_COMMANDS } from '../logic/terminal';
 import { RANKS } from '../engine/reducer';
 import { rankOverlayItems } from '../ui/Overlays';
 import { BACKGROUNDS, BACKGROUND_IDS, DEFAULT_BACKGROUND } from './de/backgrounds';
@@ -136,8 +137,14 @@ describe('Rangdaten (RANK_INFO)', () => {
     expect(UI['ranks.intro']).toMatch(/mit der Geschichte/);
   });
 
-  it('das Abschluss-Overlay rank-1 zeigt die Freischaltungen, ohne „Mission 2 kommt bald“ (Mission 2 ist da)', () => {
-    expect(rankOverlayItems(1)).toEqual(['Das Terminal mit den Befehlen help, whoami und clear', 'Der Passwort-Manager']);
+  it('das Missionsende nennt als Kacheln und Chips dasselbe wie die Sätze der Rangübersicht', () => {
+    expect(rankOverlayItems(1)).toEqual(['Terminal', 'Passwort-Manager', 'help', 'whoami', 'clear']);
+    for (const rank of [1, 2, 3, 4]) {
+      const text = RANK_INFO[rank].unlocks.join(' ');
+      for (const name of rankOverlayItems(rank)) expect(text, name).toContain(name);
+      const commands = [...text.matchAll(/\b[a-z]{2,}\b/g)].map((m) => m[0]).filter((w) => (GAME_COMMANDS as readonly string[]).includes(w));
+      expect(commands.sort()).toEqual([...RANK_TOOLS[rank]!.commands].sort());
+    }
     expect(RANK_INFO[1].next).toBeUndefined();
     expect(rankOverlayItems(0)).toEqual(['Dein Übungs-Laptop', 'Das Handbuch mit dem NEON-Kodex']);
   });

@@ -7,7 +7,7 @@ Zeigt jederzeit, welche Mission läuft und was gerade zu tun ist, damit Kinder a
 ## Requirements
 
 ### Requirement: Aufgabe in der Taskleiste
-Auf dem Desktop SHALL die Taskleiste einen Eintrag zur Aufgabe zeigen: die aktive Mission in Kurzform (etwa „M2“) und den Aufgabentext des aktuellen Beats. Ein Klick oder Enter MUST ein Feld aufklappen, das den Missionstitel und den vollständigen Aufgabentext zeigt. Ein weiterer Klick oder Escape klappt es wieder zu.
+Auf dem Desktop SHALL die Taskleiste einen Eintrag zur Aufgabe zeigen: die aktive Mission in Kurzform (etwa „M2“) und den Aufgabentext des aktuellen Beats. Ein Klick oder Enter MUST ein Feld aufklappen, das den Missionstitel mit dem Signet der Mission und den vollständigen Aufgabentext zeigt. Ein weiterer Klick oder Escape klappt es wieder zu.
 
 #### Scenario: Aufgabe sichtbar
 - **WHEN** die Spieler:in in Mission 2 die versteckten Dateien gelesen hat und Nyx im Chat fragt, was mit Lenas Ordner passieren soll

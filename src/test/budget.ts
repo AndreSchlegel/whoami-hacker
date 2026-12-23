@@ -15,7 +15,7 @@ import { TEXTS, type TextKey } from '../content/de/texts';
 import { UI, type UiKey } from '../content/de/ui';
 import { HANDBOOK } from '../content/de/handbook';
 import { REPORTS } from '../content/de/reports';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { accessById } from '../content/de/zugaenge';
 
 export const say = (def: TextDef, style: Style = 'admin') => fillParams(plainText(resolveText(def, style)), { ...WORLD_PARAMS, name: 'Nova-Fuchs' });
@@ -77,7 +77,7 @@ export function mission1Mandatory(): { part: string; text: string }[] {
     { part: 'Check', text: uiText(/^check\.(title|intro|q\d|tipYes|skip)/).join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title'], 'Spark', UI['rank.text.1'], UI['rank.new'], ...rankOverlayItems(1), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(1).join(' '),
     },
   ];
 }

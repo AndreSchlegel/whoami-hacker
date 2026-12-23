@@ -8,7 +8,7 @@ export const M4_UI = {
   // ── Rangübersicht (Capability `progression`) ──
   'rank.milestone.4': 'Kommt nach Mission 4.',
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
-  'end.title.4': 'Mission 4 geschafft: Rang Neon 🎉',
+  'end.title.4': 'Mission 4 geschafft: Rang Neon',
   'end.note.4': 'Über „Mission wählen“ spielst du jede Mission noch einmal.',
   // Nur, wenn nach Mission 4 noch etwas folgt (prepare-social-missionen D3).
   // Höchstens zehn Wörter: Mission 4 liegt mit dem kurzen Satz bei 899 von 900 Wörtern Lesebudget.

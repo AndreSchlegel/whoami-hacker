@@ -16,7 +16,7 @@ import { KISTE, KISTE_DEVICES, KISTE_NET, KISTE_PATHS, KISTE_ROOT } from './de/k
 import { HOSTS } from './de/agpc';
 import { ALLOWED_HOSTS } from './de/encyclopedia/links';
 import { directM3, playM3 } from '../test/m3';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { managerText, terminalOutputs } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -55,7 +55,7 @@ function mandatoryM3(): { part: string; text: string }[] {
     { part: 'Check', text: [UI['check.title'], ...kiste.checkTexts!.map((k) => say(TEXTS[k])), say(TEXTS[kiste.checkDone!]), UI['check.skip']].join(' ') },
     {
       part: 'Overlay',
-      text: [UI['end.title.3'], 'Flare', UI['rank.text.3'], UI['rank.new'], ...rankOverlayItems(3), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(3).join(' '),
     },
   ];
 }
@@ -69,7 +69,8 @@ describe('4.1 Lesebudget Mission 3 (Stil admin, Pflichtweg)', () => {
     // Fester Wert vor den Lexikon-Verweisen (add-lexikon-verweise, Task 1.1): Verweise ändern die Wortzahl nicht.
     // add-themen-einfuehrungen 1.9: Kartentitel „Kurz erklärt: Netzwerk“ (+3), Pixels Gruß ohne „Netze sind mein
     // Ding“ (−4, das sagt schon Nyx), daher 899.
-    expect(total).toBe(899);
+    // Gremium 23.12.2026: Missionsende mit Merkbildern statt Befehlsliste und Rückblick (−15), daher 884.
+    expect(total).toBe(884);
   });
 
   it('Nachrichten von Nyx, Pixel und Raptor: admin und root höchstens 3 Sätze, user höchstens 2', () => {

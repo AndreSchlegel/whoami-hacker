@@ -15,7 +15,7 @@ import { WORLD_PARAMS } from './de/world';
 import { findNode } from '../logic/fs';
 import { atAbschluss } from '../test/states';
 import { m2Reducer, playM2 } from '../test/m2';
-import { rankOverlayItems } from '../ui/Overlays';
+import { rankOverlayTexts } from '../ui/Overlays';
 import { loginTemplateText, managerText, mission1Mandatory } from '../test/budget';
 
 const STYLES: Style[] = ['user', 'admin', 'root'];
@@ -57,7 +57,7 @@ function mandatoryAdmin(): { part: string; text: string }[] {
     },
     {
       part: 'Overlay',
-      text: [UI['end.title.2'], 'Glow', UI['rank.text.2'], UI['rank.new'], ...rankOverlayItems(2), UI['exportOverlay.title'], UI['exportOverlay.text'], UI['end.pause'], UI['end.back']].join(' '),
+      text: rankOverlayTexts(2).join(' '),
     },
   ];
 }
@@ -77,7 +77,8 @@ describe('4.1 Lesebudget Mission 2 (Stil admin, Pflichtweg)', () => {
     // doppelten Prüfcode-Satz (−6), daher 898.
     // Paket A: „beenden“ statt „anhalten“ und „Server antwortet nicht“ statt „kein Internet“, daher 899.
     // Wofür Befehle stehen (Merkhilfe in „help ls“, +1), daher 900.
-    expect(total).toBe(900);
+    // Gremium 23.12.2026: Missionsende mit Merkbildern statt Befehlsliste und Rückblick (−10), daher 890.
+    expect(total).toBe(890);
   });
 
   it('auch die Stile user und root bleiben unter dem Budget von admin', () => {

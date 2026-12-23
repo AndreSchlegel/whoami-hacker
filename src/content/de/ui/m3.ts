@@ -8,7 +8,7 @@ export const M3_UI = {
   // ── Rangübersicht (Capability `progression`) ──
   'rank.milestone.3': 'Kommt nach Mission 3.',
   // ── Ansagen für Screenreader (Capability `attention-highlight`) ──
-  'end.title.3': 'Mission 3 geschafft 🎉',
+  'end.title.3': 'Mission 3 geschafft',
   // ── Terminal: Netz-Befehle (Mission 3) ──
   'term.help.ipconfig': 'zeigt deine Adresse und den Router (kurz für „IP configuration“)',
   'term.help.ping': 'prüft, ob ein Gerät antwortet (wie das „Ping“ beim Echolot)',

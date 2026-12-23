@@ -14,6 +14,17 @@ Das Spiel SHALL den Spielstand nach jedem abgeschlossenen Story-Schritt automati
 - **THEN** bietet das Startmenü „Weiterspielen“ an
 - **AND** das Spiel setzt am zuletzt abgeschlossenen Story-Schritt mit allen gesammelten Hinweisen fort
 
+### Requirement: Zeigen, wo es weitergeht
+Unter „Weiterspielen“ SHALL das Startmenü den Hackernamen und den Titel der laufenden Mission nennen. Bei Missionen mit Vorwarnung und an ihrem Tor MUST dort nur der Hackername stehen, ohne Titel und Signet.
+
+#### Scenario: Geteilter Rechner
+- **WHEN** Nova-Fuchs in Mission 3 pausiert und das Startmenü öffnet
+- **THEN** steht unter „Weiterspielen“ „Nova-Fuchs · Mission 3: Wege durchs Netz“
+
+#### Scenario: Mission mit Vorwarnung
+- **WHEN** der Spielstand in Mission 7 oder an ihrem Tor steht
+- **THEN** steht unter „Weiterspielen“ nur „Nova-Fuchs“
+
 ### Requirement: Keine Datenübertragung
 Das Spiel MUST NOT Spielstände, Eingaben oder Nutzungsdaten an einen Server übertragen und MUST NOT Ressourcen von Drittanbietern zur Laufzeit laden.
 
@@ -26,7 +37,7 @@ Das Spiel SHALL den Spielstand als kopierbaren Export-Code anbieten. Es MUST am 
 
 #### Scenario: Hinweis am Missionsende
 - **WHEN** eine Spieler:in eine Mission abschließt
-- **THEN** zeigt das Abschluss-Overlay den Export-Code mit dem Hinweis, ihn aufzubewahren, falls der Browser-Speicher gelöscht wird
+- **THEN** bietet das Abschluss-Overlay unter „Spielstand sichern“ den Export-Code mit dem Hinweis an, ihn aufzubewahren, falls der Browser-Speicher gelöscht wird
 
 ### Requirement: Import-Code
 Das Spiel SHALL einen Spielstand aus einem Export-Code wiederherstellen. Ungültige oder beschädigte Codes MUST mit einer verständlichen Meldung abgelehnt werden, ohne den aktuellen Spielstand zu verändern.

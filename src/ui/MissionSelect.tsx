@@ -7,6 +7,7 @@ import { selectableMissions } from '../logic/missions';
 import { ui } from '../logic/text';
 import { GuardButtons } from './GuardButtons';
 import { useGuard } from './guardContext';
+import { MissionMark } from './art/MissionMark';
 import { ConfirmReplace } from './StartScreen';
 
 /**
@@ -28,8 +29,11 @@ export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: 
         {missions.map((m) => (
           <li key={m.id}>
             <button className="mission-item" onClick={() => (hasSave ? setPending(m) : onPick(m))}>
-              <strong>{ui(m.title)}</strong>
-              <span>{ui(m.teaser)}</span>
+              <MissionMark mission={m.id} />
+              <span>
+                <strong>{ui(m.title)}</strong>
+                <span>{ui(m.teaser)}</span>
+              </span>
             </button>
           </li>
         ))}

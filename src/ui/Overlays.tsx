@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../engine/GameContext';
 import { conditionsMet, RANKS } from '../engine/reducer';
-import { RANK_INFO } from '../content/de/ranks';
+import { RANK_INFO, RANK_TOOLS } from '../content/de/ranks';
 import { NameForm } from './NameForm';
 import { Modal } from './Modal';
 import { ExportCodeBox } from './Settings';
@@ -9,9 +9,16 @@ import { useT } from './useT';
 import { ui } from '../logic/text';
 import { PROFILES } from '../content/de/world';
 import type { UiKey } from '../content/de/ui';
-import { MISSION_ENDS } from '../content/de/missionEnds';
-import type { MissionId } from '../engine/types';
+import { MISSION_ENDS, RANK_ENDS, type RankEndDef } from '../content/de/missionEnds';
+import { HANDBOOK } from '../content/de/handbook';
+import type { AppId, MissionId } from '../engine/types';
 import { hasMissionsAfterNeon } from '../logic/orientation';
+import { sensitiveMission } from '../logic/sensitive';
+import { AppIcon } from './AppIcon';
+import { MissionMark } from './art/MissionMark';
+import { RankMark } from './art/RankMark';
+import { TakeawayArt } from './art/TakeawayArt';
+import { GameText } from './lexikon';
 
 export function Overlays() {
   const { state } = useGame();
@@ -94,50 +101,166 @@ function RealLifeHackOverlay() {
   );
 }
 
-/** Freischaltungen plus Ausblick (`next`), wie sie das Aufstiegs- bzw. Abschluss-Overlay zeigt. */
-export function rankOverlayItems(rank: number): string[] {
-  const info = RANK_INFO[rank];
-  if (!info) return [];
-  return info.next ? [...info.unlocks, info.next] : info.unlocks;
-}
-
 const RANK_TEXT: Record<number, UiKey> = { 0: 'rank.text.0', 1: 'rank.text.1', 2: 'rank.text.2', 3: 'rank.text.3', 4: 'rank.text.4' };
 const END_TITLE: Record<number, UiKey> = { 1: 'end.title', 2: 'end.title.2', 3: 'end.title.3', 4: 'end.title.4' };
 /** Ausblick ohne Druck nur am Ende der Geschichte (Mission 4, design.md D12): ohne Datum, ohne „bald“, ohne Teaser. */
-const END_NOTE: Partial<Record<number, UiKey>> = { 4: 'end.note.4' };
+const endNote = (rank: number): UiKey | undefined => (rank !== 4 ? undefined : hasMissionsAfterNeon() ? 'end.note.4.more' : 'end.note.4');
+const appName = (app: AppId) => ui(`desktop.app.${app}` as UiKey);
+
+/** Was der Rang freischaltet, so wie es das Overlay zeigt: Namen der Apps, dann Befehle; vor Rang 1 die Sätze aus `RANK_INFO`. */
+export function rankOverlayItems(rank: number): string[] {
+  const tools = RANK_TOOLS[rank];
+  return tools ? [...tools.apps.map(appName), ...tools.commands] : (RANK_INFO[rank]?.unlocks ?? []);
+}
 
 /**
- * Aufstieg bzw. kombinierter Abschluss einer Mission (Rang, Freischaltungen, Export-Code, Pause) in einem Overlay.
- * Rang 1 (`rank-1`, Ende von Mission 1) und `mission-<rang>-end` (Effekt `rank` mit `final`) sind Abschlüsse.
+ * Alle Texte des Missionsendes 1 bis 4 für die Lesebudgets, auch die zugeklappten. Von den Entscheidungssätzen zählt der
+ * längste; einer davon steht am Ende einer gespielten Mission immer da. `abschluss.ui.test.tsx` vergleicht mit dem Bildschirm.
  */
+export function rankOverlayTexts(rank: number): string[] {
+  const end = RANK_ENDS[rank];
+  if (!end) return [];
+  const count = (t: string) => t.split(/\s+/).length;
+  const decision = end.decisions.map((d) => ui(d.text)).reduce((a, b) => (count(b) > count(a) ? b : a));
+  const note = endNote(rank);
+  return [
+    ui(END_TITLE[rank]),
+    ui('ranks.current'),
+    RANKS[rank],
+    decision,
+    ui('rankEnd.takeaways'),
+    ...end.takeaways.map((t) => ui(t.text)),
+    ui('rankEnd.tools'),
+    ...rankOverlayItems(rank),
+    ui('rankEnd.saved'),
+    ui('exportOverlay.title'),
+    ui('end.pause'),
+    ...(note ? [ui(note)] : []),
+    ui('end.back'),
+  ];
+}
+
+/** Bühne: Rangzeichen, Name des Rangs, Signet der Mission. */
+function RankStage({ rank, mission }: { rank: number; mission: MissionId }) {
+  const { state } = useGame();
+  return (
+    <div className="rank-stage">
+      <RankMark rank={rank} />
+      <div>
+        <p>{ui('ranks.current')}</p>
+        <p className={`rank-name ${state.settings.effects ? 'glow3' : ''}`}>{RANKS[rank]}</p>
+      </div>
+      <MissionMark mission={mission} size={96} />
+    </div>
+  );
+}
+
+/** Aufstieg ohne Missionsende: Rang Signal im Prolog. */
 function RankOverlay({ rank, final = false }: { rank: number; final?: boolean }) {
   const close = useClose();
-  const { state } = useGame();
-  const abschluss = final || rank === 1;
-  const note = rank === 4 && hasMissionsAfterNeon() ? 'end.note.4.more' : END_NOTE[rank];
+  if (RANK_ENDS[rank] && (final || rank === 1)) return <RankEndOverlay rank={rank} end={RANK_ENDS[rank]} />;
   return (
-    <Modal title={abschluss ? ui(END_TITLE[rank] ?? 'rank.title') : ui('rank.title')} className="rank-modal" focusTitle>
-      <p className={`rank-name ${state.settings.effects ? 'glow3' : ''}`}>{RANKS[rank]}</p>
-      <p>{ui(RANK_TEXT[rank] ?? 'rank.text.1')}</p>
+    <Modal title={ui('rank.title')} className="rank-modal" focusTitle>
+      <RankStage rank={rank} mission="prolog" />
+      <p>{ui(RANK_TEXT[rank] ?? 'rank.text.0')}</p>
       <h3>{ui('rank.new')}</h3>
       <ul>
         {rankOverlayItems(rank).map((u) => (
-          <li key={u}>✦ {u}</li>
+          <li key={u}>{u}</li>
         ))}
       </ul>
-      {abschluss && (
-        <>
-          <h3>{ui('exportOverlay.title')}</h3>
-          <p>{ui('exportOverlay.text')}</p>
-          <ExportCodeBox />
-          <p className="muted">{ui('end.pause')}</p>
-          {note && <p className="muted">{ui(note)}</p>}
-        </>
-      )}
       <button className="btn primary" onClick={close}>
-        {abschluss ? ui('end.back') : ui('common.next')}
+        {ui('common.next')}
       </button>
     </Modal>
+  );
+}
+
+/**
+ * Abschluss von Mission 1 bis 4 in einem Overlay (progression): sichtbar nur Bühne, ein Satz mit der eigenen Entscheidung
+ * und drei Merkbilder. Werkzeuge und Export-Code sind zugeklappt; konnte der Browser nicht speichern, ist der Code offen.
+ */
+function RankEndOverlay({ rank, end }: { rank: number; end: RankEndDef }) {
+  const close = useClose();
+  const { state, localStored } = useGame();
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const entry = HANDBOOK.find((h) => h.id === entryId);
+  const decision = end.decisions.find((d) => conditionsMet(state.flags, d.if));
+  const tools = RANK_TOOLS[rank];
+  const note = endNote(rank);
+  return (
+    <>
+      <Modal title={ui(END_TITLE[rank])} className="rank-modal" focusTitle>
+        <RankStage rank={rank} mission={end.mission} />
+        <p>{ui(decision?.text ?? RANK_TEXT[rank])}</p>
+        <h3>{ui('rankEnd.takeaways')}</h3>
+        <ul className="takeaways">
+          {end.takeaways.map(({ picture, text, handbook }) => (
+            <li key={picture}>
+              {state.handbook.includes(handbook) ? (
+                <button type="button" className="takeaway" aria-haspopup="dialog" aria-label={ui('rankEnd.lookupAria', { text: ui(text) })} onClick={() => setEntryId(handbook)}>
+                  <TakeawayArt id={picture} />
+                  <span>{ui(text)}</span>
+                  <span className="takeaway-more">
+                    <AppIcon app="handbook" />
+                  </span>
+                </button>
+              ) : (
+                <div className="takeaway">
+                  <TakeawayArt id={picture} />
+                  <span>{ui(text)}</span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        {tools && (
+          <details>
+            <summary>{ui('rankEnd.tools')}</summary>
+            <ul className="rank-tools">
+              {tools.apps.map((app) => (
+                <li key={app} className="rank-tool">
+                  <AppIcon app={app} size="tile" />
+                  {appName(app)}
+                </li>
+              ))}
+              {tools.commands.map((c) => (
+                <li key={c}>
+                  <code className="rank-tool">{c}</code>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {/* `key`: Scheitert das Speichern erst, während das Fenster offen ist, klappt der Code von selbst auf. */}
+        <details key={String(localStored)} open={!localStored}>
+          <summary>{ui('exportOverlay.title')}</summary>
+          <ExportCodeBox />
+        </details>
+        <p>{ui(localStored ? 'rankEnd.saved' : 'exportOverlay.failed')}</p>
+        <p className="muted">
+          {ui('end.pause')}
+          {note && ` ${ui(note)}`}
+        </p>
+        <button className="btn primary" onClick={close}>
+          {ui('end.back')}
+        </button>
+      </Modal>
+      {/* Nachlesen, ohne den Abschluss zu schließen: Sonst liefe die Geschichte weiter. */}
+      {entry && (
+        <Modal title={entry.title} onClose={() => setEntryId(null)} focusTitle>
+          <p>
+            <strong>{entry.core}</strong>
+          </p>
+          <p>
+            <GameText text={entry.short} />
+          </p>
+          <button className="btn" onClick={() => setEntryId(null)}>
+            {ui('common.close')}
+          </button>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -184,6 +307,12 @@ export function MissionEndOverlay({ mission, onClose }: { mission: MissionId; on
   const end = MISSION_ENDS[mission];
   return (
     <Modal title={end ? t(end.title) : ui('missionEnd.title')} onClose={onClose} className="mission-end-modal" focusTitle>
+      {/* Missionen mit Vorwarnung (7 und 8) bleiben ohne Bild. */}
+      {!sensitiveMission(mission) && (
+        <div className="mission-end-mark">
+          <MissionMark mission={mission} />
+        </div>
+      )}
       <MissionEndText mission={mission} />
       <h3>{ui('exportOverlay.title')}</h3>
       <p>{ui(localStored ? 'exportOverlay.text' : 'exportOverlay.failed')}</p>
