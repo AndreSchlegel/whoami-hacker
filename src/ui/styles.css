@@ -609,8 +609,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .sysmon.loud .sysmon-bar span { background: var(--c-warn); }
 .sysmon.anim .sysmon-bar span { animation: sysmon-pulse 1s ease-in-out infinite alternate; }
 @keyframes sysmon-pulse { from { opacity: 0.6; } to { opacity: 1; } }
-.skins-popups { pointer-events: none; }
-.skins-popup { background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
+.skins-popup { font: inherit; text-align: left; border: 0; cursor: pointer; background: var(--c-warn); color: var(--c-onAccent); font-weight: bold; padding: 0.4rem 0.7rem; border-radius: 0.3rem; box-shadow: 0 0.2rem 0.6rem #0008; }
 .skins-popup.anim { animation: sysmon-pulse 0.8s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .sysmon.anim .sysmon-bar span, .skins-popup.anim { animation: none; } }
 .msg-from { margin: 0.4rem 0 0.1rem; font-size: 0.8rem; font-weight: bold; color: var(--c-cyan); }
@@ -1120,8 +1119,28 @@ ul.pruef-list { list-style: none; }
 /* Werbefenster stapeln sich in der Leiste: sichtbar, aber nie über dem Text der offenen App. */
 .rdp-rail .skins-popups { order: 1; display: grid; gap: 0.3rem; margin-top: auto; }
 .rdp-rail .skins-popup { width: 6.6rem; box-sizing: border-box; font-size: 0.75rem; padding: 0.3rem 0.4rem; }
+.skins-popup.closing { animation: skins-close 0.45s ease-in both; }
+.skins-popup.closing.p1 { animation-delay: 0.3s; }
+.skins-popup.closing.p2 { animation-delay: 0.6s; }
+.skins-popup.closing.p3 { animation-delay: 0.8s; }
+.skins-popup.closing.p4 { animation-delay: 1s; }
+@keyframes skins-close { to { transform: scale(0.1); opacity: 0; } }
+.skins-note { margin: 0; width: 6.6rem; font-size: 0.8rem; }
+.skins-note:empty { display: none; }
+.sysmon-fan { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.sysmon-fan svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.sysmon-fan .blades { transform-origin: 12px 12px; }
+.sysmon.anim .blades { animation: fan-spin 0.6s linear infinite; }
+@keyframes fan-spin { to { transform: rotate(360deg); } }
+.sysmon-left { display: grid; margin-top: 0.2rem; padding-top: 0.2rem; border-top: 1px solid var(--c-border); }
+/* Verbinden: Der fremde Bildschirm geht einmal an. */
+.rdp-screen { animation: rdp-on 0.4s ease-out; }
+@keyframes rdp-on { from { opacity: 0; transform: scaleY(0.05); } }
+@media (prefers-reduced-motion: reduce) { .rdp-screen, .skins-popup.closing, .sysmon.anim .blades { animation: none; } }
 .rdp-rail .skins-popup.p1 { margin-left: 0.3rem; }
-.rdp-rail .sysmon { order: 2; }
+.rdp-rail .sysmon { order: 2; position: sticky; bottom: 0; padding: 0.4rem; }
+/* Mehr als drei Werbefenster schieben sich übereinander, damit die Systemanzeige sichtbar bleibt. */
+.rdp-rail .skins-popups:has(.p3) .skins-popup + .skins-popup { margin-top: -1.1rem; border-top: 2px solid var(--c-panel); }
 .rdp-off { margin: auto; max-width: 34rem; text-align: center; display: grid; justify-items: center; gap: 0.6rem; padding: 1rem; }
 .rdp-off h3, .rdp-off p { margin: 0; }
 .cable-art { width: min(22rem, 100%); fill: none; stroke: var(--c-muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

@@ -60,4 +60,8 @@ export const M2_UI = {
   'sysmon.fanLoud': 'Lüfter: laut',
   'sysmon.fanQuiet': 'Lüfter: leise',
   'sysmon.popup': 'Gratis-Skins! Jetzt klicken!',
+  'sysmon.popups': 'Werbefenster auf {host}',
+  'sysmon.popupMore': 'Zack, noch mehr! Klicken hilft nicht.',
+  'sysmon.stopped': 'beendet',
+  'sysmon.fileLeft': 'Datei bleibt',
 } as const satisfies Record<string, string>;

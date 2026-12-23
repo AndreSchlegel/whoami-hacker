@@ -135,6 +135,14 @@ Solange eine Verbindung zu einem Rechner besteht, SHALL das Fenster „Fernwartu
 - **WHEN** Effekte abgeschaltet sind
 - **THEN** zeigt die Anzeige dieselben Werte ohne Bewegung
 
+#### Scenario: Prozess gestoppt
+- **WHEN** die Spieler:in den getarnten Prozess beendet
+- **THEN** fällt die Last sichtbar, die Werbefenster klappen zu, und die Anzeige nennt „beendet“ und „Datei bleibt“
+
+#### Scenario: Werbefenster angeklickt
+- **WHEN** die Spieler:in auf „Gratis-Skins! Jetzt klicken!“ klickt
+- **THEN** werden es mehr Fenster (höchstens fünf) mit dem Hinweis, dass Klicken nicht hilft, ohne Fehlversuch und ohne Folge für die Geschichte
+
 ### Requirement: Mehrere NEON-Mitglieder im Chat
 Der NEON-Chat SHALL Nachrichten mehrerer NEON-Mitglieder in einem Gesprächsverlauf zeigen. Jede Folge von Nachrichten derselben Person MUST den Namen der Absender:in als Text und ihren Avatar tragen, nicht nur Farbe oder Bild; für Screenreader nennt jede einzelne Nachricht die Absender:in. Für alle Mitglieder gilt: keine Altersangabe.
 
