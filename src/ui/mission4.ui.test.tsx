@@ -524,7 +524,7 @@ describe('5.7 Dateien-App mit Flags', () => {
     };
     // Vor der Anmeldung (remote-login): Hinweis statt Ordner.
     expect(list()).toEqual([]);
-    expect(screen.getByText(/Du bist auf deinem Laptop/)).toBeInTheDocument();
+    expect(screen.getByText(/auf deinem Laptop/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'annehmen' }));
     expect(list().some((t) => t?.includes('Uebergabe'))).toBe(true);
     expect(list().some((t) => t?.includes('Downloads'))).toBe(true);

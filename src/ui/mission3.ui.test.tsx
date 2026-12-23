@@ -47,9 +47,9 @@ const live = () => screen.getByRole('status', { name: 'Ergebnis' });
 const output = () => screen.getByRole('region', { name: 'Ausgabe' });
 
 describe('5.1 Netzwerkkarte, Reiter „Karte“', () => {
-  it('ohne Sitzung: Hinweis auf dem eigenen Laptop, ohne Auftrag ohne Gerätenamen', () => {
+  it('ohne Sitzung: Hinweis auf dem eigenen Laptop, ohne Auftrag der Weg zur Übungskiste', () => {
     setup(<NetzkarteApp />, directM3());
-    expect(screen.getByText(/Du bist auf deinem Laptop\. Ohne Auftrag/)).toBeInTheDocument();
+    expect(screen.getByText(/Übungskiste auf deinem Laptop/)).toBeInTheDocument();
   });
 
   it('vor ipconfig nur das eigene Gerät, danach der Router, nach router geraete die Geräte; Gäste mit Schloss und Text', () => {

@@ -292,6 +292,8 @@ export interface GameState {
   access: AccessState[];
   /** Wartet das Terminal auf einen Zugang für dieses Gerät? Nur zur Laufzeit: wird nie gespeichert (design.md D2). */
   login: HostId | null;
+  /** Ordner auf dem eigenen Laptop (Übungskiste). Nur zur Laufzeit: Nach dem Neuladen steht man wieder im Home-Ordner. */
+  ownCwd?: string;
   /** Zustand im Netz des verbundenen Rechners (Mission 3); null = kein Rechner mit Netz verbunden. */
   net: NetState | null;
   /** Krypto-Zustand (Mission 4): geprüfte, entschlüsselte Dateien und markierte Mails; null = noch nicht begonnen. */

@@ -1368,5 +1368,6 @@ code.rank-tool { font-family: var(--mono); color: var(--c-lime); background: var
 /* ── Ende Paket Bilder ── */
 
 /* ── Paket Übungskiste ── */
-
+.term-art { display: block; width: max-content; max-width: 100%; overflow: hidden; white-space: pre; line-height: 1.25; color: var(--c-cyan); }
+.login-needed code { color: var(--c-lime); white-space: nowrap; }
 /* ── Ende Paket Übungskiste ── */

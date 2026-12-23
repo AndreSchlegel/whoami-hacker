@@ -554,9 +554,14 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
           clues: s.clues,
           access: s.access,
           handbook: s.handbook,
+          beat: beats[s.beat]?.id,
+          ownCwd: s.ownCwd,
         });
         let next: GameState = { ...s0, terminal: r.terminal, remote: applyRemote(s.remote, r.remote), net: applyNet(s, r.net), crypto: applyCrypto(s.crypto, r.crypto) };
         if (r.logout) next = endSession(next);
+        // Eigener Laptop: `cd` in der Übungskiste; mit einer Anmeldung geht es wieder im Home-Ordner los.
+        if (r.ownCwd) next = { ...next, ownCwd: r.ownCwd };
+        if (r.login) next = { ...next, ownCwd: undefined };
         if (r.login && !next.remote) {
           // Erster Wartezustand in einem Anmelde-Schritt: ein Tipp auf den Passwort-Manager (hint-system, design.md D9).
           next = { ...next, login: r.login };

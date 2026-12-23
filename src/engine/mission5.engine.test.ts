@@ -128,22 +128,23 @@ describe('Eigene Datei im Terminal (D18)', () => {
     expect(out(term5(s, 'cat mo-freitag.log | grep getippt'))).toHaveLength(4);
   });
 
-  it('andere Dateien verweisen weiter auf die Anmeldung; ohne Freigabe gibt es die Datei nicht', () => {
-    const other = out(term5(s, 'cat notiz.txt')).join(' ');
-    expect(other).toMatch(/auf deinem Laptop/);
+  it('andere Dateien gibt es nicht; ohne Freigabe fehlt auch diese', () => {
+    // Mission 2 liegt hinter uns: Statt des Hinweises zur Anmeldung antwortet der Dateibaum mit der Übungskiste.
+    const other = term5(s, 'cat notiz.txt');
+    expect(out(other).join(' ')).toMatch(/gibt es hier nicht: notiz\.txt/);
+    expect(other.puzzle?.fails).toBe(s.puzzle?.fails);
+    expect(other.flags).not.toContain('path.unknown');
     const admin = at('m5-schleife', 'admin');
     for (const cmd of ['ls', 'cat mo-freitag.log', 'grep getippt mo-freitag.log']) {
       const text = out(term5(admin, cmd)).join('\n');
-      expect(text, cmd).toMatch(/auf deinem Laptop/);
+      expect(text, cmd).toMatch(cmd === 'ls' ? /^uebungskiste\/$/ : /gibt es hier nicht: mo-freitag\.log/);
       expect(text, cmd).not.toMatch(/getippt \d+s/);
     }
   });
 
-  it('ohne Datei, ohne Muster oder mit Option kommt die Benutzungshilfe, solange die Datei frei ist', () => {
-    const admin = at('m5-schleife', 'admin');
+  it('ohne Datei, ohne Muster oder mit Option kommt die Benutzungshilfe', () => {
     for (const cmd of ['cat', 'grep', 'grep getippt', 'grep -i getippt mo-freitag.log']) {
       expect(out(term5(s, cmd)), cmd).toEqual([ui(cmd === 'cat' ? 'term.catUsage' : 'term.grepUsage')]);
-      expect(out(term5(admin, cmd)).join(' '), cmd).toMatch(/auf deinem Laptop/);
     }
   });
 

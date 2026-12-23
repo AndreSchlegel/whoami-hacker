@@ -226,7 +226,8 @@ describe('3.11 Prompt', () => {
 describe('Review: geerbte Schlüssel und manipulierte Zeilen bringen nichts zum Absturz', () => {
   it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])('Eingabe „%s“ ist ein unbekannter Befehl', (word) => {
     const r = run(word);
-    expect(r.failed).toBe(true);
+    // Kein Fehlversuch: Das Wort ähnelt keinem Befehl (Gremium 23.12.2026, Spielspaß 2).
+    expect(r.failed).toBe(false);
     const lines = r.terminal.lines.map(renderTermLine);
     expect(lines.at(-1)).toMatch(/kenne ich nicht|Meintest du/);
     expect(() => run(`help ${word}`).terminal.lines.map(renderTermLine)).not.toThrow();
@@ -285,7 +286,7 @@ describe('add-lexikon-verweise 6.1/6.2: lexikon und man', () => {
 
   it('ohne help kein lexikon (abgeleitet, nicht gespeichert)', () => {
     const r = run('lexikon ping', lex({ commands: ['whoami'] }));
-    expect(r.failed).toBe(true);
+    expect(r.terminal.lines.at(-1)?.key).toBe('unknown');
   });
 
   it('help listet lexikon, Tab ergänzt es, Tippfehler werden vorgeschlagen', () => {
