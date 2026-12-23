@@ -86,6 +86,7 @@ export function RemoteDesktop({
                     data-glow={app === glow || undefined}
                     aria-label={isNew ? `${name}, ${ui('common.new')}` : name}
                     aria-current={app === active ? 'true' : undefined}
+                    title={name}
                     onClick={() => onOpen(app)}
                   >
                     <span className="icon" aria-hidden="true">
