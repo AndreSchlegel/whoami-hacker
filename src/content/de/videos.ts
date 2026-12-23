@@ -381,8 +381,8 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'pwd-ls',
         role: 'spiel',
-        durationMs: 10500,
-        caption: 'Im Terminal zeigt pwd, in welchem Ordner du bist. ls zeigt, was darin liegt.',
+        durationMs: 11500,
+        caption: 'pwd („print working directory“) zeigt, in welchem Ordner du bist. ls („list“) zeigt, was darin liegt.',
         picture: {
           kind: 'terminal',
           lines: [
@@ -394,8 +394,8 @@ export const VIDEOS: Record<VideoId, VideoDef> = {
       {
         id: 'cd-cat',
         role: 'spiel',
-        durationMs: 10000,
-        caption: 'cd wechselt in einen Ordner, und cat zeigt, was in einer Datei steht.',
+        durationMs: 10500,
+        caption: 'cd („change directory“) wechselt in einen Ordner, und cat zeigt, was in einer Datei steht.',
         picture: {
           kind: 'terminal',
           lines: [

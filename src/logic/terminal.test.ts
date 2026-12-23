@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RemoteState, Style } from '../engine/types';
 import { AGPC_PATHS } from '../content/de/agpc';
-import { completeInput, initialTerminal, promptText, renderTermLine, runCommand, sanitizeTermLine, type RunContext } from './terminal';
+import { completeInput, GAME_COMMANDS, initialTerminal, promptText, renderTermLine, runCommand, sanitizeTermLine, type RunContext } from './terminal';
 
 const ALL = ['help', 'whoami', 'clear', 'pwd', 'ls', 'cd', 'cat', 'ps', 'kill', 'grep'];
 const HOME: RemoteState = { host: 'ag-pc', cwd: '/home/ag', killed: [], granted: [] };
@@ -161,7 +161,7 @@ describe('3.8 help <befehl>', () => {
     expect(lines.join(' ')).toMatch(/ls -a/);
     expect(lines[2]).toBe('Mehr im Lexikon: lexikon ls');
     // Review S3: kindgerecht, ohne Kürzel wie „(.name)“.
-    expect(lines[1]).toBe('Beispiele: ls Dokumente · ls -a zeigt auch versteckte Punkt-Dateien.');
+    expect(lines[1]).toBe('Beispiele: ls Dokumente · ls -a („all“) zeigt auch versteckte Punkt-Dateien.');
     expect(out('help nichts')[0]).toMatch(/keine Hilfe/);
   });
 });
@@ -348,5 +348,41 @@ describe('add-themen-einfuehrungen 1.8: Begrüßung und Fußzeile von help (D8)'
 
   it('eine gespeicherte Fußzeile übersteht das Laden, fremde Parameter entfallen', () => {
     expect(sanitizeTermLine({ kind: 'out', key: 'help.footer', params: { cmd: 'ls' } })).toEqual({ kind: 'out', key: 'help.footer' });
+  });
+});
+
+describe('Wofür Befehle stehen (Merkhilfe)', () => {
+  // Befehle, deren Name nicht für sich spricht, mit der Langform, die `help <befehl>` nennen muss.
+  const LANGFORM: Record<string, string> = {
+    whoami: 'Wer bin ich?',
+    clear: 'leeren',
+    pwd: 'print working directory',
+    ls: 'list',
+    cd: 'change directory',
+    cat: 'concatenate',
+    ps: 'process status',
+    kill: 'beenden',
+    grep: 'global regular expression print',
+    ipconfig: 'IP configuration',
+    ping: 'Echolot',
+    router: 'route',
+    scan: 'absuchen',
+    nslookup: 'name server lookup',
+    traceroute: 'verfolgen',
+    caesar: 'Julius Caesar',
+  };
+  // Deutsche Befehle erklären sich selbst.
+  const SPRECHEND = ['help', 'verbinde', 'trennen', 'haeufigkeit', 'pruefsumme', 'entschluessele'];
+
+  it('jeder Befehl ist erklärt oder spricht für sich', () => {
+    expect([...Object.keys(LANGFORM), ...SPRECHEND].sort()).toEqual([...GAME_COMMANDS].sort());
+  });
+
+  it.each(Object.entries(LANGFORM))('help %s nennt „%s“', (cmd, langform) => {
+    expect(renderTermLine({ kind: 'out', key: 'help.detail', params: { cmd } })).toContain(langform);
+  });
+
+  it('jede Zeile der Befehlsliste passt bei 1280 × 800 in eine Zeile', () => {
+    for (const cmd of GAME_COMMANDS) expect(renderTermLine({ kind: 'out', key: 'help.row', params: { cmd } }).length, cmd).toBeLessThanOrEqual(86);
   });
 });

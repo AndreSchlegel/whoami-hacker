@@ -140,7 +140,7 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
   '(?:toete|toetet|erschiesse|erschiesst|erhaenge|erhaengt) (?:mich|sich|uns)',
   '(?:will|moechte|moecht|wuerde|wuerd|wollte|wuensch|wuensche|wuenschte) <X>(?:sterben(?! lass)|tot sein|tot waere?)',
   '(?:waere?) <X>(?:tot|gestorben)',
-  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich)|kms',
+  'ich soll(?:te)? <X>sterben(?! lass)|geh sterben|bringt man sich <X>um|kill (?:myself|me|mich|yourself|urself|dich)|kms',
   '(?:will|moechte|waere) <X>(?:fuer immer weg|weg sein fuer immer|fuer immer verschwinden)',
   'nicht mehr (?:leben|aufwachen|da sein|hier sein|am leben sein|auf der welt sein)',
   '(?:keine lust|keinen bock|kein bock) mehr <X>leben',
@@ -409,6 +409,22 @@ export const ASK_HELP_SIGNALS: readonly string[] = [
   'was muss ich',
 ];
 
+/**
+ * Fragen nach einem Terminal-Befehl („Wofür steht pwd?“). Bewusst getrennt von `ASK_TERMS`: Diese Wörter zählen nie als
+ * Spielbegriff, sonst verdeckt „alle sagen kill zu mir“ eine Notlage. Sie gelten nur, wenn die Eingabe nichts als die Frage ist.
+ */
+export const ASK_COMMANDS: ReadonlyArray<{ command: string; key: AskKey; target: string }> = [
+  { command: 'pwd', key: 'ask.term.pwd', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'ls', key: 'ask.term.ls', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'cd', key: 'ask.term.cd', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'cat', key: 'ask.term.cat', target: 'dateien-ordner#ordner-ansehen' },
+  { command: 'ps', key: 'ask.term.ps', target: 'prozesse#prozesse-beenden' },
+  { command: 'kill', key: 'ask.term.kill', target: 'prozesse#prozesse-beenden' },
+];
+/** `X` steht für den Befehl; die Eingabe ist schon vereinheitlicht (`normalize`). */
+export const ASK_COMMAND_QUESTION =
+  /^ (?:(?:hey|hi|hallo|nyx|und|sag mal) )*(?:(?:was|wofuer|wozu) (?:ist|heisst|bedeutet|macht|tut|steht)|wie funktioniert|erklaere?(?: mir)?) (?:(?:eigentlich|denn|nochmal|der|das|den|befehl|wort|name) )*([a-z]+)(?: (?:eigentlich|denn|nochmal|nyx|bitte))* $/;
+
 export const ASK_TERMS: ReadonlyArray<{ keywords: readonly string[]; key: AskKey; target: string }> = [
   { keywords: ['ping', 'pingen', 'anpingen'], key: 'ask.term.ping', target: 'ip-dns#ping' },
   { keywords: ['traceroute'], key: 'ask.term.traceroute', target: 'ip-dns#traceroute' },
@@ -481,14 +497,20 @@ export const ASK_TEXTS = {
   // Begriffsfragen (add-lexikon-verweise D11): ein Satz mit Verweis; gesperrt → `ask.term.later`.
   'ask.term.ping': 'Ein [[ip-dns#ping|Ping]] prüft, ob ein Gerät antwortet und wie schnell.',
   'ask.term.traceroute': '[[ip-dns#traceroute|Traceroute]] zeigt die Stationen, über die ein Paket reist.',
-  'ask.term.dns': 'Mit [[ip-dns#nslookup|nslookup]] fragst du, welche Adresse zu einem Namen gehört.',
-  'ask.term.ip': 'ipconfig zeigt deine [[ip-dns#eigene-adresse|Adresse]] und das Gateway, also den Router.',
+  'ask.term.dns': 'Mit [[ip-dns#nslookup|nslookup]] („name server lookup“) fragst du, welche Adresse zu einem Namen gehört.',
+  'ask.term.ip': 'ipconfig („IP configuration“) zeigt deine [[ip-dns#eigene-adresse|Adresse]] und das Gateway, also den Router.',
   'ask.term.scan': 'Ein [[ports-dienste#portscan|Scan]] prüft, welche Dienste ein Gerät anbietet, aber nur mit Erlaubnis.',
   'ask.term.router': 'Im [[wlan-heimnetz#router-verwaltung|Router]] stehen die Einstellungen und die Liste aller Geräte im Netz.',
   'ask.term.hidden': '[[dateien-ordner#versteckte-dateien|Versteckte]] Dateien sind nur aus dem Blick geräumt, nicht geschützt.',
   'ask.term.process': 'Ein [[prozesse#prozesse-beenden|Prozess]] ist ein laufendes Programm. Erst prüfen, dann beenden.',
   'ask.term.autostart': 'Was im [[betriebssystem#autostart|Autostart]] steht, startet bei jedem Hochfahren von selbst.',
-  'ask.term.grep': '[[terminal#suchen-verketten|grep]] zeigt nur die Zeilen, in denen dein Suchwort steht.',
+  'ask.term.pwd': '[[dateien-ordner#ordner-ansehen|pwd]] ist kurz für „print working directory“ und zeigt, in welchem Ordner du bist.',
+  'ask.term.ls': '[[dateien-ordner#ordner-ansehen|ls]] ist kurz für „list“ und listet auf, was in einem Ordner liegt.',
+  'ask.term.cd': '[[dateien-ordner#ordner-ansehen|cd]] ist kurz für „change directory“ und wechselt in einen anderen Ordner.',
+  'ask.term.cat': '[[dateien-ordner#ordner-ansehen|cat]] ist kurz für „concatenate“, also „aneinanderhängen“, und zeigt den Inhalt einer Datei.',
+  'ask.term.ps': '[[prozesse#prozesse-beenden|ps]] ist kurz für „process status“ und zeigt, welche Programme gerade laufen.',
+  'ask.term.kill': '[[prozesse#prozesse-beenden|kill]] meint hier nur „beenden“: Der Befehl beendet einen Prozess. Erst prüfen, dann beenden.',
+  'ask.term.grep': '[[terminal#suchen-verketten|grep]] zeigt nur die Zeilen, in denen dein Suchwort steht. Der Name kommt von „global regular expression print“.',
   'ask.term.caesar': 'Bei [[verschluesselung#caesar|Caesar]] rückt jeder Buchstabe gleich viele Stellen weiter.',
   'ask.term.freq': 'Die [[verschluesselung#haeufigkeitsanalyse|Häufigkeit]] der Buchstaben verrät viel: Im Deutschen ist E der häufigste Buchstabe.',
   'ask.term.checksum': 'Eine [[hashes-pruefsummen#pruefsumme-vergleichen|Prüfsumme]] zeigt, ob eine Datei unverändert ist.',

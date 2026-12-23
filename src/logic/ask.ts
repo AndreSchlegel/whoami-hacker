@@ -19,6 +19,8 @@ import {
   ASK_PLATFORM_FACT,
   ASK_QUESTION_PATTERNS,
   ASK_STORY,
+  ASK_COMMAND_QUESTION,
+  ASK_COMMANDS,
   ASK_TERMS,
   ASK_TEXTS,
   type AskCategory,
@@ -163,6 +165,13 @@ function termOf(input: string) {
   return ASK_TERMS.find((t) => t.keywords.some((kw) => hasWord(norm, kw)));
 }
 
+/** Reine Frage nach einem Befehl („Was heißt cd?“, „ls?“); alles darüber hinaus ist eine Bitte um Hilfe oder eine Erzählung. */
+export function commandOf(input: string) {
+  const norm = normalize(input);
+  const word = ASK_COMMAND_QUESTION.exec(norm)?.[1] ?? (input.trim().endsWith('?') ? norm.trim() : '');
+  return ASK_COMMANDS.find((c) => c.command === word);
+}
+
 /**
  * Ist die Eingabe eine Begriffsfrage (design.md D11)? „Was ist/sind/heißt/bedeutet/macht …“, „Wie funktioniert …“,
  * „Wofür/Wozu …“, „Erklär …“ oder eine kurze Frage mit dem Begriff als Hauptwort („Ping?“, „Was ist ein Router?“).
@@ -200,7 +209,7 @@ export function categorize(input: string): AskCategory | 'stand' {
   if (looksPersonal(input)) return 'personal';
   if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw)) || platformContact(norm)) return 'contact';
   if (isPlainHelp(norm)) return 'help';
-  if (termOf(input) && isTermQuestion(input)) return 'term';
+  if (commandOf(input) || (termOf(input) && isTermQuestion(input))) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
 }
@@ -229,7 +238,7 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   // Druck mit Bildern oder Treffen klingt oft wie ein Kontaktversuch: Der Satz zu echten Sorgen steht immer dabei.
   if (cat === 'contact') return [{ key: 'ask.contact' }, { key: 'ask.help' }];
   if (cat === 'term') {
-    const term = termOf(input);
+    const term = commandOf(input) ?? termOf(input);
     return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];
   }
   // Ein Gruß oder Dank darf nicht verdecken, was danach kommt („hey nyx …“).

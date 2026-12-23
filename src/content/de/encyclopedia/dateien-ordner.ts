@@ -53,7 +53,7 @@ export const dateienOrdner: EncyclopediaArticle = {
       id: 'ordner-ansehen',
       title: 'Ordner ansehen und Dateien lesen',
       keywords: ['pwd', 'ls', 'cd', 'cat', 'dir', 'Ordner ansehen', 'Datei lesen'],
-      text: 'Im Terminal gibt es für jeden Schritt einen kurzen Befehl. pwd zeigt, in welchem Ordner du gerade bist. ls listet auf, was in einem Ordner liegt. cd wechselt in einen anderen Ordner, cd .. geht eine Ebene hoch. cat gibt den Inhalt einer Textdatei aus. Diese Befehle ändern nichts, sie schauen nur. Unter Windows heißen einige anders, etwa dir statt ls und type statt cat. Ein Dateimanager wie der Explorer oder der Finder zeigt dasselbe mit Bildern.',
+      text: 'Im Terminal gibt es für jeden Schritt einen kurzen Befehl. Die Namen sind Abkürzungen aus dem Englischen. pwd („print working directory“) zeigt, in welchem Ordner du gerade bist. ls („list“) listet auf, was in einem Ordner liegt. cd („change directory“) wechselt in einen anderen Ordner, cd .. geht eine Ebene hoch. cat („concatenate“, aneinanderhängen) gibt den Inhalt einer Textdatei aus. Diese Befehle ändern nichts, sie schauen nur. Unter Windows heißen einige anders, etwa dir („directory“) statt ls und type statt cat. Ein Dateimanager wie der Explorer oder der Finder zeigt dasselbe mit Bildern.',
     },
     {
       id: 'versteckte-dateien',
