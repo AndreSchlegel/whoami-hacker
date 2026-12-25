@@ -23,6 +23,10 @@ Nicht Teil: Rangliste, Bestwerte, Countdown, Teilen, Felder setzen, Ton, Änderu
 
 ### Modified Capabilities
 - `mission-select`: Schnellstart, drei Türen und das Mitnehmen des Ergebnisses.
+- `encyclopedia`: Artikel „Online-Spiele“ und „Programmieren“.
+- `handbook`: zwei Einträge zu Mission 9.
+- `hint-system`: Hinweise zu Mission 9.
+- `chat-free-text`: Fragen zu Spielen, klare Grenze beim Cheaten.
 
 ## Impact
 

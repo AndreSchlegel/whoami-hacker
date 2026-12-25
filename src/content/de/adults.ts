@@ -11,6 +11,8 @@ export interface AdultsContent {
   title: string;
   intro: string;
   learn: { title: string; items: string[] };
+  /** Schnellstart ohne Begleitung und Spielwerkstatt (Mission 9). */
+  quick: { title: string; paragraphs: string[] };
   kodex: { title: string; items: string[]; note: string };
   privacy: { title: string; text: string };
   fiction: string;
@@ -30,7 +32,7 @@ export const ADULTS: AdultsContent = {
   intro:
     'whoami: Hacker ist ein kostenloses Browserspiel für Kinder und Jugendliche von 10 bis 16 Jahren. Die Spieler:innen schlüpfen in die Rolle von „White-Hat-Hacker:innen“: Sie verstehen Technik so gut, dass sie Schwachstellen finden, und nutzen dieses Wissen, um andere zu schützen. Auf einem simulierten Smartphone und Laptop lösen sie Rätsel, sammeln Hinweise und lernen nebenbei, wie Computer, Netze und Passwörter funktionieren. Alles ist erfunden: die Gruppe NEON, die Figur Nyx, alle Konten und Webseiten.',
   learn: {
-    title: 'Was lernt Ihr Kind? (Prolog und acht Missionen, je etwa eine halbe Stunde)',
+    title: 'Was lernt Ihr Kind? (Prolog und neun Missionen, je etwa eine halbe Stunde)',
     items: [
       'Prolog und Mission 1 „Der Test“: Online-Kontakte können sich als jemand anderes ausgeben, auch mit scheinbaren Beweisen. Ihr Kind lernt, woran man Fakes erkennt: Fragen nach privaten Daten, Zeitdruck, Geheimhaltung. Bei Unsicherheit gehört eine erwachsene Vertrauensperson dazu. Außerdem geht es darum, warum Passwörter aus Haustiernamen oder Jahreszahlen leicht zu erraten sind, was öffentliche Profile verraten, wie man eine starke Passphrase aus zufälligen Wörtern bildet und warum eine Zwei-Faktor-Anmeldung zusätzlich schützt.',
       'Mission 2 „Unter der Oberfläche“: Ihr Kind sieht, wie Dateien, Ordner und laufende Programme zusammenhängen, und beendet ein schädliches Programm, ohne etwas zu löschen. Es erfährt, warum „Gratis“-Generatoren für Skins, Münzen oder Cheats oft selbst das Schadprogramm sind. Private Ordner bleiben tabu, solange die Person, der sie gehören, nicht zugestimmt hat.',
@@ -40,7 +42,15 @@ export const ADULTS: AdultsContent = {
       'Mission 6 „Der Preis von gratis“: Ihr Kind prüft eine erfundene Gratis-App. Es unterscheidet eingetippte, nebenbei entstandene und vermutete Daten, verfolgt an einem Beispiel, wer für Werbung bezahlt, und stellt Freigaben so ein, dass nur Nötiges das Handy verlässt. Zum Schluss gibt es eine begründete Empfehlung ab; keine Wahl gilt als falsch. Freiwillig kann es danach eine App auf dem eigenen Handy ansehen. Abgefragt oder gespeichert wird davon nichts. Zum Rechtsstand (geprüft am 22.12.2026): Stützt sich ein Online-Dienst auf eine Einwilligung, müssen in Deutschland bei Kindern unter 16 Jahren die Eltern oder Sorgeberechtigten zustimmen (Art. 8 DSGVO). Sie können Auskunft und Löschung verlangen (Art. 15 und 17 DSGVO); für die Löschung gibt es Ausnahmen.',
       'Mission 7 „Der Gruppenchat“: Ihr Kind lernt, Spaß, Streit und Mobbing zu unterscheiden, und berät eine Figur, die alles mitliest. Es testet außerdem eine erfundene Meldestelle und findet einen Fehler: Sie verrät, wer Hilfe geholt hat. Mobbing kann von einer Gruppe oder einer einzelnen Person ausgehen. Es kommen Ausgrenzung und Spott vor, aber keine schlimmen Schimpfwörter, keine Bilder und keine Gewalt. Ihr Kind sieht vorher, worum es geht, und kann jederzeit aufhören oder überspringen. Für 10- bis 12-Jährige empfehlen wir, gemeinsam zu spielen.',
       'Mission 8 „Nur unter uns“ ist kurz und handelt von Menschen, die im Netz das Vertrauen von Kindern ausnutzen, um sie sexuell auszunutzen (Cybergrooming). Ihr Kind lernt Warnzeichen kennen und sieht, wie sich eine erfundene Figur Hilfe holt. Das Wort „sexuell“ kommt in der Vorwarnung und in einer sachlichen Erklärung vor. Es gibt keine sexuellen Inhalte, keine Bilder, keinen Chat mit einer Täterfigur und keine Schockmomente. Ihr Kind kann jederzeit aufhören oder überspringen. Für 10- bis 12-Jährige empfehlen wir, gemeinsam zu spielen.',
+      'Mission 9 „Der Cheat“: Ihr Kind ändert mit Erlaubnis ein kleines, eigens gebautes Spiel und fälscht eine Punktzahl. Dann sieht es, was das für ehrliche Mitspielende bedeutet, und baut eine Prüfung ein. Es lernt, warum ein Server nicht glauben darf, was ein einzelner Rechner meldet, und warum eine zu strenge Prüfung Ehrliche trifft. Drei Fragen trennen Basteln von Cheaten: Wem gehört das Spiel? Wer spielt mit? Haben alle Ja gesagt? Niemand wird gesucht oder bloßgestellt. Echte Spiele, Cheat-Programme und Tricks dafür kommen nicht vor. Die Mission braucht kein Vorwissen und eignet sich als Einstieg für Kinder, die vor allem gern spielen. Danach empfiehlt das Spiel den Prolog, denn dort geht es um Fremde, die online schreiben.',
       'Durchgehend: Man hackt nur mit ausdrücklicher Erlaubnis, bleibt im vereinbarten Rahmen und meldet Funde verantwortungsvoll. Zugangsdaten gehören in einen Passwort-Manager, nicht in Mails oder Chats. Fremde Geräte betritt man nur mit einem Zugang, den die Besitzer:in für den Auftrag freigibt, und meldet sich danach wieder ab. Nach den Missionen 2 bis 4 kann Ihr Kind freiwillig am eigenen Gerät nachsehen: laufende Programme, WLAN-Namen und Gerätename, das eigene Postfach. Der Schritt lässt sich überspringen, und nichts davon wird gespeichert.',
+    ],
+  },
+  quick: {
+    title: 'Schnellstart und Spielwerkstatt',
+    paragraphs: [
+      'Der Schnellstart „Hack in 60 Sekunden“ auf der Startseite ist ohne Begleitung gedacht. Ihr Kind ändert eine Zahl in unserem eigenen Übungsspiel und sieht sofort, was passiert. Trotz des Namens läuft keine Uhr. Niemand schreibt Ihrem Kind, es braucht keinen Namen, und gespeichert wird nichts.',
+      'In der Spielwerkstatt baut Ihr Kind das kleine Spiel „Dachkatze“ um: vier Zahlen und eine Wenn-dann-Regel. Das ist ein erster Schritt ins Programmieren. Es gibt keine Punkte, keine Rangliste und kein Teilen mit anderen. Das Spiel bewegt sich nur, wenn Ihr Kind etwas tut. Aufhören geht also jederzeit, ohne etwas zu verpassen.',
     ],
   },
   kodex: {
@@ -123,6 +133,8 @@ export const ADULTS: AdultsContent = {
       '„Warum ist es nicht okay, das Passwort einer Freundin auszuprobieren, auch wenn es leicht wäre?“',
       '„Magst du mir an einer Mail zeigen, wie man prüft, wohin ein Link wirklich führt? Du suchst die Mail aus.“ Und dazu: „Falls du mal draufklickst, sag es mir. Dann ändern wir zusammen das Passwort. Ärger gibt es dafür nicht.“',
       '„Wenn du einen Feed bauen dürftest: Was käme nach oben? Und wo wäre Schluss?“',
+      '„Zeig mir mal dein Spiel! Was würdest du daran ändern, wenn du es gebaut hättest?“',
+      '„Wann ist Ändern Basteln, und ab wann ist es Cheaten?“ (Viele haben es schon einmal ausprobiert. Fragen Sie neugierig, nicht als Verhör.)',
       '„Womit verdient die App, die du am liebsten magst, eigentlich Geld?“ (Bitte ohne Vorwurf. Erzählen Sie ruhig, wo Sie selbst hängen bleiben.)',
       '„Welche App auf unseren Geräten weiß mehr, als sie braucht?“',
       '„Wollen wir zusammen im Router nachsehen, welche Geräte bei uns im WLAN hängen? Erkennst du alle? Und wie heißt eigentlich dein Handy dort?“',

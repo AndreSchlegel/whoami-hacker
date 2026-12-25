@@ -20,6 +20,7 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | Stufen | **Eine Hauptstory für alle.** Ein jederzeit umschaltbarer Spielstil **user / admin / root** regelt Textmenge, Hilfen und Erklärtiefe; zusätzlich optionale **root-Challenges** für Fortgeschrittene. Der Stil ist eine Vorliebe, keine Prüfung – wer „root“ wählt und hängt, kann wechseln |
 | Interaktion | Simulierter Fake-Desktop (Mail, Chat, Dateien, Browser …); das Terminal wird schrittweise freigeschaltet und immer wichtiger |
 | Struktur | **Prolog + in sich abgeschlossene Missionen** mit eigenem Fall und Rahmen. NEON und Nyx verbinden sie; ein durchgehender Gegenspieler ist nicht nötig |
+| Einstiege | **Drei Türen in eine Geschichte:** Zocken (Schnellstart „Hack in 60 Sekunden“, dann Mission 9), Geschichte (Prolog), Basteln (Spielwerkstatt). Der gewählte Einstieg wird nicht gespeichert, und niemand wird in einen Typ einsortiert. Der Schnellstart hat keine Figuren, keinen Namen und keinen Spielstand. Vor Mission 9 stehen Fiktionshinweis, Kodex und die Regel zum Vertrauen; danach empfiehlt das Spiel den Prolog. Wer Mission 9 geschafft hat, nimmt Mappenblatt und Spielwerkstatt mit |
 | Kollektiv | **NEON** – eine Gruppe junger White-Hat-Hacker:innen |
 | Mentor:in | **Nyx**, selbst Jugendliche:r (im Spiel ohne Altersangabe, siehe `docs/ENTSCHEIDUNGEN.md` E8), geschlechtsneutral. Gleich zu Beginn sagt Nyx sinngemäß: „Trau Fremden im Netz nicht – auch mir nicht. Überprüf mich.“ Die erste Aufgabe ist, Nyx und NEON zu verifizieren. Damit wird das Grooming-Muster (anonyme Person lockt Kind in geheime Gruppe) nicht reproduziert, sondern zum Lerninhalt |
 | Erlaubnis zum Hacken | **NEON hackt nur mit Erlaubnis** (Kodex-Grundsatz, Abgrenzung zu § 202a StGB). Mission 1 = Training an Nyx' eigenen Testsystemen. Später: Aufträge, Bug-Bounty-Programme. Ein Hinweis ist ein Anlass, nie eine Erlaubnis. Lücken werden verantwortungsvoll gemeldet (Responsible Disclosure) |
@@ -44,7 +45,8 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 - Dateien & Betriebssystem (Ordner, Pfade, versteckte Dateien, Rechte, Prozesse, Terminal)
 - Netzwerke & Internet (IP, Router, DNS, Ports, Weg einer Webseite)
 - Passwörter & Kryptografie (Passwortstärke, Brute Force, Hashes, Verschlüsselung, Phishing/Social Engineering)
-- Programmieren & Skripte (Schleifen, Automatisierung)
+- Programmieren & Skripte (Variablen, Bedingungen, Schleifen, Automatisierung); Einstieg über das eigene kleine Spiel „Dachkatze“
+- Online-Spiele (Server, Client, Lag, warum ein Server nachrechnet)
 - Gesellschaft & Technik: Social-Media-Gefahren (süchtig machende Algorithmen, gefährliche Challenges),
   Suchtmechaniken in Spielen (Kaufanreize, Lootboxen, Dark Patterns), Datenschutz, KI & Prompt Injection
 
@@ -61,10 +63,11 @@ Der Hacker-Mythos ist der Motivationstreiber; schnelle Erfolgserlebnisse von Min
 | 6 | Der Preis von gratis | Auftrag von Frau Demir (Test-Handy) | Datenabflüsse finden, Berechtigungen | Wie Gratis-Apps mit Daten Geld verdienen |
 | 7 | Der Gruppenchat | Auftrag mit Vorwarnung (nachgestellte Gruppen) | Mustererkennung, sicherer Meldeweg | Mobbing in Gruppen, Hilfe holen |
 | 8 | Nur unter uns | Auftrag mit Vorwarnung (Jugendtreff) | – | Cybergrooming, Warnzeichen, Hilfe holen |
-| 9 | Glitzerkristalle | Bug-Bounty von Feedcorp | Wahrscheinlichkeiten, Datenanalyse | Lootboxen, Dark Patterns |
-| 10 | Automatisieren | Auftrag | Skripte, Schleifen | – |
-| 11 | Die Assistenz | Auftrag | Wie Sprach-KIs funktionieren, Prompt Injection (simuliert) | KI-Verantwortung |
-| 12 | Finale | offen | Alles zusammen | Entscheidung: verantwortungsvoll melden vs. Rache/Leak |
+| 9 | Der Cheat | Auftrag des Jugendtreffs (Raptors Kopie, Übungsserver) | Server und eigener Rechner, Variablen, Prüfen und Nachrechnen | Basteln oder Cheaten, faire Regeln, Fehlalarm gegen Ehrliche |
+| 10 | Glitzerkristalle | Bug-Bounty von Feedcorp | Wahrscheinlichkeiten, Datenanalyse | Lootboxen, Dark Patterns |
+| 11 | Automatisieren | Auftrag | Skripte, Schleifen | – |
+| 12 | Die Assistenz | Auftrag | Wie Sprach-KIs funktionieren, Prompt Injection (simuliert) | KI-Verantwortung |
+| 13 | Finale | offen | Alles zusammen | Entscheidung: verantwortungsvoll melden vs. Rache/Leak |
 
 ## Vor dem Prototyp noch zu klären (aus dem Review)
 

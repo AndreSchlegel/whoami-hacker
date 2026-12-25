@@ -48,10 +48,10 @@ describe('Dateien je Mission', () => {
     for (const [b, id] of ending) expect(b.until, b.id).toEqual([`mission.closed:${id}`]);
   });
 
-  it('Missionen 5, 6, 7, 8 stehen in dieser Reihenfolge, alles Weitere danach (D9)', () => {
+  it('Missionen 5, 6, 7, 8, 9 stehen in dieser Reihenfolge, alles Weitere danach (D9)', () => {
     const later = MISSIONS.map((m) => m.id).filter((id) => !['prolog', 'm1', 'm2', 'm3', 'm4'].includes(id));
     // Die Missionen entstehen in getrennten Zweigen: Bis alle da sind, zählt nur die Reihenfolge der vorhandenen.
-    const planned = ['m5', 'm6', 'm7', 'm8'].filter((id) => later.includes(id as (typeof later)[number]));
+    const planned = ['m5', 'm6', 'm7', 'm8', 'm9'].filter((id) => later.includes(id as (typeof later)[number]));
     expect(later.slice(0, planned.length)).toEqual(planned);
   });
 });

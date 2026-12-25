@@ -195,3 +195,7 @@ Grundlage: Berichte und Zusammenführung in `docs/reviews/2026-12-22-ausbau/`. F
 - B10: „Sexuell“ steht in Mission 8 sachlich im Text.
 - B11: Der Prolog wird vorab ergänzt: Auch wer lange nett ist, kann gefährlich sein.
 - B12: Die erfundene Person im Testkonto von Mission 1 heißt Friedrich statt Mika, damit sich seltener ein Kind mit demselben Namen gemeint fühlt. Interne Kennungen (`mika`, `fotobox-mika`) bleiben, weil sie in Spielständen stehen.
+
+## Nachtrag: Einstieg für Kinder, die zocken (2026-12-25)
+
+Grundlage: [reviews/2026-12-25-zocken](reviews/2026-12-25-zocken/README.md), dort stehen alle Entscheidungen. Kurz: Mission 9 „Der Cheat“ kommt nach Mission 8 und ist direkt startbar, dazu Schnellstart und Spielwerkstatt. „Glitzerkristalle“ (B7) wird Mission 10.

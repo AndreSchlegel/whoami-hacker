@@ -34,7 +34,7 @@ describe('Lexikon: Typ und Liste', () => {
     expect(sample.block).toBe('system');
   });
 
-  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung und je einen zu Mission 5 bis 8', () => {
+  it('enthält die 11 Artikel aus dem Change, die 2 aus Mission 3, den aus Mission 4, den zur Anmeldung, je einen zu Mission 5 bis 8 und die 2 aus Mission 9', () => {
     expect(ENCYCLOPEDIA.map((a) => a.id).sort()).toEqual(
       [
         'osint',
@@ -56,6 +56,8 @@ describe('Lexikon: Typ und Liste', () => {
         'daten-werbung',
         'cybermobbing',
         'cybergrooming',
+        'online-spiele',
+        'programmieren',
       ].sort(),
     );
   });
@@ -266,11 +268,19 @@ const REQUIRED_TERMS = [
   'feeds-empfehlungen#endloses-scrollen',
   'feeds-empfehlungen#automatisches-abspielen',
   'feeds-empfehlungen#serie',
+  // add-mission-9-der-cheat
+  'online-spiele#server',
+  'online-spiele#client',
+  'online-spiele#lag',
+  'online-spiele#moeglich',
+  'programmieren#variable',
+  'programmieren#bedingung',
+  'programmieren#schleife',
 ];
 const allTerms = ENCYCLOPEDIA.flatMap((a) => (a.terms ?? []).map((t) => ({ a, t, key: `${a.id}#${t.id}` })));
 
 describe('Lexikon: Begriffe (add-lexikon-verweise, 4.1–4.4)', () => {
-  it('alle 21 Pflichtbegriffe sind vorhanden', () => {
+  it('alle 28 Pflichtbegriffe sind vorhanden', () => {
     expect(allTerms.map((x) => x.key).sort()).toEqual([...REQUIRED_TERMS].sort());
   });
 

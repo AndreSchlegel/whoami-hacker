@@ -119,6 +119,8 @@ const DELIBERATELY_VISIBLE: Partial<Record<MissionId, string[]>> = {
   // m7, m8: Teamseite, damit sich Nyx und Pixel auch beim Direkteinstieg prüfen lassen.
   m7: [TEAM[0].code],
   m8: [TEAM[0].code],
+  // m9: Teamseite, damit sich Raptor, Pixel und Nyx auch beim Direkteinstieg prüfen lassen.
+  m9: [TEAM[0].code],
 };
 
 /**
@@ -135,6 +137,7 @@ const TO_FIRST_PUZZLE: Partial<Record<MissionId, string[]>> = {
   m6: ['mail.action:planino-anfrage'],
   m7: ['gate.play:m7'],
   m8: ['gate.play:m8'],
+  m9: ['mail.action:lampen-anfrage'],
 };
 
 describe('6.2 Direkteinstieg bis zum ersten Rätsel', () => {

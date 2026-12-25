@@ -58,9 +58,9 @@ export const ICONS: Record<AppId, AppIconDef> = {
     paths: ['M15 3a5 5 0 0 0-4.6 7L3.6 16.8a1.8 1.8 0 0 0 2.6 2.6L13 12.6a5 5 0 0 0 7.5-4.8l-3 2.1-2.4-.9-.9-2.4 2.1-3A5 5 0 0 0 15 3z'],
   },
   kryptolabor: { group: 'sicherheit', paths: ['M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z', 'M8 11V8a4 4 0 0 1 8 0v3', 'M12 15v2'] },
+  // Katze auf dem Dach, wie das Signet von Mission 9
+  dachkatze: { group: 'werkzeug', paths: ['M6 2.5 9 5h5l3-2.5V8a5.5 5 0 0 1-11 0z', 'M8 13l-1.5 5.5', 'M15 13l1.5 5.5', 'M17 18.5c3.5-.5 4.5-3.5 3-6', 'M2 21.5l3.5-3h13l3.5 3'] },
   // Klemmbrett mit Häkchen (Mission 6)
-  // Katzenkopf mit Ohren und Schnurrhaaren
-  dachkatze: { group: 'werkzeug', paths: ['M5 4l4 3.5h6L19 4v9a7 7 0 0 1-14 0z', 'M9.5 12h.01M14.5 12h.01', 'M10.5 15.5l1.5 1 1.5-1'] },
   pruefstand: { group: 'werkzeug', paths: ['M7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1', 'M9 3h6v4H9z', 'M9 14l2 2 4-4.5'] },
   pwmanager: { group: 'sicherheit', paths: [circle(8, 15.5, 4), 'M10.9 12.6 20 3.5', 'M17 6.5l2.2 2.2', 'M14.2 9.3l2 2'] },
 };

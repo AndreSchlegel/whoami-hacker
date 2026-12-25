@@ -11,7 +11,7 @@ import { dialOf, marksOf } from '../logic/registers';
 import { MISSION_CLOSED_EVENT, type GameState } from './types';
 
 export type ArcadeAction =
-  /** Eine Runde bis zur Tür, mit den normalen Regeln. */
+  /** Eine Runde bis zum Ausgang, mit den normalen Regeln. */
   | { type: 'arcadePlayed'; moves: readonly Move[]; now: number }
   /** Zettel mit dieser Zahl abschicken. */
   | { type: 'arcadeClaim'; funken: number; now: number }

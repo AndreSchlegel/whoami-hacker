@@ -7,7 +7,7 @@
 ## 2. Pakete
 - [ ] 2.1 Spielfeld und Bedienung
 - [ ] 2.2 App „Dachkatze“: Mission und Spielwerkstatt
-- [ ] 2.3 Texte, Handbuch, Lexikon, Elternseite, Tests der Inhalte
+- [x] 2.3 Texte, Handbuch, Lexikon, Elternseite, Tests der Inhalte
 - [ ] 2.4 Schnellstart, Türen, Weitergehen nach Mission 9
 
 ## 3. Abnahme
