@@ -823,11 +823,23 @@ a.btn { display: inline-block; text-decoration: none; }
 .profile-card .row { align-items: center; gap: 0.6rem; }
 
 /* Eigener Avatar und Farbe (game-settings). */
-.look-preview { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
-.look-options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
-.look-option { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
-.look-option.selected { border-color: var(--c-cyan); font-weight: 700; }
+.look-preview { display: flex; align-items: center; gap: 0.6rem; margin: 0.2rem 0 0.6rem; font-weight: 700; font-size: 1.1rem; }
+.look-preview .avatar { width: 2.6rem; height: 2.6rem; }
+/* Bild und Farbe sind zwei Fragen: eigene Kästen, eigene Überschriften, eigene Formen (Kacheln und Farbpunkte). */
+.look-group { margin-top: 0.6rem; padding: 0.55rem 0.7rem 0.7rem; background: var(--c-panel); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.look-title { margin: 0 0 0.45rem; font-weight: 600; }
+.look-options { display: grid; gap: 0.35rem; }
+.look-options--bild { grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 0.25rem; }
+.look-options--farbe { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); }
+.look-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; padding: 0.4rem 0.2rem 0.3rem; border: 2px solid transparent; border-radius: 0.5rem; font-size: 0.82rem; text-align: center; cursor: pointer; }
+.look-option:hover { background: var(--c-panel2); }
+.look-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.look-option .avatar { width: 1.9rem; height: 1.9rem; }
+.look-option .swatch { width: 1.9rem; height: 1.9rem; margin: 0; border-radius: 50%; }
+.look-option.selected { border-color: var(--c-cyan); background: var(--c-panel2); font-weight: 700; }
+.look-option.selected::after { content: '✓'; position: absolute; top: 0.05rem; right: 0.3rem; color: var(--c-cyan); font-weight: 700; }
 .look-option:focus-within { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+@media (forced-colors: active) { .look-option .swatch { forced-color-adjust: none; } }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; }
 
 /* Passwort-Manager (remote-login): Liste geteilter Zugänge, verdeckt; Einrichtung in drei Karten. */

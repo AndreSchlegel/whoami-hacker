@@ -60,7 +60,7 @@ Die Einstellungen SHALL einen Abschnitt „Notebook“ enthalten: einen Schalter
 - **THEN** sagt ein Hinweis, dass er ohne Effekte als Standbild erscheint
 
 ### Requirement: Eigener Avatar und eigene Farbe
-Die Spieler:in SHALL für ihre Figur einen Avatar und eine Farbe aus einer festen Auswahl wählen können, bei der Wahl des Hackernamens und später jederzeit in den Einstellungen. Zur Auswahl stehen Symbol-Avatare und eine Initiale aus dem Hackernamen. Hochladen von Bildern, eigene Zeichen oder Gesichter MUST NOT möglich sein. Die Farben erfüllen dieselben Regeln wie die Figurenfarben.
+Die Spieler:in SHALL für ihre Figur einen Avatar und eine Farbe aus einer festen Auswahl wählen können, bei der Wahl des Hackernamens und später jederzeit in den Einstellungen. Zur Auswahl stehen gezeichnete Bilder (Symbole, Dinge und Tiere) und eine Initiale aus dem Hackernamen. Bild und Farbe MUST als zwei getrennte Gruppen mit eigener sichtbarer Überschrift erscheinen. Hochladen von Bildern, eigene Zeichen oder Gesichter von Menschen MUST NOT möglich sein. Die Farben erfüllen dieselben Regeln wie die Figurenfarben.
 
 #### Scenario: Auswahl per Tastatur
 - **WHEN** die Spieler:in in der Namenswahl mit den Pfeiltasten durch die Avatare geht und einen wählt

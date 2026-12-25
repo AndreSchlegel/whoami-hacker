@@ -4,7 +4,8 @@ export type FontSize = 'normal' | 'gross' | 'sehrgross';
 /** Hintergründe des Notebook-Desktops (Registry: `content/de/backgrounds.ts`). */
 export type BackgroundId = 'raster' | 'horizont' | 'netz' | 'strom';
 /** Eigener Avatar (game-settings, design.md D19): acht Symbole oder die Initiale des Hackernamens. */
-export type PlayerAvatarId = 'initial' | 'blitz' | 'welle' | 'stern' | 'mond' | 'blatt' | 'flamme' | 'berg' | 'wuerfel';
+export type PlayerAvatarId = 'initial' | 'blitz' | 'welle' | 'stern' | 'mond' | 'blatt' | 'flamme' | 'berg' | 'wuerfel'
+  | 'katze' | 'fuchs' | 'eule' | 'hase' | 'fisch' | 'pfote' | 'geist' | 'roboter' | 'rakete' | 'planet' | 'controller' | 'kopfhoerer' | 'herz' | 'pilz' | 'kaktus';
 /** Eigene Farbe (sechs feste Farben, disjunkt zu den Figurenfarben). */
 export type PlayerColorId = 'minze' | 'pink' | 'orchidee' | 'limette' | 'oliv' | 'stein';
 

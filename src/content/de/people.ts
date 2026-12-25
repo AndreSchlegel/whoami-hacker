@@ -35,6 +35,21 @@ export const PLAYER_AVATARS: ReadonlyArray<{ id: PlayerAvatarId; name: string }>
   { id: 'flamme', name: 'Flamme' },
   { id: 'berg', name: 'Berg' },
   { id: 'wuerfel', name: 'Würfel' },
+  { id: 'katze', name: 'Katze' },
+  { id: 'fuchs', name: 'Fuchs' },
+  { id: 'eule', name: 'Eule' },
+  { id: 'hase', name: 'Hase' },
+  { id: 'fisch', name: 'Fisch' },
+  { id: 'pfote', name: 'Pfote' },
+  { id: 'geist', name: 'Geist' },
+  { id: 'roboter', name: 'Roboter' },
+  { id: 'rakete', name: 'Rakete' },
+  { id: 'planet', name: 'Planet' },
+  { id: 'controller', name: 'Controller' },
+  { id: 'kopfhoerer', name: 'Kopfhörer' },
+  { id: 'herz', name: 'Herz' },
+  { id: 'pilz', name: 'Pilz' },
+  { id: 'kaktus', name: 'Kaktus' },
 ];
 
 /** Auswahl für die eigene Farbe; Farbwerte in `ui/theme.ts` (`playerColors`). */
