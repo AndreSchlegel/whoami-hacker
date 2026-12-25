@@ -3,7 +3,7 @@ import { BEATS } from '../content/de/story';
 import { clearTab, closeSensitive, durable, endBeat, loadTab, openSensitive, saveTab, storedClosed, storedGate, waitingGate, type Session } from '../logic/sensitive';
 import { createReducer, initialState, type Action } from './reducer';
 import { loadLocal, loadLocalResult, newGameId, readGameId, readLocalRaw, saveLocal } from './persistence';
-import type { GameState, MissionId, Settings } from './types';
+import { MISSION_CLOSED_EVENT, type GameState, type MissionId, type Settings } from './types';
 
 type Payload<T> = T extends { now: number } ? Omit<T, 'now'> : T;
 export type GameAction = Payload<Action>;
@@ -13,6 +13,8 @@ interface GameApi {
   /** Dispatch; die aktuelle Zeit wird automatisch ergänzt. */
   act: (a: GameAction) => void;
   emit: (event: string) => void;
+  /** Nach dem Direkteinstieg in Mission 9: Mission abschließen, dann den Prolog beginnen und ihr Ergebnis mitnehmen. */
+  startStory: () => void;
   /** true, wenn beim Start ein gespeicherter Stand nicht gelesen werden konnte (Rohdaten liegen unter `BACKUP_KEY`). */
   loadRejected: boolean;
   /** Blendet den Hinweis aus (nur Anzeige, der Rohstand bleibt gesichert). */
@@ -238,6 +240,16 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
     return {
       act,
       emit: (event: string) => act({ type: 'emit', event }),
+      startStory: () => {
+        const { epoch } = current.current;
+        act({ type: 'closeOverlay' });
+        const { state, epoch: after } = current.current;
+        // Hat ein anderer Tab weitergespielt, gilt dessen Stand: Ihn ersetzt niemand ohne Rückfrage.
+        if (after !== epoch || !state.flags.includes(MISSION_CLOSED_EVENT('m9'))) return;
+        act({ type: 'newGame', settings: state.settings, keep: true });
+        // Ohne den Umweg über die Startseite: Fenster und Ansagen des alten Spiels schließen.
+        show({ ...current.current, epoch: current.current.epoch + 1 });
+      },
       playSensitive: (id: MissionId, direct?: GameState) => {
         const { root: r, gate } = direct ? { root: current.current, gate: direct } : gateFor(current.current, id);
         if (!gate) return show(r);

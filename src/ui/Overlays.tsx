@@ -21,7 +21,7 @@ import { TakeawayArt } from './art/TakeawayArt';
 import { GameText } from './lexikon';
 
 export function Overlays() {
-  const { state } = useGame();
+  const { state, startStory } = useGame();
   const close = useClose();
   const o = state.overlay;
   if (!o) return null;
@@ -31,7 +31,7 @@ export function Overlays() {
   const end = /^mission-(\d+)-end$/.exec(o);
   if (end) return <RankOverlay rank={Number(end[1])} final />;
   const ended = /^mission-(m\d+)-end$/.exec(o)?.[1];
-  if (ended) return <MissionEndOverlay mission={ended as MissionId} onClose={close} />;
+  if (ended) return <MissionEndOverlay mission={ended as MissionId} onClose={close} onStory={ended === 'm9' && state.flags.includes('start.direct:m9') ? startStory : undefined} />;
   if (o === 'hack') return <HackOverlay />;
   if (o === 'reallife-hack') return <RealLifeHackOverlay />;
   if (o === 'check') return <CheckOverlay />;
@@ -53,6 +53,7 @@ export function NameOverlay() {
       </p>
       <NameForm
         submitLabel={ui('name.submit')}
+        initialName={state.name ?? ''}
         initialLook={{ avatar: state.settings.avatar, color: state.settings.color }}
         onSubmit={(name, look) => {
           act({ type: 'setSettings', settings: look });
@@ -300,8 +301,9 @@ export function MissionEndText({ mission }: { mission: MissionId }) {
 /**
  * Abschluss einer Mission ab Mission 5 (progression „Missionsende ohne Rangaufstieg“): Titel, Rückblick, Export-Code und
  * Pause aus `MISSION_ENDS`. Kein Rang, keine Belohnung, kein Zähler, keine Vorschau.
+ * `onStory`: Nach dem Direkteinstieg in Mission 9 führt der Hauptknopf in den Prolog.
  */
-export function MissionEndOverlay({ mission, onClose }: { mission: MissionId; onClose: () => void }) {
+export function MissionEndOverlay({ mission, onClose, onStory }: { mission: MissionId; onClose: () => void; onStory?: () => void }) {
   const t = useT();
   const { localStored } = useGame();
   const end = MISSION_ENDS[mission];
@@ -318,7 +320,15 @@ export function MissionEndOverlay({ mission, onClose }: { mission: MissionId; on
       <p>{ui(localStored ? 'exportOverlay.text' : 'exportOverlay.failed')}</p>
       <ExportCodeBox />
       <p className="muted">{ui('end.pause')}</p>
-      <button className="btn primary" onClick={onClose}>
+      {onStory && (
+        <div className="end-story">
+          <button className="btn primary" onClick={onStory}>
+            {ui('paths.neon')}
+          </button>
+          <p>{ui('paths.neon.text')}</p>
+        </div>
+      )}
+      <button className={onStory ? 'btn' : 'btn primary'} onClick={onClose}>
         {ui('end.back')}
       </button>
     </Modal>

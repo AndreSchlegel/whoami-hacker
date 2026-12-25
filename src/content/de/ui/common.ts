@@ -47,7 +47,7 @@ export const COMMON_UI = {
   // ── Missionsauswahl und Direkteinstieg (Capability `mission-select`) ──
   'select.title': 'Mission wählen',
   'select.hint':
-    'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen.',
+    'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen. Mission 9 geht auch ohne Vorwissen.',
   'select.list': 'Missionen',
   'select.back': 'Zurück zum Start',
   'select.backGame': 'Zurück zum Spiel',
