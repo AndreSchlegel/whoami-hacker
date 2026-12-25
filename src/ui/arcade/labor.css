@@ -104,10 +104,7 @@
 .bau-regler { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.75rem; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius); }
 .bau-wert { display: grid; grid-template-columns: minmax(6rem, 1fr) minmax(0, 13.4rem); gap: 0.2rem 0.9rem; align-items: center; }
 .bau-wert .labor-regler { flex-direction: column; align-items: stretch; gap: 0; }
-.bau-wert .labor-werte .labor-regler { flex: 1 1 9rem; }
-/* Beide Felder gleich groß, damit man sie vergleichen kann. */
-.labor-seiten--probe { --feld-hoehe: 14rem; }
-.labor-regler input { flex: none; width: 100%; }
+.bau-wert .labor-regler input { flex: none; width: 100%; }
 .bau-code { min-width: 0; }
 .bau-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; padding: 0.25rem 0.5rem; background: var(--c-term); color: var(--c-lime); border-radius: 0.3rem; }
 .bau-zeile input { width: 2.6rem; padding: 0.15rem 0.4rem; font-family: var(--mono); text-align: center; }
