@@ -224,7 +224,7 @@ describe('Runde', () => {
     setup({ demo: DACH_DEMO });
     fireEvent.click(button('Vorspielen lassen'));
     wait(170 * 3 + 10);
-    fireEvent.click(button('Vorspielen anhalten'));
+    fireEvent.click(button('Vorspielen stoppen'));
     wait(2000);
     expect(moves()).toBe('rechts rechts rechts');
     press('ArrowLeft');
