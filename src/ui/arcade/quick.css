@@ -4,6 +4,12 @@
 .start-quick { display: grid; justify-items: center; gap: 0.2rem; }
 .start-menu .start-quick .btn { border-color: var(--c-lime); color: var(--c-lime); font-weight: 600; }
 .start-quick p { margin: 0; color: var(--c-muted); font-size: 0.95rem; }
+/* Niedriges Fenster: Das Menü rückt zusammen, damit der neue Knopf nichts nach unten aus dem Bild schiebt. */
+@media (max-height: 56rem) {
+  .start-menu { gap: 0.55rem; margin-top: 1rem; }
+  .start-page > .start { padding-top: min(4vh, 2rem); }
+  .start > .personal-help-btn { margin-top: 0.6rem; }
+}
 
 /* ── Schnellstart ── */
 .setup.quick { max-width: 76rem; padding: 0.75rem 1.5rem 1rem; container-type: inline-size; }
@@ -36,6 +42,7 @@
 .path-card strong { font-size: 1.1rem; color: var(--path-c); }
 .mission-select .path-list { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
 .mission-select h2 { font-size: 1.15rem; }
+.mission-select .paths { margin-bottom: 1.1rem; }
 
 /* ── Spielwerkstatt ohne Spielstand ── */
 .setup.workshop { max-width: 76rem; padding: 0.75rem 1.5rem 1rem; }
