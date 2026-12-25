@@ -78,6 +78,8 @@ describe('Dachkatze: Kern', () => {
     const c = compare({ ...STANDARD, sprungkraft: BOOST }, BOOST_DEMO);
     expect([c.own.taken.length, c.own.done, c.server.taken.length, c.server.done, c.gebremst]).toEqual([6, true, 2, false, true]);
     expect(compare(STANDARD, DACH_DEMO).gebremst).toBe(false);
+    // Dieselbe Regel wie `recount`: Der Zettel stimmt nur, wenn der Server dasselbe zählt.
+    expect(c.gebremst).toBe(!recount({ ...TESTZETTEL[0], funken: c.own.taken.length, zuege: BOOST_DEMO }).ok);
   });
 
   it('Testzettel: Nachrechnen trennt ehrlich und gefälscht genau', () => {

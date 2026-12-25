@@ -70,6 +70,8 @@
 .labor-werte .labor-regler { flex: 1 1 9rem; }
 /* Beide Felder gleich groß, damit man sie vergleichen kann. */
 .labor-seiten--probe { --feld-hoehe: 14rem; }
+/* Vier Knöpfe in einer Zeile: So passt der Schritt bei 1280 × 800 ohne Rollen ins Fenster. */
+.labor-seiten--probe .dk-pad .btn { padding-inline: 0.55rem; font-size: 0.92rem; }
 .labor-regler input { flex: 1 1 5rem; min-width: 4rem; height: 1.6rem; padding: 0; accent-color: var(--c-cyan); background: none; border: none; cursor: pointer; }
 .labor-leer, .labor-steckplatz { width: 100%; padding: 0.8rem; border: 2px dashed var(--c-border); border-radius: 0.5rem; }
 .labor-leer { color: var(--c-muted); }

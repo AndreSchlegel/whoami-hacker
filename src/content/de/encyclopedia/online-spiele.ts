@@ -14,7 +14,7 @@ export const onlineSpiele: EncyclopediaArticle = {
   realLife: [
     'Ruckelt es? Geh näher an den Router oder nimm ein Kabel. Vielleicht lädt auch nur jemand nebenbei etwas herunter.',
     'Wirkt jemand unfair, nutz die Meldefunktion im Spiel. Schimpf nicht im Chat: Es kann auch Lag sein.',
-    'Wer im Netz nett mitspielt, ist trotzdem fremd. Behalt Namen, Adresse und Passwort für dich.',
+    'Wer im Netz nett mitspielt, ist trotzdem fremd. Behalt Namen, Adresse und Passwort für dich. Fragt jemand danach, hol eine erwachsene Person dazu, der du vertraust.',
     'Lade keine Cheat-Programme herunter. Oft steckt Schadsoftware darin.',
   ],
   // Nur Adressen, die schon in anderen Artikeln geprüft sind.

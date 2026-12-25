@@ -12,8 +12,9 @@ import { ConfirmReplace } from './StartScreen';
 /** Rückfrage vor einem Missionsstart mit Spielstand. Wer Mission 9 geschafft hat, liest dazu, was bleibt (`keepArcade`). */
 export function ConfirmMission({ mission, onYes, onCancel }: { mission: MissionDef; onYes: () => void; onCancel: () => void }) {
   const { state } = useGame();
-  const keeps = mission.id !== 'm9' && state.flags.includes(MISSION_CLOSED_EVENT('m9'));
-  return <ConfirmReplace title={ui('select.confirm.title')} yesLabel={ui('select.confirm.yes')} note={keeps ? ui('paths.keep') : undefined} onYes={onYes} onCancel={onCancel} />;
+  const done = state.flags.includes(MISSION_CLOSED_EVENT('m9'));
+  const note = done ? ui(mission.id === 'm9' ? 'paths.again' : 'paths.keep') : undefined;
+  return <ConfirmReplace title={ui('select.confirm.title')} yesLabel={ui('select.confirm.yes')} note={note} onYes={onYes} onCancel={onCancel} />;
 }
 
 /** Drei Schieberegler: das Zeichen fürs Basteln. */

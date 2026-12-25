@@ -11,7 +11,7 @@ export const PFADE_UI = {
   'quick.sign': 'Hier sollte niemand hinkommen.',
   'quick.less': 'sprungkraft kleiner',
   'quick.more': 'sprungkraft größer',
-  'quick.done': 'Du hast gerade ein Programm verändert. Das darfst du, weil es unser Übungsspiel ist.',
+  'quick.done': 'Du hast gerade ein Programm verändert. Das darfst du, weil es unser Übungsspiel ist und wir Ja sagen.',
   'paths.next': 'Wie willst du weitermachen?',
   'paths.begin': 'Womit willst du anfangen?',
   'paths.zocken': 'Zocken',
@@ -23,6 +23,7 @@ export const PFADE_UI = {
   'paths.all': 'Alle Missionen',
   'paths.workshop': 'Spielwerkstatt',
   'paths.keep': 'Dein Ergebnis aus Mission 9 und deine Spielwerkstatt bleiben.',
+  'paths.again': 'Auch dein Ergebnis aus Mission 9 und deine Spielwerkstatt fangen dann neu an.',
   'paths.neon': 'Wer ist NEON?',
   'paths.neon.text': 'Hier beginnt die Geschichte von vorn. Deine Spielwerkstatt bleibt.',
 } as const;

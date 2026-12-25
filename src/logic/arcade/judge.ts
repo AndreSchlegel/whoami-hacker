@@ -18,9 +18,9 @@ export function recount(slip: Slip): Recount {
   return { funken: run.taken.length, ok: run.done && run.taken.length === slip.funken };
 }
 
-/** Eine Runde mit eigenen Werten gegen dieselben Züge auf dem Server. `gebremst`: Dort kam weniger heraus. */
+/** Eine Runde mit eigenen Werten gegen dieselben Züge auf dem Server. `gebremst`: Dort kam etwas anderes heraus (wie `recount`). */
 export function compare(rules: Rules, moves: readonly Move[]) {
   const own = replay(DACH, rules, moves);
   const server = replay(DACH, STANDARD, moves);
-  return { own, server, gebremst: own.done && (!server.done || server.taken.length < own.taken.length) };
+  return { own, server, gebremst: own.done && (!server.done || server.taken.length !== own.taken.length) };
 }

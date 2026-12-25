@@ -393,12 +393,20 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
   const [runde, setRunde] = useState<{ rules: Rules; moves: readonly Move[]; funken: number } | null>(null);
   const [sendung, setSendung] = useState<{ rules: Rules; moves: readonly Move[]; n: number } | null>(null);
   const [zuEnde, setZuEnde] = useState(false);
+  const zaehler = useRef(0);
   const serverRef = useRef<HTMLDivElement>(null);
   const laeuft = sendung !== null && !zuEnde;
   const vergleich = useMemo(() => sendung && compare(sendung.rules, sendung.moves), [sendung]);
+  /** Neue Runde oder neuer Wert: Zettel und Satz der alten Sendung gelten nicht mehr. */
+  const neu = () => {
+    setRunde(null);
+    setSendung(null);
+    setZuEnde(false);
+  };
   const senden = () => {
     if (!runde || laeuft) return;
-    setSendung({ rules: runde.rules, moves: runde.moves, n: (sendung?.n ?? 0) + 1 });
+    zaehler.current += 1;
+    setSendung({ rules: runde.rules, moves: runde.moves, n: zaehler.current });
     setZuEnde(false);
     act({ type: 'arcadeSend', rules: runde.rules, moves: runde.moves });
   };
@@ -407,11 +415,12 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
     if (sendung) serverRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [sendung]);
   const satz = () => {
-    if (!vergleich) return !runde ? ui('labor.probe.spielen') : runde.funken === 1 ? ui('labor.probe.fertig1') : ui('labor.probe.fertig', { n: String(runde.funken) });
+    if (!vergleich) return !runde ? ui(kraft <= STANDARD.sprungkraft ? 'labor.probe.stell' : 'labor.probe.spielen') : runde.funken === 1 ? ui('labor.probe.fertig1') : ui('labor.probe.fertig', { n: String(runde.funken) });
     if (!zuEnde) return ui('labor.probe.laeuft');
     const { own, server, gebremst } = vergleich;
+    if (gebremst && !server.done) return ui('labor.probe.ausgang');
     if (gebremst) return ui('labor.probe.nein', { du: String(own.taken.length), server: String(server.taken.length) });
-    return ui(server.done && server.taken.length === own.taken.length ? 'labor.probe.gleich' : 'labor.probe.auch');
+    return ui('labor.probe.gleich');
   };
   const abgelehnt = zuEnde && vergleich?.gebremst === true;
   return (
@@ -426,7 +435,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
               max={PROBE_MAX}
               onChange={(n) => {
                 setKraft(n);
-                setRunde(null);
+                neu();
               }}
             />
             <code>sprungkraft = {kraft}</code>
@@ -438,7 +447,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
             rules={rules}
             demo={vorspiel(rules)}
             onStep={(run) => {
-              if (!run.done && runde) setRunde(null);
+              if (!run.done && (runde || sendung)) neu();
             }}
             onDone={(run) => setRunde({ rules, moves: run.moves, funken: run.taken.length })}
           />
@@ -464,7 +473,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
           )}
         </Seite>
       </div>
-      <Ergebnis text={satz()} n={(sendung?.n ?? 0) * 2 + Number(zuEnde)} weiter={zuEnde ? weiter : null} />
+      <Ergebnis text={satz()} n={(sendung?.n ?? 0) * 2 + Number(zuEnde)} weiter={laeuft ? null : weiter} />
     </>
   );
 }

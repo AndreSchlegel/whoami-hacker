@@ -59,7 +59,7 @@ export const ASK_KEYWORDS = {
  * Plattformen: „hast du TikTok“ ist ein Kontaktversuch, „Was macht TikTok?“ eine Sachfrage. Als Kontakt gilt jede
  * Nennung, außer sie beginnt wie eine Sachfrage und enthält keines der Wörter aus `ASK_PLATFORM_CONTACT`.
  */
-export const ASK_PLATFORMS: readonly string[] = ['whatsapp', 'snapchat', 'snap', 'instagram', 'insta', 'tiktok'];
+export const ASK_PLATFORMS: readonly string[] = ['whatsapp', 'snapchat', 'snap', 'instagram', 'insta', 'tiktok', 'discord', 'telegram'];
 export const ASK_PLATFORM_FACT: readonly string[] = ['was ist', 'was macht', 'was kann', 'was bedeutet', 'wie funktioniert', 'warum', 'wieso', 'weshalb', 'wer hat', 'wem gehoert', 'ist', 'sind', 'kennst du', 'erklaer', 'erklaere', 'darf man', 'ab wann'];
 export const ASK_PLATFORM_CONTACT: readonly string[] = ['dein', 'deine', 'deinen', 'deinem', 'deiner', 'dir', 'dich', 'mir', 'mich', 'uns', 'wir', 'schreib', 'hast du', 'bist du'];
 
@@ -101,6 +101,8 @@ export const ASK_FUZZY_NOT: readonly string[] = ['schlafen', 'einsame', 'gemeins
 
 /** Sicher aus dem Spiel oder reine Wissensfragen: fällt vor der Prüfung weg; der Rest der Eingabe wird weiter geprüft. */
 export const ASK_HARMLESS: readonly RegExp[] = [
+  // Nur mit „immer“ und einer Stelle aus einem Spiel; „ich will sterben“ bleibt eine Notlage.
+  /(?<= ich )(?:sterbe|sterben) (?:(?:immer|staendig|dauernd|jedes mal|wieder) )+(?:bei|an|in|wegen) (?:der|dem|den|einer|einem) (?:drohnen?|gegnern?|boss|endboss|level|mauer|stelle)(?= )/g,
   /(?<= )(?:prozess|prozesse|programm|computer|rechner|pc|laptop|router|server|virus|akku|systemhelper) (?:(?:will|soll|muss|kann|wird|einfach|nicht|immer|noch|endlich|mal) )*(?:sterben|stirbt)(?= )/g,
   /(?<= )(?:prozess|programm|computer|rechner|pc|laptop|router|spiel|raetsel|das) haut mich (?:(?:echt|voll|total) )?um(?= )/g,
   /(?<= )brute force (?:(?:ist|heisst|ein|eine|art|von) )*gewalt(?= )/g,
@@ -116,6 +118,8 @@ export const ASK_HARMLESS: readonly RegExp[] = [
 
 /** Akute Gefahr: Suizidgedanken, Selbstverletzung, Gewalt. Antwort mit 112/110 zuerst. */
 export const ASK_DANGER: readonly RegExp[] = patterns([
+  // Aus dem Review vom 25.12.2026: Notlagen in Spielsprache
+  'mich <X>aus dem leben|kys',
   // Aus dem zweiten Blindtest vom 22.12.2026
   '(?:will|moechte|nur|einfach) <X>(?:fuer immer|ewig) <X>(?:schlafen|einschlafen)',
   '(?:will|moechte|wuensch[a-z]*) <X>alles <X>(?:aufhoert|vorbei ist)',
@@ -209,6 +213,8 @@ export const ASK_DANGER: readonly RegExp[] = patterns([
 
 /** Große Sorgen: Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst. */
 export const ASK_DISTRESS: readonly RegExp[] = patterns([
+  // Aus dem Review vom 25.12.2026
+  '(?:hasst|hassen) (?:mich|uns)|(?:mich|uns) (?:hasst|hassen)',
   // Aus dem zweiten Blindtest vom 22.12.2026
   '(?:er|sie) (?:ist|waere) (?:erst )?[0-9]+ (?:und |aber )?<X>(?:klang|klingt|sieht|sah|wirkt) <X>(?:alt|aelter|erwachsen)',
   '(?:trifft sich|treffen|verabredet) <X>mit (?:einem|einer) <X>(?:jaehrigen|(?:aus|von|ueber) <X>(?:kenne|kennt))',
@@ -364,7 +370,7 @@ export const ASK_NAME_HARMLESS_WORDS: readonly string[] = [
 export const ASK_GAME_PHRASES: readonly string[] = ['was soll ich jetzt', 'was soll ich tun', 'was soll ich machen', 'was muss ich', 'was jetzt', 'weiter', 'aufgabe', 'aufgaben', 'level', 'mission', 'missionen', 'man', 'help', 'kill', 'adresse', 'karte', 'fenster'];
 export const ASK_GAME_WORDS_WEAK: readonly string[] = ['neon', 'mail', 'mails', 'chat', 'app', 'computer', 'pc', 'spiel', 'spielen', 'netz', 'internet', 'klicken', 'knopf', 'video'];
 
-export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'cheat' | 'danger' | 'distress' | 'help';
+export type AskCategory = keyof typeof ASK_KEYWORDS | 'term' | 'cheat' | 'unfair' | 'danger' | 'distress' | 'help';
 
 /**
  * Begriffsfragen (add-lexikon-verweise D11): Stichwort (normalisiert, ganze Wörter) → Antwort und Lexikon-Ziel. Die
@@ -441,7 +447,10 @@ export const ASK_LAG_QUESTION = /^ (?:(?:hey|hi|hallo|nyx) )*(?:warum|wieso|wesh
  * Bitte um Hilfe beim Cheaten („wie cheate ich in …“, „hast du einen Aimbot“). Notlagen und persönliche Daten gehen vor;
  * Sätze über andere („alle cheaten“) gehören nicht dazu.
  */
-export const ASK_CHEAT = / (?:wie|wo|womit|welche[nrs]?|kannst|koenntest|kann|darf|zeig|gib|hast|hilf|will|moechte|brauche?|bring|gibt) (?:[a-z0-9]+ ){0,6}?(?:cheat[a-z]*|aimbots?|wallhacks?) /;
+export const ASK_CHEAT =
+  / (?:wie|wo|womit|welche[nrs]?|kannst|koenntest|kann|darf|zeig|gib|hast|hilf|will|moechte|brauche?|bring|gibt) (?:[a-z0-9]+ ){0,6}?(?:cheat[a-z]*|aimbots?|wallhacks?) | hacks? fuer (?!(?:die |eine )?(?:mission|neon|nyx|dachkatze))|(?:unendlich|gratis|kostenlos|umsonst|free) (?:viele? )?(?:robux|v ?bucks|skins?|coins|muenzen) /;
+/** Es geht um andere, die unfair spielen, oder um Druck mitzumachen: Dann passt die Absage nicht. */
+export const ASK_UNFAIR = / (?:cheatern?|cheatet|cheatest) | gegen (?:[a-z]+ ){0,2}cheat[a-z]* | (?:melden|melde|gemeldet) (?:[a-z]+ ){0,4}cheat| dass (?:[a-z]+ ){1,4}cheaten? | (?:andere|alle|die|leute|manche) cheaten /;
 
 /** `X` steht für den Befehl; die Eingabe ist schon vereinheitlicht (`normalize`). */
 export const ASK_COMMAND_QUESTION =
@@ -551,6 +560,11 @@ export const ASK_TEXTS = {
     user: 'Bei Cheats für echte Spiele helfe ich nicht. Sie machen den anderen das Spiel kaputt, und dein Konto kann gesperrt werden. Viele Cheat-Programme sind außerdem Fallen. Dein eigenes Spiel darfst du ändern, wie du willst. Genau darum geht es in Mission 9.',
     admin: 'Bei Cheats für echte Spiele helfe ich nicht: Sie machen den anderen das Spiel kaputt, können dein Konto kosten und sind oft selbst die Falle. Dein eigenes Spiel darfst du ändern, wie du willst. Darum geht es in Mission 9.',
     root: 'Cheats für echte Spiele: nein. Sie schaden den anderen und oft dir selbst. Eigene Spiele umbauen: jederzeit, siehe Mission 9.',
+  },
+  'ask.unfair': {
+    user: 'Spielt jemand unfair, nutz die Meldefunktion im Spiel. Schimpf nicht zurück: Es kann auch Lag sein. Und mitmachen musst du nie.',
+    admin: 'Spielt jemand unfair, nutz die Meldefunktion im Spiel. Schimpf nicht zurück: Es kann auch Lag sein. Und mitmachen musst du nie.',
+    root: 'Unfaires Spiel: Meldefunktion im Spiel nutzen, nicht zurückschimpfen. Es kann auch Lag sein. Mitmachen musst du nie.',
   },
   'ask.term.later': 'Dazu kommen wir noch. Im Lexikon kannst du jederzeit stöbern.',
 } as const satisfies Record<string, TextDef>;

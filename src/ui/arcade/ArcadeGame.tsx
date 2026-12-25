@@ -125,9 +125,10 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, on
   useEffect(() => {
     if (!autoFocus) return;
     // Nachgeladen kann das Feld erst erscheinen, wenn längst ein anderes Fenster vorn ist: Dort bleibt der Fokus.
-    const own = field.current?.closest('.window');
+    const own = field.current?.closest('.window, .quick');
     const active = document.activeElement;
-    if (own && active && active !== document.body && !own.contains(active)) return;
+    const busy = own?.matches('.quick') ? active?.closest('button') : active !== document.body && !own?.contains(active);
+    if (own && active && busy) return;
     field.current?.focus({ preventScroll: true });
     // Nur beim Erscheinen: Später gehört der Fokus den Spieler:innen.
     // eslint-disable-next-line

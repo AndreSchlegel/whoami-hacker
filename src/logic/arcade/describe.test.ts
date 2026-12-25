@@ -27,6 +27,6 @@ describe('Dachkatze: Umschauen und Ansagen', () => {
     const up = after(movesOf('RRRS'));
     expect(tell(DACH, up, up.events)).toBe('Feld 4, 1 hoch, in der Luft.');
     expect(tell(DACH, { ...one, taken: ['4,1'], events: ['drohne'] }, ['drohne'])).toContain('Drohne! Zurück zum Start. Deine Funken bleiben.');
-    expect(tell(DACH, { ...one, done: true, taken: [] }, ['tuer'])).toBe('Byte ist am Ausgang! Diesmal ohne Funken.');
+    expect(tell(DACH, { ...one, done: true, taken: [] }, ['tuer'])).toBe('Die Katze ist am Ausgang! Diesmal ohne Funken.');
   });
 });

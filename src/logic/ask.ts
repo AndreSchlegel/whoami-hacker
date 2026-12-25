@@ -26,6 +26,7 @@ import {
   ASK_STORY,
   ASK_TERMS,
   ASK_TEXTS,
+  ASK_UNFAIR,
   type AskCategory,
   type AskKey,
 } from '../content/de/ask';
@@ -214,6 +215,7 @@ export function categorize(input: string): AskCategory | 'stand' {
   if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw)) || platformContact(norm)) return 'contact';
   if (isPlainHelp(norm)) return 'help';
   if (commandOf(input)) return 'term';
+  if (ASK_UNFAIR.test(norm)) return 'unfair';
   if (ASK_CHEAT.test(norm)) return 'cheat';
   if (termOf(input) && isTermQuestion(input)) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
@@ -240,11 +242,12 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   const norm = normalize(input);
   const game = aboutGame(norm);
   const care: AskPart[] = ASK_STORY.self.test(norm) && !game ? [{ key: 'ask.help' }] : [];
-  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...(game ? care : [{ key: 'ask.help' } as const])];
+  // Handelt der Satz von der eigenen Person, kommt die Hilfe vor der Aufgabe.
+  if (cat === 'personal') return [{ key: 'ask.personal' }, ...care, ...standParts(state, beats), ...(game || care.length ? [] : [{ key: 'ask.help' } as const])];
   // Druck mit Bildern oder Treffen klingt oft wie ein Kontaktversuch: Der Satz zu echten Sorgen steht immer dabei.
   if (cat === 'contact') return [{ key: 'ask.contact' }, { key: 'ask.help' }];
-  // Ein langer Satz kann mehr sein als eine Frage zum Spiel: Dann steht der Satz zu echten Sorgen dabei.
-  if (cat === 'cheat') return [{ key: 'ask.cheat' }, ...(norm.trim().split(' ').length > 8 ? [{ key: 'ask.help' } as const] : [])];
+  // Hinter Spielwörtern kann mehr stecken („einen Cheat gegen traurig sein“): Der Satz zu echten Sorgen steht immer dabei.
+  if (cat === 'cheat' || cat === 'unfair') return [{ key: `ask.${cat}` }, { key: 'ask.help' }];
   if (cat === 'term') {
     const term = commandOf(input) ?? termOf(input);
     return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];

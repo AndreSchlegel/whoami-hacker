@@ -215,7 +215,7 @@ export const COMMON_UI = {
   'exportOverlay.failed': 'Dein Browser konnte den Stand gerade nicht speichern. Lass diesen Tab offen und kopier dir diesen Code:',
   // ── Auftragsmappe, Vorwarnung, Notausstieg, „Hilfe für dich“ (prepare-social-missionen) ──
   'folder.title': 'Auftragsmappe',
-  'folder.intro': 'Hier liegen deine Aufträge ohne Rang.',
+  'folder.intro': 'Hier liegen deine Aufträge, für die es keinen Rang gibt.',
   'folder.waiting': 'Ein Auftrag liegt bereit.',
   'folder.open': 'Auftrag ansehen',
   'folder.show': 'Auftragsmappe öffnen',

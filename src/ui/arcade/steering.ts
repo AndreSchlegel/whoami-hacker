@@ -112,6 +112,7 @@ export function createSteering(o: {
       held.clear();
       owed = [];
       waited = 0;
+      restUntil = -Infinity;
       schedule();
     },
   };

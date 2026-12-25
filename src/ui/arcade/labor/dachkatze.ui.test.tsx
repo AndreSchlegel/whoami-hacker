@@ -156,7 +156,7 @@ describe('Schritte', () => {
     await user.click(btn('Auf dem Server einbauen'));
     expect(within(screen.getByRole('group', { name: 'Weg zum Server' })).getByText('abgelehnt')).toBeInTheDocument();
     await user.click(btn('Weiter'));
-    expect(titel()).toBe('Finde eine Grenze');
+    expect(titel()).toBe('Probier Grenzen aus');
   });
 
   it('Wohin: Nach dem Neuladen steckt die Karte noch im Spiel', () => {
@@ -223,14 +223,17 @@ describe('Schritte', () => {
 
     fireEvent.change(screen.getByRole('slider', { name: 'Sprungkraft' }), { target: { value: '4' } });
     expect(feld.demo).toBe(BOOST_DEMO);
+    // Neuer Wert: Die alte Sendung ist vergessen.
+    expect(screen.queryByTestId('geist')).toBeNull();
     runde(BOOST_DEMO);
+    expect(status()).toContain('Deine Runde: 6 Funken. Schick sie ab!');
     await user.click(btn('Runde abschicken'));
     // Geschafft, aber erst zu Ende sehen.
     expect(game.state.flags).toContain(M9.gegenprobe);
     expect(screen.getByTestId('geist')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Weiter' })).toBeNull();
     rtlAct(() => geist!.onEnd?.(replay(DACH, STANDARD, geist!.moves)));
-    expect(status()).toContain('Diese Runde ließ sich nicht nachrechnen. Bei dir: 6 Funken. Beim Server: 2.');
+    expect(status()).toContain('Abgelehnt. Mit der Server-Regel kommt die Katze gar nicht am Ausgang an.');
     await user.click(btn('Weiter'));
     expect(titel()).toBe('Und die Lampen?');
   });
@@ -242,7 +245,7 @@ describe('Schritte', () => {
     expect(screen.getByRole('slider', { name: 'Sprungkraft' })).toHaveAttribute('max', '6');
   });
 
-  it.each([['m9-spielen', 'Spiel eine Runde'], ['m9-zettel', 'Ändere den Zettel'], ['m9-wohin', 'Wohin mit der Prüfung?'], ['m9-grenze', 'Finde eine Grenze'], ['m9-nachspielen', 'Lass den Server nachspielen'], ['m9-lampen', 'Und die Lampen?'], ['m9-ende', 'Spielwerkstatt']])('Neuladen in %s zeigt „%s“', (id, text) => {
+  it.each([['m9-spielen', 'Spiel eine Runde'], ['m9-zettel', 'Ändere den Zettel'], ['m9-wohin', 'Wohin mit der Prüfung?'], ['m9-grenze', 'Probier Grenzen aus'], ['m9-nachspielen', 'Lass den Server nachspielen'], ['m9-lampen', 'Und die Lampen?'], ['m9-ende', 'Spielwerkstatt']])('Neuladen in %s zeigt „%s“', (id, text) => {
     open(at(id));
     expect(titel()).toBe(text);
   });

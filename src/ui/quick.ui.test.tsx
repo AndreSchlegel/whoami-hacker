@@ -92,7 +92,7 @@ describe('Schnellstart', () => {
     await click(user, 'springen');
     await times(user, 'rechts', 14);
     expect(line()).toBe('Und bei 9?');
-    expect(document.body).toHaveTextContent('Du hast gerade ein Programm verändert. Das darfst du, weil es unser Übungsspiel ist.');
+    expect(document.body).toHaveTextContent('Du hast gerade ein Programm verändert. Das darfst du, weil es unser Übungsspiel ist und wir Ja sagen.');
     expect(screen.getByRole('heading', { name: 'Wie willst du weitermachen?' })).toBeInTheDocument();
     for (const p of PATH_NAMES) expect(screen.getByRole('button', { name: p })).toBeInTheDocument();
     expect([local(), sessionStorage.length, game.state.beat]).toEqual([null, 0, -1]);
@@ -292,7 +292,7 @@ describe('Weiter nach Mission 9', () => {
     expect(await screen.findByRole('button', { name: 'Dachkatze' })).toBeInTheDocument();
     await click(user, /^Rang: Signal/);
     const folder = screen.getByRole('region', { name: 'Auftragsmappe' });
-    expect(folder).toHaveTextContent('Hier liegen deine Aufträge ohne Rang.');
+    expect(folder).toHaveTextContent('Hier liegen deine Aufträge, für die es keinen Rang gibt.');
     expect(folder).toHaveTextContent('Mission 9: Der Cheat');
     expect(folder).toHaveTextContent('Du hast einem Server beigebracht, Punkte selbst nachzurechnen.');
   });

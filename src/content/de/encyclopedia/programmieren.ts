@@ -28,7 +28,7 @@ export const programmieren: EncyclopediaArticle = {
       id: 'variable',
       title: 'Variable',
       keywords: ['Variable', 'Variablen', 'Wert'],
-      text: 'Eine Variable ist wie ein Zettel mit einem Namen. Darauf steht ein Wert, zum Beispiel leben = 3. Trifft dich ein Gegner, streicht das Programm die 3 durch und schreibt eine 2 hin. Der Name bleibt, der alte Wert ist weg. Das Zeichen = bedeutet hier also nicht „ist gleich“, sondern „schreib das auf den Zettel“. Variablen merken sich Zahlen, aber auch Wörter oder einfach Ja und Nein. Gute Namen helfen beim Lesen: Unter punkte kann sich jeder etwas vorstellen, unter x7 niemand.',
+      text: 'Eine Variable ist wie ein Zettel mit einem Namen. Darauf steht ein Wert, zum Beispiel leben = 3. Trifft dich ein Gegner, streicht das Programm die 3 durch und schreibt eine 2 hin. Der Name bleibt, der alte Wert ist weg. Das Zeichen = bedeutet hier also nicht „ist gleich“, sondern „schreib das auf den Zettel“. Variablen merken sich Zahlen, aber auch Wörter oder einfach Ja und Nein. Gute Namen helfen beim Lesen: Unter punkte können sich alle etwas vorstellen, unter x7 niemand.',
     },
     {
       id: 'bedingung',

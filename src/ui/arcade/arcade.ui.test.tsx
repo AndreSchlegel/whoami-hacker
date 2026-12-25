@@ -210,7 +210,7 @@ describe('Runde', () => {
     expect(done).toHaveBeenCalledTimes(1);
     expect(done.mock.calls[0][0]).toMatchObject({ done: true, moves: DACH_DEMO });
     expect(runs).toHaveLength(DACH_DEMO.length);
-    expect(said()).toBe('Byte ist am Ausgang! 6 Funken.');
+    expect(said()).toBe('Die Katze ist am Ausgang! 6 Funken.');
     press('ArrowLeft');
     expect(done).toHaveBeenCalledTimes(1);
     fireEvent.click(button('Nochmal'));
