@@ -10,7 +10,7 @@ export interface PlayerLook {
 }
 
 /**
- * Eigener Avatar und eigene Farbe (game-settings, design.md D19): zwei Radiogruppen mit nativen Radios (Pfeiltasten),
+ * Eigener Avatar und eigene Farbe (game-settings, design.md D19): zwei sichtbar getrennte Radiogruppen mit nativen Radios (Pfeiltasten),
  * sichtbaren Namen und einer Vorschau. Keine Uploads, keine eigenen Zeichen; die Initiale kommt aus dem Hackernamen.
  */
 export function PlayerLookFields({ value, name, onChange }: { value: PlayerLook; name: string; onChange: (look: Partial<PlayerLook>) => void }) {
@@ -23,23 +23,29 @@ export function PlayerLookFields({ value, name, onChange }: { value: PlayerLook;
         <Avatar avatar={value.avatar} initial={name || '?'} colorVar={colorVar} />
         <span style={{ color: `var(${colorVar})` }}>{name || ui('chat.me')}</span>
       </p>
-      <div className="look-options" role="radiogroup" aria-label={ui('look.avatar')}>
+      <div className="look-group" role="radiogroup" aria-labelledby={`${id}-bild`}>
+        <p className="look-title" id={`${id}-bild`}>{ui('look.avatar')}</p>
+        <div className="look-options look-options--bild">
         {PLAYER_AVATARS.map((a) => (
           <label key={a.id} className={`look-option ${value.avatar === a.id ? 'selected' : ''}`}>
             <input type="radio" name={`${id}-avatar`} value={a.id} checked={value.avatar === a.id} onChange={() => onChange({ avatar: a.id })} />
             <Avatar avatar={a.id} initial={name || '?'} colorVar={colorVar} />
-            {a.name}
+            <span>{a.name}</span>
           </label>
         ))}
+        </div>
       </div>
-      <div className="look-options" role="radiogroup" aria-label={ui('look.color')}>
+      <div className="look-group" role="radiogroup" aria-labelledby={`${id}-farbe`}>
+        <p className="look-title" id={`${id}-farbe`}>{ui('look.color')}</p>
+        <div className="look-options look-options--farbe">
         {PLAYER_COLORS.map((c) => (
           <label key={c.id} className={`look-option ${value.color === c.id ? 'selected' : ''}`}>
             <input type="radio" name={`${id}-color`} value={c.id} checked={value.color === c.id} onChange={() => onChange({ color: c.id })} />
             <span className="swatch" aria-hidden="true" style={{ background: `var(--c-me-${c.id})` }} />
-            {c.name}
+            <span>{c.name}</span>
           </label>
         ))}
+        </div>
       </div>
     </fieldset>
   );

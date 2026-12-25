@@ -30,7 +30,7 @@ describe('12.3 Farben der Figuren', () => {
   });
 
   it('acht Symbole plus Initiale, alle mit Namen', () => {
-    expect(PLAYER_AVATARS).toHaveLength(9);
+    expect(PLAYER_AVATARS).toHaveLength(24);
     expect(PLAYER_AVATARS.every((a) => a.name.length > 0)).toBe(true);
   });
 

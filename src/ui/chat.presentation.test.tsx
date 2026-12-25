@@ -131,7 +131,7 @@ describe('12.6 eigener Avatar und eigene Farbe', () => {
     );
     expect((document.querySelector('.msg-head.me svg') as SVGElement).style.color).toBe('var(--c-me-minze)');
     await user.click(screen.getByRole('button', { name: 'Einstellungen' }));
-    await user.click(within(screen.getByRole('radiogroup', { name: 'Farbe' })).getByRole('radio', { name: /Pink/ }));
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Wähl eine Farbe' })).getByRole('radio', { name: /Pink/ }));
     expect(live!.settings.color).toBe('pink');
     expect((document.querySelector('.msg-head.me svg') as SVGElement).style.color).toBe('var(--c-me-pink)');
   });
