@@ -59,7 +59,7 @@ const KEEP_HANDBOOK = ['rechner-server', 'eigenes-spiel'];
 
 /**
  * Ein neuer Spielstand ersetzt den alten. Wer Mission 9 geschafft hat, nimmt ihr Ergebnis mit: das Mappenblatt, ihre
- * Handbuch-Einträge und die Spielwerkstatt mit den eigenen Werten, sonst nichts. Ohne abgeschlossene Mission 9 bleibt alles neu.
+ * Handbuch-Einträge, die Spielwerkstatt mit den eigenen Werten und den Hackernamen als Vorschlag, sonst nichts. Ohne abgeschlossene Mission 9 bleibt alles neu.
  */
 export function keepArcade(old: GameState, fresh: GameState): GameState {
   if (!old.flags.includes(MISSION_CLOSED_EVENT('m9'))) return fresh;
@@ -67,6 +67,7 @@ export function keepArcade(old: GameState, fresh: GameState): GameState {
   const union = <T,>(a: readonly T[], b: readonly T[]) => [...new Set([...a, ...b])];
   return {
     ...fresh,
+    name: fresh.name ?? old.name,
     apps: union(fresh.apps, ['dachkatze']),
     handbook: union(fresh.handbook, KEEP_HANDBOOK.filter((h) => old.handbook.includes(h))),
     flags: union(fresh.flags, old.flags.filter(KEEP_FLAGS)),

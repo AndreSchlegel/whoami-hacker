@@ -20,14 +20,17 @@ export function NameForm({
   onSubmit,
   submitLabel,
   autoFocus = false,
+  initialName = '',
   initialLook = { avatar: DEFAULT_SETTINGS.avatar, color: DEFAULT_SETTINGS.color },
 }: {
   onSubmit: (name: string, look: PlayerLook) => void;
   submitLabel: string;
   autoFocus?: boolean;
+  /** Schon bekannter Name als Vorschlag. */
+  initialName?: string;
   initialLook?: PlayerLook;
 }) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   // Avatar und Farbe: vorausgewählt Initiale und Standardfarbe (design.md D19), änderbar auch später in den Einstellungen.
   const [look, setLook] = useState<PlayerLook>(initialLook);
   const [touched, setTouched] = useState(false);

@@ -13,12 +13,15 @@ export function SetupScreen({
   onBack,
   onStart,
   initial,
+  keep = false,
 }: {
   onDone: () => void;
   onBack: () => void;
   onStart?: (settings: Settings) => void;
   /** Bereits gewählte Einstellungen (Zurück aus dem Einstieg); sonst Standard mit Stil admin. */
   initial?: Settings;
+  /** Neues Spiel aus „Mission wählen“ oder dem Schnellstart: Das Ergebnis aus Mission 9 kommt mit. */
+  keep?: boolean;
 }) {
   const { act } = useGame();
   const [settings, setSettings] = useState<Settings>(() => initial ?? { ...defaultSettings(), style: 'admin' });
@@ -35,7 +38,7 @@ export function SetupScreen({
           className="btn primary"
           onClick={() => {
             if (onStart) return onStart(settings);
-            act({ type: 'newGame', settings });
+            act({ type: 'newGame', settings, keep });
             onDone();
           }}
         >

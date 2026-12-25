@@ -1,6 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameState, MissionDef, MissionId, Settings } from '../engine/types';
-import { initialState } from '../engine/initial';
 import { sensitiveMission } from '../logic/sensitive';
 import { isAfterNeon } from '../logic/orientation';
 import { GuardContext, type Guard } from './guardContext';
@@ -10,8 +9,10 @@ import { PersonalHelp } from './PersonalHelp';
 import { MissionSelect } from './MissionSelect';
 import { MissionSelectContext } from './missionSelectContext';
 import { DirectIntro } from './DirectIntro';
-import { gameReducer, useGame } from '../engine/GameContext';
+import { defaultSettings, gameReducer, useGame } from '../engine/GameContext';
 import { StartScreen } from './StartScreen';
+import { QuickHack } from './QuickHack';
+import { SpielwerkstattOhneStand } from './arcade/labor/Spielwerkstatt';
 import { SetupScreen } from './SetupScreen';
 import { Phone } from './Phone';
 import { Desktop } from './Desktop';
@@ -24,8 +25,11 @@ import { NotebookFrame } from './NotebookFrame';
 import { ui } from '../logic/text';
 import { focusWithPulse } from './focus';
 
-/** Ablauf: start → setup → game; Direkteinstieg: start → select → setup → intro (Kodex, Name) → game. */
-type Screen = 'start' | 'select' | 'setup' | 'intro' | 'gate' | 'game';
+/**
+ * Ablauf: start → setup → game; Direkteinstieg: start → select → setup → intro (Kodex, Name) → game. Der Schnellstart
+ * `quick` und die Spielwerkstatt `workshop` kommen ohne Spielstand aus und führen zu denselben Einstiegen.
+ */
+type Screen = 'start' | 'quick' | 'workshop' | 'select' | 'setup' | 'intro' | 'gate' | 'game';
 
 /**
  * Alt+Q, aber nicht AltGr+Q: Das ist auf deutschen Windows-Tastaturen das „@“ und kommt als Strg+Alt an. Firefox meldet auf
@@ -59,11 +63,14 @@ function SkipLink() {
 }
 
 export function App() {
-  const { state, act, session, tabStored, tabNotice, dismissTabNotice, ended, closeEnded, epoch, playSensitive, finishSensitive, resumeSensitive } = useGame();
+  const { state, saved, act, session, tabStored, tabNotice, dismissTabNotice, ended, closeEnded, epoch, playSensitive, finishSensitive, resumeSensitive } = useGame();
   const [screen, setScreen] = useState<Screen>('start');
   // Direkteinstieg: gewählte Mission (null = Prolog bzw. „Neues Spiel“) und die im Setup gewählten Einstellungen.
   const [direct, setDirect] = useState<{ mission: MissionDef; settings: Settings | null } | null>(null);
-  const [fromSelect, setFromSelect] = useState(false);
+  // Wohin „Zurück“ aus Setup und Spielwerkstatt führt.
+  const [from, setFrom] = useState<'start' | 'select' | 'quick'>('start');
+  // Schnellstart schon geschafft: Nach „Zurück“ stehen die Einstiege gleich wieder da.
+  const [quickSolved, setQuickSolved] = useState(false);
   // Auswahl aus dem laufenden Spiel geöffnet: „Zurück“ führt wieder dorthin (Spieletest F5).
   const [fromGame, setFromGame] = useState(false);
   const [openSelect] = useState(() => () => {
@@ -126,6 +133,17 @@ export function App() {
     setScreen('game');
   };
 
+  const pickMission = (mission: MissionDef, origin: 'select' | 'quick') => {
+    // Der Prolog vermittelt Fiktion, Kodex und Vertrauen selbst: Start wie „Neues Spiel“, ohne Einstieg.
+    setDirect(mission.start ? { mission, settings: null } : null);
+    setFrom(origin);
+    setScreen('setup');
+  };
+  const openWorkshop = (origin: 'select' | 'quick') => {
+    setFrom(origin);
+    setScreen('workshop');
+  };
+
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.fontSize = fontSize;
@@ -141,7 +159,8 @@ export function App() {
     prevKey.current = key;
     const scene = document.querySelector<HTMLElement>('.app > .start, .app > .setup, .app > .game');
     // Ein offenes Fenster hat seinen eigenen Startfokus.
-    if (scene && !document.querySelector('.modal-backdrop')) {
+    // Der Schnellstart setzt ihn schon ins Spielfeld.
+    if (scene && !document.querySelector('.modal-backdrop') && !(scene.matches('.quick') && scene.contains(document.activeElement))) {
       scene.setAttribute('tabindex', '-1');
       // Am Handy ist die Benachrichtigung das erste Ziel: Der Fokus liegt direkt darauf statt davor.
       const first = scene.matches('.game') ? scene.querySelector<HTMLElement>('.notification') : null;
@@ -175,8 +194,12 @@ export function App() {
           pauseNote={paused && session ? ui(tabStored ? 'pause.kept' : 'pause.lost') : undefined}
           onNew={() => {
             setDirect(null);
-            setFromSelect(false);
+            setFrom('start');
             setScreen('setup');
+          }}
+          onQuick={() => {
+            setQuickSolved(false);
+            setScreen('quick');
           }}
           onLoaded={toGame}
           onContinue={() => (session ? setReturning(true) : setScreen('game'))}
@@ -190,22 +213,40 @@ export function App() {
         <MissionSelect
           inGame={fromGame}
           onBack={() => setScreen(fromGame ? 'game' : 'start')}
-          onPick={(mission) => {
-            // Der Prolog vermittelt Fiktion, Kodex und Vertrauen selbst: Start wie „Neues Spiel“, ohne Einstieg.
-            setDirect(mission.start ? { mission, settings: null } : null);
-            setFromSelect(true);
-            setScreen('setup');
-          }}
+          onPick={(mission) => pickMission(mission, 'select')}
+          onWorkshop={() => openWorkshop('select')}
         />
+      )}
+      {screen === 'quick' && (
+        <QuickHack
+          solved={quickSolved}
+          onSolved={() => setQuickSolved(true)}
+          onMission={(mission) => pickMission(mission, 'quick')}
+          onWorkshop={() => openWorkshop('quick')}
+          onBack={() => setScreen('start')}
+        />
+      )}
+      {screen === 'workshop' && (
+        <section className="setup workshop">
+          <div className="quick-top">
+            <h1>{ui('paths.workshop')}</h1>
+            <button type="button" className="btn" onClick={() => setScreen(from)}>
+              {ui('common.back')}
+            </button>
+          </div>
+          <SpielwerkstattOhneStand />
+        </section>
       )}
       {screen === 'setup' && (
         <SetupScreen
           // Mission wählen mit vorhandenem Spiel: Stil und Schriftgröße bleiben, wie sie eingestellt sind.
-          initial={direct?.settings ?? (fromSelect && state.name ? state.settings : undefined)}
+          // Ohne Spielstand beginnt Mission 9 im Stil mit der meisten Hilfe: Hier steigen Kinder ohne Vorwissen ein.
+          initial={direct?.settings ?? (from !== 'start' && state.name ? state.settings : direct?.mission.id === 'm9' ? { ...defaultSettings(), style: 'user' } : undefined)}
+          keep={from !== 'start'}
           onDone={() => {
             setScreen('game');
           }}
-          onBack={() => setScreen(fromSelect ? 'select' : 'start')}
+          onBack={() => setScreen(from)}
           onStart={
             direct
               ? (settings) => {
@@ -224,8 +265,9 @@ export function App() {
             const start = { type: 'startMission' as const, mission: direct.mission.id, settings: { ...direct.settings!, ...look }, name };
             setDirect(null);
             if (direct.mission.sensitive) {
-              // Heikle Mission: Der Stand entsteht nur im Arbeitsspeicher. Erst „Spielen“ ersetzt den alten.
-              setGate({ id: direct.mission.id, state: gameReducer(initialState(start.settings), { ...start, now: Date.now() }) });
+              // Heikle Mission: Der Stand entsteht nur im Arbeitsspeicher. Erst „Spielen“ ersetzt den alten. Aus dem
+              // gespeicherten Stand kommt nur das Ergebnis von Mission 9 mit (`keepArcade`).
+              setGate({ id: direct.mission.id, state: gameReducer(saved, { ...start, now: Date.now() }) });
               setScreen('gate');
               return;
             }

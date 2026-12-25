@@ -8,13 +8,20 @@ import { ui } from '../logic/text';
 import { GuardButtons } from './GuardButtons';
 import { useGuard } from './guardContext';
 import { MissionMark } from './art/MissionMark';
-import { ConfirmReplace } from './StartScreen';
+import { ConfirmMission, PathCards } from './PathCards';
 
 /**
  * Missionsauswahl (Capability `mission-select`): alle Missionen mit vorhandenen Story-Schritten in Story-Reihenfolge,
- * mit neutralem Hinweis zur Reihenfolge. Mit Spielstand wird vor dem Start bestätigt.
+ * mit neutralem Hinweis zur Reihenfolge, darüber die drei Einstiege. Mit Spielstand wird vor dem Start bestätigt.
  */
-export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: MissionDef) => void; onBack: () => void; /** Aus dem laufenden Spiel geöffnet: „Zurück“ führt ins Spiel. */ inGame?: boolean }) {
+export function MissionSelect({ onPick, onWorkshop, onBack, inGame = false }: {
+  onPick: (m: MissionDef) => void;
+  /** Spielwerkstatt ohne Spielstand. */
+  onWorkshop: () => void;
+  onBack: () => void;
+  /** Aus dem laufenden Spiel geöffnet: „Zurück“ führt ins Spiel. */
+  inGame?: boolean;
+}) {
   const { state } = useGame();
   const guard = useGuard();
   const hasSave = state.beat >= 0;
@@ -24,6 +31,8 @@ export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: 
   return (
     <section className="setup mission-select">
       <h1>{ui('select.title')}</h1>
+      <PathCards title={ui('paths.begin')} onMission={onPick} onWorkshop={onWorkshop} />
+      <h2>{ui('paths.all')}</h2>
       <p className="tip-box">{ui('select.hint')}</p>
       <ul className="mission-list" aria-label={ui('select.list')}>
         {missions.map((m) => (
@@ -47,14 +56,7 @@ export function MissionSelect({ onPick, onBack, inGame = false }: { onPick: (m: 
           <GuardButtons className="btn small" />
         </div>
       )}
-      {pending && (
-        <ConfirmReplace
-          title={ui('select.confirm.title')}
-          yesLabel={ui('select.confirm.yes')}
-          onYes={() => onPick(pending)}
-          onCancel={() => setPending(null)}
-        />
-      )}
+      {pending && <ConfirmMission mission={pending} onYes={() => onPick(pending)} onCancel={() => setPending(null)} />}
     </section>
   );
 }
