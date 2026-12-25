@@ -27,13 +27,13 @@ const KEYS: Record<string, Move> = {
 };
 
 /** Sichtbarer Hinweis unter dem Feld; verschwindet nach ein paar Zügen von selbst. */
-type Note = { text: string; until: number };
+type Note = { text: string; until: number; look?: boolean };
 
 export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, autoFocus = false }: ArcadeGameProps) {
   const glide = useGlide();
   const keysId = useId();
   const field = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<BoardView>(() => firstView(start(level, rules)));
+  const [view, setView] = useState<BoardView>(() => firstView(level, start(level, rules)));
   const [showing, setShowing] = useState(false);
   const [inside, setInside] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
@@ -98,7 +98,7 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
       steering.current?.clear();
       const fresh = start(latest.current.level, latest.current.rules);
       run.current = fresh;
-      setView((v) => newRound(v, fresh));
+      setView((v) => newRound(v, latest.current.level, fresh));
       setNote(null);
       setSaid(say ? ui('arcade.sagt.neu') : '');
     },
@@ -177,7 +177,7 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
   const lookAround = () => {
     haltDemo();
     const text = look(level, run.current);
-    setNote({ text, until: run.current.moves.length });
+    setNote({ text, until: run.current.moves.length, look: true });
     // Ausdrücklich gefragt: Auch derselbe Text wird noch einmal vorgelesen.
     setSaid((old) => (old === text ? `${text}\u00a0` : text));
   };
@@ -221,7 +221,8 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
   const now = view.run;
   const long = !now.done && now.moves.length >= MAX_MOVES;
   const hint = now.done || showing ? null : !inside ? (now.moves.length ? 'arcade.weiter' : 'arcade.klick') : now.moves.length ? null : 'arcade.start';
-  const visible = long ? ui('arcade.lang') : note && now.moves.length <= note.until && !now.done ? note.text : '';
+  const fresh = note && now.moves.length <= note.until ? note : null;
+  const short = long ? ui('arcade.lang') : fresh && !fresh.look && !now.done ? fresh.text : '';
 
   return (
     <div
@@ -241,7 +242,7 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
           onKeyUp={(e) => steer.release(e.code || e.key.toLowerCase())}
           onBlur={() => steer.clear()}
         >
-          <Board level={level} view={view} glide={glide} />
+          <Board view={view} glide={glide} />
         </div>
         {hint && (
           <p className="dk-hint" aria-hidden="true">
@@ -276,7 +277,7 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
           </span>
         )}
         <span className="dk-note" aria-hidden="true">
-          {visible}
+          {short}
         </span>
       </div>
       <p className="sr-only" role="status">
@@ -303,6 +304,12 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
           )}
         </div>
       </div>
+      {/* Unter den Knöpfen: Der lange Text schiebt nichts unter dem Zeiger weg. */}
+      {fresh?.look && (
+        <p className="dk-look" aria-hidden="true">
+          {fresh.text}
+        </p>
+      )}
     </div>
   );
 }

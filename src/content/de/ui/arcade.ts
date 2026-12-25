@@ -18,9 +18,9 @@ export const ARCADE_UI = {
   'arcade.vonVorn': 'Von vorn',
   'arcade.umschauen': 'Umschauen',
   'arcade.vorspielen': 'Vorspielen lassen',
-  'arcade.vorspielen.stopp': 'Vorspielen anhalten',
+  'arcade.vorspielen.stopp': 'Vorspielen stoppen',
   'arcade.vorspielen.los': 'Byte spielt vor.',
-  'arcade.vorspielen.halt': 'Angehalten. Du bist dran.',
+  'arcade.vorspielen.halt': 'Gestoppt. Du bist dran.',
   'arcade.nochmal': 'Nochmal',
   'arcade.geschafft': 'Byte ist am Ausgang!',
   'arcade.ohneFunken': 'Diesmal ohne Funken.',
@@ -60,6 +60,6 @@ export const ARCADE_UI = {
   'arcade.schau.nach.hoch': 'hoch',
   'arcade.schau.nach.runter': 'runter',
 
-  'arcade.replay.ja': 'Am Ausgang, mit {funken}.',
-  'arcade.replay.nein': 'Nicht am Ausgang, mit {funken}.',
+  'arcade.replay.ja': 'Kommt am Ausgang an. {funken}.',
+  'arcade.replay.nein': 'Kommt nicht am Ausgang an. {funken}.',
 } as const;
