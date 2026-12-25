@@ -15,6 +15,8 @@ export interface SpielwerkstattProps {
   onRules: (rules: Rules) => void;
   card: RuleCard | null;
   onCard: (card: RuleCard | null) => void;
+  /** Fokus gleich ins Spielfeld: Pfeiltasten gehen sofort. */
+  autoFocus?: boolean;
 }
 
 /** Zahl in der Codezeile. Beim Tippen gilt sie, sobald sie passt; sonst bleibt der alte Wert und ein Satz sagt, was geht. */
@@ -104,7 +106,7 @@ function Karte({ card, onCard }: Pick<SpielwerkstattProps, 'card' | 'onCard'>) {
   );
 }
 
-export function Spielwerkstatt({ rules, onRules, card, onCard }: SpielwerkstattProps) {
+export function Spielwerkstatt({ rules, onRules, card, onCard, autoFocus }: SpielwerkstattProps) {
   /** Werte der laufenden Runde: Eine Karte darf sie ändern, ohne die eingestellten zu überschreiben. */
   const [jetzt, setJetzt] = useState<Rules | null>(null);
   const [zurueck, setZurueck] = useState(0);
@@ -119,12 +121,7 @@ export function Spielwerkstatt({ rules, onRules, card, onCard }: SpielwerkstattP
       <div className="bau-innen">
         <div className="bau-feld">
           {/* Ohne Vorspielen: Eine andere fertige Runde begänne von vorn, hier soll jede Änderung mitten im Spiel wirken. */}
-          <ArcadeGame level={DACH} rules={rules} card={card} onStep={onStep} />
-          <ul className="bau-ideen" aria-label={ui('bau.ideen')}>
-            <li>{ui('bau.idee.1')}</li>
-            <li>{ui('bau.idee.2')}</li>
-            <li>{ui('bau.idee.3')}</li>
-          </ul>
+          <ArcadeGame level={DACH} rules={rules} card={card} onStep={onStep} autoFocus={autoFocus} />
         </div>
         <div className="bau-werte">
           <section aria-label={ui('bau.werte')} className="bau-regler">
@@ -151,6 +148,11 @@ export function Spielwerkstatt({ rules, onRules, card, onCard }: SpielwerkstattP
             <span role="status">{zurueck > 0 && wieNeu && <span key={zurueck}>{ui('bau.zurueck.ok')}</span>}</span>
           </div>
         </div>
+        <ul className="bau-ideen" aria-label={ui('bau.ideen')}>
+          <li>{ui('bau.idee.1')}</li>
+          <li>{ui('bau.idee.2')}</li>
+          <li>{ui('bau.idee.3')}</li>
+        </ul>
       </div>
     </div>
   );

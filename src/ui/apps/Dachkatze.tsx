@@ -336,43 +336,47 @@ function Umschalten({ fokus, onWeiter }: { fokus: boolean; onWeiter: () => void 
       <div className="labor-seiten labor-seiten--tests">
         <section className="labor-seite" aria-label={ui('labor.test')}>
           <h4 className="labor-seite-name">{ui('labor.test')}</h4>
-          <Testzettel urteile={an ? NACHGEZAEHLT : null} n={n} zuege={an} />
+          <Testzettel urteile={an ? NACHGEZAEHLT : null} n={n} zuege={an} verdeckt={state.settings.style === 'root' && !an} />
         </section>
-        <Seite art="server">
-          <fieldset className="labor-schalter">
-            <legend>{ui('labor.schalter')}</legend>
-            {(['ergebnis', 'zuege'] as const).map((w) => (
-              <label key={w} className={`labor-wahl ${(w === 'zuege') === an ? 'an' : ''}`}>
-                <input
-                  type="radio"
-                  name="m9-schalter"
-                  checked={(w === 'zuege') === an}
-                  disabled={an && w === 'ergebnis'}
-                  onChange={() => {
-                    setN(1);
-                    act({ type: 'arcadeMoves' });
-                    zumErgebnis(ref);
-                  }}
-                />
-                {ui(`labor.schalter.${w}`)}
-              </label>
-            ))}
-          </fieldset>
-          <p>{ui(an ? 'labor.schalter.an' : 'labor.schalter.server')}</p>
-          {state.settings.style === 'root' && !an && (
-            <div role="group" aria-label={ui('labor.tipp')} className="labor-tipp">
-              <p>{ui('labor.tipp')}</p>
-              <div className="labor-knoepfe">
-                {TESTZETTEL.map((z) => (
-                  <button key={z.id} type="button" className={`btn small ${tipp === testName(z) ? 'active' : ''}`} aria-pressed={tipp === testName(z)} onClick={() => setTipp(testName(z))}>
-                    {testName(z)}
-                  </button>
-                ))}
+        <div className="labor-stapel">
+          <Seite art="rechner">
+            <fieldset className="labor-schalter">
+              <legend>{ui('labor.schalter')}</legend>
+              {(['ergebnis', 'zuege'] as const).map((w) => (
+                <label key={w} className={`labor-wahl ${(w === 'zuege') === an ? 'an' : ''}`}>
+                  <input
+                    type="radio"
+                    name="m9-schalter"
+                    checked={(w === 'zuege') === an}
+                    disabled={an && w === 'ergebnis'}
+                    onChange={() => {
+                      setN(1);
+                      act({ type: 'arcadeMoves' });
+                      zumErgebnis(ref);
+                    }}
+                  />
+                  {ui(`labor.schalter.${w}`)}
+                </label>
+              ))}
+            </fieldset>
+            {state.settings.style === 'root' && !an && (
+              <div role="group" aria-label={ui('labor.tipp')} className="labor-tipp">
+                <p>{ui('labor.tipp')}</p>
+                <div className="labor-knoepfe">
+                  {TESTZETTEL.map((z) => (
+                    <button key={z.id} type="button" className={`btn small ${tipp === testName(z) ? 'active' : ''}`} aria-pressed={tipp === testName(z)} onClick={() => setTipp(testName(z))}>
+                      {testName(z)}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-          {an && tipp && <p>{ui('labor.tipp.dein', { name: tipp })}</p>}
-        </Seite>
+            )}
+            {an && tipp && <p>{ui('labor.tipp.dein', { name: tipp })}</p>}
+          </Seite>
+          <Seite art="server">
+            <p>{ui(an ? 'labor.schalter.an' : 'labor.schalter.server')}</p>
+          </Seite>
+        </div>
       </div>
       <Ergebnis text={an ? ui('labor.nachspielen.ok') : ''} n={n} weiter={an ? onWeiter : null} fokusRef={ref} />
     </>
@@ -454,7 +458,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
             <code>sprungkraft = {STANDARD.sprungkraft}</code>
           </div>
           {sendung ? (
-            <ArcadeReplay key={sendung.n} level={DACH} rules={STANDARD} moves={sendung.moves} label={ui('labor.server')} ghost onEnd={() => setZuEnde(true)} />
+            <ArcadeReplay key={sendung.n} level={DACH} rules={STANDARD} moves={sendung.moves} label={ui('labor.probe.feld')} ghost onEnd={() => setZuEnde(true)} />
           ) : (
             <p className="labor-leer">{ui('labor.probe.warten')}</p>
           )}
@@ -470,11 +474,15 @@ function Lampen({ fokus, falsch }: AnsichtProps) {
     <>
       <Kopf text={ui('labor.lampen')} fokus={fokus} />
       <Seite art="server">
-        <Lichterkette kette={kette(falsch)} />
-        <p>{ui('labor.lampen.text')}</p>
-        <button type="button" className="btn primary" onClick={() => requestOpenApp('chat')}>
-          {ui('labor.lampen.chat')}
-        </button>
+        <div className="labor-lampenfrage">
+          <Lichterkette kette={kette(falsch)} />
+          <div>
+            <p>{ui('labor.lampen.text')}</p>
+            <button type="button" className="btn primary" onClick={() => requestOpenApp('chat')}>
+              {ui('labor.lampen.chat')}
+            </button>
+          </div>
+        </div>
       </Seite>
     </>
   );
@@ -493,7 +501,7 @@ function Werkstatt({ fokus }: AnsichtProps) {
   return (
     <>
       <Kopf text={ui('bau.titel')} fokus={fokus} />
-      <Spielwerkstatt rules={rules} onRules={onRules} card={card} onCard={onCard} />
+      <Spielwerkstatt rules={rules} onRules={onRules} card={card} onCard={onCard} autoFocus />
     </>
   );
 }

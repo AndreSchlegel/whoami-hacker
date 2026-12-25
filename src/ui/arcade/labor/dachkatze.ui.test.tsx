@@ -152,7 +152,7 @@ describe('Schritte', () => {
     await user.click(btn('Ins Spiel einbauen'));
     expect(status()).toContain('Kommt trotzdem durch!');
     expect(screen.queryByRole('button', { name: 'Weiter' })).toBeNull();
-    expect(within(screen.getByRole('group', { name: 'Weg zum Server' })).getByText('angekommen')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Weg zum Server' })).getByText('ist da')).toBeInTheDocument();
     await user.click(btn('Auf dem Server einbauen'));
     expect(within(screen.getByRole('group', { name: 'Weg zum Server' })).getByText('abgelehnt')).toBeInTheDocument();
     await user.click(btn('Weiter'));

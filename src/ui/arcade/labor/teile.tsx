@@ -90,7 +90,8 @@ export function Lichterkette({ kette, n = 0 }: { kette: Kette; n?: number }) {
         {Array.from({ length: LAMPEN / REIHE }, (_, r) => (
           <path key={r} className="art-env" d={`M4 ${10 + r * 39}q156 24 312 0`} />
         ))}
-        <g key={n}>
+        {/* Erst nach einem Zettel gehen Lampen an; beim Öffnen brennen sie schon. */}
+        <g key={n} className={n > 0 ? 'frisch' : ''}>
           {Array.from({ length: LAMPEN }, (_, i) => {
             const t = ((i % REIHE) + 0.5) / REIHE;
             const x = 4 + 312 * t;
@@ -144,7 +145,7 @@ export interface Urteil {
 export const testName = (z: TestSlip): string => ui(`labor.test.${z.id}`);
 
 /** Die vier Testzettel mit Herkunft und Urteil. Zeichen und Wort, nie nur Farbe. */
-export function Testzettel({ urteile, n = 0, zuege = false }: { urteile: readonly Urteil[] | null; n?: number; zuege?: boolean }) {
+export function Testzettel({ urteile, n = 0, zuege = false, verdeckt = false }: { urteile: readonly Urteil[] | null; n?: number; zuege?: boolean; /** Herkunft verschweigen, solange jemand tippen darf. */ verdeckt?: boolean }) {
   return (
     <ul className="labor-tests" aria-label={ui('labor.test')}>
       {TESTZETTEL.map((z, i) => {
@@ -154,7 +155,7 @@ export function Testzettel({ urteile, n = 0, zuege = false }: { urteile: readonl
           <li key={z.id} className={`labor-test ${u ? (richtig ? 'richtig' : 'daneben') : ''}`}>
             <span className="labor-test-kopf">
               <strong>{testName(z)}</strong>
-              <span className="labor-herkunft">{ui(z.ehrlich ? 'labor.test.ehrlich' : 'labor.test.falsch')}</span>
+              {!verdeckt && <span className="labor-herkunft">{ui(z.ehrlich ? 'labor.test.ehrlich' : 'labor.test.falsch')}</span>}
             </span>
             <code>funken = {zahl(z.funken)}</code>
             {zuege && u && <span>{u.funken === null || u.funken === undefined ? ui('labor.zaehlt.nichts') : ui('labor.zaehlt', { n: String(u.funken) })}</span>}
