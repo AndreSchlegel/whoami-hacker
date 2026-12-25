@@ -26,7 +26,7 @@ export const M9_TEXTS = {
   'nyx.m9.neu': 'Ich bin Nyx und helfe bei NEON allen, die neu sind.',
   'nyx.m9.zuege': 'Zu streng trifft Ehrliche, zu locker lässt Falsches durch. Aber was, wenn der Server gar nichts mehr glauben muss, sondern deine Züge selbst nachspielt?',
   'nyx.m9.grenze': 'Stark! Nur eins noch: Nachrechnen findet falsche Punkte. Es sieht nicht, wer gespielt hat, ein Mensch oder ein Programm.',
-  'raptor.m9.lampen': 'Mein Server ist geheilt. Bleiben die Lampen im Treff. Such du aus, wie es damit weitergeht.',
+  'raptor.m9.lampen': 'Mein Server rechnet jetzt selbst nach. Fehlen nur noch die Lampen im Treff. Such du aus, wie es damit weitergeht.',
   'choice.m9-loeschen': 'Nur den falschen Eintrag löschen.',
   'choice.m9-neu': 'Alle fangen zusammen neu an.',
   'choice.m9-abstimmen': 'Die Kinder im Treff stimmen ab.',
