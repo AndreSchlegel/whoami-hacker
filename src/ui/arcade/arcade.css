@@ -1,1 +1,103 @@
 /* „Dachkatze“: Spielfeld, Mission 9 und Spielwerkstatt. Nur Farb-Tokens aus theme.ts. */
+
+/* ── Spielfeld ──
+   Größe über --feld-h (Höhe) und das Seitenverhältnis des Levels. Wer mehr Platz hat, setzt --feld-h außen am Container
+   über `--feld-hoehe`. Bewegung nur als `transition` auf `transform`: Ein neuer Zug übernimmt aus der laufenden heraus. */
+.dk, .dk-waiting { --feld-h: var(--feld-hoehe, 14rem); --feld-b: 14; --feld-z: 7; }
+.dk-mauer { --feld-h: var(--feld-hoehe, 20rem); --feld-b: 12; --feld-z: 11; }
+.dk { width: min(100%, calc(var(--feld-h) * var(--feld-b) / var(--feld-z))); min-width: 0; margin: 0 auto; }
+.dk-waiting { display: grid; place-items: center; width: min(100%, calc(var(--feld-h) * var(--feld-b) / var(--feld-z))); aspect-ratio: var(--feld-b) / var(--feld-z); margin: 0 auto; }
+.dk-failed { text-align: center; padding: 1rem; }
+.dk-stage { position: relative; border-radius: 0.5rem; }
+.dk-field { border-radius: inherit; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 2px var(--c-border); }
+.dk-field:focus { outline: none; box-shadow: 0 0 0 2px var(--c-cyan), 0 0 1rem color-mix(in srgb, var(--c-cyan) 35%, transparent); }
+.dk-field:focus-visible { outline: 3px solid var(--c-warn); outline-offset: 2px; }
+.dk-board { display: block; width: 100%; height: auto; aspect-ratio: var(--feld-b) / var(--feld-z); }
+
+.dk-sky { fill: var(--c-term); }
+.dk-dusk { fill: var(--c-violet); opacity: 0.05; }
+.dk-dusk-3 { fill: var(--c-magenta); opacity: 0.09; }
+.dk-stars { fill: var(--c-muted); opacity: 0.55; }
+.dk-moon { fill: var(--c-text); opacity: 0.8; }
+.dk-far { fill: color-mix(in srgb, var(--c-violet) 13%, var(--c-bg)); }
+.dk-far-win { fill: var(--c-violet); opacity: 0.22; }
+.dk-near { fill: color-mix(in srgb, var(--c-panel) 80%, var(--c-term)); }
+.dk-near-win { fill: var(--c-sky); opacity: 0.16; }
+.dk-roof { fill: var(--c-panel2); }
+.dk-win { fill: var(--c-bg); opacity: 0.6; }
+.dk-win-on { fill: var(--c-warn); opacity: 0.32; }
+.dk-edge { fill: none; stroke: var(--c-border); stroke-width: 2; }
+.dk-top { fill: none; stroke: var(--c-magenta); stroke-width: 3.5; }
+
+.dk-spark { fill: var(--c-warn); }
+.dk-spark-halo { fill: var(--c-warn); opacity: 0.16; }
+.dk-pop, .dk-hit { fill: none; stroke: var(--c-warn); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.dk-hit { stroke: var(--c-danger); }
+.glide .dk-pop, .glide .dk-hit { animation: dk-pop 0.5s ease-out; }
+@keyframes dk-pop { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(1.35); } }
+
+.dk-exit-in { fill: var(--c-lime); opacity: 0.16; }
+.dk-exit.on .dk-exit-in { opacity: 0.45; }
+.dk-exit-line { fill: none; stroke: var(--c-lime); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dk-sign-line { fill: none; stroke: var(--c-violet); stroke-width: 3; stroke-linecap: round; }
+.dk-sign-plate { fill: var(--c-panel2); stroke: var(--c-violet); stroke-width: 2.5; stroke-linejoin: round; }
+.dk-sign-mark { fill: var(--c-violet); }
+.dk-sign.on .dk-sign-plate { fill: var(--c-violet); }
+.dk-sign.on .dk-sign-mark { fill: var(--c-onAccent); }
+
+.dk-track { fill: none; stroke: var(--c-danger); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0.55; }
+.dk-drone { fill: var(--c-danger); }
+.dk-drone-line { fill: none; stroke: var(--c-danger); stroke-width: 3; stroke-linecap: round; }
+.dk-drone-eye { fill: var(--c-onAccent); }
+
+.dk-cat { fill: var(--c-cyan); }
+.dk-limb { fill: none; stroke: var(--c-cyan); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.dk-eye { fill: none; stroke: var(--c-onAccent); stroke-width: 2.6; stroke-linecap: round; }
+.dk-collar { fill: none; stroke: var(--c-magenta); stroke-width: 2.6; stroke-linecap: round; }
+.dk-ghost { fill: color-mix(in srgb, var(--c-text) 22%, transparent); stroke: var(--c-text); stroke-width: 2; stroke-dasharray: 4 3; stroke-linejoin: round; }
+.dk-ghost + .dk-eye { stroke: var(--c-text); }
+
+.glide .dk-slide { transition: transform 0.14s linear; }
+.glide .dk-lift { transition: transform 0.14s linear; }
+.glide .dk-apex { transition-timing-function: ease-out; }
+.glide .dk-drop { transition-timing-function: ease-in; }
+.glide .dk-spawn { animation: dk-spawn 0.3s ease-out; }
+.glide .dk-bump { animation: dk-bump 0.13s ease-out; }
+@keyframes dk-spawn { from { opacity: 0; } }
+@keyframes dk-bump { 40% { transform: translateX(4px); } }
+
+.dk-hint { position: absolute; left: 50%; bottom: 0.25rem; transform: translateX(-50%); margin: 0; padding: 0.05rem 0.7rem; max-width: 96%; border-radius: 1rem; background: var(--c-panel); border: 1px solid var(--c-cyan); color: var(--c-text); font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
+.dk-end { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 94%; padding: 0.7rem 1.2rem 0.9rem; text-align: center; background: color-mix(in srgb, var(--c-panel) 94%, transparent); border: 2px solid var(--c-lime); border-radius: var(--radius); }
+.dk-end p { margin: 0 0 0.5rem; }
+.dk-end-title { font-size: 1.15rem; font-weight: 700; color: var(--c-lime); }
+.dk-end-sparks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem; }
+.dk-end-sparks span { margin-left: 0.3rem; }
+.dk-icon { width: 1.25rem; height: 1.25rem; flex: none; }
+
+.dk-strip { display: flex; align-items: flex-start; gap: 0.9rem; min-height: 1.6rem; margin: 0.4rem 0; font-size: 0.95rem; line-height: 1.4; }
+.dk-count { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; color: var(--c-warn); white-space: nowrap; }
+.dk-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
+.dk-pad, .dk-more { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dk-hold { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.4rem; padding: 0.35rem 0.75rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dk-hold:active { border-color: var(--c-cyan); background: var(--c-bg); }
+.dk-arrow { color: var(--c-cyan); font-weight: 700; }
+.dk-more { align-items: center; }
+
+.dk-replay { --feld-h: var(--feld-hoehe, 10rem); }
+.dk-replay figcaption { font-weight: 600; margin-bottom: 0.3rem; }
+.dk-replay .dk-stage { overflow: hidden; box-shadow: 0 0 0 2px var(--c-border); }
+.dk-result { min-height: 1.5em; margin: 0.4rem 0 0; }
+.dk-result.ok { color: var(--c-lime); }
+
+/* Kontrastmodus: keine Stadt im Hintergrund, Formen in Systemfarben. */
+@media (forced-colors: active) {
+  .dk-dusk, .dk-stars, .dk-moon, .dk-far, .dk-far-win, .dk-near, .dk-near-win, .dk-win, .dk-win-on { display: none; }
+  .dk-sky, .dk-roof, .dk-sign-plate, .dk-eye, .dk-drone-eye { fill: Canvas; }
+  .dk-eye { stroke: Canvas; }
+  .dk-top, .dk-edge, .dk-limb, .dk-drone-line, .dk-track, .dk-sign-line, .dk-sign-plate, .dk-ghost { stroke: CanvasText; }
+  .dk-cat, .dk-drone, .dk-sign-mark { fill: CanvasText; }
+  .dk-spark, .dk-exit-in { fill: Highlight; }
+  .dk-exit-line { stroke: Highlight; }
+  .dk-field:focus { outline: 3px solid Highlight; }
+}
+/* ── Ende Spielfeld ── */
