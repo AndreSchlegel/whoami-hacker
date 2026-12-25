@@ -1,4 +1,4 @@
-import { HILFE_KURZ } from '../schutz';
+import { HILFE_ERKLAERT } from '../schutz';
 
 /** Beschriftungen und Terminal-Ausgaben: missionsübergreifend. */
 export const COMMON_UI = {
@@ -253,6 +253,8 @@ export const COMMON_UI = {
   'look.color': 'Wähl eine Farbe',
   'chat.verify': 'Auf der Teamseite prüfen',
   'chat.verifyAria': '{name} auf der Teamseite prüfen',
+  'chat.who': '{name}: Infos ansehen',
+  'chat.noCode': '{name} gehört nicht zu NEON und hat darum keinen Prüfcode.',
   'chat.typing': '{name} schreibt',
   'chat.blockedNote': '🚫 Du hast diesen Kontakt blockiert und gemeldet.',
   'chat.blockedTag': ' · blockiert',
@@ -271,7 +273,7 @@ export const COMMON_UI = {
   'enc.search.label': 'Im Lexikon suchen',
   'enc.search.clear': 'Suche leeren',
   'enc.search.count': '{n} von {total} Artikeln',
-  'enc.search.none': `Dazu gibt es noch keinen Artikel. Probier ein anderes Wort oder leere die Suche. Brauchst du Hilfe? ${HILFE_KURZ}`,
+  'enc.search.none': `Dazu gibt es noch keinen Artikel. Probier ein anderes Wort oder leere die Suche. Brauchst du Hilfe? ${HILFE_ERKLAERT}`,
   'enc.block.system': 'Dateien & Betriebssystem',
   'enc.block.netz': 'Netzwerke & Internet',
   'enc.block.krypto': 'Passwörter & Kryptografie',
@@ -356,7 +358,7 @@ export const COMMON_UI = {
   'video.loadFailed': 'Das Video konnte nicht geladen werden. Lade die Seite neu.',
   'term.challenge.label': 'root-Challenge',
   'term.challenge.text': 'Freiwillig: Kommt der systemhelper nach einem Neustart wieder? Irgendwo steht, was beim Start mitläuft.',
-  'term.care': `Das klingt ernst. Das Terminal kann dir nicht helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ} Bei Lebensgefahr: 112.`,
+  'term.care': `Das klingt ernst. Das Terminal kann dir nicht helfen, echte Menschen schon. Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_ERKLAERT} Bei Lebensgefahr: 112.`,
   'term.unknown': 'Diesen Befehl kenne ich nicht: {input}. help zeigt deine Befehle.',
   'term.unknownSuggest': 'Diesen Befehl kenne ich nicht: {input}. Meintest du „{suggestion}“?',
   'term.whoamiWelcome': 'Willkommen bei NEON.',
@@ -441,10 +443,11 @@ export const COMMON_UI = {
   'mail.sent.empty': 'Noch nichts gesendet.',
   'mail.sent.list': 'Gesendete Mails',
   'mail.sent.to': 'An: {to}',
-  'ask.label': 'Frag Nyx',
+  'ask.label': 'Frag {name}',
   'ask.hint': 'Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.',
-  'ask.care': `Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust. ${HILFE_KURZ}`,
-  'ask.placeholder': 'Du hast Nyx etwas gefragt.',
+  'ask.care': 'Echte Sorgen? Sprich mit einer erwachsenen Person, der du vertraust.',
+  'ask.placeholder': 'Du hast {name} etwas gefragt.',
+  'ask.careMore': 'Niemand da zum Reden? Hier hilft dir jemand',
   'ask.send': 'Senden',
   'hint.task': 'Deine Aufgabe: {task}',
   // ── Apps: Dateien und Systemanzeige (Mission 2) ──

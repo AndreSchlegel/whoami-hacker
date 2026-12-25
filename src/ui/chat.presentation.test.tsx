@@ -1,5 +1,5 @@
 /** Lesbarer Chat und eigener Avatar (chat-presentation, game-settings; design.md D19). */
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { GameProvider, useGame } from '../engine/GameContext';
@@ -11,6 +11,9 @@ import { playAll, beatOf } from '../test/story';
 import { exportCode, importCode, restoreState, serialize } from '../engine/persistence';
 import { createReducer, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
 import { BEATS } from '../content/de/story';
+import { HELP_NOBODY } from '../content/de/help';
+import { answeringPerson, messageMeta } from '../logic/chatTimeline';
+import { currentMission } from '../logic/orientation';
 
 const all = playAll({ effects: false });
 const at = (id: string) => all.find((s) => beatOf(s) === id)!;
@@ -43,7 +46,7 @@ describe('12.4 Chat-Verlauf', () => {
     expect(bubbles).toHaveLength(nyx.length);
     for (const b of bubbles) expect(b.querySelector('.sr-only')).toHaveTextContent(/Nyx:/);
     expect(heads().filter((h) => h === 'Nyx').length).toBeLessThan(bubbles.length);
-    expect(document.querySelector('.msg-head')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('.msg-head')).toHaveAccessibleName('Nyx: Infos ansehen');
     expect(document.querySelector('.msg-head svg.avatar')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -87,6 +90,66 @@ describe('12.4 Chat-Verlauf', () => {
     expect(head).toHaveTextContent('Nyx_offiziell');
     await user.click(screen.getByRole('button', { name: /Profil/ }));
     expect(screen.getByText(/Prüfcode/)).toBeInTheDocument();
+  });
+});
+
+describe('Fragen im Verlauf (Rückmeldung 25.12.2026)', () => {
+  /** Direkteinstieg in Mission 9: Nyx hat noch nicht geschrieben. */
+  const m9 = () => {
+    const s = all.find((x) => currentMission(x).id === 'm9' && x.messages.some((m) => m.from === 'pixel' && messageMeta(m.textId, x).mission.id === 'm9'))!;
+    return { ...s, readUpTo: {}, messages: s.messages.filter((m) => messageMeta(m.textId, s).mission.id === 'm9') };
+  };
+
+  it('Mission 9: Es antwortet Raptor, nicht Nyx, mit Kopf und eigenem Namen', async () => {
+    const { user } = setup(<ConvView conv="nyx" />, m9());
+    await user.type(screen.getByRole('textbox', { name: 'Frag Raptor' }), 'wer bist du{Enter}');
+    expect(screen.getByText('Du hast Raptor etwas gefragt.')).toBeInTheDocument();
+    expect(await screen.findByText(/Ich bin Raptor, eine erfundene Figur/)).toBeInTheDocument();
+    expect([...document.querySelectorAll('.asked .msg-from')].map((e) => e.textContent)).toContain('Raptor');
+  });
+
+  it('Nyx antwortet, sobald Nyx geschrieben hat; vorher die erste Person von NEON', () => {
+    expect(answeringPerson([])).toBe('nyx');
+    expect(answeringPerson([{ from: 'demir' }, { from: 'raptor' }, { from: 'pixel' }])).toBe('raptor');
+    expect(answeringPerson([{ from: 'raptor' }, {}])).toBe('nyx');
+  });
+
+  it('eine neue Nachricht steht unter der älteren Frage, die Antwort bleibt stehen', async () => {
+    const s = all.find((x) => x.messages.some((m) => m.conv === 'nyx' && m.choices && !x.chosen[m.id]) && beatOf(x)?.startsWith('p'))!;
+    const { user } = setup(<ConvView conv="nyx" />, s);
+    await user.type(screen.getByRole('textbox'), 'hallo{Enter}');
+    const answer = await screen.findByText(/^Hallo!/);
+    const before = live!.messages.filter((m) => m.conv === 'nyx').length;
+    for (let i = 0; i < 4 && live!.messages.filter((m) => m.conv === 'nyx').length === before; i++) {
+      await user.click(document.querySelector<HTMLElement>('.choices button')!);
+    }
+    const mine = [...document.querySelectorAll('.bubble.me:not(.placeholder)')].at(-1)!;
+    expect(answer.compareDocumentPosition(mine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const n = live!.messages.filter((m) => m.conv === 'nyx').length;
+    expect(n).toBeGreaterThan(before);
+    await waitFor(() => expect(document.querySelector(`.bubble[data-index="${n - 1}"]`)).not.toBeNull(), { timeout: 4000 });
+    const last = document.querySelector(`.bubble[data-index="${n - 1}"]`)!;
+    expect(answer).toBeInTheDocument();
+    expect(answer.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('Klick auf einen Namen öffnet das Profil mit Prüfcode und setzt den Fokus dorthin', async () => {
+    const { user } = setup(<ConvView conv="nyx" />, m9());
+    const names = screen.getAllByRole('button', { name: 'Pixel: Infos ansehen' });
+    await user.click(names.at(-1)!);
+    const row = document.querySelector('.profile-person.picked')!;
+    expect(row).toHaveTextContent('NX-3-ORB');
+    expect(row).toHaveFocus();
+  });
+
+  it('Hilfe ohne Vertrauensperson: zugeklappt, aufklappbar, erklärt jede Nummer', async () => {
+    const { user } = setup(<ConvView conv="nyx" />, m9());
+    const btn = screen.getByRole('button', { name: /Niemand da zum Reden/ });
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText(/Nummer gegen Kummer/)).not.toBeVisible();
+    await user.click(btn);
+    const box = screen.getByRole('region', { name: /Niemand da zum Reden/ });
+    for (const w of HELP_NOBODY.ways) expect(box).toHaveTextContent(w.text);
   });
 });
 

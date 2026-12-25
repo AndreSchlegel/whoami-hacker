@@ -1,5 +1,6 @@
 import { BEATS } from '../content/de/story';
-import type { Beat, ChatMessage, GameState, MissionDef } from '../engine/types';
+import type { Beat, ChatMessage, GameState, MissionDef, Speaker } from '../engine/types';
+import { SPEAKERS } from '../content/de/world';
 import { currentMission } from './orientation';
 
 /**
@@ -50,4 +51,13 @@ export function choiceOpen(m: Pick<ChatMessage, 'textId' | 'choices'>, state: Pi
   if (i === undefined || i >= state.beat) return true;
   const now = beats[state.beat];
   return m.choices.some((c) => !!now?.on?.[`choice:${c}`] || !!now?.until.includes(`choice:${c}`));
+}
+
+/**
+ * Wer antwortet auf Fragen im NEON-Chat? Nyx, sobald Nyx dort geschrieben hat. Vorher (Direkteinstieg in Mission 9), wer
+ * von NEON zuerst geschrieben hat: Niemand soll jemanden fragen, der sich noch nicht vorgestellt hat.
+ */
+export function answeringPerson(messages: ReadonlyArray<Pick<ChatMessage, 'from'>>): Speaker {
+  const writers = messages.map((m): Speaker => m.from ?? 'nyx');
+  return writers.includes('nyx') ? 'nyx' : (writers.find((w) => SPEAKERS[w].code) ?? 'nyx');
 }

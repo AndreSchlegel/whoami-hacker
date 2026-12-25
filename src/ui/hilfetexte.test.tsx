@@ -3,8 +3,8 @@
  * 22.12.2026). Wer hier etwas ändert, prüft es vorher an der Seite des Anbieters und setzt `HELP_CHECKED_ON` neu.
  */
 import { render, screen } from '@testing-library/react';
-import { HELP, HELP_OFFERS } from '../content/de/help';
-import { BILDER_REGEL_ABSAETZE, BILDER_REGEL_KURZ, HILFE_KURZ, HILFE_ZEILE } from '../content/de/schutz';
+import { HELP, HELP_NOBODY, HELP_OFFERS } from '../content/de/help';
+import { BILDER_REGEL_ABSAETZE, BILDER_REGEL_KURZ, HILFE_ERKLAERT, HILFE_KURZ, HILFE_ZEILE } from '../content/de/schutz';
 import { PersonalHelp } from './PersonalHelp';
 
 const OFFERS = [
@@ -43,6 +43,7 @@ it('Nummern, Zeiten und Notruf', () => {
   expect(HILFE_KURZ).toBe('116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.');
   expect(HILFE_ZEILE).toBe('Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.');
   expect(HELP_OFFERS).toEqual(OFFERS);
+  expect(HILFE_ERKLAERT).toBe('Kostenlos reden: Nummer gegen Kummer, Telefon 116 111, Montag bis Samstag 14 bis 20 Uhr. Kostenlos schreiben: krisenchat.de, rund um die Uhr. Bei Gefahr: Polizei, Telefon 110.');
 });
 
 it('Bilderregel', () => {
@@ -61,4 +62,27 @@ it('„Hilfe für dich“: Wortlaut, und jeder Absatz wird angezeigt', () => {
   for (const p of [TEXTS.danger, TEXTS.trust, TEXTS.threat, TEXTS.begin]) expect(shown).toContain(`${p.lead} ${p.text}`);
   for (const t of [TEXTS.offers, TEXTS.busy, TEXTS.trace]) expect(shown).toContain(t);
   for (const o of OFFERS) expect(shown).toContain([o.name, o.contact, o.hours, o.note].filter(Boolean).join(' '));
+});
+
+it('„Niemand da zum Reden?“: Wortlaut', () => {
+  expect(HELP_NOBODY).toEqual({
+    lead: 'Hier helfen dir echte Menschen. Sie gehören nicht zum Spiel. Du kannst über alles reden: Streit, Angst, Mobbing oder etwas aus dem Netz. Nichts ist zu klein.',
+    ways: [
+      {
+        id: 'reden',
+        title: 'Reden: Telefon 116 111',
+        text: 'Das ist die „Nummer gegen Kummer“ für Kinder und Jugendliche. Jemand hört dir zu und überlegt mit dir. Du musst deinen Namen nicht sagen. Der Anruf ist kostenlos und steht nicht auf der Telefonrechnung. Montag bis Samstag, 14 bis 20 Uhr.',
+      },
+      {
+        id: 'schreiben',
+        title: 'Schreiben: krisenchat.de',
+        text: 'Das ist eine Internetseite mit einem Chat. Dort antworten dir ausgebildete Menschen, kein Programm. Tag und Nacht, kostenlos, für alle unter 25.',
+      },
+      {
+        id: 'gefahr',
+        title: 'Gefahr: Telefon 110 oder 112',
+        text: 'Ist jemand jetzt in Gefahr? Ruf sofort an. 110 ist die Polizei, 112 ist der Rettungsdienst und die Feuerwehr. Beide sind Tag und Nacht da und kosten nichts.',
+      },
+    ],
+  });
 });

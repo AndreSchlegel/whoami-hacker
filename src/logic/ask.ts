@@ -257,6 +257,6 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
 }
 
 /** Text eines Antwortteils im Spielstil. */
-export function askText(part: AskPart, style: Style): string {
-  return fillParams(resolveText(ASK_TEXTS[part.key], style), part.vars ?? {}).trim();
+export function askText(part: AskPart, style: Style, me = 'Nyx'): string {
+  return fillParams(resolveText(ASK_TEXTS[part.key], style), { me, ...part.vars }).trim();
 }
