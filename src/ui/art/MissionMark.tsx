@@ -15,7 +15,7 @@ const BOARD: Mark = {
 };
 
 /**
- * Signet je Mission (gestaltung.md S0 bis S8), Raster 96 × 96. Es zeigt nur, was Titel und Teaser schon sagen.
+ * Signet je Mission (gestaltung.md S0 bis S8, dazu Mission 9), Raster 96 × 96. Es zeigt nur, was Titel und Teaser schon sagen.
  * `Record<MissionId, …>`: Kommt eine Mission dazu, bricht der TypeScript-Build ab, bis sie ein Signet hat.
  */
 export const MISSION_MARKS: Record<MissionId, Mark> = {
@@ -111,6 +111,21 @@ export const MISSION_MARKS: Record<MissionId, Mark> = {
   },
   m7: BOARD,
   m8: BOARD,
+  // Katze sitzt auf dem Dachfirst, der Schwanz hängt zur Seite; daneben ein Funke
+  m9: {
+    tone: 'cyan',
+    form: (
+      <>
+        <path className="art-second" d="M5 90l25-22h40l21 22" />
+        <path className="art-second art-fine" d="M28 80h2M40 80h16M66 80h4" />
+        <path className="art-main" d="M40 43c-5 7-7 15-7 25h34c0-10-2-18-7-25M67 66c16 2 23-11 14-23" />
+        <path className="art-main art-plate" d="M32 6l10 9h16l10-9v20a18 17 0 0 1-36 0z" />
+        <path className="art-main art-dots" d="M43 26h.01M57 26h.01" />
+        <path className="art-main art-fine" d="M47.5 34l2.5 2 2.5-2" />
+        <path className="art-magenta" d="M14 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
+      </>
+    ),
+  },
 };
 
 /** Signet einer Mission. Immer schmückend: Der Titel steht daneben. */

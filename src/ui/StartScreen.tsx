@@ -19,10 +19,11 @@ import { StartArt } from './art/StartArt';
  * Bestätigung, bevor ein vorhandener Spielstand ersetzt wird (Neues Spiel oder Direkteinstieg), mit Hinweis auf den
  * Export-Code. Startfokus auf „Abbrechen“; Abbrechen lässt den Spielstand unverändert.
  */
-export function ConfirmReplace({ title, yesLabel, onYes, onCancel }: { title: string; yesLabel: string; onYes: () => void; onCancel: () => void }) {
+export function ConfirmReplace({ title, yesLabel, note, onYes, onCancel }: { title: string; yesLabel: string; /** Was trotzdem bleibt. */ note?: string; onYes: () => void; onCancel: () => void }) {
   return (
     <Modal title={title} onClose={onCancel}>
       <p>{ui('start.confirm.text')}</p>
+      {note && <p>{note}</p>}
       <div className="row">
         <button className="btn primary" onClick={onYes}>
           {yesLabel}
@@ -54,6 +55,7 @@ export function StartScreen({
   onNew,
   onContinue,
   onSelect,
+  onQuick,
   onLoaded,
   onHelp,
   pauseNote,
@@ -61,6 +63,8 @@ export function StartScreen({
   onNew: () => void;
   onContinue: () => void;
   onSelect: () => void;
+  /** Schnellstart „Hack in 60 Sekunden“, ohne Spielstand. */
+  onQuick?: () => void;
   /** Spielstand per Code geladen: direkt ins Spiel, auch wenn vorher eine heikle Mission pausiert war. Sonst `onContinue`. */
   onLoaded?: () => void;
   /** „Hilfe für dich“ öffnen. */
@@ -76,6 +80,7 @@ export function StartScreen({
   const extSrId = useId();
   const tabSrId = useId();
   const whereId = useId();
+  const quickId = useId();
   const [backFromEncyclopedia, setBackFromEncyclopedia] = useState(false);
   useEffect(() => {
     if (backFromEncyclopedia && panel === 'none') encButton.current?.focus();
@@ -144,6 +149,14 @@ export function StartScreen({
           <button className={`btn ${hasSave ? '' : 'primary'}`} onClick={() => (hasSave ? setPanel('confirm') : onNew())}>
             {ui('start.new')}
           </button>
+          {onQuick && (
+            <div className="start-quick">
+              <button className="btn" aria-describedby={quickId} onClick={onQuick}>
+                {ui('quick.start')}
+              </button>
+              <p id={quickId}>{ui('quick.start.note')}</p>
+            </div>
+          )}
           <button className="btn" onClick={() => setPanel('code')}>
             {ui('start.loadCode')}
           </button>
@@ -230,6 +243,10 @@ export function StartScreen({
                 <li key={x}>{x}</li>
               ))}
             </ul>
+            <h3>{ADULTS.quick.title}</h3>
+            {ADULTS.quick.paragraphs.map((x) => (
+              <p key={x}>{x}</p>
+            ))}
             <h3>{ADULTS.kodex.title}</h3>
             <ol>
               {ADULTS.kodex.items.map((x) => (

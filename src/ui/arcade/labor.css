@@ -1,0 +1,156 @@
+/* App „Dachkatze“: Mission 9 und Spielwerkstatt. Nur Farb-Tokens aus theme.ts, Breite nur über Container-Abfragen. */
+.labor, .bau { container-type: inline-size; min-width: 0; }
+.labor { --reise: 0.9s; }
+.labor p, .labor h3, .labor h4, .bau p, .bau h4 { margin: 0; overflow-wrap: anywhere; }
+.labor-kopf { font-size: 1.15rem; margin-bottom: 0.6rem !important; outline-offset: 3px; }
+
+/* ── Zwei Seiten und der Weg ── */
+.labor-seiten { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr); align-items: stretch; }
+.labor-seiten--feld { grid-template-columns: minmax(0, 1.75fr) 6.5rem minmax(0, 1fr); }
+.labor-seiten--probe { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); }
+.labor-seiten--tests { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0.8rem; }
+.labor-seite { --seite: var(--c-cyan); display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; min-width: 0; padding: 0.7rem 0.8rem 0.8rem; background: var(--c-bg); border: 1px solid var(--c-line); border-top: 3px solid var(--seite); border-radius: var(--radius); }
+.labor-stapel { display: grid; grid-template-rows: auto 1fr; gap: 0.8rem; min-width: 0; }
+.labor-seite--server { --seite: var(--c-violet); }
+.labor-seite-name { display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; color: var(--seite); }
+.labor-geraet { flex: none; width: 1.7rem; height: 1.5rem; }
+.labor-seite > .btn { align-self: flex-start; }
+.labor-seite > .btn[aria-disabled="true"] { background: var(--c-panel); color: var(--c-muted); border: 1px dashed var(--c-border); font-weight: 400; cursor: not-allowed; }
+.labor code, .bau code { font-family: var(--mono); overflow-wrap: anywhere; }
+
+.labor-weg { --von: -7rem; --an: 0.9rem; position: relative; display: grid; place-items: center; min-width: 0; }
+.labor-weg::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; border-top: 2px dashed var(--c-border); }
+.labor-weg::after { content: ''; position: absolute; right: 0.25rem; top: calc(50% - 0.35rem); width: 0.6rem; height: 0.6rem; border: solid var(--c-violet); border-width: 2px 2px 0 0; rotate: 45deg; }
+.labor-zettel { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 0.15rem; width: 6.3rem; padding: 0.4rem 0.45rem 0.45rem; background: var(--c-panel2); border: 2px solid var(--c-text); border-radius: 0.2rem 0.9rem 0.2rem 0.2rem; box-shadow: 0 0.25rem 0.7rem rgb(0 0 0 / 45%); font-size: 0.85rem; }
+.labor-zettel-name { font-size: 0.75rem; color: var(--c-muted); }
+.labor-zettel b { display: block; font-size: 1.15rem; color: var(--c-warn); }
+.labor-zettel-zuege { color: var(--c-cyan); }
+.labor-zettel-lage { font-size: 0.78rem; }
+.labor-weg--hin .labor-zettel { border-color: var(--c-violet); animation: labor-hin var(--reise) ease-in-out both; }
+.labor-weg--prall .labor-zettel { border-color: var(--c-danger); border-style: dashed; animation: labor-prall 1.2s ease-in-out both; }
+.labor-weg--prall .labor-zettel-lage { color: var(--c-danger); font-weight: 600; }
+@keyframes labor-hin { from { translate: var(--von) var(--von-y, 0); } to { translate: 0 0; } }
+@keyframes labor-prall {
+  0% { translate: var(--von) var(--von-y, 0); }
+  55% { translate: var(--an) var(--an-y, 0); }
+  70% { translate: -1.2rem var(--zu-y, 0); rotate: -7deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+
+/* ── Lichterkette ── */
+.labor-kette { margin: 0; width: 100%; max-width: 24rem; }
+.labor-lampen { width: 100%; height: auto; margin-bottom: 0.35rem; }
+.lampe circle { fill: none; stroke: var(--c-border); stroke-width: 1.5; }
+.lampe-fassung { fill: var(--c-line); stroke: none; }
+.lampe.an circle { fill: var(--c-warn); stroke: var(--c-warn); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-warn) 70%, transparent)); }
+.frisch .lampe.an circle { animation: lampe-an 0.35s ease-out calc(var(--reise) - 0.1s) backwards; }
+.lampe.pixel circle { fill: var(--c-p-pixel); stroke: var(--c-p-pixel); }
+.frisch .lampe.pixel circle { animation: none; }
+.lampe text { fill: var(--c-onAccent); stroke: none; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+@keyframes lampe-an { from { fill: var(--c-bg); stroke: var(--c-border); } }
+.no-effects .lampe.an circle { filter: none; }
+
+/* Bild und Text nebeneinander, solange Platz ist. */
+.labor-lampenfrage { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.5rem; width: 100%; }
+.labor-lampenfrage > * { flex: 1 1 16rem; }
+.labor-lampenfrage .btn { margin-top: 0.7rem; }
+
+/* ── Eingaben ── */
+.labor-schreiben, .labor-regel, .labor-werte, .labor-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; min-width: 0; }
+.labor-regel { padding: 0.55rem 0.65rem; background: var(--c-term); border-radius: 0.4rem; width: 100%; }
+.labor-knoepfe .btn { min-width: 2.8rem; }
+.labor-knoepfe .btn.active { border-width: 2px; font-weight: 700; }
+.labor-zahl { width: 5.5rem; font-family: var(--mono); }
+.labor-zahl.breit { width: 8.5rem; font-size: 1.2rem; }
+.labor-fehler { color: var(--c-danger); }
+.labor-fehler:empty { display: none; }
+.labor-werte { justify-content: space-between; width: 100%; gap: 0.3rem 1rem; min-height: 2.4rem; }
+.labor-werte code { padding: 0.2rem 0.5rem; background: var(--c-term); color: var(--c-lime); border-radius: 0.3rem; }
+.labor-regler { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.labor-werte .labor-regler { flex: 1 1 9rem; }
+/* Beide Felder gleich groß, damit man sie vergleichen kann. */
+.labor-seiten--probe { --feld-hoehe: 14rem; }
+/* Vier Knöpfe in einer Zeile: So passt der Schritt bei 1280 × 800 ohne Rollen ins Fenster. */
+.labor-seiten--probe .dk-pad .btn { padding-inline: 0.55rem; font-size: 0.92rem; }
+.labor-regler input { flex: 1 1 5rem; min-width: 4rem; height: 1.6rem; padding: 0; accent-color: var(--c-cyan); background: none; border: none; cursor: pointer; }
+.labor-leer, .labor-steckplatz { width: 100%; padding: 0.8rem; border: 2px dashed var(--c-border); border-radius: 0.5rem; }
+.labor-leer { color: var(--c-muted); }
+.labor-steckplatz { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.labor-pruefkarte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; padding: 0.55rem 0.75rem; border: 2px solid var(--c-lime); border-radius: 0.5rem; background: var(--c-panel2); }
+.labor-pruefkarte.lose { width: fit-content; margin: 0 auto 0.8rem !important; }
+.labor-drin { color: var(--c-lime); }
+.labor-ablauf { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.labor-schalter { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; margin: 0; min-width: 0; }
+.labor-wahl { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; border: 1px solid var(--c-border); border-radius: 0.5rem; cursor: pointer; }
+.labor-wahl.an { border-color: var(--c-cyan); box-shadow: inset 0 0 0 1px var(--c-cyan); }
+.labor-tipp { display: flex; flex-direction: column; gap: 0.4rem; }
+
+/* ── Testzettel ── */
+.labor-tests { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.labor-test { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; min-width: 0; padding: 0.5rem 0.6rem; background: var(--c-panel2); border: 1px solid var(--c-border); border-left-width: 4px; border-radius: 0.2rem 0.9rem 0.2rem 0.2rem; }
+.labor-test.richtig { border-color: var(--c-lime); }
+.labor-test.daneben { border-color: var(--c-danger); border-style: dashed; border-left-style: solid; }
+.labor-test-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
+.labor-herkunft { font-size: 0.85rem; color: var(--c-muted); }
+.labor-urteil { display: flex; flex-direction: column; }
+.labor-gesehen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.labor-gesehen li { padding: 0.35rem 0.6rem; border-left: 3px solid var(--c-warn); background: var(--c-panel); border-radius: 0.2rem; }
+
+.labor-ergebnis { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; min-height: 2.6rem; margin-top: 0.7rem; font-weight: 600; outline-offset: 3px; }
+.labor-ergebnis p { flex: 1 1 14rem; }
+
+/* ── Spielwerkstatt ── */
+.bau { width: 100%; }
+.bau-innen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+.bau-feld, .bau-werte { min-width: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.bau-regler { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.75rem; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.bau-wert { display: grid; grid-template-columns: minmax(6rem, 1fr) minmax(0, 13.4rem); gap: 0.2rem 0.9rem; align-items: center; }
+.bau-wert .labor-regler { flex-direction: column; align-items: stretch; gap: 0; }
+.bau-wert .labor-regler input { flex: none; width: 100%; }
+.bau-code { min-width: 0; }
+.bau-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; padding: 0.25rem 0.5rem; background: var(--c-term); color: var(--c-lime); border-radius: 0.3rem; }
+.bau-zeile input { width: 2.6rem; padding: 0.15rem 0.4rem; font-family: var(--mono); text-align: center; }
+.bau-zeile input[aria-invalid="true"] { border-color: var(--c-danger); }
+.bau-gerade { color: var(--c-warn); font-size: 0.85rem; }
+.bau-hinweis { font-size: 0.85rem; color: var(--c-danger); }
+.bau-karte { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem 0.75rem 0.75rem; background: var(--c-bg); border: 1px solid var(--c-line); border-left: 4px solid var(--c-magenta); border-radius: var(--radius); }
+.bau-karte h4 { font-size: 1rem; color: var(--c-magenta); }
+.bau-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.bau-wahl label { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.bau-wahl select { width: 100%; min-width: 0; padding-inline: 0.3rem; }
+.bau-regel { padding: 0.4rem 0.6rem; background: var(--c-term); color: var(--c-lime); border-radius: 0.3rem; }
+.bau-regel.leer { color: var(--c-muted); }
+.bau-zurueck { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.bau-ideen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bau-ideen li { flex: 1 1 9rem; padding: 0.45rem 0.65rem; border: 1px dashed var(--c-border); border-radius: 0.5rem; font-size: 0.92rem; }
+
+@container (min-width: 44rem) {
+  .bau-innen { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .bau-werte { grid-row: 1 / 3; grid-column: 2; }
+  .bau-ideen { align-content: start; }
+}
+
+/* Schmal: Feld kleiner, damit die ersten Regler mit im Bild sind. */
+@container (max-width: 43.99rem) {
+  .bau-feld, .labor-seiten--feld, .labor-seiten--probe { --feld-hoehe: 10.5rem; }
+}
+
+/* Schmal: untereinander, der Zettel reist nach unten. */
+@container (max-width: 46rem) {
+  .labor-seiten { grid-template-columns: minmax(0, 1fr); }
+  .labor-weg { --von: 0; --von-y: -5rem; --an: 0; --an-y: 0.8rem; --zu-y: -0.8rem; min-height: 3rem; padding: 0.4rem 0; }
+  .labor-weg::before { inset: 0 auto 0 calc(50% - 1px); border-top: none; border-left: 2px dashed var(--c-border); }
+  .labor-weg::after { right: calc(50% - 0.3rem); top: auto; bottom: 0.3rem; rotate: 135deg; }
+  .labor-zettel { width: auto; min-width: 11rem; }
+  .labor-zettel b { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labor-zettel, .lampe.an circle { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .lampe circle { stroke: CanvasText; }
+  .lampe.an circle { fill: CanvasText; }
+  .lampe text { fill: Canvas; }
+  .labor-wahl.an, .labor-knoepfe .btn.active { outline: 2px solid Highlight; }
+}

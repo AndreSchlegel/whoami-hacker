@@ -16,6 +16,7 @@ import { REPORTS } from '../content/de/reports';
 import { LIMITS } from './limits';
 import { messageCount } from './selectors';
 import { pruefstandAction, type PruefstandAction } from './pruefstand';
+import { arcadeAction, keepArcade, type ArcadeAction } from './arcade';
 import { dialOf, validDial, validMarks } from '../logic/registers';
 import { allWishes, checkBox, matches, nextTry, withFixed } from '../logic/feed';
 import { BOX_SOLUTION, BOX_TASK, brakeDial, ROUND_DIAL, ROUNDS, SIGNAL_TOPIC, TOPICS, triesDial, WEIGHT_IDS, weightDial, type Brakes, type LabId, type TopicId, type Weights } from '../content/de/feed';
@@ -28,7 +29,8 @@ export const RANKS = ['Signal', 'Spark', 'Glow', 'Flare', 'Neon'] as const;
 export { DEFAULT_SETTINGS, initialState } from './initial';
 
 export type Action =
-  | { type: 'newGame'; settings: Settings; now: number }
+  /** `keep`: Ergebnis aus Mission 9 und Spielwerkstatt mitnehmen (Weiter in die Geschichte nach dem Direkteinstieg). */
+  | { type: 'newGame'; settings: Settings; keep?: boolean; now: number }
   /** Direkteinstieg in eine Mission (Capability `mission-select`). */
   | { type: 'startMission'; mission: MissionId; settings: Settings; name: string; now: number }
   | { type: 'load'; state: GameState }
@@ -83,6 +85,8 @@ export type Action =
   | { type: 'boxCheck'; cards: string[]; now: number }
   /** Prüfstand (Mission 6): Karten legen, prüfen, Probelauf, Empfehlung. */
   | PruefstandAction
+  /** Dachkatze (Mission 9): Runde, Zettel, Prüfung, Züge schicken. */
+  | ArcadeAction
   | { type: 'dismissTip' }
   | { type: 'toast'; text: TextKey | null };
 
@@ -408,7 +412,11 @@ export function advance(s: GameState, beats: Beat[], now: number): GameState {
     if (!beat || beat.until.length === 0) return state;
     if (!beat.until.every((f) => state.flags.includes(f))) return state;
     if (state.beat + 1 >= beats.length) return state;
-    state = enterBeat(state, state.beat + 1, beats, now);
+    const next = beats[state.beat + 1].id;
+    // Schon als Direkteinstieg gespielt (Mission 9): nicht noch einmal anbieten, der Stand rückt still an ihr Ende.
+    const played = MISSIONS.find((m) => m.firstBeat === next && state.flags.includes(MISSION_CLOSED_EVENT(m.id)));
+    const end = played ? beats.findIndex((b) => b.id === `${played.id}-ende`) : -1;
+    state = end >= 0 ? { ...state, beat: end, puzzle: null } : enterBeat(state, state.beat + 1, beats, now);
   }
   return state;
 }
@@ -441,14 +449,14 @@ function startMission(s: GameState, a: Extract<Action, { type: 'startMission' }>
   if (!mission) return s;
   const index = beats.findIndex((b) => b.id === mission.firstBeat);
   const base = mission.start ? buildStartState(mission.start, a.settings, a.name) : initialState(a.settings);
-  return enterBeat(base, index, beats, a.now);
+  return enterBeat(a.mission === 'm9' ? base : keepArcade(s, base), index, beats, a.now);
 }
 
 export function createReducer(beats: Beat[], missions: readonly MissionDef[] = MISSIONS) {
   return function reducer(s: GameState, a: Action): GameState {
     switch (a.type) {
       case 'newGame':
-        return enterBeat(initialState(a.settings), 0, beats, a.now);
+        return enterBeat(a.keep ? keepArcade(s, initialState(a.settings)) : initialState(a.settings), 0, beats, a.now);
       case 'startMission':
         return startMission(s, a, beats, missions);
       case 'load':
@@ -601,6 +609,13 @@ export function createReducer(beats: Beat[], missions: readonly MissionDef[] = M
       case 'probelauf':
       case 'pruefWahl':
         return pruefstandAction(s, a, { emit: (x, event) => emit(x, event, beats, 'now' in a ? a.now : 0), fail });
+      case 'arcadePlayed':
+      case 'arcadeClaim':
+      case 'arcadePlace':
+      case 'arcadeLimit':
+      case 'arcadeMoves':
+      case 'arcadeSend':
+        return arcadeAction(s, a, beats[s.beat]?.id, (x, event) => emit(x, event, beats, a.now));
       case 'dismissTip':
         // Wartet das Terminal noch, kommt nach dem gesehenen Tipp der Anmelde-Tipp (Review S1).
         return s.login && s.tip !== LOGIN_TIP ? loginTip({ ...s, tip: null }, beats) : { ...s, tip: null };

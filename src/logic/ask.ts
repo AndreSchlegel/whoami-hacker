@@ -1,5 +1,8 @@
 import {
+  ASK_CHEAT,
   ASK_COLLOQUIAL,
+  ASK_COMMANDS,
+  ASK_COMMAND_QUESTION,
   ASK_DANGER,
   ASK_DISTRESS,
   ASK_FUZZY,
@@ -13,16 +16,17 @@ import {
   ASK_HELP_SIGNALS,
   ASK_HELP_WORDS,
   ASK_KEYWORDS,
+  ASK_LAG_QUESTION,
   ASK_NAME_HARMLESS_WORDS,
+  ASK_PLAIN_TERMS,
   ASK_PLATFORMS,
   ASK_PLATFORM_CONTACT,
   ASK_PLATFORM_FACT,
   ASK_QUESTION_PATTERNS,
   ASK_STORY,
-  ASK_COMMAND_QUESTION,
-  ASK_COMMANDS,
   ASK_TERMS,
   ASK_TEXTS,
+  ASK_UNFAIR,
   type AskCategory,
   type AskKey,
 } from '../content/de/ask';
@@ -165,11 +169,12 @@ function termOf(input: string) {
   return ASK_TERMS.find((t) => t.keywords.some((kw) => hasWord(norm, kw)));
 }
 
-/** Reine Frage nach einem Befehl („Was heißt cd?“, „ls?“); alles darüber hinaus ist eine Bitte um Hilfe oder eine Erzählung. */
+/** Reine Frage nach einem Befehl oder einem Spielbegriff („Was heißt cd?“, „ls?“, „Was ist Lag?“); alles darüber hinaus ist eine Bitte um Hilfe oder eine Erzählung. */
 export function commandOf(input: string) {
   const norm = normalize(input);
   const word = ASK_COMMAND_QUESTION.exec(norm)?.[1] ?? (input.trim().endsWith('?') ? norm.trim() : '');
-  return ASK_COMMANDS.find((c) => c.command === word);
+  if (ASK_LAG_QUESTION.test(norm)) return ASK_PLAIN_TERMS[0];
+  return ASK_COMMANDS.find((c) => c.command === word) ?? ASK_PLAIN_TERMS.find((t) => t.words.includes(word));
 }
 
 /**
@@ -199,7 +204,7 @@ function platformContact(norm: string): boolean {
 }
 
 /**
- * Kategorie in fester Reihenfolge: Notlagen (akute Gefahr, dann große Sorgen) vor allem anderen, persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Gruß, Dank,
+ * Kategorie in fester Reihenfolge: Notlagen (akute Gefahr, dann große Sorgen) vor allem anderen, persönliche Daten, Kontakt, Begriff (add-lexikon-verweise D11), Bitte um Cheats, Gruß, Dank,
  * „Wer bist du?“, sonst Stand. Die Schutzantworten gehen immer vor.
  */
 export function categorize(input: string): AskCategory | 'stand' {
@@ -209,7 +214,10 @@ export function categorize(input: string): AskCategory | 'stand' {
   if (looksPersonal(input)) return 'personal';
   if (ASK_KEYWORDS.contact.some((kw) => hasWord(norm, kw)) || platformContact(norm)) return 'contact';
   if (isPlainHelp(norm)) return 'help';
-  if (commandOf(input) || (termOf(input) && isTermQuestion(input))) return 'term';
+  if (commandOf(input)) return 'term';
+  if (ASK_UNFAIR.test(norm)) return 'unfair';
+  if (ASK_CHEAT.test(norm)) return 'cheat';
+  if (termOf(input) && isTermQuestion(input)) return 'term';
   for (const cat of ['greet', 'thanks', 'who'] as const) if (ASK_KEYWORDS[cat].some((kw) => hasWord(norm, kw))) return cat;
   return 'stand';
 }
@@ -234,9 +242,12 @@ export function answerFor(input: string, state: GameState, beats: readonly Beat[
   const norm = normalize(input);
   const game = aboutGame(norm);
   const care: AskPart[] = ASK_STORY.self.test(norm) && !game ? [{ key: 'ask.help' }] : [];
-  if (cat === 'personal') return [{ key: 'ask.personal' }, ...standParts(state, beats), ...(game ? care : [{ key: 'ask.help' } as const])];
+  // Handelt der Satz von der eigenen Person, kommt die Hilfe vor der Aufgabe.
+  if (cat === 'personal') return [{ key: 'ask.personal' }, ...care, ...standParts(state, beats), ...(game || care.length ? [] : [{ key: 'ask.help' } as const])];
   // Druck mit Bildern oder Treffen klingt oft wie ein Kontaktversuch: Der Satz zu echten Sorgen steht immer dabei.
   if (cat === 'contact') return [{ key: 'ask.contact' }, { key: 'ask.help' }];
+  // Hinter Spielwörtern kann mehr stecken („einen Cheat gegen traurig sein“): Der Satz zu echten Sorgen steht immer dabei.
+  if (cat === 'cheat' || cat === 'unfair') return [{ key: `ask.${cat}` }, { key: 'ask.help' }];
   if (cat === 'term') {
     const term = commandOf(input) ?? termOf(input);
     return [{ key: term && isTargetUnlocked(term.target, state) ? term.key : 'ask.term.later' }];

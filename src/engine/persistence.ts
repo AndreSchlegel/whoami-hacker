@@ -39,7 +39,7 @@ const MAX_STRING: number = LIMITS.string;
 /** Gespeicherte App-IDs (ohne das abgeleitete `lexikon`). Exportiert für den Symboltest (add-neon-optik 2.3). */
 export const APPS: readonly AppId[] = [
   'messages', 'phoneBrowser', 'neon', 'browser', 'mail', 'handbook', 'chat', 'pinnwand', 'werkstatt', 'terminal', 'dateien', 'netzkarte',
-  'kryptolabor', 'pwmanager', 'feedlabor', 'pruefstand', 'uebungsraum',
+  'kryptolabor', 'pwmanager', 'feedlabor', 'pruefstand', 'uebungsraum', 'dachkatze',
 ];
 const SPEAKERS: readonly Speaker[] = ['nyx', 'raptor', 'demir', 'pixel', 'kiwi'];
 const CONVS: readonly ConvId[] = ['ayla', 'nyx', 'fake'];

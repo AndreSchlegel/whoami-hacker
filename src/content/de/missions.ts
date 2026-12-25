@@ -5,6 +5,7 @@ import { KISTE_SOLUTION_MARKERS } from './kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from './uebergabe';
 import { M5_SOLUTION_MARKERS } from './feed';
 import { PLANINO_SOLUTION_MARKERS } from './planino';
+import { M9_SOLUTION_MARKERS } from './arcade';
 
 /** Ziel-Prozess von Mission 2 (PID und versteckter Ordner sind Lösungen). */
 const TARGET = AGPC_PROCESSES.find((p) => p.kind === 'target')!;
@@ -202,5 +203,23 @@ export const MISSIONS: MissionDef[] = [
       folder: 'folder.m8',
       handbook: ['vertrauen'],
     },
+  },
+  {
+    id: 'm9',
+    title: 'mission.m9.title',
+    teaser: 'mission.m9.teaser',
+    firstBeat: 'm9-post',
+    // Einstieg für Kinder, die sonst nur zocken: Rang Signal, kein Terminal, nichts vorausgesetzt. Alles Weitere
+    // schaltet Mission 9 selbst frei.
+    start: {
+      rank: 0,
+      scene: 'desktop',
+      apps: ['mail', 'handbook'],
+      commands: [],
+      handbook: ['kodex', 'fake-kontakte'],
+      pages: [],
+      flags: ['start.direct', 'start.direct:m9'],
+    },
+    solutionMarkers: M9_SOLUTION_MARKERS,
   },
 ];

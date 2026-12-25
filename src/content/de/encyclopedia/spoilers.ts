@@ -10,6 +10,7 @@ import { KISTE_SOLUTION_MARKERS } from '../kiste';
 import { UEBERGABE_SOLUTION_MARKERS } from '../uebergabe';
 import { M5_SOLUTION_MARKERS } from '../feed';
 import { PLANINO_SOLUTION_MARKERS } from '../planino';
+import { M9_SOLUTION_MARKERS } from '../arcade';
 
 /** Token aus den Inhaltsdateien: Passwort-Antwort, Prüfcodes, fiktive Adressen. */
 const FROM_CONTENT: string[] = [FRIEDRICH_PASSWORD, FAKE_NYX_CODE, ...TEAM.map((t) => t.code), ...Object.values(PAGE_URLS)];
@@ -56,7 +57,7 @@ const FROM_UEBERGABE: string[] = [...UEBERGABE_SOLUTION_MARKERS, 'notiz-technik-
 /** Mission 6 aus `planino.ts`: Orte, Empfänger, falsche Vermutung, Schalterstellung; dazu die Namen der Dateien. */
 const FROM_PLANINO: string[] = [...PLANINO_SOLUTION_MARKERS, 'Planino', 'Glanzwerbung', 'mitschnitt.log', 'umfrage-anonym.txt'];
 
-export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...FROM_AGPC, ...FROM_KISTE, ...FROM_UEBERGABE, ...M5_SOLUTION_MARKERS, ...FROM_PLANINO, ...MANUAL])];
+export const SPOILER_TOKENS: readonly string[] = [...new Set([...FROM_CONTENT, ...FROM_AGPC, ...FROM_KISTE, ...FROM_UEBERGABE, ...M5_SOLUTION_MARKERS, ...FROM_PLANINO, ...M9_SOLUTION_MARKERS, ...MANUAL])];
 
 function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

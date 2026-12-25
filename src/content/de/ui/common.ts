@@ -47,7 +47,7 @@ export const COMMON_UI = {
   // ── Missionsauswahl und Direkteinstieg (Capability `mission-select`) ──
   'select.title': 'Mission wählen',
   'select.hint':
-    'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen.',
+    'Die Missionen bauen aufeinander auf und sind zum Nacheinander-Spielen gedacht. Am besten fängst du mit dem Prolog an. Wenn du direkt einsteigst, fehlen dir Erlebnisse aus den früheren Missionen. Mission 9 geht auch ohne Vorwissen.',
   'select.list': 'Missionen',
   'select.back': 'Zurück zum Start',
   'select.backGame': 'Zurück zum Spiel',
@@ -215,7 +215,7 @@ export const COMMON_UI = {
   'exportOverlay.failed': 'Dein Browser konnte den Stand gerade nicht speichern. Lass diesen Tab offen und kopier dir diesen Code:',
   // ── Auftragsmappe, Vorwarnung, Notausstieg, „Hilfe für dich“ (prepare-social-missionen) ──
   'folder.title': 'Auftragsmappe',
-  'folder.intro': 'Neon ist der letzte Rang. Hier liegen deine Aufträge danach.',
+  'folder.intro': 'Hier liegen deine Aufträge, für die es keinen Rang gibt.',
   'folder.waiting': 'Ein Auftrag liegt bereit.',
   'folder.open': 'Auftrag ansehen',
   'folder.show': 'Auftragsmappe öffnen',

@@ -29,7 +29,7 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 ## Neue Missionen ab Mission 5
 
-- **Reihenfolge:** 5, 6, 7, 8, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
+- **Reihenfolge:** 5, 6, 7, 8, 9, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
 - **Dateien:** je eine in `src/content/de/story/`, `texts/` und `ui/`, eingetragen in der jeweiligen `index.ts`. Doppelte Schlüssel meldet ein Test.
 - **Ende:** letzter Beat mit `missionEnd` und `until: ['mission.closed:<id>']`, Inhalt in `missionEnds.ts`. Kein Rang.
 - **Spielstand:** keine neue Version. Markierungen und Regler heißen `<mission>-<aufgabe>` bzw. `<mission>-<aufgabe>-<teil>` und stehen in `registers.ts`. Einträge dort nie entfernen oder enger fassen.
@@ -77,3 +77,4 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 - 2026-12-22: Testlauf mit sieben unabhängigen Prüfungen und zwei Blindtests, Bericht unter [reviews/2026-12-22-testlauf](reviews/2026-12-22-testlauf/README.md). Wichtigster Fund: Floskeln verdeckten Hilferufe in „Frag Nyx“. Offen: Paket B (Bedienung bei großer Schrift), Fachstelle, Kinder-Playtest, Screenreader.
 - 2026-12-23: Terminal-Befehle erklären, wofür ihr Name steht (Hilfe, Handbuch, Lexikon, Karten, Videos, „Frag Nyx“); Review unter [reviews/2026-12-23-review-befehlsnamen.md](reviews/2026-12-23-review-befehlsnamen.md).
 - 2026-12-23: Gremium aus drei Agenten (Spielspaß, Lernen, Gestaltung), zehn Themen beschlossen und gebaut: fremde Rechner im eigenen Fenster „Fernwartung“, Weg eines Namens, Warnzeichen antippen, Geheimschrift live, Übungskiste, Missionsende mit Signets, Bilder in Handbuch, Lexikon und Fotobox. Bericht unter [reviews/2026-12-23-gremium](reviews/2026-12-23-gremium/README.md). Offen: Feed-Labor (S5), Übungsecke (L8), Übungskiste Stufe 2, Kinder-Playtest, Screenreader.
+- 2026-12-25: „Hack in 60 Sekunden“, Mission 9 „Der Cheat“ mit Mini-Spiel „Dachkatze“, Spielwerkstatt und drei Einstiege (Zocken, Geschichte, Basteln) nach Dreier-Gremium umgesetzt, zweifach reviewt, im Browser geprüft und lokal gemergt; siehe [reviews/2026-12-25-zocken/README.md](reviews/2026-12-25-zocken/README.md). 3.786 Tests grün. Offen: Kinder-Playtest, Touch, Screenreader.

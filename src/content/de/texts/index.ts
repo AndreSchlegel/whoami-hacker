@@ -9,6 +9,7 @@ import { M5_HINTS, M5_TEXTS } from './m5';
 import { M6_HINTS, M6_HINT_CHIPS, M6_TEXTS } from './m6';
 import { M7_HINTS, M7_TEXTS } from './m7';
 import { M8_TEXTS } from './m8';
+import { M9_HINTS, M9_TEXTS } from './m9';
 
 /**
  * Alle Spieltexte (Deutsch), je Mission eine Datei. Schlüssel werden aus Story, Logik und UI referenziert.
@@ -26,13 +27,14 @@ export const TEXTS = {
   ...M6_TEXTS,
   ...M7_TEXTS,
   ...M8_TEXTS,
+  ...M9_TEXTS,
 } as const;
 
 /** Gültige Textschlüssel: ein Tippfehler oder ein fehlender Schlüssel ist ein Typfehler. */
 export type TextKey = keyof typeof TEXTS;
 
 /** Hinweise je Rätsel: [Richtung, konkreter Tipp, Lösung mit Erklärung]. */
-export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS, ...M5_HINTS, ...M6_HINTS, ...M7_HINTS };
+export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HINTS, ...M1_HINTS, ...M2_HINTS, ...M3_HINTS, ...M4_HINTS, ...M5_HINTS, ...M6_HINTS, ...M7_HINTS, ...M9_HINTS };
 
 /**
  * Eingaben, die im Stil user als anklickbare Chips neben einer Hinweisstufe stehen (Hinweisstufen für Terminal-Rätsel).
@@ -41,8 +43,8 @@ export const HINTS: Record<string, HintSteps> = { ...COMMON_HINTS, ...PROLOG_HIN
 export const HINT_CHIPS: Record<string, HintChips> = { ...COMMON_HINT_CHIPS, ...M2_HINT_CHIPS, ...M3_HINT_CHIPS, ...M4_HINT_CHIPS, ...M6_HINT_CHIPS };
 
 /** Teile je Mission, nur für die Prüfung auf doppelte Schlüssel. */
-export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS, M5_TEXTS, M6_TEXTS, M7_TEXTS, M8_TEXTS];
-export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS, M5_HINTS, M6_HINTS, M7_HINTS];
+export const TEXT_PARTS: readonly object[] = [COMMON_TEXTS, PROLOG_TEXTS, M1_TEXTS, M2_TEXTS, M3_TEXTS, M4_TEXTS, M5_TEXTS, M6_TEXTS, M7_TEXTS, M8_TEXTS, M9_TEXTS];
+export const HINT_PARTS: readonly object[] = [COMMON_HINTS, PROLOG_HINTS, M1_HINTS, M2_HINTS, M3_HINTS, M4_HINTS, M5_HINTS, M6_HINTS, M7_HINTS, M9_HINTS];
 export const HINT_CHIP_PARTS: readonly object[] = [COMMON_HINT_CHIPS, M2_HINT_CHIPS, M3_HINT_CHIPS, M4_HINT_CHIPS, M6_HINT_CHIPS];
 
 /** Kartenrätsel: In der dritten Hinweisstufe zeigt im Stil user ein Knopf das Gerät in der Netzwerkkarte (hint-system). */

@@ -24,6 +24,7 @@ import { KryptolaborApp } from './apps/Kryptolabor';
 import { KistePostApp } from './apps/KistePost';
 import { FeedLaborApp } from './apps/FeedLabor';
 import { PruefstandApp } from './apps/Pruefstand';
+import { DachkatzeApp } from './apps/Dachkatze';
 import { PasswortManagerApp } from './apps/PasswortManager';
 import { UebungsraumApp } from './apps/Uebungsraum';
 import { RemoteDesktop, TerminalAway } from './RemoteDesktop';
@@ -52,6 +53,7 @@ export const DESKTOP_APPS: Array<{ id: AppId; label: string }> = [
   { id: 'fernwartung', label: ui('desktop.app.fernwartung') },
   { id: 'feedlabor', label: ui('desktop.app.feedlabor') },
   { id: 'pruefstand', label: ui('desktop.app.pruefstand') },
+  { id: 'dachkatze', label: ui('desktop.app.dachkatze') },
   { id: 'pwmanager', label: ui('desktop.app.pwmanager') },
   { id: 'uebungsraum', label: ui('desktop.app.uebungsraum') },
 ];
@@ -87,6 +89,8 @@ function appContent(app: AppId, pages: readonly string[]): ReactNode {
       return <FeedLaborApp />;
     case 'pruefstand':
       return <PruefstandApp />;
+    case 'dachkatze':
+      return <DachkatzeApp />;
     case 'pwmanager':
       return <PasswortManagerApp />;
     case 'uebungsraum':

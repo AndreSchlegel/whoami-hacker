@@ -110,10 +110,10 @@ describe('Missionsende 1 bis 4', () => {
     expect(screen.getByText(ui('rankEnd.m3.dns'))).toBeInTheDocument();
   });
 
-  it('Signet in Mission 5 und 6, kein Bild in Mission 7 und 8', () => {
+  it('Signet in jedem Abschluss, nur Missionen mit Vorwarnung (7 und 8) bleiben ohne Bild', () => {
     for (const mission of Object.keys(MISSION_ENDS) as MissionId[]) {
       const { unmount } = show(<MissionEndOverlay mission={mission} onClose={() => undefined} />, at({ rank: 4 }));
-      expect(document.querySelectorAll('.modal svg.art').length, mission).toBe(mission === 'm5' || mission === 'm6' ? 1 : 0);
+      expect(document.querySelectorAll('.modal svg.art').length, mission).toBe(mission === 'm7' || mission === 'm8' ? 0 : 1);
       unmount();
     }
   });

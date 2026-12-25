@@ -122,6 +122,16 @@ export const MAILS: Record<string, MailDef> = {
     body: { user: 'Hi {name}! Herr Okafor möchte im Jugendtreff eine Hilfekarte aufhängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Hilfst du mit?\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.', admin: 'Hi {name}!\n\nHerr Okafor schreibt: „In der Kiste soll eine Hilfekarte hängen. Die Geschichte von Levin haben wir uns dafür ausgedacht. Levin hat sich Hilfe geholt, und es geht ihm besser. Helft ihr mir mit der Karte?“\n\nDas ist kein Geheimnis, zeig es gern herum. Wenn dich etwas beschäftigt: Ich bin nur eine Spielfigur. Hol dir einen echten Menschen.' },
     action: { label: 'Mithelfen', doneLabel: 'Du hilfst mit ✔' },
   },
+  // ── Mission 9 „Der Cheat“ ──
+  'lampen-anfrage': {
+    id: 'lampen-anfrage',
+    from: 'Herr Okafor <okafor@kiste.example>',
+    subject: 'Mit den Lampen stimmt etwas nicht',
+    body: 'Hallo {name},\n\nin unserem Jugendtreff „Die Kiste“ hängen 40 Lampen. Wer im Spiel „Dachkatze“ einen Funken fängt, macht eine davon an. Seit gestern stimmt da etwas nicht.\n\nRaptor von NEON hat das Spiel gebaut und zeigt dir alles auf einem Übungsserver.\n\nHerr Okafor',
+    permission:
+      'Erlaubt: Raptors Kopie des Spiels verändern, falsche Zahlen an den Übungsserver schicken.\nNicht erlaubt: das Spiel im Treff oder andere Spiele verändern, herausfinden, wer es war.\nDie Freigabe endet mit dem Auftrag.',
+    action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
+  },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──
   'reply-ag': {
     id: 'reply-ag',
