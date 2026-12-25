@@ -15,7 +15,7 @@ export function ArcadeReplay({ level, rules, moves, label, ghost = false, onEnd 
   const labelId = useId();
   const latest = useRef({ level, rules, moves, onEnd });
   latest.current = { level, rules, moves, onEnd };
-  const [view, setView] = useState(() => firstView(glide ? start(level, rules) : replay(level, rules, moves)));
+  const [view, setView] = useState(() => firstView(level, glide ? start(level, rules) : replay(level, rules, moves)));
   const [ended, setEnded] = useState(!glide);
   // Inhalt statt Identität: Ein neues, gleiches Feld aus der Elternseite startet nichts neu.
   const key = JSON.stringify([level.id, rules, moves]);
@@ -30,7 +30,7 @@ export function ArcadeReplay({ level, rules, moves, label, ghost = false, onEnd 
       latest.current.onEnd?.(last);
     };
     setEnded(!glide);
-    setView((v) => newRound(v, glide ? run : last));
+    setView((v) => newRound(v, now.level, glide ? run : last));
     const next = () => {
       const i = run.moves.length;
       if (run.done || i >= now.moves.length) return end();
@@ -50,7 +50,7 @@ export function ArcadeReplay({ level, rules, moves, label, ghost = false, onEnd 
     <figure className={`dk dk-replay dk-${level.id}`} aria-labelledby={labelId}>
       <figcaption id={labelId}>{label}</figcaption>
       <div className="dk-stage">
-        <Board level={level} view={view} glide={glide} ghost={ghost} />
+        <Board view={view} glide={glide} ghost={ghost} />
       </div>
       <p role="status" className={`dk-result ${ended && run.done ? 'ok' : ''}`}>
         {ended && (

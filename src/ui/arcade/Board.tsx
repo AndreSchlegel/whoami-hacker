@@ -102,25 +102,16 @@ const LIMBS: Record<Pose, { legs: string; tail: string; tilt: number }> = {
 
 const BODY = 'M9 25C9 20 15 19.5 21 20L30 20C32 24 31.5 30 26 30.5H14C10.5 30.5 9 28 9 25z';
 const HEAD = 'M21.5 14.5L21 4.5L27 8.5H31L36.5 4.5L37 14.5C37 20 33.5 22.5 29.2 22.5C25 22.5 21.5 20 21.5 14.5z';
-/** Geisterkatze: ein einziger Umriss, damit die gestrichelte Kontur nirgends doppelt läuft. */
-const GHOST =
-  'M9 21C5 19 5 14 7 10L4 9C0 15 1 23 9 26V37.5H14V31H23V37.5H28V30C31 28 31 25 31 22.5C35 21.5 37 18.5 37 14.5L36.5 4.5L31 8.5H27L21 4.5L21.5 14.5C21.5 17 22 18.5 23.5 20H14C12 20 10.5 20.3 9 21z';
 
 function Cat({ pose, ghost }: { pose: Pose; ghost: boolean }) {
   const { legs, tail, tilt } = LIMBS[pose];
   return (
-    <g transform={`rotate(${tilt} 20 26)`}>
-      {ghost ? (
-        <path className="dk-ghost" d={GHOST} />
-      ) : (
-        <>
-          <path className="dk-limb" d={tail} />
-          <path className="dk-limb" d={legs} />
-          <path className="dk-cat" d={BODY} />
-          <path className="dk-cat" d={HEAD} />
-          <path className="dk-collar" d="M23.5 21.8Q28 24.5 33.5 21.5" />
-        </>
-      )}
+    <g className={ghost ? 'dk-ghost' : undefined} transform={`rotate(${tilt} 20 26)`}>
+      <path className="dk-limb" d={tail} />
+      <path className="dk-limb" d={legs} />
+      <path className="dk-cat" d={BODY} />
+      <path className="dk-cat" d={HEAD} />
+      <path className="dk-collar" d="M23.5 21.8Q28 24.5 33.5 21.5" />
       <path className="dk-eye" d="M27 12.5v3.5M33 12.5v3.5" />
     </g>
   );
@@ -157,8 +148,8 @@ const At = ({ x, className, children }: { x: number; className: string; children
  * Das Spielfeld als Bild, ohne Bedienung und für Screenreader unsichtbar: Was zu sehen ist, sagen „Umschauen“ und die
  * Ansagen. Bewegung kommt nur aus Zügen; steht die Katze, steht alles.
  */
-export function Board({ level, view, glide, ghost = false }: { level: Level; view: BoardView; glide: boolean; ghost?: boolean }) {
-  const { run, dy, spawn, round, hit } = view;
+export function Board({ view, glide, ghost = false }: { view: BoardView; glide: boolean; ghost?: boolean }) {
+  const { level, run, dy, spawn, round, hit } = view;
   const W = width(level) * F;
   const H = height(level) * F;
   const top = (y: number) => H - (y + 1) * F;
