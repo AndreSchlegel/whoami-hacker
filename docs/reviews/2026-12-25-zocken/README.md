@@ -29,3 +29,16 @@ Erlaubnis vor dem ersten Fälschen; Kodex und Fremden-Regel vor der ersten Figur
 ## Zurückgestellt
 
 Felder setzen und „Schaffbar?“, eigenes Kapitel zu Lag (steht im Handbuch), Teilen eigener Spiele, Ton.
+
+## Ergebnis der Umsetzung
+
+Vier Agenten haben Spielfeld, App, Inhalte und Einstiege gebaut, zwei weitere unabhängig geprüft (Code und Speichern; Schutz, Sprache und Didaktik). Behoben wurden unter anderem:
+
+- Gegenprobe: Nach einer neuen Runde blieb der alte Zettel stehen. Die Ablehnung nannte manchmal gleiche Zahlen statt des wahren Grundes (Katze kommt beim Server nicht an).
+- „Frag Nyx“: Notlagen in Spielsprache („cheate mich aus dem Leben“, „kys“, „warum hasst mich jeder“) bekommen Hilfe. Wer sich über unfaire andere beschwert, wird nicht mehr abgewiesen, sondern auf die Meldefunktion verwiesen.
+- Die Lampen auf dem Übungsserver heißen nicht mehr „im Jugendtreff“; nach dem Auftrag schenkt Raptor die Kopie, damit das Umbauen erlaubt ist.
+- Ein nachgeladenes Spielfeld nimmt anderen Fenstern und Knöpfen den Fokus nicht mehr weg.
+
+Im Browser gespielt: Schnellstart, alle drei Einstiege, Mission 9 komplett bei 1280 × 800 und bis zur Gegenprobe bei 1024 × 768 mit „Sehr groß“, bis zur Gegenprobe ohne Effekte, Prolog danach, alter Spielstand vom Ende der Mission 4.
+
+**Offen:** Kinder-Playtest, Touch, Screenreader, Kontrastmodus, Safari und Firefox. Änderungen an der Spielwerkstatt während Mission 7 oder 8 gehen am Ende der Mission verloren, weil diese Missionen absichtlich nichts speichern.

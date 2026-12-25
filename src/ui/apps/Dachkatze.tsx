@@ -394,6 +394,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
   const [sendung, setSendung] = useState<{ rules: Rules; moves: readonly Move[]; n: number } | null>(null);
   const [zuEnde, setZuEnde] = useState(false);
   const zaehler = useRef(0);
+  const sendenRef = useRef<HTMLButtonElement>(null);
   const serverRef = useRef<HTMLDivElement>(null);
   const laeuft = sendung !== null && !zuEnde;
   const vergleich = useMemo(() => sendung && compare(sendung.rules, sendung.moves), [sendung]);
@@ -410,6 +411,10 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
     setZuEnde(false);
     act({ type: 'arcadeSend', rules: runde.rules, moves: runde.moves });
   };
+  // In kleinen Fenstern liegt der Knopf unter der Kante: nach der Runde heranholen.
+  useEffect(() => {
+    if (runde) sendenRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [runde]);
   // Untereinander läge die Geisterkatze sonst unter der Kante.
   useEffect(() => {
     if (sendung) serverRef.current?.scrollIntoView?.({ block: 'nearest' });
@@ -451,7 +456,7 @@ function Gegenprobe({ weiter, fokus }: AnsichtProps) {
             }}
             onDone={(run) => setRunde({ rules, moves: run.moves, funken: run.taken.length })}
           />
-          <button type="button" className={`btn ${weiter && zuEnde ? '' : 'primary'}`} aria-disabled={!runde || laeuft} onClick={senden}>
+          <button ref={sendenRef} type="button" className={`btn ${weiter && zuEnde ? '' : 'primary'}`} aria-disabled={!runde || laeuft} onClick={senden}>
             {ui('labor.probe.senden')}
           </button>
         </Seite>
