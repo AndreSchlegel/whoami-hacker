@@ -1,5 +1,6 @@
 import { BEATS } from '../content/de/story';
-import type { Beat, ChatMessage, GameState, MissionDef } from '../engine/types';
+import type { Beat, ChatMessage, GameState, MissionDef, Speaker } from '../engine/types';
+import { SPEAKERS } from '../content/de/world';
 import { currentMission } from './orientation';
 
 /**
@@ -50,4 +51,14 @@ export function choiceOpen(m: Pick<ChatMessage, 'textId' | 'choices'>, state: Pi
   if (i === undefined || i >= state.beat) return true;
   const now = beats[state.beat];
   return m.choices.some((c) => !!now?.on?.[`choice:${c}`] || !!now?.until.includes(`choice:${c}`));
+}
+
+/**
+ * Wer antwortet auf Fragen im NEON-Chat? Wer von NEON in der laufenden Mission zuerst geschrieben hat, sonst Nyx. So
+ * antwortet niemand, den man in dieser Mission noch gar nicht kennt.
+ */
+export function answeringPerson(messages: ReadonlyArray<Pick<ChatMessage, 'textId' | 'from'>>, state: Pick<GameState, 'beat'>, beats: readonly Beat[] = BEATS): Speaker {
+  const now = currentMission(state as GameState, beats).id;
+  const first = messages.find((m) => (!m.from || SPEAKERS[m.from].code) && messageMeta(m.textId, state, beats).mission.id === now);
+  return first?.from ?? 'nyx';
 }

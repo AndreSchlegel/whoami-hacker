@@ -47,3 +47,28 @@ export const HELP = {
   busy: 'Ist besetzt? Das liegt nicht an dir. Versuch es noch mal oder schreib an krisenchat.de.',
   trace: 'Das Spiel speichert nicht, dass du hier warst. Dein Browser merkt sich aber Webseiten, die du öffnest. Nimm im Zweifel ein anderes Gerät.',
 };
+
+/**
+ * Aufklappbar unter dem Frage-Feld im Chat: Wohin, wenn keine Vertrauensperson da ist? Erklärt, was hinter den Nummern
+ * steckt. Angaben am 25.12.2026 auf nummergegenkummer.de und krisenchat.de geprüft.
+ */
+export const HELP_NOBODY = {
+  lead: 'Hier helfen dir echte Menschen. Sie gehören nicht zum Spiel. Du kannst über alles reden: Streit, Angst, Mobbing oder etwas aus dem Netz. Nichts ist zu klein.',
+  ways: [
+    {
+      id: 'reden',
+      title: 'Reden: Telefon 116 111',
+      text: 'Das ist die „Nummer gegen Kummer“ für Kinder und Jugendliche. Jemand hört dir zu und überlegt mit dir. Du musst deinen Namen nicht sagen. Der Anruf ist kostenlos und steht nicht auf der Telefonrechnung. Montag bis Samstag, 14 bis 20 Uhr.',
+    },
+    {
+      id: 'schreiben',
+      title: 'Schreiben: krisenchat.de',
+      text: 'Das ist eine Internetseite mit einem Chat. Dort antworten dir ausgebildete Menschen, kein Programm. Tag und Nacht, kostenlos, für alle unter 25.',
+    },
+    {
+      id: 'gefahr',
+      title: 'Gefahr: Telefon 110 oder 112',
+      text: 'Ist jemand jetzt in Gefahr? Ruf sofort an. 110 ist die Polizei, 112 ist der Rettungsdienst und die Feuerwehr. Beide sind Tag und Nacht da und kosten nichts.',
+    },
+  ],
+} as const;

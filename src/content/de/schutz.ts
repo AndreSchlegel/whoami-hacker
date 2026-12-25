@@ -18,4 +18,7 @@ export const BILDER_REGEL_KURZ =
 
 /** 116 111 nie ohne Zeiten und ein Angebot rund um die Uhr. */
 export const HILFE_KURZ = '116 111: Montag bis Samstag 14 bis 20 Uhr. krisenchat.de: rund um die Uhr. Bei Gefahr: 110.';
+/** Für Stellen ohne Platz zum Aufklappen: sagt dazu, wer sich hinter den Nummern verbirgt. */
+export const HILFE_ERKLAERT =
+  'Kostenlos reden: Nummer gegen Kummer, Telefon 116 111, Montag bis Samstag 14 bis 20 Uhr. Kostenlos schreiben: krisenchat.de, rund um die Uhr. Bei Gefahr: Polizei, Telefon 110.';
 export const HILFE_ZEILE = 'Hilfe: 116 111, Montag bis Samstag 14 bis 20 Uhr, kostenlos und anonym. Sonst: krisenchat.de, rund um die Uhr.';

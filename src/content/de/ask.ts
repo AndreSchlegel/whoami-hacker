@@ -508,9 +508,9 @@ export const ASK_TEXTS = {
   'ask.greet': { user: 'Hallo! Schön, dass du da bist.', admin: 'Hallo! Schön, dass du da bist.', root: 'Hallo!' },
   'ask.thanks': { user: 'Gern geschehen!', admin: 'Gern geschehen!', root: 'Gern.' },
   'ask.who': {
-    user: 'Ich bin Nyx, eine erfundene Figur in diesem Spiel. Meine Antworten stehen fest, ich kann nicht wirklich mit dir reden.',
-    admin: 'Ich bin Nyx, eine erfundene Figur in diesem Spiel. Meine Antworten stehen fest, ein echtes Gespräch ist das nicht.',
-    root: 'Ich bin Nyx, eine erfundene Figur mit festen Antworten.',
+    user: 'Ich bin {me}, eine erfundene Figur in diesem Spiel. Meine Antworten stehen fest, ich kann nicht wirklich mit dir reden.',
+    admin: 'Ich bin {me}, eine erfundene Figur in diesem Spiel. Meine Antworten stehen fest, ein echtes Gespräch ist das nicht.',
+    root: 'Ich bin {me}, eine erfundene Figur mit festen Antworten.',
   },
   'ask.stand': {
     user: 'Gerade geht es darum: {task} Wenn du feststeckst, drück unten auf „Hilfe“.',

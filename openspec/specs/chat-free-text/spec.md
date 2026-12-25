@@ -7,7 +7,7 @@ Lässt Spieler:innen Nyx im Chat selbst etwas fragen, etwa „Was soll ich jetzt
 ## Requirements
 
 ### Requirement: Eingabefeld für Fragen an Nyx
-In der Unterhaltung mit Nyx SHALL ein Eingabefeld mit sichtbarem Label und Senden-Knopf stehen, am Desktop im NEON-Chat und am Smartphone in der NEON-App. Enter sendet. Die Eingabe MUST auf 200 Zeichen begrenzt sein, eine leere Eingabe wird ignoriert. In anderen Unterhaltungen (Ayla, Fake-Konto) MUST es kein Eingabefeld geben.
+In der Unterhaltung mit Nyx SHALL ein Eingabefeld mit sichtbarem Label und Senden-Knopf stehen, am Desktop im NEON-Chat und am Smartphone in der NEON-App. Enter sendet. Label, Platzhalter und Antworten nennen die Person von NEON, die in der laufenden Mission zuerst geschrieben hat, sonst Nyx; was in dieser Spezifikation für Nyx' Antworten gilt, gilt für jede Person. Frage und Antwort MUST an der Stelle im Verlauf stehen, an der gefragt wurde, mit Avatar und Name. Spätere Nachrichten stehen darunter. Die Eingabe MUST auf 200 Zeichen begrenzt sein, eine leere Eingabe wird ignoriert. In anderen Unterhaltungen (Ayla, Fake-Konto) MUST es kein Eingabefeld geben.
 
 #### Scenario: Frage per Tastatur
 - **WHEN** die Spieler:in mit Tab ins Feld wechselt, „was jetzt?“ tippt und Enter drückt
@@ -43,7 +43,7 @@ Eine eingetippte Frage MUST NOT den Spielfortschritt ändern: keine Wahl, kein F
 - **THEN** ist der Spielstand danach bis auf die Zeitangaben unverändert
 
 ### Requirement: Freitext wird nicht gespeichert
-Eingetippter Text MUST NOT in den Spielstand, den Export-Code, den `localStorage` oder ein anderes Speicherziel gelangen. Im Verlauf SHALL statt des Textes ein neutraler Platzhalter wie „Du hast Nyx etwas gefragt.“ stehen. Fragen und Antworten MUST nur bis zum Verlassen der Unterhaltung sichtbar bleiben.
+Eingetippter Text MUST NOT in den Spielstand, den Export-Code, den `localStorage` oder ein anderes Speicherziel gelangen. Im Verlauf SHALL statt des Textes ein neutraler Platzhalter wie „Du hast Nyx etwas gefragt.“ (bzw. Raptor usw.) stehen. Fragen und Antworten MUST nur bis zum Verlassen der Unterhaltung sichtbar bleiben.
 
 #### Scenario: Text taucht nirgends auf
 - **WHEN** der automatische Test „Zebra123Test“ sendet und danach Spielstand, Export-Code und alle `localStorage`-Einträge durchsucht
@@ -54,11 +54,15 @@ Eingetippter Text MUST NOT in den Spielstand, den Export-Code, den `localStorage
 - **THEN** sind Platzhalter und Antwort weg, die Story-Nachrichten stehen unverändert da
 
 ### Requirement: Hinweis zu persönlichen Daten
-Am Eingabefeld MUST dauerhaft sichtbar stehen: „Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.“ Der Hinweis MUST mit dem Feld verknüpft sein, damit Screenreader ihn vorlesen. Direkt daneben MUST ebenso dauerhaft ein kurzer Satz stehen, der bei echten Sorgen auf eine vertraute erwachsene Person und die Nummer gegen Kummer (116 111) verweist, am Desktop und am Smartphone. Beide Sätze zählen nicht zum Lesebudget.
+Am Eingabefeld MUST dauerhaft sichtbar stehen: „Schreib hier nie echte Namen, Adressen, Passwörter oder Telefonnummern.“ Der Hinweis MUST mit dem Feld verknüpft sein, damit Screenreader ihn vorlesen. Direkt daneben MUST ebenso dauerhaft ein kurzer Satz stehen, der bei echten Sorgen auf eine vertraute erwachsene Person verweist, und ein sichtbarer Knopf „Niemand da zum Reden? Hier hilft dir jemand“, am Desktop und am Smartphone. Er klappt einen Bereich auf, der in einfachen Worten erklärt, wer hinter 116 111, krisenchat.de, 110 und 112 steckt, wann sie erreichbar sind und was es kostet. Nummern MUST NOT ohne diese Erklärung am Feld stehen. Diese Texte zählen nicht zum Lesebudget.
 
 #### Scenario: Hinweis vorgelesen
 - **WHEN** ein Screenreader das Eingabefeld erreicht
 - **THEN** liest er Label, Hinweis und den Satz zu echten Sorgen vor
+
+#### Scenario: Keine Vertrauensperson
+- **WHEN** die Spieler:in „Niemand da zum Reden? Hier hilft dir jemand“ aufklappt
+- **THEN** steht zu jeder Nummer und Adresse, wer dort hilft, wann und dass es nichts kostet
 
 ### Requirement: Hilfe in Not
 Deutet die Eingabe auf eine echte Notlage hin, MUST Nyx vor jeder anderen Antwort auf Hilfe verweisen, auch vor den Schutzantworten zu persönlichen Daten und Kontakt und vor Begriffsantworten. Erkannt werden gebräuchliche Formulierungen und Beugungen zu Mobbing, Drohung und Erpressung, Druck wegen Bildern, Treffen oder Geheimhaltung, Angst, Selbstverletzung, Suizidgedanken und Gewalt. Die Antwort besteht nur aus dem Hilfetext, ohne Spielaufgabe. Sie SHALL ruhig und kurz sein, „Du bist nicht schuld“ sagen, auf eine vertraute erwachsene Person und die Nummer gegen Kummer (116 111, Montag bis Samstag 14 bis 20 Uhr) verweisen, für die übrige Zeit ein jederzeit erreichbares Angebot zum Schreiben nennen (krisenchat.de, Mail-Beratung auf nummergegenkummer.de) und sagen, dass Nyx eine erfundene Figur ist und nicht selbst helfen kann. Bei Hinweisen auf akute Gefahr (Suizidgedanken, Selbstverletzung, Gewalt) MUST eine eigene Antwort mit den Notrufnummern 112 und 110 beginnen.

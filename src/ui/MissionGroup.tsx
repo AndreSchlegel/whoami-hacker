@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ui } from '../logic/text';
 
 /**
@@ -17,6 +17,7 @@ export function MissionGroup({
   onToggle,
   className = '',
   level = 3,
+  openSignal = 0,
   children,
 }: {
   title: string;
@@ -27,9 +28,14 @@ export function MissionGroup({
   className?: string;
   /** Überschriftenebene: 3 im Chat (D19), 4 auf der Pinnwand unter „Hinweise“. */
   level?: 3 | 4;
+  /** Steigt der Wert, klappt die Gruppe auf (neue Antwort in einem zugeklappten Abschnitt). */
+  openSignal?: number;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
   const id = useId();
   const H = level === 3 ? 'h3' : 'h4';
   return (

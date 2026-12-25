@@ -28,7 +28,7 @@ Schreibt dieselbe Person mehrere Nachrichten hintereinander, SHALL der Chat Avat
 - **THEN** stehen Avatar und Name einmal über beiden, und der Screenreader liest bei jeder „Nyx:“ vor
 
 ### Requirement: Wer ist im Chat
-Die Kopfzeile des NEON-Chats SHALL dauerhaft die Avatare und Namen aller Figuren zeigen, die in der Unterhaltung geschrieben haben. Aufgeklappt MUST sie zu jeder NEON-Figur den Prüfcode und einen Knopf „Auf der Teamseite prüfen“ zeigen, der die Teamseite im Browser öffnet.
+Die Kopfzeile des NEON-Chats SHALL dauerhaft die Avatare und Namen aller Figuren zeigen, die in der Unterhaltung geschrieben haben. Aufgeklappt MUST sie zu jeder NEON-Figur den Prüfcode und einen Knopf „Auf der Teamseite prüfen“ zeigen, der die Teamseite im Browser öffnet. Ein Klick auf einen Namen im Verlauf SHALL dasselbe Profil öffnen und den Fokus auf diese Person setzen. Gehört sie nicht zu NEON, steht das dort. Wer nicht geschrieben hat, erscheint nicht.
 
 #### Scenario: Kiwi prüfen
 - **WHEN** die Spieler:in in Mission 4 die Kopfzeile aufklappt und bei Kiwi „Auf der Teamseite prüfen“ wählt
