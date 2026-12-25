@@ -777,6 +777,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .bubble.placeholder { font-style: italic; }
 /* Handy: Der Verlauf bleibt auch bei „Sehr groß“ lesbar. Reicht die Höhe nicht, rollt der ganze Handy-Bildschirm. */
 .phone-screen .conv:has(.ask-form) { min-height: 21rem; }
+.phone-screen .conv:has(.ask-form) .conv-body { flex-shrink: 0; min-height: 9rem; flex-basis: 0; }
 
 /* ── Fremder Rechner (device-context, design.md D16): Zustand, keine Aufforderung – kein Leuchten, keine Animation ── */
 .taskbar { container-type: inline-size; container-name: taskbar; }

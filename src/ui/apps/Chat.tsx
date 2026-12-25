@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { useGame } from '../../engine/GameContext';
 import { unreadCount } from '../../engine/selectors';
 import type { ConvId, MissionDef, PageId, Speaker } from '../../engine/types';
@@ -53,11 +53,13 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   // Höchster Index + 1 der fertig getippten Blasen, die mindestens zur Hälfte sichtbar sind (design.md D13).
   // Blasen, die bei diesem Lesen von ungelesen auf gelesen wechselten: Sie leuchten (drei Pulse bzw. statisch).
   const [flash, setFlash] = useState<{ from: number; to: number } | null>(null);
-  // Wer antwortet auf Fragen: die Person, die in der laufenden Mission schreibt (Mission 9: Raptor statt Nyx).
-  const answering = answeringPerson(messages, state);
+  // Wer antwortet auf Fragen: Nyx, sobald Nyx hier geschrieben hat, vorher wer da ist (Mission 9 direkt: Raptor).
+  const answering = answeringPerson(messages);
   // Fragen: nur Antwortschlüssel und Aufgabe, nie der eingetippte Text; nur lokal, verworfen beim Verlassen.
   const [asked, setAsked] = useState<Array<{ id: number; after: number; who: Speaker; parts: AskPart[]; ready: boolean }>>([]);
   const askId = useRef(0);
+  // Eigene Wahl nach einer Frage: letzte Frage davor, damit die Wahl darunter steht.
+  const [choseAfter, setChoseAfter] = useState<Record<string, number>>({});
   const askTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => askTimers.current.forEach(clearTimeout), []);
   const ask = (input: string) => {
@@ -105,7 +107,14 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [shown, messages.length, state.chosen, asked, careOpen]);
+  }, [shown, messages.length, state.chosen, asked]);
+  // Aufgeklappte Hilfe: Verlauf bleibt unten, der Bereich rückt ins Bild (Handy, große Schrift).
+  const careRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!careOpen) return;
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    careRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [careOpen]);
 
   const typing = shown < messages.length;
   // Wer schreibt: Absender:in im gemeinsamen Chat, sonst die Person der Unterhaltung (Fake trägt Nyx' Aussehen).
@@ -115,16 +124,16 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
   const people = [...new Set(messages.map((m) => (m.from ? m.from : conv)))];
 
   // Verlauf in Missionsabschnitte, Zeit-Trennzeilen und Gruppen je Person zerlegen (design.md D19).
-  type Item = { kind: 'time'; label: string } | { kind: 'head'; who: 'them' | 'me'; from?: Speaker } | { kind: 'msg'; i: number } | { kind: 'ask'; id: number };
+  type Item = { kind: 'time'; label: string } | { kind: 'head'; who: 'them' | 'me'; from?: Speaker } | { kind: 'msg'; i: number } | { kind: 'ask'; id: number } | { kind: 'mine'; i: number };
   const current = shownMission(state);
-  const sections: Array<{ mission: MissionDef; items: Item[]; count: number; asks: number; openChoice: boolean }> = [];
+  const sections: Array<{ mission: MissionDef; items: Item[]; count: number; lastAsk: number; openChoice: boolean }> = [];
   let lastTime = '';
   let lastWho = '';
   messages.slice(0, shown).forEach((m, i) => {
     const meta = messageMeta(m.textId, state);
     let sec = sections.at(-1);
     if (!sec || sec.mission.id !== meta.mission.id) {
-      sec = { mission: meta.mission, items: [], count: 0, asks: 0, openChoice: false };
+      sec = { mission: meta.mission, items: [], count: 0, lastAsk: 0, openChoice: false };
       sections.push(sec);
       lastWho = '';
       lastTime = '';
@@ -141,10 +150,13 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
     if (choiceOpen(m, state) && !state.chosen[m.id] && !blocked) sec.openChoice = true;
     lastWho = state.chosen[m.id] ? 'me' : who;
     // Fragen stehen dort, wo sie gestellt wurden; spätere Nachrichten kommen immer darunter.
-    for (const q of asked) {
-      if (q.after !== i + 1) continue;
-      sec.items.push({ kind: 'ask', id: q.id });
-      sec.asks++;
+    const here = asked.filter((q) => q.after === i + 1).map((q) => q.id);
+    const before = here.filter((id) => id <= (choseAfter[m.id] ?? 0));
+    sec.items.push(...before.map((id): Item => ({ kind: 'ask', id })));
+    if (state.chosen[m.id]) sec.items.push({ kind: 'mine', i });
+    sec.items.push(...here.slice(before.length).map((id): Item => ({ kind: 'ask', id })));
+    if (here.length) {
+      sec.lastAsk = here.at(-1)!;
       lastWho = '';
     }
   });
@@ -156,6 +168,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
       <button
         type="button"
         className="msg-head"
+        aria-live="off"
         aria-label={ui('chat.who', { name: nameOf(from) })}
         onClick={() => {
           setProfileOpen(true);
@@ -208,21 +221,28 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
         {m.choices && choiceOpen(m, state) && !chosen && !blocked && (
           <div className="choices">
             {m.choices.map((c) => (
-              <button key={c} className="btn small" onClick={() => act({ type: 'choose', messageId: m.id, choiceId: c })}>
+              <button key={c} className="btn small" onClick={() => {
+                  setChoseAfter((all) => ({ ...all, [m.id]: askId.current }));
+                  act({ type: 'choose', messageId: m.id, choiceId: c });
+                }}>
                 {t(`choice.${c}`)}
               </button>
             ))}
           </div>
         )}
-        {chosen && (
-          <>
-            {meHead}
-            <p className="bubble me" style={{ borderColor: `var(--c-me-${state.settings.color})` }}>
-              <span className="sr-only">{me}: </span>
-              {t(`choice.${chosen}`)}
-            </p>
-          </>
-        )}
+      </div>
+    );
+  };
+
+  const renderMine = (i: number) => {
+    const m = messages[i];
+    return (
+      <div key={`${m.id}-me`} className="msg-group">
+        {meHead}
+        <p className="bubble me" style={{ borderColor: `var(--c-me-${state.settings.color})` }}>
+          <span className="sr-only">{me}: </span>
+          {t(`choice.${state.chosen[m.id]}`)}
+        </p>
       </div>
     );
   };
@@ -324,7 +344,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
             title={sectionTitle(sec.mission)}
             count={sec.count}
             defaultOpen={sec.mission.id === current.id || sec.openChoice || sec === sections.at(-1)}
-            openSignal={sec.asks && asked.at(-1)?.id}
+            openSignal={sec.lastAsk}
             className="chat-section"
           >
             {sec.items.map((it, k) =>
@@ -334,6 +354,8 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
                 </p>
               ) : it.kind === 'head' ? (
                 <div key={`h${k}`}>{head(it.from)}</div>
+              ) : it.kind === 'mine' ? (
+                renderMine(it.i)
               ) : it.kind === 'ask' ? (
                 renderAsk(it.id)
               ) : (
@@ -353,7 +375,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
         {blocked && <p className="system-note">{ui('chat.blockedNote')}</p>}
         <div ref={endRef} />
       </div>
-      {conv === 'nyx' && <AskForm name={SPEAKERS[answering].name} onAsk={ask} careOpen={careOpen} onCare={() => setCareOpen((o) => !o)} />}
+      {conv === 'nyx' && <AskForm name={SPEAKERS[answering].name} onAsk={ask} careOpen={careOpen} careRef={careRef} onCare={() => setCareOpen((o) => !o)} />}
     </div>
   );
 }
@@ -362,7 +384,7 @@ export function ConvView({ conv, onLink }: { conv: ConvId; onLink?: (page: PageI
  * Eingabefeld „Frag Nyx“ bzw. „Frag Raptor“ (chat-free-text). Der Text lebt nur in diesem Feld, bis er gesendet wird; danach wird er
  * geleert und nirgends aufbewahrt. Der Hinweis zu persönlichen Daten steht dauerhaft am Feld.
  */
-function AskForm({ name, onAsk, careOpen, onCare }: { name: string; onAsk: (text: string) => void; careOpen: boolean; onCare: () => void }) {
+function AskForm({ name, onAsk, careOpen, careRef, onCare }: { name: string; onAsk: (text: string) => void; careOpen: boolean; careRef: RefObject<HTMLDivElement | null>; onCare: () => void }) {
   const [text, setText] = useState('');
   const inputId = useId();
   const hintId = useId();
@@ -400,7 +422,7 @@ function AskForm({ name, onAsk, careOpen, onCare }: { name: string; onAsk: (text
       <button type="button" className="link-btn ask-care-btn" aria-expanded={careOpen} aria-controls={`${hintId}-more`} onClick={onCare}>
         {ui('ask.careMore')} <span aria-hidden="true">{careOpen ? '▲' : '▼'}</span>
       </button>
-      <div id={`${hintId}-more`} className="ask-care" role="region" aria-label={ui('ask.careMore')} tabIndex={0} hidden={!careOpen}>
+      <div id={`${hintId}-more`} ref={careRef} className="ask-care" role="region" aria-label={ui('ask.careMore')} tabIndex={0} hidden={!careOpen}>
         <p>{HELP_NOBODY.lead}</p>
         <dl>
           {HELP_NOBODY.ways.map((w) => (

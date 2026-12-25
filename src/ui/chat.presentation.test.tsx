@@ -12,7 +12,6 @@ import { exportCode, importCode, restoreState, serialize } from '../engine/persi
 import { createReducer, DEFAULT_SETTINGS, initialState } from '../engine/reducer';
 import { BEATS } from '../content/de/story';
 import { HELP_NOBODY } from '../content/de/help';
-import { SPEAKERS } from '../content/de/world';
 import { answeringPerson, messageMeta } from '../logic/chatTimeline';
 import { currentMission } from '../logic/orientation';
 
@@ -95,7 +94,11 @@ describe('12.4 Chat-Verlauf', () => {
 });
 
 describe('Fragen im Verlauf (Rückmeldung 25.12.2026)', () => {
-  const m9 = () => all.find((x) => currentMission(x).id === 'm9' && x.messages.some((m) => m.from === 'pixel' && messageMeta(m.textId, x).mission.id === 'm9'))!;
+  /** Direkteinstieg in Mission 9: Nyx hat noch nicht geschrieben. */
+  const m9 = () => {
+    const s = all.find((x) => currentMission(x).id === 'm9' && x.messages.some((m) => m.from === 'pixel' && messageMeta(m.textId, x).mission.id === 'm9'))!;
+    return { ...s, readUpTo: {}, messages: s.messages.filter((m) => messageMeta(m.textId, s).mission.id === 'm9') };
+  };
 
   it('Mission 9: Es antwortet Raptor, nicht Nyx, mit Kopf und eigenem Namen', async () => {
     const { user } = setup(<ConvView conv="nyx" />, m9());
@@ -105,13 +108,10 @@ describe('Fragen im Verlauf (Rückmeldung 25.12.2026)', () => {
     expect([...document.querySelectorAll('.asked .msg-from')].map((e) => e.textContent)).toContain('Raptor');
   });
 
-  it('je Mission antwortet eine Person von NEON, die dort schreibt', () => {
-    for (const s of all) {
-      const who = answeringPerson(s.messages.filter((m) => m.conv === 'nyx'), s);
-      expect(SPEAKERS[who].code, beatOf(s)).toBeTruthy();
-      const here = s.messages.filter((m) => m.conv === 'nyx' && messageMeta(m.textId, s).mission.id === currentMission(s).id).map((m) => m.from ?? 'nyx');
-      if (here.some((h) => SPEAKERS[h].code)) expect(here, beatOf(s)).toContain(who);
-    }
+  it('Nyx antwortet, sobald Nyx geschrieben hat; vorher die erste Person von NEON', () => {
+    expect(answeringPerson([])).toBe('nyx');
+    expect(answeringPerson([{ from: 'demir' }, { from: 'raptor' }, { from: 'pixel' }])).toBe('raptor');
+    expect(answeringPerson([{ from: 'raptor' }, {}])).toBe('nyx');
   });
 
   it('eine neue Nachricht steht unter der älteren Frage, die Antwort bleibt stehen', async () => {
@@ -123,6 +123,8 @@ describe('Fragen im Verlauf (Rückmeldung 25.12.2026)', () => {
     for (let i = 0; i < 4 && live!.messages.filter((m) => m.conv === 'nyx').length === before; i++) {
       await user.click(document.querySelector<HTMLElement>('.choices button')!);
     }
+    const mine = [...document.querySelectorAll('.bubble.me:not(.placeholder)')].at(-1)!;
+    expect(answer.compareDocumentPosition(mine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const n = live!.messages.filter((m) => m.conv === 'nyx').length;
     expect(n).toBeGreaterThan(before);
     await waitFor(() => expect(document.querySelector(`.bubble[data-index="${n - 1}"]`)).not.toBeNull(), { timeout: 4000 });

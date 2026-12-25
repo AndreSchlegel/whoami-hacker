@@ -7,7 +7,7 @@ Lässt Spieler:innen Nyx im Chat selbst etwas fragen, etwa „Was soll ich jetzt
 ## Requirements
 
 ### Requirement: Eingabefeld für Fragen an Nyx
-In der Unterhaltung mit Nyx SHALL ein Eingabefeld mit sichtbarem Label und Senden-Knopf stehen, am Desktop im NEON-Chat und am Smartphone in der NEON-App. Enter sendet. Label, Platzhalter und Antworten nennen die Person von NEON, die in der laufenden Mission zuerst geschrieben hat, sonst Nyx; was in dieser Spezifikation für Nyx' Antworten gilt, gilt für jede Person. Frage und Antwort MUST an der Stelle im Verlauf stehen, an der gefragt wurde, mit Avatar und Name. Spätere Nachrichten stehen darunter. Die Eingabe MUST auf 200 Zeichen begrenzt sein, eine leere Eingabe wird ignoriert. In anderen Unterhaltungen (Ayla, Fake-Konto) MUST es kein Eingabefeld geben.
+In der Unterhaltung mit Nyx SHALL ein Eingabefeld mit sichtbarem Label und Senden-Knopf stehen, am Desktop im NEON-Chat und am Smartphone in der NEON-App. Enter sendet. Label, Platzhalter und Antworten nennen Nyx, sobald Nyx in der Unterhaltung geschrieben hat, vorher die Person von NEON, die zuerst geschrieben hat (Direkteinstieg in Mission 9: Raptor); was in dieser Spezifikation für Nyx' Antworten gilt, gilt für jede Person. Frage und Antwort MUST an der Stelle im Verlauf stehen, an der gefragt wurde, mit Avatar und Name. Spätere Nachrichten stehen darunter. Die Eingabe MUST auf 200 Zeichen begrenzt sein, eine leere Eingabe wird ignoriert. In anderen Unterhaltungen (Ayla, Fake-Konto) MUST es kein Eingabefeld geben.
 
 #### Scenario: Frage per Tastatur
 - **WHEN** die Spieler:in mit Tab ins Feld wechselt, „was jetzt?“ tippt und Enter drückt

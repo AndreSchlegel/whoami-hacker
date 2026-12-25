@@ -54,11 +54,10 @@ export function choiceOpen(m: Pick<ChatMessage, 'textId' | 'choices'>, state: Pi
 }
 
 /**
- * Wer antwortet auf Fragen im NEON-Chat? Wer von NEON in der laufenden Mission zuerst geschrieben hat, sonst Nyx. So
- * antwortet niemand, den man in dieser Mission noch gar nicht kennt.
+ * Wer antwortet auf Fragen im NEON-Chat? Nyx, sobald Nyx dort geschrieben hat. Vorher (Direkteinstieg in Mission 9), wer
+ * von NEON zuerst geschrieben hat: Niemand soll jemanden fragen, der sich noch nicht vorgestellt hat.
  */
-export function answeringPerson(messages: ReadonlyArray<Pick<ChatMessage, 'textId' | 'from'>>, state: Pick<GameState, 'beat'>, beats: readonly Beat[] = BEATS): Speaker {
-  const now = currentMission(state as GameState, beats).id;
-  const first = messages.find((m) => (!m.from || SPEAKERS[m.from].code) && messageMeta(m.textId, state, beats).mission.id === now);
-  return first?.from ?? 'nyx';
+export function answeringPerson(messages: ReadonlyArray<Pick<ChatMessage, 'from'>>): Speaker {
+  const writers = messages.map((m): Speaker => m.from ?? 'nyx');
+  return writers.includes('nyx') ? 'nyx' : (writers.find((w) => SPEAKERS[w].code) ?? 'nyx');
 }
