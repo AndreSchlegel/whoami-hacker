@@ -43,8 +43,8 @@ export function kette(funken: number): Kette {
 }
 
 /** Fertige Runde für „Vorspielen lassen“, falls es für diese Werte eine gibt. */
-export function vorspiel(rules: Rules, card: RuleCard | null = null): readonly Move[] | undefined {
-  if (card || RULE_IDS.some((id) => id !== 'sprungkraft' && rules[id] !== STANDARD[id])) return undefined;
+export function vorspiel(rules: Rules): readonly Move[] | undefined {
+  if (RULE_IDS.some((id) => id !== 'sprungkraft' && rules[id] !== STANDARD[id])) return undefined;
   if (rules.sprungkraft === STANDARD.sprungkraft) return DACH_DEMO;
   return rules.sprungkraft === BOOST ? BOOST_DEMO : undefined;
 }

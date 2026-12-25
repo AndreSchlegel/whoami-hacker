@@ -73,7 +73,6 @@ describe('Rechnungen', () => {
     expect(vorspiel({ ...STANDARD, sprungkraft: 4 })).toBe(BOOST_DEMO);
     expect(vorspiel({ ...STANDARD, sprungkraft: 5 })).toBeUndefined();
     expect(vorspiel({ ...STANDARD, drohnen: 2 })).toBeUndefined();
-    expect(vorspiel(STANDARD, { when: 'funke', then: 'sprung' })).toBeUndefined();
   });
   it('Ansicht aus dem Spielstand; abgeschlossen oder andere Mission heißt Werkstatt', () => {
     expect(schrittVon(at('m9-grenze'))).toBe('grenze');

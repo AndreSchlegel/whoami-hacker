@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { THEN_IDS, WHEN_IDS } from '../../../content/de/arcade';
 import { DACH, RULE_IDS, RULE_LIMITS, STANDARD } from '../../../logic/arcade/levels';
 import type { GameRun, RuleCard, RuleId, Rules, ThenId, WhenId } from '../../../logic/arcade/types';
 import { ui } from '../../../logic/text';
 import { ArcadeGame } from '../lazy';
-import { vorspiel } from './logik';
 import { Regler } from './teile';
 
 /**
@@ -111,7 +110,6 @@ export function Spielwerkstatt({ rules, onRules, card, onCard }: SpielwerkstattP
   const [zurueck, setZurueck] = useState(0);
   useEffect(() => setJetzt(null), [rules, card]);
   const onStep = useCallback((run: GameRun) => setJetzt(run.done ? null : run.rules), []);
-  const demo = useMemo(() => vorspiel(rules, card), [rules, card]);
   const wieNeu = !card && RULE_IDS.every((id) => rules[id] === STANDARD[id]);
   const set = (id: RuleId, n: number) => {
     if (n !== rules[id]) onRules({ ...rules, [id]: n });
@@ -120,7 +118,8 @@ export function Spielwerkstatt({ rules, onRules, card, onCard }: SpielwerkstattP
     <div className="bau">
       <div className="bau-innen">
         <div className="bau-feld">
-          <ArcadeGame level={DACH} rules={rules} card={card} demo={demo} onStep={onStep} />
+          {/* Ohne Vorspielen: Eine andere fertige Runde begänne von vorn, hier soll jede Änderung mitten im Spiel wirken. */}
+          <ArcadeGame level={DACH} rules={rules} card={card} onStep={onStep} />
           <ul className="bau-ideen" aria-label={ui('bau.ideen')}>
             <li>{ui('bau.idee.1')}</li>
             <li>{ui('bau.idee.2')}</li>
