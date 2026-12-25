@@ -29,7 +29,7 @@ const KEYS: Record<string, Move> = {
 /** Sichtbarer Hinweis unter dem Feld; verschwindet nach ein paar Zügen von selbst. */
 type Note = { text: string; until: number; look?: boolean };
 
-export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, autoFocus = false }: ArcadeGameProps) {
+export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, onRestart, autoFocus = false }: ArcadeGameProps) {
   const glide = useGlide();
   const keysId = useId();
   const field = useRef<HTMLDivElement>(null);
@@ -40,8 +40,8 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
   const [said, setSaid] = useState('');
 
   // Uhr und Tasten arbeiten außerhalb des Zeichnens: Sie lesen immer den neuesten Stand.
-  const latest = useRef({ level, rules, card, demo, onStep, onDone, glide });
-  latest.current = { level, rules, card, demo, onStep, onDone, glide };
+  const latest = useRef({ level, rules, card, demo, onStep, onDone, onRestart, glide });
+  latest.current = { level, rules, card, demo, onStep, onDone, onRestart, glide };
   const run = useRef(view.run);
   const unsaid = useRef<StepEvent[] | null>(null);
   const demoAt = useRef<number | null>(null);
@@ -100,6 +100,7 @@ export function ArcadeGame({ level, rules, card = null, demo, onStep, onDone, au
       run.current = fresh;
       setView((v) => newRound(v, latest.current.level, fresh));
       setNote(null);
+      latest.current.onRestart?.();
       setSaid(say ? ui('arcade.sagt.neu') : '');
     },
     [stopDemo],

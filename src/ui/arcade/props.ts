@@ -13,6 +13,8 @@ export interface ArcadeGameProps {
   onStep?: (run: GameRun) => void;
   /** Die Katze ist am Ausgang. Genau einmal je Runde. */
   onDone?: (run: GameRun) => void;
+  /** Eine neue Runde hat begonnen („Von vorn“, „Nochmal“, Vorspielen). */
+  onRestart?: () => void;
   autoFocus?: boolean;
 }
 
