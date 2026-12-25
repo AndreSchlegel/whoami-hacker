@@ -43,6 +43,8 @@ export const MISSION_ENDS: Partial<Record<MissionId, MissionEndDef>> = {
       { text: 'end.m9.loeschen', if: { flag: 'choice:m9-loeschen' } },
       { text: 'end.m9.neu', if: { flag: 'choice:m9-neu' } },
       { text: 'end.m9.abstimmen', if: { flag: 'choice:m9-abstimmen' } },
+      // Nur nach dem Direkteinstieg: Diese Kinder spielen oft online mit Fremden und kennen die Prüfung im Prolog nicht.
+      { text: 'end.m9.prolog', if: { flag: 'start.direct:m9' } },
     ],
     takeaway: { title: 'end.m9.fragen.titel', texts: ['end.m9.fragen', 'end.m9.werkstatt'] },
     folder: 'end.m9.folder',

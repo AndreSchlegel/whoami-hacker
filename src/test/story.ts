@@ -9,6 +9,8 @@ import { playM3 } from './m3';
 import { playM4 } from './m4';
 import { playM5 } from './m5';
 import { playM6 } from './m6';
+import { M9_STEPS, playM9 } from './m9';
+import { closeSensitive } from '../logic/sensitive';
 
 const T = 1_000;
 const real = createReducer(BEATS);
@@ -37,7 +39,10 @@ function choose(s: GameState, choiceId: string): GameState {
   return real(s, { type: 'choose', messageId: msg.id, choiceId: choiceId as ChoiceId, now: T });
 }
 
-/** Alle Zwischenstände von `p2-phone` bis zum geschlossenen Abschluss der letzten Mission. */
+/**
+ * Alle Zwischenstände von `p2-phone` bis zum geschlossenen Abschluss der letzten Mission. Mission 7 und 8 stehen nur mit
+ * ihrem Tor darin: Ihr laufender Stand gehört nie zum dauerhaften Spielstand (`playM7`, `playM8` spielen sie einzeln).
+ */
 export function playAll(settings: Partial<Settings> = {}): GameState[] {
   const states: GameState[] = [real(initialState(), { type: 'newGame', settings: { ...DEFAULT_SETTINGS, ...settings }, now: T })];
   const last = () => states[states.length - 1];
@@ -75,5 +80,9 @@ export function playAll(settings: Partial<Settings> = {}): GameState[] {
   close();
   states.push(...playM6(last()).slice(1));
   close();
+  step((s) => closeSensitive(s, 'm7', T));
+  step((s) => closeSensitive(s, 'm8', T));
+  states.push(...playM9(last()).slice(1));
+  step(M9_STEPS.close);
   return states;
 }

@@ -57,8 +57,8 @@ export const movesOf = (code: string): Move[] => [...code].map((c) => CODE[c]);
 
 /** Sprungkraft, mit der `BOOST_DEMO` im eigenen Spiel aufgeht. */
 export const BOOST = 4;
-/** Mit Sprungkraft 4 sechs Funken und die Tür; mit 3 prallt dieselbe Runde ab: zwei Funken, keine Tür (`core.test.ts`). */
+/** Mit Sprungkraft 4 sechs Funken und der Ausgang; mit 3 prallt dieselbe Runde ab: zwei Funken, kein Ausgang (`core.test.ts`). */
 export const BOOST_DEMO = movesOf('SLLLRRRRSLRRRRRRLLRSRRRRRLSR');
 
-/** Geprüfte Lösung (`core.test.ts`): alle sechs Funken und die Tür, ohne Drohnentreffer. Für „Vorspielen lassen“. */
+/** Geprüfte Lösung (`core.test.ts`): alle sechs Funken und der Ausgang, ohne Drohnentreffer. Für „Vorspielen lassen“. */
 export const DACH_DEMO = movesOf('RRRRSLLSSRRRRRRLLRSRRRRRLSR');

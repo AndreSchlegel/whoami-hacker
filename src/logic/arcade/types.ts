@@ -25,7 +25,7 @@ export interface DroneDef {
 }
 
 /**
- * Ein Feld als Zeilen von oben nach unten: `.` frei, `#` fest, `*` Funke, `K` Start, `T` Tür, `S` Schild. Außerhalb ist alles fest.
+ * Ein Feld als Zeilen von oben nach unten: `.` frei, `#` fest, `*` Funke, `K` Start, `T` Ausgang, `S` Schild. Außerhalb ist alles fest.
  * Koordinaten zählen x ab 0 von links und y ab 0 von unten.
  */
 export interface Level {

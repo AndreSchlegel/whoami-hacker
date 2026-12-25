@@ -20,7 +20,9 @@ export type MetaphorId =
   | 'terminal'
   | 'passwort-manager'
   | 'profil'
-  | 'werbeplatz';
+  | 'werbeplatz'
+  | 'server'
+  | 'variable';
 
 export interface MetaphorDef {
   /** Fachbegriff, wie er im Spiel heißt. */
@@ -109,6 +111,22 @@ export const METAPHERN: Record<MetaphorId, MetaphorDef> = {
     bild: 'Plakatwand, die man mietet',
     formel: 'Firmen mieten einen Werbeplatz wie eine Plakatwand. Verkauft wird Platz und Aufmerksamkeit, nie ein Mensch.',
     fremd: ['Ware', 'Produkt'],
+  },
+  server: {
+    begriff: 'Server',
+    erkennen: ['Server', 'Spielserver', 'Übungsserver'],
+    bild: 'Spielleitung am Brettspieltisch',
+    formel: 'Er merkt sich für alle, was gilt. Wo es hinkt: Er ist ein Programm und betreut sehr viele Tische zugleich.',
+    // „Kellner“ (von „bedienen“) kollidiert mit der Eisdiele des Terminals; der Server sucht auch keine Schuldigen.
+    fremd: ['Kellner', 'Polizei', 'Schiedsgericht'],
+  },
+  variable: {
+    begriff: 'Variable',
+    erkennen: ['Variable'],
+    bild: 'Zettel mit Namen',
+    formel: 'Ein neuer Wert ersetzt den alten, der Name bleibt.',
+    // Die Schublade steht für Ordner.
+    fremd: ['Schublade', 'Schachtel', 'Behälter'],
   },
 };
 

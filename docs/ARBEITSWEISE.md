@@ -29,7 +29,7 @@ Opus für Urteile und Design, Sonnet oder Haiku für mechanische Prüfungen und 
 
 ## Neue Missionen ab Mission 5
 
-- **Reihenfolge:** 5, 6, 7, 8, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
+- **Reihenfolge:** 5, 6, 7, 8, 9, dann alle weiteren. Ein Test prüft die Missionsliste. Beats kommen nur ans Ende: Einen Beat, der vor dem Stand laufender Spiele eingefügt wird, sieht dort niemand.
 - **Dateien:** je eine in `src/content/de/story/`, `texts/` und `ui/`, eingetragen in der jeweiligen `index.ts`. Doppelte Schlüssel meldet ein Test.
 - **Ende:** letzter Beat mit `missionEnd` und `until: ['mission.closed:<id>']`, Inhalt in `missionEnds.ts`. Kein Rang.
 - **Spielstand:** keine neue Version. Markierungen und Regler heißen `<mission>-<aufgabe>` bzw. `<mission>-<aufgabe>-<teil>` und stehen in `registers.ts`. Einträge dort nie entfernen oder enger fassen.

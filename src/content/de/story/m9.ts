@@ -4,6 +4,8 @@ import { M9 } from '../arcade';
 
 type Msg = Extract<Effect, { type: 'message' }>;
 const say = (textId: TextKey, more: Partial<Pick<Msg, 'from' | 'choices' | 'if'>> = {}): Msg => ({ type: 'message', conv: 'nyx', textId, ...more });
+/** Direkteinstieg: Wer die Geschichte nicht kennt, bekommt jede Figur mit einem Satz vorgestellt. */
+const NEU = { flag: 'start.direct:m9' };
 
 /**
  * Beats: Mission 9 „Der Cheat“ (add-mission-9-der-cheat). Sie beginnt leise mit einer Mail: Davor liegt für manche Mission 8.
@@ -20,7 +22,7 @@ export const M9_BEATS: Beat[] = [
   },
   {
     id: 'm9-spielen',
-    time: { day: 14, at: '15:00' },
+    time: { day: 14, at: '15:10' },
     task: 'task.m9-spielen',
     focus: 'dachkatze',
     enter: [
@@ -28,6 +30,7 @@ export const M9_BEATS: Beat[] = [
       { type: 'unlockApp', app: 'chat' },
       { type: 'unlockApp', app: 'browser' },
       { type: 'unlockPage', page: 'neon-team' },
+      say('raptor.m9.neu', { from: 'raptor', if: NEU }),
       say('raptor.m9.start', { from: 'raptor' }),
       { type: 'tip', textId: 'tip.m9.spiel' },
       { type: 'puzzle', id: 'm9-spielen' },
@@ -43,9 +46,16 @@ export const M9_BEATS: Beat[] = [
   },
   {
     id: 'm9-wohin',
+    time: { day: 14, at: '15:18' },
     task: [{ text: 'task.m9-wohin.server', if: { flag: M9.imSpiel } }, { text: 'task.m9-wohin' }],
     focus: 'dachkatze',
-    enter: [say('pixel.m9.folge', { from: 'pixel' }), say('raptor.m9.zugeben', { from: 'raptor' }), { type: 'unlockHandbook', id: 'rechner-server' }, { type: 'puzzle', id: 'm9-wohin' }],
+    enter: [
+      { type: 'unlockHandbook', id: 'rechner-server' },
+      say('pixel.m9.neu', { from: 'pixel', if: NEU }),
+      say('pixel.m9.folge', { from: 'pixel' }),
+      say('raptor.m9.zugeben', { from: 'raptor' }),
+      { type: 'puzzle', id: 'm9-wohin' },
+    ],
     until: [M9.amServer],
   },
   {
@@ -57,13 +67,15 @@ export const M9_BEATS: Beat[] = [
   },
   {
     id: 'm9-nachspielen',
+    time: { day: 14, at: '15:27' },
     task: [{ text: 'task.m9-gegenprobe', if: { flag: M9.zuege } }, { text: 'task.m9-nachspielen' }],
     focus: 'dachkatze',
-    enter: [say('nyx.m9.zuege'), { type: 'puzzle', id: 'm9-nachspielen' }],
+    enter: [say('nyx.m9.neu', { if: NEU }), say('nyx.m9.zuege'), { type: 'puzzle', id: 'm9-nachspielen' }],
     until: [M9.zuege, M9.gegenprobe],
   },
   {
     id: 'm9-lampen',
+    time: { day: 14, at: '15:36' },
     task: 'task.m9-lampen',
     focus: 'chat',
     enter: [

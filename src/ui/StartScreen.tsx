@@ -243,6 +243,10 @@ export function StartScreen({
                 <li key={x}>{x}</li>
               ))}
             </ul>
+            <h3>{ADULTS.quick.title}</h3>
+            {ADULTS.quick.paragraphs.map((x) => (
+              <p key={x}>{x}</p>
+            ))}
             <h3>{ADULTS.kodex.title}</h3>
             <ol>
               {ADULTS.kodex.items.map((x) => (

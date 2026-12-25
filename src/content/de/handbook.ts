@@ -406,20 +406,24 @@ export const HANDBOOK: HandbookEntry[] = [
   // ── Mission 9 „Der Cheat“ ──
   {
     id: 'rechner-server',
+    encyclopedia: 'online-spiele',
     title: 'Dein Rechner und der Server',
     core: 'Was auf deinem Rechner läuft, kannst du ändern. Darum darf ein Server nicht jede Zahl glauben.',
     short:
-      'Ein Online-Spiel läuft an zwei Orten. Auf deinem Rechner siehst und steuerst du es. Der Server ist wie die Spielleitung am Brettspieltisch: Er merkt sich für alle, was gilt. Schickt dein Rechner nur ein Ergebnis, kann es falsch sein. Schickt er die Züge, kann der Server selbst nachrechnen.',
+      'Ein Online-Spiel läuft an zwei Orten. Auf deinem Rechner siehst und steuerst du es. Der [[online-spiele#server|Server]] ist wie die Spielleitung am Brettspieltisch: Er merkt sich für alle, was gilt. Schickt dein Rechner nur das Ergebnis, kann es falsch sein. Schickt er die Züge, rechnet der Server selbst nach.',
     deep:
-      'Lag heißt: Eine Nachricht ist lange unterwegs. Dann kommen viele Züge auf einmal an. Das sieht seltsam aus, ist aber nicht gelogen. Eine gute Prüfung lässt ehrliche Leute mit schlechtem WLAN durch.',
+      '[[online-spiele#lag|Lag]] heißt: Eine Nachricht ist lange unterwegs. Dann kommen viele Züge auf einmal an. Das sieht seltsam aus, ist aber nicht gelogen. Eine gute Prüfung hält Falsches auf und lässt Ehrliche mit schlechtem WLAN durch.\n\nAlles sieht auch sie nicht: Ob ein Mensch oder ein Programm gespielt hat, verrät das Ergebnis nicht.',
+    realLife: ['Wirkt jemand im Spiel unfair? Nutz die Meldefunktion, statt im Chat zu schimpfen. Vielleicht war es nur Lag.'],
   },
   {
     id: 'eigenes-spiel',
+    encyclopedia: 'programmieren',
     title: 'Eigenes Spiel, gemeinsames Spiel',
     core: 'Drei Fragen: Wem gehört das Spiel? Wer spielt mit? Haben alle Ja gesagt?',
     short:
-      'Dein eigenes Spiel darfst du ändern, wie du willst. So lernt man programmieren. Spielen andere mit, gelten gemeinsame Regeln. Wer sie heimlich ändert, macht wertlos, was die anderen geschafft haben. Das kann auch dein Konto kosten.',
-    deep: '',
+      'Dein eigenes Spiel darfst du ändern, wie du willst. So lernen viele [[programmieren|programmieren]]. Spielen andere mit, gelten gemeinsame Regeln. Wer sie heimlich ändert, macht wertlos, was die anderen geschafft haben. In vielen Online-Spielen kann das auch das Konto kosten.',
+    deep:
+      'Ein Spiel besteht aus Zahlen und Regeln. Eine Zahl mit Namen heißt [[programmieren#variable|Variable]], zum Beispiel sprungkraft. Eine Regel mit „wenn“ und „dann“ heißt [[programmieren#bedingung|Bedingung]].\n\nIhr wollt zu mehreren mit verrückten Regeln spielen? Sprecht euch vorher ab. Dann ist es kein Cheat, sondern eine neue Spielart.\n\nFertige Cheat-Programme aus dem Netz sind noch einmal etwas anderes: Viele davon sind selbst die Falle.',
     realLife: ['Willst du eigene Spiele bauen? Such nach „Programmieren mit Blöcken“ oder frag in Schule, Bücherei oder Jugendtreff.'],
   },
 ];

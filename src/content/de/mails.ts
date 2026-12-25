@@ -127,9 +127,9 @@ export const MAILS: Record<string, MailDef> = {
     id: 'lampen-anfrage',
     from: 'Herr Okafor <okafor@kiste.example>',
     subject: 'Mit den Lampen stimmt etwas nicht',
-    body: 'Hallo {name},\n\nich leite den Jugendtreff „Die Kiste“. Unsere Lichterkette leuchtet, wenn Kinder in einem Spiel Funken sammeln. Seit gestern stimmt da etwas nicht. Raptor von NEON zeigt dir alles auf einem Übungsserver.',
+    body: 'Hallo {name},\n\nin unserem Jugendtreff „Die Kiste“ hängen 40 Lampen. Wer im Spiel „Dachkatze“ einen Funken fängt, macht eine davon an. Seit gestern stimmt da etwas nicht.\n\nRaptor von NEON hat das Spiel gebaut und zeigt dir alles auf einem Übungsserver.\n\nHerr Okafor',
     permission:
-      'Erlaubt: Raptors Kopie des Spiels verändern und falsche Zahlen an den Übungsserver schicken.\nNicht erlaubt: das Spiel im Treff, andere Spiele, herausfinden, wer es war.\nDie Freigabe endet mit dem Auftrag.',
+      'Erlaubt: Raptors Kopie des Spiels verändern, falsche Zahlen an den Übungsserver schicken.\nNicht erlaubt: das Spiel im Treff oder andere Spiele verändern, herausfinden, wer es war.\nDie Freigabe endet mit dem Auftrag.',
     action: { label: 'Auftrag annehmen', doneLabel: 'Auftrag angenommen ✔' },
   },
   // ── Antworten auf Berichte (report-mail, design.md D17): Text wie bisher im Bericht-Fenster, jetzt als Mail ──

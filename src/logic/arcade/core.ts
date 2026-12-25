@@ -53,7 +53,7 @@ function applyCard(rules: Rules, then: RuleCard['then']): Rules {
 /**
  * Ein Zug, immer in dieser Reihenfolge: Sprung (nur vom Boden), ein Feld zur Seite, ein Feld steigen oder bis zu
  * `schwerkraft` Felder fallen, dann fliegen die Drohnen. Eine Berührung schickt die Katze an den Start; Funken bleiben.
- * An der Tür ist die Runde zu Ende.
+ * Am Ausgang ist die Runde zu Ende.
  */
 export function step(level: Level, run: GameRun, move: Move, card: RuleCard | null = null): GameRun {
   if (run.done || run.moves.length >= MAX_MOVES) return run;
@@ -116,7 +116,7 @@ export function step(level: Level, run: GameRun, move: Move, card: RuleCard | nu
       if (fell && !hit && solid(level, x, y - 1)) events.push('gelandet');
     }
   }
-  // Wer an der Tür ist, ist in Sicherheit.
+  // Wer am Ausgang ist, ist in Sicherheit.
   for (let i = 0; i < rules.drohnentempo && !done; i++) {
     active.forEach((d, n) => {
       const def = level.drones[n];
