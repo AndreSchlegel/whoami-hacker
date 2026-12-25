@@ -32,7 +32,6 @@ vi.mock('./arcade/lazy', () => ({
       <div role="application" aria-label="Spielfeld" tabIndex={0}>
         <button onClick={() => go('rechts')}>rechts</button>
         <button onClick={() => go('springen')}>springen</button>
-        <button onClick={() => setRun(start(level, rules))}>Von vorn</button>
       </div>
     );
   },
@@ -107,7 +106,7 @@ describe('Schnellstart', () => {
     expect(screen.getByRole('button', { name: 'sprungkraft größer' })).toHaveAttribute('aria-disabled', 'true');
     expect(document.querySelector('.quick-dial output')).toHaveTextContent('sprungkraft = 9');
     expect(line()).toBe('Schau mal ganz nach oben.');
-    await click(user, 'Von vorn');
+    // Die neue Zahl hat gleich eine neue Runde begonnen, ohne „Nochmal“.
     await times(user, 'rechts', 3);
     await click(user, 'springen');
     // Gegen die Mauer kostet nur Züge: Die Katze steigt dabei weiter. Vor dem Dach hoch, dann nach rechts.

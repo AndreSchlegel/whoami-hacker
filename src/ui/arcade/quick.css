@@ -16,7 +16,7 @@
 .quick-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
 .quick-top h1 { font-size: 1.4rem; margin: 0; }
 .quick-body { display: grid; gap: 1rem 1.5rem; }
-.quick-field { min-width: 0; }
+.quick-field { min-width: 0; --feld-hoehe: clamp(15rem, calc(100vh - 13rem), 36rem); }
 .quick-side { min-width: 0; }
 @container (min-width: 40rem) { .quick-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
 .quick-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; min-height: 2.2rem; margin: 0 0 0.6rem; font-size: 1.35rem; font-weight: 600; line-height: 1.3; }

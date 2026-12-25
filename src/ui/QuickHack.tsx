@@ -27,11 +27,15 @@ export function QuickHack({ solved = false, onSolved, onMission, onWorkshop, onB
   const [stuck, setStuck] = useState(false);
   const [won, setWon] = useState(solved);
   const [sign, setSign] = useState(false);
+  // Eine neue Zahl nach dem Ausgang beginnt gleich eine neue Runde: Sonst täte sie sichtbar nichts.
+  const [round, setRound] = useState({ n: 0, over: false, focus: true });
   const field = useRef<HTMLDivElement>(null);
 
   const onStep = (run: GameRun) => {
     if ((run.events.includes('wand') && run.facing === 1) || run.moves.length >= PATIENCE) setStuck(true);
     if (run.sign) setSign(true);
+    // „Nochmal“ im Feld hat schon eine neue Runde begonnen.
+    if (!run.done && round.over) setRound({ ...round, over: false });
   };
   const focusGame = () => {
     if (field.current) focusableIn(field.current)[0]?.focus({ preventScroll: true });
@@ -39,7 +43,9 @@ export function QuickHack({ solved = false, onSolved, onMission, onWorkshop, onB
   const change = (by: number) => (e: MouseEvent) => {
     setJump((n) => Math.min(max, Math.max(min, n + by)));
     // Mit der Maus geklickt: Die Pfeiltasten sollen gleich wieder die Katze steuern. Per Tastatur bleibt der Fokus am Knopf.
-    if (e.detail > 0) focusGame();
+    const byMouse = e.detail > 0;
+    if (round.over) setRound({ n: round.n + 1, over: false, focus: byMouse });
+    else if (byMouse) focusGame();
   };
   // Pfeiltaste, solange der Fokus noch auf − oder + liegt: zurück ins Spiel.
   const onDialKey = (e: KeyboardEvent) => {
@@ -62,10 +68,12 @@ export function QuickHack({ solved = false, onSolved, onMission, onWorkshop, onB
           <ArcadeGame
             level={MAUER}
             rules={{ ...STANDARD, sprungkraft: jump }}
-            autoFocus
+            key={round.n}
+            autoFocus={round.focus}
             onStep={onStep}
             onDone={() => {
               setWon(true);
+              setRound((old) => ({ ...old, over: true }));
               onSolved?.();
             }}
           />
