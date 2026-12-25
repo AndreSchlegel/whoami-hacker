@@ -25,6 +25,7 @@ const APP_LABELS: Record<AppId, UiKey> = {
   feedlabor: 'desktop.app.feedlabor',
   pwmanager: 'desktop.app.pwmanager',
   pruefstand: 'desktop.app.pruefstand',
+  dachkatze: 'desktop.app.dachkatze',
   lexikon: 'desktop.app.lexikon',
   uebungsraum: 'desktop.app.uebungsraum',
   fernwartung: 'desktop.app.fernwartung',

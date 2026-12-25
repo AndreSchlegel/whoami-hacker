@@ -73,6 +73,8 @@ export type AppId =
   | 'pwmanager'
   /** Prüfstand (Mission 6): Profil, Geldweg, Schalter und Prüfbogen; läuft auf dem eigenen Laptop. */
   | 'pruefstand'
+  /** „Dachkatze“ (Mission 9): Auftrag und Spielwerkstatt; läuft auf dem eigenen Laptop. */
+  | 'dachkatze'
   /**
    * Lexikon-Fenster (add-lexikon-verweise, design.md D3): Symbol ab dem ersten Desktop, abgeleitet aus `handbook`.
    * Wird nie in `apps`/`newApps` gespeichert und steht deshalb nicht in der Liste von `persistence.ts`.
@@ -779,7 +781,7 @@ export interface MailboxDef {
 }
 
 /** Missionen in Story-Reihenfolge (Missionsauswahl, Capability `mission-select`). */
-export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7' | 'm8';
+export type MissionId = 'prolog' | 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7' | 'm8' | 'm9';
 
 /**
  * Festgelegter Startzustand einer direkt gewählten Mission (design.md D6). Enthält nur, was die Mission voraussetzt,

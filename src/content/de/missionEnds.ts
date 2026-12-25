@@ -35,6 +35,18 @@ export const MISSION_ENDS: Partial<Record<MissionId, MissionEndDef>> = {
     recap: ['end.m7.lagen.betroffen', 'end.m7.lagen.mitgemacht', 'end.m7.lagen.zugeschaut', 'end.m7.pause'],
   },
   m8: { title: 'end.m8.title', recap: ['end.m8.text'] },
+
+  m9: {
+    title: 'end.m9.title',
+    recap: [
+      'end.m9.recap',
+      { text: 'end.m9.loeschen', if: { flag: 'choice:m9-loeschen' } },
+      { text: 'end.m9.neu', if: { flag: 'choice:m9-neu' } },
+      { text: 'end.m9.abstimmen', if: { flag: 'choice:m9-abstimmen' } },
+    ],
+    takeaway: { title: 'end.m9.fragen.titel', texts: ['end.m9.fragen', 'end.m9.werkstatt'] },
+    folder: 'end.m9.folder',
+  },
 };
 
 export interface RankEndDef {

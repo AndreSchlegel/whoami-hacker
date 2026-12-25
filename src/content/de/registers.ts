@@ -1,6 +1,7 @@
 import type { DialDef, DialId, MarkTaskDef, TaskId } from '../../engine/types';
 import { M5_DIALS, M5_MARK_TASKS } from './feed';
 import { M6_DIALS, M6_MARK_TASKS } from './planino';
+import { M9_DIALS, M9_MARK_TASKS } from './arcade';
 import {
   ANSWERS, CARD_COUNT, CARD_LINES, FEATURES, GREETING_A, GREETING_B, HELPERS, LOG_LINES, NOTE_ORDER, SAM_OPTIONS, SECRETS, SIGNS, SORT_GROUPS, SWITCHES,
 } from './uebungsraum';
@@ -15,6 +16,7 @@ import {
 export const MARK_TASKS: Record<TaskId, MarkTaskDef> = {
   ...M5_MARK_TASKS,
   ...M6_MARK_TASKS,
+  ...M9_MARK_TASKS,
 
   // ── Mission 7 und 8: stehen nur im laufenden Stand des Tabs (sensitive-missions), nie im Export-Code ──
   'm7-filter': { items: ['gelaufen'], max: 1 },
@@ -36,6 +38,7 @@ export const MARK_TASKS: Record<TaskId, MarkTaskDef> = {
 export const DIALS: Record<DialId, DialDef> = {
   ...M5_DIALS,
   ...M6_DIALS,
+  ...M9_DIALS,
 
   // ── Mission 7: Schalter der Meldestelle (1 = an) und gewählte Zeilen des Begrüßungstexts (0 = noch keine) ──
   ...Object.fromEntries(SWITCHES.map((s) => [`m7-leck-${s}`, { min: 0, max: 1, start: 1 }])),

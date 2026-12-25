@@ -109,6 +109,18 @@ export const MISSION_MARKS: Record<MissionId, Mark> = {
       </>
     ),
   },
+  // Katze auf dem Dachfirst, darüber ein Funke
+  m9: {
+    tone: 'cyan',
+    form: (
+      <>
+        <path className="art-second" d="M6 88V70h32v-10h52v28" />
+        <path className="art-main" d="M40 26l9 8h14l9-8v20a16 16 0 0 1-32 0z" />
+        <path className="art-main art-dots" d="M50 44h.01M62 44h.01" />
+        <path className="art-magenta" d="M20 14l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" />
+      </>
+    ),
+  },
   m7: BOARD,
   m8: BOARD,
 };

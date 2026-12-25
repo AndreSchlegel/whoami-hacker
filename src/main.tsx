@@ -5,6 +5,7 @@ import { App } from './ui/App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { applyTheme } from './ui/theme';
 import './ui/styles.css';
+import './ui/arcade/arcade.css';
 
 applyTheme();
 

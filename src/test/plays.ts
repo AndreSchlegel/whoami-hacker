@@ -7,6 +7,7 @@ import { directM5, playM5 } from './m5';
 import { directM6, playM6 } from './m6';
 import { directM7, playM7 } from './m7';
 import { directM8, playM8 } from './m8';
+import { directM9, playM9 } from './m9';
 
 /**
  * Vom Direktstart bis zum Abschluss, mit allen Zwischenständen. Neue Missionen tragen sich hier ein; ob ein Eintrag
@@ -20,6 +21,7 @@ export const DIRECT_PLAYS: Partial<Record<MissionId, (settings?: Partial<Setting
   m6: (settings, opts) => playM6(directM6(settings), opts),
   m7: (settings) => playM7(directM7(settings)),
   m8: (settings) => playM8(directM8(settings)),
+  m9: (settings) => playM9(directM9(settings)),
 };
 
 export const DIRECT_PLAY_LIST = Object.entries(DIRECT_PLAYS);

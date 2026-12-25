@@ -403,4 +403,23 @@ export const HANDBOOK: HandbookEntry[] = [
       HILFE_ZEILE,
     ],
   },
+  // ── Mission 9 „Der Cheat“ ──
+  {
+    id: 'rechner-server',
+    title: 'Dein Rechner und der Server',
+    core: 'Was auf deinem Rechner läuft, kannst du ändern. Darum darf ein Server nicht jede Zahl glauben.',
+    short:
+      'Ein Online-Spiel läuft an zwei Orten. Auf deinem Rechner siehst und steuerst du es. Der Server ist wie die Spielleitung am Brettspieltisch: Er merkt sich für alle, was gilt. Schickt dein Rechner nur ein Ergebnis, kann es falsch sein. Schickt er die Züge, kann der Server selbst nachrechnen.',
+    deep:
+      'Lag heißt: Eine Nachricht ist lange unterwegs. Dann kommen viele Züge auf einmal an. Das sieht seltsam aus, ist aber nicht gelogen. Eine gute Prüfung lässt ehrliche Leute mit schlechtem WLAN durch.',
+  },
+  {
+    id: 'eigenes-spiel',
+    title: 'Eigenes Spiel, gemeinsames Spiel',
+    core: 'Drei Fragen: Wem gehört das Spiel? Wer spielt mit? Haben alle Ja gesagt?',
+    short:
+      'Dein eigenes Spiel darfst du ändern, wie du willst. So lernt man programmieren. Spielen andere mit, gelten gemeinsame Regeln. Wer sie heimlich ändert, macht wertlos, was die anderen geschafft haben. Das kann auch dein Konto kosten.',
+    deep: '',
+    realLife: ['Willst du eigene Spiele bauen? Such nach „Programmieren mit Blöcken“ oder frag in Schule, Bücherei oder Jugendtreff.'],
+  },
 ];
