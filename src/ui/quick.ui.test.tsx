@@ -294,6 +294,6 @@ describe('Weiter nach Mission 9', () => {
     const folder = screen.getByRole('region', { name: 'Auftragsmappe' });
     expect(folder).toHaveTextContent('Hier liegen deine Aufträge ohne Rang.');
     expect(folder).toHaveTextContent('Mission 9: Der Cheat');
-    expect(folder).toHaveTextContent('Du hast einem Server beigebracht, Punkte nachzurechnen.');
+    expect(folder).toHaveTextContent('Du hast einem Server beigebracht, Punkte selbst nachzurechnen.');
   });
 });
